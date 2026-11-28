@@ -182,7 +182,7 @@ enum SegmentType: String, Codable, Sendable {
 struct PlaybackStartReport: Encodable, Sendable {
     let itemId: String
     let mediaSourceId: String
-    let playSessionId: String?
+    var playSessionId: String?
     let positionTicks: Int64
     let canSeek: Bool
     let playMethod: PlayMethod
@@ -204,7 +204,7 @@ struct PlaybackStartReport: Encodable, Sendable {
 struct PlaybackProgressReport: Encodable, Sendable {
     let itemId: String
     let mediaSourceId: String
-    let playSessionId: String?
+    var playSessionId: String?
     let positionTicks: Int64
     let isPaused: Bool
     let canSeek: Bool
@@ -228,7 +228,7 @@ struct PlaybackProgressReport: Encodable, Sendable {
 struct PlaybackStopReport: Encodable, Sendable {
     let itemId: String
     let mediaSourceId: String
-    let playSessionId: String?
+    var playSessionId: String?
     let positionTicks: Int64
     /// Non-nil only for live streams; tells the server which tuner to
     /// release on stop.

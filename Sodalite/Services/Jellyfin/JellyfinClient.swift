@@ -8,6 +8,9 @@ final class JellyfinClient {
     private let appVersion: String
 
     var baseURL: URL?
+    /// Set with `baseURL` from the server it points at. The services read it where Emby's API
+    /// differs from Jellyfin's (Sodalite#51).
+    var serverKind: ServerKind = .jellyfin
     var accessToken: String? {
         didSet { if let accessToken { onAccessTokenSet?(accessToken) } }
     }
@@ -51,7 +54,7 @@ final class JellyfinClient {
         let headers = buildHeaders(requiresAuth: endpoint.requiresAuth)
         return try await httpClient.request(
             baseURL: baseURL,
-            endpoint: endpoint,
+            endpoint: dialect(endpoint),
             headers: headers,
             responseType: responseType
         )
@@ -66,7 +69,7 @@ final class JellyfinClient {
         let baseURL = try await admittedBaseURL()
         let headers = buildHeaders(requiresAuth: endpoint.requiresAuth)
         let (data, _) = try await httpClient.requestData(
-            baseURL: baseURL, endpoint: endpoint, headers: headers)
+            baseURL: baseURL, endpoint: dialect(endpoint), headers: headers)
         do {
             // Off the main actor, like HTTPClient.request (audit NET-204).
             return try await HTTPClient.decodeValue(from: data, using: decoder)
@@ -81,9 +84,14 @@ final class JellyfinClient {
         let headers = buildHeaders(requiresAuth: endpoint.requiresAuth)
         try await httpClient.request(
             baseURL: baseURL,
-            endpoint: endpoint,
+            endpoint: dialect(endpoint),
             headers: headers
         )
+    }
+
+    /// The endpoint as this server wants it: unchanged for Jellyfin, through `EmbyDialect` for Emby.
+    func dialect(_ endpoint: any APIEndpoint) -> any APIEndpoint {
+        serverKind == .emby ? EmbyDialect.adapt(endpoint) : endpoint
     }
 
     /// Every request waits here, the unauthenticated ones included: the stored-password login is one

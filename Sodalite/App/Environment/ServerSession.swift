@@ -56,6 +56,7 @@ final class ServerSession {
         routeGate?.reset()
         client.routeGate = routeGate
         client.baseURL = baseURL
+        client.serverKind = candidate.server.kind
         client.accessToken = candidate.credential.token
         let libraryService = JellyfinLibraryService(client: client)
         return ServerSession(
@@ -74,7 +75,7 @@ final class ServerSession {
     /// Loads `user` once; a server that is away gets asked again on the next refresh or route probe.
     func loadUserIfNeeded() async {
         guard !isActive, user == nil,
-              let loaded = try? await JellyfinAuthService(client: client).getCurrentUser() else { return }
+              let loaded = try? await JellyfinAuthService(client: client).getCurrentUser(userID: userID) else { return }
         user = loaded
     }
 

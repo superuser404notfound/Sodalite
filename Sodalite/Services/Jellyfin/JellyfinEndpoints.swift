@@ -8,6 +8,9 @@ enum JellyfinEndpoint: APIEndpoint {
     // Auth
     case authenticateByName(username: String, password: String)
     case currentUser
+    /// GET /Users/{id}: Emby's stand-in for /Users/Me (which it answers with 500) and, one id at a
+    /// time, for /Users (admin only on Emby). A non-admin token reads any user; a deleted one is 404.
+    case userByID(userID: String)
     /// Every user the server knows, unfiltered. Needs a token but no admin rights, and unlike
     /// /Users/Public it hides nobody (that one drops hidden, disabled, device- and network-restricted
     /// users), which is what makes it the one answer to "does this profile still exist".
@@ -124,6 +127,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Users/AuthenticateByName"
         case .currentUser:
             "/Users/Me"
+        case .userByID(let userID):
+            "/Users/\(userID)"
         case .sessionLogout:
             "/Sessions/Logout"
         case .allUsers:

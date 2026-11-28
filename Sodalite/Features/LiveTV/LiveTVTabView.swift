@@ -202,7 +202,7 @@ struct LiveTVTabView: View {
             sessionUser = nil
             if !source.isActive {
                 let client = dependencies.sessionRegistry.session(forServerID: source.serverID).client
-                sessionUser = try? await JellyfinAuthService(client: client).getCurrentUser()
+                sessionUser = try? await JellyfinAuthService(client: client).getCurrentUser(userID: source.userID)
             }
         }
         // The server is back within a running session (Sodalite#122): a guide whose load failed while it

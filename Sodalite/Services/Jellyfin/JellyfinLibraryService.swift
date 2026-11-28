@@ -68,17 +68,54 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     }
 
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
-        try await client.request(
+        let response = try await client.request(
             endpoint: JellyfinEndpoint.resumeItems(userID: userID, mediaType: mediaType, limit: limit),
             responseType: JellyfinItemsResponse.self
         )
+        guard client.serverKind == .emby else { return response }
+        return EmbyNextUp.resumableOnly(response)
     }
 
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
-        try await client.request(
-            endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: rewatching),
+        guard client.serverKind == .emby else {
+            return try await client.request(
+                endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: rewatching),
+                responseType: JellyfinItemsResponse.self
+            )
+        }
+        if let seriesID {
+            return try await embyNextUp(userID: userID, seriesID: seriesID, limit: limit)
+        }
+        // Emby's Next Up answers nothing without a series (measured on 4.10.2), so the row is the
+        // per-series answer for the series watched most recently.
+        let played = try await client.request(
+            endpoint: JellyfinEndpoint.items(userID: userID, query: EmbyNextUp.recentlyPlayedQuery(limit: limit)),
             responseType: JellyfinItemsResponse.self
         )
+        let seriesIDs = EmbyNextUp.seriesOrder(played.items, limit: limit)
+        let perSeries = await withTaskGroup(of: (Int, JellyfinItem?).self) { group in
+            for (index, id) in seriesIDs.enumerated() {
+                group.addTask {
+                    let next = try? await self.embyNextUp(userID: userID, seriesID: id, limit: 1).items.first
+                    return (index, next)
+                }
+            }
+            var found: [(Int, JellyfinItem?)] = []
+            for await pair in group { found.append(pair) }
+            return found
+        }
+        let items = EmbyNextUp.assemble(perSeries)
+        return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+    }
+
+    /// Emby's per-series Next Up hands back an episode in progress first; Jellyfin's row leaves
+    /// those to Continue Watching (`EnableResumable=false`), so it is dropped here too.
+    private func embyNextUp(userID: String, seriesID: String, limit: Int) async throws -> JellyfinItemsResponse {
+        let response = try await client.request(
+            endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: false),
+            responseType: JellyfinItemsResponse.self
+        )
+        return EmbyNextUp.dropInProgress(response)
     }
 
     func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {

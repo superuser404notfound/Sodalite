@@ -223,6 +223,7 @@ extension DependencyContainer {
         let client = JellyfinClient(httpClient: httpClient)
         client.onAccessTokenSet = { LogSecrets.register($0) }
         client.baseURL = base
+        client.serverKind = jellyfinClient.serverKind
         client.accessToken = token
         return JellyfinPlaybackService(client: client)
     }
@@ -238,6 +239,7 @@ extension DependencyContainer {
         let profile = activeProfileRef()
         let client = JellyfinClient(httpClient: httpClient)
         client.baseURL = live.baseURL
+        client.serverKind = live.serverKind
         client.accessToken = live.accessToken
         client.routeGate = live.routeGate
         client.baseURLSource = { [weak live] in live?.baseURL }

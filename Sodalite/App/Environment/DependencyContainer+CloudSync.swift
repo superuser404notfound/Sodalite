@@ -108,7 +108,8 @@ extension DependencyContainer {
                 name: payload.server.name,
                 internalURL: local.internalURL,
                 externalURL: local.externalURL,
-                version: payload.server.version
+                version: payload.server.version,
+                kind: payload.server.kind
             )
         } else {
             incoming = payload.server

@@ -11,26 +11,33 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     let internalURL: URL?
     let externalURL: URL?
     let version: String?
+    /// Jellyfin or Emby (Sodalite#51). A blob written before Emby support has no kind and decodes
+    /// as Jellyfin, which every stored server was until then.
+    let kind: ServerKind
 
     /// Primary URL for display and single-URL call sites; live routing goes
     /// through ServerRouteResolver instead.
     var url: URL { internalURL ?? externalURL! }
 
-    init(id: String, name: String, internalURL: URL?, externalURL: URL?, version: String? = nil) {
+    init(
+        id: String, name: String, internalURL: URL?, externalURL: URL?, version: String? = nil,
+        kind: ServerKind = .jellyfin
+    ) {
         precondition(internalURL != nil || externalURL != nil, "server needs at least one URL")
         self.id = id
         self.name = name
         self.internalURL = internalURL
         self.externalURL = externalURL
         self.version = version
+        self.kind = kind
     }
 
     /// Legacy convenience: classifies the single address into the matching slot.
-    init(id: String, name: String, url: URL, version: String? = nil) {
+    init(id: String, name: String, url: URL, version: String? = nil, kind: ServerKind = .jellyfin) {
         if ServerURLClassifier.isInternal(url) {
-            self.init(id: id, name: name, internalURL: url, externalURL: nil, version: version)
+            self.init(id: id, name: name, internalURL: url, externalURL: nil, version: version, kind: kind)
         } else {
-            self.init(id: id, name: name, internalURL: nil, externalURL: url, version: version)
+            self.init(id: id, name: name, internalURL: nil, externalURL: url, version: version, kind: kind)
         }
     }
 
@@ -48,7 +55,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, url, internalURL, externalURL, version
+        case id, name, url, internalURL, externalURL, version, kind
     }
 
     init(from decoder: Decoder) throws {
@@ -58,11 +65,13 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         let version = try container.decodeIfPresent(String.self, forKey: .version)
         let internalURL = try container.decodeIfPresent(URL.self, forKey: .internalURL)
         let externalURL = try container.decodeIfPresent(URL.self, forKey: .externalURL)
+        // An unknown value (a later kind synced from a newer build) falls back too.
+        let kind = (try? container.decodeIfPresent(ServerKind.self, forKey: .kind)) ?? .jellyfin
         if internalURL != nil || externalURL != nil {
-            self.init(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version)
+            self.init(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version, kind: kind)
         } else {
             let legacy = try container.decode(URL.self, forKey: .url)
-            self.init(id: id, name: name, url: legacy, version: version)
+            self.init(id: id, name: name, url: legacy, version: version, kind: kind)
         }
     }
 
@@ -74,6 +83,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         try container.encodeIfPresent(externalURL, forKey: .externalURL)
         try container.encode(url, forKey: .url)
         try container.encodeIfPresent(version, forKey: .version)
+        try container.encode(kind, forKey: .kind)
     }
 }
 
@@ -84,9 +94,18 @@ nonisolated struct JellyfinPublicServerInfo: Codable, Sendable {
     let id: String?
     let serverName: String?
     let version: String?
+    let productName: String?
+    /// Only read for whether it is there: Emby sends it (often empty), Jellyfin does not.
+    let remoteAddresses: [String]?
     enum CodingKeys: String, CodingKey {
         case id = "Id"
         case serverName = "ServerName"
         case version = "Version"
+        case productName = "ProductName"
+        case remoteAddresses = "RemoteAddresses"
+    }
+
+    var kind: ServerKind {
+        ServerKind.detect(productName: productName, version: version, hasRemoteAddresses: remoteAddresses != nil)
     }
 }

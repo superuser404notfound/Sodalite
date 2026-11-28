@@ -157,7 +157,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         ]
         let (data, _) = try await client.httpClient.requestData(
             baseURL: baseURL,
-            endpoint: try endpoint(payload),
+            endpoint: client.dialect(try endpoint(payload)),
             headers: headers
         )
 
@@ -190,21 +190,40 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     }
 
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {
+        var report = report
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionPlaying(report: report)
         )
     }
 
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {
+        var report = report
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionProgress(report: report)
         )
     }
 
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {
+        var report = report
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionStopped(report: report)
         )
+    }
+
+    /// Emby answers Playing and Progress with 400 when `PlaySessionId` is missing (measured on
+    /// 4.10.2), and a report without a PlaybackInfo before it (music, the offline handback) has none.
+    /// One stable id per device and item keeps start, progress and stop in one session. Jellyfin
+    /// keeps getting nil, as before.
+    private func sessionID(_ given: String?, itemID: String) -> String? {
+        guard given == nil, client.serverKind == .emby else { return given }
+        return Self.embyFallbackSessionID(deviceID: client.deviceID, itemID: itemID)
+    }
+
+    nonisolated static func embyFallbackSessionID(deviceID: String, itemID: String) -> String {
+        "sodalite-\(deviceID.prefix(8).lowercased())-\(itemID)"
     }
 
     func closeLiveStream(liveStreamID: String) async throws {

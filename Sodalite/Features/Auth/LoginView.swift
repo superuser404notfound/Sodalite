@@ -221,9 +221,11 @@ struct LoginView: View {
 
                     // Equal to Sign In here, not a link under it: typing a password with the remote
                     // is the slow way in, confirming a code on the phone the quick one.
-                    TVOnboardingPillButton(title: "auth.login.quickConnect") {
-                        showQuickConnect = true
-                        Task { await vm.startQuickConnect() }
+                    if offersQuickConnect {
+                        TVOnboardingPillButton(title: "auth.login.quickConnect") {
+                            showQuickConnect = true
+                            Task { await vm.startQuickConnect() }
+                        }
                     }
                 }
             }
@@ -289,10 +291,12 @@ struct LoginView: View {
                         Task { await vm.login() }
                     }
                     .disabled(!canSignIn(vm) && !vm.isLoading)
-                    OnboardingSecondaryButton(title: "auth.login.quickConnect") {
-                        focusedField = nil
-                        showQuickConnect = true
-                        Task { await vm.startQuickConnect() }
+                    if offersQuickConnect {
+                        OnboardingSecondaryButton(title: "auth.login.quickConnect") {
+                            focusedField = nil
+                            showQuickConnect = true
+                            Task { await vm.startQuickConnect() }
+                        }
                     }
                 }
             }
@@ -377,6 +381,9 @@ struct LoginView: View {
     }
 
     @ViewBuilder
+    /// Emby has no Quick Connect, only Emby Connect through its own cloud (Sodalite#51).
+    private var offersQuickConnect: Bool { server.kind != .emby }
+
     private func loginFormSection(vm: LoginViewModel) -> some View {
         VStack(spacing: 20) {
             // Username already shown above when picked from the user-grid.
@@ -412,16 +419,18 @@ struct LoginView: View {
             .buttonStyle(SettingsTileButtonStyle(isProminent: true))
             .disabled(vm.isLoading || vm.username.trimmingCharacters(in: .whitespaces).isEmpty)
 
-            Button {
-                showQuickConnect = true
-                Task { await vm.startQuickConnect() }
-            } label: {
-                Text("auth.login.quickConnect")
-                    .font(.body)
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 12)
+            if offersQuickConnect {
+                Button {
+                    showQuickConnect = true
+                    Task { await vm.startQuickConnect() }
+                } label: {
+                    Text("auth.login.quickConnect")
+                        .font(.body)
+                        .padding(.horizontal, 32)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(SettingsTileButtonStyle())
             }
-            .buttonStyle(SettingsTileButtonStyle())
         }
         .frame(maxWidth: 500)
     }

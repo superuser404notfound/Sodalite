@@ -56,7 +56,7 @@ extension DependencyContainer {
         let superseded = SessionCheck.unreachable(CancellationError())
 
         do {
-            let user = try await jellyfinAuthService.getCurrentUser()
+            let user = try await jellyfinAuthService.getCurrentUser(userID: userID)
             return isActiveProfile(profile) ? .valid(user) : superseded
         } catch APIError.unauthorized {
             guard isActiveProfile(profile) else { return superseded }
@@ -242,7 +242,8 @@ extension DependencyContainer {
 
         let serverUserIDs: [String]
         do {
-            serverUserIDs = try await jellyfinAuthService.getAllUsers().map(\.id)
+            serverUserIDs = try await jellyfinAuthService.getAllUserIDs(
+                candidateIDs: listRememberedUsers(serverID: server.id).map(\.id))
             lastProfileReconcile[server.id] = .now
         } catch APIError.unauthorized {
             // Deleting a user takes its tokens with it, so the table can come back refused instead
