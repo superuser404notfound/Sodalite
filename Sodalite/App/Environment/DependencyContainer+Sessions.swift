@@ -212,6 +212,11 @@ extension DependencyContainer {
         return session.isActive ? (jellyfinMusicService, activeUserID) : (session.musicService, session.userID)
     }
 
+    /// Jellyfin or Emby for the server an item came from (Sodalite#51).
+    func serverKind(for item: JellyfinItem) -> ServerKind {
+        sessionRegistry.session(forServerID: item.serverID).client.serverKind
+    }
+
     // MARK: - Session-bound reports (audit LTM-201, LTM-R201)
 
     /// A playback service on a client of its own that carries the active session's address and

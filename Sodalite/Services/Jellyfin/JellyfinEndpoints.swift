@@ -81,6 +81,9 @@ enum JellyfinEndpoint: APIEndpoint {
     /// Sodalite#81: read and write one item's UserData, so offline progress can be handed back.
     case userItemData(itemID: String, userID: String)
     case updateUserItemData(itemID: String, userID: String, payload: JSONValue)
+    /// POST /Users/{u}/Items/{i}/UserData, Emby's only UserData write. It replaces the whole record
+    /// (measured on 4.10.2: a position-only body cleared Played), so the payload is always a merge.
+    case embyUpdateUserData(itemID: String, userID: String, payload: JSONValue)
     /// Sets the user's 0 to 10 rating to nil. The UserData POST cannot: it only writes fields that
     /// arrive with a value.
     case clearUserRating(itemID: String, userID: String)
@@ -201,6 +204,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/UserItems/\(itemID)/UserData"
         case .clearUserRating(let itemID, _):
             "/UserItems/\(itemID)/Rating"
+        case .embyUpdateUserData(let itemID, let userID, _):
+            "/Users/\(userID)/Items/\(itemID)/UserData"
         case .unmarkPlayed(let userID, let itemID):
             "/Users/\(userID)/PlayedItems/\(itemID)"
         case .mediaSegments(let itemID):
@@ -257,7 +262,7 @@ enum JellyfinEndpoint: APIEndpoint {
     var method: HTTPMethod {
         switch self {
         case .authenticateByName, .quickConnectInitiate, .quickConnectAuthenticate, .markFavorite,
-             .markPlayed, .sessionLogout, .updateUserItemData,
+             .markPlayed, .sessionLogout, .updateUserItemData, .embyUpdateUserData,
              .playbackInfo, .livePlaybackInfo,
              .sessionPlaying, .sessionProgress, .sessionStopped,
              .closeLiveStream,
@@ -571,7 +576,7 @@ enum JellyfinEndpoint: APIEndpoint {
             QuickConnectAuthBody(secret: secret)
         case .playbackInfo(_, _, let payload), .livePlaybackInfo(_, _, _, let payload, _):
             payload
-        case .updateUserItemData(_, _, let payload):
+        case .updateUserItemData(_, _, let payload), .embyUpdateUserData(_, _, let payload):
             payload
         case .sessionPlaying(let report):
             report

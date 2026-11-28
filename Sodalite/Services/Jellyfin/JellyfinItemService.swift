@@ -161,6 +161,9 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
     }
 
     func setRating(userID: String, itemID: String, rating: Double?) async throws {
+        // Emby stores no readable rating (see ServerKind.supportsUserRating); a write would only
+        // cost a full UserData round trip for nothing.
+        guard client.serverKind.supportsUserRating else { return }
         guard let rating else {
             try await client.request(endpoint: JellyfinEndpoint.clearUserRating(itemID: itemID, userID: userID))
             return
@@ -172,6 +175,10 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
     }
 
     func clearPlaybackPosition(userID: String, itemID: String) async throws {
+        if client.serverKind == .emby {
+            try await embyWriteUserData(itemID: itemID, userID: userID, patch: ["PlaybackPositionTicks": .number(0)])
+            return
+        }
         let payload = try JSONValue(jsonObject: ["PlaybackPositionTicks": 0])
         try await client.request(endpoint: JellyfinEndpoint.updateUserItemData(itemID: itemID, userID: userID, payload: payload))
     }
@@ -183,15 +190,67 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
 
 extension JellyfinItemService: UserItemDataServing {
     func userData(itemID: String, userID: String) async throws -> UserItemData {
-        try await client.request(endpoint: JellyfinEndpoint.userItemData(itemID: itemID, userID: userID), responseType: UserItemData.self)
+        guard client.serverKind == .emby else {
+            return try await client.request(endpoint: JellyfinEndpoint.userItemData(itemID: itemID, userID: userID), responseType: UserItemData.self)
+        }
+        // No UserData GET on Emby; the item carries it.
+        let item = try await client.request(
+            endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
+            responseType: EmbyItemUserData.self
+        )
+        return try JSONDecoder().decode(UserItemData.self, from: JSONEncoder().encode(item.raw))
     }
 
     func updateUserData(itemID: String, userID: String, positionTicks: Int64, played: Bool, lastPlayed: Date) async throws {
+        if client.serverKind == .emby {
+            try await embyWriteUserData(itemID: itemID, userID: userID, patch: [
+                "PlaybackPositionTicks": .number(Double(positionTicks)),
+                "Played": .bool(played),
+                "LastPlayedDate": .string(JellyfinDate.format(lastPlayed)),
+            ])
+            return
+        }
         let payload = try JSONValue(jsonObject: [
             "PlaybackPositionTicks": positionTicks,
             "Played": played,
             "LastPlayedDate": JellyfinDate.format(lastPlayed),
         ])
         try await client.request(endpoint: JellyfinEndpoint.updateUserItemData(itemID: itemID, userID: userID, payload: payload))
+    }
+}
+
+extension JellyfinItemService {
+    /// Emby replaces the whole UserData record on every write, so the current one is read first and
+    /// the patch laid over it. Favorite, play count and the rest survive that way.
+    fileprivate func embyWriteUserData(itemID: String, userID: String, patch: [String: JSONValue]) async throws {
+        let current = try await client.request(
+            endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
+            responseType: EmbyItemUserData.self
+        )
+        let payload = EmbyItemUserData.merged(current.raw, patch: patch)
+        try await client.request(endpoint: JellyfinEndpoint.embyUpdateUserData(itemID: itemID, userID: userID, payload: payload))
+    }
+}
+
+/// An item's `UserData` kept as raw JSON, so an Emby write can send back every field it got.
+nonisolated struct EmbyItemUserData: Decodable, Sendable {
+    let raw: [String: JSONValue]
+
+    enum CodingKeys: String, CodingKey { case userData = "UserData" }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        raw = try container.decodeIfPresent([String: JSONValue].self, forKey: .userData) ?? [:]
+    }
+
+    init(raw: [String: JSONValue]) { self.raw = raw }
+
+    /// `PlayedPercentage` is derived from the position, so a stale one is dropped when the
+    /// position changes; the server works it out again.
+    static func merged(_ current: [String: JSONValue], patch: [String: JSONValue]) -> JSONValue {
+        var out = current
+        if patch["PlaybackPositionTicks"] != nil { out["PlayedPercentage"] = nil }
+        for (key, value) in patch { out[key] = value }
+        return .object(out)
     }
 }
