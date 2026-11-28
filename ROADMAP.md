@@ -29,14 +29,15 @@ The search field itself is settled. On Apple TV the tab runs on the system searc
 Store and the Apple TV app use), with dictation, the system keyboard and system focus handling, so
 the browse screen goes into the empty space under its keyboard.
 
-### Plex and Silo servers ([#51](https://github.com/superuser404notfound/Sodalite/issues/51))
+### Plex servers, and Silo's own features ([#51](https://github.com/superuser404notfound/Sodalite/issues/51))
 
-Sodalite gets more kinds of server next to Jellyfin and Emby: Plex, and Silo with its own features
-rather than through the Jellyfin side door.
+Sodalite gets Plex next to Jellyfin, Emby and Silo, and Silo servers get what only Silo's own API
+offers: subtitle search and download, finding the server on the network, and track picks shared with
+Silo's own apps.
 
-Plex is the larger piece, because its API shares nothing with Jellyfin's or Emby's. Silo already
-works today through its Jellyfin compatibility layer, except subtitle search, which that layer does
-not answer yet. A native Silo path would be about the things the compatibility layer leaves out.
+Plex is the larger piece, because its API shares nothing with Jellyfin's or Emby's. Silo works
+through its Jellyfin compatibility layer since 1.2. Its own API needs a second sign-in on another
+port, which is why those parts come separately.
 
 ## Considering
 

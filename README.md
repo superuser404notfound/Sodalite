@@ -36,7 +36,7 @@
 
 ## What it is
 
-Sodalite plays your [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
+Sodalite plays your [Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Silo](https://siloserver.org) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
 
 It plays your files directly, in the quality they were made in, so your server rarely has to convert anything. And it has [Seerr](https://github.com/seerr-team/seerr) built in: when something is missing, you request it from inside the app.
 
@@ -87,6 +87,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
+| Silo server | a current build with its Jellyfin compatibility on (Silo is pre-release; tested against the build of 2026-11-28) |
 | Seerr (optional) | 2.0 or later |
 
 An Apple TV HD runs the app too, but 4K HDR needs the 4K model. iPhone and iPad show HDR on their own screen.
@@ -128,14 +129,33 @@ Almost everything works the same. Where Emby works differently, Sodalite does it
 
 Continue Watching on Emby shows one episode per series, the one you watched last, because that is what Emby's server sends. Emby servers can be combined with Jellyfin servers on one Home.
 
+## Silo servers
+
+Sodalite talks to [Silo](https://siloserver.org) through Silo's Jellyfin compatibility layer, the port that Jellyfin apps use (8096 by default). Type that address; Silo does not answer the network search Sodalite uses, so it is not found automatically. Sodalite recognises Silo after the first connect and handles the spots where Silo answers differently from Jellyfin.
+
+Silo lists no users before sign-in. Sign in as `account#profile` to pick a household profile, and add a profile PIN after the password as `password#PIN`. Quick Connect works too, and there you pick the profile in Silo itself.
+
+| | On Silo |
+|---|---|
+| Sign in, Home rows, libraries, search, playback, resume, watched, favorites | ✓ |
+| Skip Intro, Skip Credits, Skip Recap | ✓, from Silo's markers |
+| Studio and streaming rows | ✓ |
+| Filters | genres, parental ratings, years, studios and languages. Features, video type and series status are hidden, because Silo ignores them |
+| Sort by runtime | no, Silo does not sort by it |
+| Next Up for finished shows (rewatching) | no, Silo ignores the setting, so it is hidden |
+| Subtitle search and download | no, Silo has it only in its own API, not in the Jellyfin one |
+| Live TV, recordings, music, playlists, deleting media | no, Silo does not serve them to Jellyfin apps |
+| Your own rating | no, Silo refuses it |
+| Picture subtitles (PGS, DVD) while transcoding | no, Silo burns them in or serves no file for them |
+
 ## Features
 
 Every feature is free. Settings are named as they appear in the app.
 
 ### Browse and discover
 
-- **Finds your server**: Jellyfin and Emby servers on your network are found automatically, or you type the address.
-- **Several servers**: keep more than one Jellyfin or Emby server and switch without logging out (Settings → Servers).
+- **Finds your server**: Jellyfin and Emby servers on your network are found automatically, or you type the address. A Silo server is added by its address, see [Silo servers](#silo-servers).
+- **Several servers**: keep more than one Jellyfin, Emby or Silo server and switch without logging out (Settings → Servers).
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.
@@ -148,7 +168,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Arrange My Media**: Customize Home sets the order of your libraries and hides the ones you do not need, also across combined servers.
 - **All Movies and All Series tiles**: once you have two movie or two series libraries, on one server or across combined ones, My Media gets a tile that opens all of them in one grid. When two servers share a library name, each tile shows its server in the corner.
 - **Libraries**: Movies, Series and Collections as poster grids, with an All / Unwatched / Watched filter. Sort by title, release date, date added, rating or runtime; the sort is remembered per library and synced. Movies can be grouped into collections, following your server's setting or your own.
-- **Filters**: every library grid has a Filter button next to Shuffle and Sort, with the groups Jellyfin's web client offers. Favorites and Continue Watching, features (subtitles, trailers, extras, theme songs and videos), video type (SD, HD, 4K, 3D, DVD, Blu-ray, ISO), genres, parental ratings, tags, years, studios, audio and subtitle languages, and series status on grids with shows. The lists come from the library you opened, and a group your server has nothing for stays hidden. Long lists such as Tags and Studios have a search field and run A to Z. Play/Pause on Apple TV, or Done elsewhere, closes the menu from any page and applies it.
+- **Filters**: every library grid has a Filter button next to Shuffle and Sort, with the groups Jellyfin's web client offers. Favorites and Continue Watching, features (subtitles, trailers, extras, theme songs and videos), video type (SD, HD, 4K, 3D, DVD, Blu-ray, ISO), genres, parental ratings, tags, years, studios, audio and subtitle languages, and series status on grids with shows. The lists come from the library you opened, and a group your server has nothing for stays hidden. On Silo the groups Silo ignores are left out. Long lists such as Tags and Studios have a search field and run A to Z. Play/Pause on Apple TV, or Done elsewhere, closes the menu from any page and applies it.
 - **How filters combine**: they narrow on top of All / Unwatched / Watched, and Shuffle plays from what is left. Values inside one group match any of them. Features are the exception: a title needs every feature you tick, and 3D narrows whatever video type you picked next to it. A library opens unfiltered again next time. Audio and subtitle languages show up only when your server lists them.
 - **Library buttons on a narrow screen**: where Shuffle, Sort and Filter do not fit with their labels (an upright iPhone in some languages), they show as icons. Filter keeps its count while a filter is on.
 - **A to Z rail**: every grid sorted by title has a letter rail on its edge, small libraries and combined servers included. Tap or drag a letter on iPhone and iPad, move onto it on Apple TV. The cards shrink a few points so the rail never costs a column.
@@ -164,7 +184,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Title logos and full-bleed artwork**: title logos over the backdrop, full episode synopses, and a page that keeps text readable as you scroll. Both switchable in Appearance.
 - **Watched status**: mark movies, episodes, seasons or whole series as watched or unwatched. Part-watched cards show the time left.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
-- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored in Jellyfin, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
+- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored in Jellyfin, so other tools can read it, and an optional star shows it on cards. Not on Emby or Silo, see [Emby servers](#emby-servers) and [Silo servers](#silo-servers).
 - **Cast and filmography**: open anyone in the cast to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
 - **Delete from the app**: remove movies, series or seasons from your server, and optionally the matching Radarr / Sonarr entries through Seerr.
 - **Fast images**: posters and backdrops load before you reach them.

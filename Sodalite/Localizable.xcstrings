@@ -10614,157 +10614,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadejte adresu svého serveru Jellyfin nebo Emby"
+            "value" : "Zadejte adresu svého serveru Jellyfin, Emby nebo Silo"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indtast adressen på din Jellyfin- eller Emby-server"
+            "value" : "Indtast adressen på din Jellyfin-, Emby- eller Silo-server"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib die Adresse deines Jellyfin- oder Emby-Servers ein"
+            "value" : "Gib die Adresse deines Jellyfin-, Emby- oder Silo-Servers ein"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εισαγάγετε τη διεύθυνση του διακομιστή Jellyfin ή Emby σας"
+            "value" : "Εισαγάγετε τη διεύθυνση του διακομιστή Jellyfin, Emby ή Silo σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the address of your Jellyfin or Emby server"
+            "value" : "Enter the address of your Jellyfin, Emby or Silo server"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la dirección de tu servidor Jellyfin o Emby"
+            "value" : "Introduce la dirección de tu servidor Jellyfin, Emby o Silo"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syötä Jellyfin- tai Emby-palvelimesi osoite"
+            "value" : "Syötä Jellyfin-, Emby- tai Silo-palvelimesi osoite"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrez l'adresse de votre serveur Jellyfin ou Emby"
+            "value" : "Entrez l'adresse de votre serveur Jellyfin, Emby ou Silo"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unesite adresu svog Jellyfin ili Emby servera"
+            "value" : "Unesite adresu svog Jellyfin, Emby ili Silo servera"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add meg a Jellyfin vagy Emby szervered címét"
+            "value" : "Add meg a Jellyfin, Emby vagy Silo szervered címét"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci l'indirizzo del tuo server Jellyfin o Emby"
+            "value" : "Inserisci l'indirizzo del tuo server Jellyfin, Emby o Silo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JellyfinまたはEmbyサーバーのアドレスを入力してください"
+            "value" : "Jellyfin、Emby、またはSiloサーバーのアドレスを入力してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 또는 Emby 서버 주소를 입력하세요"
+            "value" : "Jellyfin, Emby 또는 Silo 서버 주소를 입력하세요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv inn adressen til Jellyfin- eller Emby-serveren din"
+            "value" : "Skriv inn adressen til Jellyfin-, Emby- eller Silo-serveren din"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer het adres van je Jellyfin- of Emby-server in"
+            "value" : "Voer het adres van je Jellyfin-, Emby- of Silo-server in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wprowadź adres serwera Jellyfin lub Emby"
+            "value" : "Wprowadź adres serwera Jellyfin, Emby lub Silo"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insira o endereço do seu servidor Jellyfin ou Emby"
+            "value" : "Insira o endereço do seu servidor Jellyfin, Emby ou Silo"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza o endereço do seu servidor Jellyfin ou Emby"
+            "value" : "Introduza o endereço do seu servidor Jellyfin, Emby ou Silo"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introdu adresa serverului tău Jellyfin sau Emby"
+            "value" : "Introdu adresa serverului tău Jellyfin, Emby sau Silo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите адрес вашего сервера Jellyfin или Emby"
+            "value" : "Введите адрес вашего сервера Jellyfin, Emby или Silo"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadajte adresu vášho servera Jellyfin alebo Emby"
+            "value" : "Zadajte adresu vášho servera Jellyfin, Emby alebo Silo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange adressen till din Jellyfin- eller Emby-server"
+            "value" : "Ange adressen till din Jellyfin-, Emby- eller Silo-server"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin veya Emby sunucunuzun adresini girin"
+            "value" : "Jellyfin, Emby veya Silo sunucunuzun adresini girin"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть адресу вашого сервера Jellyfin або Emby"
+            "value" : "Введіть адресу вашого сервера Jellyfin, Emby або Silo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入您的 Jellyfin 或 Emby 服务器地址"
+            "value" : "输入您的 Jellyfin、Emby 或 Silo 服务器地址"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入您的 Jellyfin 或 Emby 伺服器位址"
+            "value" : "輸入您的 Jellyfin、Emby 或 Silo 伺服器位址"
           }
         }
       }
@@ -11746,157 +11746,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začněte připojením svého serveru Jellyfin nebo Emby."
+            "value" : "Začněte připojením svého serveru Jellyfin, Emby nebo Silo."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbind din Jellyfin- eller Emby-server for at komme i gang."
+            "value" : "Forbind din Jellyfin-, Emby- eller Silo-server for at komme i gang."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde deinen Jellyfin- oder Emby-Server, um loszulegen."
+            "value" : "Verbinde deinen Jellyfin-, Emby- oder Silo-Server, um loszulegen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συνδέστε τον διακομιστή Jellyfin ή Emby σας για να ξεκινήσετε."
+            "value" : "Συνδέστε τον διακομιστή Jellyfin, Emby ή Silo σας για να ξεκινήσετε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect your Jellyfin or Emby server to get started."
+            "value" : "Connect your Jellyfin, Emby or Silo server to get started."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta tu servidor de Jellyfin o Emby para empezar."
+            "value" : "Conecta tu servidor de Jellyfin, Emby o Silo para empezar."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aloita yhdistämällä Jellyfin- tai Emby-palvelimesi."
+            "value" : "Aloita yhdistämällä Jellyfin-, Emby- tai Silo-palvelimesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez votre serveur Jellyfin ou Emby pour commencer."
+            "value" : "Connectez votre serveur Jellyfin, Emby ou Silo pour commencer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povežite svoj Jellyfin ili Emby poslužitelj za početak."
+            "value" : "Povežite svoj Jellyfin, Emby ili Silo poslužitelj za početak."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A kezdéshez csatlakoztassa a Jellyfin- vagy Emby-szerverét."
+            "value" : "A kezdéshez csatlakoztassa a Jellyfin-, Emby- vagy Silo-szerverét."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega il tuo server Jellyfin o Emby per iniziare."
+            "value" : "Collega il tuo server Jellyfin, Emby o Silo per iniziare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JellyfinまたはEmbyサーバーに接続して始めましょう。"
+            "value" : "Jellyfin、Emby、またはSiloサーバーに接続して始めましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하려면 Jellyfin 또는 Emby 서버를 연결하세요."
+            "value" : "시작하려면 Jellyfin, Emby 또는 Silo 서버를 연결하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koble til Jellyfin- eller Emby-serveren din for å komme i gang."
+            "value" : "Koble til Jellyfin-, Emby- eller Silo-serveren din for å komme i gang."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbind je Jellyfin- of Emby-server om te beginnen."
+            "value" : "Verbind je Jellyfin-, Emby- of Silo-server om te beginnen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz swój serwer Jellyfin lub Emby, aby zacząć."
+            "value" : "Połącz swój serwer Jellyfin, Emby lub Silo, aby zacząć."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte seu servidor Jellyfin ou Emby para começar."
+            "value" : "Conecte seu servidor Jellyfin, Emby ou Silo para começar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue o seu servidor Jellyfin ou Emby para começar."
+            "value" : "Ligue o seu servidor Jellyfin, Emby ou Silo para começar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectează serverul Jellyfin sau Emby pentru a începe."
+            "value" : "Conectează serverul Jellyfin, Emby sau Silo pentru a începe."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите свой сервер Jellyfin или Emby, чтобы начать."
+            "value" : "Подключите свой сервер Jellyfin, Emby или Silo, чтобы начать."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začnite pripojením svojho servera Jellyfin alebo Emby."
+            "value" : "Začnite pripojením svojho servera Jellyfin, Emby alebo Silo."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anslut din Jellyfin- eller Emby-server för att komma igång."
+            "value" : "Anslut din Jellyfin-, Emby- eller Silo-server för att komma igång."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlamak için Jellyfin veya Emby sunucunuzu bağlayın."
+            "value" : "Başlamak için Jellyfin, Emby veya Silo sunucunuzu bağlayın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підключіть свій сервер Jellyfin або Emby, щоб почати."
+            "value" : "Підключіть свій сервер Jellyfin, Emby або Silo, щоб почати."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "连接你的 Jellyfin 或 Emby 服务器即可开始。"
+            "value" : "连接你的 Jellyfin、Emby 或 Silo 服务器即可开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連接你的 Jellyfin 或 Emby 伺服器即可開始。"
+            "value" : "連接你的 Jellyfin、Emby 或 Silo 伺服器即可開始。"
           }
         }
       }
@@ -79039,6 +79039,330 @@
         }
       }
     },
+    "changelog.1_2_0.silo.body" : {
+      "comment" : "What's New body for Silo server support in 1.2.0. Keep account#profile and Quick Connect as written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite nyní pozná server Silo a obchází místa, kde se jeho podpora Jellyfinu liší: řady studií a streamovacích služeb, pořadí naposledy sledovaného, pokračování na stránce seriálu a titulky. Přihlaste se jako účet#profil nebo přes Quick Connect. Vyhledávání titulků, živé vysílání, hudba a vlastní hodnocení na Silu nejsou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite genkender nu Silo-servere og kommer uden om de steder, hvor Silos Jellyfin-understøttelse afviger: studie- og streamingrækker, rækkefølgen for senest set, fortsæt på seriesiden og undertekster. Log ind som konto#profil eller med Quick Connect. Søgning efter undertekster, live-tv, musik og egne bedømmelser findes ikke på Silo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite erkennt jetzt Silo-Server und umgeht die Stellen, an denen Silos Jellyfin-Unterstützung abweicht: Studio- und Streaming-Reihen, die Reihenfolge von zuletzt Gesehenem, Fortsetzen auf der Serienseite und Untertitel. Melde dich mit Konto#Profil oder per Quick Connect an. Untertitelsuche, Live-TV, Musik und eigene Bewertungen gibt es auf Silo nicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Sodalite αναγνωρίζει πλέον τους διακομιστές Silo και παρακάμπτει τα σημεία όπου η υποστήριξη Jellyfin του Silo διαφέρει: σειρές στούντιο και υπηρεσιών streaming, σειρά των πρόσφατα προβεβλημένων, συνέχιση στη σελίδα της σειράς και υπότιτλοι. Συνδεθείτε ως λογαριασμός#προφίλ ή με το Quick Connect. Αναζήτηση υποτίτλων, ζωντανή TV, μουσική και δικές σας βαθμολογίες δεν υπάρχουν στο Silo."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite now recognises Silo servers and works around the places where Silo's Jellyfin support differs: studio and streaming rows, the order of recently watched, resume on the series page and subtitles. Sign in as account#profile or with Quick Connect. Subtitle search, Live TV, music and your own ratings are not available on Silo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ahora reconoce los servidores Silo y sortea los puntos en los que su compatibilidad con Jellyfin es distinta: filas de estudios y plataformas, el orden de lo visto recientemente, reanudar desde la página de la serie y los subtítulos. Inicia sesión como cuenta#perfil o con Quick Connect. En Silo no hay búsqueda de subtítulos, TV en directo, música ni valoraciones propias."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite tunnistaa nyt Silo-palvelimet ja kiertää kohdat, joissa Silon Jellyfin-tuki poikkeaa: studio- ja suoratoistorivit, viimeksi katsottujen järjestys, jatkaminen sarjan sivulta ja tekstitykset. Kirjaudu muodossa tili#profiili tai Quick Connectilla. Tekstitysten haku, suora TV, musiikki ja omat arviot eivät ole Silossa käytettävissä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite reconnaît désormais les serveurs Silo et contourne les endroits où la compatibilité Jellyfin de Silo diffère : rangées de studios et de plateformes, ordre des derniers visionnages, reprise depuis la page de la série et sous-titres. Connectez-vous avec compte#profil ou par Quick Connect. La recherche de sous-titres, la TV en direct, la musique et vos propres notes ne sont pas disponibles sur Silo."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite sada prepoznaje Silo poslužitelje i zaobilazi mjesta na kojima se Silova podrška za Jellyfin razlikuje: retke studija i streaming servisa, redoslijed nedavno gledanog, nastavak na stranici serije i titlove. Prijavite se kao račun#profil ili putem Quick Connecta. Pretraga titlova, TV uživo, glazba i vlastite ocjene na Silu nisu dostupni."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Sodalite mostantól felismeri a Silo-szervereket, és megkerüli azokat a pontokat, ahol a Silo Jellyfin-támogatása eltér: stúdió- és streamingsorok, a legutóbb nézettek sorrendje, folytatás a sorozat oldaláról és a feliratok. Jelentkezz be fiók#profil formában vagy Quick Connecttel. Feliratkeresés, élő TV, zene és saját értékelés Silón nincs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ora riconosce i server Silo e aggira i punti in cui il supporto Jellyfin di Silo è diverso: righe di studi e piattaforme, ordine dei visti di recente, ripresa dalla pagina della serie e sottotitoli. Accedi come account#profilo o con Quick Connect. Ricerca sottotitoli, TV in diretta, musica e valutazioni personali non sono disponibili su Silo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite は Silo サーバーを認識し、Silo の Jellyfin 対応が異なる箇所に対応するようになりました: スタジオと配信サービスの列、最近視聴した順、シリーズページからの再開、字幕。アカウント#プロフィールの形式か Quick Connect でサインインしてください。字幕検索、ライブ TV、音楽、自分の評価は Silo では使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 Sodalite가 Silo 서버를 인식하고 Silo의 Jellyfin 지원이 다른 부분을 처리합니다: 스튜디오와 스트리밍 줄, 최근 시청 순서, 시리즈 페이지에서 이어 보기, 자막. 계정#프로필 형식이나 Quick Connect로 로그인하세요. 자막 검색, 실시간 TV, 음악, 내 평점은 Silo에서 사용할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite gjenkjenner nå Silo-servere og går rundt stedene der Silos Jellyfin-støtte avviker: studio- og strømmerader, rekkefølgen for nylig sett, fortsett fra seriesiden og undertekster. Logg inn som konto#profil eller med Quick Connect. Søk etter undertekster, direkte-TV, musikk og egne vurderinger finnes ikke på Silo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite herkent nu Silo-servers en werkt om de plekken heen waar Silo's Jellyfin-ondersteuning afwijkt: studio- en streamingrijen, de volgorde van onlangs bekeken, verder kijken vanaf de seriepagina en ondertitels. Log in als account#profiel of met Quick Connect. Ondertitels zoeken, live-tv, muziek en eigen beoordelingen zijn er op Silo niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite rozpoznaje teraz serwery Silo i omija miejsca, w których obsługa Jellyfin w Silo działa inaczej: rzędy studiów i serwisów streamingowych, kolejność ostatnio oglądanych, wznawianie ze strony serialu i napisy. Zaloguj się jako konto#profil albo przez Quick Connect. Wyszukiwanie napisów, telewizja na żywo, muzyka i własne oceny nie są dostępne w Silo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite agora reconhece servidores Silo e contorna os pontos em que o suporte a Jellyfin do Silo é diferente: fileiras de estúdios e streaming, a ordem dos assistidos recentemente, continuar pela página da série e legendas. Entre como conta#perfil ou com Quick Connect. Busca de legendas, TV ao vivo, música e suas próprias notas não estão disponíveis no Silo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite reconhece agora servidores Silo e contorna os pontos em que o suporte Jellyfin do Silo é diferente: filas de estúdios e streaming, a ordem dos vistos recentemente, retomar a partir da página da série e legendas. Inicie sessão como conta#perfil ou com Quick Connect. Pesquisa de legendas, TV em direto, música e as suas próprias classificações não estão disponíveis no Silo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite recunoaște acum serverele Silo și ocolește locurile în care suportul Jellyfin al Silo diferă: rândurile de studiouri și servicii de streaming, ordinea celor văzute recent, reluarea din pagina serialului și subtitrările. Conectează-te ca cont#profil sau cu Quick Connect. Căutarea de subtitrări, TV live, muzica și propriile evaluări nu sunt disponibile pe Silo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite теперь распознаёт серверы Silo и обходит места, где поддержка Jellyfin в Silo отличается: ряды студий и стриминговых сервисов, порядок недавно просмотренного, продолжение со страницы сериала и субтитры. Входите как аккаунт#профиль или через Quick Connect. Поиск субтитров, прямой эфир, музыка и собственные оценки в Silo недоступны."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite teraz rozpozná servery Silo a obchádza miesta, kde sa podpora Jellyfinu v Sile líši: rady štúdií a streamovacích služieb, poradie naposledy pozeraného, pokračovanie zo stránky seriálu a titulky. Prihláste sa ako účet#profil alebo cez Quick Connect. Vyhľadávanie titulkov, živé vysielanie, hudba a vlastné hodnotenia na Sile nie sú."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite känner nu igen Silo-servrar och går runt de ställen där Silos Jellyfin-stöd skiljer sig: studio- och streamingrader, ordningen för senast sett, fortsätt från seriesidan och undertexter. Logga in som konto#profil eller med Quick Connect. Sökning efter undertexter, live-tv, musik och egna betyg finns inte på Silo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite artık Silo sunucularını tanıyor ve Silo'nun Jellyfin desteğinin farklı olduğu yerleri aşıyor: stüdyo ve yayın hizmeti sıraları, son izlenenlerin sırası, dizi sayfasından devam etme ve altyazılar. hesap#profil olarak ya da Quick Connect ile giriş yapın. Altyazı arama, canlı TV, müzik ve kendi puanlarınız Silo'da yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite тепер розпізнає сервери Silo й обходить місця, де підтримка Jellyfin у Silo відрізняється: ряди студій і стримінгових сервісів, порядок нещодавно переглянутого, продовження зі сторінки серіалу та субтитри. Входьте як обліковий_запис#профіль або через Quick Connect. Пошук субтитрів, пряме ТБ, музика й власні оцінки в Silo недоступні."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 现在能识别 Silo 服务器，并绕开 Silo 的 Jellyfin 兼容层与 Jellyfin 不同的地方：工作室和流媒体行、最近观看的顺序、从剧集页面继续播放以及字幕。请以“账户#配置文件”的形式或通过 Quick Connect 登录。Silo 上没有字幕搜索、电视直播、音乐和个人评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 現在能辨識 Silo 伺服器，並繞開 Silo 的 Jellyfin 相容層與 Jellyfin 不同之處：工作室與串流服務列、最近觀看的順序、從影集頁面繼續播放以及字幕。請以「帳號#設定檔」的形式或透過 Quick Connect 登入。Silo 上沒有字幕搜尋、電視直播、音樂和個人評分。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.silo.title" : {
+      "comment" : "What's New title for Silo server support in 1.2.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστές Silo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-palvelimet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveurs Silo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo poslužitelji"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-szerverek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Silo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo サーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 서버"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servers"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwery Silo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servere Silo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверы Silo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo sunucuları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервери Silo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 伺服器"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.smartFill.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -138804,157 +139128,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte své servery Jellyfin a Emby"
+            "value" : "Spravujte své servery Jellyfin, Emby a Silo"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer dine Jellyfin- og Emby-servere"
+            "value" : "Administrer dine Jellyfin-, Emby- og Silo-servere"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwalte deine Jellyfin- und Emby-Server"
+            "value" : "Verwalte deine Jellyfin-, Emby- und Silo-Server"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαχείριση των διακομιστών Jellyfin και Emby σας"
+            "value" : "Διαχείριση των διακομιστών Jellyfin, Emby και Silo σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage your Jellyfin and Emby servers"
+            "value" : "Manage your Jellyfin, Emby and Silo servers"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestiona tus servidores de Jellyfin y Emby"
+            "value" : "Gestiona tus servidores de Jellyfin, Emby y Silo"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallinnoi Jellyfin- ja Emby-palvelimiasi"
+            "value" : "Hallinnoi Jellyfin-, Emby- ja Silo-palvelimiasi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gérez vos serveurs Jellyfin et Emby"
+            "value" : "Gérez vos serveurs Jellyfin, Emby et Silo"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljajte svojim Jellyfin i Emby poslužiteljima"
+            "value" : "Upravljajte svojim Jellyfin, Emby i Silo poslužiteljima"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kezeld a Jellyfin- és Emby-kiszolgálóidat"
+            "value" : "Kezeld a Jellyfin-, Emby- és Silo-kiszolgálóidat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestisci i tuoi server Jellyfin ed Emby"
+            "value" : "Gestisci i tuoi server Jellyfin, Emby e Silo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin と Emby のサーバーを管理"
+            "value" : "Jellyfin、Emby、Silo のサーバーを管理"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 및 Emby 서버 관리"
+            "value" : "Jellyfin, Emby 및 Silo 서버 관리"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer Jellyfin- og Emby-serverne dine"
+            "value" : "Administrer Jellyfin-, Emby- og Silo-serverne dine"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beheer je Jellyfin- en Emby-servers"
+            "value" : "Beheer je Jellyfin-, Emby- en Silo-servers"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzaj swoimi serwerami Jellyfin i Emby"
+            "value" : "Zarządzaj swoimi serwerami Jellyfin, Emby i Silo"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerencie seus servidores Jellyfin e Emby"
+            "value" : "Gerencie seus servidores Jellyfin, Emby e Silo"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faça a gestão dos seus servidores Jellyfin e Emby"
+            "value" : "Faça a gestão dos seus servidores Jellyfin, Emby e Silo"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestionează serverele tale Jellyfin și Emby"
+            "value" : "Gestionează serverele tale Jellyfin, Emby și Silo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управляйте своими серверами Jellyfin и Emby"
+            "value" : "Управляйте своими серверами Jellyfin, Emby и Silo"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte svoje servery Jellyfin a Emby"
+            "value" : "Spravujte svoje servery Jellyfin, Emby a Silo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hantera dina Jellyfin- och Emby-servrar"
+            "value" : "Hantera dina Jellyfin-, Emby- och Silo-servrar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin ve Emby sunucularını yönet"
+            "value" : "Jellyfin, Emby ve Silo sunucularını yönet"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Керуйте своїми серверами Jellyfin і Emby"
+            "value" : "Керуйте своїми серверами Jellyfin, Emby і Silo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin 和 Emby 服务器"
+            "value" : "管理你的 Jellyfin、Emby 和 Silo 服务器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin 和 Emby 伺服器"
+            "value" : "管理你的 Jellyfin、Emby 和 Silo 伺服器"
           }
         }
       }

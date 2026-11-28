@@ -16,6 +16,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.silo.title",
+                    "changelog.1_2_0.silo.body",
+                    icon: "server.rack"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.headphones.title",
                     "changelog.1_2_0.headphones.body",
                     icon: "headphones"
