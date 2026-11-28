@@ -22,6 +22,14 @@ struct SiloDialectTests {
         #expect(ServerKind.refined(.emby, loginDisclaimer: silo) == .emby)
     }
 
+    @Test("a missed branding answer never turns a known Silo back into Jellyfin")
+    func noDowngrade() {
+        #expect(DependencyContainer.probedKind(stored: .silo, probed: .jellyfin) == .silo)
+        #expect(DependencyContainer.probedKind(stored: .jellyfin, probed: .silo) == .silo)
+        #expect(DependencyContainer.probedKind(stored: .jellyfin, probed: .emby) == .emby)
+        #expect(DependencyContainer.probedKind(stored: .silo, probed: .emby) == .emby)
+    }
+
     @Test("Silo's public info alone reads as Jellyfin")
     func publicInfo() throws {
         let json = #"{"LocalAddress":"http://127.0.0.1:8096","ServerName":"Silo","Version":"12.1.0","ProductName":"Jellyfin Server","Id":"b2d9e6c9-1237-5add-a687-5dae547ece33","StartupWizardCompleted":true}"#
@@ -74,7 +82,7 @@ struct SiloDialectTests {
     func brandingEndpoint() {
         #expect(JellyfinEndpoint.brandingConfiguration.path == "/Branding/Configuration")
         #expect(!JellyfinEndpoint.brandingConfiguration.requiresAuth)
-        #expect(JellyfinEndpoint.brandingConfiguration.timeoutInterval == 5)
+        #expect(JellyfinEndpoint.brandingConfiguration.timeoutInterval == 3)
     }
 
     @Test("subtitle sidecars go out in the four formats Silo serves")
@@ -118,6 +126,7 @@ struct SiloDialectTests {
     func lastPlayedScope() {
         var query = ItemQuery(fields: "")
         query.sortBy = "DatePlayed"
+        query.sortOrder = "Descending"
         query.limit = 12
         #expect(SiloDialect.sortsByLastPlayed(query))
         query.sortBy = "DatePlayed,SortName"
@@ -127,7 +136,12 @@ struct SiloDialectTests {
         query.startIndex = nil
         query.limit = 0
         #expect(!SiloDialect.sortsByLastPlayed(query))
+        query.limit = nil
+        #expect(!SiloDialect.sortsByLastPlayed(query))
         query.limit = 12
+        query.sortOrder = "Ascending"
+        #expect(!SiloDialect.sortsByLastPlayed(query))
+        query.sortOrder = "Descending"
         query.sortBy = "SortName"
         #expect(!SiloDialect.sortsByLastPlayed(query))
     }
@@ -182,6 +196,9 @@ struct SiloDialectTests {
         #expect(selection.applied(to: query, facets: server) == nil)
         server.support = .full
         #expect(try #require(selection.applied(to: query, facets: server)).is4K == true)
+        // Before the facets are in, the server's kind decides.
+        #expect(selection.applied(to: query, facets: nil, fallbackSupport: .silo) == nil)
+        #expect(selection.applied(to: query, facets: nil) != nil)
 
         var genre = LibraryFilterSelection()
         genre.genres = ["Comedy"]

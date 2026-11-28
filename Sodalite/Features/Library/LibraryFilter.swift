@@ -293,9 +293,9 @@ struct LibraryFilterSelection: Hashable, Sendable {
     /// `facets` nil (the server did not answer the facet calls) falls back to names, which only
     /// works where the grid does not constrain that axis itself: `Genres` names OR with a genre
     /// tile's own genre, and `Studios` names replace a studio tile's.
-    func applied(to query: ItemQuery, facets: ServerFacets?) -> ItemQuery? {
+    func applied(to query: ItemQuery, facets: ServerFacets?, fallbackSupport: FilterSupport = .full) -> ItemQuery? {
         // A server that ignores a picked axis would answer unfiltered, so it drops out instead.
-        let support = facets?.support ?? .full
+        let support = facets?.support ?? fallbackSupport
         if !support.detailFlags, usesDetailFlags { return nil }
         if !support.genreNamesAndIDsCombine, !genres.isEmpty, query.genres != nil { return nil }
         var narrowed = query

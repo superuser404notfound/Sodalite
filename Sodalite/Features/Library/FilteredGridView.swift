@@ -757,7 +757,9 @@ struct FilteredGridView: View {
     /// `base` narrowed by the menu for one server; nil when that server cannot match at all.
     private func menuNarrowed(_ base: ItemQuery, serverID: String) -> ItemQuery? {
         guard !filterSelection.isEmpty else { return base }
-        return filterSelection.applied(to: base, facets: facets?.byServer[serverID])
+        // Before (or without) a facet answer, the server's kind says what it applies.
+        let kind = dependencies.sessionRegistry.session(forServerID: serverID).client.serverKind
+        return filterSelection.applied(to: base, facets: facets?.byServer[serverID], fallbackSupport: kind.filterSupport)
     }
 
     private func actionRow(collapsesShuffle: Bool) -> some View {
@@ -885,7 +887,9 @@ struct FilteredGridView: View {
         let generation = loadGeneration
 
         // Watch-status filter applies server-side to BOTH phases (phase 1 + the full-library map phase 2 resolves against), so phase 2 can't re-introduce filtered-out items.
-        var effectiveQuery = sort.applied(to: query)
+        // A runtime sort stored before the server was known as Silo, which cannot sort by it.
+        let activeSort = sort.key == .runtime && !session.client.serverKind.sortsByRuntime ? defaultSort : sort
+        var effectiveQuery = activeSort.applied(to: query)
         if let filter = watchFilter.jellyfinFilter {
             effectiveQuery.filters = [filter]
         }

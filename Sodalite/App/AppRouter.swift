@@ -257,6 +257,7 @@ struct AppRouter: View {
             if let updated = await dependencies.refreshActiveServerVersion(reason: "launch") {
                 appState.updateActiveServer(updated)
             }
+            await dependencies.refreshSecondaryServerKinds()
         }
         .task {
             // The change callback re-resolves the route on a Wi-Fi handoff, which a phone or a Mac

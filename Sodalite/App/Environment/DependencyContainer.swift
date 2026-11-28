@@ -703,14 +703,15 @@ final class DependencyContainer {
         guard case .success(_, let info) = await serverDiscoveryService.discoverServer(
             input: server.url.absoluteString
         ) else { return nil }
-        guard info.id == server.id, info.version != server.version || info.kind != server.kind else { return nil }
+        let kind = Self.probedKind(stored: server.kind, probed: info.kind)
+        guard info.id == server.id, info.version != server.version || kind != server.kind else { return nil }
         let updated = JellyfinServer(
             id: server.id,
             name: server.name,
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             version: info.version,
-            kind: info.kind
+            kind: kind
         )
         try? updateKnownServer(updated)
         // A server stored before Emby or Silo support carries no kind (or says Jellyfin for a Silo);
@@ -721,8 +722,32 @@ final class DependencyContainer {
             jellyfinClient.serverKind = updated.kind
             refreshSessionRegistry()
             liveRouteDidChange()
+            // Rows already on screen were fetched in the old dialect.
+            NotificationCenter.default.post(name: .homeConfigDidChange, object: nil)
         }
         return updated
+    }
+
+    /// Silo is only told apart by its branding answer, and a timeout or an error there reads as
+    /// Jellyfin. That is no evidence against a Silo already detected, so it never demotes one.
+    /// Same id means same server; a different server at the address fails the id guard first.
+    nonisolated static func probedKind(stored: ServerKind, probed: ServerKind) -> ServerKind {
+        stored == .silo && probed == .jellyfin ? .silo : probed
+    }
+
+    /// Combine secondaries saved before Silo support say Jellyfin, and only the active server
+    /// goes through `refreshActiveServerVersion`. Anonymous probes only, once per launch.
+    func refreshSecondaryServerKinds() async {
+        let activeID = activeServer?.id
+        for server in listKnownServers() where server.id != activeID && server.kind == .jellyfin {
+            guard sessionRegistry.resolve(serverID: server.id) != nil else { continue }
+            guard case .success(_, let info) = await serverDiscoveryService.discoverServer(
+                input: server.url.absoluteString
+            ), info.id == server.id, info.kind != server.kind else { continue }
+            try? updateKnownServer(server.with(kind: info.kind))
+            refreshSessionRegistry()
+            NotificationCenter.default.post(name: .homeConfigDidChange, object: nil)
+        }
     }
 
     /// Resolves the active-server pointer against knownServers. nil if missing or unresolved (the latter repaired in SessionRestorer.restore).

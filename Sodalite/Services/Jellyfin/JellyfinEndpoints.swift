@@ -308,7 +308,7 @@ enum JellyfinEndpoint: APIEndpoint {
             return Self.livePlaybackInfoTimeout
         case .brandingConfiguration:
             // Asked after every successful address probe; a slow answer must not hold up sign-in.
-            return 5
+            return 3
         default:
             return nil
         }

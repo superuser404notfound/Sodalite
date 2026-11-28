@@ -36,7 +36,8 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             endpoint: JellyfinEndpoint.brandingConfiguration,
             headers: ["Accept": "application/json"]
         ) else { return nil }
-        return (try? JSONDecoder().decode(JellyfinBrandingConfiguration.self, from: data))?.loginDisclaimer
+        let config: JellyfinBrandingConfiguration? = try? await HTTPClient.decodeValue(from: data, using: JSONDecoder())
+        return config?.loginDisclaimer
     }
 
     func discoverServer(input: String) async -> ServerDiscoveryResult {

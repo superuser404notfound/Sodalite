@@ -14,8 +14,11 @@ enum SiloDialect {
         guard first.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare("DatePlayed") == .orderedSame else {
             return false
         }
-        // A later page of the same list cannot be rebuilt from one window, so only the first one is.
-        return (query.startIndex ?? 0) == 0 && query.limit != 0
+        // A later page cannot be rebuilt from one window, and an unbounded or oldest-first list would
+        // come back capped and in the wrong order, so only a bounded newest-first first page is.
+        guard query.sortOrder?.lowercased().hasPrefix("descending") == true else { return false }
+        guard let limit = query.limit, limit > 0, limit <= lastPlayedWindow else { return false }
+        return (query.startIndex ?? 0) == 0
     }
 
     /// Newest play first (ISO-8601 in UTC, so the strings sort as dates); items without a play last,

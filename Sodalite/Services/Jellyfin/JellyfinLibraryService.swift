@@ -73,7 +73,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     private func siloItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
         var asked = query
         if let names = query.studioNames, !names.isEmpty {
-            let ids = await siloStudioIDs(userID: userID, names: names)
+            let ids = try await siloStudioIDs(userID: userID, names: names)
             // None of the names is a studio here: an empty row, not the whole library.
             guard !ids.isEmpty else { return JellyfinItemsResponse(items: [], totalRecordCount: 0) }
             asked.studioNames = nil
@@ -90,18 +90,19 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     }
 
     /// Studio names to Silo's ids, case-blind, from one `/Studios` answer kept for a few minutes:
-    /// every provider tile on Home asks.
-    private func siloStudioIDs(userID: String, names: [String]) async -> [String] {
-        let key = client.baseURL?.absoluteString ?? ""
+    /// every provider tile on Home asks. Per profile, because a restricted one sees fewer studios.
+    /// A failed fetch throws, so the row errors out instead of looking empty.
+    private func siloStudioIDs(userID: String, names: [String]) async throws -> [String] {
+        let key = "\(client.baseURL?.absoluteString ?? "")|\(userID)"
         let directory: [String: String]
         if let cached = SiloDialect.studioCache[key],
            cached.fetchedAt.timeIntervalSinceNow > -SiloDialect.studioCacheLifetime {
             directory = cached.ids
         } else {
-            let all = (try? await client.request(
+            let all = try await client.request(
                 endpoint: JellyfinEndpoint.studios(userID: userID, scope: FacetScope(parentID: nil, includeItemTypes: nil)),
                 responseType: NamedItemsResponse.self
-            ))?.items ?? []
+            ).items
             directory = SiloDialect.studioDirectory(all)
             if !all.isEmpty { SiloDialect.studioCache[key] = (directory, Date()) }
         }
