@@ -165,6 +165,8 @@ struct ServerFacets: Sendable, Equatable {
     var studioIDs: [String: String] = [:]
     var audioLanguages: [LanguageFacet] = []
     var subtitleLanguages: [LanguageFacet] = []
+    /// What this server applies of what the menu sends.
+    var support: FilterSupport = .full
 }
 
 /// What a grid's menu lists: every server's facets joined, plus each server's ids.
@@ -292,6 +294,10 @@ struct LibraryFilterSelection: Hashable, Sendable {
     /// works where the grid does not constrain that axis itself: `Genres` names OR with a genre
     /// tile's own genre, and `Studios` names replace a studio tile's.
     func applied(to query: ItemQuery, facets: ServerFacets?) -> ItemQuery? {
+        // A server that ignores a picked axis would answer unfiltered, so it drops out instead.
+        let support = facets?.support ?? .full
+        if !support.detailFlags, usesDetailFlags { return nil }
+        if !support.genreNamesAndIDsCombine, !genres.isEmpty, query.genres != nil { return nil }
         var narrowed = query
         let filters = (query.filters ?? []) + jellyfinFilters.filter { !(query.filters ?? []).contains($0) }
         narrowed.filters = filters.isEmpty ? nil : filters
@@ -342,6 +348,11 @@ struct LibraryFilterSelection: Hashable, Sendable {
         return narrowed
     }
 
+    /// The picks only a server with `FilterSupport.detailFlags` applies.
+    var usesDetailFlags: Bool {
+        !features.isEmpty || !videoTypes.isEmpty || !seriesStatus.isEmpty || !tags.isEmpty
+    }
+
     /// Stable order, so the same choice always builds the same URL.
     private static func sorted(_ values: Set<String>) -> [String] { values.sorted() }
 }
@@ -349,21 +360,28 @@ struct LibraryFilterSelection: Hashable, Sendable {
 /// Which groups a grid's menu shows. A group the server answered empty stays hidden.
 enum LibraryFilterGroups {
     static func visible(for query: ItemQuery, facets: LibraryFacets?) -> [LibraryFilterGroup] {
-        LibraryFilterGroup.allCases.filter { group in
+        let detailFlags = anyServerAppliesDetailFlags(facets)
+        return LibraryFilterGroup.allCases.filter { group in
             switch group {
-            case .filters, .features:
+            case .filters:
                 return true
+            case .features:
+                return detailFlags
             case .videoType:
+                guard detailFlags else { return false }
                 // Resolution and disc type describe a file, which a series row does not have.
                 // Jellyfin web hides this group on shows as well.
                 guard let types = query.includeItemTypes, !types.isEmpty else { return true }
                 return !types.allSatisfy { $0 == .series }
             case .seriesStatus:
-                return query.includeItemTypes?.contains(.series) ?? false
+                return detailFlags && (query.includeItemTypes?.contains(.series) ?? false)
             case .genres:
                 guard let facets, !facets.genres.isEmpty else { return false }
-                // A genre tile can only narrow by more genres through ids (see `applied`).
-                return query.genres == nil || facets.byServer.values.contains { !$0.genreIDs.isEmpty }
+                // A genre tile can only narrow by more genres through ids (see `applied`), and only
+                // where the server wants the tile's genre and the menu's both.
+                return query.genres == nil || facets.byServer.values.contains {
+                    !$0.genreIDs.isEmpty && $0.support.genreNamesAndIDsCombine
+                }
             case .studios:
                 // On a studio or streaming tile the server would take the tile's names and drop ours.
                 guard query.studioNames == nil, let facets else { return false }
@@ -375,5 +393,11 @@ enum LibraryFilterGroups {
             case .subtitleLanguages: return !(facets?.subtitleLanguages.isEmpty ?? true)
             }
         }
+    }
+
+    /// Before any server answered the menu offers everything, as it did before Silo.
+    static func anyServerAppliesDetailFlags(_ facets: LibraryFacets?) -> Bool {
+        guard let servers = facets?.byServer.values, !servers.isEmpty else { return true }
+        return servers.contains { $0.support.detailFlags }
     }
 }

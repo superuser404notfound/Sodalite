@@ -8826,6 +8826,168 @@
         }
       }
     },
+    "auth.login.siloProfileHint" : {
+      "comment" : "Login footnote shown only for a Silo server: how to pick a household profile and enter a profile PIN. Keep account#profile and password#PIN as typed examples.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Silu se přihlaste jako účet#profil, abyste vybrali profil. Má-li profil PIN, připojte ho k heslu: heslo#PIN."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Silo logger du ind som konto#profil for at vælge en profil. Har profilen en PIN, sætter du den efter adgangskoden: adgangskode#PIN."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Silo meldest du dich mit Konto#Profil an, um ein Profil zu wählen. Hat das Profil eine PIN, hängst du sie ans Passwort: Passwort#PIN."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο Silo συνδεθείτε ως λογαριασμός#προφίλ για να επιλέξετε προφίλ. Αν το προφίλ έχει PIN, προσθέστε το μετά τον κωδικό: κωδικός#PIN."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Silo, sign in as account#profile to choose a profile. If the profile has a PIN, add it after the password: password#PIN."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Silo, inicia sesión como cuenta#perfil para elegir un perfil. Si el perfil tiene PIN, añádelo tras la contraseña: contraseña#PIN."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silossa valitset profiilin kirjautumalla muodossa tili#profiili. Jos profiililla on PIN, lisää se salasanan perään: salasana#PIN."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur Silo, connectez-vous avec compte#profil pour choisir un profil. Si le profil a un code PIN, ajoutez-le après le mot de passe : motdepasse#PIN."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Silu se prijavite kao račun#profil kako biste odabrali profil. Ako profil ima PIN, dodajte ga iza lozinke: lozinka#PIN."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silón fiók#profil formában jelentkezz be a profil kiválasztásához. Ha a profilnak van PIN-kódja, írd a jelszó után: jelszó#PIN."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Silo accedi come account#profilo per scegliere un profilo. Se il profilo ha un PIN, aggiungilo dopo la password: password#PIN."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo ではアカウント#プロフィールの形式でサインインするとプロフィールを選べます。プロフィールに PIN がある場合はパスワードの後ろに付けます: パスワード#PIN。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo에서는 계정#프로필 형식으로 로그인해 프로필을 선택합니다. 프로필에 PIN이 있으면 비밀번호 뒤에 붙이세요: 비밀번호#PIN."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Silo logger du inn som konto#profil for å velge en profil. Har profilen en PIN, legger du den etter passordet: passord#PIN."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log op Silo in als account#profiel om een profiel te kiezen. Heeft het profiel een pincode, zet die dan achter het wachtwoord: wachtwoord#PIN."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Silo zaloguj się jako konto#profil, aby wybrać profil. Jeśli profil ma PIN, dopisz go po haśle: hasło#PIN."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Silo, entre como conta#perfil para escolher um perfil. Se o perfil tiver PIN, coloque-o depois da senha: senha#PIN."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Silo, inicie sessão como conta#perfil para escolher um perfil. Se o perfil tiver PIN, junte-o à palavra-passe: palavra-passe#PIN."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe Silo, conectează-te ca cont#profil pentru a alege un profil. Dacă profilul are PIN, adaugă-l după parolă: parolă#PIN."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Silo войдите как аккаунт#профиль, чтобы выбрать профиль. Если у профиля есть PIN, добавьте его после пароля: пароль#PIN."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Sile sa prihláste ako účet#profil, aby ste vybrali profil. Ak má profil PIN, pripojte ho za heslo: heslo#PIN."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Silo loggar du in som konto#profil för att välja en profil. Har profilen en PIN lägger du den efter lösenordet: lösenord#PIN."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo'da profil seçmek için hesap#profil olarak giriş yapın. Profilin PIN'i varsa şifreden sonra ekleyin: şifre#PIN."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Silo увійдіть як обліковий_запис#профіль, щоб вибрати профіль. Якщо профіль має PIN, додайте його після пароля: пароль#PIN."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Silo 上以“账户#配置文件”的形式登录即可选择配置文件。如果配置文件设有 PIN，请将其加在密码后面：密码#PIN。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Silo 上以「帳號#設定檔」的形式登入即可選擇設定檔。若設定檔設有 PIN，請將它加在密碼後面：密碼#PIN。"
+          }
+        }
+      }
+    },
     "auth.login.subtitle" : {
       "comment" : "Subtitle on the login screen",
       "extractionState" : "manual",

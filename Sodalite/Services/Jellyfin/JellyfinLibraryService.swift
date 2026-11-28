@@ -48,6 +48,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     }
 
     func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        if client.serverKind == .silo { return try await siloItems(userID: userID, query: query) }
         guard let studioNames = query.studioNames, !studioNames.isEmpty else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.items(userID: userID, query: query),
@@ -67,6 +68,46 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         return result.response
     }
 
+    /// Silo filters studios by id only and sorts `DatePlayed` by the date added (measured
+    /// 2026-11-28), so both are done another way there. Everything else goes through as is.
+    private func siloItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        var asked = query
+        if let names = query.studioNames, !names.isEmpty {
+            let ids = await siloStudioIDs(userID: userID, names: names)
+            // None of the names is a studio here: an empty row, not the whole library.
+            guard !ids.isEmpty else { return JellyfinItemsResponse(items: [], totalRecordCount: 0) }
+            asked.studioNames = nil
+            asked.studioIDs = (query.studioIDs ?? []) + ids
+        }
+        let recentFirst = SiloDialect.sortsByLastPlayed(query)
+        if recentFirst { asked.limit = max(query.limit ?? 0, SiloDialect.lastPlayedWindow) }
+        let response = try await client.request(
+            endpoint: JellyfinEndpoint.items(userID: userID, query: asked),
+            responseType: JellyfinItemsResponse.self
+        )
+        guard recentFirst else { return response }
+        return SiloDialect.lastPlayedFirst(response, limit: query.limit)
+    }
+
+    /// Studio names to Silo's ids, case-blind, from one `/Studios` answer kept for a few minutes:
+    /// every provider tile on Home asks.
+    private func siloStudioIDs(userID: String, names: [String]) async -> [String] {
+        let key = client.baseURL?.absoluteString ?? ""
+        let directory: [String: String]
+        if let cached = SiloDialect.studioCache[key],
+           cached.fetchedAt.timeIntervalSinceNow > -SiloDialect.studioCacheLifetime {
+            directory = cached.ids
+        } else {
+            let all = (try? await client.request(
+                endpoint: JellyfinEndpoint.studios(userID: userID, scope: FacetScope(parentID: nil, includeItemTypes: nil)),
+                responseType: NamedItemsResponse.self
+            ))?.items ?? []
+            directory = SiloDialect.studioDirectory(all)
+            if !all.isEmpty { SiloDialect.studioCache[key] = (directory, Date()) }
+        }
+        return names.compactMap { directory[$0.lowercased()] }
+    }
+
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
         let response = try await client.request(
             endpoint: JellyfinEndpoint.resumeItems(userID: userID, mediaType: mediaType, limit: limit),
@@ -77,6 +118,12 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     }
 
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        if client.serverKind == .silo, let seriesID {
+            return try await client.request(
+                endpoint: JellyfinEndpoint.siloSeriesNextUp(userID: userID, seriesID: seriesID, limit: limit),
+                responseType: JellyfinItemsResponse.self
+            )
+        }
         guard client.serverKind == .emby else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: rewatching),
@@ -175,7 +222,8 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             studios: studioItems.map(\.name),
             studioIDs: Dictionary(studioItems.map { ($0.name.lowercased(), $0.id) }, uniquingKeysWith: { first, _ in first }),
             audioLanguages: (extra?.audioLanguages ?? []).map { LanguageFacet(name: $0.name, value: $0.value) },
-            subtitleLanguages: (extra?.subtitleLanguages ?? []).map { LanguageFacet(name: $0.name, value: $0.value) }
+            subtitleLanguages: (extra?.subtitleLanguages ?? []).map { LanguageFacet(name: $0.name, value: $0.value) },
+            support: client.serverKind.filterSupport
         )
     }
 

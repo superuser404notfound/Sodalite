@@ -417,6 +417,7 @@ struct FilteredGridView: View {
         .menuPresentation(isPresented: $showSortSheet) {
             LibrarySortSheet(
                 selection: sort,
+                choices: LibrarySortKey.menuChoices(for: session.client.serverKind),
                 tintColor: dependencies.appearancePreferences.effectiveTint(
                     isSupporter: dependencies.storeKitService.isSupporter
                 ),

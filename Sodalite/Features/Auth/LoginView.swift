@@ -209,6 +209,10 @@ struct LoginView: View {
                     }
                     SecureField(String(localized: "auth.login.password"), text: Bindable(vm).password)
 
+                    if showsSiloProfileHint {
+                        TVOnboardingFootnote(text: Text("auth.login.siloProfileHint"))
+                    }
+
                     if let error = vm.errorMessage {
                         TVOnboardingFootnote(text: Text(verbatim: error), isError: true)
                     }
@@ -274,6 +278,9 @@ struct LoginView: View {
                     touchQuickConnect(vm: vm)
                 } else {
                     touchCredentials(vm: vm)
+                    if showsSiloProfileHint {
+                        OnboardingFootnote(text: Text("auth.login.siloProfileHint"))
+                    }
                 }
                 if let error = vm.errorMessage {
                     OnboardingFootnote(text: Text(verbatim: error), isError: true)
@@ -380,8 +387,12 @@ struct LoginView: View {
         }
     }
 
-    /// Emby has no Quick Connect, only Emby Connect through its own cloud (Sodalite#51).
-    private var offersQuickConnect: Bool { server.kind != .emby }
+    private var offersQuickConnect: Bool { server.kind.offersQuickConnect }
+
+    /// Silo lists no users before sign-in and picks a household profile from the user name
+    /// (`account#profile`); a profile PIN rides after the password (`password#PIN`). Nothing on the
+    /// form says so otherwise. Not shown for a user picked from the grid, whose name is set.
+    private var showsSiloProfileHint: Bool { server.kind == .silo && preSelectedUser == nil }
 
     @ViewBuilder
     private func loginFormSection(vm: LoginViewModel) -> some View {
@@ -393,6 +404,13 @@ struct LoginView: View {
             }
 
             SecureField(String(localized: "auth.login.password"), text: Bindable(vm).password)
+
+            if showsSiloProfileHint {
+                Text("auth.login.siloProfileHint")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
 
             if let error = vm.errorMessage {
                 Text(error)

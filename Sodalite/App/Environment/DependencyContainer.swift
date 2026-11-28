@@ -695,11 +695,11 @@ final class DependencyContainer {
     }
 
     /// Refreshes the cached server version (captured once at discovery, else stale in Settings until logout/login) via the unauthenticated discovery probe; updates knownServers in place. Returns the refreshed server only if the version changed; nil otherwise. id guard rejects a different server answering at the URL.
-    func refreshActiveServerVersion() async -> JellyfinServer? {
+    func refreshActiveServerVersion(reason: String = "Settings opened") async -> JellyfinServer? {
         guard let server = activeServer else { return nil }
-        // Opening Settings is what runs this probe, so without a cause its [discovery] lines read like
-        // a resume or a reconnect in a log exported from the same screen (Sodalite#117).
-        LogTap.shared.note("[discovery] server version check, Settings opened")
+        // Without a cause its [discovery] lines read like a resume or a reconnect in a log exported
+        // from the same screen (Sodalite#117).
+        LogTap.shared.note("[discovery] server version check, \(reason)")
         guard case .success(_, let info) = await serverDiscoveryService.discoverServer(
             input: server.url.absoluteString
         ) else { return nil }
@@ -713,7 +713,8 @@ final class DependencyContainer {
             kind: info.kind
         )
         try? updateKnownServer(updated)
-        // A server stored before Emby support carries no kind; the first answer that names one wins.
+        // A server stored before Emby or Silo support carries no kind (or says Jellyfin for a Silo);
+        // the first answer that names one wins.
         // Only while it is still the active server: the probe can outlast a server switch. The route
         // pass rewrites the Top Shelf mirror, which carries the kind too.
         if updated.kind != server.kind, activeServer?.id == updated.id {

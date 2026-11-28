@@ -34,7 +34,10 @@ struct HomeCustomizeView: View {
                 heroRow
                 heroLibrarySection
                 mergeRowToggle
-                rewatchRowToggle
+                // Silo does not read EnableRewatching, so the switch would do nothing there.
+                if dependencies.jellyfinClient.serverKind.supportsRewatchingNextUp {
+                    rewatchRowToggle
+                }
                 collectionGroupingRow
                 rowList
                 librarySection

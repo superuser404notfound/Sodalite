@@ -252,6 +252,11 @@ struct AppRouter: View {
             hasRestored = true
             await restoreSession()
             if !didRunForegroundWork, launchIsInForeground { runForegroundWork() }
+            // A Silo signed in to before Silo support was stored as Jellyfin, and this probe is what
+            // tells it apart (Sodalite#51). Once per launch; Settings asks again when it opens.
+            if let updated = await dependencies.refreshActiveServerVersion(reason: "launch") {
+                appState.updateActiveServer(updated)
+            }
         }
         .task {
             // The change callback re-resolves the route on a Wi-Fi handoff, which a phone or a Mac

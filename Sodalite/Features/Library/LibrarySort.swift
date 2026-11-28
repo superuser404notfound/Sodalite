@@ -17,6 +17,11 @@ enum LibrarySortKey: String, CaseIterable, Sendable {
     /// What the sort picker offers. The other keys only open the grid behind a Home row.
     static let menuChoices: [LibrarySortKey] = [.title, .releaseDate, .dateAdded, .rating, .runtime]
 
+    /// What the sort menu offers on one server: Silo does not sort by runtime.
+    static func menuChoices(for kind: ServerKind) -> [LibrarySortKey] {
+        kind.sortsByRuntime ? menuChoices : menuChoices.filter { $0 != .runtime }
+    }
+
     var jellyfinValue: String {
         switch self {
         case .title: "SortName"

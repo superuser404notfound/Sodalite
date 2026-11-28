@@ -5,6 +5,7 @@ import SwiftUI
 /// while it reloads.
 struct LibrarySortSheet: View {
     let selection: LibrarySort
+    var choices: [LibrarySortKey] = LibrarySortKey.menuChoices
     let tintColor: Color
     let onSelect: (LibrarySort) -> Void
 
@@ -22,7 +23,7 @@ struct LibrarySortSheet: View {
 
             ScrollView {
                 VStack(spacing: isCompact ? 12 : 16) {
-                    ForEach(LibrarySortKey.menuChoices, id: \.self) { key in
+                    ForEach(choices, id: \.self) { key in
                         row(key)
                     }
                 }

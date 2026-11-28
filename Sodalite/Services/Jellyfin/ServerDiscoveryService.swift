@@ -28,6 +28,17 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
         self.httpClient = httpClient
     }
 
+    /// Silo is only told apart from Jellyfin here (see `ServerKind.refined`). A failure reads as no
+    /// disclaimer, so a Jellyfin that does not answer stays Jellyfin.
+    private func loginDisclaimer(at url: URL) async -> String? {
+        guard let (data, _) = try? await httpClient.requestData(
+            baseURL: url,
+            endpoint: JellyfinEndpoint.brandingConfiguration,
+            headers: ["Accept": "application/json"]
+        ) else { return nil }
+        return (try? JSONDecoder().decode(JellyfinBrandingConfiguration.self, from: data))?.loginDisclaimer
+    }
+
     func discoverServer(input: String) async -> ServerDiscoveryResult {
         let candidates = buildCandidateURLs(from: input)
         let started = ContinuousClock.now
@@ -67,7 +78,12 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
         for verdict in verdicts {
             guard case .success(let found) = verdict else { continue }
             LogTap.shared.note("[discovery] jellyfin resolved \(found.url.absoluteString) in \(DiscoveryProbeRace.elapsedText(since: started))")
-            return .success(url: found.url, serverInfo: found.info)
+            var info = found.info
+            if info.kind == .jellyfin {
+                info.kind = ServerKind.refined(info.kind, loginDisclaimer: await loginDisclaimer(at: found.url))
+                if info.kind == .silo { LogTap.shared.note("[discovery] \(found.url.absoluteString) is Silo (branding disclaimer)") }
+            }
+            return .success(url: found.url, serverInfo: info)
         }
 
         DiscoveryProbeRace.logUnanswered(
@@ -84,4 +100,9 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
     func buildCandidateURLs(from input: String) -> [URL] {
         DiscoveryCandidates.build(from: input, ports: .jellyfin)
     }
+}
+
+nonisolated struct JellyfinBrandingConfiguration: Decodable, Sendable {
+    let loginDisclaimer: String?
+    enum CodingKeys: String, CodingKey { case loginDisclaimer = "LoginDisclaimer" }
 }

@@ -3,6 +3,8 @@ import Foundation
 enum JellyfinEndpoint: APIEndpoint {
     // Server
     case publicInfo
+    /// Anonymous. Only read for Silo's fixed `LoginDisclaimer`, see `ServerKind.refined`.
+    case brandingConfiguration
     case publicUsers
 
     // Auth
@@ -41,6 +43,10 @@ enum JellyfinEndpoint: APIEndpoint {
     case themeSongs(userID: String, itemID: String)
     case resumeItems(userID: String, mediaType: String, limit: Int)
     case nextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool)
+    /// A series page's own Next Up on Silo. With `EnableResumable=false` Silo answers nothing while an
+    /// episode is in progress, and the page fell back to S1E1; with it on, the episode in progress
+    /// comes first (measured 2026-11-28).
+    case siloSeriesNextUp(userID: String, seriesID: String, limit: Int)
     case latestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int)
     case upcoming(userID: String, limit: Int)
     case seasons(seriesID: String, userID: String)
@@ -131,6 +137,8 @@ enum JellyfinEndpoint: APIEndpoint {
         switch self {
         case .publicInfo:
             "/System/Info/Public"
+        case .brandingConfiguration:
+            "/Branding/Configuration"
         case .publicUsers:
             "/Users/Public"
         case .authenticateByName:
@@ -167,7 +175,7 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Items/\(itemID)/ThemeSongs"
         case .resumeItems(let userID, _, _):
             "/Users/\(userID)/Items/Resume"
-        case .nextUp:
+        case .nextUp, .siloSeriesNextUp:
             "/Shows/NextUp"
         case .latestMedia(let userID, _, _, _):
             "/Users/\(userID)/Items/Latest"
@@ -298,6 +306,9 @@ enum JellyfinEndpoint: APIEndpoint {
         case .playbackInfo, .livePlaybackInfo:
             // 60s (its old URLSession.shared ceiling); live AutoOpenLiveStream probes the tuner server-side and slow IPTV tuners exceed 30s.
             return Self.livePlaybackInfoTimeout
+        case .brandingConfiguration:
+            // Asked after every successful address probe; a slow answer must not hold up sign-in.
+            return 5
         default:
             return nil
         }
@@ -399,6 +410,15 @@ enum JellyfinEndpoint: APIEndpoint {
                 items.append(URLQueryItem(name: "SeriesId", value: seriesID))
             }
             return items
+
+        case .siloSeriesNextUp(let userID, let seriesID, let limit):
+            return [
+                URLQueryItem(name: "UserId", value: userID),
+                URLQueryItem(name: "Limit", value: String(limit)),
+                URLQueryItem(name: "Fields", value: Self.homeRowFields),
+                URLQueryItem(name: "EnableResumable", value: "true"),
+                URLQueryItem(name: "SeriesId", value: seriesID),
+            ]
 
         case .upcoming(let userID, let limit):
             return [
@@ -622,8 +642,8 @@ enum JellyfinEndpoint: APIEndpoint {
 
     var requiresAuth: Bool {
         switch self {
-        case .publicInfo, .publicUsers, .authenticateByName, .quickConnectInitiate, .quickConnectCheck,
-             .quickConnectAuthenticate:
+        case .publicInfo, .brandingConfiguration, .publicUsers, .authenticateByName, .quickConnectInitiate,
+             .quickConnectCheck, .quickConnectAuthenticate:
             false
         default:
             true

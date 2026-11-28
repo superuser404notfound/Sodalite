@@ -353,7 +353,9 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? {
         guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
-        let fmt = Self.subtitleRouteFormat(forCodec: format)
+        let fmt = client.serverKind == .silo
+            ? SiloDialect.subtitleRouteFormat(forCodec: format)
+            : Self.subtitleRouteFormat(forCodec: format)
         let path = "/Videos/\(itemID)/\(mediaSourceID)/Subtitles/\(streamIndex)/0/Stream.\(fmt)"
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
         components?.queryItems = Self.tokenQueryItems(token)
