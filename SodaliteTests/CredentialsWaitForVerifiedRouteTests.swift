@@ -96,7 +96,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         }
         #expect(container.jellyfinClient.baseURL == internalURL)
 
-        let me = try await container.jellyfinAuthService.getCurrentUser()
+        let me = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
         #expect(me.id == "user-a")
         #expect(http.sent.map(\.baseURL) == [externalURL])
@@ -109,7 +109,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         http.responses["/Users/Me"] = meJSON
         let container = try container(http: http, internalURL: internalURL, externalURL: externalURL) { _, _ in true }
 
-        _ = try await container.jellyfinAuthService.getCurrentUser()
+        _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
         #expect(http.sent.map(\.baseURL) == [internalURL])
     }
@@ -121,7 +121,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in false }
 
         await #expect(throws: APIError.self) {
-            _ = try await container.jellyfinAuthService.getCurrentUser()
+            _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
         }
         #expect(http.sent.isEmpty)
     }
@@ -340,7 +340,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let started = ContinuousClock.now
 
         await #expect(throws: APIError.self) {
-            _ = try await container.jellyfinAuthService.getCurrentUser()
+            _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
         }
 
         #expect(!askedPatiently.value)
@@ -356,13 +356,13 @@ struct CredentialsWaitForVerifiedRouteTests {
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in false }
         await container.routeResolveTask?.value
         await #expect(throws: APIError.self) {
-            _ = try await container.jellyfinAuthService.getCurrentUser()
+            _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
         }
 
         container.jellyfinIdentity = { _, _ in .matches }
         await container.scheduleRouteResolve().value
 
-        _ = try await container.jellyfinAuthService.getCurrentUser()
+        _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
         #expect(http.sent.map(\.baseURL) == [internalURL])
     }
 
@@ -396,7 +396,7 @@ struct CredentialsWaitForVerifiedRouteTests {
             return .matches
         }
 
-        _ = try await container.jellyfinAuthService.getCurrentUser()
+        _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
         #expect(http.sent.map(\.baseURL) == [internalURL])
     }
@@ -410,7 +410,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         container.jellyfinAnswer = { _, _ in ServerProbe.Answer(identity: .matches, isReady: false) }
         container.jellyfinIdentity = { _, _ in .noAnswer }
 
-        _ = try await container.jellyfinAuthService.getCurrentUser()
+        _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
         #expect(http.sent.map(\.baseURL) == [internalURL])
     }
