@@ -584,7 +584,8 @@ extension DependencyContainer {
         SharedSessionMirror.write(
             serverURL: resolvedURL,
             userID: userID,
-            accessToken: token
+            accessToken: token,
+            isEmby: server.kind == .emby
         )
     }
 }

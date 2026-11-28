@@ -625,6 +625,81 @@ struct MediaStream: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
+extension MediaStream {
+    private enum EmbyKeys: String, CodingKey {
+        case extendedVideoType = "ExtendedVideoType"
+        case extendedVideoSubType = "ExtendedVideoSubType"
+    }
+
+    /// Jellyfin's fields, and where Jellyfin's HDR fields are missing, Emby's (Sodalite#51): Emby
+    /// sends `ExtendedVideoType` and `ExtendedVideoSubType` instead of `VideoRangeType` and
+    /// `DvProfile`, so they are translated into the Jellyfin values everything else reads.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let emby = try decoder.container(keyedBy: EmbyKeys.self)
+        let rangeType = try c.decodeIfPresent(String.self, forKey: .videoRangeType)
+        let dvProfile = try c.decodeIfPresent(Int.self, forKey: .dvProfile)
+        let extendedType = try? emby.decodeIfPresent(String.self, forKey: .extendedVideoType)
+        let extendedSubType = try? emby.decodeIfPresent(String.self, forKey: .extendedVideoSubType)
+        self.init(
+            index: try c.decode(Int.self, forKey: .index),
+            type: try c.decode(MediaStreamType.self, forKey: .type),
+            codec: try c.decodeIfPresent(String.self, forKey: .codec),
+            language: try c.decodeIfPresent(String.self, forKey: .language),
+            displayTitle: try c.decodeIfPresent(String.self, forKey: .displayTitle),
+            title: try c.decodeIfPresent(String.self, forKey: .title),
+            isDefault: try c.decodeIfPresent(Bool.self, forKey: .isDefault),
+            isForced: try c.decodeIfPresent(Bool.self, forKey: .isForced),
+            isExternal: try c.decodeIfPresent(Bool.self, forKey: .isExternal),
+            height: try c.decodeIfPresent(Int.self, forKey: .height),
+            width: try c.decodeIfPresent(Int.self, forKey: .width),
+            channels: try c.decodeIfPresent(Int.self, forKey: .channels),
+            videoRange: try c.decodeIfPresent(String.self, forKey: .videoRange),
+            videoRangeType: rangeType ?? EmbyVideoRange.rangeType(extendedType: extendedType, subType: extendedSubType),
+            averageFrameRate: try c.decodeIfPresent(Double.self, forKey: .averageFrameRate),
+            realFrameRate: try c.decodeIfPresent(Double.self, forKey: .realFrameRate),
+            profile: try c.decodeIfPresent(String.self, forKey: .profile),
+            bitRate: try c.decodeIfPresent(Int.self, forKey: .bitRate),
+            dvProfile: dvProfile ?? EmbyVideoRange.dolbyVisionProfile(subType: extendedSubType),
+            isInterlaced: try c.decodeIfPresent(Bool.self, forKey: .isInterlaced),
+            isHearingImpaired: try c.decodeIfPresent(Bool.self, forKey: .isHearingImpaired)
+        )
+    }
+}
+
+/// Emby's HDR description in Jellyfin's terms.
+nonisolated enum EmbyVideoRange {
+    static func rangeType(extendedType: String?, subType: String?) -> String? {
+        switch extendedType {
+        case "Hdr10": return "HDR10"
+        case "Hdr10Plus": return "HDR10Plus"
+        case "HyperLogGamma": return "HLG"
+        case "DolbyVision":
+            // `DoviProfileXY`: X the profile, Y the compatibility id (1 HDR10, 2 SDR, 4 HLG).
+            guard let digits = doviDigits(subType) else { return "DOVI" }
+            if digits.profile == 7 { return "DOVIWithEL" }
+            switch digits.compatibility {
+            case 1: return "DOVIWithHDR10"
+            case 2: return "DOVIWithSDR"
+            case 4: return "DOVIWithHLG"
+            default: return "DOVI"
+            }
+        default: return nil
+        }
+    }
+
+    static func dolbyVisionProfile(subType: String?) -> Int? {
+        doviDigits(subType)?.profile
+    }
+
+    private static func doviDigits(_ subType: String?) -> (profile: Int, compatibility: Int)? {
+        guard let subType, subType.hasPrefix("DoviProfile") else { return nil }
+        let digits = subType.dropFirst("DoviProfile".count)
+        guard digits.count == 2, let profile = Int(digits.prefix(1)), let compat = Int(digits.suffix(1)) else { return nil }
+        return (profile, compat)
+    }
+}
+
 enum MediaStreamType: String, Codable, Sendable {
     case video = "Video"
     case audio = "Audio"
