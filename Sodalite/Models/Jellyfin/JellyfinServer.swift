@@ -41,6 +41,12 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         }
     }
 
+    /// A copy with another kind. A device keeps the kind it detected itself over one from an iCloud
+    /// record: a build from before Emby support writes no kind, which reads back as Jellyfin.
+    func with(kind: ServerKind) -> JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version, kind: kind)
+    }
+
     func url(for route: ServerRoute) -> URL? {
         switch route {
         case .internal: internalURL

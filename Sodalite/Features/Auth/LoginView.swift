@@ -380,10 +380,10 @@ struct LoginView: View {
         }
     }
 
-    @ViewBuilder
     /// Emby has no Quick Connect, only Emby Connect through its own cloud (Sodalite#51).
     private var offersQuickConnect: Bool { server.kind != .emby }
 
+    @ViewBuilder
     private func loginFormSection(vm: LoginViewModel) -> some View {
         VStack(spacing: 20) {
             // Username already shown above when picked from the user-grid.

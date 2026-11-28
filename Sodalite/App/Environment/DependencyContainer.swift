@@ -714,9 +714,12 @@ final class DependencyContainer {
         )
         try? updateKnownServer(updated)
         // A server stored before Emby support carries no kind; the first answer that names one wins.
-        if updated.kind != server.kind {
+        // Only while it is still the active server: the probe can outlast a server switch. The route
+        // pass rewrites the Top Shelf mirror, which carries the kind too.
+        if updated.kind != server.kind, activeServer?.id == updated.id {
             jellyfinClient.serverKind = updated.kind
             refreshSessionRegistry()
+            liveRouteDidChange()
         }
         return updated
     }

@@ -4,20 +4,14 @@ import Foundation
 /// rules can be tested without a server.
 ///
 /// Measured on Emby 4.10.2: `/Shows/NextUp` without `SeriesId` is always empty, and with one it
-/// returns the episode in progress first. Resume can carry unstarted next episodes (plezy saw it on
+/// returns the episode in progress first. The played-episode list comes from
+/// `HomeUpcoming.recentlyPlayedQuery`, the one the Upcoming row reads. Resume can carry unstarted next episodes (plezy saw it on
 /// 4.9.5).
 enum EmbyNextUp {
-    /// Episodes the user finished, newest first. Several per series is normal, so the page is
-    /// larger than the row.
-    static func recentlyPlayedQuery(limit: Int) -> ItemQuery {
-        var query = ItemQuery(fields: "")
-        query.includeItemTypes = [.episode]
-        query.filters = ["IsPlayed"]
-        query.sortBy = "DatePlayed"
-        query.sortOrder = "Descending"
-        query.limit = max(limit * 4, 40)
-        return query
-    }
+    /// Series asked per Home load. Upcoming only looks at the 20 most recent ones, and Next Up shows 16.
+    static let seriesCap = 24
+    /// Per-series requests in flight at once, so the row does not crowd out artwork and other rows.
+    static let batchSize = 6
 
     /// Distinct series in the order their latest episode was watched.
     static func seriesOrder(_ episodes: [JellyfinItem], limit: Int) -> [String] {

@@ -191,6 +191,9 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {
         var report = report
+        if report.playSessionId == nil, client.serverKind == .emby {
+            Self.embyFallbackSessions[report.itemId] = UUID().uuidString.prefix(8).lowercased()
+        }
         report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionPlaying(report: report)
@@ -217,13 +220,19 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     /// 4.10.2), and a report without a PlaybackInfo before it (music, the offline handback) has none.
     /// One stable id per device and item keeps start, progress and stop in one session. Jellyfin
     /// keeps getting nil, as before.
+    /// A fresh suffix per start, so a replay of the same item is a new session on the server and not
+    /// the one it already closed. Static because every report can come through its own service
+    /// instance (`boundPlaybackService`).
+    private static var embyFallbackSessions: [String: String] = [:]
+
     private func sessionID(_ given: String?, itemID: String) -> String? {
         guard given == nil, client.serverKind == .emby else { return given }
-        return Self.embyFallbackSessionID(deviceID: client.deviceID, itemID: itemID)
+        return Self.embyFallbackSessionID(deviceID: client.deviceID, itemID: itemID, start: Self.embyFallbackSessions[itemID])
     }
 
-    nonisolated static func embyFallbackSessionID(deviceID: String, itemID: String) -> String {
-        "sodalite-\(deviceID.prefix(8).lowercased())-\(itemID)"
+    nonisolated static func embyFallbackSessionID(deviceID: String, itemID: String, start: String? = nil) -> String {
+        let base = "sodalite-\(deviceID.prefix(8).lowercased())-\(itemID)"
+        return start.map { "\(base)-\($0)" } ?? base
     }
 
     func closeLiveStream(liveStreamID: String) async throws {

@@ -110,7 +110,7 @@ The Mac app is native (SwiftUI on AppKit, not Catalyst): a sidebar, pages with a
 
 ## Emby servers
 
-Sodalite works with Emby servers as well as Jellyfin. You add one the same way: it is found on your network, or you type its address. Sodalite tells the two apart by itself.
+Sodalite works with Emby servers as well as Jellyfin. You add one the same way, found on your network or typed in, and Sodalite tells the two apart by itself.
 
 Almost everything works the same. Where Emby works differently, Sodalite does it Emby's way:
 
@@ -135,7 +135,7 @@ Every feature is free. Settings are named as they appear in the app.
 ### Browse and discover
 
 - **Finds your server**: Jellyfin and Emby servers on your network are found automatically, or you type the address.
-- **Several servers**: keep more than one Jellyfin server and switch without logging out (Settings → Servers).
+- **Several servers**: keep more than one Jellyfin or Emby server and switch without logging out (Settings → Servers).
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.

@@ -194,11 +194,8 @@ extension JellyfinItemService: UserItemDataServing {
             return try await client.request(endpoint: JellyfinEndpoint.userItemData(itemID: itemID, userID: userID), responseType: UserItemData.self)
         }
         // No UserData GET on Emby; the item carries it.
-        let item = try await client.request(
-            endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
-            responseType: EmbyItemUserData.self
-        )
-        return try JSONDecoder().decode(UserItemData.self, from: JSONEncoder().encode(item.raw))
+        let raw = try await embyUserDataRecord(itemID: itemID, userID: userID)
+        return try JSONDecoder().decode(UserItemData.self, from: JSONEncoder().encode(raw))
     }
 
     func updateUserData(itemID: String, userID: String, positionTicks: Int64, played: Bool, lastPlayed: Date) async throws {
@@ -221,15 +218,34 @@ extension JellyfinItemService: UserItemDataServing {
 
 extension JellyfinItemService {
     /// Emby replaces the whole UserData record on every write, so the current one is read first and
-    /// the patch laid over it. Favorite, play count and the rest survive that way.
+    /// the patch laid over it. Favorite, play count and the rest survive that way. Not atomic: a
+    /// write from another client between the read and the post is lost, which Emby's API leaves no
+    /// way around.
     fileprivate func embyWriteUserData(itemID: String, userID: String, patch: [String: JSONValue]) async throws {
-        let current = try await client.request(
-            endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
-            responseType: EmbyItemUserData.self
-        )
-        let payload = EmbyItemUserData.merged(current.raw, patch: patch)
+        let current = try await embyUserDataRecord(itemID: itemID, userID: userID)
+        let payload = EmbyItemUserData.merged(current, patch: patch)
         try await client.request(endpoint: JellyfinEndpoint.embyUpdateUserData(itemID: itemID, userID: userID, payload: payload))
     }
+}
+
+extension JellyfinItemService {
+    /// The record off a slim item query, not the detail route: UserData rides on every item, and
+    /// the detail carries streams, people and chapters nobody reads here.
+    fileprivate func embyUserDataRecord(itemID: String, userID: String) async throws -> [String: JSONValue] {
+        var query = ItemQuery(fields: "")
+        query.ids = [itemID]
+        let response = try await client.request(
+            endpoint: JellyfinEndpoint.items(userID: userID, query: query),
+            responseType: EmbyItemsUserData.self
+        )
+        guard let item = response.items.first else { throw APIError.httpError(statusCode: 404, data: nil) }
+        return item.raw
+    }
+}
+
+nonisolated struct EmbyItemsUserData: Decodable, Sendable {
+    let items: [EmbyItemUserData]
+    enum CodingKeys: String, CodingKey { case items = "Items" }
 }
 
 /// An item's `UserData` kept as raw JSON, so an Emby write can send back every field it got.

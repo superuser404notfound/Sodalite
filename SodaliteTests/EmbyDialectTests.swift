@@ -37,6 +37,10 @@ struct EmbyDialectTests {
         let round = try JSONDecoder().decode(JellyfinServer.self, from: JSONEncoder().encode(emby))
         #expect(round.kind == .emby)
 
+        // The kind a device detected outlives a record from a build that writes none.
+        #expect(emby.with(kind: .jellyfin).kind == .jellyfin)
+        #expect(emby.with(kind: .emby).internalURL == emby.internalURL)
+
         let future = #"{"id":"c","name":"X","externalURL":"https://x.example","url":"https://x.example","kind":"plex"}"#
         #expect(try JSONDecoder().decode(JellyfinServer.self, from: Data(future.utf8)).kind == .jellyfin)
     }
@@ -65,9 +69,10 @@ struct EmbyDialectTests {
 
     @Test("a report without a play session gets a stable id on Emby only")
     func fallbackSessionID() {
-        let id = JellyfinPlaybackService.embyFallbackSessionID(deviceID: "ABCDEF12-3456", itemID: "17")
-        #expect(id == "sodalite-abcdef12-17")
-        #expect(id == JellyfinPlaybackService.embyFallbackSessionID(deviceID: "ABCDEF12-3456", itemID: "17"))
+        let id = JellyfinPlaybackService.embyFallbackSessionID(deviceID: "ABCDEF12-3456", itemID: "17", start: "a1b2")
+        #expect(id == "sodalite-abcdef12-17-a1b2")
+        // A replay gets another start suffix, so the server sees a new session.
+        #expect(id != JellyfinPlaybackService.embyFallbackSessionID(deviceID: "ABCDEF12-3456", itemID: "17", start: "c3d4"))
     }
 
     // MARK: Next Up and Resume
