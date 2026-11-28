@@ -64,6 +64,10 @@ enum JellyfinEndpoint: APIEndpoint {
     case itemFilters(userID: String, scope: FacetScope)
     case itemFilters2(userID: String, scope: FacetScope)
     case studios(userID: String, scope: FacetScope)
+    /// Emby has neither Filters route; each facet has a route of its own there, and every one of
+    /// them comes back empty without `Recursive=true` (Sodalite#51). `StreamLanguages` also needs a
+    /// `StreamType` (Audio or Subtitle).
+    case embyFacet(facet: EmbyFacet, userID: String, scope: FacetScope)
 
     // PlaybackInfo body is the DeviceProfile dict (DirectPlayProfile [String: Any]) bridged through JSONValue for the Encodable body path.
     case playbackInfo(itemID: String, userID: String, payload: JSONValue)
@@ -91,6 +95,9 @@ enum JellyfinEndpoint: APIEndpoint {
 
     // Intro/Outro markers (Jellyfin 10.10+ native, or intro-skipper plugin on older servers)
     case mediaSegments(itemID: String)
+    /// Emby has no /MediaSegments; its markers ride in the chapter list. `/Items?Ids=` needs no user
+    /// id and works for a non-admin token (measured on 4.10.2).
+    case embyItemChapters(itemID: String)
 
     // Subtitle RemoteSearch needs a server-side provider plugin (e.g. OpenSubtitles). `subtitleID` is provider-scoped, can contain slashes, so percent-encoded into the path.
     case remoteSearchSubtitles(itemID: String, language: String)
@@ -186,6 +193,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Items/Filters2"
         case .studios:
             "/Studios"
+        case .embyFacet(let facet, _, _):
+            facet.path
         case .playbackInfo(let itemID, _, _), .livePlaybackInfo(let itemID, _, _, _, _):
             "/Items/\(itemID)/PlaybackInfo"
         case .sessionPlaying:
@@ -208,6 +217,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Users/\(userID)/Items/\(itemID)/UserData"
         case .unmarkPlayed(let userID, let itemID):
             "/Users/\(userID)/PlayedItems/\(itemID)"
+        case .embyItemChapters:
+            "/Items"
         case .mediaSegments(let itemID):
             "/MediaSegments/\(itemID)"
         case .remoteSearchSubtitles(let itemID, let language):
@@ -321,6 +332,18 @@ enum JellyfinEndpoint: APIEndpoint {
 
         case .itemFilters(let userID, let scope), .itemFilters2(let userID, let scope):
             return [URLQueryItem(name: "UserId", value: userID)] + scope.queryItems(sendsRecursive: true)
+
+        case .embyFacet(let facet, let userID, let scope):
+            var items = [
+                URLQueryItem(name: "UserId", value: userID),
+                URLQueryItem(name: "EnableImages", value: "false"),
+                URLQueryItem(name: "EnableUserData", value: "false"),
+            ] + scope.queryItems(sendsRecursive: false)
+            items.append(URLQueryItem(name: "Recursive", value: "true"))
+            if let streamType = facet.streamType {
+                items.append(URLQueryItem(name: "StreamType", value: streamType))
+            }
+            return items
 
         case .studios(let userID, let scope):
             return [
@@ -446,6 +469,12 @@ enum JellyfinEndpoint: APIEndpoint {
                 URLQueryItem(name: "UserId", value: userID),
                 URLQueryItem(name: "SortBy", value: "SortName"),
                 URLQueryItem(name: "SortOrder", value: "Ascending"),
+            ]
+
+        case .embyItemChapters(let itemID):
+            return [
+                URLQueryItem(name: "Ids", value: itemID),
+                URLQueryItem(name: "Fields", value: "Chapters"),
             ]
 
         case .mediaSegments:
@@ -811,6 +840,29 @@ struct ItemQuery: Sendable {
 
 /// Which library a filter menu describes: the grid's own parent and item types, never the whole
 /// server (the app's `/Genres` call is server-wide and the wrong list here).
+enum EmbyFacet: Sendable, Hashable {
+    case genres, tags, officialRatings, years, studios, audioLanguages, subtitleLanguages
+
+    var path: String {
+        switch self {
+        case .genres: "/Genres"
+        case .tags: "/Tags"
+        case .officialRatings: "/OfficialRatings"
+        case .years: "/Years"
+        case .studios: "/Studios"
+        case .audioLanguages, .subtitleLanguages: "/StreamLanguages"
+        }
+    }
+
+    var streamType: String? {
+        switch self {
+        case .audioLanguages: "Audio"
+        case .subtitleLanguages: "Subtitle"
+        default: nil
+        }
+    }
+}
+
 struct FacetScope: Sendable, Hashable {
     var parentID: String?
     var includeItemTypes: [ItemType]?

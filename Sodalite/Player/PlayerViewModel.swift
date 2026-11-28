@@ -1254,8 +1254,9 @@ final class PlayerViewModel {
     static func orderedChapters(from chapters: [ChapterInfo]?) -> (chapters: [ChapterInfo], imageIndices: [Int]) {
         let ordered = (chapters ?? [])
             .enumerated()
+            .filter { !$0.element.isMarker }
             .sorted { $0.element.startPositionTicks < $1.element.startPositionTicks }
-        return (ordered.map(\.element), ordered.map(\.offset))
+        return (ordered.map(\.element), ordered.map { $0.element.chapterIndex ?? $0.offset })
     }
 
     /// Single owner for the chapter arrays: the load reads them off the launch item, a late detail

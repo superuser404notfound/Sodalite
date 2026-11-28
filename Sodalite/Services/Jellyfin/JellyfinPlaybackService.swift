@@ -273,6 +273,14 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     /// Intro + outro + recap markers and all commercial breaks in one call; empty struct on 404 (pre-10.10 without intro-skipper) or no segments.
     func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments {
+        if client.serverKind == .emby {
+            let response = try await client.request(
+                endpoint: JellyfinEndpoint.embyItemChapters(itemID: itemID),
+                responseType: JellyfinItemsResponse.self
+            )
+            guard let item = response.items.first else { return EpisodeSegments(intro: nil, outro: nil, recap: nil) }
+            return EpisodeSegments(embyChapters: item.chapters ?? [], runTimeTicks: item.runTimeTicks)
+        }
         do {
             let response: MediaSegmentsResponse = try await client.request(
                 endpoint: JellyfinEndpoint.mediaSegments(itemID: itemID),

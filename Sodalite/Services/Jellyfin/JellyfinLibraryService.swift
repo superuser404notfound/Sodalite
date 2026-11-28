@@ -143,6 +143,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     /// `/Studios`. Only the first one has to answer; without `Filters2` the language groups stay
     /// hidden and genres go out by name.
     func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets {
+        if client.serverKind == .emby { return try await embyFilterFacets(userID: userID, scope: scope) }
         async let legacy = client.request(
             endpoint: JellyfinEndpoint.itemFilters(userID: userID, scope: scope),
             responseType: LegacyFiltersResponse.self
@@ -170,6 +171,28 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             studioIDs: Dictionary(studioItems.map { ($0.name.lowercased(), $0.id) }, uniquingKeysWith: { first, _ in first }),
             audioLanguages: (extra?.audioLanguages ?? []).map { LanguageFacet(name: $0.name, value: $0.value) },
             subtitleLanguages: (extra?.subtitleLanguages ?? []).map { LanguageFacet(name: $0.name, value: $0.value) }
+        )
+    }
+
+    /// Emby, one route per facet (measured on 4.10.2). Genres have to answer, like the legacy call
+    /// on Jellyfin; the rest only hide their group when they fail.
+    private func embyFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets {
+        func list(_ facet: EmbyFacet) async throws -> [EmbyNamedEntry] {
+            try await client.request(
+                endpoint: JellyfinEndpoint.embyFacet(facet: facet, userID: userID, scope: scope),
+                responseType: EmbyNamedList.self
+            ).items
+        }
+        async let genres = list(.genres)
+        async let tags = try? list(.tags)
+        async let ratings = try? list(.officialRatings)
+        async let years = try? list(.years)
+        async let studios = try? list(.studios)
+        async let audio = try? list(.audioLanguages)
+        async let subtitles = try? list(.subtitleLanguages)
+        return try await EmbyFacetAssembly.facets(
+            genres: genres, tags: tags ?? [], officialRatings: ratings ?? [], years: years ?? [],
+            studios: studios ?? [], audioLanguages: audio ?? [], subtitleLanguages: subtitles ?? []
         )
     }
 
@@ -217,5 +240,61 @@ nonisolated struct QueryFilters2Response: Decodable, Sendable {
         case genres = "Genres"
         case audioLanguages = "AudioLanguages"
         case subtitleLanguages = "SubtitleLanguages"
+    }
+}
+
+/// The `{Items: [{Name, Id?}]}` answer every Emby facet route gives. Ratings, years and languages
+/// carry no id.
+nonisolated struct EmbyNamedList: Decodable, Sendable {
+    let items: [EmbyNamedEntry]
+    enum CodingKeys: String, CodingKey { case items = "Items" }
+}
+
+nonisolated struct EmbyNamedEntry: Decodable, Sendable, Equatable {
+    let name: String
+    let id: String?
+    enum CodingKeys: String, CodingKey {
+        case name = "Name"
+        case id = "Id"
+    }
+
+    init(name: String, id: String? = nil) {
+        self.name = name
+        self.id = id
+    }
+}
+
+enum EmbyFacetAssembly {
+    static func facets(
+        genres: [EmbyNamedEntry], tags: [EmbyNamedEntry], officialRatings: [EmbyNamedEntry],
+        years: [EmbyNamedEntry], studios: [EmbyNamedEntry],
+        audioLanguages: [EmbyNamedEntry], subtitleLanguages: [EmbyNamedEntry]
+    ) -> ServerFacets {
+        ServerFacets(
+            genres: genres.map(\.name),
+            genreIDs: ids(genres),
+            officialRatings: officialRatings.map(\.name),
+            tags: tags.map(\.name),
+            years: years.compactMap { Int($0.name) }.sorted(by: >),
+            studios: studios.map(\.name),
+            studioIDs: ids(studios),
+            audioLanguages: audioLanguages.map(language),
+            subtitleLanguages: subtitleLanguages.map(language)
+        )
+    }
+
+    private static func ids(_ entries: [EmbyNamedEntry]) -> [String: String] {
+        Dictionary(
+            entries.compactMap { entry in entry.id.map { (entry.name.lowercased(), $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
+    /// Emby lists languages as their three-letter codes; Jellyfin's Filters2 sends a name with each.
+    private static func language(_ entry: EmbyNamedEntry) -> LanguageFacet {
+        let code = entry.name
+        let name = Locale.current.localizedString(forLanguageCode: code)
+            .map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? code.uppercased()
+        return LanguageFacet(name: name, value: code)
     }
 }

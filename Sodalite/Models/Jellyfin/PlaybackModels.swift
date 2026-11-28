@@ -162,6 +162,25 @@ extension EpisodeSegments {
     }
 }
 
+extension EpisodeSegments {
+    /// Emby's markers (Sodalite#51). An intro runs from `IntroStart` to `IntroEnd`; credits have
+    /// only a start and run to the end of the item. Emby has no recap or commercial markers.
+    init(embyChapters chapters: [ChapterInfo], runTimeTicks: Int64?) {
+        func start(_ type: String) -> Int64? {
+            chapters.first { $0.markerType == type }?.startPositionTicks
+        }
+        var intro: MediaSegment?
+        if let from = start("IntroStart"), let to = start("IntroEnd"), to > from {
+            intro = MediaSegment(id: "emby-intro", itemId: "", type: .intro, startTicks: from, endTicks: to)
+        }
+        var outro: MediaSegment?
+        if let from = start("CreditsStart"), let end = runTimeTicks, end > from {
+            outro = MediaSegment(id: "emby-credits", itemId: "", type: .outro, startTicks: from, endTicks: end)
+        }
+        self.init(intro: intro, outro: outro, recap: nil)
+    }
+}
+
 enum SegmentType: String, Codable, Sendable {
     case intro = "Intro"
     case outro = "Outro"

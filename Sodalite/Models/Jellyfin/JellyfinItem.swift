@@ -466,11 +466,25 @@ struct ChapterInfo: Codable, Sendable, Equatable, Hashable {
     let startPositionTicks: Int64
     let name: String?
     let imageTag: String?
+    /// Emby only (Sodalite#51): it keeps its intro and credits markers in the chapter list, as
+    /// `IntroStart`, `IntroEnd` and `CreditsStart` next to plain `Chapter` entries.
+    var markerType: String? = nil
+    /// Emby only: the index its chapter image route takes. Markers share the numbering, so once
+    /// they are left out of the list the position no longer matches it.
+    var chapterIndex: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case startPositionTicks = "StartPositionTicks"
         case name = "Name"
         case imageTag = "ImageTag"
+        case markerType = "MarkerType"
+        case chapterIndex = "ChapterIndex"
+    }
+
+    /// A marker, not a chapter a viewer would jump to.
+    var isMarker: Bool {
+        guard let markerType else { return false }
+        return markerType != "Chapter"
     }
 
     /// Start in seconds (10⁷ ticks/sec).
