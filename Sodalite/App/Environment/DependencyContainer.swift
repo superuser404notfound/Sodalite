@@ -547,6 +547,8 @@ final class DependencyContainer {
         }
 
         jellyfinClient.baseURL = preferredURL(for: server)
+
+        jellyfinClient.serverKind = server.kind
         jellyfinClient.accessToken = token
 
         // The route pass re-projects SharedSessionMirror once the address has proved itself, which
@@ -587,6 +589,8 @@ final class DependencyContainer {
         }
 
         jellyfinClient.baseURL = preferredURL(for: server)
+
+        jellyfinClient.serverKind = server.kind
         jellyfinClient.accessToken = token
         // The route pass writes the new session once its address has proved itself; until then the
         // shelf must not keep showing the previous one.
@@ -667,7 +671,8 @@ final class DependencyContainer {
             name: current.name,
             internalURL: internalURL,
             externalURL: externalURL,
-            version: current.version
+            version: current.version,
+            kind: current.kind
         )
         servers[idx] = updated
         let data = try JSONEncoder().encode(servers)
@@ -684,6 +689,7 @@ final class DependencyContainer {
         appState?.updateActiveServer(updated)
         if activeServer?.id == serverID {
             jellyfinClient.baseURL = preferredURL(for: updated)
+            jellyfinClient.serverKind = updated.kind
             liveRouteDidChange()
         }
     }
@@ -697,15 +703,24 @@ final class DependencyContainer {
         guard case .success(_, let info) = await serverDiscoveryService.discoverServer(
             input: server.url.absoluteString
         ) else { return nil }
-        guard info.id == server.id, info.version != server.version else { return nil }
+        guard info.id == server.id, info.version != server.version || info.kind != server.kind else { return nil }
         let updated = JellyfinServer(
             id: server.id,
             name: server.name,
             internalURL: server.internalURL,
             externalURL: server.externalURL,
-            version: info.version
+            version: info.version,
+            kind: info.kind
         )
         try? updateKnownServer(updated)
+        // A server stored before Emby support carries no kind; the first answer that names one wins.
+        // Only while it is still the active server: the probe can outlast a server switch. The route
+        // pass rewrites the Top Shelf mirror, which carries the kind too.
+        if updated.kind != server.kind, activeServer?.id == updated.id {
+            jellyfinClient.serverKind = updated.kind
+            refreshSessionRegistry()
+            liveRouteDidChange()
+        }
         return updated
     }
 
@@ -885,6 +900,8 @@ final class DependencyContainer {
         }
 
         jellyfinClient.baseURL = preferredURL(for: server)
+
+        jellyfinClient.serverKind = server.kind
         jellyfinClient.accessToken = token
         // Written by the route pass once the address has proved itself (audit NET-201).
         SharedSessionMirror.clear()
@@ -947,6 +964,7 @@ final class DependencyContainer {
                     // deleted server's track would play on under the successor's picker.
                     stopSessionScopedMusic()
                     jellyfinClient.baseURL = preferredURL(for: successor)
+                    jellyfinClient.serverKind = successor.kind
                     jellyfinClient.accessToken = nil
                     SharedSessionMirror.clear()
                     liveRouteDidChange()
@@ -1136,6 +1154,7 @@ final class DependencyContainer {
 
         serverActivation.stamp(serverID: server.id)
         jellyfinClient.baseURL = preferredURL(for: server)
+        jellyfinClient.serverKind = server.kind
         jellyfinClient.accessToken = remembered.token
         // Written by the route pass once the address has proved itself (audit NET-201).
         SharedSessionMirror.clear()

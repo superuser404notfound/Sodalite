@@ -10452,157 +10452,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadejte adresu svého Jellyfin serveru"
+            "value" : "Zadejte adresu svého serveru Jellyfin nebo Emby"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indtast adressen på din Jellyfin-server"
+            "value" : "Indtast adressen på din Jellyfin- eller Emby-server"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib die Adresse deines Jellyfin-Servers ein"
+            "value" : "Gib die Adresse deines Jellyfin- oder Emby-Servers ein"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εισαγάγετε τη διεύθυνση του Jellyfin διακομιστή σας"
+            "value" : "Εισαγάγετε τη διεύθυνση του διακομιστή Jellyfin ή Emby σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the address of your Jellyfin server"
+            "value" : "Enter the address of your Jellyfin or Emby server"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la dirección de tu servidor Jellyfin"
+            "value" : "Introduce la dirección de tu servidor Jellyfin o Emby"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syötä Jellyfin-palvelimesi osoite"
+            "value" : "Syötä Jellyfin- tai Emby-palvelimesi osoite"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrez l'adresse de votre serveur Jellyfin"
+            "value" : "Entrez l'adresse de votre serveur Jellyfin ou Emby"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unesite adresu svog Jellyfin servera"
+            "value" : "Unesite adresu svog Jellyfin ili Emby servera"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add meg a Jellyfin szervered címét"
+            "value" : "Add meg a Jellyfin vagy Emby szervered címét"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci l'indirizzo del tuo server Jellyfin"
+            "value" : "Inserisci l'indirizzo del tuo server Jellyfin o Emby"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinサーバーのアドレスを入力してください"
+            "value" : "JellyfinまたはEmbyサーバーのアドレスを入力してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 서버 주소를 입력하세요"
+            "value" : "Jellyfin 또는 Emby 서버 주소를 입력하세요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv inn adressen til Jellyfin-serveren din"
+            "value" : "Skriv inn adressen til Jellyfin- eller Emby-serveren din"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer het adres van je Jellyfin-server in"
+            "value" : "Voer het adres van je Jellyfin- of Emby-server in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wprowadź adres serwera Jellyfin"
+            "value" : "Wprowadź adres serwera Jellyfin lub Emby"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insira o endereço do seu servidor Jellyfin"
+            "value" : "Insira o endereço do seu servidor Jellyfin ou Emby"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza o endereço do seu servidor Jellyfin"
+            "value" : "Introduza o endereço do seu servidor Jellyfin ou Emby"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introdu adresa serverului tău Jellyfin"
+            "value" : "Introdu adresa serverului tău Jellyfin sau Emby"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите адрес вашего сервера Jellyfin"
+            "value" : "Введите адрес вашего сервера Jellyfin или Emby"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadajte adresu vášho Jellyfin servera"
+            "value" : "Zadajte adresu vášho servera Jellyfin alebo Emby"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange adressen till din Jellyfin-server"
+            "value" : "Ange adressen till din Jellyfin- eller Emby-server"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin sunucunuzun adresini girin"
+            "value" : "Jellyfin veya Emby sunucunuzun adresini girin"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть адресу вашого сервера Jellyfin"
+            "value" : "Введіть адресу вашого сервера Jellyfin або Emby"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入您的 Jellyfin 服务器地址"
+            "value" : "输入您的 Jellyfin 或 Emby 服务器地址"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入您的 Jellyfin 伺服器位址"
+            "value" : "輸入您的 Jellyfin 或 Emby 伺服器位址"
           }
         }
       }
@@ -11584,157 +11584,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začněte připojením svého serveru Jellyfin."
+            "value" : "Začněte připojením svého serveru Jellyfin nebo Emby."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbind din Jellyfin-server for at komme i gang."
+            "value" : "Forbind din Jellyfin- eller Emby-server for at komme i gang."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde deinen Jellyfin-Server, um loszulegen."
+            "value" : "Verbinde deinen Jellyfin- oder Emby-Server, um loszulegen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συνδέστε τον διακομιστή Jellyfin σας για να ξεκινήσετε."
+            "value" : "Συνδέστε τον διακομιστή Jellyfin ή Emby σας για να ξεκινήσετε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect your Jellyfin server to get started."
+            "value" : "Connect your Jellyfin or Emby server to get started."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta tu servidor de Jellyfin para empezar."
+            "value" : "Conecta tu servidor de Jellyfin o Emby para empezar."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aloita yhdistämällä Jellyfin-palvelimesi."
+            "value" : "Aloita yhdistämällä Jellyfin- tai Emby-palvelimesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez votre serveur Jellyfin pour commencer."
+            "value" : "Connectez votre serveur Jellyfin ou Emby pour commencer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povežite svoj Jellyfin poslužitelj za početak."
+            "value" : "Povežite svoj Jellyfin ili Emby poslužitelj za početak."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A kezdéshez csatlakoztassa a Jellyfin-szerverét."
+            "value" : "A kezdéshez csatlakoztassa a Jellyfin- vagy Emby-szerverét."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega il tuo server Jellyfin per iniziare."
+            "value" : "Collega il tuo server Jellyfin o Emby per iniziare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinサーバーに接続して始めましょう。"
+            "value" : "JellyfinまたはEmbyサーバーに接続して始めましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하려면 Jellyfin 서버를 연결하세요."
+            "value" : "시작하려면 Jellyfin 또는 Emby 서버를 연결하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koble til Jellyfin-serveren din for å komme i gang."
+            "value" : "Koble til Jellyfin- eller Emby-serveren din for å komme i gang."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbind je Jellyfin-server om te beginnen."
+            "value" : "Verbind je Jellyfin- of Emby-server om te beginnen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz swój serwer Jellyfin, aby zacząć."
+            "value" : "Połącz swój serwer Jellyfin lub Emby, aby zacząć."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte seu servidor Jellyfin para começar."
+            "value" : "Conecte seu servidor Jellyfin ou Emby para começar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue o seu servidor Jellyfin para começar."
+            "value" : "Ligue o seu servidor Jellyfin ou Emby para começar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectează serverul Jellyfin pentru a începe."
+            "value" : "Conectează serverul Jellyfin sau Emby pentru a începe."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите свой сервер Jellyfin, чтобы начать."
+            "value" : "Подключите свой сервер Jellyfin или Emby, чтобы начать."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začnite pripojením svojho servera Jellyfin."
+            "value" : "Začnite pripojením svojho servera Jellyfin alebo Emby."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anslut din Jellyfin-server för att komma igång."
+            "value" : "Anslut din Jellyfin- eller Emby-server för att komma igång."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlamak için Jellyfin sunucunuzu bağlayın."
+            "value" : "Başlamak için Jellyfin veya Emby sunucunuzu bağlayın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підключіть свій сервер Jellyfin, щоб почати."
+            "value" : "Підключіть свій сервер Jellyfin або Emby, щоб почати."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "连接你的 Jellyfin 服务器即可开始。"
+            "value" : "连接你的 Jellyfin 或 Emby 服务器即可开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連接你的 Jellyfin 伺服器即可開始。"
+            "value" : "連接你的 Jellyfin 或 Emby 伺服器即可開始。"
           }
         }
       }
@@ -76945,6 +76945,328 @@
         }
       }
     },
+    "changelog.1_2_0.emby.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se nyní připojí i k serverům Emby: Domů, knihovny, filtry, přehrávání, pokračování, přeskočení úvodu a Top Shelf. Quick Connect a vlastní hodnocení zůstávají jen pro Jellyfin, protože Emby nemá ani jedno. Živé TV, nahrávky a předfilmy vyžadují na serveru Emby Premiere."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite forbinder nu også til Emby-servere: Hjem, biblioteker, filtre, afspilning, genoptagelse, spring intro over og Top Shelf. Quick Connect og dine egne bedømmelser er kun til Jellyfin, fordi Emby ikke har nogen af dem. Live-tv, optagelser og forfilm kræver Emby Premiere på serveren."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite verbindet sich jetzt auch mit Emby-Servern: Home, Mediatheken, Filter, Wiedergabe, Fortsetzen, Intro überspringen und die Top Shelf. Quick Connect und eigene Bewertungen bleiben Jellyfin vorbehalten, weil Emby beides nicht hat. Live-TV, Aufnahmen und Vorfilme brauchen Emby Premiere auf dem Server."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Sodalite συνδέεται πλέον και με διακομιστές Emby: Αρχική, βιβλιοθήκες, φίλτρα, αναπαραγωγή, συνέχιση, παράλειψη εισαγωγής και Top Shelf. Το Quick Connect και οι δικές σας βαθμολογίες μένουν μόνο για Jellyfin, επειδή το Emby δεν έχει κανένα από τα δύο. Η ζωντανή τηλεόραση, οι εγγραφές και τα pre-rolls χρειάζονται Emby Premiere στον διακομιστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite now connects to Emby servers too: Home, libraries, filters, playback, resume, skip intro and the Top Shelf. Quick Connect and your own ratings stay Jellyfin only, because Emby has neither. Live TV, recordings and pre-rolls need Emby Premiere on the server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ahora también se conecta a servidores Emby: inicio, bibliotecas, filtros, reproducción, reanudar, saltar intro y Top Shelf. Quick Connect y tus propias valoraciones siguen siendo solo de Jellyfin, porque Emby no tiene ninguna de las dos. La TV en directo, las grabaciones y los pre-rolls necesitan Emby Premiere en el servidor."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite yhdistää nyt myös Emby-palvelimiin: Koti, kirjastot, suodattimet, toisto, jatkaminen, intron ohitus ja Top Shelf. Quick Connect ja omat arviosi jäävät vain Jellyfiniin, koska Embyssä ei ole kumpaakaan. Suora TV, tallenteet ja alkuvideot vaativat palvelimelle Emby Premieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se connecte désormais aussi aux serveurs Emby : accueil, bibliothèques, filtres, lecture, reprise, passer l'intro et Top Shelf. Quick Connect et vos propres notes restent réservés à Jellyfin, car Emby n'a ni l'un ni l'autre. La TV en direct, les enregistrements et les pré-rolls nécessitent Emby Premiere sur le serveur."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se sada povezuje i s Emby poslužiteljima: Početna, biblioteke, filtri, reprodukcija, nastavak, preskakanje uvoda i Top Shelf. Quick Connect i vaše ocjene ostaju samo za Jellyfin jer Emby nema ni jedno ni drugo. TV uživo, snimke i predfilmovi trebaju Emby Premiere na poslužitelju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Sodalite mostantól Emby-szerverekhez is csatlakozik: Kezdőlap, könyvtárak, szűrők, lejátszás, folytatás, intró átugrása és Top Shelf. A Quick Connect és a saját értékelések csak Jellyfinnel működnek, mert az Embyben egyik sincs. Az élő TV-hez, a felvételekhez és az előzetesekhez Emby Premiere kell a szerveren."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ora si collega anche ai server Emby: Home, librerie, filtri, riproduzione, ripresa, salto dell'intro e Top Shelf. Quick Connect e le tue valutazioni restano solo per Jellyfin, perché Emby non ha né l'uno né le altre. TV in diretta, registrazioni e pre-roll richiedono Emby Premiere sul server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SodaliteがEmbyサーバーにも接続できるようになりました。ホーム、ライブラリ、フィルター、再生、続きから再生、イントロのスキップ、Top Shelfに対応しています。Quick Connectと自分の評価はEmbyにないため、Jellyfinのみです。ライブTV、録画、プレロールにはサーバーのEmby Premiereが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 Sodalite가 Emby 서버에도 연결됩니다. 홈, 라이브러리, 필터, 재생, 이어보기, 인트로 건너뛰기, Top Shelf를 지원합니다. Quick Connect와 내 평점은 Emby에 없어서 Jellyfin에서만 쓸 수 있습니다. 실시간 TV, 녹화, 프리롤은 서버에 Emby Premiere가 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite kobler nå også til Emby-servere: Hjem, biblioteker, filtre, avspilling, fortsett, hopp over intro og Top Shelf. Quick Connect og dine egne vurderinger er bare for Jellyfin, fordi Emby ikke har noen av dem. Direkte-TV, opptak og forfilmer krever Emby Premiere på serveren."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite maakt nu ook verbinding met Emby-servers: Home, bibliotheken, filters, afspelen, hervatten, intro overslaan en de Top Shelf. Quick Connect en je eigen beoordelingen blijven alleen voor Jellyfin, omdat Emby geen van beide heeft. Live tv, opnames en pre-rolls hebben Emby Premiere op de server nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite łączy się teraz także z serwerami Emby: ekran główny, biblioteki, filtry, odtwarzanie, wznawianie, pomijanie intro i Top Shelf. Quick Connect i własne oceny pozostają tylko dla Jellyfin, bo Emby nie ma żadnego z nich. Telewizja na żywo, nagrania i przedfilmy wymagają Emby Premiere na serwerze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite agora também se conecta a servidores Emby: início, bibliotecas, filtros, reprodução, retomada, pular abertura e Top Shelf. Quick Connect e suas próprias avaliações continuam só no Jellyfin, porque o Emby não tem nenhum dos dois. TV ao vivo, gravações e pre-rolls precisam do Emby Premiere no servidor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite liga-se agora também a servidores Emby: início, bibliotecas, filtros, reprodução, retoma, saltar a introdução e Top Shelf. O Quick Connect e as suas próprias classificações continuam só no Jellyfin, porque o Emby não tem nenhum dos dois. TV em direto, gravações e pre-rolls precisam do Emby Premiere no servidor."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se conectează acum și la servere Emby: Acasă, biblioteci, filtre, redare, reluare, sărirea introducerii și Top Shelf. Quick Connect și evaluările tale rămân doar pentru Jellyfin, pentru că Emby nu le are pe niciuna. TV live, înregistrările și pre-roll-urile au nevoie de Emby Premiere pe server."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь Sodalite подключается и к серверам Emby: главная, медиатеки, фильтры, воспроизведение, продолжение, пропуск заставки и Top Shelf. Quick Connect и собственные оценки остаются только для Jellyfin, потому что в Emby нет ни того, ни другого. Для ТВ в эфире, записей и вступительных роликов на сервере нужен Emby Premiere."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite sa teraz pripojí aj k serverom Emby: Domov, knižnice, filtre, prehrávanie, pokračovanie, preskočenie úvodu a Top Shelf. Quick Connect a vlastné hodnotenia zostávajú len pre Jellyfin, pretože Emby nemá ani jedno. Živé TV, nahrávky a predfilmy vyžadujú na serveri Emby Premiere."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ansluter nu även till Emby-servrar: Hem, bibliotek, filter, uppspelning, återuppta, hoppa över intro och Top Shelf. Quick Connect och dina egna betyg finns bara för Jellyfin, eftersom Emby saknar båda. Live-tv, inspelningar och förfilmer kräver Emby Premiere på servern."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite artık Emby sunucularına da bağlanıyor: Ana sayfa, kitaplıklar, filtreler, oynatma, kaldığı yerden devam, intro atlama ve Top Shelf. Quick Connect ve kendi puanlarınız yalnızca Jellyfin'de kalıyor, çünkü Emby'de ikisi de yok. Canlı TV, kayıtlar ve ön gösterimler için sunucuda Emby Premiere gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тепер Sodalite підключається і до серверів Emby: головна, медіатеки, фільтри, відтворення, продовження, пропуск заставки та Top Shelf. Quick Connect і власні оцінки залишаються лише для Jellyfin, бо в Emby немає ні того, ні іншого. Для ТБ наживо, записів і вступних роликів на сервері потрібен Emby Premiere."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 现在也能连接 Emby 服务器：首页、媒体库、筛选、播放、继续观看、跳过片头和 Top Shelf 都可用。Quick Connect 和你自己的评分仍只支持 Jellyfin，因为 Emby 两者都没有。直播电视、录制和片前视频需要服务器上有 Emby Premiere。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 現在也能連接 Emby 伺服器：首頁、媒體庫、篩選、播放、繼續觀看、跳過片頭和 Top Shelf 都可用。Quick Connect 和你自己的評分仍只支援 Jellyfin，因為 Emby 兩者都沒有。直播電視、錄影和片前影片需要伺服器上有 Emby Premiere。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.emby.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Emby"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-servere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστές Emby"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Emby"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-palvelimet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveurs Emby"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby poslužitelji"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-szerverek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Emby"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embyサーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby 서버"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-servere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-servers"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwery Emby"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Emby"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Emby"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servere Emby"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверы Emby"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Emby"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby-servrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby sunucuları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервери Emby"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby 服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emby 伺服器"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.filterSearch.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -138320,157 +138642,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte své Jellyfin servery"
+            "value" : "Spravujte své servery Jellyfin a Emby"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer dine Jellyfin-servere"
+            "value" : "Administrer dine Jellyfin- og Emby-servere"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwalte deine Jellyfin-Server"
+            "value" : "Verwalte deine Jellyfin- und Emby-Server"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαχείριση των διακομιστών Jellyfin σας"
+            "value" : "Διαχείριση των διακομιστών Jellyfin και Emby σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage your Jellyfin servers"
+            "value" : "Manage your Jellyfin and Emby servers"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestiona tus servidores de Jellyfin"
+            "value" : "Gestiona tus servidores de Jellyfin y Emby"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallinnoi Jellyfin-palvelimiasi"
+            "value" : "Hallinnoi Jellyfin- ja Emby-palvelimiasi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gérez vos serveurs Jellyfin"
+            "value" : "Gérez vos serveurs Jellyfin et Emby"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljajte svojim Jellyfin poslužiteljima"
+            "value" : "Upravljajte svojim Jellyfin i Emby poslužiteljima"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kezeld a Jellyfin-kiszolgálóidat"
+            "value" : "Kezeld a Jellyfin- és Emby-kiszolgálóidat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestisci i tuoi server Jellyfin"
+            "value" : "Gestisci i tuoi server Jellyfin ed Emby"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin サーバーを管理"
+            "value" : "Jellyfin と Emby のサーバーを管理"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 서버 관리"
+            "value" : "Jellyfin 및 Emby 서버 관리"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer Jellyfin-serverne dine"
+            "value" : "Administrer Jellyfin- og Emby-serverne dine"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beheer je Jellyfin-servers"
+            "value" : "Beheer je Jellyfin- en Emby-servers"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzaj swoimi serwerami Jellyfin"
+            "value" : "Zarządzaj swoimi serwerami Jellyfin i Emby"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerencie seus servidores Jellyfin"
+            "value" : "Gerencie seus servidores Jellyfin e Emby"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faça a gestão dos seus servidores Jellyfin"
+            "value" : "Faça a gestão dos seus servidores Jellyfin e Emby"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestionează serverele tale Jellyfin"
+            "value" : "Gestionează serverele tale Jellyfin și Emby"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управляйте своими серверами Jellyfin"
+            "value" : "Управляйте своими серверами Jellyfin и Emby"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte svoje Jellyfin servery"
+            "value" : "Spravujte svoje servery Jellyfin a Emby"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hantera dina Jellyfin-servrar"
+            "value" : "Hantera dina Jellyfin- och Emby-servrar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin sunucularını yönet"
+            "value" : "Jellyfin ve Emby sunucularını yönet"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Керуйте своїми серверами Jellyfin"
+            "value" : "Керуйте своїми серверами Jellyfin і Emby"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin 服务器"
+            "value" : "管理你的 Jellyfin 和 Emby 服务器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin 伺服器"
+            "value" : "管理你的 Jellyfin 和 Emby 伺服器"
           }
         }
       }

@@ -8,6 +8,9 @@ enum JellyfinEndpoint: APIEndpoint {
     // Auth
     case authenticateByName(username: String, password: String)
     case currentUser
+    /// GET /Users/{id}: Emby's stand-in for /Users/Me (which it answers with 500) and, one id at a
+    /// time, for /Users (admin only on Emby). A non-admin token reads any user; a deleted one is 404.
+    case userByID(userID: String)
     /// Every user the server knows, unfiltered. Needs a token but no admin rights, and unlike
     /// /Users/Public it hides nobody (that one drops hidden, disabled, device- and network-restricted
     /// users), which is what makes it the one answer to "does this profile still exist".
@@ -61,6 +64,10 @@ enum JellyfinEndpoint: APIEndpoint {
     case itemFilters(userID: String, scope: FacetScope)
     case itemFilters2(userID: String, scope: FacetScope)
     case studios(userID: String, scope: FacetScope)
+    /// Emby has neither Filters route; each facet has a route of its own there, and every one of
+    /// them comes back empty without `Recursive=true` (Sodalite#51). `StreamLanguages` also needs a
+    /// `StreamType` (Audio or Subtitle).
+    case embyFacet(facet: EmbyFacet, userID: String, scope: FacetScope)
 
     // PlaybackInfo body is the DeviceProfile dict (DirectPlayProfile [String: Any]) bridged through JSONValue for the Encodable body path.
     case playbackInfo(itemID: String, userID: String, payload: JSONValue)
@@ -78,6 +85,9 @@ enum JellyfinEndpoint: APIEndpoint {
     /// Sodalite#81: read and write one item's UserData, so offline progress can be handed back.
     case userItemData(itemID: String, userID: String)
     case updateUserItemData(itemID: String, userID: String, payload: JSONValue)
+    /// POST /Users/{u}/Items/{i}/UserData, Emby's only UserData write. It replaces the whole record
+    /// (measured on 4.10.2: a position-only body cleared Played), so the payload is always a merge.
+    case embyUpdateUserData(itemID: String, userID: String, payload: JSONValue)
     /// Sets the user's 0 to 10 rating to nil. The UserData POST cannot: it only writes fields that
     /// arrive with a value.
     case clearUserRating(itemID: String, userID: String)
@@ -85,6 +95,9 @@ enum JellyfinEndpoint: APIEndpoint {
 
     // Intro/Outro markers (Jellyfin 10.10+ native, or intro-skipper plugin on older servers)
     case mediaSegments(itemID: String)
+    /// Emby has no /MediaSegments; its markers ride in the chapter list. `/Items?Ids=` needs no user
+    /// id and works for a non-admin token (measured on 4.10.2).
+    case embyItemChapters(itemID: String)
 
     // Subtitle RemoteSearch needs a server-side provider plugin (e.g. OpenSubtitles). `subtitleID` is provider-scoped, can contain slashes, so percent-encoded into the path.
     case remoteSearchSubtitles(itemID: String, language: String)
@@ -124,6 +137,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Users/AuthenticateByName"
         case .currentUser:
             "/Users/Me"
+        case .userByID(let userID):
+            "/Users/\(userID)"
         case .sessionLogout:
             "/Sessions/Logout"
         case .allUsers:
@@ -178,6 +193,8 @@ enum JellyfinEndpoint: APIEndpoint {
             "/Items/Filters2"
         case .studios:
             "/Studios"
+        case .embyFacet(let facet, _, _):
+            facet.path
         case .playbackInfo(let itemID, _, _), .livePlaybackInfo(let itemID, _, _, _, _):
             "/Items/\(itemID)/PlaybackInfo"
         case .sessionPlaying:
@@ -196,8 +213,12 @@ enum JellyfinEndpoint: APIEndpoint {
             "/UserItems/\(itemID)/UserData"
         case .clearUserRating(let itemID, _):
             "/UserItems/\(itemID)/Rating"
+        case .embyUpdateUserData(let itemID, let userID, _):
+            "/Users/\(userID)/Items/\(itemID)/UserData"
         case .unmarkPlayed(let userID, let itemID):
             "/Users/\(userID)/PlayedItems/\(itemID)"
+        case .embyItemChapters:
+            "/Items"
         case .mediaSegments(let itemID):
             "/MediaSegments/\(itemID)"
         case .remoteSearchSubtitles(let itemID, let language):
@@ -252,7 +273,7 @@ enum JellyfinEndpoint: APIEndpoint {
     var method: HTTPMethod {
         switch self {
         case .authenticateByName, .quickConnectInitiate, .quickConnectAuthenticate, .markFavorite,
-             .markPlayed, .sessionLogout, .updateUserItemData,
+             .markPlayed, .sessionLogout, .updateUserItemData, .embyUpdateUserData,
              .playbackInfo, .livePlaybackInfo,
              .sessionPlaying, .sessionProgress, .sessionStopped,
              .closeLiveStream,
@@ -311,6 +332,18 @@ enum JellyfinEndpoint: APIEndpoint {
 
         case .itemFilters(let userID, let scope), .itemFilters2(let userID, let scope):
             return [URLQueryItem(name: "UserId", value: userID)] + scope.queryItems(sendsRecursive: true)
+
+        case .embyFacet(let facet, let userID, let scope):
+            var items = [
+                URLQueryItem(name: "UserId", value: userID),
+                URLQueryItem(name: "EnableImages", value: "false"),
+                URLQueryItem(name: "EnableUserData", value: "false"),
+            ] + scope.queryItems(sendsRecursive: false)
+            items.append(URLQueryItem(name: "Recursive", value: "true"))
+            if let streamType = facet.streamType {
+                items.append(URLQueryItem(name: "StreamType", value: streamType))
+            }
+            return items
 
         case .studios(let userID, let scope):
             return [
@@ -436,6 +469,12 @@ enum JellyfinEndpoint: APIEndpoint {
                 URLQueryItem(name: "UserId", value: userID),
                 URLQueryItem(name: "SortBy", value: "SortName"),
                 URLQueryItem(name: "SortOrder", value: "Ascending"),
+            ]
+
+        case .embyItemChapters(let itemID):
+            return [
+                URLQueryItem(name: "Ids", value: itemID),
+                URLQueryItem(name: "Fields", value: "Chapters"),
             ]
 
         case .mediaSegments:
@@ -566,7 +605,7 @@ enum JellyfinEndpoint: APIEndpoint {
             QuickConnectAuthBody(secret: secret)
         case .playbackInfo(_, _, let payload), .livePlaybackInfo(_, _, _, let payload, _):
             payload
-        case .updateUserItemData(_, _, let payload):
+        case .updateUserItemData(_, _, let payload), .embyUpdateUserData(_, _, let payload):
             payload
         case .sessionPlaying(let report):
             report
@@ -801,6 +840,29 @@ struct ItemQuery: Sendable {
 
 /// Which library a filter menu describes: the grid's own parent and item types, never the whole
 /// server (the app's `/Genres` call is server-wide and the wrong list here).
+enum EmbyFacet: Sendable, Hashable {
+    case genres, tags, officialRatings, years, studios, audioLanguages, subtitleLanguages
+
+    var path: String {
+        switch self {
+        case .genres: "/Genres"
+        case .tags: "/Tags"
+        case .officialRatings: "/OfficialRatings"
+        case .years: "/Years"
+        case .studios: "/Studios"
+        case .audioLanguages, .subtitleLanguages: "/StreamLanguages"
+        }
+    }
+
+    var streamType: String? {
+        switch self {
+        case .audioLanguages: "Audio"
+        case .subtitleLanguages: "Subtitle"
+        default: nil
+        }
+    }
+}
+
 struct FacetScope: Sendable, Hashable {
     var parentID: String?
     var includeItemTypes: [ItemType]?

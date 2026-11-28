@@ -10,6 +10,12 @@ enum Changelog {
             highlights: [
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.emby.title",
+                    "changelog.1_2_0.emby.body",
+                    icon: "server.rack"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.headphones.title",
                     "changelog.1_2_0.headphones.body",
                     icon: "headphones"

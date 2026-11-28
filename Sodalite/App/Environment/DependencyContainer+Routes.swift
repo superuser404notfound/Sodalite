@@ -174,6 +174,7 @@ extension DependencyContainer {
     func makeSignInClient(for server: JellyfinServer) -> JellyfinClient {
         let client = JellyfinClient(httpClient: httpClient)
         client.baseURL = preferredURL(for: server)
+        client.serverKind = server.kind
         let gate = RouteGate(isEnforced: verifiesServerIdentity)
         gate.reset()
         client.routeGate = gate
@@ -583,7 +584,8 @@ extension DependencyContainer {
         SharedSessionMirror.write(
             serverURL: resolvedURL,
             userID: userID,
-            accessToken: token
+            accessToken: token,
+            isEmby: server.kind == .emby
         )
     }
 }

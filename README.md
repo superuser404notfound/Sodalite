@@ -36,7 +36,7 @@
 
 ## What it is
 
-Sodalite plays your [Jellyfin](https://jellyfin.org) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
+Sodalite plays your [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
 
 It plays your files directly, in the quality they were made in, so your server rarely has to convert anything. And it has [Seerr](https://github.com/seerr-team/seerr) built in: when something is missing, you request it from inside the app.
 
@@ -86,6 +86,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | iPhone / iPad | iOS 26 / iPadOS 26 |
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
+| Emby server | 4.9 or later (tested against 4.10.2) |
 | Seerr (optional) | 2.0 or later |
 
 An Apple TV HD runs the app too, but 4K HDR needs the 4K model. iPhone and iPad show HDR on their own screen.
@@ -107,14 +108,34 @@ Almost everything works on every device. A few things are specific to one platfo
 
 The Mac app is native (SwiftUI on AppKit, not Catalyst): a sidebar, pages with a back button and Cmd-[, the player in its own window with keyboard control and full screen, Settings under Cmd-, and right-click menus. Live TV shows a channel list instead of the guide grid, and styled ASS/SSA subtitles show as plain text.
 
+## Emby servers
+
+Sodalite works with Emby servers as well as Jellyfin. You add one the same way, found on your network or typed in, and Sodalite tells the two apart by itself.
+
+Almost everything works the same. Where Emby works differently, Sodalite does it Emby's way:
+
+| | On Emby |
+|---|---|
+| Sign in, profiles, Home rows, libraries, filters, search | ✓ |
+| Playback, resume, watched, favorites, Top Shelf | ✓ |
+| Downloads on iPhone and iPad | ✓, they use the same stream as playback |
+| Skip Intro and the early next-episode card | ✓, when the server detected intros (an Emby Premiere feature) |
+| Live TV, recordings, pre-rolls | need Emby Premiere on the server, not tested yet |
+| Quick Connect | no, Emby has no Quick Connect. Sign in with your password |
+| Your own rating | no, Emby does not keep one Sodalite could read back |
+| Skip Recap, Skip Commercial | no, Emby has no markers for them |
+| Server scrub images (trickplay) | no, Sodalite makes its own previews on the device |
+
+Continue Watching on Emby shows one episode per series, the one you watched last, because that is what Emby's server sends. Emby servers can be combined with Jellyfin servers on one Home.
+
 ## Features
 
 Every feature is free. Settings are named as they appear in the app.
 
 ### Browse and discover
 
-- **Finds your server**: Jellyfin on your network is found automatically, or you type the address.
-- **Several servers**: keep more than one Jellyfin server and switch without logging out (Settings → Servers).
+- **Finds your server**: Jellyfin and Emby servers on your network are found automatically, or you type the address.
+- **Several servers**: keep more than one Jellyfin or Emby server and switch without logging out (Settings → Servers).
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.
@@ -143,7 +164,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Title logos and full-bleed artwork**: title logos over the backdrop, full episode synopses, and a page that keeps text readable as you scroll. Both switchable in Appearance.
 - **Watched status**: mark movies, episodes, seasons or whole series as watched or unwatched. Part-watched cards show the time left.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
-- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored in Jellyfin, so other tools can read it, and an optional star shows it on cards.
+- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored in Jellyfin, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
 - **Cast and filmography**: open anyone in the cast to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
 - **Delete from the app**: remove movies, series or seasons from your server, and optionally the matching Radarr / Sonarr entries through Seerr.
 - **Fast images**: posters and backdrops load before you reach them.

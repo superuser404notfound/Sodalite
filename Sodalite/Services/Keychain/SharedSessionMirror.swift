@@ -11,9 +11,12 @@ enum SharedSessionMirror {
         let serverURL: String
         let userID: String
         let accessToken: String
+        /// Set only for an Emby server (Sodalite#51), so a Jellyfin slot stays byte for byte what
+        /// older builds of the extension read.
+        var isEmby: Bool? = nil
     }
 
-    static func write(serverURL: URL, userID: String, accessToken: String) {
+    static func write(serverURL: URL, userID: String, accessToken: String, isEmby: Bool = false) {
         // Only tvOS has a Top Shelf to read this. Everywhere else the write would mint a second copy
         // of the access token with no consumer, so take the chance to remove one an earlier build of
         // this app left behind instead.
@@ -25,7 +28,8 @@ enum SharedSessionMirror {
         let payload = Payload(
             serverURL: serverURL.absoluteString,
             userID: userID,
-            accessToken: accessToken
+            accessToken: accessToken,
+            isEmby: isEmby ? true : nil
         )
         guard let data = try? JSONEncoder().encode(payload) else {
             log.error("SharedSessionMirror.write encode failed slot=\(slot, privacy: .public)")

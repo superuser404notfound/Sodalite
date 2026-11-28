@@ -29,7 +29,8 @@ extension JellyfinServer {
             name: name,
             internalURL: internalURL ?? previous.internalURL,
             externalURL: externalURL ?? previous.externalURL,
-            version: version
+            version: version,
+            kind: kind
         )
     }
 }

@@ -1255,7 +1255,7 @@ struct SeriesDetailView: View {
             }
 
             // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
-            if !isShowingEpisode {
+            if !isShowingEpisode, dependencies.serverKind(for: vm.item).supportsUserRating {
                 GlassActionButton(
                     title: vm.rating == nil ? "detail.rate" : "detail.rating",
                     systemImage: vm.rating == nil ? "star" : "star.fill",
@@ -1311,13 +1311,15 @@ struct SeriesDetailView: View {
                 )
                 .focused($focusedAction, equals: .watched)
 
-                GlassActionButton(
-                    title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
-                    systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
-                    subtitle: vm.rating(of: ep).map(RatingPickerSheet.label),
-                    action: { ratingPrompt = RatingPrompt(itemID: ep.id) }
-                )
-                .focused($focusedAction, equals: .rating)
+                if dependencies.serverKind(for: ep).supportsUserRating {
+                    GlassActionButton(
+                        title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
+                        systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
+                        subtitle: vm.rating(of: ep).map(RatingPickerSheet.label),
+                        action: { ratingPrompt = RatingPrompt(itemID: ep.id) }
+                    )
+                    .focused($focusedAction, equals: .rating)
+                }
 
                 #if os(iOS)
                 DownloadActionButton(item: ep, sourceID: versionSelection.preferredSourceID(for: ep), target: $downloadTarget)
@@ -1638,10 +1640,12 @@ struct SeriesDetailView: View {
             )
         }
 
-        Button {
-            ratingPrompt = RatingPrompt(itemID: episode.id)
-        } label: {
-            Label("detail.rate", systemImage: vm.rating(of: episode) == nil ? "star" : "star.fill")
+        if dependencies.serverKind(for: episode).supportsUserRating {
+            Button {
+                ratingPrompt = RatingPrompt(itemID: episode.id)
+            } label: {
+                Label("detail.rate", systemImage: vm.rating(of: episode) == nil ? "star" : "star.fill")
+            }
         }
 
         // Sodalite#50. For an episode without a synopsis the box is

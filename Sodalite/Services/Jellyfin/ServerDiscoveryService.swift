@@ -13,6 +13,7 @@ struct ServerDiscoveryInfo: Sendable {
     let id: String
     let serverName: String
     let version: String
+    var kind: ServerKind = .jellyfin
 }
 
 private struct DiscoveredJellyfin: Sendable {
@@ -36,7 +37,7 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             await DiscoveryProbeRace.attempt(
                 label: "jellyfin",
                 url: url,
-                describe: { (found: DiscoveredJellyfin) in "\(found.info.serverName) v\(found.info.version)" }
+                describe: { (found: DiscoveredJellyfin) in "\(found.info.serverName) v\(found.info.version) (\(found.info.kind.rawValue))" }
             ) {
                 let (data, response) = try await httpClient.requestData(
                     baseURL: url,
@@ -53,7 +54,8 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
                 let info = ServerDiscoveryInfo(
                     id: serverInfo.id ?? "",
                     serverName: serverInfo.serverName ?? "Jellyfin",
-                    version: serverInfo.version ?? ""
+                    version: serverInfo.version ?? "",
+                    kind: serverInfo.kind
                 )
                 return DiscoveredJellyfin(
                     info: info,

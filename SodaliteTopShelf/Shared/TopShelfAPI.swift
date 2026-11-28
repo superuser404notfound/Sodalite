@@ -24,10 +24,13 @@ nonisolated struct TopShelfAPI: Sendable {
             ]
         )
         let response: ItemsResponse = try await get(url)
-        return response.items ?? []
+        let items = response.items ?? []
+        // Emby's Resume can carry unstarted next episodes (Sodalite#51).
+        return session.isEmby ? items.filter { ($0.userData?.playbackPositionTicks ?? 0) > 0 } : items
     }
 
     func nextUp(limit: Int = 10) async throws -> [TopShelfItem] {
+        if session.isEmby { return try await embyNextUp(limit: limit) }
         let url = endpoint(
             path: "/Shows/NextUp",
             query: [
@@ -42,6 +45,43 @@ nonisolated struct TopShelfAPI: Sendable {
         )
         let response: ItemsResponse = try await get(url)
         return response.items ?? []
+    }
+
+    /// Emby answers Next Up only per series and puts the episode in progress first (measured on
+    /// 4.10.2), so the shelf builds it the way the app's Home row does: the series watched most
+    /// recently, one next episode each, in-progress ones left to the Resume section.
+    private func embyNextUp(limit: Int) async throws -> [TopShelfItem] {
+        let playedURL = endpoint(
+            path: "/Users/\(session.userID)/Items",
+            query: [
+                "IncludeItemTypes": "Episode",
+                "Recursive": "true",
+                "Filters": "IsPlayed",
+                "SortBy": "DatePlayed",
+                "SortOrder": "Descending",
+                "Limit": "\(max(limit * 4, 40))",
+                "Fields": "SeriesId",
+            ]
+        )
+        let played: ItemsResponse = try await get(playedURL)
+        var seen = Set<String>()
+        let seriesIDs = (played.items ?? []).compactMap(\.seriesId).filter { seen.insert($0).inserted }.prefix(limit)
+        return await withTaskGroup(of: (Int, TopShelfItem?).self) { group in
+            for (index, seriesID) in seriesIDs.enumerated() {
+                group.addTask {
+                    let url = endpoint(path: "/Shows/NextUp", query: [
+                        "UserId": session.userID, "SeriesId": seriesID, "Limit": "1", "Fields": Self.fields,
+                    ])
+                    let response: ItemsResponse? = try? await get(url)
+                    let next = response?.items?.first
+                    guard let next, (next.userData?.playbackPositionTicks ?? 0) == 0 else { return (index, nil) }
+                    return (index, next)
+                }
+            }
+            var found: [(Int, TopShelfItem?)] = []
+            for await pair in group { found.append(pair) }
+            return found.sorted { $0.0 < $1.0 }.compactMap(\.1)
+        }
     }
 
     private func endpoint(path: String, query: [String: String]) -> URL {

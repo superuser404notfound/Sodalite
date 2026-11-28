@@ -11,12 +11,15 @@ nonisolated struct SharedSession: Sendable {
     /// The server a secondary session belongs to (Sodalite#218). nil on the active one, whose items
     /// stay unstamped so their cell identifiers and artwork file names are the ones they always were.
     var serverID: String? = nil
+    /// An Emby server (Sodalite#51): its Next Up and Resume answer differently, see `TopShelfAPI`.
+    var isEmby = false
 
     /// JSON the main app writes into each tvOSSession_<id> slot; kept in sync with SharedSessionMirror.Payload.
     private struct Payload: Codable {
         let serverURL: String
         let userID: String
         let accessToken: String
+        let isEmby: Bool?
     }
 
     /// Reads the blob SharedSessionMirror.write deposits. The keychain is already per tvOS user
@@ -34,7 +37,8 @@ nonisolated struct SharedSession: Sendable {
             return nil
         }
         log.info("SharedSession.read slot=\(slot) ok=true")
-        return SharedSession(baseURL: url, userID: payload.userID, accessToken: payload.accessToken)
+        return SharedSession(baseURL: url, userID: payload.userID, accessToken: payload.accessToken,
+                             isEmby: payload.isEmby ?? false)
     }
 }
 
@@ -48,6 +52,7 @@ nonisolated struct ShelfParticipants: Codable, Equatable, Sendable {
         let serverURL: String
         let userID: String
         let accessToken: String
+        var isEmby: Bool? = nil
     }
 
     let activeUserID: String
@@ -88,7 +93,8 @@ nonisolated struct ShelfSessions: Sendable {
         self.secondaries = participants.secondaries.compactMap { member in
             guard let url = URL(string: member.serverURL) else { return nil }
             return SharedSession(baseURL: url, userID: member.userID,
-                                 accessToken: member.accessToken, serverID: member.serverID)
+                                 accessToken: member.accessToken, serverID: member.serverID,
+                                 isEmby: member.isEmby ?? false)
         }
     }
 

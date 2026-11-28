@@ -13,7 +13,9 @@ protocol JellyfinServerDiscoveryProtocol: Sendable {
 
 nonisolated final class JellyfinServerDiscovery: JellyfinServerDiscoveryProtocol {
     private let port: UInt16 = 7359
-    private let query = "who is JellyfinServer?"
+    /// Emby answers only its own question and ignores Jellyfin's (measured on 4.10.2), so both go out.
+    /// The reply has the same shape for both.
+    private let queries = ["who is JellyfinServer?", "who is EmbyServer?"]
     private let scanDuration: TimeInterval = 4.0
 
     init() {}
@@ -49,19 +51,19 @@ nonisolated final class JellyfinServerDiscovery: JellyfinServerDiscoveryProtocol
     }
 
     func discover() -> AsyncStream<DiscoveredServer> {
-        let port = self.port, query = self.query, duration = self.scanDuration
+        let port = self.port, queries = self.queries, duration = self.scanDuration
         let state = ScanState()
         return AsyncStream { continuation in
             continuation.onTermination = { _ in state.cancel() }
             DispatchQueue.global(qos: .utility).async {
-                Self.run(port: port, query: query, duration: duration, state: state, continuation: continuation)
+                Self.run(port: port, queries: queries, duration: duration, state: state, continuation: continuation)
             }
         }
     }
 
     private static func run(
         port: UInt16,
-        query: String,
+        queries: [String],
         duration: TimeInterval,
         state: ScanState,
         continuation: AsyncStream<DiscoveredServer>.Continuation
@@ -81,12 +83,14 @@ nonisolated final class JellyfinServerDiscovery: JellyfinServerDiscoveryProtocol
         dest.sin_port = port.bigEndian
         dest.sin_addr.s_addr = inet_addr("255.255.255.255")
 
-        let payload = Array(query.utf8)
+        let payloads = queries.map { Array($0.utf8) }
         func broadcast() {
             withUnsafePointer(to: &dest) { p in
                 p.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
-                    _ = payload.withUnsafeBytes {
-                        sendto(fd, $0.baseAddress, $0.count, 0, sa, socklen_t(MemoryLayout<sockaddr_in>.size))
+                    for payload in payloads {
+                        _ = payload.withUnsafeBytes {
+                            sendto(fd, $0.baseAddress, $0.count, 0, sa, socklen_t(MemoryLayout<sockaddr_in>.size))
+                        }
                     }
                 }
             }

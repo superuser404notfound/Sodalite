@@ -157,7 +157,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         ]
         let (data, _) = try await client.httpClient.requestData(
             baseURL: baseURL,
-            endpoint: try endpoint(payload),
+            endpoint: client.dialect(try endpoint(payload)),
             headers: headers
         )
 
@@ -190,21 +190,49 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     }
 
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {
+        var report = report
+        if report.playSessionId == nil, client.serverKind == .emby {
+            Self.embyFallbackSessions[report.itemId] = UUID().uuidString.prefix(8).lowercased()
+        }
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionPlaying(report: report)
         )
     }
 
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {
+        var report = report
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionProgress(report: report)
         )
     }
 
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {
+        var report = report
+        report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionStopped(report: report)
         )
+    }
+
+    /// Emby answers Playing and Progress with 400 when `PlaySessionId` is missing (measured on
+    /// 4.10.2), and a report without a PlaybackInfo before it (music, the offline handback) has none.
+    /// One stable id per device and item keeps start, progress and stop in one session. Jellyfin
+    /// keeps getting nil, as before.
+    /// A fresh suffix per start, so a replay of the same item is a new session on the server and not
+    /// the one it already closed. Static because every report can come through its own service
+    /// instance (`boundPlaybackService`).
+    private static var embyFallbackSessions: [String: String] = [:]
+
+    private func sessionID(_ given: String?, itemID: String) -> String? {
+        guard given == nil, client.serverKind == .emby else { return given }
+        return Self.embyFallbackSessionID(deviceID: client.deviceID, itemID: itemID, start: Self.embyFallbackSessions[itemID])
+    }
+
+    nonisolated static func embyFallbackSessionID(deviceID: String, itemID: String, start: String? = nil) -> String {
+        let base = "sodalite-\(deviceID.prefix(8).lowercased())-\(itemID)"
+        return start.map { "\(base)-\($0)" } ?? base
     }
 
     func closeLiveStream(liveStreamID: String) async throws {
@@ -254,6 +282,14 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     /// Intro + outro + recap markers and all commercial breaks in one call; empty struct on 404 (pre-10.10 without intro-skipper) or no segments.
     func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments {
+        if client.serverKind == .emby {
+            let response = try await client.request(
+                endpoint: JellyfinEndpoint.embyItemChapters(itemID: itemID),
+                responseType: JellyfinItemsResponse.self
+            )
+            guard let item = response.items.first else { return EpisodeSegments(intro: nil, outro: nil, recap: nil) }
+            return EpisodeSegments(embyChapters: item.chapters ?? [], runTimeTicks: item.runTimeTicks)
+        }
         do {
             let response: MediaSegmentsResponse = try await client.request(
                 endpoint: JellyfinEndpoint.mediaSegments(itemID: itemID),

@@ -132,7 +132,8 @@ final class ServerSessionRegistry {
                   let token = session.client.accessToken
             else { return nil }
             return ShelfParticipants.Member(serverID: serverID, serverURL: url.absoluteString,
-                                            userID: session.userID, accessToken: token)
+                                            userID: session.userID, accessToken: token,
+                                            isEmby: session.client.serverKind == .emby ? true : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }

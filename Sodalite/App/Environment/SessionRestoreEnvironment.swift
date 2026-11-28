@@ -27,7 +27,7 @@ protocol SessionRestoreEnvironment {
 
     func saveActiveServerID(_ id: String)
     func saveActiveUserImageTag(_ tag: String)
-    func setClientBaseURL(_ url: URL)
+    func setClientBaseURL(_ url: URL, kind: ServerKind)
     func rememberUser(_ user: RememberedUser) throws
     func switchToUser(_ user: RememberedUser, server: JellyfinServer) throws
 }
@@ -66,8 +66,9 @@ extension DependencyContainer: SessionRestoreEnvironment {
     func saveActiveUserImageTag(_ tag: String) {
         try? keychainService.save(tag, for: KeychainKeys.activeUserImageTag)
     }
-    func setClientBaseURL(_ url: URL) {
+    func setClientBaseURL(_ url: URL, kind: ServerKind) {
         jellyfinClient.baseURL = url
+        jellyfinClient.serverKind = kind
         liveRouteDidChange()
     }
 }
