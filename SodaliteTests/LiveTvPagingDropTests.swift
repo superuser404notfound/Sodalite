@@ -15,20 +15,20 @@ struct LiveTvPagingDropTests {
     }
 
     @Test func theGuideLineupAsksForTheNextPageAtTheRawOffset() async {
-        let service = PagingStub(total: 450, dropOnFirstPage: true)
+        let service = PagingStub(total: 1450, dropOnFirstPage: true)
         let model = GuideViewModel(service: service, userID: "u",
                                    timers: LiveTimerStore(service: service, userID: "u"), metrics: .tv)
         await model.load()
-        #expect(service.starts == [0, 200, 400])
-        #expect(model.channels.count == 449)
+        #expect(service.starts == [0, 200, 1200])
+        #expect(model.channels.count == 1449)
     }
 
     @Test func theZapLineupDoesNotEndOnAShortPage() async throws {
-        let service = PagingStub(total: 450, dropOnFirstPage: true)
+        let service = PagingStub(total: 1450, dropOnFirstPage: true)
         let result = await PlayerViewModel.fetchLineup(service: service, userID: "u", filter: .default)
         let lineup = try result.get()
-        #expect(service.starts == [0, 200, 400])
-        #expect(lineup.channels.count == 449)
+        #expect(service.starts == [0, 200, 1200])
+        #expect(lineup.channels.count == 1449)
     }
 }
 

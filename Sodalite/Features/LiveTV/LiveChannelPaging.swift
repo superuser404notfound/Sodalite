@@ -14,14 +14,10 @@ struct LiveChannelPaging {
     /// Only a runaway guard for a server that never sends a short page. Far above any real playlist.
     static let ceiling = 200_000
 
-    private(set) var startIndex: Int
+    private(set) var startIndex = 0
     private(set) var isComplete = false
     private var seenIDs: Set<String> = []
-
-    init(startIndex: Int = 0, seenIDs: some Sequence<String> = []) {
-        self.startIndex = startIndex
-        self.seenIDs = Set(seenIDs)
-    }
+    private var pagesWithNothingNew = 0
 
     /// The `Limit` for the next request.
     var limit: Int { startIndex == 0 ? Self.firstPageSize : Self.pageSize }
@@ -30,13 +26,19 @@ struct LiveChannelPaging {
     /// which is what the caller appends. A channel can arrive twice when the server's list shifts
     /// between two requests, and a repeated id would give the guide two rows with one identity.
     ///
-    /// A short page ends the set. So does a page that brings nothing new: a server that ignores
-    /// `StartIndex` answers every request with the first page, and the loop would otherwise only stop
-    /// at the ceiling.
+    /// A short page ends the set. So do two pages in a row that bring nothing new: a server that
+    /// ignores `StartIndex` answers every request with the first page, and the loop would otherwise
+    /// only stop at the ceiling. One such page is not enough, a list that shifted far enough between
+    /// two requests can produce one and still has channels after it.
     mutating func record(_ page: LiveTvChannelsResponse, requestedLimit: Int) -> [JellyfinChannel] {
         startIndex += page.pageCount
         let fresh = page.items.filter { seenIDs.insert($0.id).inserted }
-        if page.pageCount < requestedLimit || (!page.items.isEmpty && fresh.isEmpty) || startIndex >= Self.ceiling {
+        if !page.items.isEmpty && fresh.isEmpty {
+            pagesWithNothingNew += 1
+        } else {
+            pagesWithNothingNew = 0
+        }
+        if page.pageCount < requestedLimit || pagesWithNothingNew >= 2 || startIndex >= Self.ceiling {
             isComplete = true
         }
         return fresh

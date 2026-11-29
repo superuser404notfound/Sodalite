@@ -34,6 +34,9 @@ final class LiveLineup {
     private let service: JellyfinLiveTvServiceProtocol
     private let userID: String
     private var fetchedChannels: [JellyfinChannel] = []
+    /// Where the fetch stands at the server. Kept across a failed page so a retry resumes at the
+    /// server's offset: `fetchedChannels.count` falls behind it once a duplicate was dropped.
+    private var paging = LiveChannelPaging()
     private var requestedProgramChannelIDs: Set<String> = []
     private var loadGeneration = 0
     /// The generation whose fetch loop is running. Re-entry is refused per generation only: a filter
@@ -88,6 +91,7 @@ final class LiveLineup {
     func refresh() async {
         loadGeneration += 1
         fetchedChannels = []
+        paging = LiveChannelPaging()
         channelsComplete = false
         reopenProgramRows()
         genres.invalidate()
@@ -98,6 +102,7 @@ final class LiveLineup {
     func reload() async {
         loadGeneration += 1
         fetchedChannels = []
+        paging = LiveChannelPaging()
         channels = []
         programsByChannel = [:]
         requestedProgramChannelIDs = []
@@ -133,7 +138,6 @@ final class LiveLineup {
         guard fetchingGeneration != generation else { return }
         fetchingGeneration = generation
         defer { if fetchingGeneration == generation { fetchingGeneration = nil } }
-        var paging = LiveChannelPaging(startIndex: fetchedChannels.count, seenIDs: fetchedChannels.map(\.id))
         while !paging.isComplete {
             do {
                 let limit = paging.limit
