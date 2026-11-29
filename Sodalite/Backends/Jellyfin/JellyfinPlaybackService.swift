@@ -73,7 +73,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         let response = try await postPlaybackInfo(profile: profile, body: body) { payload in
             JellyfinEndpoint.playbackInfo(itemID: request.itemID, userID: request.userID, payload: payload)
         }
-        return JellyfinPlaybackRoute.offer(from: response, itemID: request.itemID, using: self)
+        return JellyfinPlaybackRoute.offer(from: response, itemID: request.itemID)
     }
 
     /// No capabilities means no profile in the body, which is how music asks.
@@ -392,18 +392,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     func buildTranscodeURL(relativePath: String) -> URL? {
         guard let baseURL = client.baseURL else { return nil }
-        // TranscodingUrl is a path+query WITHOUT the server base path; URL(string:relativeTo:) would anchor at host root and drop a reverse-proxy subpath like "/jellyfin" (404). Splice onto the base components instead. String-assembled (NOT the percentEncoded setters, which fatalError on invalid chars and TranscodingUrl is server-controlled); URL(string:) returns nil instead.
-        let trimmed = relativePath.hasPrefix("/") ? relativePath : "/\(relativePath)"
-        guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: true) else {
-            return nil
-        }
-        let encodedBasePath = components.percentEncodedPath
-        let basePath = encodedBasePath.hasSuffix("/") ? String(encodedBasePath.dropLast()) : encodedBasePath
-        components.percentEncodedPath = ""
-        components.percentEncodedQuery = nil
-        guard let root = components.url?.absoluteString else { return nil }
-        let rootBase = root.hasSuffix("/") ? String(root.dropLast()) : root
-        return URL(string: rootBase + basePath + trimmed)
+        return JellyfinPlaybackRoute.spliced(relativePath: relativePath, onto: baseURL)
     }
 
     /// Direct read of a tuner-backed live channel's own buffered stream (Sodalite#70).

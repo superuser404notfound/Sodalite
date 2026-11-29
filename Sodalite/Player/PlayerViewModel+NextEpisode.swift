@@ -141,7 +141,7 @@ extension PlayerViewModel {
         guard nextEpisode?.id == next.id else { return }
         cachedPlaybackInfo = PrefetchedPlaybackInfo(itemID: next.id, quality: quality, offer: offer)
         guard let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
-        await PlaybackStreamSelection.warm(source)
+        await PlaybackStreamSelection.warm(source, using: playbackService)
     }
 
     /// Starts the auto-advance timer. `from` is always clock-derived (`NextEpisodePolicy.countdownStart`),

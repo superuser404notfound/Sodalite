@@ -14,19 +14,25 @@ struct PlaybackOfferMappingTests {
         return JellyfinPlaybackService(client: client)
     }
 
-    private func offer(_ sources: String, service: JellyfinPlaybackService? = nil, itemID: String = "item1") throws -> PlaybackOffer {
+    private func offer(_ sources: String, itemID: String = "item1") throws -> PlaybackOffer {
         let response = try JSONDecoder().decode(
             PlaybackInfoResponse.self, from: Data(#"{"MediaSources":[\#(sources)],"PlaySessionId":"ps-9"}"#.utf8))
-        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: service ?? self.service())
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
     }
 
-    private func source(_ json: String, service: JellyfinPlaybackService? = nil) throws -> OfferedSource {
-        try #require(try offer(json, service: service).sources.first)
+    private func source(_ json: String) throws -> OfferedSource {
+        try #require(try offer(json).sources.first)
+    }
+
+    /// The route as the service builds it when asked, the way the launch and the warm ask.
+    private func route(_ json: String, service: JellyfinPlaybackService? = nil) throws -> PlaybackRoute? {
+        (service ?? self.service()).route(for: try source(json))
     }
 
     @Test func directPlayRouteURLUnchanged() throws {
         let offer = try offer(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#)
-        let route = try #require(offer.sources.first?.route)
+        let first = try #require(offer.sources.first)
+        let route = try #require(service().route(for: first))
         #expect(route.method == .directPlay)
         #expect(route.url.absoluteString
             == "https://jf.example/jellyfin/Videos/item1/stream.mkv?MediaSourceId=src9&api_key=tok&ApiKey=tok&Static=true")
@@ -36,8 +42,8 @@ struct PlaybackOfferMappingTests {
     }
 
     @Test func directStreamRouteURLUnchanged() throws {
-        let route = try #require(try source(
-            #"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#).route)
+        let route = try #require(try route(
+            #"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#))
         #expect(route.method == .directStream)
         #expect(route.url.absoluteString
             == "https://jf.example/jellyfin/Videos/item1/stream.mkv?MediaSourceId=src1&api_key=tok&ApiKey=tok")
@@ -47,32 +53,33 @@ struct PlaybackOfferMappingTests {
     @Test func transcodeRouteURLUnchanged() throws {
         let json = #"{"Id":"src1","Container":"mkv","SupportsTranscoding":true,"TranscodingUrl":"/videos/item1/master.m3u8?MediaSourceId=src1&AudioStreamIndex=1&ApiKey=tok"}"#
         for base in ["https://jf.example/jellyfin", "https://jf.example/jellyfin/"] {
-            let offered = try source(json, service: service(base))
-            let route = try #require(offered.route)
+            let offered = try source(json)
+            let route = try #require(service(base).route(for: offered))
             #expect(route.method == .transcode)
             #expect(route.url.absoluteString
                 == "https://jf.example/jellyfin/videos/item1/master.m3u8?MediaSourceId=src1&AudioStreamIndex=1&ApiKey=tok")
             #expect(!route.isWarmable, "warming a transcode URL would start a transcode nobody asked for")
             #expect(offered.canTranscode)
-            #expect(offered.transcodeDelivery == .playlist(route.url))
+            #expect(offered.transcodeDelivery == .playlist)
+            #expect(service(base).transcodeURL(for: offered) == route.url)
         }
-        let rootRoute = try #require(try source(json, service: service("http://10.0.0.5:8096/")).route)
+        let rootRoute = try #require(try route(json, service: service("http://10.0.0.5:8096/")))
         #expect(rootRoute.url.absoluteString
             == "http://10.0.0.5:8096/videos/item1/master.m3u8?MediaSourceId=src1&AudioStreamIndex=1&ApiKey=tok")
     }
 
     @Test func noRouteWhenNothingOffered() throws {
         let offered = try source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#)
-        #expect(offered.route == nil)
+        #expect(service().route(for: offered) == nil)
         #expect(offered.transcodeDelivery == nil)
         #expect(!offered.canTranscode)
         // Direct play without a token builds no URL, and the transcode is not tried instead.
         let client = JellyfinClient()
         client.baseURL = URL(string: "https://jf.example")
-        let tokenless = try source(
+        let tokenless = try route(
             #"{"Id":"src1","SupportsDirectPlay":true,"TranscodingUrl":"/videos/item1/master.m3u8"}"#,
             service: JellyfinPlaybackService(client: client))
-        #expect(tokenless.route == nil)
+        #expect(tokenless == nil)
         #expect(try offer("").sources.isEmpty)
     }
 
@@ -118,33 +125,91 @@ struct PlaybackOfferMappingTests {
             == #"{"CanSeek":true,"IsPaused":false,"ItemId":"i","MediaSourceId":"m","PlayMethod":"DirectStream","PositionTicks":20,"SubtitleStreamIndex":3}"#)
     }
 
-    /// The transcode a download fetches is the offer's transcode route without its token, the URL the
-    /// planner built from `TranscodingUrl` against the base before.
+    /// The transcode a download fetches is the source's transcode path on the verified base, built
+    /// at plan time, without its token. Without a base path that is the URL the planner built before.
+    /// With one (`/jellyfin`) the path is kept now, where `URL(relativeTo:)` dropped it and 404'd.
     @Test func downloadPlannerPicksTheSameRoute() throws {
+        func plan(_ json: String, quality: StreamingQuality, base: String) throws -> DownloadPlanner.Plan {
+            let source = try source(json)
+            let base = try #require(URL(string: base))
+            return DownloadPlanner.plan(itemID: "item1", source: source,
+                                        transcodeURL: JellyfinPlaybackRoute.transcodeURL(source, base: base),
+                                        quality: quality, runtimeTicks: 36_000_000_000, audioStreamIndex: nil, baseURL: base)
+        }
         let transcodeJSON = #"{"Id":"src1","Container":"mkv","Bitrate":40000000,"Size":9000000000,"SupportsTranscoding":true,"TranscodingUrl":"/videos/item1/master.m3u8?MediaSourceId=src1&api_key=tok&ApiKey=tok"}"#
         for base in ["https://jf.example", "https://jf.example/"] {
-            let transcode = try source(transcodeJSON, service: service(base))
-            let plan = DownloadPlanner.plan(itemID: "item1", source: transcode, quality: .mbps4, runtimeTicks: 36_000_000_000,
-                                            audioStreamIndex: nil, baseURL: try #require(URL(string: base)))
-            #expect(plan.route == .transcode)
-            #expect(plan.url.absoluteString == "https://jf.example/videos/item1/master.m3u8?MediaSourceId=src1")
-            #expect(plan.mediaFileExtension == "mp4")
+            let transcode = try plan(transcodeJSON, quality: .mbps4, base: base)
+            #expect(transcode.route == .transcode)
+            #expect(transcode.url.absoluteString == "https://jf.example/videos/item1/master.m3u8?MediaSourceId=src1")
+            #expect(transcode.mediaFileExtension == "mp4")
         }
+        let subpath = try plan(transcodeJSON, quality: .mbps4, base: "https://jf.example/jellyfin")
+        #expect(subpath.url.absoluteString == "https://jf.example/jellyfin/videos/item1/master.m3u8?MediaSourceId=src1")
 
         // Under the cap the original is fetched, whatever the server offered.
-        let original = try source(transcodeJSON, service: service("https://jf.example"))
-        let kept = DownloadPlanner.plan(itemID: "item1", source: original, quality: .original, runtimeTicks: nil,
-                                        audioStreamIndex: nil, baseURL: try #require(URL(string: "https://jf.example")))
+        let kept = try plan(transcodeJSON, quality: .original, base: "https://jf.example")
         #expect(kept.route == .original)
         #expect(kept.url.absoluteString == "https://jf.example/Items/item1/Download")
 
-        // A direct-play verdict is no transcode, even at a rung that would cap the file.
-        let direct = try source(#"{"Id":"src1","Container":"mkv","Bitrate":40000000,"SupportsDirectPlay":true}"#,
-                                service: service("https://jf.example"))
-        let directPlan = DownloadPlanner.plan(itemID: "item1", source: direct, quality: .mbps4, runtimeTicks: nil,
-                                              audioStreamIndex: nil, baseURL: try #require(URL(string: "https://jf.example")))
-        #expect(directPlan.route == .original)
-        #expect(directPlan.mediaFileExtension == "mkv")
+        // A direct-play verdict next to a transcode path still downloads the transcode at a capped
+        // rung, as the planner did when it read the path itself.
+        let mixed = try plan(#"{"Id":"src1","Container":"mkv","Bitrate":40000000,"SupportsDirectPlay":true,"TranscodingUrl":"/videos/item1/master.m3u8?MediaSourceId=src1&ApiKey=tok"}"#,
+                             quality: .mbps4, base: "https://jf.example")
+        #expect(mixed.route == .transcode)
+        #expect(mixed.url.absoluteString == "https://jf.example/videos/item1/master.m3u8?MediaSourceId=src1")
+
+        // Direct play and no transcode path is the original, even at a rung that would cap the file.
+        let direct = try plan(#"{"Id":"src1","Container":"mkv","Bitrate":40000000,"SupportsDirectPlay":true}"#,
+                              quality: .mbps4, base: "https://jf.example")
+        #expect(direct.route == .original)
+        #expect(direct.mediaFileExtension == "mkv")
+    }
+
+    /// An offer holds no URL. Its route is built when asked, from the address and token as they
+    /// stand, so an offer kept across a network change opens the new address, and none while the
+    /// address has not proved itself (audit NET-201).
+    @Test func aKeptOfferBuildsItsRouteFromTheAddressOfTheMoment() throws {
+        let offered = try source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#)
+        #expect(!String(describing: offered).contains("http"))
+        #expect(!String(describing: offered).contains("tok"))
+
+        let client = JellyfinClient()
+        client.baseURL = URL(string: "https://a.example")
+        client.accessToken = "tok"
+        let service = JellyfinPlaybackService(client: client)
+        #expect(service.route(for: offered)?.url.host() == "a.example")
+
+        client.baseURL = URL(string: "https://b.example")
+        #expect(service.route(for: offered)?.url.absoluteString
+            == "https://b.example/Videos/item1/stream.mkv?MediaSourceId=src9&api_key=tok&ApiKey=tok&Static=true")
+    }
+
+    /// A LAN address gets no token before it answered as this server, so no route either. A proof
+    /// that the gate dropped again (a network change) takes the route away with it.
+    @Test func aRouteAskedWhileTheAddressIsUnprovedIsNil() throws {
+        let lan = try #require(URL(string: "http://192.168.1.20:8096"))
+        let gate = RouteGate(isEnforced: true)
+        gate.reset()
+        let client = JellyfinClient()
+        client.routeGate = gate
+        client.baseURL = lan
+        client.accessToken = "tok"
+        let service = JellyfinPlaybackService(client: client)
+        let direct = try source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#)
+        #expect(service.route(for: direct) == nil)
+        #expect(service.route(for: try source(#"{"Id":"src9","SupportsDirectStream":true}"#)) == nil)
+
+        gate.record(lan, identity: .matches, epoch: gate.epoch)
+        #expect(service.route(for: direct)?.url.host() == "192.168.1.20")
+
+        gate.reset()
+        #expect(service.route(for: direct) == nil)
+    }
+
+    @Test func transcodeDeliveryTellsAPlaylistFromAProgressiveFile() throws {
+        #expect(try source(#"{"Id":"s","TranscodingUrl":"/videos/x/master.m3u8?a=1"}"#).transcodeDelivery == .playlist)
+        #expect(try source(#"{"Id":"s","TranscodingUrl":"/videos/x/stream.mkv?VideoCodec=copy"}"#).transcodeDelivery == .progressive)
+        #expect(try source(#"{"Id":"s","SupportsDirectPlay":true}"#).transcodeDelivery == nil)
     }
 
     @Test func musicAudioURLUnchanged() throws {
@@ -158,8 +223,7 @@ struct PlaybackOfferMappingTests {
     @Test func aLiveSourceKeepsItsTranscodeFacts() throws {
         let live = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(
             #"{"Id":"live","TranscodingUrl":"/videos/live/master.m3u8?AudioStreamIndex=3"}"#.utf8))
-            .offered(route: nil, transcodeDelivery: nil)
-        #expect(live.route == nil)
+            .offered(itemID: "live")
         #expect(live.requestedAudioTrack == 3)
     }
 }

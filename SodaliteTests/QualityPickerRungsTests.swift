@@ -46,7 +46,7 @@ struct QualityPickerRungsTests {
         let vm = try makeViewModel(service)
         vm.streamingQuality = .mbps20
         vm.activePlayMethod = .directPlay
-        vm.activePlaybackSource = OfferedSource(version: MediaVersion(id: "src-1", bitrate: 3_000_000), route: nil)
+        vm.activePlaybackSource = OfferedSource(version: MediaVersion(id: "src-1", bitrate: 3_000_000))
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
 

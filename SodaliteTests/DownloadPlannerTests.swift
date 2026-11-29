@@ -6,17 +6,18 @@ import Testing
 struct DownloadPlannerTests {
     private let base = URL(string: "https://jf.example")!
 
-    /// The offer's routes are built the way the Jellyfin service builds them, against `base`.
     private func source(bitrate: Int?, transcodingUrl: String?) -> OfferedSource {
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""
         let br = bitrate.map { #","Bitrate":\#($0)"# } ?? ""
         let json = #"{"Id":"src","Container":"mkv","Size":9000000000\#(br)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"truehd","Language":"eng"},{"Index":2,"Type":"Audio","Codec":"ac3","Language":"ger"},{"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"ger"},{"Index":4,"Type":"Subtitle","Codec":"PGSSUB","Language":"eng"},{"Index":5,"Type":"Subtitle","Codec":"subrip","Language":"eng","IsExternal":true}]}"#
-        let client = JellyfinClient()
-        client.baseURL = base
-        client.accessToken = "T"
-        return JellyfinPlaybackRoute.offeredSource(
-            itemID: "it", source: try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)),
-            using: JellyfinPlaybackService(client: client))
+        return try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)).offered(itemID: "it")
+    }
+
+    /// The transcode anchored on the verified base, as `JellyfinDownloadBackend` hands it in.
+    private func planned(itemID: String, source: OfferedSource, quality: StreamingQuality, runtimeTicks: Int64?,
+                      audioStreamIndex: Int?, baseURL: URL) -> DownloadPlanner.Plan {
+        DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: JellyfinPlaybackRoute.transcodeURL(source, base: baseURL),
+                             quality: quality, runtimeTicks: runtimeTicks, audioStreamIndex: audioStreamIndex, baseURL: baseURL)
     }
 
     @Test func downloadProfileTranscodesToFragmentedProgressiveMP4() {
@@ -30,7 +31,7 @@ struct DownloadPlannerTests {
     }
 
     @Test func originalUsesTheDownloadEndpoint() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?x=1"),
+        let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?x=1"),
                                         quality: .original, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
         #expect(plan.url.absoluteString == "https://jf.example/Items/it/Download")
@@ -39,13 +40,13 @@ struct DownloadPlannerTests {
     }
 
     @Test func aRungThatDoesNotBiteStaysOriginal() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 6_000_000, transcodingUrl: nil),
+        let plan = planned(itemID: "it", source: source(bitrate: 6_000_000, transcodingUrl: nil),
                                         quality: .mbps10, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
     }
 
     @Test func aBitingRungUsesTheTranscodeWithoutTheToken() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?MediaSourceId=src&api_key=SECRET&AudioStreamIndex=2"),
+        let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?MediaSourceId=src&api_key=SECRET&AudioStreamIndex=2"),
                                         quality: .mbps4, runtimeTicks: 72_000_000_000, audioStreamIndex: 2, baseURL: base)
         #expect(plan.route == .transcode)
         #expect(plan.url.absoluteString.hasPrefix("https://jf.example/videos/it/stream.mp4?"))
@@ -57,20 +58,20 @@ struct DownloadPlannerTests {
     }
 
     @Test func aBitingRungWithoutATranscodeUrlFallsBackToOriginal() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: nil, transcodingUrl: nil),
+        let plan = planned(itemID: "it", source: source(bitrate: nil, transcodingUrl: nil),
                                         quality: .mbps4, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
     }
 
     @Test func originalFetchesOnlyExternalTextSidecars() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: nil),
+        let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: nil),
                                         quality: .original, runtimeTicks: nil, audioStreamIndex: nil, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [5])
         #expect(plan.localSource.tracks?.count == 6)
     }
 
     @Test func transcodeKeepsOneAudioAndOnlyTextSubtitles() {
-        let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4"),
+        let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4"),
                                         quality: .mbps4, runtimeTicks: nil, audioStreamIndex: 2, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [3, 5])
         #expect(plan.localSource.tracks?.map(\.index) == [0, 2, 3, 5])

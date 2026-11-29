@@ -21,17 +21,17 @@ enum DownloadPlanner {
         }
     }
 
-    static func plan(itemID: String, source: OfferedSource, quality: StreamingQuality,
+    /// `transcodeURL` is the source's transcode on the verified address, built when the plan is made.
+    static func plan(itemID: String, source: OfferedSource, transcodeURL: URL?, quality: StreamingQuality,
                      runtimeTicks: Int64?, audioStreamIndex: Int?, baseURL: URL) -> Plan {
         let version = source.version
         let streams = version.tracks ?? []
         let isText: (MediaTrack) -> Bool = { $0.kind == .subtitle && !PlayerViewModel.isBitmapSubtitle($0) }
 
-        if quality.bites(sourceBitrate: version.bitrate),
-           let route = source.route, route.method == .transcode {
+        if quality.bites(sourceBitrate: version.bitrate), source.offersTranscode, let transcodeURL {
             let audio = audioStreamIndex ?? Self.audioStreamIndex(preferredLanguage: nil, streams: streams)
             let kept = streams.filter { $0.kind == .video || ($0.kind == .audio && $0.index == audio) || isText($0) }
-            return Plan(route: .transcode, url: strippingToken(route.url),
+            return Plan(route: .transcode, url: strippingToken(transcodeURL),
                         expectedBytes: estimatedBytes(quality: quality, sourceBitrate: version.bitrate,
                                                       sourceSize: version.size, runtimeTicks: runtimeTicks),
                         sidecarStreams: streams.filter(isText),

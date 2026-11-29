@@ -66,32 +66,49 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
 /// How a transcode of a source comes out, for the probe that reads which codec the server encodes in.
 nonisolated enum TranscodeDelivery: Sendable, Hashable {
     /// An HLS master. Building it starts no encode, so it is cheap to fetch.
-    case playlist(URL)
+    case playlist
     /// One progressive file. Fetching it starts an encode that never ends (Sodalite#191).
     case progressive
+}
+
+/// What the backend needs to build a source's route later. It carries no address and no token. The
+/// route is built when it is opened, from the address and credentials that hold at that moment, so
+/// an offer kept across a network change never hands out a URL for an address that is no longer
+/// proved (audit NET-201). Only the backend that made it reads the fields.
+nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
+    /// The method the server offered, nil when it offered none this app can open.
+    let method: PlayMethod?
+    let itemID: String
+    let versionID: String
+    let container: String?
+    /// The server's own path for the transcode, relative to its address.
+    let transcodePath: String?
 }
 
 /// One version as the server offers to play it.
 nonisolated struct OfferedSource: Sendable, Identifiable {
     let version: MediaVersion
-    /// nil when the server offers no route this app can open.
-    let route: PlaybackRoute?
+    /// Turned into a `PlaybackRoute` by the backend at the moment of use.
+    let recipe: PlaybackRouteRecipe
     /// The audio track a transcode carries when the server named one. The player falls back to the
     /// default-flagged track, then the first, when it did not.
     let requestedAudioTrack: Int?
     /// The server picked a subtitle of its own and burns it into the transcode.
     let burnsInSubtitle: Bool
     let canTranscode: Bool
-    /// nil when the server offers no transcode of this source.
+    /// nil when the server offers no transcode of this source. A source can offer one next to a
+    /// direct-play verdict, which is what a download at a capped rung fetches.
     let transcodeDelivery: TranscodeDelivery?
 
     var id: String { version.id }
     var tracks: [MediaTrack]? { version.tracks }
+    var offersTranscode: Bool { transcodeDelivery != nil }
 
-    init(version: MediaVersion, route: PlaybackRoute?, requestedAudioTrack: Int? = nil, burnsInSubtitle: Bool = false,
-         canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil) {
+    init(version: MediaVersion, recipe: PlaybackRouteRecipe? = nil, requestedAudioTrack: Int? = nil,
+         burnsInSubtitle: Bool = false, canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil) {
         self.version = version
-        self.route = route
+        self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, itemID: "", versionID: version.id,
+                                                    container: version.container, transcodePath: nil)
         self.requestedAudioTrack = requestedAudioTrack
         self.burnsInSubtitle = burnsInSubtitle
         self.canTranscode = canTranscode

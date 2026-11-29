@@ -204,13 +204,10 @@ final class FakeDownloadBackend: DownloadBackend {
     var versionOrder: VersionOrder = .quality
     var canTranscodeVideo = true
 
-    /// Builds the offer's routes the way the Jellyfin service does, against `baseURL`.
-    private lazy var routes: JellyfinPlaybackService = {
-        let client = JellyfinClient()
-        client.baseURL = baseURL
-        client.accessToken = "T"
-        return JellyfinPlaybackService(client: client)
-    }()
+    /// Anchored the way the Jellyfin backend does, on `baseURL`.
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        baseURL.flatMap { JellyfinPlaybackRoute.transcodeURL(source, base: $0) }
+    }
 
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
         let itemID = request.itemID
@@ -221,7 +218,7 @@ final class FakeDownloadBackend: DownloadBackend {
         requestedSourceIDs.append(mediaSourceID)
         let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
-        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: routes)
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
     }
     /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
     var detailUserData: String?

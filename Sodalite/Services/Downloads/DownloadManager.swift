@@ -45,6 +45,8 @@ protocol DownloadBackend: AnyObject {
     var canTranscodeVideo: Bool { get }
     /// The backend asks as its own user, for a download, whatever the request says.
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
+    /// The source's transcode on the verified address as it stands now, nil while there is none.
+    func transcodeURL(for source: OfferedSource) -> URL?
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL?
@@ -116,7 +118,8 @@ final class DownloadManager {
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
         guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
-        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
+        let plan = DownloadPlanner.plan(itemID: item.id, source: source, transcodeURL: backend.transcodeURL(for: source),
+                                        quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
                                         audioStreamIndex: audio, baseURL: baseURL)
         // What is queued or running has not landed yet, but it will: its bytes are spoken for.
         let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
@@ -249,7 +252,8 @@ final class DownloadManager {
                   versionID: manifest.mediaSourceID, audioTrack: manifest.audioStreamIndex)),
               let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first
         else { return }
-        let plan = DownloadPlanner.plan(itemID: itemID, source: source, quality: manifest.quality, runtimeTicks: manifest.runtimeTicks,
+        let plan = DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: backend.transcodeURL(for: source),
+                                        quality: manifest.quality, runtimeTicks: manifest.runtimeTicks,
                                         audioStreamIndex: manifest.audioStreamIndex, baseURL: baseURL)
         guard plan.route == .transcode, store.activeProfile == profile else { return }
         let session = info.session?.rawValue

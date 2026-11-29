@@ -51,7 +51,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
                     #"{"MediaSources":[{"Id":"\#(itemID)","Container":"mkv","SupportsDirectPlay":true}],"PlaySessionId":"ps"}"#.utf8
                 )
             )
-            return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: self)
+            return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
         }
 
         func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {

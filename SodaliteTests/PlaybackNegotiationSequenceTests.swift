@@ -144,6 +144,19 @@ struct PlaybackNegotiationSequenceTests {
         #expect(vm.mediaSourceID == "src-pre")
     }
 
+    /// A prefetch can outlive the address it was asked on (a Wi-Fi change between the detail page and
+    /// Play). The launch builds its URLs from the address of that moment, never one kept in the offer.
+    @Test func aPrefetchHitOpensTheAddressOfTheMoment() async throws {
+        let service = NegotiationRecordingService { _ in Self.answer([Self.directPlaySource("src-1")]) }
+        let prefetch = try Self.prefetch(itemID: "ep-1", quality: .original, Self.answer([Self.directPlaySource("src-pre")]))
+        service.base = "http://localhost:9"
+        let vm = try makeViewModel(service, quality: .original, preferredAudioLanguage: "eng", prefetch: prefetch)
+        await start(vm)
+        #expect(service.requests == [])
+        #expect(!service.builtURLs.isEmpty)
+        #expect(service.builtURLs.allSatisfy { $0.hasPrefix("http://localhost:9/Videos/ep-1/") })
+    }
+
     @Test func aPrefetchForAnotherItem() async throws {
         let service = NegotiationRecordingService { _ in Self.answer([Self.directPlaySource("src-1")]) }
         let prefetch = try Self.prefetch(itemID: "ep-2", quality: .original, Self.answer([Self.directPlaySource("src-pre")]))
@@ -158,8 +171,7 @@ struct PlaybackNegotiationSequenceTests {
     private static func prefetch(itemID: String, quality: StreamingQuality, _ json: String) throws -> PrefetchedPlaybackInfo {
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
         return PrefetchedPlaybackInfo(itemID: itemID, quality: quality,
-                                      offer: JellyfinPlaybackRoute.offer(from: response, itemID: itemID,
-                                                                         using: NegotiationRecordingService { _ in "" }))
+                                      offer: JellyfinPlaybackRoute.offer(from: response, itemID: itemID))
     }
 }
 
@@ -185,7 +197,12 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     }
 
     var requests: [String] { lock.withLock { _requests } }
-    var baseURL: URL? { URL(string: "http://127.0.0.1:9") }
+    /// The address URLs are built on. A test moves it to stand in for a route change.
+    var base = "http://127.0.0.1:9"
+    private var _builtURLs: [String] = []
+    /// Every stream URL built, in order.
+    var builtURLs: [String] { lock.withLock { _builtURLs } }
+    var baseURL: URL? { URL(string: base) }
     var deviceID: String { "device" }
 
     func offer(_ playback: PlaybackRequest) async throws -> PlaybackOffer {
@@ -193,7 +210,7 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
                               purpose: playback.purpose, mediaSourceID: playback.versionID, audioStreamIndex: playback.audioTrack)
         record(request)
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(respond(request).utf8))
-        return JellyfinPlaybackRoute.offer(from: response, itemID: playback.itemID, using: self)
+        return JellyfinPlaybackRoute.offer(from: response, itemID: playback.itemID)
     }
 
     private func record(_ request: Request) {
@@ -216,7 +233,9 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        URL(string: "http://127.0.0.1:9/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)")
+        let url = "\(base)/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)"
+        lock.withLock { _builtURLs.append(url) }
+        return URL(string: url)
     }
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
@@ -225,6 +244,6 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
-    func buildTranscodeURL(relativePath: String) -> URL? { URL(string: "http://127.0.0.1:9" + relativePath) }
+    func buildTranscodeURL(relativePath: String) -> URL? { URL(string: base + relativePath) }
     func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
 }

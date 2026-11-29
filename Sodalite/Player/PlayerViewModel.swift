@@ -1799,7 +1799,7 @@ final class PlayerViewModel {
         // Sodalite#253: nobody named an audio, so a transcode carries the server's pick, and no later
         // switch can reach another track of it. The one the engine would have opened on direct play
         // goes into the request below.
-        let startAudioIndex: Int? = audioStreamIndex == nil && source.route?.method == .transcode
+        let startAudioIndex: Int? = audioStreamIndex == nil && playbackService.route(for: source)?.method == .transcode
             ? Self.transcodeStartAudioIndex(entry: initialTrackEntry(),
                                             preferredLanguage: effectivePreferredAudioLanguage(), source: source)
             : nil
@@ -1834,7 +1834,7 @@ final class PlayerViewModel {
         activePlaybackSource = source
 
         #if DEBUG
-        print("[PlayerViewModel] Source: container=\(source.version.container ?? "nil"), route=\(source.route?.method.label ?? "none"), transcoding=\(source.canTranscode)")
+        print("[PlayerViewModel] Source: container=\(source.version.container ?? "nil"), route=\(source.recipe.method?.label ?? "none"), transcoding=\(source.canTranscode)")
         #endif
 
         // Keep all subtitle tracks: bitmap codecs (PGS/HDMV/DVB/DVD) now render as CGImage so they
@@ -1843,9 +1843,11 @@ final class PlayerViewModel {
         subtitleStreams = Self.dedupedSubtitleStreams(from: source.tracks)
         sourceMediaStreams = source.tracks ?? []
 
-        // The offer's route, the one the successor warm opened, so the URL this loads and the URL
-        // that was warmed for it are the same string (AetherEngine#551 adopts by exact URL).
-        guard let route = source.route else {
+        // Built here, from the address and token of this moment, never kept from when the offer
+        // arrived: a prefetched offer can outlive the address it was asked on (audit NET-201). The
+        // warm builds it the same way, so the URL this loads and the URL that was warmed for it are
+        // the same string (AetherEngine#551 adopts by exact URL).
+        guard let route = playbackService.route(for: source) else {
             throw PlayerEngineError.noURL
         }
         activePlayMethod = route.method

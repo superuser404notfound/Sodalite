@@ -63,6 +63,10 @@ final class JellyfinDownloadBackend: DownloadBackend {
         return try await playbackService.offer(request)
     }
 
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        baseURL.flatMap { JellyfinPlaybackRoute.transcodeURL(source, base: $0) }
+    }
+
     func itemDetail(itemID: String) async throws -> MediaItem {
         guard let itemService else { throw Unavailable() }
         return try await itemService.getItemDetail(userID: userID, itemID: itemID)

@@ -53,15 +53,12 @@ struct PlaybackStreamSelectionTests {
 
     private func response(_ json: String) throws -> PlaybackOffer {
         JellyfinPlaybackRoute.offer(from: try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8)),
-                                    itemID: "item1", using: MockService())
+                                    itemID: "item1")
     }
 
     @Test("a direct-play source resolves to the static file URL")
     func directPlayIsStatic() throws {
-        let resolved = try #require(JellyfinPlaybackRoute.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#)), using: MockService()))
 
         #expect(resolved.method == .directPlay)
         #expect(resolved.url.absoluteString.contains("Static=true"))
@@ -74,10 +71,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a direct-stream source resolves to the remuxing URL, not the static one")
     func directStreamIsNotStatic() throws {
-        let resolved = try #require(JellyfinPlaybackRoute.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#)), using: MockService()))
 
         #expect(resolved.method == .directStream)
         #expect(!resolved.url.absoluteString.contains("Static=true"))
@@ -90,10 +84,7 @@ struct PlaybackStreamSelectionTests {
     /// later load to adopt.
     @Test("a transcode source resolves, and is not warmable")
     func transcodeIsNotWarmable() throws {
-        let resolved = try #require(JellyfinPlaybackRoute.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false,"TranscodingUrl":"/videos/item1/master.m3u8?x=1"}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false,"TranscodingUrl":"/videos/item1/master.m3u8?x=1"}"#)), using: MockService()))
 
         #expect(resolved.method == .transcode)
         #expect(!resolved.isWarmable, "warming a transcode URL would start a transcode nobody asked for")
@@ -101,10 +92,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a source with no route at all resolves to nothing")
     func noRouteResolvesToNil() throws {
-        let resolved = try JellyfinPlaybackRoute.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#),
-            using: MockService())
+        let resolved = try JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#)), using: MockService())
 
         #expect(resolved == nil)
     }

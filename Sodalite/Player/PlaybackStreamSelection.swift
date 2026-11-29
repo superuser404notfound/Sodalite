@@ -3,8 +3,8 @@ import AetherEngine
 
 /// Warms the route an offer would play, before anyone presses play (AetherEngine#551).
 ///
-/// The engine adopts warmed bytes by exact URL, so the warm opens the offer's route, the same value
-/// `resolveServerSource` later loads, and never builds a URL of its own.
+/// The engine adopts warmed bytes by exact URL, so the warm builds the offer's route the way
+/// `resolveServerSource` later does, through the backend, from the address and token of the moment.
 enum PlaybackStreamSelection {
     /// The source the app would play out of an offer, with no preference expressed.
     ///
@@ -22,8 +22,8 @@ enum PlaybackStreamSelection {
     /// origin, a transcode route, an origin that ignores ranges) is a reason to do nothing rather
     /// than to tell the user something. The engine logs what it did either way, so the diagnostic
     /// log carries it without this having to.
-    static func warm(_ source: OfferedSource) async {
-        guard let route = source.route, route.isWarmable else { return }
+    static func warm(_ source: OfferedSource, using service: JellyfinPlaybackServiceProtocol) async {
+        guard let route = service.route(for: source), route.isWarmable else { return }
         // Already warm: the engine would fetch the same bytes a second time and throw the first set
         // away, which is the one outcome worse than not warming at all.
         guard !AetherEngine.isPrewarmed(url: route.url) else { return }

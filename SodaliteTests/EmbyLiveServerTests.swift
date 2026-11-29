@@ -139,7 +139,7 @@ struct EmbyLiveServerTests {
         let playback = JellyfinPlaybackService(client: client)
         let info = try await playback.offer(PlaybackRequest(itemID: movie.id, userID: userID, capabilities: .aetherEngine(), purpose: .stream))
         let source = try #require(info.sources.first)
-        #expect(source.route?.method == .directPlay || source.transcodeDelivery != nil)
+        #expect(playback.route(for: source)?.method == .directPlay || source.transcodeDelivery != nil)
 
         let url = try #require(playback.buildStreamURL(itemID: movie.id, mediaSourceID: source.id, container: source.version.container, isStatic: true))
         var request = URLRequest(url: url)

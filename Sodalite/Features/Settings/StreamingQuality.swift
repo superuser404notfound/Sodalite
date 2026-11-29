@@ -101,13 +101,14 @@ enum TranscodeCodecProbe {
                 itemID: itemID, userID: userID,
                 capabilities: .aetherEngine(maxStreamingBitrate: probeCap), purpose: .stream,
                 versionID: mediaSourceID)),
-              let delivery = offer.sources.first?.transcodeDelivery else { return nil }
-        guard case .playlist(let url) = delivery else {
+              let source = offer.sources.first, let delivery = source.transcodeDelivery else { return nil }
+        guard delivery == .playlist else {
             memory.markUnanswerable(server: server, userID: userID)
             LogTap.shared.note("[Quality] \(server) offers this user no transcode playlist, probe off")
             return nil
         }
-        guard let master = await fetch(url),
+        guard let url = service.transcodeURL(for: source),
+              let master = await fetch(url),
               let codec = videoCodec(fromMaster: master) else { return nil }
         memory.record(server: server, deliveredCodec: codec)
         LogTap.shared.note("[Quality] \(server) transcodes in \(codec) (probed)")

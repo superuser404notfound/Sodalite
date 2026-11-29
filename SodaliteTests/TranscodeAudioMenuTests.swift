@@ -19,7 +19,7 @@ struct TranscodeAudioMenuTests {
     """#
 
     private func source(_ json: String = sourceJSON) throws -> OfferedSource {
-        try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)).offered(route: nil, transcodeDelivery: nil)
+        try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)).offered(itemID: "ep-1")
     }
 
     private func makeViewModel(_ service: RecordingPlaybackService) throws -> PlayerViewModel {

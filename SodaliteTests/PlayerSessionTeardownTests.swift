@@ -185,7 +185,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
             PlaybackInfoResponse.self,
             from: Data(#"{"MediaSources":[{"Id":"src-\#(itemID)","Container":"flac"\#(transcoding)}],"PlaySessionId":"ps-\#(itemID)"}"#.utf8)
         )
-        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: self)
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
     }
 
     private struct NotUsed: Error {}
