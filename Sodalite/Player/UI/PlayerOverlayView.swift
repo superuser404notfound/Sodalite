@@ -522,44 +522,19 @@ struct PlayerOverlayView: View {
         return token.isEmpty ? name : "\(token) · \(name)"
     }
 
-    /// Built from the item's own artwork at the player's quality, without going through the
-    /// artwork service. These land in the episode dropdown,
-    /// 120x68pt on tvOS and 64x38 on a phone, so they are thumbnails and not cards.
     private func episodeThumbnailURL(for item: JellyfinItem) -> URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let art = item.artwork
-        return JellyfinArtworkResolver.playerURL(
-            for: art.primary ?? art.backdrops.first ?? art.parentBackdrops.first,
-            base: "\(baseURL)", maxWidth: ImageWidth.thumbnail, quality: 80)
+        return PlayerArtwork.episodeThumbnailURL(for: item, baseURL: baseURL)
     }
 
-    /// Poster for the remote view (Sodalite#156), built the same way and for the same reason as the
-    /// thumbnail above. An episode shows its SERIES poster: it is the portrait shape this screen is
-    /// laid out around, and the episode's own still is a 16:9 frame from the thing already playing
-    /// somewhere else. Sized like the system Now Playing cover, the app's other big single artwork.
     private var remoteViewArtworkURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let item = viewModel.item
-        let art = item.artwork
-        return JellyfinArtworkResolver.playerURL(
-            for: (item.type == .episode ? art.seriesPrimary : nil) ?? art.primary ?? art.backdrops.first,
-            base: "\(baseURL)", maxWidth: ImageWidth.cover, quality: 85)
+        return PlayerArtwork.remoteViewArtworkURL(for: viewModel.item, baseURL: baseURL)
     }
 
-    /// The 16:9 art the landscape remote view fills the screen with. Backdrop first, then the
-    /// episode's own still, which is the same shape; the portrait poster is the last resort and only
-    /// because a filled screen beats a black one. Built here for the same reason its portrait sibling
-    /// above is, and sized full-bleed rather than at a card width.
     private var remoteViewBackdropURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let item = viewModel.item
-        let art = item.artwork
-        let wide = art.backdrops.first ?? art.parentBackdrops.first ?? (item.type == .episode ? art.primary : nil)
-        if let url = JellyfinArtworkResolver.playerURL(
-            for: wide, base: "\(baseURL)", maxWidth: ImageWidth.fullBleed, quality: 85) {
-            return url
-        }
-        return remoteViewArtworkURL
+        return PlayerArtwork.remoteViewBackdropURL(for: viewModel.item, baseURL: baseURL)
     }
 
     /// The folded iPhone Duo split, unless the picture is not on this screen at all (AirPlay, an external

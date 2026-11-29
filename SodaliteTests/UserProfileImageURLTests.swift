@@ -34,13 +34,13 @@ struct UserProfileImageURLTests {
         #expect(query(url, "ApiKey") == nil)
     }
 
-    /// `AsyncCachedImage` attaches `X-Emby-Token` only for the active host, so a foreign host is
-    /// served by the token in the query or not at all. Carrying the ACTIVE token there would send it
-    /// to a server it does not belong to.
+    /// The explicit variant goes without a token even when it is handed the ACTIVE host, because the
+    /// profiles it draws may belong to a session nothing proved yet.
     @Test func theExplicitVariantDoesNotCarryTheActiveToken() {
         let url = service(base: "https://active.example", token: "activeToken")
-            .userProfileImageURL(.user(id: "u1", tag: "t1"), baseURL: URL(string: "https://other.example")!)
+            .userProfileImageURL(.user(id: "u1", tag: "t1"), baseURL: URL(string: "https://active.example")!)
 
+        #expect(url?.host() == "active.example")
         #expect(url?.absoluteString.contains("activeToken") == false)
         #expect(query(url, "api_key") == nil)
     }
@@ -50,6 +50,14 @@ struct UserProfileImageURLTests {
     @Test func aProfileWithoutAnAvatarResolvesToNothing() {
         let url = service(base: "https://active.example", token: "activeToken")
             .userProfileImageURL(nil, baseURL: URL(string: "https://other.example")!)
+
+        #expect(url == nil)
+    }
+
+    /// A reference without a tag answers nil, exactly as the old call with `tag: nil` did.
+    @Test func aUserReferenceWithoutATagResolvesToNothing() {
+        let url = service(base: "https://active.example", token: "activeToken")
+            .userProfileImageURL(.user(id: "u1", tag: nil), baseURL: URL(string: "https://other.example")!)
 
         #expect(url == nil)
     }

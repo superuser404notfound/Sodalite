@@ -99,7 +99,7 @@ final class ArtworkService {
         url(avatar, serverID: serverID, maxWidth: maxWidth)
     }
 
-    /// Avatar on a named server rather than the active one. The server list and the launch picker draw the remembered profiles of EVERY known server, and the active session answers for whichever one happens to be active, so those URLs pointed at the wrong host with an id it does not know and answered 404 into the initials placeholder (Sodalite#119). Never with a token: `AsyncCachedImage` attaches `X-Emby-Token` only for a session's own host, and a token here could only go to a host nothing proved.
+    /// Avatar on a named server rather than the active one. The server list and the launch picker draw the remembered profiles of EVERY known server, and the active session answers for whichever one happens to be active, so those URLs pointed at the wrong host with an id it does not know and answered 404 into the initials placeholder (Sodalite#119). It never carries a token. `AsyncCachedImage` attaches `X-Emby-Token` only for a session's own host, and a token here could only go to a host nothing proved.
     func userProfileImageURL(_ avatar: ArtworkRef?, baseURL: URL, maxWidth: Int = ImageWidth.avatar) -> URL? {
         guard let avatar else { return nil }
         return BackendFactory.anonymousArtworkURL(avatar, baseURL: baseURL, maxWidth: maxWidth)

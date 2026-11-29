@@ -137,20 +137,10 @@ extension PlayerViewModel {
         return m
     }
 
-    /// Sized like the music screen's cover (`ImageWidth.cover`), the other producer of system
-    /// Now Playing artwork, so one item cannot be fetched at two widths for the same slot.
     private func primaryImageURL() -> URL? {
-        guard let base = playbackService.baseURL?.absoluteString else { return nil }
-        // Series poster (Primary) for episodes when the Appearance setting prefers it: a portrait poster fills the square CC artwork slot better than the episode's landscape still.
-        if DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster,
-           item.type == .episode, let seriesId = item.seriesId {
-            // Tagless when the episode carries no series tag, so the query keeps its own order here.
-            let tagParam = item.artwork.seriesPrimary?.tag.map { "&tag=\($0)" } ?? ""
-            return URL(string: "\(base)/Items/\(seriesId)/Images/Primary?maxWidth=\(ImageWidth.cover)&quality=85\(tagParam)")
-        }
-        let art = item.artwork
-        return JellyfinArtworkResolver.playerURL(
-            for: art.primary ?? art.backdrops.first ?? art.parentBackdrops.first,
-            base: base, maxWidth: ImageWidth.cover, quality: 85)
+        guard let baseURL = playbackService.baseURL else { return nil }
+        return PlayerArtwork.nowPlayingURL(
+            for: item, baseURL: baseURL,
+            usesSeriesPoster: DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster)
     }
 }
