@@ -41,7 +41,7 @@ struct LibrarySortTests {
 
     @Test("the sort replaces whatever the tile query was built with")
     func appliedOverridesQuery() {
-        let query = ItemQuery(sortBy: "SortName", sortOrder: "Ascending", fields: "")
+        let query = ItemQuery(sortBy: "SortName", sortOrder: "Ascending", fields: .none)
         let applied = LibrarySort(key: .rating, descending: true).applied(to: query)
         #expect(applied.sortBy == "CommunityRating,SortName")
         #expect(applied.sortOrder == "Descending")

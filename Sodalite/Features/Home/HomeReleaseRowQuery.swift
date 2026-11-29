@@ -17,7 +17,7 @@ enum HomeReleaseRowQuery {
             sortOrder: "Descending",
             limit: limit,
             maxPremiereDate: now,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
     }
 
@@ -31,7 +31,7 @@ enum HomeReleaseRowQuery {
             limit: limit,
             isMissing: false,
             maxPremiereDate: now,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
     }
 

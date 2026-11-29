@@ -69,7 +69,7 @@ struct ServerCuratedHomeRowsTests {
         let query = try #require(library.itemQueries.first { $0.sortBy == "DateCreated" })
         #expect(query.parentID == "lib")
         #expect(query.sortOrder == "Descending")
-        #expect(query.fields == JellyfinEndpoint.homeRowFields)
+        #expect(query.fields == .row)
     }
 
     @Test func aFilledLatestIsNotReadTwice() async throws {

@@ -5,10 +5,8 @@ import Foundation
 /// (every item comes back with `Studios: []`), so every provider tile showed the same first page
 /// of movies (Discord, 2026-10-12). On Jellyfin itself nothing is dropped.
 enum StudioFilterCheck {
-    static func fields(_ fields: String) -> String {
-        let names = fields.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-        if names.contains(where: { $0.caseInsensitiveCompare("Studios") == .orderedSame }) { return fields }
-        return fields.isEmpty ? "Studios" : fields + ",Studios"
+    static func fields(_ fields: ItemFields) -> ItemFields {
+        fields.ensuring(.studios)
     }
 
     static func matches(_ item: JellyfinItem, studioNames: [String]) -> Bool {

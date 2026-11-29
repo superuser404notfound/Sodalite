@@ -150,7 +150,7 @@ extension HomeViewModel {
         var query = ItemQuery(
             includeItemTypes: [.movie, .series],
             limit: heroLimit * 2,
-            fields: JellyfinEndpoint.homeRowFields + ",Overview,Genres,OfficialRating,ProductionYear"
+            fields: .row.adding(.overview, .genres, .officialRating, .productionYear)
         )
         switch mode {
         case .recentlyAdded:

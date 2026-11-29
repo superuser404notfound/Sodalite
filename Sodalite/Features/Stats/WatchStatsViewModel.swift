@@ -62,7 +62,7 @@ final class WatchStatsViewModel {
     // MARK: - Cheap count
 
     private func count(types: [ItemType], playedOnly: Bool) async throws -> Int {
-        var q = ItemQuery(fields: "")  // no per-item payload needed for a count
+        var q = ItemQuery(fields: .none)  // no per-item payload needed for a count
         q.includeItemTypes = types
         q.limit = 0
         if playedOnly { q.filters = ["IsPlayed"] }
@@ -73,7 +73,7 @@ final class WatchStatsViewModel {
     // MARK: - Rails
 
     private func fetchRail(sortBy: String, rewatchedOnly: Bool) async throws -> [JellyfinItem] {
-        var q = ItemQuery(fields: JellyfinEndpoint.homeRowFields)
+        var q = ItemQuery(fields: .row)
         q.includeItemTypes = [.movie, .episode]
         q.filters = ["IsPlayed"]
         q.sortBy = sortBy
@@ -105,7 +105,7 @@ final class WatchStatsViewModel {
         var capped = false
 
         while true {
-            var q = ItemQuery(fields: "Genres")  // runtime / seriesId / userData ride along free
+            var q = ItemQuery(fields: ItemFields.none.adding(.genres))  // runtime / seriesId / userData ride along free
             q.includeItemTypes = [.movie, .episode]
             q.filters = ["IsPlayed"]
             q.sortBy = "DatePlayed"

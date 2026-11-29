@@ -29,7 +29,7 @@ enum HomeShowAll {
     /// when the others of its kind are hidden in Customize Home.
     static func grid(for row: HomeRowData, latestLibraryID: String? = nil, now: Date = Date()) -> Grid? {
         guard row.hasMore else { return nil }
-        let fields = JellyfinEndpoint.homeRowFields
+        let fields = ItemFields.row
         func list(_ types: [ItemType], sort: LibrarySort, offersSort: Bool = false, isFavorite: Bool? = nil, parentID: String? = nil) -> Grid {
             Grid(
                 query: ItemQuery(
@@ -46,7 +46,7 @@ enum HomeShowAll {
             return Grid(
                 query: ItemQuery(
                     parentID: latestLibraryID, includeItemTypes: [.series], limit: pageSize,
-                    fields: fields + ",DateLastMediaAdded"
+                    fields: fields.adding(.dateLastMediaAdded)
                 ),
                 defaultSort: .newestEpisode,
                 offersSort: false
@@ -128,7 +128,7 @@ enum HomeShowAll {
                 parentID: libraryID,
                 includeItemTypes: types,
                 limit: pageSize,
-                fields: JellyfinEndpoint.homeRowFields + (isShows ? ",DateLastMediaAdded" : "")
+                fields: isShows ? .row.adding(.dateLastMediaAdded) : .row
             ),
             defaultSort: isShows ? .newestEpisode : .newestAdded,
             offersSort: false

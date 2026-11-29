@@ -24,7 +24,7 @@ extension HomeViewModel {
 
         let query = ItemQuery(
             ids: Array(Set(seriesIDs)),
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         guard let response = try? await source.libraryService.getItems(userID: source.userID, query: query) else {
             return items
@@ -70,7 +70,7 @@ extension HomeViewModel {
             sortBy: "DateCreated",
             sortOrder: "Descending",
             limit: limit,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         return (try? await source.libraryService.getItems(userID: source.userID, query: query).items) ?? []
     }
@@ -235,7 +235,7 @@ extension HomeViewModel {
                     sortBy: "SortName",
                     sortOrder: "Ascending",
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -247,7 +247,7 @@ extension HomeViewModel {
                     sortBy: "SortName",
                     sortOrder: "Ascending",
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -260,7 +260,7 @@ extension HomeViewModel {
                     sortOrder: "Ascending",
                     limit: 30,
                     isFavorite: true,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -275,7 +275,7 @@ extension HomeViewModel {
                     sortOrder: "Ascending",
                     limit: 30,
                     isFavorite: true,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -287,7 +287,7 @@ extension HomeViewModel {
                     sortBy: "CommunityRating",
                     sortOrder: "Descending",
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -299,7 +299,7 @@ extension HomeViewModel {
                     sortBy: "CommunityRating",
                     sortOrder: "Descending",
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -311,7 +311,7 @@ extension HomeViewModel {
                     sortBy: "DateCreated",
                     sortOrder: "Descending",
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -343,7 +343,7 @@ extension HomeViewModel {
                     sortBy: "SortName",
                     sortOrder: "Ascending",
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -358,7 +358,7 @@ extension HomeViewModel {
                     sortBy: "SortName",
                     sortOrder: "Ascending",
                     limit: 60,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 let video = response.items.filter { !$0.isAudioPlaylist }
@@ -414,7 +414,7 @@ extension HomeViewModel {
     /// members are linked, not nested, so the scope still answers with the folders alone, and a
     /// non-recursive query is what marks a home-video folder walk to the grid.
     static func collectionShelfQuery(libraryID: String, limit: Int = 30) -> ItemQuery {
-        ItemQuery(parentID: libraryID, limit: limit, fields: JellyfinEndpoint.homeRowFields)
+        ItemQuery(parentID: libraryID, limit: limit, fields: .row)
     }
 
     func loadTagRow(type: HomeRowType) async -> HomeTagRowData? {
@@ -459,7 +459,7 @@ extension HomeViewModel {
             }
 
             let probeLimit = GenreTilePick.candidateCount
-            let probeFields = GenreTilePick.fields(JellyfinEndpoint.homeRowFields)
+            let probeFields = GenreTilePick.fields(.row)
             let probes: [(String, [JellyfinItem])] = await withTaskGroup(
                 of: (String, [JellyfinItem]).self,
                 returning: [(String, [JellyfinItem])].self

@@ -22,7 +22,7 @@ struct AlphabetIndexTests {
 
     private var base: ItemQuery {
         ItemQuery(parentID: "lib", includeItemTypes: [.movie], sortBy: "SortName", sortOrder: "Ascending",
-                  limit: 200, fields: JellyfinEndpoint.homeRowFields)
+                  limit: 200, fields: .row)
     }
 
     @Test func ascendingCountsTitlesBeforeTheLetter() throws {
@@ -34,7 +34,7 @@ struct AlphabetIndexTests {
         #expect(query.nameStartsWithOrGreater == nil)
         #expect(query.limit == 0)
         #expect(query.startIndex == nil)
-        #expect(query.fields == "")
+        #expect(query.fields == .none)
         #expect(query.filters == ["IsUnplayed"])
         #expect(query.parentID == "lib")
     }

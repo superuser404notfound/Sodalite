@@ -36,7 +36,7 @@ struct TraktLibrary {
     /// Movies and series with their provider ids. One query each, like the provider precompute.
     static func index(service: JellyfinLibraryServiceProtocol, userID: String) async throws -> Index {
         let query = ItemQuery(includeItemTypes: [.movie, .series], sortBy: "SortName", limit: 10_000,
-                              fields: JellyfinEndpoint.homeRowFields)
+                              fields: .row)
         let items = try await service.getItems(userID: userID, query: query).items
         return Index(items: items)
     }
@@ -48,11 +48,11 @@ struct TraktLibrary {
                      playedOnly: Bool) async throws -> (TraktLibrary, Index) {
         let filters = playedOnly ? ["IsPlayed"] : nil
         async let movieItems = pages(service: service, userID: userID, types: [.movie], filters: filters,
-                                     fields: "ProviderIds")
+                                     fields: ItemFields.none.adding(.providerIDs))
         async let seriesItems = pages(service: service, userID: userID, types: [.series], filters: nil,
-                                      fields: JellyfinEndpoint.homeRowFields)
+                                      fields: .row)
         async let episodeItems = pages(service: service, userID: userID, types: [.episode], filters: filters,
-                                       fields: "")
+                                       fields: .none)
         let (movies, series, episodes) = try await (movieItems, seriesItems, episodeItems)
 
         var library = TraktLibrary()
@@ -83,7 +83,7 @@ struct TraktLibrary {
     }
 
     private static func pages(service: JellyfinLibraryServiceProtocol, userID: String, types: [ItemType],
-                              filters: [String]?, fields: String) async throws -> [JellyfinItem] {
+                              filters: [String]?, fields: ItemFields) async throws -> [JellyfinItem] {
         let pageSize = 2_000
         var all: [JellyfinItem] = []
         var start = 0

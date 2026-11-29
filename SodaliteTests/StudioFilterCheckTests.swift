@@ -11,9 +11,11 @@ struct StudioFilterCheckTests {
     }
 
     @Test func fieldsAddStudiosOnce() {
-        #expect(StudioFilterCheck.fields("") == "Studios")
-        #expect(StudioFilterCheck.fields("ImageTags") == "ImageTags,Studios")
-        #expect(StudioFilterCheck.fields("ImageTags,Studios") == "ImageTags,Studios")
+        func wire(_ fields: ItemFields) -> String { JellyfinFieldEncoding.fieldsParameter(StudioFilterCheck.fields(fields)) }
+        #expect(wire(.none) == "Studios")
+        #expect(wire(.row) == JellyfinFieldEncoding.fieldsParameter(.row) + ",Studios")
+        #expect(wire(.row.adding(.studios)) == wire(.row))
+        #expect(wire(.detail) == JellyfinFieldEncoding.fieldsParameter(.detail))
     }
 
     @Test func matchingAnswerIsLeftAlone() throws {

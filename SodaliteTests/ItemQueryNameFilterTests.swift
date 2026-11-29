@@ -4,12 +4,12 @@ import Testing
 
 struct ItemQueryNameFilterTests {
     @Test func nameFiltersAreOmittedByDefault() {
-        let items = ItemQuery(fields: "").toQueryItems()
+        let items = ItemQuery(fields: .none).toQueryItems()
         #expect(!items.contains { $0.name == "NameLessThan" || $0.name == "NameStartsWithOrGreater" })
     }
 
     @Test func nameFiltersAreSent() {
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .none)
         query.nameLessThan = "p"
         query.nameStartsWithOrGreater = "q"
         let items = query.toQueryItems()

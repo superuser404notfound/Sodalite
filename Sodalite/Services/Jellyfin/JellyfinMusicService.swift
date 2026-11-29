@@ -26,7 +26,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
     }
 
     func getAlbums(userID: String) async throws -> [JellyfinItem] {
-        var query = ItemQuery(fields: JellyfinEndpoint.musicListFields)
+        var query = ItemQuery(fields: .musicList)
         query.includeItemTypes = [.musicAlbum]
         query.sortBy = "SortName"
         query.sortOrder = "Ascending"
@@ -50,7 +50,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
     /// because `Audio` outside a music library is somebody's audiobook, capped because an unbounded
     /// track list is a page nobody scrolls.
     static func allSongsQuery(libraryID: String, limit: Int) -> ItemQuery {
-        var query = ItemQuery(fields: JellyfinEndpoint.musicListFields)
+        var query = ItemQuery(fields: .musicList)
         query.parentID = libraryID
         query.includeItemTypes = [.audio]
         query.sortBy = "SortName"
@@ -104,7 +104,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
     }
 
     func getSongs(userID: String, albumID: String) async throws -> [JellyfinItem] {
-        var query = ItemQuery(fields: JellyfinEndpoint.musicListFields)
+        var query = ItemQuery(fields: .musicList)
         query.parentID = albumID
         query.includeItemTypes = [.audio]
         query.sortBy = "ParentIndexNumber,IndexNumber"

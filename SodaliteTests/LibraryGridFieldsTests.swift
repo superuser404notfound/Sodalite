@@ -14,14 +14,14 @@ struct ItemQueryFieldSetTests {
 
     /// No fallback left: what the caller passes is what goes on the wire.
     @Test func queryEmitsExactlyTheFieldSetItWasGiven() {
-        let query = ItemQuery(includeItemTypes: [.movie], fields: JellyfinEndpoint.homeRowFields)
+        let query = ItemQuery(includeItemTypes: [.movie], fields: .row)
         #expect(value(query.toQueryItems(), "Fields") == JellyfinEndpoint.homeRowFields)
     }
 
     /// The counting path (`WatchStatsViewModel`) wants no per-item payload at all. An empty set must
     /// still emit the parameter, so the server cannot fall back to a default of its own.
     @Test func emptyFieldSetStillEmitsTheParameter() {
-        let items = ItemQuery(includeItemTypes: [.movie], limit: 0, fields: "").toQueryItems()
+        let items = ItemQuery(includeItemTypes: [.movie], limit: 0, fields: .none).toQueryItems()
         #expect(value(items, "Fields") == "")
     }
 
@@ -85,7 +85,7 @@ struct ShuffleQueueFieldsTests {
             parentID: "lib1",
             includeItemTypes: [.movie],
             limit: 200,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
 
         _ = await VideoShuffleQueue.build(
@@ -96,7 +96,7 @@ struct ShuffleQueueFieldsTests {
             userID: "user1"
         )
 
-        #expect(recorder.lastQuery?.fields == JellyfinEndpoint.detailFields)
+        #expect(recorder.lastQuery?.fields == .detail)
     }
 
     /// Shuffle from a series detail passes no base query at all; that path must land on the same set.
@@ -110,6 +110,6 @@ struct ShuffleQueueFieldsTests {
             userID: "user1"
         )
 
-        #expect(recorder.lastQuery?.fields == JellyfinEndpoint.detailFields)
+        #expect(recorder.lastQuery?.fields == .detail)
     }
 }

@@ -34,7 +34,7 @@ struct FolderBrowseTests {
     }
 
     @Test func everyOtherQueryStaysRecursive() {
-        let query = ItemQuery(parentID: "lib1", includeItemTypes: [.movie], fields: "")
+        let query = ItemQuery(parentID: "lib1", includeItemTypes: [.movie], fields: .none)
         #expect(value("Recursive", in: query) == "true")
     }
 

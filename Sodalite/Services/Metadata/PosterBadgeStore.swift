@@ -104,7 +104,7 @@ final class PosterBadgeStore {
         do {
             response = try await library.getItems(
                 userID: userID,
-                query: ItemQuery(ids: ids, fields: "MediaStreams"))
+                query: ItemQuery(ids: ids, fields: ItemFields.none.adding(.mediaStreams)))
         } catch {
             return  // Nothing cached, so a later pass over the same row tries again.
         }
@@ -142,7 +142,7 @@ final class PosterBadgeStore {
                               sortBy: "DateCreated",
                               sortOrder: "Descending",
                               limit: 1,
-                              fields: "MediaStreams")
+                              fields: ItemFields.none.adding(.mediaStreams))
         guard let response = try? await library.getItems(userID: userID, query: query) else { return }
         enriched["\(serverID ?? "")|\(seriesID)"] = response.items.first.map {
             MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.mediaStreams)

@@ -15,9 +15,11 @@ struct GenreTilePickTests {
     }
 
     @Test func fieldsAddGenresOnce() {
-        #expect(GenreTilePick.fields("") == "Genres")
-        #expect(GenreTilePick.fields("ImageTags") == "ImageTags,Genres")
-        #expect(GenreTilePick.fields("ImageTags,genres") == "ImageTags,genres")
+        func wire(_ fields: ItemFields) -> String { JellyfinFieldEncoding.fieldsParameter(GenreTilePick.fields(fields)) }
+        #expect(wire(.none) == "Genres")
+        #expect(wire(.row) == JellyfinFieldEncoding.fieldsParameter(.row) + ",Genres")
+        #expect(wire(.row.adding(.genres)) == wire(.row))
+        #expect(wire(.detail) == JellyfinFieldEncoding.fieldsParameter(.detail))
     }
 
     /// The reported server: every probe answers with the same unfiltered item.

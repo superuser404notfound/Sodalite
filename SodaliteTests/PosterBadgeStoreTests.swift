@@ -126,7 +126,7 @@ struct PosterBadgeStoreTests {
 
         #expect(library.queries.count == 1)
         #expect(library.queries.first?.ids == ["m1", "m2", "m3"])
-        #expect(library.queries.first?.fields == "MediaStreams")
+        #expect(library.queries.first?.fields == ItemFields.none.adding(.mediaStreams))
     }
 
     @Test("the same title twice in one pass is asked once and does not trap (Sodalite#86)")
@@ -241,7 +241,7 @@ struct PosterBadgeStoreTests {
         #expect(query.limit == 1)
         #expect(query.sortBy == "DateCreated")
         #expect(query.sortOrder == "Descending")
-        #expect(query.fields == "MediaStreams")
+        #expect(query.fields == ItemFields.none.adding(.mediaStreams))
         #expect(store.badges(for: series).dynamicRange == .hdr10)
     }
 

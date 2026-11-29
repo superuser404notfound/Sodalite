@@ -182,7 +182,7 @@ struct HomeShowAllTests {
         #expect(shows.defaultSort == .newestEpisode)
         #expect(shows.defaultSort.applied(to: shows.query).sortBy == "DateLastContentAdded,SortName")
         // A combined grid merges servers by the date, so it has to be on the cards.
-        #expect(shows.query.fields.contains("DateLastMediaAdded"))
+        #expect(shows.query.fields.extras.contains(.dateLastMediaAdded))
     }
 
     @Test func aLatestRowWithOneLibraryLeftPagesThatLibrary() throws {

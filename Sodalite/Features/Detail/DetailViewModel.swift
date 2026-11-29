@@ -689,7 +689,7 @@ final class DetailViewModel {
                 // Full set on purpose: Play/Shuffle enqueue these members verbatim and the player
                 // reads chapters, trickplay, mediaStreams and mediaSources off the queue entry
                 // with no re-fetch (Sodalite#68).
-                fields: JellyfinEndpoint.detailFields
+                fields: .detail
             )
             // The first page paints at once; a long collection fills in behind it.
             var members: [JellyfinItem] = []

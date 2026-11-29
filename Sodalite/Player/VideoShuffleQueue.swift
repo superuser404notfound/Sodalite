@@ -19,7 +19,7 @@ enum VideoShuffleQueue {
         service: JellyfinLibraryServiceProtocol,
         userID: String
     ) async -> [JellyfinItem] {
-        var query = baseQuery ?? ItemQuery(fields: JellyfinEndpoint.detailFields)
+        var query = baseQuery ?? ItemQuery(fields: .detail)
         if let parentID { query.parentID = parentID }
         query.includeItemTypes = itemTypes
         query.sortBy = "Random"
@@ -36,7 +36,7 @@ enum VideoShuffleQueue {
         // Never inherit the grid's card-sized field set: these items go to PlayerViewModel as they
         // are, including on auto-advance, and it reads chapters/trickplay/mediaStreams/mediaSources
         // straight off the queue entry (Sodalite#68).
-        query.fields = JellyfinEndpoint.detailFields
+        query.fields = .detail
         let response = try? await service.getItems(userID: userID, query: query)
         return response?.items ?? []
     }
@@ -63,7 +63,7 @@ enum VideoShuffleQueue {
         query.filters = withoutWatchFilter(query.filters)
         query.collapseBoxSetItems = false
         query.recursive = true
-        query.fields = ""
+        query.fields = .none
         guard let series = try? await service.getItems(userID: userID, query: query).items,
               !series.isEmpty else { return [] }
         let perSeries = max(1, limit / series.count)

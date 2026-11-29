@@ -103,7 +103,7 @@ final class SearchViewModel {
             sortOrder: "Ascending",
             limit: 30,
             searchTerm: query,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         guard sources.count > 1 else {
             do {

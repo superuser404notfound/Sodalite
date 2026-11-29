@@ -10,7 +10,7 @@ struct LibraryFilterTests {
     }
 
     private var movies: ItemQuery {
-        ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: JellyfinEndpoint.homeRowFields)
+        ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: .row)
     }
 
     private var serverFacets: ServerFacets {
@@ -250,7 +250,7 @@ struct LibraryFilterTests {
             HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: library, isActive: true),
             HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: library, isActive: false),
         ]
-        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: "") }
+        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: .none) }
         #expect(pager.map(\.serverID) == ["a"])
     }
 

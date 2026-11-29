@@ -8,10 +8,8 @@ import Foundation
 enum GenreTilePick {
     static let candidateCount = 6
 
-    static func fields(_ fields: String) -> String {
-        let names = fields.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-        if names.contains(where: { $0.caseInsensitiveCompare("Genres") == .orderedSame }) { return fields }
-        return fields.isEmpty ? "Genres" : fields + ",Genres"
+    static func fields(_ fields: ItemFields) -> ItemFields {
+        fields.ensuring(.genres)
     }
 
     static func carries(_ item: JellyfinItem, genre: String) -> Bool {

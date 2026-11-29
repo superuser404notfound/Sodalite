@@ -103,7 +103,7 @@ enum PersonLibrary {
             // Asked for on the wire so the row limit is spent on titles the library actually holds.
             isMissing: type == .episode ? false : nil,
             // Card rows need image tags only; a tap re-fetches full fields in the detail view.
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         let response = try? await itemService.getCollectionItems(userID: userID, query: query)
         return presentable(response?.items ?? [])

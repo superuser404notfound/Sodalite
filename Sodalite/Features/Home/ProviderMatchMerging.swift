@@ -24,7 +24,7 @@ enum ProviderMatchMerging {
     }
 
     /// The all-library scan the TMDB augment matches against, 10 000 titles with only the id and image
-    /// tags read off it (Sodalite#68: `detailFields` over a whole library was the biggest request the
+    /// tags read off it (Sodalite#68: the detail field level over a whole library was the biggest request the
     /// app could issue). One definition for the grid, the provider precompute and the combined fetch
     /// (BRW-R203). `watchFilter` is the grid's Jellyfin filter, nil for none.
     nonisolated static func libraryScanQuery(watchFilter: String? = nil) -> ItemQuery {
@@ -33,7 +33,7 @@ enum ProviderMatchMerging {
             sortBy: "SortName",
             sortOrder: "Ascending",
             limit: 10000,
-            fields: JellyfinEndpoint.homeRowFields + ",ProviderIds"
+            fields: .row.adding(.providerIDs)
         )
         if let watchFilter { query.filters = [watchFilter] }
         return query

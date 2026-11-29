@@ -38,7 +38,7 @@ nonisolated enum HomeUpcoming {
             sortOrder: "Descending",
             limit: 200,
             filters: ["IsPlayed"],
-            fields: ""
+            fields: .none
         )
     }
 
@@ -50,7 +50,7 @@ nonisolated enum HomeUpcoming {
             sortOrder: "Ascending",
             limit: limit,
             minPremiereDate: now.addingTimeInterval(-24 * 60 * 60),
-            fields: ""
+            fields: .none
         )
     }
 

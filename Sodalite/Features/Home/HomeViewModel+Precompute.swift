@@ -22,7 +22,7 @@ extension HomeViewModel {
         let disc = inputs.discoverService
         let uid = inputs.userID
 
-        // Build the TMDB map on MainActor first (tmdbID + CatalogProviders.networks are MainActor-isolated under default isolation). Slim fields on this 10 000-item all-library scan: only tmdbID + image tags are read, so homeRowFields + ProviderIds is all we need; defaultFields would pull People/MediaStreams/Chapters for the whole library, by far the biggest Home download (Sodalite#12).
+        // Build the TMDB map on MainActor first (tmdbID + CatalogProviders.networks are MainActor-isolated under default isolation). Slim fields on this 10 000-item all-library scan: only tmdbID + image tags are read, so the row field level + ProviderIds is all we need; defaultFields would pull People/MediaStreams/Chapters for the whole library, by far the biggest Home download (Sodalite#12).
         let allItemsQuery = ProviderMatchMerging.libraryScanQuery()
         // A failed/cancelled scan must NOT proceed with an empty tmdbMap: the resolve pass would then find only studio matches and overwrite good FilterCache with shrunken lists (TMDB-augment-only providers like Paramount+ would count 0 and hide for the session).
         guard let allItems = try? await lib.getItems(
@@ -124,7 +124,7 @@ extension HomeViewModel {
                     sortOrder: "Ascending",
                     limit: 200,
                     studioNames: info.studioNames,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let run: @MainActor @Sendable () async -> [JellyfinItem]? = {
                     try? await source.libraryService.getItems(userID: source.userID, query: studioQuery).items
@@ -201,7 +201,7 @@ extension HomeViewModel {
                     sortOrder: "Ascending",
                     limit: 50,
                     genres: [name],
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let pager = MergedPager(sources: MergedPager.sources(from: inputs.sources, query: query),
                                         sort: .default, pageSize: 50)
@@ -230,7 +230,7 @@ extension HomeViewModel {
                             sortOrder: "Ascending",
                             limit: 50,
                             genres: [name],
-                            fields: JellyfinEndpoint.homeRowFields
+                            fields: .row
                         )
                         let items = (try? await lib.getItems(
                             userID: uid, query: query
@@ -314,7 +314,7 @@ extension HomeViewModel {
             sortOrder: "Ascending",
             limit: 200,
             studioNames: info.studioNames,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         let studioItems = (try? await libraryService.getItems(
             userID: userID, query: studioQuery
@@ -355,7 +355,7 @@ extension HomeViewModel {
                         sortBy: "Random",
                         limit: 1,
                         studioNames: provider.jellyfinStudioNames,
-                        fields: JellyfinEndpoint.homeRowFields
+                        fields: .row
                     )
                     let item = try? await lib.getItems(userID: uid, query: query).items.first
                     return (provider.id, item)

@@ -25,7 +25,7 @@ struct CombinedGridTests {
         let sources = [HomeSource(serverID: "a", serverName: "A", userID: "u-a", libraryService: a, isActive: true),
                        HomeSource(serverID: "b", serverName: "B", userID: "u-b", libraryService: b, isActive: false)]
         let query = ItemQuery(includeItemTypes: [.movie], sortBy: "SortName", sortOrder: "Ascending", limit: 50,
-                              genres: ["Drama"], fields: JellyfinEndpoint.homeRowFields)
+                              genres: ["Drama"], fields: .row)
         let pagerSources = MergedPager.sources(from: sources, query: query)
         let page = await MergedPager(sources: pagerSources, sort: .default, pageSize: 50).nextPage()
         #expect(page.map(\.serverID) == ["b"])

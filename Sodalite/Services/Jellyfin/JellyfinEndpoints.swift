@@ -701,9 +701,9 @@ struct ItemQuery: Sendable {
     /// Jellyfin `Fields=`, deliberately without a default. It used to be optional with a
     /// `fields ?? defaultFields` fallback, so a caller that simply did not think about it silently
     /// asked for the detail-screen set; four grid queries did exactly that (Sodalite#68). Pick one:
-    /// `JellyfinEndpoint.homeRowFields` for anything that renders a card, `detailFields` for items
-    /// handed to the player without a re-fetch, `""` when only ids or `totalRecordCount` are read.
-    var fields: String
+    /// `.row` for anything that renders a card, `.detail` for items handed to the player
+    /// without a re-fetch, `.none` when only ids or `totalRecordCount` are read.
+    var fields: ItemFields
     /// `CollapseBoxSetItems`: false (the default) keeps every movie standing alone, true forces
     /// BoxSet grouping, nil omits the param so the server's own "Group movies into collections"
     /// config decides (Sodalite#44). Only the My Media library grids pass nil; home rows, search and
@@ -817,7 +817,7 @@ struct ItemQuery: Sendable {
         appendList("SubtitleLanguages", subtitleLanguages, separator: ",", to: &items)
         appendList("SeriesStatus", seriesStatus, separator: ",", to: &items)
 
-        items.append(URLQueryItem(name: "Fields", value: fields))
+        items.append(URLQueryItem(name: "Fields", value: JellyfinFieldEncoding.fieldsParameter(fields)))
         items.append(URLQueryItem(name: "Recursive", value: String(recursive)))
         // Omitted entirely when nil: Jellyfin only consults its own grouping config while the param is absent (an explicit false overrides the admin's setting). The Collections row uses a dedicated BoxSet query, unaffected either way.
         if let collapseBoxSetItems {

@@ -117,8 +117,8 @@ struct CombinedGridReviewFixTests {
         let b = SplitLibrary(); b.studio = [try item("b1", server: "b", sort: "Heat")]; b.scanDelay = .seconds(3)
         let sources = [HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: a, isActive: true),
                        HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: b, isActive: false)]
-        let studioQuery = ItemQuery(includeItemTypes: [.movie], limit: 200, fields: JellyfinEndpoint.homeRowFields)
-        let libraryQuery = ItemQuery(includeItemTypes: [.movie], limit: 10000, fields: JellyfinEndpoint.homeRowFields)
+        let studioQuery = ItemQuery(includeItemTypes: [.movie], limit: 200, fields: .row)
+        let libraryQuery = ItemQuery(includeItemTypes: [.movie], limit: 10000, fields: .row)
         let result = await CombinedProviderMatch.fetch(
             sources: sources, studioQuery: studioQuery, libraryQuery: libraryQuery,
             studioDeadline: .milliseconds(500), scanDeadline: .milliseconds(800))

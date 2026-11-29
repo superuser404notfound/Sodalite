@@ -87,7 +87,7 @@ enum MyMediaLibraries {
             sortBy: "SortName",
             sortOrder: "Ascending",
             limit: 200,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         query.recursive = false
         return query
@@ -119,7 +119,7 @@ enum MyMediaLibraries {
             // A grid cell renders name/year/index/series/watched plus the poster; People,
             // MediaStreams, MediaSources, Chapters and Trickplay were fetched, decoded and cached
             // for every tile and never read (Sodalite#68).
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         if browsesFolders(library.libraryType) {
             query = folderQuery(parentID: library.id)
