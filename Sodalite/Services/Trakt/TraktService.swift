@@ -50,8 +50,11 @@ final class TraktService {
     /// is not taking part. Set by the container (audit FR-BRW-3).
     @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: LibraryBackend, userID: String)?)?
     @ObservationIgnored private weak var store: TraktSessionStoring?
-    @ObservationIgnored private let libraryService: LibraryBackend
-    @ObservationIgnored private let itemService: ItemsBackend
+    /// The active server's services, asked at each use, so a rebuilt live backend is the one asked.
+    @ObservationIgnored private let libraryServiceProvider: () -> LibraryBackend
+    @ObservationIgnored private let itemServiceProvider: () -> ItemsBackend
+    var libraryService: LibraryBackend { libraryServiceProvider() }
+    private var itemService: ItemsBackend { itemServiceProvider() }
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// Bumped whenever a sync starts or the profile changes, so a cancelled sync unwinding late does
     /// not clear the state of the one that replaced it.
@@ -65,8 +68,16 @@ final class TraktService {
     /// A sync runs at most this often on its own; "Sync now" and a fresh connection skip the wait.
     static let syncInterval: TimeInterval = 5 * 60
 
+    convenience init(clientID: String?, store: TraktSessionStoring,
+                     libraryService: LibraryBackend, itemService: ItemsBackend,
+                     makeClient: ((String) -> TraktClient)? = nil) {
+        self.init(clientID: clientID, store: store, libraryServiceProvider: { libraryService },
+                  itemServiceProvider: { itemService }, makeClient: makeClient)
+    }
+
     init(clientID: String?, store: TraktSessionStoring,
-         libraryService: LibraryBackend, itemService: ItemsBackend,
+         libraryServiceProvider: @escaping () -> LibraryBackend,
+         itemServiceProvider: @escaping () -> ItemsBackend,
          makeClient: ((String) -> TraktClient)? = nil) {
         self.clientID = clientID
         // One URLSession for every client: it is cookie-less and cache-less and each request carries
@@ -74,8 +85,8 @@ final class TraktService {
         let shared = TraktClient.makeHTTPClient()
         self.makeClient = makeClient ?? { TraktClient(clientID: $0, http: shared) }
         self.store = store
-        self.libraryService = libraryService
-        self.itemService = itemService
+        self.libraryServiceProvider = libraryServiceProvider
+        self.itemServiceProvider = itemServiceProvider
         unboundClient = buildClient(for: nil, tokens: nil)
         client = unboundClient
     }

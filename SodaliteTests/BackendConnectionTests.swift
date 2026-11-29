@@ -90,9 +90,16 @@ struct BackendConnectionTests {
         return (container, { builds })
     }
 
+    /// Makes `server` the active one, the state every session write is in when it calls `pointLive`.
+    private func activate(_ server: JellyfinServer, in container: DependencyContainer) throws {
+        try container.addServer(server)
+        try container.keychainService.save(server.id, for: KeychainKeys.activeServerID)
+    }
+
     @Test func pointLiveRebuildsBackendWhenKindChanges() throws {
         let (container, builds) = makeContainer()
         let first = container.liveBackend
+        for server in [jellyfinA, embyB, otherC, otherD] { try container.addServer(server) }
 
         // Jellyfin to Jellyfin, and to Emby, its dialect: the same backend and client throughout.
         container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
@@ -101,6 +108,7 @@ struct BackendConnectionTests {
         #expect(container.liveBackend === first)
         #expect((container.liveBackend as? JellyfinBackend)?.client.serverKind == .emby)
 
+        try activate(otherC, in: container)
         container.pointLive(at: otherC, url: otherC.url, token: "tok-c")
         #expect(builds() == [.silo])
         #expect(container.liveBackend.kind == .silo)
@@ -112,6 +120,7 @@ struct BackendConnectionTests {
         #expect(builds() == [.silo])
         #expect(container.liveConnection.baseURL == otherD.url)
 
+        try activate(jellyfinA, in: container)
         container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
         #expect(builds() == [.silo, .jellyfin])
         #expect(container.liveBackend is JellyfinBackend)
@@ -174,5 +183,78 @@ struct BackendConnectionTests {
         #expect(emby.backend == nil)
         #expect(other.isEmby == nil)
         #expect(other.backend == BackendKind.silo.rawValue)
+    }
+
+    /// The picker path and a URL edit hand `pointLive` the token the live connection holds. When
+    /// that is a rebuild for another server, the token is the previous server's and must stay behind.
+    @Test func rebuildNeverCarriesAnotherServersToken() throws {
+        let (container, _) = makeContainer()
+        try activate(jellyfinA, in: container)
+        container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
+
+        // The restore's picker path for a server that is not the active one.
+        container.setClientBaseURL(try #require(otherC.url as URL?), server: otherC)
+        #expect(container.liveBackend.kind == .silo)
+        #expect(container.liveConnection.accessToken == nil)
+        #expect(container.liveConnection.baseURL == otherC.url)
+
+        // A session write for the server it just made active carries its own token.
+        try activate(jellyfinA, in: container)
+        container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
+        #expect(container.liveConnection.accessToken == "tok-a")
+    }
+
+    /// Until Silo has its own backend the factory answers a Silo record with Jellyfin's. One
+    /// rebuild per change of kind, not one per `pointLive`.
+    @Test func siloRecordRebuildsOnce() throws {
+        let container = DependencyContainer(
+            keychainService: InMemoryKeychain(),
+            httpClient: RecordingHTTPClient(),
+            defaults: UserDefaults(suiteName: "backend-connection-\(UUID().uuidString)")!
+        )
+        var builds = 0
+        container.makeLiveBackend = { server, baseURL, httpClient, gate, token in
+            builds += 1
+            return BackendFactory.make(server: server, baseURL: baseURL, httpClient: httpClient,
+                                       routeGate: gate, token: token)
+        }
+        let revision = container.sessionRegistry.participantsRevision
+
+        container.pointLive(at: otherC, url: otherC.url, token: nil)
+        let silo = container.liveBackend
+        container.pointLive(at: otherC, url: otherC.url, token: nil)
+        container.pointLive(at: otherD, url: otherD.url, token: nil)
+
+        #expect(builds == 1)
+        #expect(container.liveBackend === silo)
+        #expect(container.sessionRegistry.participantsRevision == revision &+ 1)
+    }
+
+    /// Jellyfin, a Silo visit, Jellyfin again: the services the container built at launch still
+    /// reach the backend that is live now, not the one the first rebuild cleared.
+    @Test func servicesFollowLiveBackendAfterRebuild() async throws {
+        let http = RecordingHTTPClient()
+        let container = DependencyContainer(
+            keychainService: InMemoryKeychain(),
+            httpClient: http,
+            defaults: UserDefaults(suiteName: "backend-connection-\(UUID().uuidString)")!
+        )
+        try activate(jellyfinA, in: container)
+        container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
+        let original = container.liveBackend
+        try activate(otherC, in: container)
+        container.pointLive(at: otherC, url: otherC.url, token: "tok-c")
+        try activate(jellyfinA, in: container)
+        container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
+        #expect(container.liveBackend !== original)
+
+        try await container.mediaDeletionService.deleteMovie(itemID: "movie-1", tmdbID: nil, cascadeToArrStack: false)
+
+        let delete = try #require(http.sent.last { $0.path.contains("movie-1") })
+        #expect(delete.baseURL == jellyfinA.url)
+        #expect(delete.headers["Authorization"]?.contains("tok-a") == true)
+        #expect((container.trakt.libraryService as AnyObject) === (container.liveBackend.library as AnyObject))
+        #expect((container.musicPlaybackCoordinator.playbackService as AnyObject)
+                === (container.liveBackend.playback as AnyObject))
     }
 }

@@ -44,6 +44,10 @@ final class DependencyContainer {
     /// The backend the active server needs. `pointLive` is the only writer of its address and
     /// token, and rebuilds it when the next server needs another kind of backend.
     private(set) var liveBackend: any MediaBackend
+    /// The kind `liveBackend` was built for. Not `liveBackend.kind`: until Silo has its own backend
+    /// the factory answers a Silo record with Jellyfin's, and comparing against that rebuilt on
+    /// every `pointLive`.
+    @ObservationIgnored private var liveBackendKind: BackendKind = .jellyfin
     var liveConnection: any BackendConnection { liveBackend.connection }
     /// Builds the live backend when `pointLive` meets a server of another kind. A test swaps it.
     @ObservationIgnored var makeLiveBackend: @MainActor (JellyfinServer, URL?, HTTPClientProtocol, RouteGate?, String?) -> any MediaBackend
@@ -80,9 +84,11 @@ final class DependencyContainer {
     /// The active profile's Trakt connection. Lazy because it needs the finished container as its
     /// session store.
     @ObservationIgnored @MainActor lazy var trakt: TraktService = {
+        let registry = sessionRegistry
         let service = TraktService(
             clientID: TraktConfig.clientID, store: self,
-            libraryService: jellyfinLibraryService, itemService: jellyfinItemService)
+            libraryServiceProvider: { registry.active.backend.library },
+            itemServiceProvider: { registry.active.backend.items })
         service.secondaryLibrary = { [weak self] serverID in
             self?.sessionRegistry.secondary(serverID: serverID).map { ($0.backend.library, $0.userID) }
         }
@@ -255,20 +261,20 @@ final class DependencyContainer {
         self.spoilerRevealMemory = SpoilerRevealMemory(store: defaults)
         self.spoilerSeriesRules = SpoilerSeriesRules(store: defaults)
         self.storeKitService = StoreKitService()
-        let libraryService = liveBackend.library
+        // The registry, not a service taken here: its active session always wraps the live backend,
+        // which a server of another kind rebuilds. It does not own these stores, so no cycle.
         self.posterBadgeStore = PosterBadgeStore(
-            route: { [weak sessionRegistry] serverID in
-                guard let session = sessionRegistry?.session(forServerID: serverID) else { return (libraryService, nil) }
+            route: { [sessionRegistry] serverID in
+                let session = sessionRegistry.session(forServerID: serverID)
                 guard !session.isActive else { return (session.backend.library, nil) }
                 return (session.backend.library, session.userID)
             },
             isEnabled: { profileSettings.current.appearance.showPosterBadges }
         )
         // Static=true, so the probe always opens the original file and never a transcode.
-        let playbackService = liveBackend.playback
         self.hdr10PlusProbeStore = HDR10PlusProbeStore(
-            streamURL: { [weak sessionRegistry] item, sourceID, container in
-                (sessionRegistry?.session(for: item).backend.playback ?? playbackService).streamURL(
+            streamURL: { [sessionRegistry] item, sourceID, container in
+                sessionRegistry.session(for: item).backend.playback.streamURL(
                     itemID: item.id, versionID: sourceID, container: container, isStatic: true)
             },
             isEnabled: { profileSettings.current.appearance.showDetailBadges }
@@ -302,7 +308,7 @@ final class DependencyContainer {
         self.myRequestsWatcher = MyRequestsWatcher(preferences: seerrNotificationPreferences)
 
         self.mediaDeletionService = MediaDeletionService(
-            jellyfinItems: liveBackend.items,
+            jellyfinItemsProvider: { [sessionRegistry] in sessionRegistry.active.backend.items },
             seerrMedia: self.seerrMediaService,
             seerrRequests: self.seerrRequestService,
             isSeerrAuthenticated: { [weak seerrClient] in
@@ -315,7 +321,7 @@ final class DependencyContainer {
         let capturedKeychain = keychainService
         self.musicPlaybackCoordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
-            playbackService: liveBackend.playback,
+            playbackServiceProvider: { [sessionRegistry] in sessionRegistry.active.backend.playback },
             imageService: artworkService,
             userIDProvider: {
                 guard let serverID = try? capturedKeychain.loadString(for: KeychainKeys.activeServerID)
@@ -533,9 +539,13 @@ final class DependencyContainer {
     /// kind of backend rebuilds `liveBackend`, and the active session with it, on the one live gate.
     /// The gate is reset before the address moves, as in `BackendFactory.make` (audit NET-201).
     func pointLive(at server: JellyfinServer, url: URL?, token: String?) {
-        if server.backend != liveBackend.kind {
+        if server.backend != liveBackendKind {
             let previous = liveConnection
-            liveBackend = makeLiveBackend(server, url, httpClient, previous.routeGate, token)
+            // A fresh backend aimed at another server gets no token that was not that server's: a
+            // public address does not wait at the gate (review M6).
+            let carried = server.id == activeServer?.id ? token : nil
+            liveBackend = makeLiveBackend(server, url, httpClient, previous.routeGate, carried)
+            liveBackendKind = server.backend
             sessionRegistry.replaceActive(with: liveBackend)
             // Whatever still holds the old backend must not keep talking for the new session.
             previous.baseURL = nil
