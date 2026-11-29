@@ -5,7 +5,7 @@ import Testing
 @Suite("GenreTilePick")
 struct GenreTilePickTests {
     private func tag(_ id: String, _ name: String) throws -> NamedItem {
-        try JSONDecoder().decode(NamedItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8))
+        try JSONDecoder().decode(JellyfinNamedItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8)).neutral
     }
 
     private func item(_ id: String, genres: [String]?) throws -> MediaItem {

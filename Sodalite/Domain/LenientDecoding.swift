@@ -20,13 +20,31 @@ extension KeyedDecodingContainer {
         (try? decodeIfPresent(T.self, forKey: key)) ?? nil
     }
 
-    /// The elements that decode; nil when the key is missing or not a list.
+    /// The elements that decode; nil when the key is missing or not a list. A drop writes one line to
+    /// the diagnostic log, so a download that lost its cast or versions says so.
     nonisolated func lossyList<T: Decodable>(_ type: T.Type, forKey key: Key) -> [T]? {
-        lossyListKeepingGaps(type, forKey: key)?.compactMap { $0 }
+        guard let all = lossyListKeepingGaps(type, forKey: key) else { return nil }
+        let kept = all.compactMap { $0 }
+        LossyDecodeReport.droppedElements(all.count - kept.count, of: all.count, field: key.stringValue)
+        return kept
     }
 
     /// Every element in place, nil where one does not decode.
     nonisolated func lossyListKeepingGaps<T: Decodable>(_ type: T.Type, forKey key: Key) -> [T?]? {
         (try? decodeIfPresent([LossyElement<T>].self, forKey: key))?.map(\.value)
+    }
+}
+
+/// Names the field and the count only. The values are the user's library, and the log can be copied
+/// out of the app.
+nonisolated enum LossyDecodeReport {
+    static func line(dropped: Int, of total: Int, field: String) -> String? {
+        guard dropped > 0 else { return nil }
+        return "[decode] stored \(field) dropped \(dropped) of \(total) elements that failed to decode"
+    }
+
+    static func droppedElements(_ dropped: Int, of total: Int, field: String) {
+        guard let line = line(dropped: dropped, of: total, field: field) else { return }
+        LogTap.shared.note(line)
     }
 }

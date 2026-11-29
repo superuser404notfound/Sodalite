@@ -21,7 +21,7 @@ struct CombinedTagRowTests {
     }
 
     private func named(_ id: String, _ name: String) throws -> NamedItem {
-        try JSONDecoder().decode(NamedItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8))
+        try JSONDecoder().decode(JellyfinNamedItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8)).neutral
     }
 
     private func movie(_ id: String, server: String) throws -> MediaItem {

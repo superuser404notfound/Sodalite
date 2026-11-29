@@ -195,3 +195,14 @@ struct UpcomingRowTests {
         #expect(merged.map(\.id) == ["b1", "a1"])
     }
 }
+
+/// The string forms the date tests read best in. The app passes the day it already parsed.
+extension HomeUpcoming {
+    static func daysUntil(_ premiereDate: String?, now: Date, calendar: Calendar) -> Int? {
+        daysUntil(day: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar)
+    }
+
+    static func badge(for premiereDate: String?, now: Date, calendar: Calendar, locale: Locale) -> String? {
+        badge(forDay: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar, locale: locale)
+    }
+}

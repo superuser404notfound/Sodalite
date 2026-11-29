@@ -75,6 +75,20 @@ struct JellyfinItemNeutralTests {
         let lastPlayed = try #require(movie.userState?.lastPlayed)
         #expect(TraktDate.wire(lastPlayed) == TraktDate.wire(TraktDate.parse(stamp)))
         #expect(JellyfinDate.wholeSeconds(lastPlayed) == JellyfinDate.parse(stamp))
+        #expect(movie.userState?.lastPlayedInstant == lastPlayed)
+    }
+
+    /// A stamp with no zone. Home still orders by it (read as UTC), but Trakt and the downloads
+    /// always dropped it, so it never leaves the app as a moment.
+    @Test(arguments: ["2026-10-01T20:00:00", "2026-10-01T20:00:00.1234567", "2026-10-01T20:00:00.5"])
+    func aZonelessLastPlayedNeverLeavesTheApp(stamp: String) throws {
+        let movie = try item(#"{"Id":"m","Name":"M","Type":"Movie","UserData":{"LastPlayedDate":"\#(stamp)"}}"#)
+        let state = try #require(movie.userState)
+        #expect(state.lastPlayed == ISODateParser.parseMilliseconds(stamp + "Z"))
+        #expect(state.lastPlayedWithoutZone)
+        #expect(state.lastPlayedInstant == nil)
+        #expect(TraktDate.parse(stamp) == nil)
+        #expect(JellyfinDate.parse(stamp) == nil)
     }
 
     @Test func missingUserDataIsNil() throws {

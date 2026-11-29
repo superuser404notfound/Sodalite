@@ -67,10 +67,6 @@ nonisolated enum HomeUpcoming {
     }
 
     /// Whole days from today to the air day, negative once it has aired.
-    static func daysUntil(_ premiereDate: String?, now: Date, calendar: Calendar) -> Int? {
-        daysUntil(day: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar)
-    }
-
     static func daysUntil(day: DateComponents?, now: Date, calendar: Calendar) -> Int? {
         guard let components = day, let airDate = calendar.date(from: components) else { return nil }
         return calendar.dateComponents(
@@ -137,16 +133,18 @@ nonisolated enum HomeUpcoming {
     static func fromSeerr(
         series: MediaItem, episode: SeerrEpisode?, now: Date, calendar: Calendar
     ) -> MediaItem? {
-        guard let episode, let airDate = episode.airDate,
-              let days = daysUntil(airDate, now: now, calendar: calendar), days >= 0
+        guard let episode, let day = DateComponents(calendarDayOf: episode.airDate),
+              let days = daysUntil(day: day, now: now, calendar: calendar), days >= 0
         else { return nil }
+        // TMDB's air date is a bare day with no instant in it. `HomeMerger` puts a day without one
+        // at the start of that day, where the text compare used to put it.
         return MediaItem(
             upcomingEpisodeOf: series,
             seasonNumber: episode.seasonNumber,
             episodeNumber: episode.episodeNumber,
             name: episode.name,
-            premiere: ISODateParser.parse(airDate),
-            premiereDay: DateComponents(calendarDayOf: airDate)
+            premiere: nil,
+            premiereDay: day
         )
     }
 
@@ -163,10 +161,6 @@ nonisolated enum HomeUpcoming {
 
     /// The card's pill: "Today", "Tomorrow", "In 3 days" for the coming week, a short date after
     /// that. Foundation words it in every locale, so none of it lives in the string catalog.
-    static func badge(for premiereDate: String?, now: Date, calendar: Calendar, locale: Locale) -> String? {
-        badge(forDay: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar, locale: locale)
-    }
-
     static func badge(forDay day: DateComponents?, now: Date, calendar: Calendar, locale: Locale) -> String? {
         guard let components = day,
               let airDate = calendar.date(from: components),

@@ -202,7 +202,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             endpoint: JellyfinEndpoint.genres(userID: userID),
             responseType: NamedItemsResponse.self
         )
-        return response.items
+        return response.items.map(\.neutral)
     }
 }
 
@@ -233,7 +233,7 @@ nonisolated struct QueryFilters2Response: Decodable, Sendable {
         }
     }
 
-    let genres: [NamedItem]?
+    let genres: [JellyfinNamedItemDTO]?
     let audioLanguages: [Language]?
     let subtitleLanguages: [Language]?
 

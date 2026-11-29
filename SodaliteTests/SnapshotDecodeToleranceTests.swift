@@ -148,8 +148,49 @@ struct SnapshotDecodeToleranceTests {
 
     @Test func aBrokenStudioIsLeftOutOfTheList() throws {
         var object = try json(baseItem())
-        object["studios"] = [["Id": "st-hbo"], ["Id": "st-sky", "Name": "Sky"]]
+        object["studios"] = [["id": "st-hbo"], ["id": "st-sky", "name": "Sky"]]
         #expect(try readBack(object).studios == [NamedItem(id: "st-sky", name: "Sky")])
+    }
+
+    /// A field name the decode reads from `userInfo`, so the test finds its own line in the shared log.
+    private struct LossyHolder: Decodable {
+        struct Key: CodingKey {
+            let stringValue: String
+            init(stringValue: String) { self.stringValue = stringValue }
+            var intValue: Int? { nil }
+            init?(intValue: Int) { nil }
+        }
+        static let field = CodingUserInfoKey(rawValue: "field")!
+        let values: [NamedItem]?
+
+        init(from decoder: Decoder) throws {
+            let key = Key(stringValue: decoder.userInfo[Self.field] as! String)
+            values = try decoder.container(keyedBy: Key.self).lossyList(NamedItem.self, forKey: key)
+        }
+    }
+
+    @Test func aDroppedElementIsLoggedByFieldAndCountOnly() async throws {
+        let field = "studios-\(UUID().uuidString)"
+        let decoder = JSONDecoder()
+        decoder.userInfo[LossyHolder.field] = field
+        let json = #"{"\#(field)":[{"id":"st-1"},{"id":"st-2","name":"Sky"},{"name":7}]}"#
+        let held = try decoder.decode(LossyHolder.self, from: Data(json.utf8))
+        #expect(held.values == [NamedItem(id: "st-2", name: "Sky")])
+
+        var line: String?
+        for _ in 0 ..< 50 where line == nil {
+            try await Task.sleep(for: .milliseconds(20))
+            line = LogTap.shared.lines.first { $0.contains(field) }
+        }
+        let logged = try #require(line, "the dropped elements were not logged")
+        #expect(logged.hasSuffix("[decode] stored \(field) dropped 2 of 3 elements that failed to decode"))
+        #expect(!logged.contains("st-1"))
+    }
+
+    @Test func aCleanListLogsNothing() {
+        #expect(LossyDecodeReport.line(dropped: 0, of: 3, field: "studios") == nil)
+        #expect(LossyDecodeReport.line(dropped: 1, of: 3, field: "people")
+            == "[decode] stored people dropped 1 of 3 elements that failed to decode")
     }
 
     /// A later build can drop a field this one requires, or add one it has never heard of.

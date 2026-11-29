@@ -40,6 +40,8 @@ struct DownloadSnapshotMigrationTests {
         #expect(item.externalIDs.tmdb == "1551827")
         #expect(item.externalIDs.tvdb == "6779390")
         #expect(item.externalIDs.imdb == "tt6027916")
+        // v1 holds Jellyfin's `{"Name","Id"}` studios; they come in through the item DTO.
+        #expect(item.studios == [NamedItem(id: "st-hbo", name: "HBO")])
         #expect(snapshot.series?.name == "Game of Thrones")
         #expect(snapshot.series?.artwork.logo?.tag == "logotag")
         #expect(snapshot.season?.indexNumber == 8)
@@ -93,6 +95,11 @@ struct DownloadSnapshotMigrationTests {
         #expect(json["version"] as? Int == 2)
         let item = try #require(json["item"] as? [String: Any])
         #expect(Set(item.keys) == Self.encodedEpisodeKeys)
+        // A studio is stored under the app's own keys, not Jellyfin's `Id`/`Name`.
+        let studios = try #require(item["studios"] as? [[String: Any]])
+        #expect(studios.map { Set($0.keys) } == [["id", "name"]])
+        let userState = try #require(item["userState"] as? [String: Any])
+        #expect(userState["lastPlayedWithoutZone"] as? Bool == false)
 
         let back = try JSONDecoder().decode(DownloadSnapshot.self, from: data)
         #expect(back.version == 2)
@@ -169,7 +176,7 @@ struct DownloadSnapshotMigrationTests {
 
     static let userStateFields: [String] = [
         "played", "favorite", "position", "playedPercentage", "playCount", "lastPlayed", "rating",
-        "unplayedCount",
+        "unplayedCount", "lastPlayedWithoutZone",
     ]
 
     /// The server JSON the fixture was captured from.

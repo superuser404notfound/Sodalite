@@ -212,8 +212,11 @@ final class FakeDownloadBackend: DownloadBackend {
         let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
         return try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
     }
+    /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
+    var detailUserData: String?
     func itemDetail(itemID: String) async throws -> MediaItem {
-        try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+        let userData = detailUserData.map { #","UserData":\#($0)"# } ?? ""
+        return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000\#(userData)}"#.utf8))
     }
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem] {
         try seasonEpisodes.map {

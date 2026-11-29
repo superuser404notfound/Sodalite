@@ -55,22 +55,11 @@ extension UserState {
             position: Duration(jellyfinTicks: data.playbackPositionTicks ?? 0),
             playedPercentage: data.playedPercentage,
             playCount: data.playCount ?? 0,
-            lastPlayed: data.lastPlayedDate.map(Self.millisecondStamp).flatMap(ISODateParser.parse),
+            lastPlayed: data.lastPlayedDate.flatMap(ISODateParser.parseMilliseconds),
             rating: data.rating,
-            unplayedCount: data.unplayedItemCount
+            unplayedCount: data.unplayedItemCount,
+            lastPlayedWithoutZone: data.lastPlayedDate.map { !ISODateParser.hasZone($0) } ?? false
         )
-    }
-
-    /// Jellyfin writes seven fractional digits. Cut to three, the precision the Trakt and download
-    /// paths always read them at, the last play wires to Trakt and compares to a download's
-    /// manifest exactly as before; a full parse rounds .9999995 up into the next second.
-    nonisolated static func millisecondStamp(_ raw: String) -> String {
-        guard let dot = raw.firstIndex(of: "."),
-              let zone = raw[dot...].firstIndex(where: { $0 == "Z" || $0 == "z" || $0 == "+" || $0 == "-" })
-        else { return raw }
-        let digits = raw[raw.index(after: dot)..<zone]
-        guard digits.count > 3 else { return raw }
-        return raw[..<dot] + "." + digits.prefix(3) + raw[zone...]
     }
 }
 

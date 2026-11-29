@@ -11,16 +11,20 @@ nonisolated struct ExternalIDs: Codable, Sendable, Hashable {
 
     static let none = ExternalIDs()
 
-    /// First value whose provider name equals `provider` ignoring case, across all ids. Home's merge
-    /// and the Top Shelf dedupe by this rule.
+    /// The value for `provider` ignoring case, across all ids: the typed id when it holds one, else
+    /// what `ProviderIDPick` takes from `others`. Home's merge dedupes by this, and the Top Shelf's
+    /// merge reads the raw dictionary through the same pick, so both name the same id.
     func value(forProviderIgnoringCase provider: String) -> String? {
-        switch provider.lowercased() {
-        case "tmdb": if let tmdb { return tmdb }
-        case "tvdb": if let tvdb { return tvdb }
-        case "imdb": if let imdb { return imdb }
-        default: break
+        let typed: String? = switch provider.lowercased() {
+        case "tmdb": tmdb
+        case "tvdb": tvdb
+        case "imdb": imdb
+        default: nil
         }
-        return others.first { $0.key.caseInsensitiveCompare(provider) == .orderedSame }?.value
+        if let typed, !typed.isEmpty { return typed }
+        let other = ProviderIDPick.value(in: others, provider: provider)
+        if let other, !other.isEmpty { return other }
+        return typed ?? other
     }
 }
 
