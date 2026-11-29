@@ -259,13 +259,6 @@ nonisolated enum TraktDate {
         return fractional.string(from: date)
     }
 
-    /// A date cut to whole milliseconds, the precision `parse` reads Jellyfin's seven digits at, so
-    /// a watched_at built from an item's last play comes out as it did when that stamp went through
-    /// `parse`.
-    static func milliseconds(_ date: Date) -> Date {
-        Date(timeIntervalSince1970: (date.timeIntervalSince1970 * 1000).rounded(.down) / 1000)
-    }
-
     /// Trakt writes `2014-09-01T09:10:11.000Z`; Jellyfin writes seven fractional digits. Both pass.
     static func parse(_ raw: String) -> Date? {
         if let date = fractional.date(from: raw) ?? plain.date(from: raw) { return date }

@@ -91,9 +91,9 @@ nonisolated enum HomeMerger {
         case .addedDescending:
             return stableSort(entries) { descending($0.item.added, $1.item.added) }
         case .premiereDescending:
-            return stableSort(entries) { descending($0.item.premiere, $1.item.premiere) }
+            return stableSort(entries) { premiere($0.item, $1.item, ascending: false) }
         case .premiereAscending:
-            return stableSort(entries) { ascending($0.item.premiere, $1.item.premiere) }
+            return stableSort(entries) { premiere($0.item, $1.item, ascending: true) }
         case .ratingDescending:
             return stableSort(entries) {
                 switch ($0.item.communityRating, $1.item.communityRating) {
@@ -145,13 +145,25 @@ nonisolated enum HomeMerger {
         }
     }
 
-    /// Same as `descending`, soonest first, nil still last.
-    private static func ascending<T: Comparable>(_ lhs: T?, _ rhs: T?) -> Bool? {
-        switch (lhs, rhs) {
-        case let (l?, r?): l == r ? nil : l < r
-        case (.some, .none): true
-        case (.none, .some): false
-        case (.none, .none): nil
+    /// By the written day first, then by the instant within it. A bare day (a Seerr card's air date)
+    /// is the start of its day, so it leads that day's timed stamps going up and trails them going
+    /// down, the place it had when these compared as text. Undated still last.
+    private static func premiere(_ lhs: JellyfinItem, _ rhs: JellyfinItem, ascending: Bool) -> Bool? {
+        func day(_ item: JellyfinItem) -> [Int]? {
+            item.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] }
+        }
+        switch (day(lhs), day(rhs)) {
+        case let (l?, r?):
+            if l != r { return ascending ? l.lexicographicallyPrecedes(r) : r.lexicographicallyPrecedes(l) }
+            switch (lhs.premiere, rhs.premiere) {
+            case let (l?, r?): return l == r ? nil : (ascending ? l < r : l > r)
+            case (.none, .some): return ascending
+            case (.some, .none): return !ascending
+            case (.none, .none): return nil
+            }
+        case (.some, .none): return true
+        case (.none, .some): return false
+        case (.none, .none): return nil
         }
     }
 

@@ -17,11 +17,3 @@ extension Range where Bound == Duration {
     nonisolated var startSeconds: Double { lowerBound.inSeconds }
     nonisolated var endSeconds: Double { upperBound.inSeconds }
 }
-
-extension Duration {
-    nonisolated var inSeconds: Double {
-        // Through whole 100 ns ticks, so a Jellyfin position comes back as Double(ticks) / 1e7 exactly.
-        let parts = components
-        return Double(parts.seconds * 10_000_000 + parts.attoseconds / 100_000_000_000) / 1e7
-    }
-}

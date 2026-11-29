@@ -141,9 +141,7 @@ final class DownloadManager {
         manifest.progress.positionTicks = detail.userState?.position.jellyfinTicks ?? 0
         manifest.progress.played = detail.userState?.played ?? false
         // Whole seconds, as `JellyfinDate` reads the server's stamp, so the next sync compares equal.
-        manifest.progress.lastPlayed = detail.userState?.lastPlayed.map {
-            Date(timeIntervalSince1970: $0.timeIntervalSince1970.rounded(.down))
-        }
+        manifest.progress.lastPlayed = detail.userState?.lastPlayed.map(JellyfinDate.wholeSeconds)
         manifest.runtimeTicks = detail.runtime?.jellyfinTicks
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.

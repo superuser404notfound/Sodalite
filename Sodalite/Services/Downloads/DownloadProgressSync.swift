@@ -17,6 +17,11 @@ enum JellyfinDate {
         return ISO8601DateFormatter().date(from: trimmed)
     }
 
+    /// `date` cut to the whole second, the precision `parse` reads a stamp at.
+    static func wholeSeconds(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))
+    }
+
     static func format(_ date: Date) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -92,7 +97,7 @@ final class DownloadProgressSync {
                 ])
             case .adopt:
                 try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: id) {
-                    $0.progress.positionTicks = UserState(jellyfin: server).position.jellyfinTicks
+                    $0.progress.positionTicks = server.playbackPositionTicks ?? 0
                     $0.progress.played = server.played ?? false
                     $0.progress.lastPlayed = JellyfinDate.parse(server.lastPlayedDate)
                     $0.progress.lastSyncedAt = now()

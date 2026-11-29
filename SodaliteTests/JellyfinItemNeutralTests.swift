@@ -61,6 +61,22 @@ struct JellyfinItemNeutralTests {
         #expect(state.unplayedCount == 4)
     }
 
+    /// The last play leaves the app in two places that read the stamp their own way before: Trakt's
+    /// watched_at (`TraktDate.parse`, three fractional digits) and a download's manifest
+    /// (`JellyfinDate.parse`, whole seconds). Both must come out unchanged, including the .9999995
+    /// band a full-precision parse rounds into the next second.
+    @Test(arguments: [
+        "2026-10-01T20:00:00.9999999Z", "2026-10-01T20:00:00.9999995Z", "2026-10-01T20:00:00.9995000Z",
+        "2026-10-01T20:00:00.1230000Z", "2026-10-01T20:00:00.1234567Z", "2026-10-01T20:00:00Z",
+        "2026-10-01T20:00:00.5Z", "2026-10-01T22:00:00.9999999+02:00",
+    ])
+    func lastPlayedLeavesTheAppAsBefore(stamp: String) throws {
+        let movie = try item(#"{"Id":"m","Name":"M","Type":"Movie","UserData":{"LastPlayedDate":"\#(stamp)"}}"#)
+        let lastPlayed = try #require(movie.userState?.lastPlayed)
+        #expect(TraktDate.wire(lastPlayed) == TraktDate.wire(TraktDate.parse(stamp)))
+        #expect(JellyfinDate.wholeSeconds(lastPlayed) == JellyfinDate.parse(stamp))
+    }
+
     @Test func missingUserDataIsNil() throws {
         let movie = try item(#"{"Id":"m","Name":"M","Type":"Movie"}"#)
         #expect(movie.userState == nil)

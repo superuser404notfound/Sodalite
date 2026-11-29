@@ -66,19 +66,9 @@ nonisolated enum HomeUpcoming {
         return Array(caughtUp.prefix(seriesCap))
     }
 
-    /// The calendar day an air date names. An air date is a date, not an instant: Jellyfin stores it
-    /// as UTC midnight and Seerr sends `yyyy-MM-dd`, so the day is read off the string and never
-    /// shifted into the viewer's time zone (west of UTC that would show every episode a day early).
-    static func airDay(_ premiereDate: String?) -> DateComponents? {
-        guard let premiereDate, premiereDate.count >= 10 else { return nil }
-        let parts = premiereDate.prefix(10).split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        return DateComponents(year: parts[0], month: parts[1], day: parts[2])
-    }
-
     /// Whole days from today to the air day, negative once it has aired.
     static func daysUntil(_ premiereDate: String?, now: Date, calendar: Calendar) -> Int? {
-        daysUntil(day: airDay(premiereDate), now: now, calendar: calendar)
+        daysUntil(day: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar)
     }
 
     static func daysUntil(day: DateComponents?, now: Date, calendar: Calendar) -> Int? {
@@ -173,7 +163,7 @@ nonisolated enum HomeUpcoming {
     /// The card's pill: "Today", "Tomorrow", "In 3 days" for the coming week, a short date after
     /// that. Foundation words it in every locale, so none of it lives in the string catalog.
     static func badge(for premiereDate: String?, now: Date, calendar: Calendar, locale: Locale) -> String? {
-        badge(forDay: airDay(premiereDate), now: now, calendar: calendar, locale: locale)
+        badge(forDay: DateComponents(calendarDayOf: premiereDate), now: now, calendar: calendar, locale: locale)
     }
 
     static func badge(forDay day: DateComponents?, now: Date, calendar: Calendar, locale: Locale) -> String? {

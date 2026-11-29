@@ -88,7 +88,7 @@ extension HomeViewModel {
         guard !Task.isCancelled else { return }
         let candidates = perSource.joined().filter { !$0.artwork.backdrops.isEmpty }
         let ordered: [JellyfinItem] = switch mode {
-        // Undated last, where an empty string sorted before.
+        // Undated last.
         case .recentlyAdded: candidates.sorted { ($0.added ?? .distantPast) > ($1.added ?? .distantPast) }
         // Each server shuffled its own; shuffling again mixes the servers of a combined Home.
         case .discover, .favorites: candidates.shuffled()

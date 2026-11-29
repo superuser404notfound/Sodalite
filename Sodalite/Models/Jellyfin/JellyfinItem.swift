@@ -509,20 +509,6 @@ struct UserItemData: Codable, Sendable, Equatable {
         case lastPlayedDate = "LastPlayedDate"
         case rating = "Rating"
     }
-
-    /// Copy with resume position (and, if known, played percentage) replaced; in-memory patch after playback stops (issue #24). `played` defaults to keep-current, the watched-threshold patch passes it.
-    func with(playbackPositionTicks ticks: Int64, playedPercentage pct: Double?, played newPlayed: Bool? = nil) -> UserItemData {
-        UserItemData(
-            playbackPositionTicks: ticks,
-            playCount: playCount,
-            isFavorite: isFavorite,
-            played: newPlayed ?? played,
-            unplayedItemCount: unplayedItemCount,
-            playedPercentage: pct,
-            lastPlayedDate: lastPlayedDate,
-            rating: rating
-        )
-    }
 }
 
 struct MediaStream: Codable, Sendable, Equatable, Identifiable {

@@ -2,10 +2,7 @@ import Foundation
 
 extension Duration {
     /// Back to Jellyfin's 100 ns ticks, exactly, for the wire and for files that store ticks.
-    nonisolated var jellyfinTicks: Int64 {
-        let parts = components
-        return parts.seconds * 10_000_000 + parts.attoseconds / 100_000_000_000
-    }
+    nonisolated var jellyfinTicks: Int64 { wholeHundredNanoseconds }
 }
 
 extension MediaKind {
@@ -58,10 +55,22 @@ extension UserState {
             position: Duration(jellyfinTicks: data.playbackPositionTicks ?? 0),
             playedPercentage: data.playedPercentage,
             playCount: data.playCount ?? 0,
-            lastPlayed: data.lastPlayedDate.flatMap(ISODateParser.parse),
+            lastPlayed: data.lastPlayedDate.map(Self.millisecondStamp).flatMap(ISODateParser.parse),
             rating: data.rating,
             unplayedCount: data.unplayedItemCount
         )
+    }
+
+    /// Jellyfin writes seven fractional digits. Cut to three, the precision the Trakt and download
+    /// paths always read them at, the last play wires to Trakt and compares to a download's
+    /// manifest exactly as before; a full parse rounds .9999995 up into the next second.
+    nonisolated static func millisecondStamp(_ raw: String) -> String {
+        guard let dot = raw.firstIndex(of: "."),
+              let zone = raw[dot...].firstIndex(where: { $0 == "Z" || $0 == "z" || $0 == "+" || $0 == "-" })
+        else { return raw }
+        let digits = raw[raw.index(after: dot)..<zone]
+        guard digits.count > 3 else { return raw }
+        return raw[..<dot] + "." + digits.prefix(3) + raw[zone...]
     }
 
     nonisolated static let none = UserState(
@@ -77,14 +86,8 @@ extension JellyfinItem {
 
     nonisolated var premiere: Date? { premiereDate.flatMap(ISODateParser.parse) }
 
-    /// The calendar day the premiere is written for, read off the date part alone. An air date is a
-    /// day, not an instant: shifting it through a time zone would move an episode to the day before.
-    nonisolated var premiereDay: DateComponents? {
-        guard let premiereDate, premiereDate.count >= 10 else { return nil }
-        let parts = premiereDate.prefix(10).split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        return DateComponents(year: parts[0], month: parts[1], day: parts[2])
-    }
+    /// The calendar day the premiere is written for (see `DateComponents(calendarDayOf:)`).
+    nonisolated var premiereDay: DateComponents? { DateComponents(calendarDayOf: premiereDate) }
 
     nonisolated var ended: Date? { endDate.flatMap(ISODateParser.parse) }
 

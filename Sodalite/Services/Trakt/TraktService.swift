@@ -630,7 +630,7 @@ final class TraktService {
                 for episode in episodes where !episode.isVirtual && episode.userState?.played == true {
                     guard let season = episode.parentIndexNumber, let number = episode.indexNumber else { continue }
                     if let seasonNumber, season != seasonNumber { continue }
-                    let date = episode.userState?.lastPlayed.map(TraktDate.milliseconds)
+                    let date = episode.userState?.lastPlayed
                     bySeason[season, default: []].append(.init(number: number, watchedAt: TraktDate.wire(date)))
                 }
                 guard !bySeason.isEmpty else { return }

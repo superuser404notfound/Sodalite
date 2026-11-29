@@ -59,7 +59,7 @@ struct TraktLibrary {
         library.movies = movies.compactMap { item in
             guard let ids = TraktIDs(item: item) else { return nil }
             return TraktLocalMovie(itemID: item.id, ids: ids, played: item.userState?.played == true,
-                                   lastPlayed: item.userState?.lastPlayed.map(TraktDate.milliseconds),
+                                   lastPlayed: item.userState?.lastPlayed,
                                    rating: item.userState?.rating, runtime: item.runtime,
                                    position: item.userState?.position)
         }
@@ -73,7 +73,7 @@ struct TraktLibrary {
             else { return nil }
             return TraktLocalEpisode(itemID: item.id, seriesID: seriesID, season: season, number: number,
                                      played: item.userState?.played == true,
-                                     lastPlayed: item.userState?.lastPlayed.map(TraktDate.milliseconds),
+                                     lastPlayed: item.userState?.lastPlayed,
                                      rating: item.userState?.rating, runtime: item.runtime,
                                      position: item.userState?.position)
         }

@@ -36,7 +36,8 @@ struct HomeMergerTests {
 
     /// Two servers that write a different number of fractional digits. As text "…00.5000000Z" sorts
     /// before "…00Z", which put the older item first; as dates the half second wins. An undated item
-    /// and one whose date does not parse both go last, where an empty date always sorted.
+    /// and one whose date does not parse both go last. As text "yesterday" sorted first, ahead of
+    /// every digit; Jellyfin never sends such a stamp.
     @Test func latestMergesByInstantAcrossFractionLengths() throws {
         let jellyfin = [try item("half", server: "a", #""DateCreated":"2026-09-01T10:00:00.5000000Z""#),
                         try item("garbled", server: "a", #""DateCreated":"yesterday""#)]
@@ -44,6 +45,24 @@ struct HomeMergerTests {
                     try item("undated", server: "b")]
         let merged = HomeMerger.merge([emby, jellyfin], type: .latestMovies, mergedContinueWatching: false)
         #expect(merged.map(\.id) == ["half", "whole", "undated", "garbled"])
+    }
+
+    /// A Seerr card carries a bare air day. As text "2026-10-25" sorted between the 24th and the
+    /// 25th's own stamps (shorter first), and the merge keeps that place in both directions: a
+    /// card that sorted after every library item could fall off the 16-item row.
+    @Test func aBareAirDayKeepsItsPlaceAmongTimedStamps() throws {
+        func aired(_ id: String, _ stamp: String) throws -> JellyfinItem {
+            try item(id, server: "a", type: "Episode", #""PremiereDate":"\#(stamp)""#)
+        }
+        let library = [try aired("a24", "2026-10-24T00:00:00.0000000Z"),
+                       try aired("a25", "2026-10-25T00:00:00.0000000Z"),
+                       try aired("a26", "2026-10-26T00:00:00.0000000Z")]
+        let show = try item("show", server: "b", type: "Series")
+        let card = JellyfinItem(upcomingEpisodeOf: show, seasonNumber: 1, episodeNumber: 2, name: "Next", airDate: "2026-10-25")
+        let up = HomeMerger.merge([library, [card]], type: .upcoming, mergedContinueWatching: false)
+        #expect(up.map(\.id) == ["a24", card.id, "a25", "a26"])
+        let down = HomeMerger.merge([library, [card]], type: .recentlyReleasedMovies, mergedContinueWatching: false)
+        #expect(down.map(\.id) == ["a26", "a25", card.id, "a24"])
     }
 
     @Test func nextUpIsRoundRobinInSourceOrder() throws {

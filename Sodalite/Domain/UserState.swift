@@ -16,16 +16,3 @@ nonisolated struct UserState: Sendable, Hashable {
     /// For a container, how many of its children are unwatched. nil when the server sent no count.
     var unplayedCount: Int? = nil
 }
-
-extension Duration {
-    /// `self` as a share of `total`, through whole 100 ns ticks like `inSeconds`, so a Jellyfin
-    /// ratio comes out as Double(ticks) / Double(totalTicks) exactly.
-    nonisolated func ratio(to total: Duration) -> Double {
-        Double(wholeHundredNanoseconds) / Double(total.wholeHundredNanoseconds)
-    }
-
-    private nonisolated var wholeHundredNanoseconds: Int64 {
-        let parts = components
-        return parts.seconds * 10_000_000 + parts.attoseconds / 100_000_000_000
-    }
-}
