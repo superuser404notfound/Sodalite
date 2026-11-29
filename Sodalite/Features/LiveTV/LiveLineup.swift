@@ -34,6 +34,9 @@ final class LiveLineup {
     private let service: JellyfinLiveTvServiceProtocol
     private let userID: String
     private var fetchedChannels: [JellyfinChannel] = []
+    /// Where the fetch stands at the server. Kept across a failed page so a retry resumes at the
+    /// server's offset: `fetchedChannels.count` falls behind it once a duplicate was dropped.
+    private var paging = LiveChannelPaging()
     private var requestedProgramChannelIDs: Set<String> = []
     private var loadGeneration = 0
     /// The generation whose fetch loop is running. Re-entry is refused per generation only: a filter
@@ -88,6 +91,7 @@ final class LiveLineup {
     func refresh() async {
         loadGeneration += 1
         fetchedChannels = []
+        paging = LiveChannelPaging()
         channelsComplete = false
         reopenProgramRows()
         genres.invalidate()
@@ -98,6 +102,7 @@ final class LiveLineup {
     func reload() async {
         loadGeneration += 1
         fetchedChannels = []
+        paging = LiveChannelPaging()
         channels = []
         programsByChannel = [:]
         requestedProgramChannelIDs = []
@@ -133,22 +138,19 @@ final class LiveLineup {
         guard fetchingGeneration != generation else { return }
         fetchingGeneration = generation
         defer { if fetchingGeneration == generation { fetchingGeneration = nil } }
-        var startIndex = fetchedChannels.count
-        while !channelsComplete, startIndex < GuideViewModel.channelHardCap {
+        while !paging.isComplete {
             do {
+                let limit = paging.limit
                 let response = try await service.getChannels(
-                    userID: userID, startIndex: startIndex, limit: GuideViewModel.pageSize, filter: filter)
+                    userID: userID, startIndex: paging.startIndex, limit: limit, filter: filter)
                 // A filter switch during the loop invalidates everything fetched after it.
                 guard generation == loadGeneration else { return }
-                fetchedChannels.append(contentsOf: response.items)
-                timers.seedFavorites(from: response.items)
+                let fresh = paging.record(response, requestedLimit: limit)
+                fetchedChannels.append(contentsOf: fresh)
+                timers.seedFavorites(from: fresh)
                 // Read off the channels themselves: Jellyfin drops a Type=Radio filter, so a probe
                 // for one answered yes on every server with Live TV (#201).
-                if response.items.contains(where: { $0.kind == .radio }) { hasRadioChannels = true }
-                startIndex += response.pageCount
-                // A page that came back empty also ends the loop, or a server that ignores
-                // StartIndex would spin here forever.
-                if response.pageCount < GuideViewModel.pageSize { channelsComplete = true }
+                if fresh.contains(where: { $0.kind == .radio }) { hasRadioChannels = true }
                 loadError = nil
                 recomputeVisibleChannels()
             } catch {

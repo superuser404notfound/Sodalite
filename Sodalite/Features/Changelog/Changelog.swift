@@ -52,6 +52,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .fix,
+                    "changelog.1_2_0.largePlaylists.title",
+                    "changelog.1_2_0.largePlaylists.body",
+                    icon: "list.number"
+                ),
+                ChangelogHighlight(
+                    .fix,
                     "changelog.1_2_0.narrowActions.title",
                     "changelog.1_2_0.narrowActions.body",
                     icon: "iphone"
