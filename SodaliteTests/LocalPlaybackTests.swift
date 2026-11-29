@@ -36,9 +36,9 @@ struct LocalPlaybackTests {
     }
 
     @Test func resumesFromTheManifestUnlessToldOtherwise() {
-        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 900), startFromBeginning: false)?.startTicks == 900)
-        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 900), startFromBeginning: true)?.startTicks == nil)
-        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 0), startFromBeginning: false)?.startTicks == nil)
+        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 900), startFromBeginning: false)?.startPosition == Duration(jellyfinTicks: 900))
+        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 900), startFromBeginning: true)?.startPosition == nil)
+        #expect(LocalPlaybackPlan.make(downloaded(route: .original, position: 0), startFromBeginning: false)?.startPosition == nil)
     }
 
     @Test func aLocalSessionOffersNoServerFeatures() {
@@ -112,7 +112,7 @@ struct LocalPlaybackTests {
         let vm = PlayerViewModel(item: d.snapshot.item, startFromBeginning: false, playbackService: RecordingPlaybackService(), userID: "u",
                                  preferences: PlaybackPreferences(store: UserDefaults(suiteName: "local-\(UUID())")!),
                                  localDownload: created, downloadStore: store)
-        vm.recordLocalProgress(positionTicks: 1234, played: false)
+        vm.recordLocalProgress(position: Duration(jellyfinTicks: 1234), played: false)
         #expect(store.item("ep-1")?.manifest.progress.positionTicks == 1234)
         #expect(store.item("ep-1")?.manifest.progress.lastPlayed != nil)
     }

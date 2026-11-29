@@ -14,10 +14,10 @@ struct DownloadPlannerTests {
     }
 
     /// The transcode anchored on the verified base, as `JellyfinDownloadBackend` hands it in.
-    private func planned(itemID: String, source: OfferedSource, quality: StreamingQuality, runtimeTicks: Int64?,
+    private func planned(itemID: String, source: OfferedSource, quality: StreamingQuality, runtime: Duration?,
                       audioStreamIndex: Int?, baseURL: URL) -> DownloadPlanner.Plan {
         DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: JellyfinPlaybackRoute.transcodeURL(source, base: baseURL),
-                             quality: quality, runtimeTicks: runtimeTicks, audioStreamIndex: audioStreamIndex, baseURL: baseURL)
+                             quality: quality, runtime: runtime, audioStreamIndex: audioStreamIndex, baseURL: baseURL)
     }
 
     @Test func downloadProfileTranscodesToFragmentedProgressiveMP4() {
@@ -32,7 +32,7 @@ struct DownloadPlannerTests {
 
     @Test func originalUsesTheDownloadEndpoint() {
         let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?x=1"),
-                                        quality: .original, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
+                                        quality: .original, runtime: Duration(jellyfinTicks: 72_000_000_000), audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
         #expect(plan.url.absoluteString == "https://jf.example/Items/it/Download")
         #expect(plan.expectedBytes == 9_000_000_000)
@@ -41,13 +41,13 @@ struct DownloadPlannerTests {
 
     @Test func aRungThatDoesNotBiteStaysOriginal() {
         let plan = planned(itemID: "it", source: source(bitrate: 6_000_000, transcodingUrl: nil),
-                                        quality: .mbps10, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
+                                        quality: .mbps10, runtime: Duration(jellyfinTicks: 72_000_000_000), audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
     }
 
     @Test func aBitingRungUsesTheTranscodeWithoutTheToken() {
         let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4?MediaSourceId=src&api_key=SECRET&AudioStreamIndex=2"),
-                                        quality: .mbps4, runtimeTicks: 72_000_000_000, audioStreamIndex: 2, baseURL: base)
+                                        quality: .mbps4, runtime: Duration(jellyfinTicks: 72_000_000_000), audioStreamIndex: 2, baseURL: base)
         #expect(plan.route == .transcode)
         #expect(plan.url.absoluteString.hasPrefix("https://jf.example/videos/it/stream.mp4?"))
         #expect(!plan.url.absoluteString.contains("SECRET"))
@@ -59,29 +59,29 @@ struct DownloadPlannerTests {
 
     @Test func aBitingRungWithoutATranscodeUrlFallsBackToOriginal() {
         let plan = planned(itemID: "it", source: source(bitrate: nil, transcodingUrl: nil),
-                                        quality: .mbps4, runtimeTicks: 72_000_000_000, audioStreamIndex: nil, baseURL: base)
+                                        quality: .mbps4, runtime: Duration(jellyfinTicks: 72_000_000_000), audioStreamIndex: nil, baseURL: base)
         #expect(plan.route == .original)
     }
 
     @Test func originalFetchesOnlyExternalTextSidecars() {
         let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: nil),
-                                        quality: .original, runtimeTicks: nil, audioStreamIndex: nil, baseURL: base)
+                                        quality: .original, runtime: nil, audioStreamIndex: nil, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [5])
         #expect(plan.localSource.tracks?.count == 6)
     }
 
     @Test func transcodeKeepsOneAudioAndOnlyTextSubtitles() {
         let plan = planned(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4"),
-                                        quality: .mbps4, runtimeTicks: nil, audioStreamIndex: 2, baseURL: base)
+                                        quality: .mbps4, runtime: nil, audioStreamIndex: 2, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [3, 5])
         #expect(plan.localSource.tracks?.map(\.index) == [0, 2, 3, 5])
     }
 
     @Test func estimates() {
-        #expect(DownloadPlanner.estimatedBytes(quality: .original, sourceBitrate: 30_000_000, sourceSize: 123, runtimeTicks: 36_000_000_000) == 123)
-        #expect(DownloadPlanner.estimatedBytes(quality: .mbps40, sourceBitrate: 30_000_000, sourceSize: 123, runtimeTicks: 36_000_000_000) == 123)
-        #expect(DownloadPlanner.estimatedBytes(quality: .mbps2, sourceBitrate: 30_000_000, sourceSize: 123, runtimeTicks: 36_000_000_000) == Int64(900_000_000))
-        #expect(DownloadPlanner.estimatedBytes(quality: .mbps2, sourceBitrate: 30_000_000, sourceSize: nil, runtimeTicks: nil) == nil)
+        #expect(DownloadPlanner.estimatedBytes(quality: .original, sourceBitrate: 30_000_000, sourceSize: 123, runtime: Duration(jellyfinTicks: 36_000_000_000)) == 123)
+        #expect(DownloadPlanner.estimatedBytes(quality: .mbps40, sourceBitrate: 30_000_000, sourceSize: 123, runtime: Duration(jellyfinTicks: 36_000_000_000)) == 123)
+        #expect(DownloadPlanner.estimatedBytes(quality: .mbps2, sourceBitrate: 30_000_000, sourceSize: 123, runtime: Duration(jellyfinTicks: 36_000_000_000)) == Int64(900_000_000))
+        #expect(DownloadPlanner.estimatedBytes(quality: .mbps2, sourceBitrate: 30_000_000, sourceSize: nil, runtime: nil) == nil)
     }
 
     @Test func spaceCheck() {

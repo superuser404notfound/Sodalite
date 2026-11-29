@@ -154,7 +154,7 @@ struct DetailViewModelUserStateTests {
         await vm.setEpisodePlayed(ep, isPlayed: false)
         #expect(!vm.isPlayed(ep))
 
-        vm.applyPlaybackPosition(itemID: "e1", ticks: 990)
+        vm.applyPlaybackPosition(itemID: "e1", position: Duration(jellyfinTicks: 990))
 
         #expect(vm.isPlayed(vm.episodes[0]))
     }
@@ -166,7 +166,7 @@ struct DetailViewModelUserStateTests {
         await vm.setEpisodePlayed(ep, isPlayed: true)
         #expect(vm.wasMarkedPlayedInSession(ep))
 
-        vm.applyPlaybackPosition(itemID: "e1", ticks: 300)
+        vm.applyPlaybackPosition(itemID: "e1", position: Duration(jellyfinTicks: 300))
 
         #expect(!vm.wasMarkedPlayedInSession(vm.episodes[0]))
         #expect(vm.effectiveState(of: vm.episodes[0]).position == Duration(jellyfinTicks: 300))
@@ -184,7 +184,7 @@ struct DetailViewModelUserStateTests {
         }
         #expect(start() == 0)
 
-        await vm.handlePlaybackStop(itemID: "f1", ticks: 990)
+        await vm.handlePlaybackStop(itemID: "f1", position: Duration(jellyfinTicks: 990))
 
         #expect(start() == 1)
     }
@@ -377,7 +377,7 @@ struct DetailViewModelUserStateTests {
         await vm.togglePlayed()
         #expect(!vm.isPlayed)
 
-        vm.applyPlaybackPosition(itemID: "m1", ticks: 300)
+        vm.applyPlaybackPosition(itemID: "m1", position: Duration(jellyfinTicks: 300))
 
         #expect(!vm.isPlayed)
     }

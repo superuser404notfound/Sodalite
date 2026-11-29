@@ -66,7 +66,7 @@ struct PlayerSessionStateTests {
         vm.didAutoSkipCurrentIntro = true
         vm.hasStartedPlaying = true
         vm.hasReportedStart = true
-        vm.resumePositionTicks = 99
+        vm.resumePosition = Duration(jellyfinTicks: 99)
         vm.playbackTime = 120
         vm.nextEpisodeCountdown = 3
         vm.remainingSeconds = 2100
@@ -96,7 +96,7 @@ struct PlayerSessionStateTests {
         #expect(vm.didAutoSkipCurrentIntro == false)
         #expect(vm.hasStartedPlaying == false)
         #expect(vm.hasReportedStart == false)
-        #expect(vm.resumePositionTicks == 0)
+        #expect(vm.resumePosition == Duration(jellyfinTicks: 0))
         #expect(vm.playbackTime == 0)
         #expect(vm.nextEpisodeCountdown == 10)
         #expect(vm.remainingSeconds == 0)
@@ -166,17 +166,17 @@ struct PlayerSessionStateTests {
 
     @Test func restartingFromTheBeginningReportsZeroNotTheSessionStartPosition() throws {
         let vm = makeViewModel(item: try episode("e1"))
-        vm.resumePositionTicks = 24_000_000_000
+        vm.resumePosition = Duration(jellyfinTicks: 24_000_000_000)
         vm.playbackTime = 3000
         vm.restartFromBeginning()
-        #expect(vm.currentPositionTicks == 0)
+        #expect(vm.currentPosition == Duration(jellyfinTicks: 0))
     }
 
     @Test func aStopBeforeTheFirstFrameStillFallsBackToTheResumePoint() throws {
         let vm = makeViewModel(item: try episode("e1"))
-        vm.resumePositionTicks = 24_000_000_000
+        vm.resumePosition = Duration(jellyfinTicks: 24_000_000_000)
         vm.playbackTime = 0
-        #expect(vm.currentPositionTicks == 24_000_000_000)
+        #expect(vm.currentPosition == Duration(jellyfinTicks: 24_000_000_000))
     }
 
     // MARK: - PCORE-206 / R204

@@ -23,10 +23,16 @@ enum DownloadFailure: String, Codable, Sendable {
 
 /// The position a local session last reached, and when it was last reconciled with the server.
 struct DownloadLocalProgress: Codable, Sendable, Equatable {
+    /// Stored in 100 ns units under this key since 1.0; read and written through `position`.
     var positionTicks: Int64 = 0
     var played: Bool = false
     var lastPlayed: Date?
     var lastSyncedAt: Date?
+
+    var position: Duration {
+        get { Duration(hundredNanoseconds: positionTicks) }
+        set { positionTicks = newValue.wholeHundredNanoseconds }
+    }
 }
 
 struct DownloadManifest: Codable, Sendable, Equatable {
@@ -52,7 +58,8 @@ struct DownloadManifest: Codable, Sendable, Equatable {
     /// Stream index to sidecar file name inside the item directory.
     var subtitleFiles: [Int: String] = [:]
     var expectedBytes: Int64?
-    /// The item's runtime, so a transcode that ended early can be told from a whole one.
+    /// The item's runtime, so a transcode that ended early can be told from a whole one. Stored in
+    /// 100 ns units under this key; read and written through `runtime`.
     var runtimeTicks: Int64?
     var receivedBytes: Int64 = 0
     private(set) var state: DownloadState
@@ -202,4 +209,14 @@ struct DownloadedItem: Identifiable, Sendable {
         let url = directory.appendingPathComponent(kind.fileName)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
+}
+
+extension DownloadManifest {
+    var runtime: Duration? {
+        get { runtimeTicks.map(Duration.init(hundredNanoseconds:)) }
+        set { runtimeTicks = newValue?.wholeHundredNanoseconds }
+    }
+
+    /// The stored `playSessionID` as the handle a transcode kill takes.
+    var playSession: PlaybackSessionHandle? { playSessionID.map(PlaybackSessionHandle.init(rawValue:)) }
 }

@@ -106,7 +106,7 @@ struct HomeConfigReloadTests {
         let vm = makeViewModel(service: service)
 
         for index in 0..<5 {
-            vm.scheduleReload(applying: ("item-\(index)", Int64(index)))
+            vm.scheduleReload(applying: ("item-\(index)", Duration(jellyfinTicks: Int64(index))))
         }
         await waitForReload()
 
@@ -117,7 +117,7 @@ struct HomeConfigReloadTests {
     @Test func positionsAreReappliedAfterTheDebouncedReload() async throws {
         let service = MockLibraryService()
         let vm = try await viewModelShowingOneFavoriteEpisode(service: service)
-        vm.scheduleReload(applying: ("e1", 12_345))
+        vm.scheduleReload(applying: ("e1", Duration(jellyfinTicks: 12_345)))
         await waitForReload()
         let item = try #require(vm.rows.first { $0.type == .favoriteEpisodes }?.items.first)
         #expect(item.userState?.position.jellyfinTicks == 12_345)
@@ -150,11 +150,11 @@ struct HomeConfigReloadTests {
     @Test func aSkippedReloadKeepsTheNewestPositionPerItem() async {
         let vm = makeViewModel(service: MockLibraryService())
         vm.isHidden = true
-        vm.scheduleReload(applying: ("a", 100))
+        vm.scheduleReload(applying: ("a", Duration(jellyfinTicks: 100)))
         await waitForReload()
-        #expect(vm.pendingPositions["a"] == 100)
-        vm.applyPlaybackPosition(itemID: "a", ticks: 400)
-        #expect(vm.pendingPositions["a"] == 400)
+        #expect(vm.pendingPositions["a"] == Duration(jellyfinTicks: 100))
+        vm.applyPlaybackPosition(itemID: "a", position: Duration(jellyfinTicks: 400))
+        #expect(vm.pendingPositions["a"] == Duration(jellyfinTicks: 400))
     }
 
     private func decodeResponse(_ json: String) throws -> Page<MediaItem> {

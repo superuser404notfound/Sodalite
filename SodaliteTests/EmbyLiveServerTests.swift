@@ -92,7 +92,7 @@ struct EmbyLiveServerTests {
         let nextUp = try await library.getNextUp(userID: userID, seriesID: nil, limit: 10, rewatching: false).items
         #expect(nextUp.contains { $0.id == second.id })
 
-        try await items.updateUserData(itemID: second.id, userID: userID, positionTicks: 250_000_000, played: false, lastPlayed: .now)
+        try await items.updateUserData(itemID: second.id, userID: userID, position: Duration(jellyfinTicks: 250_000_000), played: false, lastPlayed: .now)
         let resume = try await library.getResumeItems(userID: userID, mediaType: "Video", limit: 20).items
         #expect(resume.contains { $0.id == second.id })
         #expect(resume.allSatisfy { ($0.userState?.position ?? .zero) > .zero })
@@ -110,7 +110,7 @@ struct EmbyLiveServerTests {
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         try await client.request(endpoint: JellyfinEndpoint.markFavorite(userID: userID, itemID: movie.id))
         let items = JellyfinItemService(client: client)
-        try await items.updateUserData(itemID: movie.id, userID: userID, positionTicks: 300_000_000, played: false, lastPlayed: .now)
+        try await items.updateUserData(itemID: movie.id, userID: userID, position: Duration(jellyfinTicks: 300_000_000), played: false, lastPlayed: .now)
         let data = try await items.userData(itemID: movie.id, userID: userID)
         #expect(data.isFavorite == true)
         #expect(data.playbackPositionTicks == 300_000_000)
@@ -149,14 +149,10 @@ struct EmbyLiveServerTests {
         #expect(!data.isEmpty)
 
         // No play session on purpose: this is the path music and the offline handback take.
-        try await playback.reportPlaybackStart(PlaybackStartReport(
-            itemId: movie.id, mediaSourceId: source.id, playSessionId: nil, positionTicks: 0,
-            canSeek: true, playMethod: .directPlay, audioStreamIndex: nil, subtitleStreamIndex: nil))
-        try await playback.reportPlaybackProgress(PlaybackProgressReport(
-            itemId: movie.id, mediaSourceId: source.id, playSessionId: nil, positionTicks: 100_000_000,
-            isPaused: false, canSeek: true, playMethod: .directPlay, audioStreamIndex: nil, subtitleStreamIndex: nil))
-        try await playback.reportPlaybackStopped(PlaybackStopReport(
-            itemId: movie.id, mediaSourceId: source.id, playSessionId: nil, positionTicks: 100_000_000, liveStreamId: nil))
+        let session = PlaybackSession(itemID: movie.id, versionID: source.id, handle: nil) { playback }
+        try await session.start(at: .zero, method: .directPlay)
+        try await session.progress(at: .seconds(10), isPaused: false, method: .directPlay)
+        try await session.stop(at: .seconds(10), method: .directPlay, liveTuner: nil)
         try await JellyfinItemService(client: client).clearPlaybackPosition(userID: userID, itemID: movie.id)
     }
 

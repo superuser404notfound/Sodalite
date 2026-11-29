@@ -1464,11 +1464,11 @@ final class PlayerHostController: AVPlayerViewController {
         // while the session slept. See `SuspendedSessionReturn`.
         let suspendedAt = backgroundedAt ?? Date()
         let awaySeconds = Date().timeIntervalSince(suspendedAt)
-        let positionTicks = viewModel.currentPositionTicks
+        let position = viewModel.currentPosition
         viewModel.beginBackgroundReload()
         Task { @MainActor in
             let movedOn = await viewModel.serverMovedOnWhileSuspended(since: suspendedAt,
-                                                                      positionTicks: positionTicks)
+                                                                      position: position)
             // Back pressed while the server was being asked: that dismissal already ran, held.
             guard !viewModel.didStopPlayback else { return }
             let decision = SuspendedSessionReturn.decide(awaySeconds: awaySeconds, serverMovedOn: movedOn)

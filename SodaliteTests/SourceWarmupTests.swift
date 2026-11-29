@@ -26,9 +26,9 @@ struct PlaybackStreamSelectionTests {
         }
 
         func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
-        func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
-        func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
-        func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}
+        func reportStart(_ event: PlaybackEvent) async throws {}
+        func reportProgress(_ event: PlaybackEvent) async throws {}
+        func reportStop(_ event: PlaybackEvent) async throws {}
         func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }

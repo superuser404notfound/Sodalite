@@ -79,9 +79,9 @@ struct CollectionDetailView: View {
         // checkmarks and Play's start index kept the state the page opened with (audit DET-202).
         .onReceive(NotificationCenter.default.publisher(for: .playbackProgressDidChange)) { note in
             let itemID = note.userInfo?[PlaybackProgressKey.itemID] as? String
-            let ticks = note.userInfo?[PlaybackProgressKey.positionTicks] as? Int64
+            let position = note.userInfo?[PlaybackProgressKey.position] as? Duration
             Task { @MainActor in
-                await viewModel?.handlePlaybackStop(itemID: itemID, ticks: ticks)
+                await viewModel?.handlePlaybackStop(itemID: itemID, position: position)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { note in

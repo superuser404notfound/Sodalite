@@ -459,16 +459,16 @@ struct SeriesDetailView: View {
         // Posted once Jellyfin confirms the stop position. Patch resume position in place from the payload (race-free) across every in-memory holder including view-side selectedEpisode (issue #24). refreshResumePosition only reconciles played/next-up; the patch is re-applied after so a stale cached re-fetch can't regress the just-played position.
         .onReceive(NotificationCenter.default.publisher(for: .playbackProgressDidChange)) { note in
             let itemID = note.userInfo?[PlaybackProgressKey.itemID] as? String
-            let ticks = note.userInfo?[PlaybackProgressKey.positionTicks] as? Int64
+            let position = note.userInfo?[PlaybackProgressKey.position] as? Duration
             let seriesID = note.userInfo?[PlaybackProgressKey.seriesID] as? String
             Task { @MainActor in
                 guard let vm = viewModel else { return }
                 // Read before the patch, which turns a finish into "watched, no position", a state a
                 // page opened on a watched episode is also in.
-                let finished = finishedSelectedEpisode(itemID: itemID, ticks: ticks)
+                let finished = finishedSelectedEpisode(itemID: itemID, position: position)
                 let successor = await vm.handlePlaybackStop(
-                    itemID: itemID, ticks: ticks, seriesID: seriesID,
-                    patchView: { patchSelectedEpisodePosition(itemID: itemID, ticks: ticks) },
+                    itemID: itemID, position: position, seriesID: seriesID,
+                    patchView: { patchSelectedEpisodePosition(itemID: itemID, position: position) },
                     beforeRefresh: { await advancePastFinishedEpisode(finished) }
                 )
                 // After the refresh, which re-fetches the season it started on and would put that
@@ -1384,17 +1384,17 @@ struct SeriesDetailView: View {
     }
 
     /// Patch the open episode panel's resume position when the played item is selectedEpisode (issue #24). selectedEpisode lives on the view not the VM, and playTarget prioritises it, so applyPlaybackPosition can't reach it. No-op unless the id matches.
-    private func patchSelectedEpisodePosition(itemID: String?, ticks: Int64?) {
-        guard let itemID, let ticks,
+    private func patchSelectedEpisodePosition(itemID: String?, position: Duration?) {
+        guard let itemID, let position,
               selectedEpisode?.id == itemID else { return }
-        selectedEpisode?.setResumePosition(ticks)
+        selectedEpisode?.setResumePosition(position)
     }
 
     /// The episode the page shows, when this stop finished it. A stop on any other item, or one short
     /// of the watched threshold, leaves the page where it is.
-    private func finishedSelectedEpisode(itemID: String?, ticks: Int64?) -> MediaItem? {
-        guard let itemID, let ticks, let episode = selectedEpisode,
-              episode.id == itemID, episode.isFinished(byStopAt: ticks) else { return nil }
+    private func finishedSelectedEpisode(itemID: String?, position: Duration?) -> MediaItem? {
+        guard let itemID, let position, let episode = selectedEpisode,
+              episode.id == itemID, episode.isFinished(byStopAt: position) else { return nil }
         return episode
     }
 

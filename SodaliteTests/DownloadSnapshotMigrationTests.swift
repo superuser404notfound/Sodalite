@@ -75,7 +75,7 @@ struct DownloadSnapshotMigrationTests {
         let plan = try #require(LocalPlaybackPlan.make(local, startFromBeginning: false))
         #expect(plan.url == URL(fileURLWithPath: "/dl/ep-0803/media.mp4"))
         #expect(plan.subtitleMethod == .transcode)
-        #expect(plan.startTicks == 18_234_560_000)
+        #expect(plan.startPosition == Duration(jellyfinTicks: 18_234_560_000))
         #expect(plan.source.id == "ms-0803")
         #expect(plan.source.container == "mkv")
         let streams = try #require(plan.source.tracks)
@@ -148,7 +148,7 @@ struct DownloadSnapshotMigrationTests {
         let local = DownloadedItem(manifest: manifest, snapshot: snapshot, directory: URL(fileURLWithPath: "/dl/ep-0101"))
 
         let plan = try #require(LocalPlaybackPlan.make(local, startFromBeginning: false))
-        #expect(plan.startTicks == 12_345_678_901)
+        #expect(plan.startPosition == Duration(jellyfinTicks: 12_345_678_901))
         #expect(plan.subtitleMethod == .transcode)
         let tracks = try #require(plan.source.tracks)
         #expect(tracks.filter { $0.kind == .audio }.map(\.index) == [2])
@@ -163,7 +163,7 @@ struct DownloadSnapshotMigrationTests {
         #expect(subtitles.descriptors.map(\.isHearingImpaired) == [true, false])
         #expect(subtitles.descriptors.map(\.formatHint) == ["subrip", "srt"])
         #expect(subtitles.mapping == [3: 100_000, 4: 100_001])
-        #expect(LocalPlaybackPlan.make(local, startFromBeginning: true)?.startTicks == nil)
+        #expect(LocalPlaybackPlan.make(local, startFromBeginning: true)?.startPosition == nil)
     }
 
     @Test func newSnapshotsWriteVersion3AndRoundTrip() throws {

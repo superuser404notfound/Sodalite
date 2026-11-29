@@ -39,37 +39,37 @@ struct SuspendedSessionReturnTests {
     @Test("the reported case: finished on another Apple TV the next day")
     func finishedElsewhere() {
         let data = server(played: true, positionTicks: 0, lastPlayed: suspendedAt.addingTimeInterval(3_600))
-        #expect(SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("watched further elsewhere moves the position")
     func watchedFurtherElsewhere() {
         let data = server(positionTicks: 35 * minute, lastPlayed: suspendedAt.addingTimeInterval(600))
-        #expect(SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("our own report on the way out is not somebody else")
     func ownReportInsideSlack() {
         let data = server(positionTicks: 0, lastPlayed: suspendedAt.addingTimeInterval(5))
-        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("a stamp from before the suspension says nothing")
     func olderStamp() {
         let data = server(played: true, positionTicks: 0, lastPlayed: suspendedAt.addingTimeInterval(-3_600))
-        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("a newer stamp at our own position is not a move")
     func newerStampSamePosition() {
         let data = server(positionTicks: 20 * minute + 10 * 10_000_000, lastPlayed: suspendedAt.addingTimeInterval(600))
-        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("no readable stamp keeps the old behaviour")
     func missingStamp() {
         let data = server(played: true, positionTicks: 0, lastPlayed: nil)
-        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, positionTicks: 20 * minute))
+        #expect(!SuspendedSessionReturn.serverMovedOn(server: data, suspendedAt: suspendedAt, position: Duration(jellyfinTicks: 20 * minute)))
     }
 
     @Test("PHOST-201: a held session sends its stop only if it played or ended since the hold began, with a pipeline")

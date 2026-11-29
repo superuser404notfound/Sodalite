@@ -4,11 +4,11 @@ import SwiftUI
 struct DownloadFacts: Equatable {
     let bitrate: Int?
     let size: Int64?
-    let runtimeTicks: Int64?
+    let runtime: Duration?
 
     static func of(_ item: MediaItem, sourceID: String?, order: VersionOrder) -> DownloadFacts {
         let source = item.version(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
-        return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtimeTicks: item.runtime?.jellyfinTicks)
+        return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtime: item.runtime)
     }
 
     /// A season is an estimate over its episodes: the highest bitrate decides which rungs bite, sizes
@@ -20,7 +20,7 @@ struct DownloadFacts: Equatable {
         return DownloadFacts(
             bitrate: sources.compactMap { $0?.bitrate }.max(),
             size: sizes.contains(where: { $0 == nil }) ? nil : sizes.compactMap { $0 }.reduce(0, +),
-            runtimeTicks: episodes.compactMap { $0.runtime?.jellyfinTicks }.reduce(0, +))
+            runtime: episodes.compactMap(\.runtime).reduce(.zero, +))
     }
 }
 
@@ -114,7 +114,7 @@ private struct DownloadRungDialog: ViewModifier {
     private func options(for target: DownloadTarget) -> [DownloadRungOption] {
         let facts = target.facts(order: dependencies.playbackPreferences.versionOrder)
         return DownloadRungOption.options(sourceBitrate: facts.bitrate, sourceSize: facts.size,
-                                          runtimeTicks: facts.runtimeTicks,
+                                          runtime: facts.runtime,
                                           canTranscodeVideo: appState.canTranscodeVideo(on: serverSession))
     }
 

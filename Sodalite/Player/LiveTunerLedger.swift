@@ -177,20 +177,18 @@ final class LiveTunerLedger {
                     + "open (opened \(age)m ago)")
                 continue
             }
-            let stop = PlaybackStopReport(
-                itemId: record.itemID,
+            let leftover = PlaybackSession(
+                itemID: record.itemID,
                 // Jellyfin's own shape for a plain item, and what a live answer gives back for a
                 // channel: the source id falls back to the item it belongs to.
-                mediaSourceId: record.mediaSourceID ?? record.itemID,
-                playSessionId: record.playSessionID,
-                positionTicks: 0,
-                liveStreamId: record.liveStreamID
-            )
+                versionID: record.mediaSourceID ?? record.itemID,
+                handle: record.session,
+                reporter: { playback })
             await LiveTunerGate.shared.close {
                 // The stop report closes the stream server-side too, and it is also what clears the
                 // session Jellyfin still lists as playing. The explicit close follows it because a
                 // second close on the same id is a no-op, and a stop report that never arrives is not.
-                try? await playback.reportPlaybackStopped(stop)
+                try? await leftover.stop(at: .zero, method: nil, liveTuner: record.tuner)
                 try? await live.closeLive(record.tuner)
             }.value
             LogTap.shared.note(

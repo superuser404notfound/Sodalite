@@ -139,8 +139,8 @@ final class FakeUserDataService: UserItemDataServing, @unchecked Sendable {
         return answer
     }
 
-    func updateUserData(itemID: String, userID: String, positionTicks: Int64, played: Bool, lastPlayed: Date) async throws {
-        lock.withLock { _updates.append(Update(itemID: itemID, positionTicks: positionTicks, played: played)) }
+    func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date) async throws {
+        lock.withLock { _updates.append(Update(itemID: itemID, positionTicks: position.jellyfinTicks, played: played)) }
     }
 }
 

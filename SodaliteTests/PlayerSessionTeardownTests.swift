@@ -99,7 +99,7 @@ struct PlayerSessionTeardownTests {
 /// close and transcode kill, all in one event list so a test can read their order.
 final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlaybackServing, @unchecked Sendable {
     private let lock = NSLock()
-    private var _stoppedReports: [PlaybackStopReport] = []
+    private var _stoppedReports: [JellyfinPlaybackStopDTO] = []
     private var _killedEncodings: [String] = []
     private var _closedLiveStreams: [String] = []
     private var _events: [String] = []
@@ -127,7 +127,8 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
     /// Holds every stop report at this gate before recording it, so a test can act while one is on the wire.
     var stopReportGate: TestGate?
 
-    var stoppedReports: [PlaybackStopReport] { lock.withLock { _stoppedReports } }
+    /// Each stop as the Jellyfin backend would send it.
+    var stoppedReports: [JellyfinPlaybackStopDTO] { lock.withLock { _stoppedReports } }
     var killedEncodings: [String] { lock.withLock { _killedEncodings } }
     var closedLiveStreams: [String] { lock.withLock { _closedLiveStreams } }
     /// Every stop, kill and close in the order the service saw them.
@@ -146,7 +147,8 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
 
     var baseURL: URL? { nil }
 
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {
+    func reportStop(_ event: PlaybackEvent) async throws {
+        let report = JellyfinPlaybackStopDTO(event)
         await stopReportGate?.pass()
         lock.withLock {
             _stoppedReports.append(report)
@@ -222,10 +224,10 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
         )
         return JellyfinLiveRoute.offer(from: response, itemID: itemID)
     }
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
+    func reportStart(_ event: PlaybackEvent) async throws {}
     private var _progressReports = 0
     var progressReports: Int { lock.withLock { _progressReports } }
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {
+    func reportProgress(_ event: PlaybackEvent) async throws {
         lock.withLock { _progressReports += 1 }
     }
     func closeLive(_ tuner: LiveTunerHandle) async throws {

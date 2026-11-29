@@ -5,21 +5,21 @@ import Testing
 @MainActor
 struct DownloadRungOptionsTests {
     @Test func originalPlusBitingRungsBestFirst() {
-        let options = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10_000, runtimeTicks: 36_000_000_000)
+        let options = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10_000, runtime: Duration(jellyfinTicks: 36_000_000_000))
         #expect(options.map(\.quality) == [.original, .mbps10, .mbps4, .mbps2])
         #expect(options.first { $0.quality == .original }?.estimatedBytes == 10_000)
         #expect(options.first { $0.quality == .mbps2 }?.estimatedBytes == Int64(900_000_000))
     }
 
     @Test func onlyRungsThatBiteAreOffered() {
-        let options = DownloadRungOption.options(sourceBitrate: 3_000_000, sourceSize: 10, runtimeTicks: nil)
+        let options = DownloadRungOption.options(sourceBitrate: 3_000_000, sourceSize: 10, runtime: nil)
         #expect(options.map(\.quality) == [.original, .mbps2])
     }
 
     /// Sodalite#202: the server would copy the video under every rung, so their sizes would be fiction.
     @Test func aUserWithoutVideoTranscodingIsOfferedOnlyTheOriginal() {
         let options = DownloadRungOption.options(sourceBitrate: 29_000_000, sourceSize: 5_570_000_000,
-                                                 runtimeTicks: 15_600_000_000, canTranscodeVideo: false)
+                                                 runtime: Duration(jellyfinTicks: 15_600_000_000), canTranscodeVideo: false)
         #expect(options.map(\.quality) == [.original])
         #expect(options.first?.estimatedBytes == 5_570_000_000)
     }
@@ -27,12 +27,12 @@ struct DownloadRungOptionsTests {
     /// A default quality in Settings skips the dialog. It takes that rung where the rung would shrink
     /// the file, and the original where it would not, which is then the smaller file anyway.
     @Test func aDefaultQualityTakesItsRungOrTheOriginal() {
-        let big = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10, runtimeTicks: nil)
+        let big = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10, runtime: nil)
         #expect(DownloadRungOption.preset(.mbps4, in: big)?.quality == .mbps4)
         #expect(DownloadRungOption.preset(.original, in: big)?.quality == .original)
-        let small = DownloadRungOption.options(sourceBitrate: 3_000_000, sourceSize: 10, runtimeTicks: nil)
+        let small = DownloadRungOption.options(sourceBitrate: 3_000_000, sourceSize: 10, runtime: nil)
         #expect(DownloadRungOption.preset(.mbps4, in: small)?.quality == .original)
-        let noTranscode = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10, runtimeTicks: nil,
+        let noTranscode = DownloadRungOption.options(sourceBitrate: 15_000_000, sourceSize: 10, runtime: nil,
                                                      canTranscodeVideo: false)
         #expect(DownloadRungOption.preset(.mbps2, in: noTranscode)?.quality == .original)
     }
@@ -64,7 +64,7 @@ struct DownloadRungOptionsTests {
              {"Id":"uhd","Name":"UHD","Size":9000,"Bitrate":3000000}]}
             """#.utf8))
         let facts = DownloadTarget.item(item, sourceID: "uhd").facts(order: .quality)
-        let options = DownloadRungOption.options(sourceBitrate: facts.bitrate, sourceSize: facts.size, runtimeTicks: facts.runtimeTicks)
+        let options = DownloadRungOption.options(sourceBitrate: facts.bitrate, sourceSize: facts.size, runtime: facts.runtime)
         #expect(options.map(\.quality) == [.original, .mbps2])
         #expect(options.first?.estimatedBytes == 9_000)
     }

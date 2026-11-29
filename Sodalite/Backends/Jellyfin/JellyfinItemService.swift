@@ -202,7 +202,8 @@ extension JellyfinItemService: UserItemDataServing {
         return try JSONDecoder().decode(UserItemData.self, from: JSONEncoder().encode(raw))
     }
 
-    func updateUserData(itemID: String, userID: String, positionTicks: Int64, played: Bool, lastPlayed: Date) async throws {
+    func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date) async throws {
+        let positionTicks = position.jellyfinTicks
         if client.serverKind == .emby {
             try await embyWriteUserData(itemID: itemID, userID: userID, patch: [
                 "PlaybackPositionTicks": .number(Double(positionTicks)),

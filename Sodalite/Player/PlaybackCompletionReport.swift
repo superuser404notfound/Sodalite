@@ -21,12 +21,15 @@ enum PlaybackCompletionReport {
     /// Without a runtime there is nothing to round up to, and nothing for Jellyfin to compare against
     /// either, so the playhead stands. Never rounds DOWN: a playhead already past the runtime (a
     /// container whose duration undershoots) is left alone.
-    static func positionTicks(
-        playhead: Int64,
-        runtimeTicks: Int64?,
+    /// The runtime counts in whole 100 ns units, as the server's runtime always did.
+    static func position(
+        playhead: Duration,
+        runtime: Duration?,
         reachedEndOfContent: Bool
-    ) -> Int64 {
-        guard reachedEndOfContent, let runtimeTicks, runtimeTicks > 0 else { return playhead }
-        return max(playhead, runtimeTicks)
+    ) -> Duration {
+        guard reachedEndOfContent, let runtime else { return playhead }
+        let whole = Duration(hundredNanoseconds: runtime.wholeHundredNanoseconds)
+        guard whole > .zero else { return playhead }
+        return max(playhead, whole)
     }
 }

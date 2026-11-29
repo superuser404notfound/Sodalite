@@ -243,7 +243,7 @@ extension DependencyContainer {
     /// the live client after the gate admits it, and drops the report if another profile took over
     /// while it waited. Never the live client, which reads its token when the request is sent
     /// (audit final review FR-NET-1).
-    func boundPlaybackService() -> JellyfinPlaybackServiceProtocol {
+    func boundPlaybackService() -> any PlaybackReporting {
         if let snapshot = snapshotPlaybackService() { return snapshot }
         let live = jellyfinClient
         let profile = activeProfileRef()
@@ -263,7 +263,7 @@ extension DependencyContainer {
     /// the live client. While the profile is still the starting one that is the right session; after
     /// it changed, the service taken at the start answers. Keyed on the profile, not the token: a
     /// re-login of the same profile rotates the token and must keep reporting.
-    func boundPlaybackReporter() -> () -> JellyfinPlaybackServiceProtocol? {
+    func boundPlaybackReporter() -> () -> (any PlaybackReporting)? {
         let profile = activeProfileRef()
         let start = boundPlaybackService()
         return { [weak self] in
@@ -275,7 +275,7 @@ extension DependencyContainer {
     /// `service` itself for a secondary session (its own client never switches), a bound service for
     /// the live one. For a report about to be sent from a task that outlives the screen, such as a
     /// player's stop.
-    func sessionBoundReportService(for service: JellyfinPlaybackServiceProtocol) -> JellyfinPlaybackServiceProtocol {
+    func sessionBoundReportService(for service: JellyfinPlaybackServiceProtocol) -> any PlaybackReporting {
         guard (service as AnyObject) === (jellyfinPlaybackService as AnyObject) else { return service }
         return boundPlaybackService()
     }

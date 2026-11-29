@@ -114,11 +114,11 @@ struct PlaybackOfferMappingTests {
             == ["DirectPlay", "DirectStream", "Transcode"])
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
-        let start = PlaybackStartReport(itemId: "i", mediaSourceId: "m", playSessionId: "ps", positionTicks: 10,
+        let start = JellyfinPlaybackStartDTO(itemId: "i", mediaSourceId: "m", playSessionId: "ps", positionTicks: 10,
                                         canSeek: true, playMethod: .transcode, audioStreamIndex: 1, subtitleStreamIndex: nil)
         #expect(String(decoding: try encoder.encode(start), as: UTF8.self)
             == #"{"AudioStreamIndex":1,"CanSeek":true,"ItemId":"i","MediaSourceId":"m","PlayMethod":"Transcode","PlaySessionId":"ps","PositionTicks":10}"#)
-        let progress = PlaybackProgressReport(itemId: "i", mediaSourceId: "m", playSessionId: nil, positionTicks: 20,
+        let progress = JellyfinPlaybackProgressDTO(itemId: "i", mediaSourceId: "m", playSessionId: nil, positionTicks: 20,
                                               isPaused: false, canSeek: true, playMethod: .directStream,
                                               audioStreamIndex: nil, subtitleStreamIndex: 3)
         #expect(String(decoding: try encoder.encode(progress), as: UTF8.self)
@@ -134,7 +134,7 @@ struct PlaybackOfferMappingTests {
             let base = try #require(URL(string: base))
             return DownloadPlanner.plan(itemID: "item1", source: source,
                                         transcodeURL: JellyfinPlaybackRoute.transcodeURL(source, base: base),
-                                        quality: quality, runtimeTicks: 36_000_000_000, audioStreamIndex: nil, baseURL: base)
+                                        quality: quality, runtime: Duration(jellyfinTicks: 36_000_000_000), audioStreamIndex: nil, baseURL: base)
         }
         let transcodeJSON = #"{"Id":"src1","Container":"mkv","Bitrate":40000000,"Size":9000000000,"SupportsTranscoding":true,"TranscodingUrl":"/videos/item1/master.m3u8?MediaSourceId=src1&api_key=tok&ApiKey=tok"}"#
         for base in ["https://jf.example", "https://jf.example/"] {

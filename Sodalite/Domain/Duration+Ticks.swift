@@ -19,3 +19,16 @@ extension Duration {
         Double(wholeHundredNanoseconds) / Double(total.wholeHundredNanoseconds)
     }
 }
+
+extension Duration {
+    /// A count of whole 100 ns units, exactly. The inverse of `wholeHundredNanoseconds`.
+    nonisolated init(hundredNanoseconds units: Int64) {
+        self.init(secondsComponent: units / 10_000_000, attosecondsComponent: (units % 10_000_000) * 100_000_000_000)
+    }
+
+    /// A playhead in seconds as a position to report. Truncated to whole 100 ns units first, the way
+    /// every report computed `Int64(seconds * 10_000_000)` before, so the number on the wire stays.
+    nonisolated static func playhead(seconds: Double) -> Duration {
+        Duration(hundredNanoseconds: Int64(seconds * 10_000_000))
+    }
+}

@@ -239,7 +239,7 @@ struct HomeView: View {
             // BROWSE-1). Not covered, reload now and re-apply so a stale cached re-fetch can't
             // regress the bar (issue #24).
             let itemID = note.userInfo?[PlaybackProgressKey.itemID] as? String
-            let ticks = note.userInfo?[PlaybackProgressKey.positionTicks] as? Int64
+            let position = note.userInfo?[PlaybackProgressKey.position] as? Duration
             let seriesID = note.userInfo?[PlaybackProgressKey.seriesID] as? String
             let serverID = note.userInfo?[PlaybackProgressKey.serverID] as? String
             Task { @MainActor in
@@ -247,15 +247,15 @@ struct HomeView: View {
                 if let seriesID, let vm = viewModel {
                     DroppedSeriesStore.restore("\(serverID ?? vm.serverID)|\(seriesID)", scope: vm.homeScope)
                 }
-                if let itemID, let ticks {
-                    viewModel?.applyPlaybackPosition(itemID: itemID, ticks: ticks)
+                if let itemID, let position {
+                    viewModel?.applyPlaybackPosition(itemID: itemID, position: position)
                 }
                 if homeIsHidden {
                     viewModel?.markDirty()
                     return
                 }
                 // Coalesced: the offline progress sync and a binge both post in bursts (BRW-207).
-                viewModel?.scheduleReload(applying: itemID.flatMap { id in ticks.map { (id, $0) } })
+                viewModel?.scheduleReload(applying: itemID.flatMap { id in position.map { (id, $0) } })
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { _ in

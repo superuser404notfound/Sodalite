@@ -235,7 +235,7 @@ final class FakeDownloadBackend: DownloadBackend {
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] { [:] }
     func fetch(_ request: URLRequest) async throws -> Data { Data() }
     func availableCapacity() -> Int64? { available }
-    func stopEncoding(playSessionID: String) async { killedSessions.append(playSessionID) }
+    func stopTranscode(_ session: PlaybackSessionHandle) async { killedSessions.append(session.rawValue) }
     var allowsCellular = false
     var probedDuration: Double?
     var yieldsInPlaybackInfo = false

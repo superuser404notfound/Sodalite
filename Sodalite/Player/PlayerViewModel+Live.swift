@@ -1168,22 +1168,20 @@ extension PlayerViewModel {
         activeLiveTuner = nil
         hasReportedStart = false
         guard reportedStart || deadTuner != nil || deadSession != nil else { return nil }
-        let svc = playbackService
         let live = livePlayback
-        let report = reportedStart || deadTuner != nil ? PlaybackStopReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceID,
-            playSessionId: deadSession,
-            positionTicks: completionAwarePositionTicks,
-            liveStreamId: deadTuner?.rawValue
-        ) : nil
+        // Through the player's own service, not a session-bound one: that is the client this stop
+        // has always gone through.
+        let session = reportedStart || deadTuner != nil ? playbackSession.pinned(to: playbackService) : nil
+        let position = completionAwarePosition
+        let method = activePlayMethod
         let seriesID = item.seriesId
         let serverID = item.serverID
         let closeTuner = deadTuner.map { tunerCloseWork($0, reason: "session teardown") }
         // Unstructured, so a zap cancelling the retune that awaits this cannot drop the report mid-flight.
         let reported = Task {
-            if let report {
-                await Self.deliverStop(report, seriesID: seriesID, serverID: serverID, service: svc)
+            if let session {
+                await Self.deliverStop(session, at: position, method: method, liveTuner: deadTuner,
+                                       seriesID: seriesID, serverID: serverID)
             }
         }
         let finished = LiveTunerGate.shared.close {

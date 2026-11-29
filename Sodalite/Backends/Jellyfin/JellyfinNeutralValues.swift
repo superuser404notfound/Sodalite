@@ -96,4 +96,19 @@ extension MediaItem {
         }
         applyUserState(state, writesPlayed: finished)
     }
+
+    /// `isFinished(byStopAt:)` for a stop position, counted in whole ticks as the server counts it.
+    func isFinished(byStopAt position: Duration) -> Bool {
+        isFinished(byStopAt: position.jellyfinTicks)
+    }
+
+    /// `setResumePosition(_:)` for a stop position, counted in whole ticks as the server counts it.
+    mutating func setResumePosition(_ position: Duration) {
+        setResumePosition(position.jellyfinTicks)
+    }
+}
+
+extension UserItemData {
+    /// The resume point, zero when the server sent none.
+    nonisolated var position: Duration { Duration(jellyfinTicks: playbackPositionTicks ?? 0) }
 }

@@ -132,7 +132,7 @@ extension PlaybackMediaSource {
 
 extension PlayMethod {
     /// The `PlayMethod` value Jellyfin's session reports take.
-    var jellyfinValue: String {
+    nonisolated var jellyfinValue: String {
         switch self {
         case .directPlay: "DirectPlay"
         case .directStream: "DirectStream"

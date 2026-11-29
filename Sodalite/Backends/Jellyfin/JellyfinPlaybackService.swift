@@ -2,18 +2,15 @@ import Foundation
 
 /// `EpisodeCatalogQuerying` (getSeasons / getEpisodes) is inherited: the replaced-item lookup needs those
 /// two and nothing else, and a narrow face keeps it testable without the twenty methods below.
-protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
+/// The session reports and the transcode kill come from `PlaybackReporting`. The kill there is the
+/// one a VOD session or a download leaves; Live TV ends its own through
+/// `LivePlaybackServing.stopTranscode`.
+protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying, PlaybackReporting {
     var baseURL: URL? { get }
     /// One VOD PlaybackInfo request. A request pinned to one version names the audio a transcode
     /// should carry. Jellyfin applies a stream index only to the source the request names, and then
     /// answers with that source alone (Sodalite#87).
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws
-    /// Kills the transcode a VOD session or a download left running. Live TV ends its own through
-    /// `LivePlaybackServing.stopTranscode`.
-    func stopTranscode(_ session: PlaybackSessionHandle) async throws
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
     /// The static audio file of one version, which music plays without asking for a route.
@@ -177,8 +174,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         }
     }
 
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws {
-        var report = report
+    func reportStart(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackStartDTO(event)
         if report.playSessionId == nil, client.serverKind == .emby {
             Self.embyFallbackSessions[report.itemId] = UUID().uuidString.prefix(8).lowercased()
         }
@@ -188,16 +185,16 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {
-        var report = report
+    func reportProgress(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackProgressDTO(event)
         report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionProgress(report: report)
         )
     }
 
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {
-        var report = report
+    func reportStop(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackStopDTO(event)
         report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionStopped(report: report)

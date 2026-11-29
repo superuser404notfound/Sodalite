@@ -468,7 +468,7 @@ final class TraktService {
         var moved = 0
         for (itemID, position) in positions {
             guard profile == self.profile else { throw CancellationError() }
-            if (try? await writer.updateUserData(itemID: itemID, userID: profile.userID, positionTicks: position.ticks,
+            if (try? await writer.updateUserData(itemID: itemID, userID: profile.userID, position: position.position,
                                                  played: false, lastPlayed: position.at)) != nil {
                 moved += 1
             }
@@ -735,10 +735,10 @@ final class TraktService {
 
     /// One playback event. Live TV and items Trakt cannot identify are skipped. Failures only log:
     /// a scrobble that did not land must never disturb playback.
-    func scrobble(_ action: TraktEndpoint.ScrobbleAction, item: MediaItem, positionTicks: Int64) {
+    func scrobble(_ action: TraktEndpoint.ScrobbleAction, item: MediaItem, position: Duration) {
         guard let client, session?.options.scrobble == true,
               let runtime = item.runtime, runtime > .zero else { return }
-        let progress = min(100, max(0, Duration(jellyfinTicks: positionTicks).ratio(to: runtime) * 100))
+        let progress = Self.scrobbleProgress(position: position, runtime: runtime)
         Task {
             guard let body = await scrobbleBody(for: item, progress: progress) else { return }
             do {
@@ -749,6 +749,11 @@ final class TraktService {
                 LogTap.shared.note("[Trakt] scrobble \(action.rawValue) failed: \(error)")
             }
         }
+    }
+
+    /// Percent watched, 0 to 100, through whole 100 ns units as `ratio(to:)` counts.
+    nonisolated static func scrobbleProgress(position: Duration, runtime: Duration) -> Double {
+        min(100, max(0, position.ratio(to: runtime) * 100))
     }
 
     private func scrobbleBody(for item: MediaItem, progress: Double) async -> TraktScrobbleBody? {

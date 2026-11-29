@@ -174,7 +174,7 @@ struct SessionCloseTests {
         }
         defer { NotificationCenter.default.removeObserver(token) }
 
-        vm.makeServerSessionClose(positionTicks: 1_000)()
+        vm.makeServerSessionClose(position: Duration(jellyfinTicks: 1_000))()
         await settle(service, kills: 1)
 
         #expect(vm.traktScrobbleState == nil)

@@ -317,7 +317,7 @@ nonisolated enum TraktSyncPlan {
         series: [TraktLocalSeries],
         episodes: [TraktLocalEpisode],
         trakt: [TraktPlaybackItem]
-    ) -> [String: (ticks: Int64, at: Date)] {
+    ) -> [String: (position: Duration, at: Date)] {
         var movieByKey: [String: TraktLocalMovie] = [:]
         for movie in movies { for key in TraktKey.keys(movie.ids) { movieByKey[key] = movie } }
         let seriesByID = Dictionary(series.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
@@ -329,24 +329,28 @@ nonisolated enum TraktSyncPlan {
             }
         }
 
-        func resume(itemID: String, played: Bool, lastPlayed: Date?, runtime: Int64?, position: Int64?,
-                    item: TraktPlaybackItem) -> (String, (ticks: Int64, at: Date))? {
-            guard !played, let runtime, runtime > 0, let pausedAt = item.pausedAt,
+        // Counted in whole 100 ns units, the server's own grain, so the position sent is the one
+        // the server would have stored.
+        func resume(itemID: String, played: Bool, lastPlayed: Date?, runtime: Duration?, position: Duration?,
+                    item: TraktPlaybackItem) -> (String, (position: Duration, at: Date))? {
+            guard !played, let units = runtime?.wholeHundredNanoseconds, units > 0, let pausedAt = item.pausedAt,
                   (1...95).contains(item.progress),
                   pausedAt > (lastPlayed ?? .distantPast).addingTimeInterval(60)
             else { return nil }
-            let ticks = Int64(Double(runtime) * item.progress / 100)
+            let paused = Duration(hundredNanoseconds: Int64(Double(units) * item.progress / 100))
+            let known = Duration(hundredNanoseconds: (position ?? .zero).wholeHundredNanoseconds)
             // Within half a minute of what Jellyfin has is the same place.
-            guard abs(ticks - (position ?? 0)) > 30 * 10_000_000 else { return nil }
-            return (itemID, (ticks, pausedAt))
+            let gap = paused > known ? paused - known : known - paused
+            guard gap > .seconds(30) else { return nil }
+            return (itemID, (paused, pausedAt))
         }
 
-        var result: [String: (ticks: Int64, at: Date)] = [:]
+        var result: [String: (position: Duration, at: Date)] = [:]
         for item in trakt {
             if let movie = item.movie {
                 guard let local = TraktKey.keys(movie.ids).lazy.compactMap({ movieByKey[$0] }).first,
                       let hit = resume(itemID: local.itemID, played: local.played, lastPlayed: local.lastPlayed,
-                                       runtime: local.runtime?.jellyfinTicks, position: local.position?.jellyfinTicks, item: item)
+                                       runtime: local.runtime, position: local.position, item: item)
                 else { continue }
                 result[hit.0] = hit.1
             } else if let episode = item.episode, let show = item.show,
@@ -355,7 +359,7 @@ nonisolated enum TraktSyncPlan {
                           episodeByKey[TraktKey.episode(showKey: $0, season: season, number: number)]
                       }).first,
                       let hit = resume(itemID: local.itemID, played: local.played, lastPlayed: local.lastPlayed,
-                                       runtime: local.runtime?.jellyfinTicks, position: local.position?.jellyfinTicks, item: item)
+                                       runtime: local.runtime, position: local.position, item: item)
                 else { continue }
                 result[hit.0] = hit.1
             }

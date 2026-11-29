@@ -252,7 +252,7 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, LivePlayb
     var askedForSessions = false
     var closedLiveStreams: [String] = []
     var killedEncodings: [String] = []
-    var stoppedReports: [PlaybackStopReport] = []
+    var stoppedReports: [JellyfinPlaybackStopDTO] = []
 
     var baseURL: URL? { URL(string: "http://server") }
 
@@ -268,12 +268,12 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, LivePlayb
     func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
         LiveServerRoutes(transcode: nil, tunerFile: nil, staticStream: nil)
     }
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws { stoppedReports.append(report) }
+    func reportStop(_ event: PlaybackEvent) async throws { stoppedReports.append(JellyfinPlaybackStopDTO(event)) }
 
     private struct NotUsed: Error {}
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
+    func reportStart(_ event: PlaybackEvent) async throws {}
+    func reportProgress(_ event: PlaybackEvent) async throws {}
     func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }

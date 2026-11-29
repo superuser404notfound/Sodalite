@@ -33,7 +33,7 @@ enum SuspendedSessionReturn: Equatable {
 
     /// The progress timer reports every 10 s, so a server that heard a tick before the pause and not
     /// the pause itself is off by up to that much without anybody else having played anything.
-    static let positionToleranceTicks: Int64 = 15 * 10_000_000
+    static let positionTolerance: Duration = .seconds(15)
 
     static func decide(awaySeconds: TimeInterval, serverMovedOn: Bool?) -> SuspendedSessionReturn {
         if serverMovedOn == true { return .close(reportsStop: false) }
@@ -49,11 +49,12 @@ enum SuspendedSessionReturn: Equatable {
     /// not say they moved anything, hence the second half: a finish clears the position and sets
     /// `Played`, a partial watch leaves a different position. Without a readable stamp nothing is
     /// known, and the session behaves as it did before.
-    static func serverMovedOn(server: UserItemData, suspendedAt: Date, positionTicks: Int64) -> Bool {
+    static func serverMovedOn(server: UserItemData, suspendedAt: Date, position: Duration) -> Bool {
         guard let lastPlayed = JellyfinDate.parse(server.lastPlayedDate),
               lastPlayed > suspendedAt.addingTimeInterval(serverActivitySlack) else { return false }
         if server.played == true { return true }
-        return abs((server.playbackPositionTicks ?? 0) - positionTicks) > positionToleranceTicks
+        let gap = server.position > position ? server.position - position : position - server.position
+        return gap > positionTolerance
     }
 
     /// Whether a stop report may go out while the hold is up (audit PHOST-201). The hold keeps a

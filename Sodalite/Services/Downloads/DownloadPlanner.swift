@@ -23,7 +23,7 @@ enum DownloadPlanner {
 
     /// `transcodeURL` is the source's transcode on the verified address, built when the plan is made.
     static func plan(itemID: String, source: OfferedSource, transcodeURL: URL?, quality: StreamingQuality,
-                     runtimeTicks: Int64?, audioStreamIndex: Int?, baseURL: URL) -> Plan {
+                     runtime: Duration?, audioStreamIndex: Int?, baseURL: URL) -> Plan {
         let version = source.version
         let streams = version.tracks ?? []
         let isText: (MediaTrack) -> Bool = { $0.kind == .subtitle && !PlayerViewModel.isBitmapSubtitle($0) }
@@ -33,7 +33,7 @@ enum DownloadPlanner {
             let kept = streams.filter { $0.kind == .video || ($0.kind == .audio && $0.index == audio) || isText($0) }
             return Plan(route: .transcode, url: strippingToken(transcodeURL),
                         expectedBytes: estimatedBytes(quality: quality, sourceBitrate: version.bitrate,
-                                                      sourceSize: version.size, runtimeTicks: runtimeTicks),
+                                                      sourceSize: version.size, runtime: runtime),
                         sidecarStreams: streams.filter(isText),
                         localSource: version.replacingTracks(kept),
                         mediaFileExtension: "mp4")
@@ -52,10 +52,11 @@ enum DownloadPlanner {
     }
 
     static func estimatedBytes(quality: StreamingQuality, sourceBitrate: Int?, sourceSize: Int64?,
-                               runtimeTicks: Int64?) -> Int64? {
+                               runtime: Duration?) -> Int64? {
         guard quality.bites(sourceBitrate: sourceBitrate), let cap = quality.maxStreamingBitrate else { return sourceSize }
-        guard let runtimeTicks, runtimeTicks > 0 else { return nil }
-        return Int64(cap / 8) * (runtimeTicks / 10_000_000)
+        guard let runtime, runtime > .zero else { return nil }
+        // Whole seconds, truncated.
+        return Int64(cap / 8) * runtime.components.seconds
     }
 
     static func refusesForSpace(estimate: Int64?, available: Int64?) -> Bool {

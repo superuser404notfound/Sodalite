@@ -973,7 +973,7 @@ final class PlayerViewModel {
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false
     /// Resume position, used as minimum for progress reports so Jellyfin doesn't reset progress on early stop.
-    var resumePositionTicks: Int64 = 0
+    var resumePosition: Duration = .zero
     var mediaSourceID: String = ""
     /// The media source this session is actually playing, exactly as PlaybackInfo returned it. The launch
     /// item is not a reliable description of it: episode rows arrive from a slim list query that carries no
@@ -988,6 +988,8 @@ final class PlayerViewModel {
     /// which asks the server nothing, the version its snapshot stored.
     private(set) var activeVersion: MediaVersion?
     var playSessionID: String?
+    /// Backs `playbackSession`, which rebuilds it when the item, version or server session changes.
+    @ObservationIgnored var currentPlaybackSession: PlaybackSession?
     var activePlayMethod: PlayMethod = .directPlay
     /// Sodalite#81: the route that decides which subtitle tracks are sidecars. The play method for a
     /// stream; for a download, the route the FILE came from (a transcoded file keeps its text tracks
@@ -1490,14 +1492,14 @@ final class PlayerViewModel {
             let url: URL
             // Sodalite#81: a downloaded file needs no PlaybackInfo. Its subtitles map by the route the
             // FILE came from: a transcode's text tracks exist only as sidecars, as when it streamed.
-            var localStartTicks: Int64?
+            var localStart: Duration?
             if let local = localDownload {
                 guard let plan = LocalPlaybackPlan.make(local, startFromBeginning: startFromBeginning) else {
                     throw LocalPlaybackError.fileMissing
                 }
                 source = plan.source
                 url = plan.url
-                localStartTicks = plan.startTicks
+                localStart = plan.startPosition
                 localSubtitleMethod = plan.subtitleMethod
                 playSessionID = nil
                 mediaSourceID = source.id
@@ -1540,18 +1542,18 @@ final class PlayerViewModel {
             // one the dead server never received.
             if let override = resumeOverrideSeconds, override > 0 {
                 startPos = override
-                resumePositionTicks = Int64(override * 10_000_000)
+                resumePosition = .playhead(seconds: override)
                 resumeOverrideSeconds = nil
             } else if isLocalSession {
-                startPos = localStartTicks?.ticksToSeconds
-                resumePositionTicks = localStartTicks ?? 0
+                startPos = localStart?.inSeconds
+                resumePosition = localStart ?? .zero
             } else if !startFromBeginning,
                let position = item.userState?.position, position > .zero {
                 startPos = position.inSeconds
-                resumePositionTicks = position.jellyfinTicks
+                resumePosition = position
             } else {
                 startPos = nil
-                resumePositionTicks = 0
+                resumePosition = .zero
             }
 
             // Stage title/description as externalMetadata BEFORE engine.load (applied pre-replaceCurrentItem);
@@ -1955,8 +1957,8 @@ final class PlayerViewModel {
         // Capture position BEFORE stopping: player.stop() resets currentTime to 0. Completion-aware,
         // so leaving by hand during the credits files the episode as watched instead of parking it on
         // the Continue Watching shelf with a nearly full bar.
-        let finalTicks = completionAwarePositionTicks
-        let closeServerSession = makeServerSessionClose(positionTicks: finalTicks,
+        let finalPosition = completionAwarePosition
+        let closeServerSession = makeServerSessionClose(position: finalPosition,
                                                         reportsPosition: !stopReportVetoed && SuspendedSessionReturn.stopMayReport(
                                                             held: progressReportsHeldForSuspension,
                                                             isPlaying: isPlaying,
@@ -1972,48 +1974,40 @@ final class PlayerViewModel {
     /// The server half of ending a session: the stop report (only if a start went out) and the
     /// explicit encode kill. Captures every value now and dispatches when called, because
     /// `player.stop()` and the tuner release in between clear what the report needs.
-    func makeServerSessionClose(positionTicks finalTicks: Int64, reportsPosition: Bool = true,
+    func makeServerSessionClose(position finalPosition: Duration, reportsPosition: Bool = true,
                                 refreshesShelf: Bool = true) -> () -> Void {
         if hasStartedPlaying, reportsPosition {
-            recordLocalProgress(positionTicks: finalTicks, played: hasReachedEndOfContent)
+            recordLocalProgress(position: finalPosition, played: hasReachedEndOfContent)
         }
         // Snapshot the payload + service and detach with a STRONG capture: a [weak self] task could be
         // deallocated by PlayerHostController's dismissal before the @MainActor hop ran, silently dropping
         // the position write.
         // The detached report builds its request later; a snapshot keeps it on this session when the
         // profile changes in between (audit LTM-R201).
-        let svc = DependencyContainer.shared.sessionBoundReportService(for: playbackService)
-        let stopReport = PlaybackStopReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceID,
-            playSessionId: playSessionID,
-            positionTicks: finalTicks,
-            liveStreamId: activeLiveTuner?.rawValue
-        )
+        let session = playbackSession.pinned(to: DependencyContainer.shared.sessionBoundReportService(for: playbackService))
+        let liveTuner = activeLiveTuner
+        let method = activePlayMethod
         // Fire-and-forget so the caller can start the dismiss animation without waiting on PlaybackStopped.
         // Tracked by LiveTunerGate when it carries a live stream id, because Jellyfin closes that stream
         // on PlaybackStopped too: an untracked closer is one the next tune of the same channel can
         // overtake, and the id names the channel rather than this stream (#70).
-        let sessionToKill = playSessionID
         // No start went out (Back before PlaybackInfo answered, or a load that failed), so the server
         // has no session to close, and a stop here would write position 0 over the resume point.
         let sendsStopReport = hasReportedStart && reportsPosition
-        if sendsStopReport { traktScrobble(.stop, positionTicks: finalTicks) }
+        if sendsStopReport { traktScrobble(.stop, position: finalPosition) }
         let seriesID = item.seriesId
         let serverID = item.serverID
         let reportWork: @Sendable () async -> Void = {
             if sendsStopReport {
-                await Self.deliverStop(stopReport, seriesID: seriesID, serverID: serverID, service: svc,
-                                       refreshesShelf: refreshesShelf)
+                await Self.deliverStop(session, at: finalPosition, method: method, liveTuner: liveTuner,
+                                       seriesID: seriesID, serverID: serverID, refreshesShelf: refreshesShelf)
             }
             // Explicit transcode kill independent of the stop report: orphaned live transcodes write an
             // endlessly growing stream.ts and fill the server disk (DELETE /Videos/ActiveEncodings, no-op when idle).
-            if let sessionToKill {
-                try? await svc.stopTranscode(PlaybackSessionHandle(rawValue: sessionToKill))
-            }
+            try? await session.stopTranscode()
         }
         return {
-            if stopReport.liveStreamId != nil {
+            if liveTuner != nil {
                 LiveTunerGate.shared.close(reportWork)
             } else {
                 Task.detached { await reportWork() }
@@ -3020,7 +3014,7 @@ final class PlayerViewModel {
         // From the outage error the clock may already read zero; the outage kept where it hit.
         let resumeAt = resumeOverrideSeconds ?? outageResumeSeconds ?? playbackTime
         LogTap.shared.note("\(log) at \(String(format: "%.1f", resumeAt))s")
-        let closeServerSession = makeServerSessionClose(positionTicks: Int64(resumeAt * 10_000_000))
+        let closeServerSession = makeServerSessionClose(position: .playhead(seconds: resumeAt))
         // The engine stop below zeroes its clock; sinks left armed would copy that into the transport
         // bar. startPlayback arms them again for the new session.
         cancellables.removeAll()
@@ -3224,9 +3218,9 @@ final class PlayerViewModel {
     func restartFromBeginning() {
         // A pre-roll is not the movie: its restart would reset the movie's resume point (Sodalite#244).
         guard !isLiveSession, !isPlayingPreroll else { return }
-        // The session's resume point is 0 from here on: `currentPositionTicks` falls back to it while the
+        // The session's resume point is 0 from here on: `currentPosition` falls back to it while the
         // clock reads 0, and a Back during the restart's rebuffer must not store the old one (audit PCORE-205).
-        resumePositionTicks = 0
+        resumePosition = .zero
         playbackTime = 0
         Task { [weak self] in
             await self?.player.seek(to: 0)

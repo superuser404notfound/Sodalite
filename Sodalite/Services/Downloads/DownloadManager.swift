@@ -53,7 +53,7 @@ protocol DownloadBackend: AnyObject {
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
-    func stopEncoding(playSessionID: String) async
+    func stopTranscode(_ session: PlaybackSessionHandle) async
     /// Seconds of media in a finished file, nil when it cannot be read.
     func mediaDuration(of url: URL) async -> Double?
 }
@@ -119,7 +119,7 @@ final class DownloadManager {
         // (audit review R-ROUTE-6).
         guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
         let plan = DownloadPlanner.plan(itemID: item.id, source: source, transcodeURL: backend.transcodeURL(for: source),
-                                        quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
+                                        quality: quality, runtime: detail.runtime,
                                         audioStreamIndex: audio, baseURL: baseURL)
         // What is queued or running has not landed yet, but it will: its bytes are spoken for.
         let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
@@ -142,12 +142,12 @@ final class DownloadManager {
         manifest.versionID = versionID == nil ? nil : source.id
         manifest.originServerID = origin?.serverID
         manifest.originUserID = origin?.backend.userID
-        manifest.progress.positionTicks = detail.userState?.position.jellyfinTicks ?? 0
+        manifest.progress.position = detail.userState?.position ?? .zero
         manifest.progress.played = detail.userState?.played ?? false
         // Whole seconds, as `JellyfinDate` reads the server's stamp, so the next sync compares equal. A
         // zoneless stamp stays nil, as `JellyfinDate` reads it, so the sync adopts the server's state.
         manifest.progress.lastPlayed = detail.userState?.lastPlayedInstant.map(JellyfinDate.wholeSeconds)
-        manifest.runtimeTicks = detail.runtime?.jellyfinTicks
+        manifest.runtime = detail.runtime
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }
@@ -253,7 +253,7 @@ final class DownloadManager {
               let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first
         else { return }
         let plan = DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: backend.transcodeURL(for: source),
-                                        quality: manifest.quality, runtimeTicks: manifest.runtimeTicks,
+                                        quality: manifest.quality, runtime: manifest.runtime,
                                         audioStreamIndex: manifest.audioStreamIndex, baseURL: baseURL)
         guard plan.route == .transcode, store.activeProfile == profile else { return }
         let session = info.session?.rawValue
@@ -266,8 +266,8 @@ final class DownloadManager {
     func cancel(itemID: String) async {
         guard let item = store.item(itemID) else { return }
         if let tag = tag(for: item) { _ = await transport.cancel(tag: tag, producingResumeData: false) }
-        if item.manifest.route == .transcode, item.manifest.state != .complete, let session = item.manifest.playSessionID {
-            await backend(for: item.manifest)?.stopEncoding(playSessionID: session)
+        if item.manifest.route == .transcode, item.manifest.state != .complete, let session = item.manifest.playSession {
+            await backend(for: item.manifest)?.stopTranscode(session)
         }
         liveProgress[itemID] = nil
         try? store.delete(itemID: itemID)
@@ -383,9 +383,9 @@ final class DownloadManager {
     /// (ffmpeg died) would look whole; its duration is compared with the runtime instead.
     private func finish(_ tag: DownloadTaskTag, file: URL) async {
         guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) else { return }
-        if manifest.route == .transcode, let runtime = manifest.runtimeTicks,
+        if manifest.route == .transcode, let runtime = manifest.runtime,
            let duration = await backend.mediaDuration(of: file),
-           Self.isTruncated(duration: duration, runtimeTicks: runtime) {
+           Self.isTruncated(duration: duration, runtime: runtime) {
             try? FileManager.default.removeItem(at: file)
             try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
                 $0.failure = .server
@@ -403,8 +403,8 @@ final class DownloadManager {
     }
 
     /// More than a minute or five percent short of the runtime, whichever is larger.
-    static func isTruncated(duration: Double, runtimeTicks: Int64) -> Bool {
-        let runtime = Double(runtimeTicks) / 10_000_000
+    static func isTruncated(duration: Double, runtime: Duration) -> Bool {
+        let runtime = runtime.inSeconds
         guard runtime > 0 else { return false }
         return duration < runtime - max(60, runtime * 0.05)
     }
