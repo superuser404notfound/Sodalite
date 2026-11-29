@@ -14,9 +14,25 @@ enum SharedSessionMirror {
         /// Set only for an Emby server (Sodalite#51), so a Jellyfin slot stays byte for byte what
         /// older builds of the extension read.
         var isEmby: Bool? = nil
+        /// `BackendKind.rawValue`. Written next to `isEmby`, which keeps its meaning; a reader that
+        /// finds none or an unknown name treats the slot as Jellyfin.
+        var backend: String? = nil
     }
 
-    static func write(serverURL: URL, userID: String, accessToken: String, isEmby: Bool = false) {
+    static func encodedPayload(serverURL: URL, userID: String, accessToken: String,
+                               isEmby: Bool, backend: BackendKind) -> Data? {
+        let payload = Payload(
+            serverURL: serverURL.absoluteString,
+            userID: userID,
+            accessToken: accessToken,
+            isEmby: isEmby ? true : nil,
+            backend: backend.rawValue
+        )
+        return try? JSONEncoder().encode(payload)
+    }
+
+    static func write(serverURL: URL, userID: String, accessToken: String, isEmby: Bool = false,
+                      backend: BackendKind = .jellyfin) {
         // Only tvOS has a Top Shelf to read this. Everywhere else the write would mint a second copy
         // of the access token with no consumer, so take the chance to remove one an earlier build of
         // this app left behind instead.
@@ -25,13 +41,8 @@ enum SharedSessionMirror {
         return
         #else
         let slot = KeychainKeys.sharedSession
-        let payload = Payload(
-            serverURL: serverURL.absoluteString,
-            userID: userID,
-            accessToken: accessToken,
-            isEmby: isEmby ? true : nil
-        )
-        guard let data = try? JSONEncoder().encode(payload) else {
+        guard let data = encodedPayload(serverURL: serverURL, userID: userID, accessToken: accessToken,
+                                        isEmby: isEmby, backend: backend) else {
             log.error("SharedSessionMirror.write encode failed slot=\(slot, privacy: .public)")
             return
         }

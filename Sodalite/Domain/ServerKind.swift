@@ -31,3 +31,11 @@ nonisolated enum ServerKind: String, Codable, Sendable, Hashable {
         }
     }
 }
+
+extension ServerKind {
+    nonisolated var backend: BackendKind {
+        switch self {
+        case .jellyfin, .emby: .jellyfin
+        }
+    }
+}

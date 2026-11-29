@@ -136,7 +136,8 @@ final class ServerSessionRegistry {
             else { return nil }
             return ShelfParticipants.Member(serverID: serverID, serverURL: url.absoluteString,
                                             userID: session.userID, accessToken: token,
-                                            isEmby: client.serverKind == .emby ? true : nil)
+                                            isEmby: client.serverKind == .emby ? true : nil,
+                                            backend: client.serverKind.backend.rawValue)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }

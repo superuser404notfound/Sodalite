@@ -594,7 +594,8 @@ extension DependencyContainer {
             serverURL: resolvedURL,
             userID: userID,
             accessToken: token,
-            isEmby: server.kind == .emby
+            isEmby: server.kind == .emby,
+            backend: server.kind.backend
         )
     }
 }

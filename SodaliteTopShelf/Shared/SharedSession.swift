@@ -13,6 +13,8 @@ nonisolated struct SharedSession: Sendable {
     var serverID: String? = nil
     /// An Emby server (Sodalite#51): its Next Up and Resume answer differently, see `TopShelfAPI`.
     var isEmby = false
+    /// Which backend implementation the server needs. Absent or unknown in the mirror reads as Jellyfin.
+    var backend: BackendKind = .jellyfin
 
     /// JSON the main app writes into each tvOSSession_<id> slot; kept in sync with SharedSessionMirror.Payload.
     private struct Payload: Codable {
@@ -20,6 +22,7 @@ nonisolated struct SharedSession: Sendable {
         let userID: String
         let accessToken: String
         let isEmby: Bool?
+        let backend: String?
     }
 
     /// Reads the blob SharedSessionMirror.write deposits. The keychain is already per tvOS user
@@ -30,15 +33,21 @@ nonisolated struct SharedSession: Sendable {
             log.info("SharedSession.read slot=\(slot) data=nil")
             return nil
         }
-        guard let payload = try? JSONDecoder().decode(Payload.self, from: data),
-              let url = URL(string: payload.serverURL)
-        else {
+        guard let session = decode(data) else {
             log.error("SharedSession.read decode failed slot=\(slot)")
             return nil
         }
         log.info("SharedSession.read slot=\(slot) ok=true")
+        return session
+    }
+
+    static func decode(_ data: Data) -> SharedSession? {
+        guard let payload = try? JSONDecoder().decode(Payload.self, from: data),
+              let url = URL(string: payload.serverURL)
+        else { return nil }
         return SharedSession(baseURL: url, userID: payload.userID, accessToken: payload.accessToken,
-                             isEmby: payload.isEmby ?? false)
+                             isEmby: payload.isEmby ?? false,
+                             backend: payload.backend.flatMap(BackendKind.init(rawValue:)) ?? .jellyfin)
     }
 }
 
@@ -53,6 +62,8 @@ nonisolated struct ShelfParticipants: Codable, Equatable, Sendable {
         let userID: String
         let accessToken: String
         var isEmby: Bool? = nil
+        /// `BackendKind.rawValue`, see `SharedSessionMirror.Payload.backend`.
+        var backend: String? = nil
     }
 
     let activeUserID: String
@@ -94,7 +105,8 @@ nonisolated struct ShelfSessions: Sendable {
             guard let url = URL(string: member.serverURL) else { return nil }
             return SharedSession(baseURL: url, userID: member.userID,
                                  accessToken: member.accessToken, serverID: member.serverID,
-                                 isEmby: member.isEmby ?? false)
+                                 isEmby: member.isEmby ?? false,
+                                 backend: member.backend.flatMap(BackendKind.init(rawValue:)) ?? .jellyfin)
         }
     }
 

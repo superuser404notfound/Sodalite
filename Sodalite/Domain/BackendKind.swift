@@ -6,11 +6,3 @@ nonisolated enum BackendKind: String, Sendable, Hashable {
     case jellyfin
     case silo
 }
-
-extension ServerKind {
-    nonisolated var backend: BackendKind {
-        switch self {
-        case .jellyfin, .emby: .jellyfin
-        }
-    }
-}
