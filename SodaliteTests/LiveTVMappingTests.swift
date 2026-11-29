@@ -240,9 +240,13 @@ struct LiveTVMappingTests {
         let posts = Wire.shared.sent.filter { $0.method == "POST" }
         #expect(posts.map(\.path) == ["/LiveTv/Timers", "/LiveTv/SeriesTimers"])
         let expected = try JSONSerialization.jsonObject(with: Data(Self.realisticDefaults.utf8)) as? NSDictionary
+        // NSDictionary equality reads false and 0 as the same value, so the typed decode below is
+        // what catches a bool that went out as a number.
+        let typedExpected = try JSONDecoder().decode(JSONValue.self, from: Data(Self.realisticDefaults.utf8))
         for post in posts {
             let sent = try JSONSerialization.jsonObject(with: Data(post.body.utf8)) as? NSDictionary
             #expect(sent == expected)
+            #expect(try JSONDecoder().decode(JSONValue.self, from: Data(post.body.utf8)) == typedExpected)
         }
     }
 }

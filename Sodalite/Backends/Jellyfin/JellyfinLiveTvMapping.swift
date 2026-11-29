@@ -7,23 +7,12 @@ extension JellyfinChannelDTO {
             id: id,
             name: name,
             channelNumber: channelNumber,
-            artwork: Self.artwork(id: id, tags: imageTags),
+            artwork: liveArtwork(id: id, tags: imageTags),
             currentProgram: currentProgram?.toProgram(),
             isFavorite: userData?.isFavorite ?? false,
             serverID: serverID,
             // The M3U tuner never sets a type, and Jellyfin defaults a channel without one to TV.
             kind: channelType == "Radio" ? .radio : .tv
-        )
-    }
-
-    /// Jellyfin serves a channel's or program's primary image by id even without a tag, and the
-    /// guide always asked for it that way, so the primary reference is there with or without one.
-    static func artwork(id: String, tags: [String: String]?) -> ArtworkSet {
-        ArtworkSet(
-            primary: .item(id: id, slot: .primary, index: nil, tag: tags?["Primary"]),
-            thumb: tags?["Thumb"].map { .item(id: id, slot: .thumb, index: nil, tag: $0) },
-            logo: tags?["Logo"].map { .item(id: id, slot: .logo, index: nil, tag: $0) },
-            banner: tags?["Banner"].map { .item(id: id, slot: .banner, index: nil, tag: $0) }
         )
     }
 }
@@ -39,7 +28,7 @@ extension JellyfinProgramDTO {
             startDate: startDate,
             endDate: endDate,
             genres: genres,
-            artwork: JellyfinChannelDTO.artwork(id: id, tags: imageTags),
+            artwork: liveArtwork(id: id, tags: imageTags),
             isLive: isLive,
             isNews: isNews,
             isMovie: isMovie,
@@ -102,4 +91,15 @@ extension LiveTvSeriesTimerDTO {
 
 extension JellyfinGuideInfoDTO {
     var range: GuideRange { GuideRange(startDate: startDate, endDate: endDate) }
+}
+
+/// Jellyfin serves a channel's or program's primary image by id even without a tag, and the
+/// guide always asked for it that way, so the primary reference is there with or without one.
+private func liveArtwork(id: String, tags: [String: String]?) -> ArtworkSet {
+    ArtworkSet(
+        primary: .item(id: id, slot: .primary, index: nil, tag: tags?["Primary"]),
+        thumb: tags?["Thumb"].map { .item(id: id, slot: .thumb, index: nil, tag: $0) },
+        logo: tags?["Logo"].map { .item(id: id, slot: .logo, index: nil, tag: $0) },
+        banner: tags?["Banner"].map { .item(id: id, slot: .banner, index: nil, tag: $0) }
+    )
 }
