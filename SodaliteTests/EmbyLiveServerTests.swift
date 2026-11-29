@@ -165,4 +165,53 @@ struct EmbyLiveServerTests {
         let segments = try await JellyfinPlaybackService(client: client).getEpisodeSegments(itemID: episode.id)
         if let intro = segments.intro { #expect(intro.upperBound > intro.lowerBound) }
     }
+
+    // Measured on Emby 4.10.2. Items carry no Trickplay field even when the detail asks for it, and
+    // the tile route answers 404. Emby's own scrub thumbnails are a BIF file
+    // (`/Videos/{id}/index.bif`), which the app does not read. Hence `serverTrickplay` off.
+    @Test("Emby has no Jellyfin trickplay, the detail carries none and the tile route is missing")
+    func embyTrickplayAnswer() async throws {
+        let (client, userID) = try await signedIn()
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.episode]
+        let episode = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
+        let detail = try await JellyfinItemService(client: client).getItemDetail(userID: userID, itemID: episode.id)
+        #expect(detail.trickplay?.values.allSatisfy(\.isEmpty) ?? true)
+
+        let url = try #require(JellyfinPlaybackService(client: client).trickplayTileURL(itemID: episode.id, width: 320, tileIndex: 0))
+        let (_, response) = try await URLSession.shared.data(from: url)
+        #expect((response as? HTTPURLResponse)?.statusCode == 404)
+        #expect(JellyfinCapabilities.for(.emby).serverTrickplay == false)
+    }
+
+    // Measured on Emby 4.10.2, `MarkerType` knows Chapter, IntroStart, IntroEnd and CreditsStart, and
+    // nothing for a recap or a commercial. Credits feed the next-episode card, not a skip button, so
+    // the only skip kind is the intro. The local server's "Test Show S01E01" carries all three markers.
+    @Test("Emby's markers are intro and credits only, so the skip kinds are the intro alone")
+    func embySegmentKinds() async throws {
+        let (client, userID) = try await signedIn()
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.episode]
+        let episodes = try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items
+        var kinds: Set<String> = []
+        var marked: (id: String, types: [String])?
+        for episode in episodes {
+            let response = try await client.request(
+                endpoint: JellyfinEndpoint.embyItemChapters(itemID: episode.id),
+                responseType: JellyfinItemsResponseDTO.self
+            )
+            let types = (response.items.first?.chapters ?? []).compactMap(\.markerType)
+            kinds.formUnion(types)
+            if marked == nil, types.contains("IntroStart") { marked = (episode.id, types) }
+        }
+        #expect(kinds.isSubset(of: ["Chapter", "IntroStart", "IntroEnd", "CreditsStart"]))
+
+        let item = try #require(marked, "the server needs an episode with intro markers")
+        let segments = try await JellyfinPlaybackService(client: client).getEpisodeSegments(itemID: item.id)
+        #expect(segments.intro != nil)
+        #expect(segments.recap == nil)
+        #expect(segments.commercials.isEmpty)
+        if item.types.contains("CreditsStart") { #expect(segments.credits != nil) }
+        #expect(JellyfinCapabilities.for(.emby).skipSegments == [.intro])
+    }
 }

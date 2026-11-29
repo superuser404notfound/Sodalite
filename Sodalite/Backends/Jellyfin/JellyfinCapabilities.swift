@@ -27,8 +27,10 @@ nonisolated enum JellyfinCapabilities {
         letterIndex: true
     )
 
-    // Emby never returns a Rating, has no Quick Connect and no trickplay, and its skip markers
-    // come out of the chapter list (intro only, there is no credits kind).
+    // Emby never returns a Rating and has no Quick Connect. It has no trickplay tiles either, its
+    // scrub thumbnails are a BIF file the app does not read. Its markers come out of the chapter
+    // list, and Emby 4.10.2 knows only IntroStart, IntroEnd and CreditsStart, so the intro is the
+    // one skip kind (credits feed the next-episode card). `EmbyLiveServerTests` pins both answers.
     private static let emby: BackendCapabilities = {
         var caps = jellyfin
         caps.userRating = false
