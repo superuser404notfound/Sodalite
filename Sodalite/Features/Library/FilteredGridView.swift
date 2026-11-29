@@ -6,7 +6,7 @@ enum WatchStatusFilter: String, CaseIterable, Hashable {
     case unwatched
     case watched
 
-    /// Jellyfin `Filters` value, nil for the unfiltered default.
+    /// The state filter the watch control asks for, nil for the unfiltered default.
     var itemState: ItemStateFilter? {
         switch self {
         case .all: nil

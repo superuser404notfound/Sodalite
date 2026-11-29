@@ -182,7 +182,7 @@ struct JellyfinQueryEncodingTests {
         #expect(Self.wire(HomeReleaseRowQuery.episodes(now: Self.now, limit: 64)) == ["IncludeItemTypes=Episode", "SortBy=PremiereDate", "SortOrder=Descending", "Limit=64", "IsMissing=false", "MaxPremiereDate=2027-01-15T08:00:00Z", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
-    @Test func latestShowAllGridsAsBefore() throws {
+    @Test func showAllGridsAsBefore() throws {
         func grid(_ type: HomeRowType, collectionType: String? = "movies") throws -> [String] {
             let row = HomeRowData(type: type, items: [], libraryID: "lib", collectionType: collectionType, hasMore: true)
             let grid = try #require(HomeShowAll.grid(for: row, now: Self.now))
@@ -191,6 +191,15 @@ struct JellyfinQueryEncodingTests {
         #expect(try grid(.latestMovies) == ["IncludeItemTypes=Movie", "SortBy=DateCreated,SortName", "SortOrder=Descending", "Limit=50", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
         #expect(try grid(.latestShows) == ["IncludeItemTypes=Series", "SortBy=DateLastContentAdded,SortName", "SortOrder=Descending", "Limit=50", "Fields=\(Self.rowFields),DateLastMediaAdded", "Recursive=true", "CollapseBoxSetItems=false"])
         #expect(try grid(.favoriteEpisodes) == ["IncludeItemTypes=Episode", "SortBy=SeriesSortName,ParentIndexNumber,IndexNumber,SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
+        let tail = ["Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"]
+        #expect(try grid(.favorites) == ["IncludeItemTypes=Movie,Series,BoxSet", "SortBy=SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true"] + tail)
+        #expect(try grid(.recentlyReleasedMovies) == ["IncludeItemTypes=Movie", "SortBy=PremiereDate,SortName", "SortOrder=Descending", "Limit=50", "MaxPremiereDate=2027-01-15T08:00:00Z"] + tail)
+        #expect(try grid(.recentlyReleasedShows) == ["IncludeItemTypes=Episode", "SortBy=PremiereDate,SortName", "SortOrder=Descending", "Limit=50", "IsMissing=false", "MaxPremiereDate=2027-01-15T08:00:00Z"] + tail)
+        #expect(try grid(.collections) == ["IncludeItemTypes=BoxSet", "SortBy=SortName", "SortOrder=Ascending", "Limit=50"] + tail)
+        #expect(try grid(.playlists) == ["IncludeItemTypes=Playlist", "SortBy=SortName", "SortOrder=Ascending", "Limit=50"] + tail)
+        #expect(try grid(.recentlyAdded) == ["IncludeItemTypes=Movie,Series", "SortBy=DateCreated,SortName", "SortOrder=Descending", "Limit=50"] + tail)
+        #expect(try grid(.topRatedMovies) == ["IncludeItemTypes=Movie", "SortBy=CommunityRating,SortName", "SortOrder=Descending", "Limit=50"] + tail)
+        #expect(try grid(.topRatedShows) == ["IncludeItemTypes=Series", "SortBy=CommunityRating,SortName", "SortOrder=Descending", "Limit=50"] + tail)
         #expect(try grid(.libraryLatest) == ["ParentId=lib", "IncludeItemTypes=Movie", "SortBy=DateCreated,SortName", "SortOrder=Descending", "Limit=50", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
         #expect(try grid(.libraryLatest, collectionType: "tvshows") == ["ParentId=lib", "IncludeItemTypes=Series", "SortBy=DateLastContentAdded,SortName", "SortOrder=Descending", "Limit=50", "Fields=\(Self.rowFields),DateLastMediaAdded", "Recursive=true", "CollapseBoxSetItems=false"])
         #expect(try grid(.libraryLatest, collectionType: "homevideos") == ["ParentId=lib", "IncludeItemTypes=Video", "SortBy=DateCreated,SortName", "SortOrder=Descending", "Limit=50", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
@@ -295,6 +304,7 @@ struct JellyfinQueryEncodingTests {
         ])
     }
 
+    /// Captured from the old build like the others (`filterMenu` in captured-queries.txt).
     @Test func filterMenuQueryAsBefore() throws {
         var grid = ItemQuery(parentID: "lib", includeItemTypes: [.series], fields: .row)
         grid.states = [.played]
