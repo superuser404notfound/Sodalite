@@ -205,13 +205,13 @@ extension PlayerViewModel {
         for attempt in 0..<5 {
             if attempt > 0 { try? await Task.sleep(for: .milliseconds(600)) }
             guard item.id == itemID else { return }
-            let response = try? await playbackService.getPlaybackInfo(
+            let offer = try? await playbackService.offer(PlaybackRequest(
                 itemID: itemID, userID: userID, capabilities: nil, purpose: .stream
-            )
+            ))
             guard item.id == itemID else { return }
-            guard let response else { continue }
-            guard let source = response.mediaSources.first(where: { $0.id == sourceID })
-                ?? response.mediaSources.first else { continue }
+            guard let offer else { continue }
+            guard let source = offer.sources.first(where: { $0.id == sourceID })
+                ?? offer.sources.first else { continue }
             let refreshed = Self.dedupedSubtitleStreams(from: source.tracks)
             if let added = ExternalSubtitleSignature.newlyAttached(before: before, after: refreshed) {
                 adoptRefreshedMediaStreams(source.tracks)
@@ -357,12 +357,12 @@ extension PlayerViewModel {
         let itemID = item.id
         do {
             try await playbackService.deleteSubtitle(itemID: itemID, index: streamIndex)
-            let response = try await playbackService.getPlaybackInfo(
+            let offer = try await playbackService.offer(PlaybackRequest(
                 itemID: itemID, userID: userID, capabilities: nil, purpose: .stream
-            )
+            ))
             guard item.id == itemID else { return }
-            if let source = response.mediaSources.first(where: { $0.id == mediaSourceID })
-                ?? response.mediaSources.first {
+            if let source = offer.sources.first(where: { $0.id == mediaSourceID })
+                ?? offer.sources.first {
                 adoptRefreshedMediaStreams(source.tracks, removing: streamIndex)
             }
             subtitleDeleteState = .hidden

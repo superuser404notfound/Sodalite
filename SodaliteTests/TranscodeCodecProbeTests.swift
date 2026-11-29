@@ -35,12 +35,14 @@ struct TranscodeCodecProbeTests {
     @Test func theProbeRecordsWhatTheMasterSays() async throws {
         let service = RecordingPlaybackService()
         service.transcodingURLWhenUnpinned = "/videos/ep-1/master.m3u8?VideoCodec=hevc,h264"
+        service.transcodeBase = "https://jf.local"
         let memory = TranscodeCodecMemory(defaults: UserDefaults(suiteName: "probe.\(UUID().uuidString)")!)
+        var fetched: [URL] = []
         let codec = await TranscodeCodecProbe.run(
             itemID: "ep-1", userID: "user", server: "jf.local", service: service, memory: memory,
-            resolve: { URL(string: "https://jf.local\($0)") },
-            fetch: { _ in self.hevcMaster })
+            fetch: { fetched.append($0); return self.hevcMaster })
         #expect(codec == "hevc")
+        #expect(fetched.map(\.absoluteString) == ["https://jf.local/videos/ep-1/master.m3u8?VideoCodec=hevc,h264"])
         #expect(memory.encodesHEVC(server: "jf.local"))
         #expect(memory.knownCodec(server: "jf.local") == "hevc")
     }
@@ -52,15 +54,15 @@ struct TranscodeCodecProbeTests {
         memory.record(server: "jf.local", deliveredCodec: "h264")
         _ = await TranscodeCodecProbe.run(
             itemID: "ep-1", userID: "user", server: "jf.local", service: service, memory: memory,
-            resolve: { URL(string: "https://jf.local\($0)") }, fetch: { _ in self.hevcMaster })
+            fetch: { _ in self.hevcMaster })
         #expect(service.playbackInfoRequests.isEmpty)
     }
 
     @Test func onlyAnHLSPathCountsAsAPlaylist() {
-        #expect(TranscodeCodecProbe.isPlaylist(transcodingPath: "/videos/ep-1/master.m3u8?VideoCodec=hevc,h264"))
-        #expect(TranscodeCodecProbe.isPlaylist(transcodingPath: "/videos/ep-1/MASTER.M3U8"))
-        #expect(!TranscodeCodecProbe.isPlaylist(transcodingPath: "/videos/ep-1/stream.mkv?VideoCodec=copy&AudioCodec=aac"))
-        #expect(!TranscodeCodecProbe.isPlaylist(transcodingPath: "/videos/ep-1/stream.mkv?Foo=master.m3u8"))
+        #expect(JellyfinPlaybackRoute.isPlaylist(transcodingPath: "/videos/ep-1/master.m3u8?VideoCodec=hevc,h264"))
+        #expect(JellyfinPlaybackRoute.isPlaylist(transcodingPath: "/videos/ep-1/MASTER.M3U8"))
+        #expect(!JellyfinPlaybackRoute.isPlaylist(transcodingPath: "/videos/ep-1/stream.mkv?VideoCodec=copy&AudioCodec=aac"))
+        #expect(!JellyfinPlaybackRoute.isPlaylist(transcodingPath: "/videos/ep-1/stream.mkv?Foo=master.m3u8"))
     }
 
     /// Sodalite#191: a user who may not transcode video gets a progressive remux URL. Fetching it starts
@@ -68,11 +70,11 @@ struct TranscodeCodecProbeTests {
     @Test func aProgressiveAnswerIsNeverFetchedAndNotAskedAgain() async throws {
         let service = RecordingPlaybackService()
         service.transcodingURLWhenUnpinned = "/videos/ep-1/stream.mkv?VideoCodec=copy&AudioCodec=aac"
+        service.transcodeBase = "https://jf.local"
         let memory = TranscodeCodecMemory(defaults: UserDefaults(suiteName: "probe.\(UUID().uuidString)")!)
         var fetched: [URL] = []
         let codec = await TranscodeCodecProbe.run(
             itemID: "ep-1", userID: "user", server: "jf.local", service: service, memory: memory,
-            resolve: { URL(string: "https://jf.local\($0)") },
             fetch: { fetched.append($0); return nil })
         #expect(codec == nil)
         #expect(fetched.isEmpty)
@@ -81,7 +83,7 @@ struct TranscodeCodecProbeTests {
 
         _ = await TranscodeCodecProbe.run(
             itemID: "ep-2", userID: "user", server: "jf.local", service: service, memory: memory,
-            resolve: { URL(string: "https://jf.local\($0)") }, fetch: { _ in self.hevcMaster })
+            fetch: { _ in self.hevcMaster })
         #expect(service.playbackInfoRequests.count == 1)
     }
 }

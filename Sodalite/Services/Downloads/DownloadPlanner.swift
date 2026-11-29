@@ -21,28 +21,28 @@ enum DownloadPlanner {
         }
     }
 
-    static func plan(itemID: String, source: PlaybackMediaSource, quality: StreamingQuality,
+    static func plan(itemID: String, source: OfferedSource, quality: StreamingQuality,
                      runtimeTicks: Int64?, audioStreamIndex: Int?, baseURL: URL) -> Plan {
-        let streams = source.tracks ?? []
+        let version = source.version
+        let streams = version.tracks ?? []
         let isText: (MediaTrack) -> Bool = { $0.kind == .subtitle && !PlayerViewModel.isBitmapSubtitle($0) }
 
-        if quality.bites(sourceBitrate: source.bitrate),
-           let relative = source.transcodingUrl,
-           let url = URL(string: relative, relativeTo: baseURL)?.absoluteURL {
+        if quality.bites(sourceBitrate: version.bitrate),
+           let route = source.route, route.method == .transcode {
             let audio = audioStreamIndex ?? Self.audioStreamIndex(preferredLanguage: nil, streams: streams)
             let kept = streams.filter { $0.kind == .video || ($0.kind == .audio && $0.index == audio) || isText($0) }
-            return Plan(route: .transcode, url: strippingToken(url),
-                        expectedBytes: estimatedBytes(quality: quality, sourceBitrate: source.bitrate,
-                                                      sourceSize: source.size, runtimeTicks: runtimeTicks),
+            return Plan(route: .transcode, url: strippingToken(route.url),
+                        expectedBytes: estimatedBytes(quality: quality, sourceBitrate: version.bitrate,
+                                                      sourceSize: version.size, runtimeTicks: runtimeTicks),
                         sidecarStreams: streams.filter(isText),
-                        localSource: source.version.replacingTracks(kept),
+                        localSource: version.replacingTracks(kept),
                         mediaFileExtension: "mp4")
         }
 
-        return Plan(route: .original, url: originalURL(itemID: itemID, baseURL: baseURL), expectedBytes: source.size,
+        return Plan(route: .original, url: originalURL(itemID: itemID, baseURL: baseURL), expectedBytes: version.size,
                     sidecarStreams: streams.filter { isText($0) && $0.isExternal == true },
-                    localSource: source.version,
-                    mediaFileExtension: fileExtension(forContainer: source.container))
+                    localSource: version,
+                    mediaFileExtension: fileExtension(forContainer: version.container))
     }
 
     /// A second version is an item of its own, and `Items/{id}/Download` serves only that item's own

@@ -18,8 +18,8 @@ struct TranscodeAudioMenuTests {
       {"Index":3,"Type":"Subtitle","Codec":"PGSSUB","Language":"deu"}]}
     """#
 
-    private func source(_ json: String = sourceJSON) throws -> PlaybackMediaSource {
-        try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8))
+    private func source(_ json: String = sourceJSON) throws -> OfferedSource {
+        try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)).offered(route: nil, transcodeDelivery: nil)
     }
 
     private func makeViewModel(_ service: RecordingPlaybackService) throws -> PlayerViewModel {
@@ -146,16 +146,16 @@ struct TranscodeAudioMenuTests {
         [{"Index":1,"Type":"Audio","Codec":"aac","Language":"jpn"},
          {"Index":2,"Type":"Audio","Codec":"aac","Language":"eng","IsDefault":true}]
         """#.utf8)).map { $0.toMediaTrack() }
-        #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8", streams: streams) == 2)
-        #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8", streams: Array(streams.prefix(1))) == 1)
-        #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8?AudioStreamIndex=1", streams: streams) == 1)
+        #expect(PlayerViewModel.servedAudioStreamIndex(requestedAudioTrack: JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: "/m.m3u8"), streams: streams) == 2)
+        #expect(PlayerViewModel.servedAudioStreamIndex(requestedAudioTrack: JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: "/m.m3u8"), streams: Array(streams.prefix(1))) == 1)
+        #expect(PlayerViewModel.servedAudioStreamIndex(requestedAudioTrack: JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: "/m.m3u8?AudioStreamIndex=1"), streams: streams) == 1)
     }
 
     @Test func theURLsAudioIndexIsRead() {
-        #expect(PlayerViewModel.transcodeAudioStreamIndex(
+        #expect(JellyfinPlaybackRoute.transcodeAudioStreamIndex(
             transcodingURL: "/videos/x/master.m3u8?audioStreamIndex=4&VideoCodec=hevc") == 4)
-        #expect(PlayerViewModel.transcodeAudioStreamIndex(transcodingURL: "/videos/x/master.m3u8") == nil)
-        #expect(PlayerViewModel.transcodeAudioStreamIndex(transcodingURL: nil) == nil)
+        #expect(JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: "/videos/x/master.m3u8") == nil)
+        #expect(JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: nil) == nil)
     }
 
     // MARK: - Start audio

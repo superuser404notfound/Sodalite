@@ -303,26 +303,25 @@ final class MusicPlaybackCoordinator {
         configureAudioSessionIfNeeded()
 
         do {
-            let info = try await playbackService.getPlaybackInfo(
+            let offer = try await playbackService.offer(PlaybackRequest(
                 itemID: item.id,
                 userID: userID,
                 capabilities: nil,
                 purpose: .music
-            )
+            ))
             // Superseded while fetching (rapid Next, stop, handoff): a newer load owns the engine + bookkeeping.
             guard generation == loadGeneration else { return }
-            guard let source = info.mediaSources.first else {
+            guard let source = offer.sources.first else {
                 LogTap.shared.note("[MusicCoordinator] no media source for \(item.name)")
                 return
             }
             currentMediaSourceId = source.id
-            playSessionId = info.playSessionId
+            playSessionId = offer.session?.rawValue
 
-            guard let url = playbackService.buildAudioStreamURL(
+            guard let url = playbackService.audioStreamURL(
                 itemID: item.id,
-                mediaSourceID: source.id,
-                container: source.container,
-                isStatic: true
+                versionID: source.id,
+                container: source.version.container
             ) else {
                 LogTap.shared.note("[MusicCoordinator] could not build audio URL for \(item.name)")
                 return

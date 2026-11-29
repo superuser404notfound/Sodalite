@@ -959,21 +959,20 @@ final class DetailViewModel {
         playbackInfoPrefetchTask = Task { [weak self] in
             guard let self else { return }
             let quality = self.streamingQuality()
-            let response = try? await playbackService.getPlaybackInfo(
+            let offer = try? await playbackService.offer(PlaybackRequest(
                 itemID: itemID, userID: self.userID,
                 capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), purpose: .stream
-            )
+            ))
             if Task.isCancelled { return }
-            self.cachedPlaybackInfo = response.map {
-                PrefetchedPlaybackInfo(itemID: itemID, quality: quality, response: $0)
+            self.cachedPlaybackInfo = offer.map {
+                PrefetchedPlaybackInfo(itemID: itemID, quality: quality, offer: $0)
             }
-            // AetherEngine#551: the response is already in hand and the URL builders are pure, so
-            // warming the source the play button would open costs no further round trip. This is the
-            // cheapest warm in the app, and the one with the shortest odds: the viewer is looking at
-            // the page whose play button opens exactly this.
-            guard let response, let playbackService = self.playbackService,
-                  let source = PlaybackStreamSelection.defaultSource(in: response) else { return }
-            await PlaybackStreamSelection.warm(itemID: itemID, source: source, using: playbackService)
+            // AetherEngine#551: the offer already carries its routes, so warming the source the play
+            // button would open costs no further round trip. This is the cheapest warm in the app, and
+            // the one with the shortest odds: the viewer is looking at the page whose play button
+            // opens exactly this.
+            guard let offer, let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
+            await PlaybackStreamSelection.warm(source)
         }
     }
 

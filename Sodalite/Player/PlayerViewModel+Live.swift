@@ -405,7 +405,7 @@ extension PlayerViewModel {
     ) async throws {
         // Stage-1 negotiated this source before the tuner was handed over, so the direct route describes
         // the channel from the same answer the server path would have used.
-        activePlaybackSource = source
+        activePlaybackSource = source.offered(route: nil, transcodeDelivery: nil)
         if let tuner = source.liveStreamId {
             // Awaited (spec decision 3): single-connection providers must never see the Jellyfin tuner and our direct connection at once, and a straggling close must not race the fallback's freshly opened tuner. Bounded so a hung server can't stall the tune.
             // Started outside the group on purpose: the bound is on how long this tune WAITS, not on the
@@ -552,7 +552,7 @@ extension PlayerViewModel {
 
         playSessionID = info.playSessionId
         mediaSourceID = source.id
-        activePlaybackSource = source
+        activePlaybackSource = source.offered(route: nil, transcodeDelivery: nil)
         activeLiveStreamID = source.liveStreamId
 
         // Resolve the progressive TS URL the engine's AVIOReader consumes. Three shapes, ranked in

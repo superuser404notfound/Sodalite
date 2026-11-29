@@ -263,7 +263,7 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecke
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws { stoppedReports.append(report) }
 
     private struct NotUsed: Error {}
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse { throw NotUsed() }
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
     func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
@@ -271,7 +271,7 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecke
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
     func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
     func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }

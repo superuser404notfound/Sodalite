@@ -204,13 +204,24 @@ final class FakeDownloadBackend: DownloadBackend {
     var versionOrder: VersionOrder = .quality
     var canTranscodeVideo = true
 
-    func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+    /// Builds the offer's routes the way the Jellyfin service does, against `baseURL`.
+    private lazy var routes: JellyfinPlaybackService = {
+        let client = JellyfinClient()
+        client.baseURL = baseURL
+        client.accessToken = "T"
+        return JellyfinPlaybackService(client: client)
+    }()
+
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let itemID = request.itemID
+        let mediaSourceID = request.versionID
         if yieldsInPlaybackInfo { try await Task.sleep(for: .milliseconds(20)) }
         if failingItemIDs.contains(itemID) { throw Refused() }
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""
         requestedSourceIDs.append(mediaSourceID)
         let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
-        return try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+        let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: routes)
     }
     /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
     var detailUserData: String?

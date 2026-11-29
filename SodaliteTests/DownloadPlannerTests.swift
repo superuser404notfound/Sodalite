@@ -6,11 +6,17 @@ import Testing
 struct DownloadPlannerTests {
     private let base = URL(string: "https://jf.example")!
 
-    private func source(bitrate: Int?, transcodingUrl: String?) -> PlaybackMediaSource {
+    /// The offer's routes are built the way the Jellyfin service builds them, against `base`.
+    private func source(bitrate: Int?, transcodingUrl: String?) -> OfferedSource {
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""
         let br = bitrate.map { #","Bitrate":\#($0)"# } ?? ""
         let json = #"{"Id":"src","Container":"mkv","Size":9000000000\#(br)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"truehd","Language":"eng"},{"Index":2,"Type":"Audio","Codec":"ac3","Language":"ger"},{"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"ger"},{"Index":4,"Type":"Subtitle","Codec":"PGSSUB","Language":"eng"},{"Index":5,"Type":"Subtitle","Codec":"subrip","Language":"eng","IsExternal":true}]}"#
-        return try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8))
+        let client = JellyfinClient()
+        client.baseURL = base
+        client.accessToken = "T"
+        return JellyfinPlaybackRoute.offeredSource(
+            itemID: "it", source: try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)),
+            using: JellyfinPlaybackService(client: client))
     }
 
     @Test func downloadProfileTranscodesToFragmentedProgressiveMP4() {

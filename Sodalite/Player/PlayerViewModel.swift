@@ -330,7 +330,7 @@ final class PlayerViewModel {
 
     /// The Jellyfin index of the audio the transcode carries (`servedAudioStreamIndex`).
     var transcodedAudioStreamIndex: Int? {
-        Self.servedAudioStreamIndex(transcodingURL: activePlaybackSource?.transcodingUrl,
+        Self.servedAudioStreamIndex(requestedAudioTrack: activePlaybackSource?.requestedAudioTrack,
                                     streams: activeVersion?.tracks)
     }
 
@@ -727,7 +727,7 @@ final class PlayerViewModel {
     let serverReachability: () -> ServerReachability
     var startFromBeginning: Bool
     /// Detail-screen prefetch, saving the first round trip. Bound to the id it was fetched for and
-    /// consumed only through `matching(item.id)`: the response supplies `MediaSourceId` while the
+    /// consumed only through `matching(item.id)`: the offer supplies `MediaSourceId` while the
     /// path carries `item.id`, and Jellyfin answers a crossed pair HTTP 400 (Sodalite#71).
     var cachedPlaybackInfo: PrefetchedPlaybackInfo?
     let preferences: PlaybackPreferences
@@ -981,7 +981,7 @@ final class PlayerViewModel {
     /// reading container metadata off `item` shows a full readout for a film and a half-empty one for an
     /// episode of the same library. Nil only on the remembered-URL live shortcut, which reaches the tuner
     /// without asking Jellyfin anything, and where the engine's own published source identity answers instead.
-    var activePlaybackSource: PlaybackMediaSource? {
+    var activePlaybackSource: OfferedSource? {
         didSet { activeVersion = activePlaybackSource?.version }
     }
     /// The file this session plays. That is the version of `activePlaybackSource`, or for a download,
@@ -1761,8 +1761,8 @@ final class PlayerViewModel {
         if isTearingDown { throw CancellationError() }
     }
 
-    private func resolveServerSource() async throws -> (source: PlaybackMediaSource, url: URL) {
-        var info: PlaybackInfoResponse
+    private func resolveServerSource() async throws -> (source: OfferedSource, url: URL) {
+        var offer: PlaybackOffer
         // Only a source id the server gave out is pinned: a guessed one that matches no source makes
         // Jellyfin answer with none.
         let switchSourceID = pendingMediaSourceID
@@ -1776,29 +1776,30 @@ final class PlayerViewModel {
         pendingAudioStreamIndex = nil
         let capabilities = PlaybackCapabilities.aetherEngine(
             maxStreamingBitrate: effectiveStreamingQuality.maxStreamingBitrate)
+        func request(versionID: String?, audioTrack: Int?) -> PlaybackRequest {
+            PlaybackRequest(itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
+                            versionID: versionID, audioTrack: audioTrack)
+        }
         // Only a prefetch that names THIS item: the play target can move between the prefetch and
         // the launch (Next Up rolling forward as the player exits, an auto-advance, a replaced item),
-        // and a response from the previous target would put its source id in MediaSourceId under this
+        // and an offer for the previous target would put its source id in MediaSourceId under this
         // item's path, which Jellyfin refuses with HTTP 400.
         if let cached = cachedPlaybackInfo?.matching(item.id, quality: effectiveStreamingQuality),
-           !cached.mediaSources.isEmpty, switchSourceID == nil, pickedAudioIndex == nil {
-            info = cached
+           !cached.sources.isEmpty, switchSourceID == nil, pickedAudioIndex == nil {
+            offer = cached
         } else {
-            info = try await playbackService.getPlaybackInfo(
-                itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
-                mediaSourceID: pinnedSourceID, audioStreamIndex: audioStreamIndex)
+            offer = try await playbackService.offer(request(versionID: pinnedSourceID, audioTrack: audioStreamIndex))
             try throwIfSuperseded()
         }
 
-        guard var source = info.mediaSources.first(where: { $0.id == launchPinnedSourceID })
-            ?? info.mediaSources.first else {
+        guard var source = offer.sources.first(where: { $0.id == launchPinnedSourceID })
+            ?? offer.sources.first else {
             throw PlayerEngineError.noSource
         }
         // Sodalite#253: nobody named an audio, so a transcode carries the server's pick, and no later
         // switch can reach another track of it. The one the engine would have opened on direct play
         // goes into the request below.
-        let startAudioIndex: Int? = audioStreamIndex == nil
-            && PlaybackStreamSelection.resolve(itemID: item.id, source: source, using: playbackService)?.method == .transcode
+        let startAudioIndex: Int? = audioStreamIndex == nil && source.route?.method == .transcode
             ? Self.transcodeStartAudioIndex(entry: initialTrackEntry(),
                                             preferredLanguage: effectivePreferredAudioLanguage(), source: source)
             : nil
@@ -1806,24 +1807,21 @@ final class PlayerViewModel {
         // by extracting every subtitle from the whole file first: a minute on a 15 GB remux, past
         // AVPlayer's patience (Sodalite#87). Sodalite draws subtitles itself, so ask once more with
         // the source now known, which lets the request's "no subtitle" count.
-        if Self.serverBurnsInSubtitle(source.transcodingUrl) {
+        if source.burnsInSubtitle {
             LogTap.shared.note("[Quality] server burns in a subtitle; asking again pinned to \(source.id)")
-            info = try await playbackService.getPlaybackInfo(
-                itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
-                mediaSourceID: source.id, audioStreamIndex: audioStreamIndex ?? startAudioIndex)
+            offer = try await playbackService.offer(request(versionID: source.id,
+                                                            audioTrack: audioStreamIndex ?? startAudioIndex))
             try throwIfSuperseded()
-            guard let pinned = info.mediaSources.first else { throw PlayerEngineError.noSource }
+            guard let pinned = offer.sources.first else { throw PlayerEngineError.noSource }
             source = pinned
         } else if let startAudioIndex {
             // Optional: an answer that fails or names no source keeps the first one, which plays.
             LogTap.shared.note("[Audio] transcode starts with audio \(startAudioIndex), asking again pinned to \(source.id)")
             do {
-                let reasked = try await playbackService.getPlaybackInfo(
-                    itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
-                    mediaSourceID: source.id, audioStreamIndex: startAudioIndex)
+                let reasked = try await playbackService.offer(request(versionID: source.id, audioTrack: startAudioIndex))
                 try throwIfSuperseded()
-                if let pinned = reasked.mediaSources.first {
-                    info = reasked
+                if let pinned = reasked.sources.first {
+                    offer = reasked
                     source = pinned
                 }
             } catch {
@@ -1831,15 +1829,12 @@ final class PlayerViewModel {
                 LogTap.shared.note("[Audio] start audio request failed, keeping the server's pick: \(error.localizedDescription)")
             }
         }
-        playSessionID = info.playSessionId
+        playSessionID = offer.session?.rawValue
         mediaSourceID = source.id
         activePlaybackSource = source
 
         #if DEBUG
-        print("[PlayerViewModel] Source: container=\(source.container ?? "nil"), directPlay=\(source.supportsDirectPlay ?? false), directStream=\(source.supportsDirectStream ?? false), transcoding=\(source.supportsTranscoding ?? false)")
-        if let tURL = source.transcodingUrl {
-            print("[PlayerViewModel] TranscodingURL: \(tURL.prefix(120))...")
-        }
+        print("[PlayerViewModel] Source: container=\(source.version.container ?? "nil"), route=\(source.route?.method.label ?? "none"), transcoding=\(source.canTranscode)")
         #endif
 
         // Keep all subtitle tracks: bitmap codecs (PGS/HDMV/DVB/DVD) now render as CGImage so they
@@ -1848,19 +1843,16 @@ final class PlayerViewModel {
         subtitleStreams = Self.dedupedSubtitleStreams(from: source.tracks)
         sourceMediaStreams = source.tracks ?? []
 
-        // The same resolution the successor warm uses, so the URL this opens and the URL that
-        // was warmed for it are the same string (AetherEngine#551 adopts by exact URL).
-        guard let resolved = PlaybackStreamSelection.resolve(
-            itemID: item.id, source: source, using: playbackService
-        ) else {
+        // The offer's route, the one the successor warm opened, so the URL this loads and the URL
+        // that was warmed for it are the same string (AetherEngine#551 adopts by exact URL).
+        guard let route = source.route else {
             throw PlayerEngineError.noURL
         }
-        let url = resolved.url
-        activePlayMethod = resolved.method
+        activePlayMethod = route.method
         #if DEBUG
-        print("[PlayerViewModel] Using \(resolved.method.rawValue)")
+        print("[PlayerViewModel] Using \(route.method.label)")
         #endif
-        return (source, url)
+        return (source, route.url)
     }
 
     /// tvOS's single "Match Content" flag. It covers Match Dynamic Range AND Match Frame Rate with no
@@ -3070,7 +3062,6 @@ final class PlayerViewModel {
         await TranscodeCodecProbe.run(
             itemID: item.id, userID: userID, server: service.baseURL?.host(), mediaSourceID: mediaSourceID,
             service: service, memory: transcodeCodecMemory,
-            resolve: { service.buildTranscodeURL(relativePath: $0) },
             fetch: TranscodeCodecProbe.fetchPlaylist)
     }
 
@@ -3087,32 +3078,23 @@ final class PlayerViewModel {
             return language
         }
         guard activePlayMethod == .transcode else { return nil }
-        return Self.transcodeAudioLanguage(transcodingURL: activePlaybackSource?.transcodingUrl,
+        return Self.transcodeAudioLanguage(requestedAudioTrack: activePlaybackSource?.requestedAudioTrack,
                                            streams: activeVersion?.tracks)
     }
 
-    /// The language of the audio stream a Jellyfin transcode URL names in `AudioStreamIndex`.
-    static func transcodeAudioLanguage(transcodingURL: String?, streams: [MediaTrack]?) -> String? {
-        guard let index = servedAudioStreamIndex(transcodingURL: transcodingURL, streams: streams) else { return nil }
+    /// The language of the audio stream a transcode carries (`servedAudioStreamIndex`).
+    static func transcodeAudioLanguage(requestedAudioTrack: Int?, streams: [MediaTrack]?) -> String? {
+        guard let index = servedAudioStreamIndex(requestedAudioTrack: requestedAudioTrack, streams: streams) else { return nil }
         return streams?.first { $0.kind == .audio && $0.index == index }?.language
     }
 
-    /// The Jellyfin audio stream a transcode carries: the one its URL names, else the one Jellyfin
+    /// The Jellyfin audio stream a transcode carries: the one the server named, else the one Jellyfin
     /// encodes without an index, its default-flagged stream or the first. The menu, the language being
     /// heard and the start pick all read this one rule (Sodalite#253).
-    static func servedAudioStreamIndex(transcodingURL: String?, streams: [MediaTrack]?) -> Int? {
-        if let named = transcodeAudioStreamIndex(transcodingURL: transcodingURL) { return named }
+    static func servedAudioStreamIndex(requestedAudioTrack: Int?, streams: [MediaTrack]?) -> Int? {
+        if let requestedAudioTrack { return requestedAudioTrack }
         let audio = TrackSelectionMatcher.jellyfinAudioStreams(streams)
         return (audio.first { $0.isDefault == true } ?? audio.first)?.index
-    }
-
-    /// The `AudioStreamIndex` a Jellyfin transcode URL names.
-    static func transcodeAudioStreamIndex(transcodingURL: String?) -> Int? {
-        guard let transcodingURL,
-              let value = URLComponents(string: transcodingURL)?.queryItems?
-                .first(where: { $0.name.caseInsensitiveCompare("AudioStreamIndex") == .orderedSame })?.value
-        else { return nil }
-        return Int(value)
     }
 
     /// The audio a transcode should start with when nobody named one for this load (Sodalite#253). The
@@ -3120,11 +3102,11 @@ final class PlayerViewModel {
     /// carries only what PlaybackInfo named, so the same choice has to be made before the load. nil
     /// keeps the server's pick: nothing to apply, or the server already plays that language.
     static func transcodeStartAudioIndex(entry: TrackMemoryEntry?, preferredLanguage: String?,
-                                         source: PlaybackMediaSource) -> Int? {
+                                         source: OfferedSource) -> Int? {
         let streams = source.tracks ?? []
         let audio = TrackSelectionMatcher.jellyfinAudioStreams(streams)
         guard audio.count > 1 else { return nil }
-        let served = servedAudioStreamIndex(transcodingURL: source.transcodingUrl, streams: streams)
+        let served = servedAudioStreamIndex(requestedAudioTrack: source.requestedAudioTrack, streams: streams)
         let wanted: Int?
         if let remembered = TrackSelectionMatcher.rememberedJellyfinAudioIndex(entry: entry, mediaStreams: streams) {
             wanted = remembered
@@ -3136,19 +3118,6 @@ final class PlayerViewModel {
             wanted = nil
         }
         return wanted == served ? nil : wanted
-    }
-
-    /// Whether a Jellyfin transcode URL burns a subtitle into the picture. `SubtitleMethod=Encode` alone
-    /// says nothing: Jellyfin writes it into every transcode URL, Encode being its enum's default. Only a
-    /// subtitle stream named next to it is burned in.
-    static func serverBurnsInSubtitle(_ transcodingURL: String?) -> Bool {
-        guard let transcodingURL, let items = URLComponents(string: transcodingURL)?.queryItems else { return false }
-        func value(_ name: String) -> String? {
-            items.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.value
-        }
-        guard value("SubtitleMethod")?.caseInsensitiveCompare("Encode") == .orderedSame,
-              let index = value("SubtitleStreamIndex").flatMap(Int.init) else { return false }
-        return index >= 0
     }
 
     /// The Jellyfin audio stream behind an engine audio track, matched by language, then channels,

@@ -137,11 +137,11 @@ struct EmbyLiveServerTests {
         query.kinds = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let playback = JellyfinPlaybackService(client: client)
-        let info = try await playback.getPlaybackInfo(itemID: movie.id, userID: userID, capabilities: .aetherEngine(), purpose: .stream)
-        let source = try #require(info.mediaSources.first)
-        #expect(source.supportsDirectPlay == true || source.transcodingUrl != nil)
+        let info = try await playback.offer(PlaybackRequest(itemID: movie.id, userID: userID, capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(info.sources.first)
+        #expect(source.route?.method == .directPlay || source.transcodeDelivery != nil)
 
-        let url = try #require(playback.buildStreamURL(itemID: movie.id, mediaSourceID: source.id, container: source.container, isStatic: true))
+        let url = try #require(playback.buildStreamURL(itemID: movie.id, mediaSourceID: source.id, container: source.version.container, isStatic: true))
         var request = URLRequest(url: url)
         request.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
         let (data, response) = try await URLSession.shared.data(for: request)

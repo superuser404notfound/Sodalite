@@ -26,7 +26,7 @@ struct PlaybackStreamSelectionTests {
             URL(string: "http://server" + relativePath)
         }
 
-        func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse { throw NotUsed() }
+        func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
         func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
         func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
         func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
@@ -37,7 +37,7 @@ struct PlaybackStreamSelectionTests {
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
-        func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
+        func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
         func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
         func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
         func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
@@ -51,13 +51,14 @@ struct PlaybackStreamSelectionTests {
         try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8))
     }
 
-    private func response(_ json: String) throws -> PlaybackInfoResponse {
-        try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+    private func response(_ json: String) throws -> PlaybackOffer {
+        JellyfinPlaybackRoute.offer(from: try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8)),
+                                    itemID: "item1", using: MockService())
     }
 
     @Test("a direct-play source resolves to the static file URL")
     func directPlayIsStatic() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
+        let resolved = try #require(JellyfinPlaybackRoute.resolve(
             itemID: "item1",
             source: source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#),
             using: MockService()))
@@ -73,7 +74,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a direct-stream source resolves to the remuxing URL, not the static one")
     func directStreamIsNotStatic() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
+        let resolved = try #require(JellyfinPlaybackRoute.resolve(
             itemID: "item1",
             source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#),
             using: MockService()))
@@ -89,7 +90,7 @@ struct PlaybackStreamSelectionTests {
     /// later load to adopt.
     @Test("a transcode source resolves, and is not warmable")
     func transcodeIsNotWarmable() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
+        let resolved = try #require(JellyfinPlaybackRoute.resolve(
             itemID: "item1",
             source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false,"TranscodingUrl":"/videos/item1/master.m3u8?x=1"}"#),
             using: MockService()))
@@ -100,7 +101,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a source with no route at all resolves to nothing")
     func noRouteResolvesToNil() throws {
-        let resolved = try PlaybackStreamSelection.resolve(
+        let resolved = try JellyfinPlaybackRoute.resolve(
             itemID: "item1",
             source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#),
             using: MockService())

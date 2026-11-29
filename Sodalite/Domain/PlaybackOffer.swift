@@ -1,0 +1,106 @@
+import Foundation
+
+/// How the server hands a file over.
+nonisolated enum PlayMethod: Sendable, Hashable {
+    /// The file as it is.
+    case directPlay
+    /// The file's streams repackaged into another container, nothing re-encoded.
+    case directStream
+    /// The server encodes a new stream.
+    case transcode
+
+    /// The name the stats overlay shows. It is the spelling server logs and dashboards use, so a
+    /// reader can match the two.
+    var label: String {
+        switch self {
+        case .directPlay: "DirectPlay"
+        case .directStream: "DirectStream"
+        case .transcode: "Transcode"
+        }
+    }
+}
+
+/// What the app asks the server before it plays an item.
+nonisolated struct PlaybackRequest: Sendable, Hashable {
+    var itemID: String
+    var userID: String
+    /// nil sends no profile, which is how music and the track list refresh ask.
+    var capabilities: PlaybackCapabilities?
+    var purpose: PlaybackPurpose
+    /// Pins the answer to one version. Only an id the server gave out may go here.
+    var versionID: String?
+    /// The audio track a transcode should carry. Counts only together with `versionID`.
+    var audioTrack: Int?
+
+    init(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
+         versionID: String? = nil, audioTrack: Int? = nil) {
+        self.itemID = itemID
+        self.userID = userID
+        self.capabilities = capabilities
+        self.purpose = purpose
+        self.versionID = versionID
+        self.audioTrack = audioTrack
+    }
+}
+
+/// The server's id for one playback session, sent back with every report and the encoding stop.
+nonisolated struct PlaybackSessionHandle: Codable, Sendable, Hashable {
+    let rawValue: String
+}
+
+/// The URL playback opens and how the server delivers it.
+nonisolated struct PlaybackRoute: Sendable, Hashable {
+    let url: URL
+    let method: PlayMethod
+
+    /// Whether this URL may be warmed before anything asks to play it.
+    ///
+    /// Direct play and direct stream are a file the server hands over, and warming one costs it
+    /// a range request. A transcode URL is neither: asking for it starts an ffmpeg session on
+    /// the server for an item nobody is watching, and what comes back is an HLS playlist, which
+    /// the engine plays through AVPlayer, where it issues no requests of its own and there is
+    /// nothing for a later load to adopt. So the expensive one is also the useless one.
+    var isWarmable: Bool { method != .transcode }
+}
+
+/// How a transcode of a source comes out, for the probe that reads which codec the server encodes in.
+nonisolated enum TranscodeDelivery: Sendable, Hashable {
+    /// An HLS master. Building it starts no encode, so it is cheap to fetch.
+    case playlist(URL)
+    /// One progressive file. Fetching it starts an encode that never ends (Sodalite#191).
+    case progressive
+}
+
+/// One version as the server offers to play it.
+nonisolated struct OfferedSource: Sendable, Identifiable {
+    let version: MediaVersion
+    /// nil when the server offers no route this app can open.
+    let route: PlaybackRoute?
+    /// The audio track a transcode carries when the server named one. The player falls back to the
+    /// default-flagged track, then the first, when it did not.
+    let requestedAudioTrack: Int?
+    /// The server picked a subtitle of its own and burns it into the transcode.
+    let burnsInSubtitle: Bool
+    let canTranscode: Bool
+    /// nil when the server offers no transcode of this source.
+    let transcodeDelivery: TranscodeDelivery?
+
+    var id: String { version.id }
+    var tracks: [MediaTrack]? { version.tracks }
+
+    init(version: MediaVersion, route: PlaybackRoute?, requestedAudioTrack: Int? = nil, burnsInSubtitle: Bool = false,
+         canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil) {
+        self.version = version
+        self.route = route
+        self.requestedAudioTrack = requestedAudioTrack
+        self.burnsInSubtitle = burnsInSubtitle
+        self.canTranscode = canTranscode
+        self.transcodeDelivery = transcodeDelivery
+    }
+}
+
+/// The server's answer to a `PlaybackRequest`.
+nonisolated struct PlaybackOffer: Sendable {
+    var sources: [OfferedSource]
+    var session: PlaybackSessionHandle?
+}

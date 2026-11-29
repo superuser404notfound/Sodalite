@@ -286,7 +286,7 @@ struct StatsOverlayView: View {
             // Jellyfin dashboard session both spell "DirectPlay", and a translated one cannot be matched
             // against either. Live omits it, its route says the same thing more precisely.
             if !isLiveSession, let playMethod {
-                row("player.stats.playMethod", value: playMethod.rawValue)
+                row("player.stats.playMethod", value: playMethod.label)
             }
             // What libavformat OPENED, which under a transcode is not what the library holds. The file
             // section below still names the library's container, and the two differing is the point.

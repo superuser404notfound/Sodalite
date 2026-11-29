@@ -7,12 +7,10 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     /// Stable per-install device id, the one the auth header and the stream URLs carry. Exposed
     /// because the tuner sweep has to tell our own session apart from every other client's (#147).
     var deviceID: String { get }
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse
-    /// Same request pinned to one media source, naming the audio stream a transcode should carry.
-    /// Jellyfin applies a stream index only to the source the request names, and then answers with
-    /// that source alone (Sodalite#87).
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
+    /// One VOD PlaybackInfo request. A request pinned to one version names the audio a transcode
+    /// should carry. Jellyfin applies a stream index only to the source the request names, and then
+    /// answers with that source alone (Sodalite#87).
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
     /// Live PlaybackInfo: AutoOpenLiveStream probes the stream (known codecs → DirectStream/copy, real LiveStreamId for tuner release); maxStreamingBitrate caps a transcode.
     ///
     /// `enableDirectPlay` is true for every ordinary tune and false only on the second pass a channel
@@ -34,7 +32,8 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     func getSessions() async throws -> [JellyfinSessionInfo]
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
+    /// The static audio file of one version, which music plays without asking for a route.
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL?
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL?
     /// Server-rendered chapter image (from the "Chapter image extraction" task); `chapterIndex` indexes the original `Chapters` array. Nil without server/token, caller decodes a still itself.
     func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL?
@@ -54,11 +53,6 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
 
 extension JellyfinPlaybackServiceProtocol {
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
-
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose)
-    }
 }
 
 final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
@@ -72,19 +66,14 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         self.client = client
     }
 
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose,
-                                  mediaSourceID: nil, audioStreamIndex: nil)
-    }
-
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        let profile = await Self.profile(capabilities, purpose: purpose)
-        let body = Self.vodPlaybackInfoBody(profile: profile ?? [:], mediaSourceID: mediaSourceID,
-                                            audioStreamIndex: audioStreamIndex)
-        return try await postPlaybackInfo(profile: profile, body: body) { payload in
-            JellyfinEndpoint.playbackInfo(itemID: itemID, userID: userID, payload: payload)
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let profile = await Self.profile(request.capabilities, purpose: request.purpose)
+        let body = Self.vodPlaybackInfoBody(profile: profile ?? [:], mediaSourceID: request.versionID,
+                                            audioStreamIndex: request.audioTrack)
+        let response = try await postPlaybackInfo(profile: profile, body: body) { payload in
+            JellyfinEndpoint.playbackInfo(itemID: request.itemID, userID: request.userID, payload: payload)
         }
+        return JellyfinPlaybackRoute.offer(from: response, itemID: request.itemID, using: self)
     }
 
     /// No capabilities means no profile in the body, which is how music asks.
@@ -333,8 +322,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         buildMediaStreamURL(pathPrefix: "Videos", itemID: itemID, mediaSourceID: mediaSourceID, container: container, defaultExt: "mp4", isStatic: isStatic)
     }
 
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        buildMediaStreamURL(pathPrefix: "Audio", itemID: itemID, mediaSourceID: mediaSourceID, container: container, defaultExt: "mp3", isStatic: isStatic)
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? {
+        buildMediaStreamURL(pathPrefix: "Audio", itemID: itemID, mediaSourceID: versionID, container: container, defaultExt: "mp3", isStatic: true)
     }
 
     private func buildMediaStreamURL(pathPrefix: String, itemID: String, mediaSourceID: String, container: String?, defaultExt: String, isStatic: Bool) -> URL? {

@@ -43,8 +43,8 @@ protocol DownloadBackend: AnyObject {
     var allowsCellular: Bool { get }
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
-    /// The backend asks with the download profile, not the player's.
-    func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
+    /// The backend asks as its own user, for a download, whatever the request says.
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL?
@@ -100,16 +100,16 @@ final class DownloadManager {
         guard let profile = store.activeProfile, backend.hasServer else { throw DownloadEnqueueError.noServer }
 
         let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: item)
-        let probe = try await backend.playbackInfo(itemID: item.id, capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: versionID, audioStreamIndex: nil)
-        guard let first = probe.mediaSources.first(where: { $0.id == versionID }) ?? probe.mediaSources.first else { throw DownloadEnqueueError.noSource }
+        let probe = try await backend.offer(Self.request(for: backend, itemID: item.id, quality: quality, versionID: versionID, audioTrack: nil))
+        guard let first = probe.sources.first(where: { $0.id == versionID }) ?? probe.sources.first else { throw DownloadEnqueueError.noSource }
         let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.tracks ?? [])
         // Ask again pinned to the audio track when a transcode is going to happen: Jellyfin only
         // applies AudioStreamIndex when the request names the source (MediaInfoHelper), and the
         // pinned body already carries MediaSourceId and SubtitleStreamIndex -1 (no burn-in).
-        let info = quality.bites(sourceBitrate: first.bitrate)
-            ? try await backend.playbackInfo(itemID: item.id, capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: first.id, audioStreamIndex: audio)
+        let info = quality.bites(sourceBitrate: first.version.bitrate)
+            ? try await backend.offer(Self.request(for: backend, itemID: item.id, quality: quality, versionID: first.id, audioTrack: audio))
             : probe
-        guard let source = info.mediaSources.first(where: { $0.id == first.id }) ?? info.mediaSources.first else { throw DownloadEnqueueError.noSource }
+        guard let source = info.sources.first(where: { $0.id == first.id }) ?? info.sources.first else { throw DownloadEnqueueError.noSource }
 
         let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
         // Read after the PlaybackInfo round trip, which waited for a LAN address to prove itself;
@@ -133,7 +133,7 @@ final class DownloadManager {
         var manifest = DownloadManifest(itemID: item.id, seriesID: detail.seriesId, seasonID: detail.seasonId, quality: quality,
                                         route: plan.route, mediaSourceID: source.id,
                                         audioStreamIndex: plan.route == .transcode ? audio : nil,
-                                        playSessionID: info.playSessionId, state: .queued, createdAt: Date())
+                                        playSessionID: info.session?.rawValue, state: .queued, createdAt: Date())
         manifest.expectedBytes = plan.expectedBytes
         manifest.transcodeURL = plan.route == .transcode ? plan.url.absoluteString : nil
         manifest.versionID = versionID == nil ? nil : source.id
@@ -228,6 +228,15 @@ final class DownloadManager {
         }
     }
 
+    /// A download asks with the player's capabilities at the download's rung; the backend adds the
+    /// download profile.
+    private static func request(for backend: DownloadBackend, itemID: String, quality: StreamingQuality,
+                                versionID: String?, audioTrack: Int?) -> PlaybackRequest {
+        PlaybackRequest(itemID: itemID, userID: backend.userID,
+                        capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate),
+                        purpose: .download, versionID: versionID, audioTrack: audioTrack)
+    }
+
     /// Rewrites the stored transcode URL and play session from a new PlaybackInfo answer. A failed
     /// ask leaves the old values, so Retry still tries once.
     func refreshTranscode(itemID: String) async {
@@ -235,15 +244,15 @@ final class DownloadManager {
               let backend = backend(for: item.manifest), let baseURL = backend.baseURL,
               let profile = store.activeProfile else { return }
         let manifest = item.manifest
-        guard let info = try? await backend.playbackInfo(
-                  itemID: itemID, capabilities: .aetherEngine(maxStreamingBitrate: manifest.quality.maxStreamingBitrate),
-                  mediaSourceID: manifest.mediaSourceID, audioStreamIndex: manifest.audioStreamIndex),
-              let source = info.mediaSources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.mediaSources.first
+        guard let info = try? await backend.offer(Self.request(
+                  for: backend, itemID: itemID, quality: manifest.quality,
+                  versionID: manifest.mediaSourceID, audioTrack: manifest.audioStreamIndex)),
+              let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first
         else { return }
         let plan = DownloadPlanner.plan(itemID: itemID, source: source, quality: manifest.quality, runtimeTicks: manifest.runtimeTicks,
                                         audioStreamIndex: manifest.audioStreamIndex, baseURL: baseURL)
         guard plan.route == .transcode, store.activeProfile == profile else { return }
-        let session = info.playSessionId
+        let session = info.session?.rawValue
         try? store.update(itemID: itemID) {
             $0.transcodeURL = plan.url.absoluteString
             $0.playSessionID = session ?? $0.playSessionID

@@ -42,14 +42,16 @@ struct PrefetchedPlaybackInfoIdentityTests {
         var deviceID: String { "device" }
         private(set) var requestedItemIDs: [String] = []
 
-        func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
+        func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+            let itemID = request.itemID
             requestedItemIDs.append(itemID)
-            return try JSONDecoder().decode(
+            let response = try JSONDecoder().decode(
                 PlaybackInfoResponse.self,
                 from: Data(
                     #"{"MediaSources":[{"Id":"\#(itemID)","Container":"mkv","SupportsDirectPlay":true}],"PlaySessionId":"ps"}"#.utf8
                 )
             )
+            return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: self)
         }
 
         func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
@@ -65,7 +67,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
         func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
-        func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
+        func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
         func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
         func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
         func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
@@ -146,7 +148,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         vm.prefetchPlaybackInfo(for: "e5")
         await awaitPrefetch(vm)
 
-        #expect(vm.cachedPlaybackInfo?.matching("e5", quality: .original)?.mediaSources.first?.id == "e5")
+        #expect(vm.cachedPlaybackInfo?.matching("e5", quality: .original)?.sources.first?.id == "e5")
         #expect(vm.cachedPlaybackInfo?.matching("e6", quality: .original) == nil)
     }
 

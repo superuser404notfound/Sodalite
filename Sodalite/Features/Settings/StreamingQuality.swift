@@ -58,13 +58,6 @@ enum TranscodeCodecProbe {
     /// More than any master playlist; the fetch stops here whatever the server sends.
     static let fetchLimit = 64 * 1024
 
-    /// Only an HLS playlist is cheap to fetch. Under a policy without video transcoding Jellyfin answers
-    /// with a progressive stream (`stream.mkv`), whose fetch starts ffmpeg and never ends (Sodalite#191).
-    static func isPlaylist(transcodingPath: String) -> Bool {
-        let path = URLComponents(string: transcodingPath)?.path ?? transcodingPath
-        return path.lowercased().hasSuffix(".m3u8")
-    }
-
     /// Reads at most `fetchLimit` bytes, and nothing at all from a response that is not a playlist.
     static func fetchPlaylist(_ url: URL) async -> String? {
         var request = URLRequest(url: url)
@@ -99,23 +92,22 @@ enum TranscodeCodecProbe {
     @discardableResult
     static func run(itemID: String, userID: String, server: String?, mediaSourceID: String? = nil,
                     service: JellyfinPlaybackServiceProtocol, memory: TranscodeCodecMemory,
-                    resolve: (String) -> URL?, fetch: (URL) async -> String?) async -> String? {
+                    fetch: (URL) async -> String?) async -> String? {
         guard let server, memory.knownCodec(server: server) == nil,
               !memory.isUnanswerable(server: server, userID: userID) else { return nil }
         // Pinned to the source being played so the server picks no subtitle to burn in (see
         // `vodPlaybackInfoBody`).
-        guard let info = try? await service.getPlaybackInfo(
+        guard let offer = try? await service.offer(PlaybackRequest(
                 itemID: itemID, userID: userID,
                 capabilities: .aetherEngine(maxStreamingBitrate: probeCap), purpose: .stream,
-                mediaSourceID: mediaSourceID, audioStreamIndex: nil),
-              let path = info.mediaSources.first?.transcodingUrl else { return nil }
-        guard isPlaylist(transcodingPath: path) else {
+                versionID: mediaSourceID)),
+              let delivery = offer.sources.first?.transcodeDelivery else { return nil }
+        guard case .playlist(let url) = delivery else {
             memory.markUnanswerable(server: server, userID: userID)
             LogTap.shared.note("[Quality] \(server) offers this user no transcode playlist, probe off")
             return nil
         }
-        guard let url = resolve(path),
-              let master = await fetch(url),
+        guard let master = await fetch(url),
               let codec = videoCodec(fromMaster: master) else { return nil }
         memory.record(server: server, deliveredCodec: codec)
         LogTap.shared.note("[Quality] \(server) transcodes in \(codec) (probed)")

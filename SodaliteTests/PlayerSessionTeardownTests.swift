@@ -158,13 +158,11 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
             _events.append("kill:\(playSessionID)")
         }
     }
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose,
-                                  mediaSourceID: nil, audioStreamIndex: nil)
-    }
-    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        let cap = capabilities?.maxStreamingBitrate
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let itemID = request.itemID
+        let mediaSourceID = request.versionID
+        let audioStreamIndex = request.audioTrack
+        let cap = request.capabilities?.maxStreamingBitrate
         lock.withLock {
             _playbackInfoRequests.append(itemID)
             _requestedCaps.append(cap)
@@ -183,10 +181,11 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
             try await Task.sleep(for: .seconds(60))
         }
         let transcoding = mediaSourceID == nil ? transcodingURLWhenUnpinned.map { #","TranscodingUrl":"\#($0)""# } ?? "" : ""
-        return try JSONDecoder().decode(
+        let response = try JSONDecoder().decode(
             PlaybackInfoResponse.self,
             from: Data(#"{"MediaSources":[{"Id":"src-\#(itemID)","Container":"flac"\#(transcoding)}],"PlaySessionId":"ps-\#(itemID)"}"#.utf8)
         )
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID, using: self)
     }
 
     private struct NotUsed: Error {}
@@ -259,7 +258,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
         if let introsError { throw introsError }
         return introsByItem[itemID] ?? []
     }
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
     func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
     func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
@@ -271,6 +270,8 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
     }
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
-    func buildTranscodeURL(relativePath: String) -> URL? { nil }
+    /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
+    var transcodeBase: String?
+    func buildTranscodeURL(relativePath: String) -> URL? { transcodeBase.flatMap { URL(string: $0 + relativePath) } }
     func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
 }
