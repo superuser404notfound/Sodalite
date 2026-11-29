@@ -54,7 +54,7 @@ struct DownloadProgressSyncTests {
             m.progress = progress
             m.transition(to: .downloading)
             m.transition(to: .complete)
-            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8))
+            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
             try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }
@@ -89,7 +89,7 @@ struct DownloadProgressSyncTests {
             m.progress = DownloadLocalProgress(positionTicks: 900, played: false, lastPlayed: t0.addingTimeInterval(3600), lastSyncedAt: nil)
             m.transition(to: .downloading)
             m.transition(to: .complete)
-            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8))
+            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
             try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
             answers[id] = userData(100, played: false, last: "2027-01-15T08:00:00.0000000Z")
@@ -115,7 +115,7 @@ struct DownloadProgressSyncTests {
         m.progress = DownloadLocalProgress(positionTicks: 900, played: false, lastPlayed: t0, lastSyncedAt: nil)
         m.transition(to: .downloading)
         m.transition(to: .complete)
-        let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"a","Name":"x","Type":"Movie"}"#.utf8))
+        let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"a","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
         let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
         try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         let sync = DownloadProgressSync(store: store, service: FakeUserDataService(answers: [:]), userID: "u", now: { self.t0 })

@@ -156,51 +156,53 @@ struct JellyfinItemMappingTests {
         #expect(dto.carriesProviderID("tmdb.2"))
     }
 
-    /// A download whose detail fetch failed stores the item the page had. Everything the app reads
-    /// comes back from that file unchanged.
+    /// A download whose detail fetch failed stores the item the page had, and it comes back from
+    /// that file unchanged.
+    @MainActor
     @Test func theSnapshotFallbackKeepsWhatTheAppReads() throws {
+        let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
         for json in [Self.movieJSON, Self.episodeJSON, Self.trackJSON] {
             let item = try jellyfinItem(json)
-            #expect(JellyfinItemDTO(snapshotOf: item).toMediaItem() == item)
+            let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
+            #expect(try JSONDecoder().decode(DownloadSnapshot.self, from: data).item == item)
         }
     }
 
-    /// The stamp the fallback writes has three fractional digits, so a server date with seven comes
-    /// back within a millisecond, not to the tick.
-    @Test func theSnapshotFallbackKeepsSubSecondDatesToTheMillisecond() throws {
+    /// The snapshot stores `Date` itself now, so a server date with seven fractional digits comes
+    /// back exactly. The fallback through a re-built Jellyfin stamp kept three.
+    @MainActor
+    @Test func theSnapshotFallbackKeepsSubSecondDatesExactly() throws {
         let item = try jellyfinItem(#"""
         {"Id":"m","Name":"M","Type":"Movie",
          "PremiereDate":"2017-10-04T12:34:56.7891234Z","EndDate":"2017-10-05T01:02:03.0004567Z",
          "DateCreated":"2026-11-01T08:09:10.1234567Z","DateLastMediaAdded":"2026-11-02T08:09:10.9999999Z",
          "UserData":{"LastPlayedDate":"2026-10-01T20:00:00.5555555Z"}}
         """#)
-        let back = JellyfinItemDTO(snapshotOf: item).toMediaItem()
-        let pairs: [(Date?, Date?)] = [
-            (item.premiere, back.premiere), (item.ended, back.ended), (item.added, back.added),
-            (item.lastEpisodeAdded, back.lastEpisodeAdded),
-            (item.userState?.lastPlayed, back.userState?.lastPlayed),
-        ]
-        for (original, trip) in pairs {
-            let original = try #require(original)
-            let trip = try #require(trip)
-            #expect(abs(original.timeIntervalSince(trip)) < 0.001)
-        }
+        let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
+        let back = try JSONDecoder().decode(DownloadSnapshot.self, from: data).item
+        #expect(back.premiere == item.premiere)
+        #expect(back.ended == item.ended)
+        #expect(back.added == item.added)
+        #expect(back.lastEpisodeAdded == item.lastEpisodeAdded)
+        #expect(back.userState?.lastPlayed == item.userState?.lastPlayed)
     }
 
-    /// snapshot.json keeps the server's shape, so files from earlier builds and this one read alike.
+    /// New snapshots store the neutral item under version 2; the v1 server shape is pinned by
+    /// `DownloadSnapshotMigrationTests`.
     @MainActor
-    @Test func aSnapshotStoresTheServersShape() throws {
-        let dto = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(Self.episodeJSON.utf8))
+    @Test func aSnapshotStoresTheNeutralShape() throws {
+        let item = try jellyfinItem(Self.episodeJSON)
         let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
-        let data = try JSONEncoder().encode(DownloadSnapshot(item: dto, series: nil, season: nil, source: source))
+        let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
         let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let stored = try #require(object["item"] as? [String: Any])
-        #expect(stored["Id"] as? String == "ep-1")
-        #expect(stored["PremiereDate"] as? String == "2004-09-22")
+        #expect(object["version"] as? Int == 2)
+        #expect(stored["id"] as? String == "ep-1")
         #expect(object["series"] == nil)
 
         let back = try JSONDecoder().decode(DownloadSnapshot.self, from: data)
-        #expect(back.item == dto.toMediaItem())
+        #expect(back.item == item)
     }
 
     @Test func mediaItemCodableRoundTrips() throws {

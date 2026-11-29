@@ -105,48 +105,65 @@ struct DownloadManifest: Codable, Sendable, Equatable {
 
 /// What the player and the offline pages need to know about an item without a server.
 ///
-/// snapshot.json keeps the items as Jellyfin sent them, and they are mapped once when the file is
-/// read, so files written by earlier builds read as before.
+/// `snapshot.json`: what an item looked like when it was downloaded, the only metadata a download
+/// has offline. Written once when the download is created and never rewritten, so a file from an
+/// older build stays as that build wrote it.
+///
+/// Version 1 (no `version` key, every build up to 1.1.1) holds the Jellyfin item JSON as the server
+/// sent it. Version 2 holds `MediaItem` in its own `Codable` shape, which makes that shape a format
+/// on disk: `DownloadSnapshotMigrationTests` pins its fields.
 struct DownloadSnapshot: Codable, Sendable {
+    static let currentVersion = 2
+
+    /// The format the file was read in; a snapshot built in memory is the current one.
+    let version: Int
     let item: MediaItem
     let series: MediaItem?
     let season: MediaItem?
     /// The source as the LOCAL file carries it: for a transcode, only the streams that survived it.
     let source: PlaybackMediaSource
 
-    private let storedItem: JellyfinItemDTO
-    private let storedSeries: JellyfinItemDTO?
-    private let storedSeason: JellyfinItemDTO?
-
     private enum CodingKeys: String, CodingKey {
-        case item, series, season, source
+        case version, item, series, season, source
     }
 
-    init(item: JellyfinItemDTO, series: JellyfinItemDTO?, season: JellyfinItemDTO?, source: PlaybackMediaSource) {
-        storedItem = item
-        storedSeries = series
-        storedSeason = season
-        self.item = item.toMediaItem()
-        self.series = series?.toMediaItem()
-        self.season = season?.toMediaItem()
+    init(item: MediaItem, series: MediaItem?, season: MediaItem?, source: PlaybackMediaSource) {
+        self.init(version: Self.currentVersion, item: item, series: series, season: season, source: source)
+    }
+
+    private init(version: Int, item: MediaItem, series: MediaItem?, season: MediaItem?, source: PlaybackMediaSource) {
+        self.version = version
+        self.item = item
+        self.series = series
+        self.season = season
         self.source = source
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            item: try container.decode(JellyfinItemDTO.self, forKey: .item),
-            series: try container.decodeIfPresent(JellyfinItemDTO.self, forKey: .series),
-            season: try container.decodeIfPresent(JellyfinItemDTO.self, forKey: .season),
-            source: try container.decode(PlaybackMediaSource.self, forKey: .source)
-        )
+        let version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        let source = try container.decode(PlaybackMediaSource.self, forKey: .source)
+        if version == 1 {
+            let items = try JellyfinSnapshotItems(from: decoder)
+            self.init(version: 1, item: items.item, series: items.series, season: items.season, source: source)
+        } else {
+            self.init(
+                version: version,
+                item: try container.decode(MediaItem.self, forKey: .item),
+                series: try container.decodeIfPresent(MediaItem.self, forKey: .series),
+                season: try container.decodeIfPresent(MediaItem.self, forKey: .season),
+                source: source
+            )
+        }
     }
 
+    /// Always the current format: the items are held as `MediaItem` whatever the file was.
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(storedItem, forKey: .item)
-        try container.encodeIfPresent(storedSeries, forKey: .series)
-        try container.encodeIfPresent(storedSeason, forKey: .season)
+        try container.encode(Self.currentVersion, forKey: .version)
+        try container.encode(item, forKey: .item)
+        try container.encodeIfPresent(series, forKey: .series)
+        try container.encodeIfPresent(season, forKey: .season)
         try container.encode(source, forKey: .source)
     }
 }

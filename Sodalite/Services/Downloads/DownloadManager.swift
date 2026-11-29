@@ -44,8 +44,7 @@ protocol DownloadBackend: AnyObject {
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
     func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
-    /// As the server sent it, because that is the shape a download's snapshot keeps.
-    func itemDetail(itemID: String) async throws -> JellyfinItemDTO
+    func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
@@ -111,8 +110,7 @@ final class DownloadManager {
             : probe
         guard let source = info.mediaSources.first(where: { $0.id == first.id }) ?? info.mediaSources.first else { throw DownloadEnqueueError.noSource }
 
-        let fetched = try? await backend.itemDetail(itemID: item.id)
-        let detail = fetched?.toMediaItem() ?? item
+        let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
         // Read after the PlaybackInfo round trip, which waited for a LAN address to prove itself;
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
@@ -126,8 +124,8 @@ final class DownloadManager {
             throw DownloadEnqueueError.noSpace
         }
 
-        var series: JellyfinItemDTO?
-        var season: JellyfinItemDTO?
+        var series: MediaItem?
+        var season: MediaItem?
         if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
         if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
 
@@ -148,7 +146,7 @@ final class DownloadManager {
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }
-        let created = try store.create(manifest, snapshot: DownloadSnapshot(item: fetched ?? JellyfinItemDTO(snapshotOf: item), series: series, season: season, source: plan.localSource))
+        let created = try store.create(manifest, snapshot: DownloadSnapshot(item: detail, series: series, season: season, source: plan.localSource))
 
         await fetchSidecars(plan: plan, item: created, profile: profile, backend: backend)
         await fetchArtwork(for: detail, into: created.directory, backend: backend)

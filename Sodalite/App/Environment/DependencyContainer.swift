@@ -673,7 +673,8 @@ final class DependencyContainer {
             internalURL: internalURL,
             externalURL: externalURL,
             version: current.version,
-            kind: current.kind
+            kind: current.kind,
+            backend: current.backend
         )
         servers[idx] = updated
         let data = try JSONEncoder().encode(servers)
@@ -711,7 +712,8 @@ final class DependencyContainer {
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             version: info.version,
-            kind: info.kind
+            kind: info.kind,
+            backend: server.backend
         )
         try? updateKnownServer(updated)
         // A server stored before Emby support carries no kind; the first answer that names one wins.

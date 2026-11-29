@@ -140,7 +140,7 @@ struct DownloadHomeServerTests {
             manifest.progress = DownloadLocalProgress(positionTicks: 5, played: false, lastPlayed: Date(), lastSyncedAt: nil)
             manifest.transition(to: .downloading)
             manifest.transition(to: .complete)
-            let item = JellyfinItemDTO(snapshotOf: movie(id, server: origin))
+            let item = movie(id, server: origin)
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
             try store.create(manifest, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }

@@ -34,16 +34,10 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
     }
 
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
-        try await Self.itemDetailDTO(client: client, userID: userID, itemID: itemID).toMediaItem()
-    }
-
-    /// The detail as the server sent it, for the one caller that stores that shape: a download's
-    /// snapshot.
-    static func itemDetailDTO(client: JellyfinClient, userID: String, itemID: String) async throws -> JellyfinItemDTO {
         try await client.request(
             endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
             responseType: JellyfinItemDTO.self
-        )
+        ).toMediaItem()
     }
 
     func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] {

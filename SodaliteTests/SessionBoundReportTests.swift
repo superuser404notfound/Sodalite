@@ -212,7 +212,7 @@ struct SessionBoundReportTests {
                                      mediaSourceID: "src", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: t0)
             m.transition(to: .downloading)
             m.transition(to: .complete)
-            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8))
+            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
             try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }
