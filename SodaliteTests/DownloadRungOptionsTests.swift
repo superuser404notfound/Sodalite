@@ -58,7 +58,7 @@ struct DownloadRungOptionsTests {
     /// Sodalite#200 follow-up (AJPerez): the dialog offers the rungs of the version the page has
     /// selected, sized from that version, not one Original per version with unnamed rungs below.
     @Test func theRungsAreSizedFromTheSelectedVersion() throws {
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"""
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(#"""
             {"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":36000000000,"MediaSources":[
              {"Id":"remux","Name":"Remux","Size":30000,"Bitrate":30000000},
              {"Id":"uhd","Name":"UHD","Size":9000,"Bitrate":3000000}]}

@@ -7,10 +7,9 @@ import Testing
 @Suite("Session-bound reports", .serialized)
 @MainActor
 struct SessionBoundReportTests {
-    private func track(_ id: String, serverID: String? = nil) throws -> JellyfinItem {
+    private func track(_ id: String, serverID: String? = nil) throws -> MediaItem {
         let server = serverID.map { #","ServerId":"\#($0)""# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Audio"\#(server)}"#.utf8)
         )
     }
@@ -28,7 +27,7 @@ struct SessionBoundReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: parent,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" },
             bindActiveReporter: { let bound = box.current; return { bound } }
         )
@@ -50,7 +49,7 @@ struct SessionBoundReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: active,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" },
             isRoutable: { $0.serverID != "gone" }
         )
@@ -78,8 +77,8 @@ struct SessionBoundReportTests {
         container.verifiesServerIdentity = false
         let serverA = JellyfinServer(id: "a", name: "A", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil)
         let serverB = JellyfinServer(id: "b", name: "B", internalURL: URL(string: "http://b.lan:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"a"}"#.utf8))
-        let child = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"child","Name":"C","ServerId":"b"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"a"}"#.utf8))
+        let child = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"child","Name":"C","ServerId":"b"}"#.utf8))
         try container.saveSession(server: serverA, user: parent, token: "tok-parent")
         let reporter = container.boundPlaybackReporter()
         // Built per report from the session as it is then, never the live service (R-W2-1).
@@ -104,7 +103,7 @@ struct SessionBoundReportTests {
         )
         container.verifiesServerIdentity = false
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-old")
         let reporter = container.boundPlaybackReporter()
 
@@ -134,7 +133,7 @@ struct SessionBoundReportTests {
             return .matches
         }
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-parent")
         #expect(container.jellyfinClient.verifiedBaseURL == nil)
 
@@ -165,7 +164,7 @@ struct SessionBoundReportTests {
         )
         container.verifiesServerIdentity = false
         let serverA = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: serverA, user: parent, token: "tok-parent")
         container.musicPlaybackCoordinator.play(queue: [try track("A")], startAt: 0)
         await waitFor { http.sent.contains { $0.path == "/Items/A/PlaybackInfo" } }
@@ -187,7 +186,7 @@ struct SessionBoundReportTests {
         let container = DependencyContainer(keychainService: keychain)
         container.verifiesServerIdentity = false
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-parent")
         container.musicPlaybackCoordinator.play(queue: [try track("A")], startAt: 0)
         #expect(container.musicPlaybackCoordinator.currentItem != nil)
@@ -213,7 +212,7 @@ struct SessionBoundReportTests {
                                      mediaSourceID: "src", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: t0)
             m.transition(to: .downloading)
             m.transition(to: .complete)
-            let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8))
+            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
             try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }

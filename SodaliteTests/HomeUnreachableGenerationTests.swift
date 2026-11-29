@@ -15,14 +15,14 @@ struct HomeUnreachableGenerationTests {
         }
 
         private func pause() async { if slow { try? await Task.sleep(for: .seconds(2)) } }
-        private var empty: JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        private var empty: Page<MediaItem> { .init(items: [], total: 0) }
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { await pause(); return empty }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { await pause(); return empty }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { await pause(); return empty }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { await pause(); return [] }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { await pause(); return [] }
-        func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { await pause(); return empty }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { await pause(); return empty }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { await pause(); return empty }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { await pause(); return [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { await pause(); return [] }
+        func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
@@ -36,7 +36,7 @@ struct HomeUnreachableGenerationTests {
         ]
         let vm = HomeViewModel(
             libraryService: active,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u", serverID: "a-\(UUID().uuidString)", sources: sources)
         vm.secondaryDeadline = .milliseconds(300)
 

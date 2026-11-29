@@ -23,7 +23,7 @@ struct ReplacedEpisodeRecoveryTests {
         number: Int?,
         seasonNumber: Int? = 1,
         locationType: String? = nil
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var fields = ["\"Id\":\"\(id)\"", "\"Name\":\"Episode\"", "\"Type\":\"Episode\""]
         if let locationType { fields.append("\"LocationType\":\"\(locationType)\"") }
         if let seriesID { fields.append("\"SeriesId\":\"\(seriesID)\"") }
@@ -31,25 +31,25 @@ struct ReplacedEpisodeRecoveryTests {
         if let number { fields.append("\"IndexNumber\":\(number)") }
         if let seasonNumber { fields.append("\"ParentIndexNumber\":\(seasonNumber)") }
         let json = "{\(fields.joined(separator: ","))}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func season(id: String, number: Int) throws -> JellyfinItem {
+    private func season(id: String, number: Int) throws -> MediaItem {
         let json = "{\"Id\":\"\(id)\",\"Name\":\"Season\",\"Type\":\"Season\",\"IndexNumber\":\(number)}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     /// Answers exactly what a server would: an unknown season id is a failure, not an empty list.
     private struct Catalog: EpisodeCatalogQuerying {
-        var seasons: [JellyfinItem] = []
-        var episodesBySeason: [String: [JellyfinItem]] = [:]
+        var seasons: [MediaItem] = []
+        var episodesBySeason: [String: [MediaItem]] = [:]
 
-        func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] {
+        func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] {
             guard !seasons.isEmpty else { throw APIError.httpError(statusCode: 404, data: nil) }
             return seasons
         }
 
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] {
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] {
             guard let list = episodesBySeason[seasonID] else {
                 throw APIError.httpError(statusCode: 404, data: nil)
             }

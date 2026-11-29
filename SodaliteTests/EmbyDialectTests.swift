@@ -87,7 +87,7 @@ struct EmbyDialectTests {
 
     @Test("an episode in progress stays out of Next Up and is all Resume keeps")
     func inProgressSplit() {
-        let response = JellyfinItemsResponse(items: [
+        let response = JellyfinItemsResponseDTO(items: [
             episode("started", series: "s", position: 250_000_000),
             episode("fresh", series: "s", position: 0),
             episode("none", series: "s", position: nil),
@@ -120,20 +120,19 @@ struct EmbyDialectTests {
     @Test("intro and credits markers become skip segments")
     func markers() throws {
         let chapters = try decodeChapters(Self.markerChapters)
-        let segments = EpisodeSegments(embyChapters: chapters, runTimeTicks: 900_230_000)
-        #expect(segments.intro?.startTicks == 50_000_000)
-        #expect(segments.intro?.endTicks == 200_000_000)
-        #expect(segments.outro?.startTicks == 800_000_000)
-        #expect(segments.outro?.endTicks == 900_230_000)
+        let segments = SkipSegments(embyChapters: chapters, runTimeTicks: 900_230_000)
+        #expect(segments.intro == Duration.seconds(5)..<Duration.seconds(20))
+        #expect(segments.credits?.lowerBound == .seconds(80))
+        #expect(segments.credits?.upperBound == Duration(jellyfinTicks: 900_230_000))
         #expect(segments.recap == nil)
     }
 
     @Test("no intro without both ends, no credits without a runtime")
     func incompleteMarkers() throws {
         let chapters = try decodeChapters(#"[{"StartPositionTicks":50000000,"MarkerType":"IntroStart","ChapterIndex":0},{"StartPositionTicks":800000000,"MarkerType":"CreditsStart","ChapterIndex":1}]"#)
-        let segments = EpisodeSegments(embyChapters: chapters, runTimeTicks: nil)
+        let segments = SkipSegments(embyChapters: chapters, runTimeTicks: nil)
         #expect(segments.intro == nil)
-        #expect(segments.outro == nil)
+        #expect(segments.credits == nil)
     }
 
     @Test("markers stay out of the chapter menu and images keep Emby's index")
@@ -207,11 +206,11 @@ struct EmbyDialectTests {
         try JSONDecoder().decode([ChapterInfo].self, from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, series: String?, position: Int64? = nil) -> JellyfinItem {
+    private func episode(_ id: String, series: String?, position: Int64? = nil) -> JellyfinItemDTO {
         var json = #"{"Id":"\#(id)","Name":"E\#(id)","Type":"Episode""#
         if let series { json += #","SeriesId":"\#(series)""# }
         if let position { json += #","UserData":{"PlaybackPositionTicks":\#(position)}"# }
         json += "}"
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(json.utf8))
     }
 }

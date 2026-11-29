@@ -4,14 +4,10 @@ import Testing
 
 @Suite("Skip segment resolver")
 struct SkipSegmentResolverTests {
-    private func segment(_ type: SegmentType, _ start: Double, _ end: Double) -> MediaSegment {
-        MediaSegment(
-            id: "\(type.rawValue)-\(start)",
-            itemId: "item",
-            type: type,
-            startTicks: Int64(start * 10_000_000),
-            endTicks: Int64(end * 10_000_000)
-        )
+    private enum SegmentType { case intro, recap, commercial }
+
+    private func segment(_ type: SegmentType, _ start: Double, _ end: Double) -> Range<Duration> {
+        Duration.seconds(start)..<Duration.seconds(end)
     }
 
     @Test("nothing is skippable without markers")

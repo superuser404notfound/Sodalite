@@ -27,7 +27,7 @@ struct CachedDataTests {
         let identity = CacheIdentity(serverID: "s1", userID: "u1")
         cache.setHomeFeed(
             [HomeRowData(type: .continueWatching, items: [
-                JellyfinItem(seriesStub: "m1", name: "A film with a name long enough to weigh something")
+                MediaItem(seriesStub: "m1", name: "A film with a name long enough to weigh something")
             ])],
             libraries: [],
             identity: identity

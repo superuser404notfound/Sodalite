@@ -9,26 +9,26 @@ struct CombinedLiveTVTests {
         var delay: Duration = .zero
         var fail = false
         struct NotUsed: Error {}
-        func getChannels(userID: String, startIndex: Int, limit: Int, filter: GuideFilter) async throws -> LiveTvChannelsResponse {
+        func getChannels(userID: String, startIndex: Int, limit: Int, filter: GuideFilter) async throws -> ChannelPage {
             if delay > .zero { try? await Task.sleep(for: delay) }
             if fail { throw URLError(.cannotConnectToHost) }
             let items = try (0..<channelCount).map { i in
-                try JSONDecoder().decode(JellyfinChannel.self, from: Data(#"{"Id":"c\#(i)","Name":"C\#(i)"}"#.utf8))
+                try JSONDecoder().decode(Channel.self, from: Data(#"{"Id":"c\#(i)","Name":"C\#(i)"}"#.utf8))
             }
-            return LiveTvChannelsResponse(items: items, totalRecordCount: items.count)
+            return ChannelPage(items: items, totalRecordCount: items.count)
         }
-        func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram] { [] }
-        func getGuideInfo() async throws -> JellyfinGuideInfo { throw NotUsed() }
-        func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
+        func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] { [] }
+        func getGuideInfo() async throws -> GuideRange { throw NotUsed() }
+        func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [Program] { [] }
         func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-        func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
-        func getTimers() async throws -> [LiveTvTimer] { [] }
-        func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
+        func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
+        func getTimers() async throws -> [RecordingTimer] { [] }
+        func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
         func createTimer(programID: String) async throws {}
         func cancelTimer(timerID: String) async throws {}
         func createSeriesTimer(programID: String) async throws {}
         func cancelSeriesTimer(timerID: String) async throws {}
-        func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
+        func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program] { [] }
     }
 
     private func source(_ id: String, _ live: FakeLive, active: Bool) -> LiveTVSource {
@@ -73,11 +73,11 @@ struct CombinedLiveTVTests {
     }
 
     @Test func channelsAndProgramsDecodeTheirServer() throws {
-        let channel = try JSONDecoder().decode(JellyfinChannel.self, from: Data(
+        let channel = try JSONDecoder().decode(Channel.self, from: Data(
             #"{"Id":"c","Name":"C","ServerId":"srv-b"}"#.utf8))
-        let program = try JSONDecoder().decode(JellyfinProgram.self, from: Data(
+        let program = try JSONDecoder().decode(Program.self, from: Data(
             #"{"Id":"p","Name":"P","ServerId":"srv-b"}"#.utf8))
-        let bare = try JSONDecoder().decode(JellyfinChannel.self, from: Data(#"{"Id":"c","Name":"C"}"#.utf8))
+        let bare = try JSONDecoder().decode(Channel.self, from: Data(#"{"Id":"c","Name":"C"}"#.utf8))
         #expect(channel.serverID == "srv-b")
         #expect(program.serverID == "srv-b")
         #expect(bare.serverID == nil)

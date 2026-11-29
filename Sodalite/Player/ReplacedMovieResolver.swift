@@ -4,7 +4,7 @@ import Foundation
 /// and a provider-id search to find what took its place. A narrow face on the item service so the
 /// resolver is exercised without the rest of it.
 protocol MovieCatalogQuerying: Sendable {
-    func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse
+    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem>
     /// Resolves a library item across several external ids (tmdb, then tvdb/imdb fallbacks). Jellyfin
     /// cannot filter by provider id, so `searchTerm` narrows the candidates and each one is verified
     /// against the ids; nil means no candidate carried them, which is NOT proof of absence when the title
@@ -14,9 +14,9 @@ protocol MovieCatalogQuerying: Sendable {
         tmdbID: Int?,
         tvdbID: Int?,
         imdbID: String?,
-        includeItemTypes: [ItemType],
+        kinds: [MediaKind],
         searchTerm: String?
-    ) async throws -> JellyfinItem?
+    ) async throws -> MediaItem?
 }
 
 /// Radarr upgrades a movie the same way Sonarr upgrades an episode, and because Jellyfin ids an item by
@@ -33,8 +33,8 @@ struct ReplacedMovieResolver: Sendable {
     /// Candidate cap for the title search; the same order of magnitude the provider-id lookup uses.
     private static let candidateLimit = 20
 
-    func replacement(for stale: JellyfinItem) async -> JellyfinItem? {
-        guard stale.type == .movie else { return nil }
+    func replacement(for stale: MediaItem) async -> MediaItem? {
+        guard stale.kind == .movie else { return nil }
         // A failed query throws and lands here as nil, which is not the same answer as an empty result:
         // only a query that came back and did NOT contain the id proves the id is gone.
         guard let stillListed = try? await isStillListed(stale.id), !stillListed else { return nil }
@@ -49,18 +49,18 @@ struct ReplacedMovieResolver: Sendable {
         let response = try await service.getCollectionItems(
             userID: userID,
             // Presence check only: the response is scanned for the id and thrown away.
-            query: ItemQuery(ids: [id], limit: 1, fields: .minimal)
+            query: MediaQuery(ids: [id], page: .first(1), fields: .minimal)
         )
         return response.items.contains { $0.id == id }
     }
 
-    private func matchByProviderIDs(_ stale: JellyfinItem) async throws -> JellyfinItem? {
+    private func matchByProviderIDs(_ stale: MediaItem) async throws -> MediaItem? {
         try await service.findByProviderIDs(
             userID: userID,
             tmdbID: stale.tmdbID,
             tvdbID: stale.tvdbID,
             imdbID: stale.imdbID,
-            includeItemTypes: [.movie],
+            kinds: [.movie],
             searchTerm: stale.name
         )
     }
@@ -68,14 +68,14 @@ struct ReplacedMovieResolver: Sendable {
     /// Fallback for a snapshot that carries no external ids (a slim Home row does not): same title, same
     /// production year, and only when exactly ONE candidate matches. An ambiguous library keeps its error
     /// rather than playing a different film.
-    private func uniqueTitleMatch(for stale: JellyfinItem) async throws -> JellyfinItem? {
+    private func uniqueTitleMatch(for stale: MediaItem) async throws -> MediaItem? {
         guard let year = stale.productionYear else { return nil }
         let response = try await service.getCollectionItems(
             userID: userID,
-            query: ItemQuery(
-                includeItemTypes: [.movie],
-                limit: Self.candidateLimit,
-                searchTerm: stale.name,
+            query: MediaQuery(
+                kinds: [.movie],
+                page: .first(Self.candidateLimit),
+                search: stale.name,
                 // The match is returned to a live player session, so it needs the playback fields.
                 fields: .detail
             )
@@ -93,15 +93,15 @@ struct ReplacedMovieResolver: Sendable {
 /// movie by its external ids. Nothing else is resolvable, and nothing else is guessed at.
 enum ReplacedItemResolver {
     static func replacement(
-        for stale: JellyfinItem,
+        for stale: MediaItem,
         episodes: EpisodeCatalogQuerying,
         movies: MovieCatalogQuerying?,
         userID: String
-    ) async -> JellyfinItem? {
+    ) async -> MediaItem? {
         if stale.seriesId != nil {
             return await ReplacedEpisodeResolver(service: episodes, userID: userID).replacement(for: stale)
         }
-        guard stale.type == .movie, let movies else { return nil }
+        guard stale.kind == .movie, let movies else { return nil }
         return await ReplacedMovieResolver(service: movies, userID: userID).replacement(for: stale)
     }
 }

@@ -47,7 +47,7 @@ struct LiveTVTabView: View {
     /// secondary is not preceded by a throwaway build against the active server.
     @State private var rememberedLoadedFor: ProfileKey?
     /// The signed-in user on a secondary source, for its rights (nil on the active one).
-    @State private var sessionUser: JellyfinUser?
+    @State private var sessionUser: UserProfile?
     @State private var isServerPickerPresented = false
 
     private enum LiveTVSection { case overview, guide, recordings }

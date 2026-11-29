@@ -18,25 +18,25 @@ struct HomeForegroundRefreshTests {
     /// Counts what the fan-out asks for, so "did it refetch" is an observation rather than a guess.
     final class CountingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         private(set) var resumeCalls = 0
-        let resumeItems: [JellyfinItem]
+        let resumeItems: [MediaItem]
 
-        init(resumeItems: [JellyfinItem]) {
+        init(resumeItems: [MediaItem]) {
             self.resumeItems = resumeItems
         }
 
         struct Unused: Error {}
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             resumeCalls += 1
-            return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
+            return Page<MediaItem>(items: resumeItems, total: resumeItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { throw Unused() }
     }
 
@@ -52,7 +52,7 @@ struct HomeForegroundRefreshTests {
     private func makeViewModel(service: CountingService, identity: CacheIdentity) -> HomeViewModel {
         HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: identity.userID,
             serverID: identity.serverID
         )
@@ -65,7 +65,7 @@ struct HomeForegroundRefreshTests {
         let identity = makeIdentity()
         defer { forget(identity) }
 
-        let service = CountingService(resumeItems: [JellyfinItem(seriesStub: "m1", name: "m1")])
+        let service = CountingService(resumeItems: [MediaItem(seriesStub: "m1", name: "m1")])
         let viewModel = makeViewModel(service: service, identity: identity)
         await viewModel.loadContent()
         #expect(service.resumeCalls == 1, "precondition: the first load fetched")
@@ -86,7 +86,7 @@ struct HomeForegroundRefreshTests {
         let identity = makeIdentity()
         defer { forget(identity) }
 
-        let service = CountingService(resumeItems: [JellyfinItem(seriesStub: "m1", name: "m1")])
+        let service = CountingService(resumeItems: [MediaItem(seriesStub: "m1", name: "m1")])
         let viewModel = makeViewModel(service: service, identity: identity)
         await viewModel.loadContent()
 
@@ -140,7 +140,7 @@ struct HomeForegroundRefreshTests {
         let identity = makeIdentity()
         defer { forget(identity) }
 
-        let service = CountingService(resumeItems: [JellyfinItem(seriesStub: "m1", name: "m1")])
+        let service = CountingService(resumeItems: [MediaItem(seriesStub: "m1", name: "m1")])
         let viewModel = makeViewModel(service: service, identity: identity)
         await viewModel.loadContent()
         viewModel.lastLoadedAt = Date(
@@ -186,7 +186,7 @@ struct HomeForegroundRefreshTests {
         let identity = makeIdentity()
         defer { forget(identity) }
 
-        let service = CountingService(resumeItems: [JellyfinItem(seriesStub: "m1", name: "m1")])
+        let service = CountingService(resumeItems: [MediaItem(seriesStub: "m1", name: "m1")])
         let viewModel = makeViewModel(service: service, identity: identity)
         await viewModel.loadContent()
         #expect(service.resumeCalls == 1, "precondition: the first load fetched")

@@ -4,8 +4,8 @@ import Testing
 
 @MainActor
 struct CombinedHomeModelTests {
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func cardFieldsCarryWhatTheMergerSortsAndDedupesBy() {
@@ -16,7 +16,8 @@ struct CombinedHomeModelTests {
 
     @Test func itemDecodesDateCreated() throws {
         let decoded = try item(#"{"Id":"a","Name":"A","Type":"Movie","DateCreated":"2026-09-01T10:00:00.0000000Z"}"#)
-        #expect(decoded.dateCreated == "2026-09-01T10:00:00.0000000Z")
+        #expect(decoded.added == ISODateParser.parse("2026-09-01T10:00:00.0000000Z"))
+        #expect(decoded.added != nil)
     }
 
     @Test func sameIdOnTwoServersSurvivesTheRowDedupe() throws {

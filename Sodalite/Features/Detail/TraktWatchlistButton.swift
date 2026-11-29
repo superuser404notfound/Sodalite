@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Adds the title to the Trakt watchlist or takes it off. Only shown while Trakt is connected.
 struct TraktWatchlistButton: View {
-    let item: JellyfinItem
+    let item: MediaItem
 
     @Environment(\.dependencies) private var dependencies
     @State private var errorText: String?

@@ -6,10 +6,9 @@ import Foundation
 /// rules get their own tests (Sodalite#57).
 @MainActor
 struct PersonLibraryTests {
-    private func person(_ id: String, _ name: String, tmdb: Int? = nil) throws -> JellyfinItem {
+    private func person(_ id: String, _ name: String, tmdb: Int? = nil) throws -> MediaItem {
         let providers = tmdb.map { #","ProviderIds":{"Tmdb":"\#($0)"}"# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(name)","Type":"Person"\#(providers)}"#.utf8)
         )
     }
@@ -111,7 +110,7 @@ struct PersonLibraryTests {
         #expect(!results.isEmpty)
         #expect(spy.queries.count == 3)
         #expect(spy.queries.allSatisfy { $0.personIDs == ["p1"] })
-        #expect(spy.queries.allSatisfy { $0.limit == PersonLibrary.rowLimit })
+        #expect(spy.queries.allSatisfy { $0.page.limit == PersonLibrary.rowLimit })
     }
 
     /// One failing row must not take the other two with it.
@@ -165,10 +164,10 @@ struct PersonLibraryTests {
         let spy = ItemsSpy()
         _ = await PersonLibrary.load(itemService: spy, userID: "u", personID: "p1")
 
-        let episodeQuery = spy.queries.first { $0.includeItemTypes == [.episode] }
+        let episodeQuery = spy.queries.first { $0.kinds == [.episode] }
         #expect(episodeQuery?.isMissing == false)
         // IsMissing is an episode filter; sending it on the other two would be noise.
-        #expect(spy.queries.filter { $0.includeItemTypes != [.episode] }.allSatisfy { $0.isMissing == nil })
+        #expect(spy.queries.filter { $0.kinds != [.episode] }.allSatisfy { $0.isMissing == nil })
     }
 
     @Test func locationTypeDecodesFromTheServerField() throws {
@@ -177,47 +176,46 @@ struct PersonLibraryTests {
         #expect(try !item("c", type: "Episode").isVirtual)
     }
 
-    private func item(_ id: String, type: String, locationType: String? = nil) throws -> JellyfinItem {
+    private func item(_ id: String, type: String, locationType: String? = nil) throws -> MediaItem {
         let location = locationType.map { #","LocationType":"\#($0)""# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"\#(location)}"#.utf8)
         )
     }
 
     final class ItemsSpy: JellyfinItemServiceProtocol, @unchecked Sendable {
-        var persons: [JellyfinItem] = []
+        var persons: [MediaItem] = []
         var throwOnPersonSearch = false
         var personSearches: [String] = []
-        var itemsByType: [ItemType: [JellyfinItem]] = [:]
-        var throwForTypes: Set<ItemType> = []
-        var queries: [ItemQuery] = []
-        var details: [String: JellyfinItem] = [:]
+        var itemsByType: [MediaKind: [MediaItem]] = [:]
+        var throwForTypes: Set<MediaKind> = []
+        var queries: [MediaQuery] = []
+        var details: [String: MediaItem] = [:]
 
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
             guard let item = details[itemID] else { throw Boom() }
             return item
         }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw Boom() }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw Boom() }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw Boom() }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse { throw Boom() }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw Boom() }
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw Boom() }
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw Boom() }
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw Boom() }
         func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {}
         func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {}
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)
-            let type = query.includeItemTypes?.first
+            let type = query.kinds?.first
             if let type, throwForTypes.contains(type) { throw Boom() }
             let items = type.flatMap { itemsByType[$0] } ?? []
-            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+            return Page<MediaItem>(items: items, total: items.count)
         }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
-        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] {
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
+        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] {
             personSearches.append(name)
             if throwOnPersonSearch { throw Boom() }
             return persons

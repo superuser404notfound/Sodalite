@@ -9,15 +9,15 @@ import Foundation
 @MainActor
 struct ServerShapedCollectionsTests {
 
-    private func item(_ id: String, type: String = "BoxSet", ratio: Double? = nil, primary: Bool = true) -> JellyfinItem {
+    private func item(_ id: String, type: String = "BoxSet", ratio: Double? = nil, primary: Bool = true) -> MediaItem {
         var fields = ["\"Id\":\"\(id)\"", "\"Name\":\"\(id)\"", "\"Type\":\"\(type)\""]
         if let ratio { fields.append("\"PrimaryImageAspectRatio\":\(ratio)") }
         if primary { fields.append("\"ImageTags\":{\"Primary\":\"t\"}") }
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields.joined(separator: ","))}".utf8))
+        return try! JSONDecoder().decodeJellyfinItem(from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
-    private func library(_ id: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type)
     }
 
     // MARK: Card shape
@@ -94,9 +94,9 @@ struct ServerShapedCollectionsTests {
 
     @Test func shelfQueryKeepsServerOrderAndScope() {
         let query = HomeViewModel.collectionShelfQuery(libraryID: "c1")
-        #expect(query.parentID == "c1")
+        #expect(query.parent == "c1")
         #expect(query.sort.isEmpty)
-        #expect(query.includeItemTypes == nil)
+        #expect(query.kinds == nil)
         #expect(query.recursive)
     }
 
@@ -105,8 +105,8 @@ struct ServerShapedCollectionsTests {
         #expect(MyMediaLibraries.scopesCollections(a, among: [a, b]))
         #expect(!MyMediaLibraries.scopesCollections(a, among: [a]))
         let scoped = MyMediaLibraries.gridQuery(for: a, grouping: .system, scopesCollections: true)
-        #expect(scoped.parentID == "c1")
-        #expect(MyMediaLibraries.gridQuery(for: a, grouping: .system).parentID == nil)
+        #expect(scoped.parent == "c1")
+        #expect(MyMediaLibraries.gridQuery(for: a, grouping: .system).parent == nil)
     }
 
     // MARK: Collection page

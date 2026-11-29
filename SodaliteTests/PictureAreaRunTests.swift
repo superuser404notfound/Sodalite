@@ -42,8 +42,7 @@ private func letterboxed() -> CGImage {
 @MainActor
 struct PictureAreaRunTests {
     private func makeViewModel(cacheFile: URL) throws -> PlayerViewModel {
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self,
+        let item = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"m1","Name":"m1","Type":"Movie","ServerId":"srv","RunTimeTicks":72000000000}"#.utf8))
         let vm = PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: RecordingPlaybackService(), userID: "user",

@@ -385,13 +385,13 @@ struct ProfileSettingsView: View {
         do {
             // switchToUser drops the image cache itself; filter pages need no wipe, they carry the identity that fetched them.
             try dependencies.switchToUser(user, server: server)
-            let jf = JellyfinUser(
+            let jf = UserProfile(
                 id: user.id,
                 name: user.name,
                 serverID: server.id,
                 hasPassword: nil,
-                primaryImageTag: user.imageTag,
-                policy: nil
+                avatar: user.avatar,
+                permissions: nil
             )
             // Read the server back rather than reusing AppState's copy: an iCloud record applied
             // since this screen opened may have changed its URL slots (Sodalite#45).

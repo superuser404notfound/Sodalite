@@ -2,14 +2,14 @@ import Foundation
 
 /// The channels a live session zaps through, in the server's order, which is the guide's (Sodalite#173).
 struct LiveChannelLineup: Equatable, Sendable {
-    let channels: [JellyfinChannel]
+    let channels: [Channel]
 
     func contains(_ channelID: String) -> Bool {
         channels.contains { $0.id == channelID }
     }
 
     /// Wraps at both ends, like a TV. Nil when there is nowhere to go.
-    func neighbour(of channelID: String, offset: Int) -> JellyfinChannel? {
+    func neighbour(of channelID: String, offset: Int) -> Channel? {
         guard channels.count > 1,
               let index = channels.firstIndex(where: { $0.id == channelID }) else { return nil }
         let count = channels.count
@@ -18,7 +18,7 @@ struct LiveChannelLineup: Equatable, Sendable {
     }
 
     /// The same step over the lineup without `skipped` (Sodalite#175: the channels other multiview tiles show).
-    func neighbour(of channelID: String, offset: Int, skipping skipped: Set<String>) -> JellyfinChannel? {
+    func neighbour(of channelID: String, offset: Int, skipping skipped: Set<String>) -> Channel? {
         guard !skipped.isEmpty else { return neighbour(of: channelID, offset: offset) }
         let remaining = LiveChannelLineup(channels: channels.filter { $0.id == channelID || !skipped.contains($0.id) })
         return remaining.neighbour(of: channelID, offset: offset)

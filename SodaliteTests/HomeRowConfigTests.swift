@@ -8,8 +8,8 @@ import Foundation
 /// and that a saved layout never gets the default applied behind its back.
 @MainActor
 struct HomeRowConfigTests {
-    private func library(_ id: String, _ name: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: name, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ name: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: name, collectionType: type)
     }
 
     /// Reconciling the fresh-install default against a multi-library server must equal what

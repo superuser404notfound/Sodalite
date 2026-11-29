@@ -55,8 +55,8 @@ struct CredentialsWaitForVerifiedRouteTests {
     private let externalURL = URL(string: "https://jf.example.com")!
     private let meJSON = Data(#"{"Id":"user-a","Name":"Parent","ServerId":"0f1e2d3c4b5a69788796a5b4c3d2e1f0"}"#.utf8)
 
-    private func user() throws -> JellyfinUser {
-        try JSONDecoder().decode(JellyfinUser.self, from: meJSON)
+    private func user() throws -> UserProfile {
+        try JSONDecoder().decode(UserProfile.self, from: meJSON)
     }
 
     private func container(
@@ -131,11 +131,11 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
 
-        let early = try #require(container.jellyfinImageService.imageURL(itemID: "item", tag: "t"))
+        let early = try #require(container.artworkService.imageURL(itemID: "item", tag: "t"))
         #expect(!early.absoluteString.contains("token-a"))
 
         await container.routeResolveTask?.value
-        let later = try #require(container.jellyfinImageService.imageURL(itemID: "item", tag: "t"))
+        let later = try #require(container.artworkService.imageURL(itemID: "item", tag: "t"))
         #expect(later.absoluteString.contains("api_key=token-a-0123456789"))
     }
 

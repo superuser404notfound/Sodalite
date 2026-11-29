@@ -31,25 +31,25 @@ nonisolated enum HomeUpcoming {
     }
 
     /// Watched episodes, newest first. Only `SeriesId` is read, which every item carries.
-    static func recentlyPlayedQuery() -> ItemQuery {
-        ItemQuery(
-            includeItemTypes: [.episode],
+    static func recentlyPlayedQuery() -> MediaQuery {
+        MediaQuery(
+            kinds: [.episode],
             sort: [.datePlayed],
             direction: .descending,
-            limit: 200,
+            page: .first(200),
             states: [.played],
             fields: .minimal
         )
     }
 
     /// What `/Shows/Upcoming` asks the server for: episodes from yesterday on, soonest first.
-    static func scheduleQuery(now: Date, limit: Int) -> ItemQuery {
-        ItemQuery(
-            includeItemTypes: [.episode],
+    static func scheduleQuery(now: Date, limit: Int) -> MediaQuery {
+        MediaQuery(
+            kinds: [.episode],
             sort: [.premiereDate, .title],
             direction: .ascending,
-            limit: limit,
-            minPremiereDate: now.addingTimeInterval(-24 * 60 * 60),
+            page: .first(limit),
+            premieredAfter: now.addingTimeInterval(-24 * 60 * 60),
             fields: .minimal
         )
     }
@@ -57,7 +57,7 @@ nonisolated enum HomeUpcoming {
     /// Shows the profile has watched and has nothing left of: Next Up names an episode for every
     /// show that still has an aired one waiting, so a watched show missing from it is caught up.
     /// Most recently watched first.
-    static func caughtUpSeries(recentlyPlayed: [JellyfinItem], nextUp: [JellyfinItem]) -> [String] {
+    static func caughtUpSeries(recentlyPlayed: [MediaItem], nextUp: [MediaItem]) -> [String] {
         let behind = Set(nextUp.compactMap(\.seriesId))
         var seen = Set<String>()
         let caughtUp = recentlyPlayed
@@ -66,19 +66,9 @@ nonisolated enum HomeUpcoming {
         return Array(caughtUp.prefix(seriesCap))
     }
 
-    /// The calendar day an air date names. An air date is a date, not an instant: Jellyfin stores it
-    /// as UTC midnight and Seerr sends `yyyy-MM-dd`, so the day is read off the string and never
-    /// shifted into the viewer's time zone (west of UTC that would show every episode a day early).
-    static func airDay(_ premiereDate: String?) -> DateComponents? {
-        guard let premiereDate, premiereDate.count >= 10 else { return nil }
-        let parts = premiereDate.prefix(10).split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        return DateComponents(year: parts[0], month: parts[1], day: parts[2])
-    }
-
     /// Whole days from today to the air day, negative once it has aired.
-    static func daysUntil(_ premiereDate: String?, now: Date, calendar: Calendar) -> Int? {
-        guard let components = airDay(premiereDate), let airDate = calendar.date(from: components) else { return nil }
+    static func daysUntil(day: DateComponents?, now: Date, calendar: Calendar) -> Int? {
+        guard let components = day, let airDate = calendar.date(from: components) else { return nil }
         return calendar.dateComponents(
             [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: airDate)
         ).day
@@ -87,15 +77,15 @@ nonisolated enum HomeUpcoming {
     /// The soonest unwatched, not yet aired episode of each caught-up show. `schedule` arrives
     /// soonest first, so the first hit per show is its next one.
     static func fromLibrary(
-        _ schedule: [JellyfinItem], caughtUp: [String], now: Date, calendar: Calendar
-    ) -> [JellyfinItem] {
+        _ schedule: [MediaItem], caughtUp: [String], now: Date, calendar: Calendar
+    ) -> [MediaItem] {
         let wanted = Set(caughtUp)
         var seen = Set<String>()
         return schedule.filter { item in
-            guard item.type == .episode,
+            guard item.kind == .episode,
                   let seriesID = item.seriesId, wanted.contains(seriesID),
-                  item.userData?.played != true,
-                  let days = daysUntil(item.premiereDate, now: now, calendar: calendar), days >= 0
+                  item.userState?.played != true,
+                  let days = daysUntil(day: item.premiereDay, now: now, calendar: calendar), days >= 0
             else { return false }
             return seen.insert(seriesID).inserted
         }
@@ -106,15 +96,15 @@ nonisolated enum HomeUpcoming {
     /// not filtered by watch history, there is none for an unreleased one; a stock Jellyfin never
     /// lists films there.
     static func fromServerList(
-        _ list: [JellyfinItem], found: [JellyfinItem], caughtUp: [String], now: Date, calendar: Calendar
-    ) -> [JellyfinItem] {
+        _ list: [MediaItem], found: [MediaItem], caughtUp: [String], now: Date, calendar: Calendar
+    ) -> [MediaItem] {
         let covered = Set(found.compactMap(\.seriesId))
         let episodes = fromLibrary(list, caughtUp: caughtUp.filter { !covered.contains($0) }, now: now, calendar: calendar)
         var seen = Set(found.map(\.id))
         let films = list.filter { item in
-            guard item.type == .movie,
-                  item.userData?.played != true,
-                  let days = daysUntil(item.premiereDate, now: now, calendar: calendar), days >= 0
+            guard item.kind == .movie,
+                  item.userState?.played != true,
+                  let days = daysUntil(day: item.premiereDay, now: now, calendar: calendar), days >= 0
             else { return false }
             return seen.insert(item.id).inserted
         }
@@ -122,41 +112,48 @@ nonisolated enum HomeUpcoming {
     }
 
     /// The caught-up shows the library had nothing for, which are the ones worth a Seerr lookup.
-    static func needingLookup(caughtUp: [String], found: [JellyfinItem]) -> [String] {
+    static func needingLookup(caughtUp: [String], found: [MediaItem]) -> [String] {
         let covered = Set(found.compactMap(\.seriesId))
         return caughtUp.filter { !covered.contains($0) }
     }
 
     /// A show is looked up when TMDB knows it and it has not ended. A missing status still counts:
     /// an ended show simply comes back without a next episode.
-    static func isLookupCandidate(_ series: JellyfinItem) -> Bool {
+    static func isLookupCandidate(_ series: MediaItem) -> Bool {
         guard series.tmdbID != nil else { return false }
-        return series.status?.caseInsensitiveCompare("Ended") != .orderedSame
+        switch series.seriesStatus {
+        case .ended: return false
+        case .other(let word): return word.caseInsensitiveCompare("Ended") != .orderedSame
+        case .continuing, nil: return true
+        }
     }
 
     /// Seerr's next episode as a card, nil when there is none or its date has passed (TMDB keeps
     /// naming an aired episode as next until its data is refreshed).
     static func fromSeerr(
-        series: JellyfinItem, episode: SeerrEpisode?, now: Date, calendar: Calendar
-    ) -> JellyfinItem? {
-        guard let episode, let airDate = episode.airDate,
-              let days = daysUntil(airDate, now: now, calendar: calendar), days >= 0
+        series: MediaItem, episode: SeerrEpisode?, now: Date, calendar: Calendar
+    ) -> MediaItem? {
+        guard let episode, let day = DateComponents(calendarDayOf: episode.airDate),
+              let days = daysUntil(day: day, now: now, calendar: calendar), days >= 0
         else { return nil }
-        return JellyfinItem(
+        // TMDB's air date is a bare day with no instant in it. `HomeMerger` puts a day without one
+        // at the start of that day, where the text compare used to put it.
+        return MediaItem(
             upcomingEpisodeOf: series,
             seasonNumber: episode.seasonNumber,
             episodeNumber: episode.episodeNumber,
             name: episode.name,
-            airDate: airDate
+            premiere: nil,
+            premiereDay: day
         )
     }
 
     /// Soonest first, ties by show name, capped to the row's length.
-    static func ordered(_ items: [JellyfinItem]) -> [JellyfinItem] {
+    static func ordered(_ items: [MediaItem]) -> [MediaItem] {
         let sorted = items.sorted { lhs, rhs in
-            let l = lhs.premiereDate.map { String($0.prefix(10)) } ?? ""
-            let r = rhs.premiereDate.map { String($0.prefix(10)) } ?? ""
-            if l != r { return l < r }
+            let l = lhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []
+            let r = rhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []
+            if l != r { return l.lexicographicallyPrecedes(r) }
             return (lhs.seriesName ?? lhs.name).localizedStandardCompare(rhs.seriesName ?? rhs.name) == .orderedAscending
         }
         return Array(sorted.prefix(limit))
@@ -164,10 +161,10 @@ nonisolated enum HomeUpcoming {
 
     /// The card's pill: "Today", "Tomorrow", "In 3 days" for the coming week, a short date after
     /// that. Foundation words it in every locale, so none of it lives in the string catalog.
-    static func badge(for premiereDate: String?, now: Date, calendar: Calendar, locale: Locale) -> String? {
-        guard let components = airDay(premiereDate),
+    static func badge(forDay day: DateComponents?, now: Date, calendar: Calendar, locale: Locale) -> String? {
+        guard let components = day,
               let airDate = calendar.date(from: components),
-              let days = daysUntil(premiereDate, now: now, calendar: calendar), days >= 0
+              let days = daysUntil(day: components, now: now, calendar: calendar), days >= 0
         else { return nil }
         let text: String
         if days < 7 {

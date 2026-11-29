@@ -29,11 +29,11 @@ struct TrackPickSelectionTests {
      ]}
     """#
 
-    private func item(_ json: String = Self.json) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String = Self.json) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func source(_ id: String, in item: JellyfinItem) -> MediaSource {
+    private func source(_ id: String, in item: MediaItem) -> MediaSource {
         item.mediaSources!.first { $0.id == id }!
     }
 

@@ -3,7 +3,7 @@ import Observation
 
 @Observable
 final class DetailViewModel {
-    var item: JellyfinItem
+    var item: MediaItem
     var isFavorite: Bool
     var isPlayed: Bool
     /// The viewer's own 0 to 10 rating of the top-level item, nil when unrated.
@@ -18,29 +18,29 @@ final class DetailViewModel {
     private var queuedFavorite: Bool?
     private var queuedPlayed: Bool?
     private var isWritingPlayed = false
-    /// Played overrides keyed by item/episode/season ID; live-updates the watched badge without mutating the immutable JellyfinItem (same "pass state to the card" pattern as isFocused/isCurrent).
+    /// Played overrides keyed by item/episode/season ID; live-updates the watched badge without mutating the immutable MediaItem (same "pass state to the card" pattern as isFocused/isCurrent).
     var playedOverrides: [String: Bool] = [:]
     /// Favorite overrides keyed by episode ID; same reason as playedOverrides, the heart badge has to update without mutating the item.
     var favoriteOverrides: [String: Bool] = [:]
     /// Rating overrides keyed by episode ID, for the same reason; an inner nil is a cleared rating.
     var ratingOverrides: [String: Double?] = [:]
-    var seasons: [JellyfinItem] = [] {
+    var seasons: [MediaItem] = [] {
         didSet { loadSelectedSeasonExtras() }
     }
-    var episodes: [JellyfinItem] = []
+    var episodes: [MediaItem] = []
     /// Cache-miss episode fetch for the selected season in flight; drives the skeleton row instead of a blank ("grey then everything at once" slow-CDN symptom).
     var isLoadingEpisodes = false
     /// Season list still loading (no tabs yet); drives the skeleton season bar + episode row so the structure paints at the snapshot deadline instead of a blank gap on a slow CDN.
     var isLoadingSeasons = false
-    var collectionItems: [JellyfinItem] = []
+    var collectionItems: [MediaItem] = []
     var currentEpisodeID: String?
     /// Full next-up episode, populated when getNextUp lands; lets the play button render "S1E5 · 12:34" + resume bar before loadEpisodes fills `episodes` (else a flicker on the first focused tile).
-    var nextUpEpisode: JellyfinItem?
-    var similarItems: [JellyfinItem] = []
+    var nextUpEpisode: MediaItem?
+    var similarItems: [MediaItem] = []
     /// Extras from the item's clips/extras folders (Sodalite#179). Fetched only when the detail reports a SpecialFeatureCount.
-    var specialFeatures: [JellyfinItem] = []
+    var specialFeatures: [MediaItem] = []
     /// Every local trailer, for the Trailers & Extras row (Sodalite#195). Fetched only when the detail reports a LocalTrailerCount.
-    var localTrailers: [JellyfinItem] = []
+    var localTrailers: [MediaItem] = []
     /// Similar titles the server does NOT have, from Jellyseerr. Empty unless the catalog is connected and visible, the item carries a TMDB id, and something survives the dedupe.
     var catalogSimilar: [SeerrMedia] = []
     /// TMDB, IMDb and RT scores from Jellyseerr for a movie or series; nil until they land or when there is no ratings service.
@@ -52,7 +52,7 @@ final class DetailViewModel {
     }
     /// A season's own extras, from the `extras` folder inside its folder (Sodalite#243), keyed by season id.
     /// Filled per season on first selection; a failed fetch leaves no entry, so the next selection retries.
-    private(set) var seasonExtras: [String: [JellyfinItem]] = [:]
+    private(set) var seasonExtras: [String: [MediaItem]] = [:]
     @ObservationIgnored private var seasonExtrasInFlight: Set<String> = []
     var isLoading = false
     /// True once full-detail settles (success or failure). isLoading can flip false at the snapshot deadline while the detail roundtrip is still in flight, so views key overview/secondary placeholders on this to reserve space (Sodalite#15).
@@ -88,12 +88,12 @@ final class DetailViewModel {
     }
 
     /// Season the tab bar currently has selected; the season synopsis box reads its overview.
-    var selectedSeason: JellyfinItem? {
+    var selectedSeason: MediaItem? {
         selectedSeasonID.flatMap { id in seasons.first(where: { $0.id == id }) }
     }
 
     /// Extras of the season on screen; empty while they load and for a season without any.
-    var selectedSeasonExtras: [JellyfinItem] {
+    var selectedSeasonExtras: [MediaItem] {
         selectedSeasonID.flatMap { seasonExtras[$0] } ?? []
     }
 
@@ -103,7 +103,7 @@ final class DetailViewModel {
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
-    private let imageService: JellyfinImageService
+    private let imageService: ArtworkService
     /// nil when Seerr is not connected, or when the caller does not want a catalog row (collections, playlists).
     private let seerrMediaService: SeerrMediaServiceProtocol?
     /// Jellyseerr for the named scores; nil without a connection or with both rating switches off. Separate from
@@ -111,17 +111,17 @@ final class DetailViewModel {
     private let ratingsService: SeerrMediaServiceProtocol?
     private let userID: String
     /// Episode the detail was opened from (vs the series tile); loadSeasons lands on its season instead of running next-up logic.
-    private let initialEpisode: JellyfinItem?
+    private let initialEpisode: MediaItem?
     /// In-flight season-prefetch task, cancelled on deinit so a disappearing view doesn't keep self alive.
     private var prefetchTask: Task<Void, Never>?
     /// Separate slot from prefetchTask: when shared, loadSeasons scheduling startSeasonPrefetch right after prefetchPlaybackInfo cancelled the PlaybackInfo fetch immediately, leaving cachedPlaybackInfo nil and the play button paying the full round trip.
     private var playbackInfoPrefetchTask: Task<Void, Never>?
 
     /// Per-season episode cache; an already-visited (or prefetched) season tab switches in instantly instead of a round trip.
-    private var episodesCache: [String: [JellyfinItem]] = [:]
+    private var episodesCache: [String: [MediaItem]] = [:]
 
     /// Per-episode full-detail cache. The list is slim (no MediaStreams/MediaSources), so an episode opened into episode mode fetches full detail once for the TechInfoBox.
-    private var episodeDetailCache: [String: JellyfinItem] = [:]
+    private var episodeDetailCache: [String: MediaItem] = [:]
 
     isolated deinit {
         prefetchTask?.cancel()
@@ -133,22 +133,22 @@ final class DetailViewModel {
     @ObservationIgnored var trakt: TraktService?
 
     init(
-        item: JellyfinItem,
+        item: MediaItem,
         itemService: JellyfinItemServiceProtocol,
-        imageService: JellyfinImageService,
+        imageService: ArtworkService,
         userID: String,
         libraryService: JellyfinLibraryServiceProtocol? = nil,
         playbackService: JellyfinPlaybackServiceProtocol? = nil,
         seerrMediaService: SeerrMediaServiceProtocol? = nil,
         ratingsService: SeerrMediaServiceProtocol? = nil,
-        initialEpisode: JellyfinItem? = nil,
+        initialEpisode: MediaItem? = nil,
         streamingQuality: @escaping @MainActor () -> StreamingQuality = { .original }
     ) {
         self.streamingQuality = streamingQuality
         self.item = item
-        self.isFavorite = item.userData?.isFavorite ?? false
-        self.isPlayed = item.userData?.played ?? false
-        self.rating = item.userData?.rating
+        self.isFavorite = item.userState?.favorite ?? false
+        self.isPlayed = item.userState?.played ?? false
+        self.rating = item.userState?.rating
         self.itemService = itemService
         self.libraryService = libraryService
         self.playbackService = playbackService
@@ -160,7 +160,7 @@ final class DetailViewModel {
     }
 
     /// First local trailer to play, or nil; fetched on Trailer-button tap so the endpoint is hit on demand.
-    func loadTrailer() async -> JellyfinItem? {
+    func loadTrailer() async -> MediaItem? {
         if let loaded = localTrailers.first { return loaded }
         let trailers = try? await itemService.getLocalTrailers(userID: userID, itemID: item.id)
         return trailers?.first
@@ -171,7 +171,7 @@ final class DetailViewModel {
         isLoading = (initialEpisode == nil)
 
         let itemID = item.id
-        let itemType = item.type
+        let itemType = item.kind
         let favoriteWritesAtStart = favoriteWrites
         let playedWritesAtStart = playedWrites
 
@@ -196,7 +196,7 @@ final class DetailViewModel {
             // With "external content in suggestions" on, the server mixes guide programs and channel trailers
             // into this list; neither is a library item, so the tap lands on a page whose Play fails with 400.
             let similar = try? await itemService.getSimilarItems(itemID: itemID, userID: userID, limit: 20)
-            let libraryItems = Array((similar?.items ?? []).filter { $0.type != .unknown }.prefix(12))
+            let libraryItems = Array((similar?.items ?? []).filter { $0.kind != .unknown }.prefix(12))
             if similar != nil {
                 await MainActor.run { self.similarItems = libraryItems }
             }
@@ -224,7 +224,7 @@ final class DetailViewModel {
             }
         }
 
-        // Snapshot-paint deadline (500ms): if the fetches haven't settled, flip isLoading=false and paint from the navigating-row JellyfinItem snapshot. Fast servers complete first and keep the quiet single-render path; slow CDN libraries (10+ s, Sodalite#12) stop showing the 30 s spinner and fade content in as fetches settle. Tradeoff: a brief field-fill repaint vs the hard wall (Sodalite#15).
+        // Snapshot-paint deadline (500ms): if the fetches haven't settled, flip isLoading=false and paint from the navigating-row MediaItem snapshot. Fast servers complete first and keep the quiet single-render path; slow CDN libraries (10+ s, Sodalite#12) stop showing the 30 s spinner and fade content in as fetches settle. Tradeoff: a brief field-fill repaint vs the hard wall (Sodalite#15).
         Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             guard let self, self.isLoading else { return }
@@ -315,7 +315,7 @@ final class DetailViewModel {
     /// Recommendations first with a fallback to similar, the same order and reasoning as CatalogDetailView.
     /// Inert without a Seerr service (not connected, or the caller hid the catalog), without a TMDB id,
     /// and for anything that is not a movie or a series.
-    private func loadCatalogSimilar(tmdbID: Int?, itemType: ItemType, excluding libraryItems: [JellyfinItem]) async {
+    private func loadCatalogSimilar(tmdbID: Int?, itemType: MediaKind, excluding libraryItems: [MediaItem]) async {
         guard let seerrMediaService,
               let tmdbID,
               let mediaType = Self.seerrMediaType(for: itemType) else { return }
@@ -328,7 +328,7 @@ final class DetailViewModel {
         await MainActor.run { self.catalogSimilar = result }
     }
 
-    private static func seerrMediaType(for type: ItemType) -> SeerrMediaType? {
+    private static func seerrMediaType(for type: MediaKind) -> SeerrMediaType? {
         switch type {
         case .movie: .movie
         case .series: .tv
@@ -337,7 +337,7 @@ final class DetailViewModel {
     }
 
     func loadSeasons() async {
-        guard item.type == .series else { return }
+        guard item.kind == .series else { return }
 
         // Skeleton the season bar while getSeasons is in flight (the view shows the real section whenever seasons is non-empty, so the flip can't leave a skeleton over real content).
         isLoadingSeasons = true
@@ -359,7 +359,7 @@ final class DetailViewModel {
             return
         }
 
-        let nextUpTask: Task<JellyfinItemsResponse?, Never>? = libraryService.map { libService in
+        let nextUpTask: Task<Page<MediaItem>?, Never>? = libraryService.map { libService in
             Task { try? await libService.getNextUp(userID: userID, seriesID: item.id, limit: 1) }
         }
 
@@ -406,7 +406,7 @@ final class DetailViewModel {
 
     /// Re-fetch seasons after a deletion. Unlike loadSeasons(), skips next-up/initial-episode selection: keeps the surviving selected season (else first remaining). Drops the whole episode cache (deleted seasons leave stale entries).
     func refreshSeasons() async {
-        guard item.type == .series else { return }
+        guard item.kind == .series else { return }
 
         episodesCache.removeAll()
 
@@ -441,11 +441,11 @@ final class DetailViewModel {
     /// Re-fetch the resume position after playback so the Play button shows where the user stopped, not the launch spot (issue #24). Driven by .playbackProgressDidChange (posted once Jellyfin confirms PlaybackStopped). Lighter than loadFullDetail(): never touches isLoading so returning from the player doesn't reflash the spinner.
     func refreshResumePosition() async {
         // All observed-state assignments hop onto MainActor explicitly: with isLoading untouched (by design) the @Observable mutation is the only re-render trigger, and a continuation after a @MainActor service await resumes off-main on this non-isolated class, where an @Observable mutation doesn't reliably invalidate the view (issue #24 follow-up: model updated but Play-button timestamp stayed stale). loadFullDetail() escapes this only because it also flips isLoading.
-        switch item.type {
+        switch item.kind {
         case .series:
-            // Series Play resumes the next-up/current EPISODE, so position lives on the episode's userData. Refresh next-up + the on-screen season + drop the episode detail cache so an open panel re-enriches fresh.
+            // Series Play resumes the next-up/current EPISODE, so position lives on the episode's user state. Refresh next-up + the on-screen season + drop the episode detail cache so an open panel re-enriches fresh.
             let nextUp = try? await libraryService?.getNextUp(userID: userID, seriesID: item.id, limit: 1)
-            let seasonEpisodes: (seasonID: String, items: [JellyfinItem])?
+            let seasonEpisodes: (seasonID: String, items: [MediaItem])?
             if let seasonID = selectedSeasonID,
                let response = try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID) {
                 seasonEpisodes = (seasonID, response.items)
@@ -480,20 +480,20 @@ final class DetailViewModel {
 
     /// Takes favourite, watched and rating from a fetched detail unless a write of ours overtook the
     /// request. Fresh watched data also retires the mark this page made on the item itself.
-    private func applyFetchedUserState(_ detail: JellyfinItem, favoriteWrites favoriteStamp: Int, playedWrites playedStamp: Int) {
+    private func applyFetchedUserState(_ detail: MediaItem, favoriteWrites favoriteStamp: Int, playedWrites playedStamp: Int) {
         if !isWritingFavorite, favoriteStamp == favoriteWrites {
-            isFavorite = detail.userData?.isFavorite ?? false
+            isFavorite = detail.userState?.favorite ?? false
         }
         if !isWritingPlayed, playedStamp == playedWrites {
-            isPlayed = detail.userData?.played ?? false
+            isPlayed = detail.userState?.played ?? false
             playedOverrides[detail.id] = nil
         }
-        if !isWritingRating { rating = detail.userData?.rating }
+        if !isWritingRating { rating = detail.userState?.rating }
     }
 
     /// The episode after `episode` in disc order, crossing into the next season (Sodalite#230). Reads
     /// the season lists the page already holds and fetches only a list it has never loaded.
-    func successor(of episode: JellyfinItem) async -> JellyfinItem? {
+    func successor(of episode: MediaItem) async -> MediaItem? {
         guard let seasonID = episode.seasonId, EpisodeSuccession.canAdvance(from: episode) else { return nil }
         // A season list that failed to load says nothing about the season being over.
         guard let list = await seasonEpisodes(seasonID: seasonID) else { return nil }
@@ -503,20 +503,20 @@ final class DetailViewModel {
         return EpisodeSuccession.first(in: list)
     }
 
-    private func seasonEpisodes(seasonID: String) async -> [JellyfinItem]? {
+    private func seasonEpisodes(seasonID: String) async -> [MediaItem]? {
         if let cached = episodesCache[seasonID] { return cached }
         return try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID).items
     }
 
-    /// Patch in-memory resume position for `itemID` straight from the playback-stop payload (issue #24). Deterministic counterpart to refreshResumePosition(): patches playbackPositionTicks on every in-memory copy rather than racing the server commit / ETag cache (re-fetch left the movie button stale ~10% and the episode button stale every time). Patches all holders (movie, next-up/current episode, loaded list, cached). @MainActor + synchronous so the @Observable mutation reliably re-renders.
+    /// Patch in-memory resume position for `itemID` straight from the playback-stop payload (issue #24). Deterministic counterpart to refreshResumePosition(): patches the resume position on every in-memory copy rather than racing the server commit / ETag cache (re-fetch left the movie button stale ~10% and the episode button stale every time). Patches all holders (movie, next-up/current episode, loaded list, cached). @MainActor + synchronous so the @Observable mutation reliably re-renders.
     @MainActor
     func applyPlaybackPosition(itemID: String, ticks: Int64) {
-        func patch(_ candidate: inout JellyfinItem) {
+        func patch(_ candidate: inout MediaItem) {
             guard candidate.id == itemID else { return }
             candidate.setResumePosition(ticks)
         }
         patch(&item)
-        if item.id == itemID { isPlayed = item.userData?.played ?? isPlayed }
+        if item.id == itemID { isPlayed = item.userState?.played ?? isPlayed }
         // Playback writes the real state, so a mark made on this page no longer describes it
         // (audit DET-206).
         playedOverrides[itemID] = nil
@@ -545,7 +545,7 @@ final class DetailViewModel {
         beforeRefresh: () async -> T
     ) async -> T {
         // A stop for another show says nothing about this page.
-        if let seriesID, item.type == .series, seriesID != item.id {
+        if let seriesID, item.kind == .series, seriesID != item.id {
             return await beforeRefresh()
         }
         func patch() {
@@ -569,8 +569,8 @@ final class DetailViewModel {
     /// Swap it in place across the same holders `applyPlaybackPosition` patches; the player already has the
     /// authoritative replacement, so this needs no re-fetch.
     @MainActor
-    func applyItemReplacement(staleID: String, newItem: JellyfinItem) {
-        func swap(_ candidate: inout JellyfinItem) {
+    func applyItemReplacement(staleID: String, newItem: MediaItem) {
+        func swap(_ candidate: inout MediaItem) {
             guard candidate.id == staleID else { return }
             candidate = newItem
         }
@@ -630,7 +630,7 @@ final class DetailViewModel {
 
     /// (Re)start the background season prefetch, cancelling any prior run; called after the foreground season settles so prefetch trails the user instead of hogging the request budget.
     private func startSeasonPrefetch() {
-        guard item.type == .series, seasons.count > 1 else { return }
+        guard item.kind == .series, seasons.count > 1 else { return }
         prefetchTask?.cancel()
         prefetchTask = Task { [weak self] in await self?.prefetchRemainingSeasons() }
     }
@@ -639,7 +639,7 @@ final class DetailViewModel {
     /// 1. Nearest-first: warm by distance from the on-screen season so the likely next pick is ready first.
     /// 2. Sequential + cancellable: one in-flight request leaves the HTTPClient budget free, and a cancel lands after at most one request, not a whole fan-out.
     func prefetchRemainingSeasons() async {
-        guard item.type == .series else { return }
+        guard item.kind == .series else { return }
 
         // Yield the network to the foreground first-paint fetch first.
         try? await Task.sleep(for: .milliseconds(300))
@@ -667,7 +667,7 @@ final class DetailViewModel {
     }
 
     /// Full episode detail (MediaStreams/MediaSources) for an episode opened into episode mode; the slim list lacks it. Cached per episode, falls back to the slim item on fetch failure.
-    func enrichedEpisode(for episode: JellyfinItem) async -> JellyfinItem {
+    func enrichedEpisode(for episode: MediaItem) async -> MediaItem {
         if let cached = episodeDetailCache[episode.id] { return cached }
         guard let detail = try? await itemService.getItemDetail(userID: userID, itemID: episode.id) else {
             return episode
@@ -677,25 +677,25 @@ final class DetailViewModel {
     }
 
     func loadCollectionItems() async {
-        guard item.type == .boxSet else { return }
+        guard item.kind == .boxSet else { return }
 
         do {
             // Chronological oldest-first: franchise box-sets read in release order; SortName would put "Avengers" before "Iron Man". PremiereDate is Jellyfin's original theatrical/first-air date.
-            var query = ItemQuery(
-                parentID: item.id,
+            var query = MediaQuery(
+                parent: item.id,
                 sort: [.premiereDate, .productionYear, .title],
                 direction: .ascending,
-                limit: CollectionMembers.pageSize,
+                page: .first(CollectionMembers.pageSize),
                 // Full set on purpose: Play/Shuffle enqueue these members verbatim and the player
                 // reads chapters, trickplay, mediaStreams and mediaSources off the queue entry
                 // with no re-fetch (Sodalite#68).
                 fields: .detail
             )
             // The first page paints at once; a long collection fills in behind it.
-            var members: [JellyfinItem] = []
+            var members: [MediaItem] = []
             var seen = Set<String>()
             while true {
-                query.startIndex = members.count
+                query.page = .offset(start: members.count, limit: CollectionMembers.pageSize)
                 let page = try await itemService.getCollectionItems(userID: userID, query: query).items
                 let fresh = page.filter { seen.insert($0.id).inserted }
                 members += fresh
@@ -708,16 +708,16 @@ final class DetailViewModel {
     }
 
     func loadPlaylistItems() async {
-        guard item.type == .playlist else { return }
+        guard item.kind == .playlist else { return }
 
         do {
             let pageSize = 200
-            var items: [JellyfinItem] = []
+            var items: [MediaItem] = []
             while true {
                 let page = try await itemService.getPlaylistItems(
                     playlistID: item.id, userID: userID, startIndex: items.count, limit: pageSize)
                 items += page.items
-                if page.items.count < pageSize || items.count >= page.totalRecordCount { break }
+                if page.items.count < pageSize || page.total.map({ items.count >= $0 }) == true { break }
             }
             collectionItems = items
         } catch {
@@ -772,13 +772,13 @@ final class DetailViewModel {
     }
 
     /// Effective rating of an episode: in-session override wins over the server snapshot.
-    func rating(of item: JellyfinItem) -> Double? {
+    func rating(of item: MediaItem) -> Double? {
         if let override = ratingOverrides[item.id] { return override }
-        return item.userData?.rating
+        return item.userState?.rating
     }
 
     /// nil clears the episode's rating. Optimistic, rolled back if the server refuses.
-    func setEpisodeRating(_ episode: JellyfinItem, rating newValue: Double?) async {
+    func setEpisodeRating(_ episode: MediaItem, rating newValue: Double?) async {
         guard newValue != rating(of: episode) else { return }
         let oldValue = ratingOverrides[episode.id]
         ratingOverrides[episode.id] = .some(newValue)
@@ -795,47 +795,47 @@ final class DetailViewModel {
     /// (audit DET-R203).
     struct EffectiveState: Equatable {
         var isPlayed: Bool
-        var positionTicks: Int64
+        var position: Duration
         var isFavorite: Bool
     }
 
-    func effectiveState(of candidate: JellyfinItem) -> EffectiveState {
+    func effectiveState(of candidate: MediaItem) -> EffectiveState {
         let isTop = candidate.id == item.id
         let override = playedOverrides[candidate.id]
         return EffectiveState(
-            isPlayed: override ?? (isTop ? isPlayed : (candidate.userData?.played ?? false)),
+            isPlayed: override ?? (isTop ? isPlayed : (candidate.userState?.played ?? false)),
             // Marking played or unplayed makes the server drop the resume position, so the old one
             // is not part of the effective state (audit DET-205).
-            positionTicks: override != nil ? 0 : (candidate.userData?.playbackPositionTicks ?? 0),
-            isFavorite: favoriteOverrides[candidate.id] ?? (isTop ? isFavorite : (candidate.userData?.isFavorite ?? false))
+            position: override != nil ? .zero : (candidate.userState?.position ?? .zero),
+            isFavorite: favoriteOverrides[candidate.id] ?? (isTop ? isFavorite : (candidate.userState?.favorite ?? false))
         )
     }
 
-    /// The item with this session's played mark applied to its userData, for handing to the player,
+    /// The item with this session's played mark applied to its user state, for handing to the player,
     /// which reads the resume position off the item (audit DET-205).
-    func resolvedForPlayback(_ candidate: JellyfinItem) -> JellyfinItem {
+    func resolvedForPlayback(_ candidate: MediaItem) -> MediaItem {
         guard let override = playedOverrides[candidate.id] else { return candidate }
         return Self.marked(candidate, played: override)
     }
 
     /// The item as the server holds it after a mark: played flag set, resume position gone.
-    private static func marked(_ candidate: JellyfinItem, played: Bool) -> JellyfinItem {
+    private static func marked(_ candidate: MediaItem, played: Bool) -> MediaItem {
         var copy = candidate
-        let base = copy.userData ?? UserItemData(
-            playbackPositionTicks: nil, playCount: nil, isFavorite: nil,
-            played: nil, unplayedItemCount: nil, playedPercentage: nil, lastPlayedDate: nil
-        )
-        copy.userData = base.with(playbackPositionTicks: 0, playedPercentage: played ? 100 : 0, played: played)
+        var state = copy.userState ?? .none
+        state.position = .zero
+        state.playedPercentage = played ? 100 : 0
+        state.played = played
+        copy.applyUserState(state)
         return copy
     }
 
     /// Effective favorite state: in-session override wins over the server snapshot.
-    func isFavorite(_ item: JellyfinItem) -> Bool {
+    func isFavorite(_ item: MediaItem) -> Bool {
         effectiveState(of: item).isFavorite
     }
 
     /// Toggle a single episode. `isFavorite` is the desired new state.
-    func setEpisodeFavorite(_ episode: JellyfinItem, isFavorite: Bool) async {
+    func setEpisodeFavorite(_ episode: MediaItem, isFavorite: Bool) async {
         let oldValue = favoriteOverrides[episode.id]
         favoriteOverrides[episode.id] = isFavorite
 
@@ -849,7 +849,7 @@ final class DetailViewModel {
     }
 
     /// Effective played state: in-session override wins over the server snapshot.
-    func isPlayed(_ item: JellyfinItem) -> Bool {
+    func isPlayed(_ item: MediaItem) -> Bool {
         effectiveState(of: item).isPlayed
     }
 
@@ -857,7 +857,7 @@ final class DetailViewModel {
     /// ``isPlayed(_:)``, and the only one the resume indicator may ask. Either mark makes the server
     /// drop the item's resume position, so the capsule has to go before the refetch; a `played` that
     /// arrived FROM the server alongside a position is a re-watch and keeps its capsule.
-    func wasMarkedPlayedInSession(_ item: JellyfinItem) -> Bool {
+    func wasMarkedPlayedInSession(_ item: MediaItem) -> Bool {
         playedOverrides[item.id] != nil
     }
 
@@ -905,7 +905,7 @@ final class DetailViewModel {
     }
 
     /// Toggle a single episode. `isPlayed` is the desired new state.
-    func setEpisodePlayed(_ episode: JellyfinItem, isPlayed: Bool) async {
+    func setEpisodePlayed(_ episode: MediaItem, isPlayed: Bool) async {
         let oldValue = playedOverrides[episode.id]
         playedOverrides[episode.id] = isPlayed
 
@@ -935,7 +935,7 @@ final class DetailViewModel {
 
         do {
             try await itemService.setPlayed(userID: userID, itemID: seasonID, isPlayed: isPlayed)
-            if item.type == .series, let number = seasons.first(where: { $0.id == seasonID })?.indexNumber {
+            if item.kind == .series, let number = seasons.first(where: { $0.id == seasonID })?.indexNumber {
                 trakt?.playedChanged(for: item, played: isPlayed, seasonNumber: number)
             }
             NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
@@ -977,27 +977,27 @@ final class DetailViewModel {
         }
     }
 
-    func posterURL(for item: JellyfinItem) -> URL? {
+    func posterURL(for item: MediaItem) -> URL? {
         imageService.posterURL(for: item)
     }
 
     /// High-resolution poster for the full-bleed portrait hero: a phone screen at 3x, which is
     /// wider than any card and so has no family in `ImageWidth`. The card width fills it visibly
     /// upscaled.
-    func heroPosterURL(for item: JellyfinItem) -> URL? {
+    func heroPosterURL(for item: MediaItem) -> URL? {
         imageService.posterURL(for: item, maxWidth: 1290)
     }
 
     /// The series poster while `item` may still be the stub an episode link opens on: the stub has
     /// no image tags, but the episode names its series' primary image, and that is the same URL the
     /// loaded series produces, so the hero does not swap pictures when the series arrives.
-    func seriesHeroPosterURL(for item: JellyfinItem, episode: JellyfinItem?) -> URL? {
+    func seriesHeroPosterURL(for item: MediaItem, episode: MediaItem?) -> URL? {
         if let url = heroPosterURL(for: item) { return url }
-        guard let episode, let seriesID = episode.seriesId, let tag = episode.seriesPrimaryImageTag else { return nil }
-        return imageService.imageURL(itemID: seriesID, serverID: episode.serverID, imageType: .primary, tag: tag, maxWidth: 1290)
+        guard let episode else { return nil }
+        return imageService.url(episode.artwork.seriesPrimary, serverID: episode.serverID, maxWidth: 1290)
     }
 
-    func backdropURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
+    func backdropURL(for item: MediaItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
         imageService.backdropURL(for: item, maxWidth: maxWidth)
     }
 }

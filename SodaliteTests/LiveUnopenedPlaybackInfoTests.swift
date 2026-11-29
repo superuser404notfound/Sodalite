@@ -8,10 +8,10 @@ import Foundation
 struct LiveUnopenedPlaybackInfoTests {
 
     private func makeViewModel(channelID: String, playback: RecordingPlaybackService) -> PlayerViewModel {
-        let channel = JellyfinChannel(id: channelID, name: channelID, channelNumber: nil,
-                                      imageTags: nil, currentProgram: nil, userData: nil)
+        let channel = Channel(id: channelID, name: channelID, channelNumber: nil,
+                                      currentProgram: nil)
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: playback,
             userID: "user-unopened",

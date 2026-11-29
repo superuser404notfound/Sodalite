@@ -39,7 +39,7 @@ extension PlayerViewModel {
         Task { await fetchNextEpisode() }
     }
 
-    static func nextDownloadedEpisode(after item: JellyfinItem, in pool: [DownloadedItem]) -> DownloadedItem? {
+    static func nextDownloadedEpisode(after item: MediaItem, in pool: [DownloadedItem]) -> DownloadedItem? {
         guard let series = item.seriesId, let season = item.parentIndexNumber else { return nil }
         guard let index = item.indexNumber else {
             // A date-based show (no episode numbers) has no gap to detect offline: the next air date
@@ -125,7 +125,7 @@ extension PlayerViewModel {
         Task { [weak self] in await self?.warmSuccessor(next) }
     }
 
-    func warmSuccessor(_ next: JellyfinItem) async {
+    func warmSuccessor(_ next: MediaItem) async {
         // A downloaded successor needs no PlaybackInfo and no stream to warm.
         if downloadStore?.completedItem(next.id) != nil { return }
         // Read once, before the await: a rung picked while this is in flight must not relabel a
@@ -253,7 +253,7 @@ extension PlayerViewModel {
     /// How much of the per-session state a reset wipes.
     enum SessionResetScope {
         /// The player moves to another item (auto-advance, queue, season picker).
-        case itemSwitch(to: JellyfinItem)
+        case itemSwitch(to: MediaItem)
         /// The same item loads again from a stopped engine (outage retry, rung switch, item recovery).
         case sameItemReload
     }

@@ -8,12 +8,12 @@ import Foundation
 /// (asking for Game of Thrones handed back Blue's Clues). Every candidate must be verified.
 @MainActor
 struct JellyfinProviderLookupTests {
-    private func item(_ providerIds: [String: String]?) throws -> JellyfinItem {
+    private func item(_ providerIds: [String: String]?) throws -> MediaItem {
         let ids = providerIds.map { dict in
             "," + "\"ProviderIds\":{" + dict.map { "\"\($0.key)\":\"\($0.value)\"" }.joined(separator: ",") + "}"
         } ?? ""
         let json = "{\"Id\":\"abc\",\"Name\":\"Whatever\",\"Type\":\"Series\"\(ids)}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func matchesTheRequestedProviderID() throws {

@@ -596,7 +596,7 @@ extension DependencyContainer {
             userID: userID,
             accessToken: token,
             isEmby: server.kind == .emby,
-            backend: server.kind.backend
+            backend: server.backend
         )
     }
 }

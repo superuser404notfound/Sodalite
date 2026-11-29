@@ -8,38 +8,38 @@ import Testing
 @MainActor
 struct ServerCuratedHomeRowsTests {
     final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var latest: [JellyfinItem] = []
-        var parentPage: [JellyfinItem] = []
-        var recentlyPlayed: [JellyfinItem] = []
-        var upcoming: [JellyfinItem] = []
-        var itemQueries: [ItemQuery] = []
+        var latest: [MediaItem] = []
+        var parentPage: [MediaItem] = []
+        var recentlyPlayed: [MediaItem] = []
+        var upcoming: [MediaItem] = []
+        var itemQueries: [MediaQuery] = []
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             latest
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             itemQueries.append(query)
-            if query.states == [.played] { return .init(items: recentlyPlayed, totalRecordCount: recentlyPlayed.count) }
-            if query.parentID != nil, query.sort == [.dateAdded] { return .init(items: parentPage, totalRecordCount: parentPage.count) }
-            return .init(items: [], totalRecordCount: 0)
+            if query.states == [.played] { return .init(items: recentlyPlayed, total: recentlyPlayed.count) }
+            if query.parent != nil, query.sort == [.dateAdded] { return .init(items: parentPage, total: parentPage.count) }
+            return .init(items: [], total: 0)
         }
-        func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { upcoming }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { upcoming }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func movie(_ id: String, premiere: String? = nil, played: Bool = false) throws -> JellyfinItem {
+    private func movie(_ id: String, premiere: String? = nil, played: Bool = false) throws -> MediaItem {
         let date = premiere.map { #","PremiereDate":"\#($0)T00:00:00.0000000Z""# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"Film \#(id)","Type":"Movie","UserData":{"Played":\#(played)}\#(date)}"#)
     }
 
-    private func episode(_ id: String, series: String, premiere: String? = nil, played: Bool = false) throws -> JellyfinItem {
+    private func episode(_ id: String, series: String, premiere: String? = nil, played: Bool = false) throws -> MediaItem {
         let date = premiere.map { #","PremiereDate":"\#($0)T00:00:00.0000000Z""# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"\#(series)","SeriesName":"Show \#(series)","UserData":{"Played":\#(played)}\#(date)}"#)
     }
@@ -47,7 +47,7 @@ struct ServerCuratedHomeRowsTests {
     private func model(_ library: FakeLibrary) -> HomeViewModel {
         HomeViewModel(
             libraryService: library,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u", serverID: "srv-\(UUID().uuidString)")
     }
 
@@ -67,7 +67,7 @@ struct ServerCuratedHomeRowsTests {
         let row = try await vm.loadRow(config: config, source: vm.sources[0])
         #expect(row?.items.map(\.id) == ["a", "b"])
         let query = try #require(library.itemQueries.first { $0.sort == [.dateAdded] })
-        #expect(query.parentID == "lib")
+        #expect(query.parent == "lib")
         #expect(query.direction == .descending)
         #expect(query.fields == .row)
     }

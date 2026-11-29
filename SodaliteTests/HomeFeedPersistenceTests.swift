@@ -15,16 +15,16 @@ struct HomeFeedPersistenceTests {
     /// throws from every endpoint, because an endpoint that returns an empty array has ANSWERED and
     /// must not read as a failure.
     final class FeedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        let resumeItems: [JellyfinItem]
-        let libraries: [JellyfinLibrary]
+        let resumeItems: [MediaItem]
+        let libraries: [MediaLibrary]
         let failsEverything: Bool
         /// The library list alone failing, with the rows still answering: the case that decides
         /// whether a stored My Media row survives a load it could not refresh.
         let failsLibraries: Bool
 
         init(
-            resumeItems: [JellyfinItem],
-            libraries: [JellyfinLibrary] = [],
+            resumeItems: [MediaItem],
+            libraries: [MediaLibrary] = [],
             failsEverything: Bool = false,
             failsLibraries: Bool = false
         ) {
@@ -36,31 +36,31 @@ struct HomeFeedPersistenceTests {
 
         struct Unused: Error {}
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             if failsEverything { throw Unused() }
-            return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
+            return Page<MediaItem>(items: resumeItems, total: resumeItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if failsEverything || failsLibraries { throw Unused() }
             return libraries
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { throw Unused() }
     }
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     private func makeViewModel(service: FeedService, identity: CacheIdentity) -> HomeViewModel {
         HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: identity.userID,
             serverID: identity.serverID
         )
@@ -193,8 +193,8 @@ struct HomeFeedPersistenceTests {
     }
 
     /// A library a viewer can browse, so the My Media row has something to paint.
-    static let movies = JellyfinLibrary(
-        id: "lib-movies", name: "Movies", collectionType: "movies", imageTags: nil
+    static let movies = MediaLibrary(
+        id: "lib-movies", name: "Movies", collectionType: "movies"
     )
 
     /// The gap the first retest of the shipped cache found (classicjazz, Sodalite#117): every row
@@ -250,8 +250,8 @@ struct HomeFeedPersistenceTests {
         let destination = makeIdentity()
         defer { forget(destination) }
 
-        let outgoing = JellyfinLibrary(
-            id: "lib-outgoing", name: "Other server", collectionType: "movies", imageTags: nil
+        let outgoing = MediaLibrary(
+            id: "lib-outgoing", name: "Other server", collectionType: "movies"
         )
         let switched = makeViewModel(
             service: FeedService(resumeItems: [], failsEverything: true), identity: destination

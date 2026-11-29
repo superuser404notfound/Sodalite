@@ -53,7 +53,7 @@ extension PlayerViewModel {
         }
         // The engine can publish its duration after the first `.playing`; the item's runtime covers
         // that gap, and the next call retries anything else that is not known yet.
-        let runtime = item.runTimeTicks.map { Double($0) / 10_000_000 } ?? 0
+        let runtime = item.runtime?.inSeconds ?? 0
         let duration = player.duration > 0 ? player.duration : runtime
         let size = videoSize
         guard duration > 0, size.width > 0, size.height > 0 else {

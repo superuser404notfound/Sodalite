@@ -8,7 +8,7 @@ final class AppState {
 
     var isAuthenticated = false
     var activeServer: JellyfinServer?
-    var activeUser: JellyfinUser?
+    var activeUser: UserProfile?
     /// Starts `true` so the splash covers the first frame, else the underlying view flashes before AppRouter flips it.
     var isLoading = true
 
@@ -103,7 +103,7 @@ final class AppState {
         activeSeerrServer != nil && activeSeerrUser != nil
     }
 
-    func setAuthenticated(server: JellyfinServer, user: JellyfinUser) {
+    func setAuthenticated(server: JellyfinServer, user: UserProfile) {
         activeServer = server
         activeUser = user
         isAuthenticated = true
@@ -113,16 +113,16 @@ final class AppState {
         serverReachability = .unknown
     }
 
-    /// Replaces activeUser.name + .policy (preserving other fields) after a profile switch/restore once getCurrentUser() returns the server's own view: policy, else the keychain stub's policy: nil keeps permission-gated UI hidden until logout/login; name, because the keychain bootstrap can carry another server's profile name from an install predating the per-server name resolution.
-    func updateActiveUserIdentity(name: String, policy: JellyfinUser.Policy?) {
+    /// Replaces activeUser.name + .permissions (preserving other fields) after a profile switch/restore once getCurrentUser() returns the server's own view: policy, else the keychain stub's nil permissions keeps permission-gated UI hidden until logout/login; name, because the keychain bootstrap can carry another server's profile name from an install predating the per-server name resolution.
+    func updateActiveUserIdentity(name: String, permissions: ProfilePermissions?) {
         guard let current = activeUser else { return }
-        activeUser = JellyfinUser(
+        activeUser = UserProfile(
             id: current.id,
             name: name,
             serverID: current.serverID,
             hasPassword: current.hasPassword,
-            primaryImageTag: current.primaryImageTag,
-            policy: policy
+            avatar: current.avatar,
+            permissions: permissions
         )
     }
 

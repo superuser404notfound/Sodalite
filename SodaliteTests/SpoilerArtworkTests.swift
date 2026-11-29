@@ -11,17 +11,17 @@ struct SpoilerArtworkTests {
     /// Home only needs the library service to load rows; these tests never load.
     private final class UnusedLibraryService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         struct Unused: Error {}
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { throw Unused() }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             []
         }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -30,7 +30,7 @@ struct SpoilerArtworkTests {
     private func makeViewModel() -> HomeViewModel {
         HomeViewModel(
             libraryService: UnusedLibraryService(),
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "https://jf.test") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "https://jf.test") }),
             userID: "u1",
             serverID: "s1"
         )
@@ -42,7 +42,7 @@ struct SpoilerArtworkTests {
         ownBackdrop: Bool = false,
         parentBackdrop: Bool = false,
         seriesPoster: Bool = false
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var json = #"{"Id":"ep1","Name":"N","Type":"Episode""#
         if let seriesID { json += #","SeriesId":"\#(seriesID)""# }
         if ownPrimary { json += #","ImageTags":{"Primary":"own"}"# }
@@ -50,7 +50,7 @@ struct SpoilerArtworkTests {
         if parentBackdrop { json += #","ParentBackdropImageTags":["parentbd"]"# }
         if seriesPoster { json += #","SeriesPrimaryImageTag":"seriesposter""# }
         json += "}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     // MARK: - Backdrop
@@ -137,7 +137,7 @@ struct SpoilerArtworkTests {
 
     @Test("show artwork is the parent backdrop, then the series poster, then nothing")
     func seriesArtworkChain() throws {
-        let service = JellyfinImageService(baseURLProvider: { URL(string: "https://jf.test") })
+        let service = ArtworkService(baseURLProvider: { URL(string: "https://jf.test") })
         let both = try episode(ownBackdrop: true, parentBackdrop: true, seriesPoster: true)
         #expect(service.seriesArtworkURL(for: both)?.absoluteString
             .contains("/Items/series1/Images/Backdrop") == true)

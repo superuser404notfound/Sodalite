@@ -16,9 +16,9 @@ struct JellyfinPasswordAdoptionTests {
         externalURL: nil
     )
 
-    private func user(_ id: String, _ name: String) throws -> JellyfinUser {
+    private func user(_ id: String, _ name: String) throws -> UserProfile {
         try JSONDecoder().decode(
-            JellyfinUser.self,
+            UserProfile.self,
             from: Data(#"{"Id":"\#(id)","Name":"\#(name)","ServerId":"server-1"}"#.utf8)
         )
     }

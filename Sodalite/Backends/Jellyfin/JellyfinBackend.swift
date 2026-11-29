@@ -47,4 +47,12 @@ final class JellyfinBackend: MediaBackend {
         guard let base = client.baseURL, let token = client.verifiedAccessToken, !token.isEmpty else { return nil }
         return ImageAuthorization(baseURL: base, headerName: "X-Emby-Token", token: token)
     }
+
+    /// The address as set and the token only once that address proved itself, the pair the image
+    /// service has always read.
+    func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? {
+        guard let base = client.baseURL else { return nil }
+        return JellyfinArtworkResolver.url(for: ref, base: base, token: client.verifiedAccessToken,
+                                           maxWidth: maxWidth, maxHeight: maxHeight)
+    }
 }

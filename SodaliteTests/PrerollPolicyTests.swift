@@ -4,14 +4,14 @@ import Foundation
 
 struct PrerollPolicyTests {
     /// Every flag at the value that lets a pre-roll play; each test flips exactly one.
-    private func due(enabled: Bool = true, itemType: ItemType = .movie, isLive: Bool = false,
+    private func due(enabled: Bool = true, itemType: MediaKind = .movie, isLive: Bool = false,
                      isLocal: Bool = false, isMultiviewTile: Bool = false, isQueuePlayback: Bool = false,
                      startFromBeginning: Bool = false, resumeTicks: Int64? = nil,
                      hasResumeOverride: Bool = false, alreadyConsumed: Bool = false) -> Bool {
         PrerollPolicy.shouldFetch(
             enabled: enabled, itemType: itemType, isLive: isLive, isLocal: isLocal,
             isMultiviewTile: isMultiviewTile, isQueuePlayback: isQueuePlayback,
-            startFromBeginning: startFromBeginning, resumeTicks: resumeTicks,
+            startFromBeginning: startFromBeginning, resumePosition: resumeTicks.map(Duration.init(jellyfinTicks:)),
             hasResumeOverride: hasResumeOverride, alreadyConsumed: alreadyConsumed)
     }
 
@@ -47,7 +47,7 @@ struct PrerollPolicyTests {
 
     @Test("the server's order stays, the main item and repeats go")
     func playableKeepsOrder() {
-        let intros = ["b", "a", "m1", "a", ""].map { JellyfinItem(seriesStub: $0, name: $0) }
+        let intros = ["b", "a", "m1", "a", ""].map { MediaItem(seriesStub: $0, name: $0) }
         #expect(PrerollPolicy.playable(intros, mainItemID: "m1").map(\.id) == ["b", "a"])
     }
 }

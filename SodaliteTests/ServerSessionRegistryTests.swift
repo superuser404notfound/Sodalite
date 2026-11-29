@@ -48,7 +48,7 @@ struct ServerSessionRegistryTests {
         registry.apply(active: (server("a", "http://a.lan:8096"), "u-a"), secondaries: [], baseURL: { $0.url })
         #expect(registry.session(forServerID: nil) === registry.active)
         #expect(registry.session(forServerID: "zzz") === registry.active)
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"i","Name":"n","Type":"Movie"}"#.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"i","Name":"n","Type":"Movie"}"#.utf8))
         #expect(registry.session(for: item) === registry.active)
     }
 
@@ -129,8 +129,8 @@ struct ContainerSessionRegistryTests {
     private let serverA = JellyfinServer(id: "srv-a", name: "A", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil)
     private let serverB = JellyfinServer(id: "srv-b", name: "B", internalURL: URL(string: "http://b.lan:8096"), externalURL: nil)
 
-    private func user(_ id: String, server: String) throws -> JellyfinUser {
-        try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"\#(id)","Name":"\#(id)","ServerId":"\#(server)"}"#.utf8))
+    private func user(_ id: String, server: String) throws -> UserProfile {
+        try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"\#(id)","Name":"\#(id)","ServerId":"\#(server)"}"#.utf8))
     }
 
     /// Signed in to B first, then A, so A is active and B holds a device token slot.

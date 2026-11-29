@@ -45,7 +45,7 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
         "\(userID)|\(itemID)"
     }
 
-    func key(for item: JellyfinItem) -> String {
+    func key(for item: MediaItem) -> String {
         Self.key(userID: userID, itemID: item.id)
     }
 
@@ -56,8 +56,8 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// The scope a rule is stored under. Episodes and seasons resolve through their series, a
     /// series through itself; a caller that fetched an episode without SeriesId gets no scope and
     /// falls back to the global default rather than a wrong rule.
-    func seriesScopeKey(for item: JellyfinItem) -> String? {
-        switch item.type {
+    func seriesScopeKey(for item: MediaItem) -> String? {
+        switch item.kind {
         case .series:
             return Self.seriesKey(userID: userID, seriesID: item.id)
         case .episode, .season:
@@ -68,7 +68,7 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
         }
     }
 
-    func seriesOverride(for item: JellyfinItem) -> Bool? {
+    func seriesOverride(for item: MediaItem) -> Bool? {
         guard let scope = seriesScopeKey(for: item) else { return nil }
         return seriesOverrides[scope]
     }
@@ -84,23 +84,23 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// episode. A movie poster is marketing art the viewer has already seen everywhere, so
     /// blurring it hides which movie this is rather than what happens in it. A season poster is
     /// the same marketing art, so a season veils its synopsis only.
-    func isHidden(_ item: JellyfinItem, surface: Surface) -> Bool {
+    func isHidden(_ item: MediaItem, surface: Surface) -> Bool {
         guard isHidden(item) else { return false }
         switch surface {
         case .text: return true
-        case .artwork: return item.type == .episode
-        case .title: return item.type == .episode && hideEpisodeTitles
+        case .artwork: return item.kind == .episode
+        case .title: return item.kind == .episode && hideEpisodeTitles
         }
     }
 
     /// The episode's name, or nil while `.title` veils it. Feed this to `EpisodeMetadataFormatter`
     /// in place of `item.name`, so the line keeps its series name and numbers and only loses the name.
-    func visibleTitle(of item: JellyfinItem) -> String? {
+    func visibleTitle(of item: MediaItem) -> String? {
         isHidden(item, surface: .title) ? nil : item.name
     }
 
     /// For a line that shows the name on its own: a veiled name becomes "Episode 12", never a blank line.
-    func displayName(of item: JellyfinItem) -> String {
+    func displayName(of item: MediaItem) -> String {
         if let title = visibleTitle(of: item) { return title }
         if let number = item.indexNumber { return String(localized: "spoiler.episodeNumber \(number)") }
         return String(localized: "spoiler.episode")
@@ -109,28 +109,28 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// The base decision, before any surface narrows it further. A per-series rule replaces the
     /// global default; it deliberately does NOT replace the reveal rules below, or a watched
     /// episode would stay blurred forever and Continue Watching would be a wall of blur again.
-    func isHidden(_ item: JellyfinItem) -> Bool {
+    func isHidden(_ item: MediaItem) -> Bool {
         isVeiledByRules(item) && !revealedKeys.contains(key(for: item))
     }
 
     /// Sodalite#222. Visible only because the user revealed it by hand, so hiding it again would
     /// veil it. Watched and started items never qualify, they stay visible whatever the reveals say.
-    func isManuallyRevealed(_ item: JellyfinItem) -> Bool {
+    func isManuallyRevealed(_ item: MediaItem) -> Bool {
         revealedKeys.contains(key(for: item)) && isVeiledByRules(item)
     }
 
     /// Everything in the decision but the manual reveal.
-    private func isVeiledByRules(_ item: JellyfinItem) -> Bool {
+    private func isVeiledByRules(_ item: MediaItem) -> Bool {
         switch seriesOverride(for: item) {
         case .some(false):
             return false
         case .some(true):
             // The series page keeps its own synopsis: a premise is not a spoiler, and the user
             // opened that page deliberately.
-            guard item.type == .episode || item.type == .season else { return false }
+            guard item.kind == .episode || item.kind == .season else { return false }
         case .none:
             guard enabled else { return false }
-            switch item.type {
+            switch item.kind {
             // A season synopsis describes that season's arc, so it is the same class of spoiler as
             // an episode synopsis and rides the same switch.
             case .episode where hideEpisodes: break
@@ -139,10 +139,10 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
             default: return false
             }
         }
-        if item.userData?.played == true { return false }
+        if item.userState?.played == true { return false }
         // Started counts as revealed: every Continue Watching entry is in progress, so without
         // this the one row users look at most would be a wall of blur.
-        if (item.userData?.playedPercentage ?? 0) > 0 { return false }
+        if (item.userState?.playedPercentage ?? 0) > 0 { return false }
         if hasWatchedChild(item) { return false }
         return true
     }
@@ -151,8 +151,8 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// computes that for playable items), so a started season is one with at least one episode
     /// watched. Needs both counts, and a caller that skipped ChildCount gets no reveal rather than
     /// a wrong one.
-    private func hasWatchedChild(_ item: JellyfinItem) -> Bool {
-        guard let total = item.childCount, let unplayed = item.userData?.unplayedItemCount else {
+    private func hasWatchedChild(_ item: MediaItem) -> Bool {
+        guard let total = item.childCount, let unplayed = item.userState?.unplayedCount else {
             return false
         }
         return unplayed < total

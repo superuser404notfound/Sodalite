@@ -10,8 +10,8 @@ import Observation
 final class LiveLineup {
 
     /// What the screens render: the fetched set narrowed by kind, category, genre and search.
-    private(set) var channels: [JellyfinChannel] = []
-    private(set) var programsByChannel: [String: [JellyfinProgram]] = [:]
+    private(set) var channels: [Channel] = []
+    private(set) var programsByChannel: [String: [Program]] = [:]
     var isLoadingChannels: Bool { fetchingGeneration != nil }
     private(set) var channelsComplete = false
     private(set) var loadError: String?
@@ -33,7 +33,7 @@ final class LiveLineup {
 
     private let service: JellyfinLiveTvServiceProtocol
     private let userID: String
-    private var fetchedChannels: [JellyfinChannel] = []
+    private var fetchedChannels: [Channel] = []
     /// Where the fetch stands at the server. Kept across a failed page so a retry resumes at the
     /// server's offset: `fetchedChannels.count` falls behind it once a duplicate was dropped.
     private var paging = LiveChannelPaging()

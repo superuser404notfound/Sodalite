@@ -6,14 +6,14 @@ import AetherEngine
 
 @MainActor
 struct MultiviewCoordinatorPolicyTests {
-    private func channel(_ id: String) -> JellyfinChannel {
-        JellyfinChannel(id: id, name: id, channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
+    private func channel(_ id: String) -> Channel {
+        Channel(id: id, name: id, channelNumber: nil, currentProgram: nil)
     }
 
     private func makeVM() throws -> PlayerViewModel {
         let channel = channel("c1")
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",

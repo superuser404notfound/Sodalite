@@ -10,10 +10,10 @@ struct HomeCustomizeView: View {
     @State private var rewatchNextUp = false
     @State private var collectionGrouping: CollectionGrouping = .system
     @State private var heroMode: HomeHeroMode = .default
-    /// Libraries left out of the banner, by `JellyfinLibrary.originKey` (Sodalite#238).
+    /// Libraries left out of the banner, by `MediaLibrary.originKey` (Sodalite#238).
     @State private var heroExcluded: Set<String> = []
     /// My Media's libraries across every combined server, and their order and hidden flags (Sodalite#85).
-    @State private var libraries: [JellyfinLibrary] = []
+    @State private var libraries: [MediaLibrary] = []
     @State private var librarySources: [HomeSource] = []
     @State private var layout = LibraryLayout(entries: [])
     @State private var movingLibrary: String?
@@ -157,7 +157,7 @@ struct HomeCustomizeView: View {
         .padding(.horizontal, hInset)
     }
 
-    private var heroLibraries: [JellyfinLibrary] {
+    private var heroLibraries: [MediaLibrary] {
         HomeHeroLibraries.eligible(layout.ordered(libraries, fallbackServerID: activeServerID))
     }
 
@@ -179,7 +179,7 @@ struct HomeCustomizeView: View {
         }
     }
 
-    private func heroLibraryRow(_ library: JellyfinLibrary) -> some View {
+    private func heroLibraryRow(_ library: MediaLibrary) -> some View {
         let isOn = !heroExcluded.contains(libraryKey(library))
         return HStack(spacing: 16) {
             FocusableTile(action: { toggleHeroLibrary(library) }) { isFocused in
@@ -209,7 +209,7 @@ struct HomeCustomizeView: View {
     }
 
     /// The last library left on stays on: a banner with nothing to draw from is what Off is for.
-    private func toggleHeroLibrary(_ library: JellyfinLibrary) {
+    private func toggleHeroLibrary(_ library: MediaLibrary) {
         movingID = nil
         movingLibrary = nil
         let key = libraryKey(library)
@@ -560,13 +560,13 @@ struct HomeCustomizeView: View {
 
     private var activeServerID: String { appState.activeServer?.id ?? "" }
 
-    private func libraryKey(_ library: JellyfinLibrary) -> String {
+    private func libraryKey(_ library: MediaLibrary) -> String {
         "\(library.serverID ?? activeServerID)|\(library.id)"
     }
 
-    private var visibleLibraries: [JellyfinLibrary] { layout.visible(libraries, fallbackServerID: activeServerID) }
+    private var visibleLibraries: [MediaLibrary] { layout.visible(libraries, fallbackServerID: activeServerID) }
 
-    private var hiddenLibraries: [JellyfinLibrary] {
+    private var hiddenLibraries: [MediaLibrary] {
         layout.ordered(libraries, fallbackServerID: activeServerID)
             .filter { layout.isHidden($0, fallbackServerID: activeServerID) }
     }
@@ -600,7 +600,7 @@ struct HomeCustomizeView: View {
         }
     }
 
-    private func libraryRow(_ library: JellyfinLibrary, isVisible: Bool, onTap: @escaping () -> Void) -> some View {
+    private func libraryRow(_ library: MediaLibrary, isVisible: Bool, onTap: @escaping () -> Void) -> some View {
         let isMoving = movingLibrary == libraryKey(library)
         return HStack(spacing: 16) {
             FocusableTile(isHighlighted: isMoving, action: onTap) { isFocused in
@@ -640,7 +640,7 @@ struct HomeCustomizeView: View {
         }
     }
 
-    private func handleLibraryTap(_ library: JellyfinLibrary, at index: Int) {
+    private func handleLibraryTap(_ library: MediaLibrary, at index: Int) {
         movingID = nil
         let key = libraryKey(library)
         if let moving = movingLibrary {
@@ -656,7 +656,7 @@ struct HomeCustomizeView: View {
         }
     }
 
-    private func toggleLibrary(_ library: JellyfinLibrary) {
+    private func toggleLibrary(_ library: MediaLibrary) {
         movingID = nil
         movingLibrary = nil
         withAnimation(.easeInOut(duration: 0.25)) {

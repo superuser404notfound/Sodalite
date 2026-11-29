@@ -8,9 +8,8 @@ import Foundation
 @MainActor
 struct MusicYieldToVideoTests {
 
-    private func track(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func track(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Audio"}"#.utf8))
     }
 
@@ -20,7 +19,7 @@ struct MusicYieldToVideoTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" })
         coordinator.play(queue: [try track("A"), try track("B")], startAt: 0)
         #expect(coordinator.currentItem?.id == "A")
@@ -36,7 +35,7 @@ struct MusicYieldToVideoTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: RecordingPlaybackService(),
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" })
         coordinator.yieldToVideo()
         #expect(coordinator.queue.isEmpty)

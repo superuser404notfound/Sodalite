@@ -17,8 +17,8 @@ struct TopShelfMergerTests {
                        server: server)
     }
 
-    private func home(_ lists: [[Fixture]]) throws -> [[JellyfinItem]] {
-        try lists.map { try $0.map { try JSONDecoder().decode(JellyfinItem.self, from: Data($0.json.utf8)) } }
+    private func home(_ lists: [[Fixture]]) throws -> [[MediaItem]] {
+        try lists.map { try $0.map { try JSONDecoder().decodeJellyfinItem(from: Data($0.json.utf8)) } }
     }
 
     private func shelf(_ lists: [[Fixture]]) throws -> [[TopShelfItem]] {
@@ -34,7 +34,7 @@ struct TopShelfMergerTests {
         #""UserData":{"LastPlayedDate":"\#(date)","PlaybackPositionTicks":\#(ticks)}"#
     }
 
-    private func origin(_ items: [JellyfinItem]) -> [String] { items.map { "\($0.id)@\($0.serverID ?? "")" } }
+    private func origin(_ items: [MediaItem]) -> [String] { items.map { "\($0.id)@\($0.serverID ?? "")" } }
     private func origin(_ items: [TopShelfItem], active: String) -> [String] {
         items.map { "\($0.id)@\($0.sourceServerID ?? active)" }
     }
@@ -63,6 +63,49 @@ struct TopShelfMergerTests {
         #expect(origin(merged, active: "a") == origin(expected))
         #expect(merged.map(\.id) == ["mb"])
         #expect(merged.first?.sourceServerID == "b")
+    }
+
+    /// Servers write the stamp differently: no fraction, one digit, seven, `Z` or an offset. As text
+    /// "20:00:00Z" outranked "20:00:00.5Z" and "21:00+02:00" outranked "20:00Z"; as instants they do not.
+    @Test func continueWatchingOrdersMixedStampsAsHomeDoes() throws {
+        let lists = [
+            [fixture("a1", server: "a", played("2026-10-01T20:00:00Z")),
+             fixture("a2", server: "a", played("2026-09-01T00:00:00.1234567Z"))],
+            [fixture("b1", server: "b", played("2026-10-01T20:00:00.5Z")),
+             fixture("b2", server: "b", played("2026-10-01T21:00:00.25+02:00"))],
+        ]
+        let expected = HomeMerger.merge(try home(lists), type: .continueWatching, mergedContinueWatching: false)
+        let merged = TopShelfMerger.resume(try shelf(lists), limit: 16)
+        #expect(origin(merged, active: "a") == origin(expected))
+        #expect(merged.map(\.id) == ["b1", "a1", "b2", "a2"])
+    }
+
+    /// `Z` and `+00:00` for the same moment are a tie, and a tie keeps the active server's copy.
+    @Test func anEqualInstantKeepsTheActiveServersCopyAsHomeDoes() throws {
+        let tmdb = #""ProviderIds":{"Tmdb":"603"}"#
+        let lists = [
+            [fixture("ma", server: "a", type: "Movie", played("2026-10-01T20:00:00+00:00") + "," + tmdb)],
+            [fixture("mb", server: "b", type: "Movie", played("2026-10-01T20:00:00.0000000Z") + "," + tmdb)],
+        ]
+        let expected = HomeMerger.merge(try home(lists), type: .continueWatching, mergedContinueWatching: false)
+        let merged = TopShelfMerger.resume(try shelf(lists), limit: 16)
+        #expect(origin(merged, active: "a") == origin(expected))
+        #expect(merged.map(\.id) == ["ma"])
+    }
+
+    /// One provider in two casings: both mergers settle on the same id, whatever order the
+    /// dictionary iterates in, and an empty value never hides a filled one.
+    @Test(arguments: [
+        (#"{"Tvdb":"111","tvdb":"222"}"#, "tvdb:111"),
+        (#"{"Tmdb":"","tmdb":"123"}"#, "tmdb:123"),
+        (#"{"tmdb":"1","TmDb":"2"}"#, "tmdb:1"),
+    ])
+    func dedupeKeysAgreeAcrossCasings(ids: String, key: String) throws {
+        let fixture = fixture("m", server: "a", type: "Movie", #""ProviderIds":\#(ids)"#)
+        let home = try #require(HomeMerger.dedupeKey(try home([[fixture]])[0][0]))
+        let shelf = try #require(TopShelfMerger.dedupeKey(try shelf([[fixture]])[0][0]))
+        #expect(home == "movie:\(key)")
+        #expect(shelf == "Movie:\(key)")
     }
 
     @Test func nextUpMatchesHome() throws {

@@ -89,7 +89,7 @@ extension PlayerViewModel {
 
     /// Now-Playing title line. Episodes: "S2, E5 · Title", with series on the second line via artist/subtitle items (music convention: title = piece, artist = owner; issue #15 follow-up). Movies keep their plain title.
     private var nowPlayingTitle: String {
-        guard item.type == .episode else { return item.name }
+        guard item.kind == .episode else { return item.name }
         let label = EpisodeMetadataFormatter.label(season: item.parentIndexNumber,
                                                    episode: item.indexNumber,
                                                    title: spoilerPolicy.visibleTitle(of: item))
@@ -99,14 +99,14 @@ extension PlayerViewModel {
     /// Series name for the second Now-Playing line. Episodes only;
     /// movies have nothing useful to put there.
     private var nowPlayingSeriesLine: String? {
-        guard item.type == .episode, let series = item.seriesName, !series.isEmpty else {
+        guard item.kind == .episode, let series = item.seriesName, !series.isEmpty else {
             return nil
         }
         return series
     }
 
     private var displayDescriptionLine: String? {
-        if item.type == .episode {
+        if item.kind == .episode {
             // Title + subtitle already carry series and season/episode; use the description slot for the synopsis instead of repeating them.
             // Sodalite#50: AVKit metadata cannot be blurred, so a veiled synopsis is dropped instead.
             guard !spoilerPolicy.isHidden(item) else { return nil }
@@ -137,25 +137,10 @@ extension PlayerViewModel {
         return m
     }
 
-    /// Sized like the music screen's cover (`ImageWidth.cover`), the other producer of system
-    /// Now Playing artwork, so one item cannot be fetched at two widths for the same slot.
     private func primaryImageURL() -> URL? {
-        guard let base = playbackService.baseURL?.absoluteString else { return nil }
-        // Series poster (Primary) for episodes when the Appearance setting prefers it: a portrait poster fills the square CC artwork slot better than the episode's landscape still.
-        if DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster,
-           item.type == .episode, let seriesId = item.seriesId {
-            let tagParam = item.seriesPrimaryImageTag.map { "&tag=\($0)" } ?? ""
-            return URL(string: "\(base)/Items/\(seriesId)/Images/Primary?maxWidth=\(ImageWidth.cover)&quality=85\(tagParam)")
-        }
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(base)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(base)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(base)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        return nil
+        guard let baseURL = playbackService.baseURL else { return nil }
+        return PlayerArtwork.nowPlayingURL(
+            for: item, baseURL: baseURL,
+            usesSeriesPoster: DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster)
     }
 }

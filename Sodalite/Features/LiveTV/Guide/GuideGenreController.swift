@@ -123,12 +123,12 @@ final class GuideGenreController {
         onChannelsChanged()
     }
 
-    func admits(_ channel: JellyfinChannel) -> Bool {
+    func admits(_ channel: Channel) -> Bool {
         channelIDs?.contains(channel.id) ?? true
     }
 
     /// Whether a program falls outside an active selection, which the guide dims.
-    func isOutside(_ program: JellyfinProgram) -> Bool {
+    func isOutside(_ program: Program) -> Bool {
         filter.isActive && !filter.matches(program)
     }
 }

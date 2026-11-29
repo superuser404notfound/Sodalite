@@ -4,22 +4,22 @@ import Testing
 
 @MainActor
 struct MergedPagerTests {
-    private func item(_ id: String, server: String, sort: String, rating: Double? = nil, tmdb: String? = nil) throws -> JellyfinItem {
+    private func item(_ id: String, server: String, sort: String, rating: Double? = nil, tmdb: String? = nil) throws -> MediaItem {
         var extra = ""
         if let rating { extra += #","CommunityRating":\#(rating)"# }
         if let tmdb { extra += #","ProviderIds":{"Tmdb":"\#(tmdb)"}"# }
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        return try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(sort)","SortName":"\#(sort)","Type":"Movie","ServerId":"\#(server)"\#(extra)}"#.utf8))
     }
 
     /// A fake server that serves `all` in pages, as Jellyfin would for StartIndex/Limit.
-    private func source(_ server: String, _ all: [JellyfinItem], active: Bool = false, failAfter: Int? = nil) -> MergedPager.Source {
+    private func source(_ server: String, _ all: [MediaItem], active: Bool = false, failAfter: Int? = nil) -> MergedPager.Source {
         let calls = Counter()
         return MergedPager.Source(serverID: server, isActive: active) { start, limit in
             let n = calls.next()
             if let failAfter, n >= failAfter { throw URLError(.networkConnectionLost) }
             let page = Array(all.dropFirst(start).prefix(limit))
-            return JellyfinItemsResponse(items: page, totalRecordCount: all.count)
+            return Page<MediaItem>(items: page, total: all.count)
         }
     }
 
@@ -28,8 +28,8 @@ struct MergedPagerTests {
         func next() -> Int { lock.withLock { defer { value += 1 }; return value } }
     }
 
-    private func drain(_ pager: MergedPager) async -> [JellyfinItem] {
-        var all: [JellyfinItem] = []
+    private func drain(_ pager: MergedPager) async -> [MediaItem] {
+        var all: [MediaItem] = []
         repeat { all += await pager.nextPage() } while pager.hasMore
         return all
     }
@@ -78,10 +78,10 @@ struct MergedPagerTests {
         let calls = Counter()
         let flaky = MergedPager.Source(serverID: "a", isActive: true) { start, limit in
             if calls.next() == 1 { throw URLError(.timedOut) }
-            return JellyfinItemsResponse(items: Array(a.dropFirst(start).prefix(limit)), totalRecordCount: a.count)
+            return Page<MediaItem>(items: Array(a.dropFirst(start).prefix(limit)), total: a.count)
         }
         let pager = MergedPager(sources: [flaky, source("b", b)], sort: .default, pageSize: 30)
-        var all: [JellyfinItem] = []
+        var all: [MediaItem] = []
         var rounds = 0
         repeat { all += await pager.nextPage(); rounds += 1 } while pager.hasMore && rounds < 20
         #expect(all.filter { $0.serverID == "a" }.count == 90)

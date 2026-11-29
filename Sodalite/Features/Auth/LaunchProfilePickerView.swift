@@ -350,13 +350,13 @@ struct LaunchProfilePickerView: View {
         do {
             // switchToUser drops the image cache itself; filter pages need no wipe, they carry the identity that fetched them.
             try dependencies.switchToUser(user, server: server)
-            let jf = JellyfinUser(
+            let jf = UserProfile(
                 id: user.id,
                 name: user.name,
                 serverID: server.id,
                 hasPassword: nil,
-                primaryImageTag: user.imageTag,
-                policy: nil
+                avatar: user.avatar,
+                permissions: nil
             )
             // Read the server back rather than reusing the captured copy: an iCloud record applied
             // since this view was built may have changed its URL slots (Sodalite#45).
@@ -623,7 +623,7 @@ struct RememberedProfileCard: View {
         // Against the card's own server: switchServer returns before it writes the active address
         // when the target has no token slot on this device, which is exactly when this picker opens,
         // so the active backend can still be pointing at the previous server (Sodalite#119).
-        dependencies.profileAvatarURL(userID: user.id, tag: user.imageTag, baseURL: dependencies.preferredURL(for: server))
+        dependencies.profileAvatarURL(user.avatar, baseURL: dependencies.preferredURL(for: server))
     }
 }
 

@@ -32,7 +32,7 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     /// Who the server thinks is playing what. The tuner sweep reads it before closing a leftover
     /// handle, because that handle names the CHANNEL and could belong to another client by now (#147).
     func getSessions() async throws -> [JellyfinSessionInfo]
-    func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments
+    func getEpisodeSegments(itemID: String) async throws -> SkipSegments
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
     func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
     func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL?
@@ -41,7 +41,7 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     /// Server-generated trickplay tile sprite (Jellyfin 10.9+ Trickplay task); a grid of thumbnails at the given rendition `width`. Nil without server/token. Present only when the server generated tiles.
     func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL?
     /// Searches server subtitle provider(s); `language` is 3-letter ISO 639-2. Empty = no results, throws on missing provider plugin (404/500).
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleInfo]
+    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate]
     /// Server downloads `subtitleID` and attaches it to `itemID` as an external stream.
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws
     /// Deletes external subtitle at `index`; needs subtitle-management rights.
@@ -49,11 +49,11 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     func buildTranscodeURL(relativePath: String) -> URL?
     func buildLiveStreamFileURL(sourcePath: String) -> URL?
     /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem]
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
 }
 
 extension JellyfinPlaybackServiceProtocol {
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem] { [] }
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 
     func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
@@ -256,56 +256,57 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] {
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.seasons(seriesID: seriesID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] {
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.episodes(seriesID: seriesID, seasonID: seasonID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] {
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.intros(userID: userID, itemID: itemID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
     /// Intro + outro + recap markers and all commercial breaks in one call; empty struct on 404 (pre-10.10 without intro-skipper) or no segments.
-    func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments {
+    func getEpisodeSegments(itemID: String) async throws -> SkipSegments {
         if client.serverKind == .emby {
             let response = try await client.request(
                 endpoint: JellyfinEndpoint.embyItemChapters(itemID: itemID),
-                responseType: JellyfinItemsResponse.self
+                responseType: JellyfinItemsResponseDTO.self
             )
-            guard let item = response.items.first else { return EpisodeSegments(intro: nil, outro: nil, recap: nil) }
-            return EpisodeSegments(embyChapters: item.chapters ?? [], runTimeTicks: item.runTimeTicks)
+            guard let item = response.items.first else { return .none }
+            return SkipSegments(embyChapters: item.chapters ?? [], runTimeTicks: item.runTimeTicks)
         }
         do {
             let response: MediaSegmentsResponse = try await client.request(
                 endpoint: JellyfinEndpoint.mediaSegments(itemID: itemID),
                 responseType: MediaSegmentsResponse.self
             )
-            return EpisodeSegments(items: response.items)
+            return SkipSegments(segments: response.items)
         } catch APIError.httpError(let status, _) where status == 404 {
-            return EpisodeSegments(intro: nil, outro: nil, recap: nil)
+            return .none
         }
     }
 
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleInfo] {
-        try await client.request(
+    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
+        let found: [RemoteSubtitleInfo] = try await client.request(
             endpoint: JellyfinEndpoint.remoteSearchSubtitles(itemID: itemID, language: language),
             responseType: [RemoteSubtitleInfo].self
         )
+        return found.map(RemoteSubtitleCandidate.init)
     }
 
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {

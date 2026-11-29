@@ -37,7 +37,7 @@ extension HomeViewModel {
     /// The banner's last titles per profile and mode, for this run of the app. Home is rebuilt
     /// when the profile or server changes and when a shell drops a tab page; without this the banner then came back empty, refetched and
     /// faded its art in again, while the rows beside it repainted at once from their feed cache.
-    private static var heroMemory: [String: [JellyfinItem]] = [:]
+    private static var heroMemory: [String: [MediaItem]] = [:]
 
     private func heroMemoryKey(_ selection: HeroSelection) -> String { "\(homeScope)|\(selection.cacheKey)" }
 
@@ -81,15 +81,15 @@ extension HomeViewModel {
             await Self.heroItems(source: source, query: query, excluded: excluded)
                 .map { $0.stamped(serverID: source.serverID) }
         }
-        let perSource: [[JellyfinItem]] = outcomes.compactMap {
+        let perSource: [[MediaItem]] = outcomes.compactMap {
             if case .value(let items) = $0 { return items }
             return nil
         }
         guard !Task.isCancelled else { return }
-        let candidates = perSource.joined().filter { !($0.backdropImageTags ?? []).isEmpty }
-        let ordered: [JellyfinItem] = switch mode {
-        // ISO 8601 strings sort chronologically as text.
-        case .recentlyAdded: candidates.sorted { ($0.dateCreated ?? "") > ($1.dateCreated ?? "") }
+        let candidates = perSource.joined().filter { !$0.artwork.backdrops.isEmpty }
+        let ordered: [MediaItem] = switch mode {
+        // Undated last.
+        case .recentlyAdded: candidates.sorted { ($0.added ?? .distantPast) > ($1.added ?? .distantPast) }
         // Each server shuffled its own; shuffling again mixes the servers of a combined Home.
         case .discover, .favorites: candidates.shuffled()
         case .off: []
@@ -113,7 +113,7 @@ extension HomeViewModel {
 
     /// The titles already shown that are still candidates, in their order and with the fresh data,
     /// then new candidates in their given order up to `limit`. A removed favourite drops out.
-    static func keepingPicks(_ shown: [JellyfinItem], from candidates: [JellyfinItem], limit: Int) -> [JellyfinItem] {
+    static func keepingPicks(_ shown: [MediaItem], from candidates: [MediaItem], limit: Int) -> [MediaItem] {
         let fresh = Dictionary(candidates.map { ($0.originKey, $0) }, uniquingKeysWith: { first, _ in first })
         var picks = shown.compactMap { fresh[$0.originKey] }
         var taken = Set(picks.map(\.originKey))
@@ -126,7 +126,7 @@ extension HomeViewModel {
 
     /// One server's candidates. When its library list does not arrive, the server contributes
     /// nothing rather than an unscoped answer that would bring the left-out libraries back.
-    nonisolated private static func heroItems(source: HomeSource, query: ItemQuery, excluded: Set<String>) async -> [JellyfinItem] {
+    nonisolated private static func heroItems(source: HomeSource, query: MediaQuery, excluded: Set<String>) async -> [MediaItem] {
         let service = source.libraryService
         let user = source.userID
         guard excluded.contains(where: { HomeHeroLibraries.key($0, belongsTo: source.serverID) }) else {
@@ -134,22 +134,22 @@ extension HomeViewModel {
         }
         guard let libraries = try? await service.getLibraries(userID: user) else { return [] }
         let included = HomeHeroLibraries.included(libraries, serverID: source.serverID, excluded: excluded)
-        return await withTaskGroup(of: [JellyfinItem].self) { group in
+        return await withTaskGroup(of: [MediaItem].self) { group in
             for library in included {
                 var scoped = query
-                scoped.parentID = library.id
+                scoped.parent = library.id
                 group.addTask { (try? await service.getItems(userID: user, query: scoped))?.items ?? [] }
             }
-            var all: [JellyfinItem] = []
+            var all: [MediaItem] = []
             for await items in group { all += items }
             return all
         }
     }
 
-    static func heroQuery(_ mode: HomeHeroMode) -> ItemQuery {
-        var query = ItemQuery(
-            includeItemTypes: [.movie, .series],
-            limit: heroLimit * 2,
+    static func heroQuery(_ mode: HomeHeroMode) -> MediaQuery {
+        var query = MediaQuery(
+            kinds: [.movie, .series],
+            page: .first(heroLimit * 2),
             fields: .row.adding(.overview, .genres, .officialRating, .productionYear)
         )
         switch mode {
@@ -165,25 +165,25 @@ extension HomeViewModel {
             query.states = [.unplayed]
         case .favorites:
             query.sort = [.random]
-            query.isFavorite = true
+            query.favoriteOnly = true
         case .off:
             break
         }
         return query
     }
 
-    func heroBackdropURL(for item: JellyfinItem) -> URL? {
+    func heroBackdropURL(for item: MediaItem) -> URL? {
         imageService.backdropURL(for: item, maxWidth: ImageWidth.fullBleed)
     }
 
     /// The upright iPhone's banner crops the backdrop to 4:5 (see `ImageWidth.tallHero`).
-    func heroTallBackdropURL(for item: JellyfinItem) -> URL? {
+    func heroTallBackdropURL(for item: MediaItem) -> URL? {
         imageService.backdropURL(for: item, maxWidth: ImageWidth.tallHero)
     }
 
     /// The upright iPhone's banner falls back to the poster for a title without a backdrop. 1280 covers the widest iPhone at 3x (440pt is 1320px, cropped at the sides by the 4:5
     /// box); `fullBleed` decoded a 2:3 poster at 1920x2880, 22MB per page, and slowed every swipe.
-    func heroPosterURL(for item: JellyfinItem) -> URL? {
+    func heroPosterURL(for item: MediaItem) -> URL? {
         imageService.posterURL(for: item, maxWidth: 1280)
     }
 }

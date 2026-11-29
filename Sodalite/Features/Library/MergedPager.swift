@@ -5,7 +5,7 @@ import Foundation
 /// fails or misses its deadline drops out and the rest keep paging.
 @MainActor
 final class MergedPager {
-    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> JellyfinItemsResponse
+    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> Page<MediaItem>
 
     struct Source {
         let serverID: String
@@ -15,7 +15,7 @@ final class MergedPager {
 
     private struct Cursor {
         let source: Source
-        var buffer: [JellyfinItem] = []
+        var buffer: [MediaItem] = []
         var nextStart = 0
         var exhausted = false
         /// A page of this cursor has arrived once, so a later failure is a hiccup and not a dead server.
@@ -38,8 +38,8 @@ final class MergedPager {
 
     var hasMore: Bool { cursors.contains { !$0.exhausted || !$0.buffer.isEmpty } }
 
-    func nextPage() async -> [JellyfinItem] {
-        var page: [JellyfinItem] = []
+    func nextPage() async -> [MediaItem] {
+        var page: [MediaItem] = []
         while page.count < pageSize {
             // The active server failing a later page ends this page early instead of letting the
             // grid continue on the secondaries alone and lose the active server for good (BRW-208).
@@ -59,16 +59,16 @@ final class MergedPager {
         guard !needy.isEmpty else { return false }
         let limit = pageSize
         let deadline = deadline
-        let results = await withTaskGroup(of: (Int, JellyfinItemsResponse?).self) { group in
+        let results = await withTaskGroup(of: (Int, Page<MediaItem>?).self) { group in
             for index in needy {
                 let source = cursors[index].source
                 let start = cursors[index].nextStart
                 group.addTask {
-                    let run: @MainActor @Sendable () async -> JellyfinItemsResponse? = { try? await source.fetch(start, limit) }
+                    let run: @MainActor @Sendable () async -> Page<MediaItem>? = { try? await source.fetch(start, limit) }
                     return (index, source.isActive ? await run() : await Deadline.race(deadline) { await run() } ?? nil)
                 }
             }
-            var collected: [Int: JellyfinItemsResponse?] = [:]
+            var collected: [Int: Page<MediaItem>?] = [:]
             for await (index, response) in group { collected[index] = response }
             return collected
         }
@@ -93,7 +93,7 @@ final class MergedPager {
             }
             cursors[index].loaded = true
             cursors[index].nextStart += response.items.count
-            if response.items.count < limit || cursors[index].nextStart >= response.totalRecordCount {
+            if response.items.count < limit || response.total.map({ cursors[index].nextStart >= $0 }) == true {
                 cursors[index].exhausted = true
             }
         }
@@ -114,20 +114,19 @@ final class MergedPager {
 
 extension MergedPager {
     /// One pager source per Home source, each running the grid's query with its own user.
-    static func sources(from homeSources: [HomeSource], query: ItemQuery) -> [Source] {
+    static func sources(from homeSources: [HomeSource], query: MediaQuery) -> [Source] {
         sources(from: homeSources) { _ in query }
     }
 
     /// Each server with a query of its own: a filter menu sends a genre or studio by id, and ids
     /// belong to one server (Sodalite#252). A server whose query is nil cannot match and is left out.
-    static func sources(from homeSources: [HomeSource], query: (HomeSource) -> ItemQuery?) -> [Source] {
+    static func sources(from homeSources: [HomeSource], query: (HomeSource) -> MediaQuery?) -> [Source] {
         homeSources.compactMap { source in
             guard let query = query(source) else { return nil }
             return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
-                var page = query
-                page.startIndex = start
-                page.limit = limit
-                return try await source.libraryService.getItems(userID: source.userID, query: page)
+                var request = query
+                request.page = .offset(start: start, limit: limit)
+                return try await source.libraryService.getItems(userID: source.userID, query: request)
             }
         }
     }

@@ -40,13 +40,13 @@ final class LiveTimerStore {
 
     // MARK: - Seeding
 
-    func seedFavorites(from channels: [JellyfinChannel]) {
+    func seedFavorites(from channels: [Channel]) {
         for channel in channels where channel.isFavorite {
             favoriteChannelIDs.insert(channel.id)
         }
     }
 
-    func seedTimers(from programs: [JellyfinProgram]) {
+    func seedTimers(from programs: [Program]) {
         var touched = false
         for program in programs where program.timerId != nil || program.seriesTimerId != nil {
             timerState[program.id] = (program.timerId, program.seriesTimerId)
@@ -67,7 +67,7 @@ final class LiveTimerStore {
     /// The overlay entry when one exists (it reflects local toggles), else the program's server
     /// snapshot. After a cancel the overlay holds (nil, ...) and must shadow the stale snapshot so
     /// the dead timer id is not resurrected.
-    func effectiveTimerState(for program: JellyfinProgram) -> (timerId: String?, seriesTimerId: String?) {
+    func effectiveTimerState(for program: Program) -> (timerId: String?, seriesTimerId: String?) {
         if let overlay = timerState[program.id] { return overlay }
         if let series = program.seriesTimerId, cancelledSeriesTimerIDs.contains(series) { return (nil, nil) }
         return (program.timerId, program.seriesTimerId)
@@ -92,7 +92,7 @@ final class LiveTimerStore {
 
     // MARK: - Record toggles
 
-    func toggleRecord(program: JellyfinProgram) {
+    func toggleRecord(program: Program) {
         let old = timerState[program.id]
         let effective = effectiveTimerState(for: program)
         if let timerID = effective.timerId {
@@ -118,7 +118,7 @@ final class LiveTimerStore {
         }
     }
 
-    func toggleSeriesRecord(program: JellyfinProgram) {
+    func toggleSeriesRecord(program: Program) {
         let old = timerState[program.id]
         let effective = effectiveTimerState(for: program)
         if let seriesID = effective.seriesTimerId {
@@ -184,7 +184,7 @@ final class LiveTimerStore {
     /// Full sync on return from the Aufnahmen segment, where timers and rules can be cancelled
     /// outside this overlay. `knownPrograms` are the programs whose immutable server snapshot would
     /// otherwise resurrect a cancelled timer.
-    func syncWithServer(knownPrograms: [JellyfinProgram]) async {
+    func syncWithServer(knownPrograms: [Program]) async {
         async let timersTask = try? service.getTimers()
         async let seriesTask = try? service.getSeriesTimers()
         guard let timers = await timersTask else { return }

@@ -7,28 +7,28 @@ import Testing
 @MainActor
 struct CombinedHomeReviewFixTests {
     final class SlowLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         var librariesDelay: Duration = .zero
         var librariesFail = false
-        var latest: [JellyfinItem] = []
+        var latest: [MediaItem] = []
         var latestCalls = 0
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if librariesDelay > .zero { try? await Task.sleep(for: librariesDelay) }
             if librariesFail { throw URLError(.timedOut) }
             return libraries
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             latestCalls += 1
             return latest
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func library(_ id: String, _ name: String, type: String = "movies", server: String? = nil) -> JellyfinLibrary {
-        var l = JellyfinLibrary(id: id, name: name, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ name: String, type: String = "movies", server: String? = nil) -> MediaLibrary {
+        var l = MediaLibrary(id: id, name: name, collectionType: type)
         l.serverID = server
         return l
     }
@@ -39,7 +39,7 @@ struct CombinedHomeReviewFixTests {
         if let b { sources.append(HomeSource(serverID: "b-\(suffix)", serverName: "B", userID: "u-b", libraryService: b, isActive: false)) }
         let vm = HomeViewModel(
             libraryService: a,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-a", serverID: sources[0].serverID, sources: sources)
         vm.secondaryDeadline = deadline
         return vm
@@ -106,9 +106,9 @@ struct CombinedHomeReviewFixTests {
     /// I5: two servers whose library ids collide (same path, same hash) feed one merged row.
     @Test func collidingLibraryIdsMergeIntoOneRow() async throws {
         let a = SlowLibrary(); a.libraries = [library("same", "Movies")]
-        a.latest = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"a1","Name":"a1","Type":"Movie","ServerId":"x"}"#.utf8))]
+        a.latest = [try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"a1","Name":"a1","Type":"Movie","ServerId":"x"}"#.utf8))]
         let b = SlowLibrary(); b.libraries = [library("same", "Movies")]
-        b.latest = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"b1","Name":"b1","Type":"Movie","ServerId":"y"}"#.utf8))]
+        b.latest = [try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"b1","Name":"b1","Type":"Movie","ServerId":"y"}"#.utf8))]
         let vm = model(a, b)
         await vm.loadContent()
         let config = HomeRowConfig(type: .libraryLatest, isEnabled: true, sortOrder: 0, libraryID: "same", libraryName: "Movies", collectionType: "movies")

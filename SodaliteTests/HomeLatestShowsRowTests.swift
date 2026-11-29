@@ -18,7 +18,7 @@ struct HomeLatestShowsRowTests {
     final class RecordingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         struct LatestCall: Sendable, Equatable {
             let parentID: String?
-            let includeItemTypes: [ItemType]?
+            let kinds: [MediaKind]?
             let limit: Int
         }
 
@@ -29,51 +29,51 @@ struct HomeLatestShowsRowTests {
         /// Long enough that a row reading `myMediaLibraries` off the view model could not have seen
         /// it filled, which is the whole reported defect.
         var librariesDelay: Duration = .milliseconds(150)
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         /// What the ParentId-scoped shows query answers.
-        var showsLatest: [JellyfinItem] = []
+        var showsLatest: [MediaItem] = []
         /// What the batched `Ids=` fold lookup can resolve.
-        var itemsByID: [String: JellyfinItem] = [:]
+        var itemsByID: [String: MediaItem] = [:]
 
         struct Unused: Error {}
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             try? await Task.sleep(for: librariesDelay)
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             lock.withLock {
-                calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes, limit: limit))
+                calls.append(LatestCall(parentID: parentID, kinds: kinds, limit: limit))
             }
-            guard parentID != nil, includeItemTypes == nil else { return [] }
+            guard parentID != nil, kinds == nil else { return [] }
             return showsLatest
         }
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             guard let ids = query.ids else { throw Unused() }
             let items = ids.compactMap { itemsByID[$0] }
-            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+            return Page<MediaItem>(items: items, total: items.count)
         }
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             throw Unused()
         }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private static func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private static func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func makeViewModel(service: RecordingService) -> (HomeViewModel, String) {
         let serverID = "latestshows-\(UUID().uuidString)"
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )
@@ -84,11 +84,10 @@ struct HomeLatestShowsRowTests {
         UserDefaults.standard.removeObject(forKey: "homeRowConfigs.\(serverID)")
     }
 
-    private static let showLibrary = JellyfinLibrary(
+    private static let showLibrary = MediaLibrary(
         id: "lib-tv",
         name: "Serien",
-        collectionType: "tvshows",
-        imageTags: nil
+        collectionType: "tvshows"
     )
 
     @Test("the shows row asks the library, not the aggregate, on the first load of a session")
@@ -101,9 +100,9 @@ struct HomeLatestShowsRowTests {
         await vm.loadContent()
 
         let calls = service.latestCalls
-        #expect(calls.contains { $0.parentID == "lib-tv" && $0.includeItemTypes == nil },
+        #expect(calls.contains { $0.parentID == "lib-tv" && $0.kinds == nil },
                 "the row never scoped its Latest query to the shows library: \(calls)")
-        #expect(!calls.contains { $0.parentID == nil && $0.includeItemTypes == [.series, .episode] },
+        #expect(!calls.contains { $0.parentID == nil && $0.kinds == [.series, .episode] },
                 "the row fell back to the untyped aggregate while the library list was reachable: \(calls)")
     }
 
@@ -118,7 +117,7 @@ struct HomeLatestShowsRowTests {
 
         await vm.loadContent()
 
-        #expect(service.latestCalls.contains { $0.parentID == nil && $0.includeItemTypes == [.series, .episode] },
+        #expect(service.latestCalls.contains { $0.parentID == nil && $0.kinds == [.series, .episode] },
                 "no aggregate query went out for a server with no shows library: \(service.latestCalls)")
     }
 
@@ -142,7 +141,7 @@ struct HomeLatestShowsRowTests {
 
         let row = vm.rows.first { $0.type == .latestShows }
         #expect(row?.items.map(\.id) == ["series-discounter", "series-cat", "series-bluey"],
-                "the row did not fold onto series: \(row?.items.map { "\($0.type):\($0.id)" } ?? [])")
+                "the row did not fold onto series: \(row?.items.map { "\($0.kind):\($0.id)" } ?? [])")
     }
 
     /// Two seasons of one series reach the row when it spans several libraries; the row shows the

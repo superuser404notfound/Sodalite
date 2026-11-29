@@ -8,9 +8,8 @@ import Foundation
 @MainActor
 struct MusicTrackSwitchReportTests {
 
-    private func track(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func track(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Audio"}"#.utf8)
         )
     }
@@ -27,7 +26,7 @@ struct MusicTrackSwitchReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" }
         )
         coordinator.play(queue: [try track("A"), try track("B"), try track("C")], startAt: 0)

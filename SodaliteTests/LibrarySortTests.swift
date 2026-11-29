@@ -41,7 +41,7 @@ struct LibrarySortTests {
 
     @Test("the sort replaces whatever the tile query was built with")
     func appliedOverridesQuery() {
-        let query = ItemQuery(sort: [.title], direction: .ascending, fields: .minimal)
+        let query = MediaQuery(sort: [.title], direction: .ascending, fields: .minimal)
         let applied = LibrarySort(key: .rating, descending: true).applied(to: query)
         #expect(JellyfinQueryEncoding.sortBy(applied.sort) == "CommunityRating,SortName")
         #expect(applied.direction == .descending)
@@ -102,9 +102,9 @@ struct LibrarySortTests {
 
     @Test("a merged Latest Shows grid orders by the newest episode")
     func lastEpisodeOrder() throws {
-        func series(_ id: String, _ added: String?) throws -> JellyfinItem {
+        func series(_ id: String, _ added: String?) throws -> MediaItem {
             let date = added.map { #","DateLastMediaAdded":"\#($0)""# } ?? ""
-            return try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Series"\#(date)}"#.utf8))
+            return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Series"\#(date)}"#.utf8))
         }
         let sort = LibrarySort(key: .lastEpisodeAdded, descending: true)
         let fresh = try series("fresh", "2026-11-25T08:27:14Z")
@@ -117,8 +117,8 @@ struct LibrarySortTests {
 
     @Test("a merged Favorite Episodes grid orders by show, season and episode")
     func episodeOrder() throws {
-        func episode(_ show: String, _ season: Int, _ number: Int) throws -> JellyfinItem {
-            try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        func episode(_ show: String, _ season: Int, _ number: Int) throws -> MediaItem {
+            try JSONDecoder().decodeJellyfinItem(from: Data(
                 #"{"Id":"\#(show)\#(season)\#(number)","Name":"Ep","Type":"Episode","SeriesName":"\#(show)","ParentIndexNumber":\#(season),"IndexNumber":\#(number)}"#.utf8))
         }
         let sort = LibrarySort(key: .episodeOrder, descending: false)

@@ -44,10 +44,10 @@ protocol DownloadBackend: AnyObject {
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
     func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
-    func itemDetail(itemID: String) async throws -> JellyfinItem
-    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [JellyfinItem]
+    func itemDetail(itemID: String) async throws -> MediaItem
+    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
-    func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL]
+    func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
     func stopEncoding(playSessionID: String) async
@@ -90,7 +90,7 @@ final class DownloadManager {
 
     /// `mediaSourceID` is the version to download; nil takes the one the detail page shows by
     /// default, not whichever the server lists first (Sodalite#200).
-    func enqueue(item: JellyfinItem, quality requested: StreamingQuality, mediaSourceID: String? = nil) async throws {
+    func enqueue(item: MediaItem, quality requested: StreamingQuality, mediaSourceID: String? = nil) async throws {
         guard store.item(item.id) == nil else { return }
         // An item of another server in a combined Home is fetched from that server, as its user.
         let origin = try homeBackend(serverID: item.serverID)
@@ -115,7 +115,7 @@ final class DownloadManager {
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
         guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
-        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runTimeTicks,
+        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
                                         audioStreamIndex: audio, baseURL: baseURL)
         // What is queued or running has not landed yet, but it will: its bytes are spoken for.
         let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
@@ -124,8 +124,8 @@ final class DownloadManager {
             throw DownloadEnqueueError.noSpace
         }
 
-        var series: JellyfinItem?
-        var season: JellyfinItem?
+        var series: MediaItem?
+        var season: MediaItem?
         if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
         if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
 
@@ -138,10 +138,12 @@ final class DownloadManager {
         manifest.versionID = versionID == nil ? nil : source.id
         manifest.originServerID = origin?.serverID
         manifest.originUserID = origin?.backend.userID
-        manifest.progress.positionTicks = detail.userData?.playbackPositionTicks ?? 0
-        manifest.progress.played = detail.userData?.played ?? false
-        manifest.progress.lastPlayed = JellyfinDate.parse(detail.userData?.lastPlayedDate)
-        manifest.runtimeTicks = detail.runTimeTicks
+        manifest.progress.positionTicks = detail.userState?.position.jellyfinTicks ?? 0
+        manifest.progress.played = detail.userState?.played ?? false
+        // Whole seconds, as `JellyfinDate` reads the server's stamp, so the next sync compares equal. A
+        // zoneless stamp stays nil, as `JellyfinDate` reads it, so the sync adopts the server's state.
+        manifest.progress.lastPlayed = detail.userState?.lastPlayedInstant.map(JellyfinDate.wholeSeconds)
+        manifest.runtimeTicks = detail.runtime?.jellyfinTicks
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }
@@ -477,7 +479,7 @@ final class DownloadManager {
         try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: item.id) { $0.subtitleFiles = files }
     }
 
-    private func fetchArtwork(for item: JellyfinItem, into directory: URL, backend: any DownloadBackend) async {
+    private func fetchArtwork(for item: MediaItem, into directory: URL, backend: any DownloadBackend) async {
         for (kind, url) in backend.artworkURLs(for: item) {
             guard let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             try? data.write(to: directory.appendingPathComponent(kind.fileName), options: .atomic)

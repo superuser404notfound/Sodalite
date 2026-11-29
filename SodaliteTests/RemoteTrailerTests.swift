@@ -49,7 +49,7 @@ struct RemoteTrailerTests {
                            {"Url":"https://www.youtube.com/watch?v=aaaaaaaaaaa","Name":"Official Trailer"},
                            {"Url":"https://www.youtube.com/watch?v=bbbbbbbbbbb"}]}
         """
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
         #expect(item.youTubeTrailers == [
             YouTubeTrailer(videoID: "aaaaaaaaaaa", title: "Official Trailer"),
             YouTubeTrailer(videoID: "bbbbbbbbbbb", title: nil),
@@ -59,7 +59,7 @@ struct RemoteTrailerTests {
 
     @Test("an item without the field has no remote trailer")
     func itemWithoutField() throws {
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"m1","Name":"M1","Type":"Movie"}"#.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"m1","Name":"M1","Type":"Movie"}"#.utf8))
         #expect(item.remoteTrailers == nil)
         #expect(item.youTubeTrailers.isEmpty)
     }
@@ -71,7 +71,7 @@ struct RemoteTrailerTests {
          "RemoteTrailers":[{"Url":"https://www.youtube.com/watch?v=aaaaaaaaaaa","Name":"Trailer"},
                            {"Url":"https://youtu.be/aaaaaaaaaaa","Name":"Trailer (DE)"}]}
         """
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
         #expect(item.youTubeTrailers.map(\.videoID) == ["aaaaaaaaaaa"])
     }
 

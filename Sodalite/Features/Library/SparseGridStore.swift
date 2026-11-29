@@ -4,7 +4,7 @@ import Observation
 /// One grid cell: not fetched yet, a title, or a title the grid drops client-side (Sodalite#73).
 enum SparseGridSlot: Equatable {
     case pending
-    case loaded(JellyfinItem)
+    case loaded(MediaItem)
     case hidden
 
     static func == (lhs: SparseGridSlot, rhs: SparseGridSlot) -> Bool {
@@ -21,11 +21,11 @@ enum SparseGridSlot: Equatable {
 /// which is what makes the alphabet rail usable on a slow server.
 @Observable @MainActor
 final class SparseGridStore {
-    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> JellyfinItemsResponse
+    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> Page<MediaItem>
 
     enum FirstPageState: Equatable {
         case loading
-        case loaded([JellyfinItem])
+        case loaded([MediaItem])
         case failed
 
         static func == (lhs: FirstPageState, rhs: FirstPageState) -> Bool {
@@ -48,7 +48,7 @@ final class SparseGridStore {
     private(set) var knowsTotal = false
 
     @ObservationIgnored private var fetch: Fetch?
-    @ObservationIgnored private var isHidden: (JellyfinItem) -> Bool = { _ in false }
+    @ObservationIgnored private var isHidden: (MediaItem) -> Bool = { _ in false }
     /// Bumped whenever the slots change, so a view can key work on it without copying the items.
     @ObservationIgnored private(set) var loadedRevision = 0
     @ObservationIgnored private var generation = 0
@@ -59,18 +59,18 @@ final class SparseGridStore {
     @ObservationIgnored private var visibleSlotsPerPage: [Int: Int] = [:]
 
     /// `seed` paints the cached first page before the session exists to fetch with.
-    init(pageSize: Int, maxInFlight: Int = 2, seed: [JellyfinItem] = []) {
+    init(pageSize: Int, maxInFlight: Int = 2, seed: [MediaItem] = []) {
         self.pageSize = max(1, pageSize)
         self.maxInFlight = max(1, maxInFlight)
         slots = seed.map { .loaded($0) }
         rebuildVisibleIndices()
     }
 
-    var loadedItems: [JellyfinItem] {
+    var loadedItems: [MediaItem] {
         slots.compactMap { if case .loaded(let item) = $0 { item } else { nil } }
     }
 
-    func item(at index: Int) -> JellyfinItem? {
+    func item(at index: Int) -> MediaItem? {
         guard slots.indices.contains(index), case .loaded(let item) = slots[index] else { return nil }
         return item
     }
@@ -79,7 +79,7 @@ final class SparseGridStore {
         visibleIndices.first { $0 >= index } ?? visibleIndices.last
     }
 
-    func start(fetch: @escaping Fetch, isHidden: @escaping (JellyfinItem) -> Bool, seed: [JellyfinItem]) {
+    func start(fetch: @escaping Fetch, isHidden: @escaping (MediaItem) -> Bool, seed: [MediaItem]) {
         reset()
         self.fetch = fetch
         self.isHidden = isHidden
@@ -164,7 +164,8 @@ final class SparseGridStore {
                 guard let response else { failed = true; break }
                 self.apply(response, at: start + filled, requested: pageSize - filled, page: page, isFirstChunk: filled == 0)
                 filled += response.items.count
-                if response.items.isEmpty || start + filled >= response.totalRecordCount { break }
+                // No total says nothing about what is behind the page, so the chunk ends here.
+                if response.items.isEmpty || start + filled >= (response.total ?? start + filled) { break }
             }
             self.inFlight[page] = nil
             if failed {
@@ -175,13 +176,15 @@ final class SparseGridStore {
         }
     }
 
-    private func apply(_ response: JellyfinItemsResponse, at start: Int, requested: Int, page: Int, isFirstChunk: Bool) {
+    private func apply(_ response: Page<MediaItem>, at start: Int, requested: Int, page: Int, isFirstChunk: Bool) {
         let end = start + response.items.count
         // A full answer whose total stops exactly at its last item may be a server that reports only
         // what it served (AIOMetadata does this for a cross-library list). One pending slot past it
         // asks for the next page once it scrolls into view; an empty answer there ends the grid.
-        let endsAtFullAnswer = end >= response.totalRecordCount && response.items.count >= requested
-        let total = endsAtFullAnswer ? end + 1 : response.totalRecordCount
+        // A server that sends no total is read like one that counts only what it served.
+        let reported = response.total ?? end
+        let endsAtFullAnswer = end >= reported && response.items.count >= requested
+        let total = endsAtFullAnswer ? end + 1 : reported
         if slots.count < total {
             slots += Array(repeating: .pending, count: total - slots.count)
         } else if slots.count > total, end >= total, !endsAtFullAnswer {

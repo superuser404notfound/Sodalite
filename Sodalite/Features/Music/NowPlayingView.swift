@@ -379,7 +379,7 @@ private struct NowPlayingContent: View {
 
     private var backgroundArt: some View {
         let coverURL = coordinator.currentItem.flatMap {
-            dependencies.jellyfinImageService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
+            dependencies.artworkService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
         }
 
         return NowPlayingBackdropFill {
@@ -405,7 +405,7 @@ private struct NowPlayingContent: View {
 
     private func albumCover(side: CGFloat) -> some View {
         let coverURL = coordinator.currentItem.flatMap {
-            dependencies.jellyfinImageService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
+            dependencies.artworkService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
         }
 
         return AsyncCachedImage(url: coverURL) { image in
@@ -720,7 +720,7 @@ private struct ScrubBar: View {
 // MARK: - QueueRow
 
 private struct QueueRow: View {
-    let track: JellyfinItem
+    let track: MediaItem
     let isCurrent: Bool
     let isPlaying: Bool
     @FocusState.Binding var queueFocus: String?
@@ -749,8 +749,8 @@ private struct QueueRow: View {
                 focused: focused
             )
 
-            if let ticks = track.runTimeTicks,
-               let formatted = ResumeTimeFormatter.format(ticks: ticks) {
+            if let runtime = track.runtime,
+               let formatted = ResumeTimeFormatter.format(runtime) {
                 Text(formatted)
                     .font(.caption)
                     .foregroundStyle(focused ? Color.white.opacity(0.85) : Color.secondary)

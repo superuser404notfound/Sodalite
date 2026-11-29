@@ -147,7 +147,7 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
     private var _failIndex = false
     private var _indexCalls = 0
     private var _programStarts: [Date] = []
-    private var _programs: [JellyfinProgram] = []
+    private var _programs: [Program] = []
 
     var indexChannels: [String] {
         get { lock.withLock { _indexChannels } }
@@ -159,7 +159,7 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
     }
     var indexCalls: Int { lock.withLock { _indexCalls } }
     var programStarts: [Date] { lock.withLock { _programStarts } }
-    var programs: [JellyfinProgram] {
+    var programs: [Program] {
         get { lock.withLock { _programs } }
         set { lock.withLock { _programs = newValue } }
     }
@@ -174,28 +174,28 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
         held?.resume()
     }
 
-    static func program(_ id: String, channel: String, start: Date, end: Date) -> JellyfinProgram {
-        JellyfinProgram(
+    static func program(_ id: String, channel: String, start: Date, end: Date) -> Program {
+        Program(
             id: id, channelId: channel, channelName: nil, name: id, overview: nil,
             startDate: start, endDate: end,
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse {
-        if limit == 1 { return LiveTvChannelsResponse(items: [], totalRecordCount: 0) }
-        return LiveTvChannelsResponse(
+                     filter: GuideFilter) async throws -> ChannelPage {
+        if limit == 1 { return ChannelPage(items: [], totalRecordCount: 0) }
+        return ChannelPage(
             items: (0..<3).map {
-                JellyfinChannel(id: "c\($0)", name: "c\($0)", channelNumber: nil,
-                                imageTags: nil, currentProgram: nil, userData: nil)
+                Channel(id: "c\($0)", name: "c\($0)", channelNumber: nil,
+                                currentProgram: nil)
             },
             totalRecordCount: nil)
     }
 
-    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram] {
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] {
         lock.withLock {
             _programStarts.append(start)
             return _programs.filter { channelIDs.contains($0.channelId ?? "") }
@@ -203,7 +203,7 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
     }
 
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?,
-                         category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] {
+                         category: GuideFilter.Category?, cap: Int) async throws -> [Program] {
         let hold = lock.withLock { () -> Bool in
             _indexCalls += 1
             defer { gateArmed = false }
@@ -219,12 +219,12 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
         return indexChannels.map { Self.program("i-\($0)", channel: $0, start: now, end: now.addingTimeInterval(60)) }
     }
 
-    func getGuideInfo() async throws -> JellyfinGuideInfo { JellyfinGuideInfo(startDate: nil, endDate: nil) }
-    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
+    func getGuideInfo() async throws -> GuideRange { GuideRange(startDate: nil, endDate: nil) }
+    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
-    func getTimers() async throws -> [LiveTvTimer] { [] }
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
+    func getTimers() async throws -> [RecordingTimer] { [] }
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
     func createTimer(programID: String) async throws {}
     func cancelTimer(timerID: String) async throws {}
     func createSeriesTimer(programID: String) async throws {}

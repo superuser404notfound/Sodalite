@@ -98,11 +98,11 @@ struct LiveChannelPagingTests {
         #expect(Set(model.channels.map(\.id)).count == model.channels.count)
     }
 
-    fileprivate static func page(from start: Int, count: Int) -> LiveTvChannelsResponse {
-        LiveTvChannelsResponse(
+    fileprivate static func page(from start: Int, count: Int) -> ChannelPage {
+        ChannelPage(
             items: (start..<(start + count)).map {
-                JellyfinChannel(id: "c\($0)", name: "c\($0)", channelNumber: "\($0)",
-                                imageTags: nil, currentProgram: nil, userData: nil)
+                Channel(id: "c\($0)", name: "c\($0)", channelNumber: "\($0)",
+                                currentProgram: nil)
             },
             totalRecordCount: nil)
     }
@@ -125,9 +125,9 @@ private final class LargeLineupStub: JellyfinLiveTvServiceProtocol, @unchecked S
     }
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse {
+                     filter: GuideFilter) async throws -> ChannelPage {
         // The radio probe asks for one item and is not part of the paging.
-        if limit == 1 { return LiveTvChannelsResponse(items: [], totalRecordCount: 0) }
+        if limit == 1 { return ChannelPage(items: [], totalRecordCount: 0) }
         limits.append(limit)
         startIndices.append(startIndex)
         if failThirdRequest, limits.count == 3 {
@@ -141,17 +141,17 @@ private final class LargeLineupStub: JellyfinLiveTvServiceProtocol, @unchecked S
         // The server's list shifted by one: the second page opens with a channel the first one had.
         guard duplicateFirstChannelOnSecondPage, limits.count == 2 else { return page }
         let first = LiveChannelPagingTests.page(from: 0, count: 1).items
-        return LiveTvChannelsResponse(items: first + page.items.dropLast(), totalRecordCount: nil)
+        return ChannelPage(items: first + page.items.dropLast(), totalRecordCount: nil)
     }
 
-    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram] { [] }
-    func getGuideInfo() async throws -> JellyfinGuideInfo { JellyfinGuideInfo(startDate: nil, endDate: nil) }
-    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
-    func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] { [] }
+    func getGuideInfo() async throws -> GuideRange { GuideRange(startDate: nil, endDate: nil) }
+    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program] { [] }
+    func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [Program] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
-    func getTimers() async throws -> [LiveTvTimer] { [] }
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
+    func getTimers() async throws -> [RecordingTimer] { [] }
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
     func createTimer(programID: String) async throws {}
     func cancelTimer(timerID: String) async throws {}
     func createSeriesTimer(programID: String) async throws {}

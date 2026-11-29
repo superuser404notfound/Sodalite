@@ -445,7 +445,7 @@ struct PlayerOverlayView: View {
         #endif
     }
 
-    private func nextEpisodeOverlay(_ episode: JellyfinItem) -> some View {
+    private func nextEpisodeOverlay(_ episode: MediaItem) -> some View {
         // Absolute scene-screen `.position(x:,y:)` instead of frame/alignment anchors: at end-of-playback playNextEpisode tears down AVKit chrome, collapsing the SwiftUI parent's frame for ~100 ms, so any alignment-based anchor recomputes against the shrunken parent and drifts the prompt mid-screen. Scene-derived screen (not deprecated UIScreen.main); 1080p fallback is the impossible no-scene case.
         let screen = UIApplication.shared.connectedScenes
             .lazy.compactMap { $0 as? UIWindowScene }
@@ -483,7 +483,7 @@ struct PlayerOverlayView: View {
     }
 
     @ViewBuilder
-    private func nextEpisodePillButton(for episode: JellyfinItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> some View {
+    private func nextEpisodePillButton(for episode: MediaItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> some View {
         let pill = NextEpisodePill(
             title: nextEpisodeLabel(for: episode),
             metadata: nextEpisodeMetadata(for: episode),
@@ -505,8 +505,8 @@ struct PlayerOverlayView: View {
     }
 
     /// Episodes show "Next Episode"; a movie reached via a shuffle queue shows "Up Next".
-    private func nextEpisodeLabel(for episode: JellyfinItem) -> String {
-        episode.type == .episode
+    private func nextEpisodeLabel(for episode: MediaItem) -> String {
+        episode.kind == .episode
             ? String(localized: "player.nextEpisode", defaultValue: "Next Episode")
             : String(localized: "player.upNext", defaultValue: "Up Next")
     }
@@ -514,7 +514,7 @@ struct PlayerOverlayView: View {
     /// The line above the pill. Kept out of the pill so the pill stays one width per tier: in the
     /// label this would be the only part that varies per episode, and a long title runs to twice the
     /// width of the card this replaces. Naturally just the title for a movie, which has no S/E token.
-    private func nextEpisodeMetadata(for episode: JellyfinItem) -> String? {
+    private func nextEpisodeMetadata(for episode: MediaItem) -> String? {
         let token = EpisodeMetadataFormatter.seasonEpisode(
             season: episode.parentIndexNumber, episode: episode.indexNumber)
         let name = viewModel.spoilerPolicy.visibleTitle(of: episode) ?? ""
@@ -522,62 +522,19 @@ struct PlayerOverlayView: View {
         return token.isEmpty ? name : "\(token) · \(name)"
     }
 
-    /// Build episode thumbnail URL directly from item data
-    /// (avoids needing JellyfinImageService in the player). These land in the episode dropdown,
-    /// 120x68pt on tvOS and 64x38 on a phone, so they are thumbnails and not cards.
-    private func episodeThumbnailURL(for item: JellyfinItem) -> URL? {
+    private func episodeThumbnailURL(for item: MediaItem) -> URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let width = ImageWidth.thumbnail
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        return nil
+        return PlayerArtwork.episodeThumbnailURL(for: item, baseURL: baseURL)
     }
 
-    /// Poster for the remote view (Sodalite#156), built the same way and for the same reason as the
-    /// thumbnail above. An episode shows its SERIES poster: it is the portrait shape this screen is
-    /// laid out around, and the episode's own still is a 16:9 frame from the thing already playing
-    /// somewhere else. Sized like the system Now Playing cover, the app's other big single artwork.
     private var remoteViewArtworkURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let item = viewModel.item
-        let width = ImageWidth.cover
-        if item.type == .episode, let seriesId = item.seriesId, let tag = item.seriesPrimaryImageTag {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        return nil
+        return PlayerArtwork.remoteViewArtworkURL(for: viewModel.item, baseURL: baseURL)
     }
 
-    /// The 16:9 art the landscape remote view fills the screen with. Backdrop first, then the
-    /// episode's own still, which is the same shape; the portrait poster is the last resort and only
-    /// because a filled screen beats a black one. Built here for the same reason its portrait sibling
-    /// above is, and sized full-bleed rather than at a card width.
     private var remoteViewBackdropURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let item = viewModel.item
-        let width = ImageWidth.fullBleed
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if item.type == .episode, let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        return remoteViewArtworkURL
+        return PlayerArtwork.remoteViewBackdropURL(for: viewModel.item, baseURL: baseURL)
     }
 
     /// The folded iPhone Duo split, unless the picture is not on this screen at all (AirPlay, an external

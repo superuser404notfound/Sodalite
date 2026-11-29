@@ -14,9 +14,9 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// Jellyfin or Emby (Sodalite#51). A blob written before Emby support has no kind and decodes
     /// as Jellyfin, which every stored server was until then.
     let kind: ServerKind
-
-    /// Derived from `kind`, never stored, so the persisted record keeps its shape.
-    var backend: BackendKind { kind.backend }
+    /// Which backend talks to it. Stored under `backend` only when it is not Jellyfin, so a Jellyfin
+    /// or Emby record keeps the exact shape older builds read; absent reads as Jellyfin.
+    let backend: BackendKind
 
     /// Primary URL for display and single-URL call sites; live routing goes
     /// through ServerRouteResolver instead.
@@ -24,7 +24,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
 
     init(
         id: String, name: String, internalURL: URL?, externalURL: URL?, version: String? = nil,
-        kind: ServerKind = .jellyfin
+        kind: ServerKind = .jellyfin, backend: BackendKind? = nil
     ) {
         precondition(internalURL != nil || externalURL != nil, "server needs at least one URL")
         self.id = id
@@ -33,21 +33,25 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.externalURL = externalURL
         self.version = version
         self.kind = kind
+        self.backend = backend ?? kind.backend
     }
 
     /// Legacy convenience: classifies the single address into the matching slot.
-    init(id: String, name: String, url: URL, version: String? = nil, kind: ServerKind = .jellyfin) {
+    init(id: String, name: String, url: URL, version: String? = nil, kind: ServerKind = .jellyfin,
+         backend: BackendKind? = nil) {
         if ServerURLClassifier.isInternal(url) {
-            self.init(id: id, name: name, internalURL: url, externalURL: nil, version: version, kind: kind)
+            self.init(id: id, name: name, internalURL: url, externalURL: nil, version: version, kind: kind, backend: backend)
         } else {
-            self.init(id: id, name: name, internalURL: nil, externalURL: url, version: version, kind: kind)
+            self.init(id: id, name: name, internalURL: nil, externalURL: url, version: version, kind: kind, backend: backend)
         }
     }
 
-    /// A copy with another kind. A device keeps the kind it detected itself over one from an iCloud
-    /// record: a build from before Emby support writes no kind, which reads back as Jellyfin.
-    func with(kind: ServerKind) -> JellyfinServer {
-        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version, kind: kind)
+    /// A copy with another kind and backend. A device keeps what it detected itself over an iCloud
+    /// record's: a build from before Emby support writes no kind, and every build before this one no
+    /// backend, and both read back as Jellyfin.
+    func with(kind: ServerKind, backend: BackendKind? = nil) -> JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version,
+                       kind: kind, backend: backend ?? self.backend)
     }
 
     func url(for route: ServerRoute) -> URL? {
@@ -64,7 +68,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, url, internalURL, externalURL, version, kind
+        case id, name, url, internalURL, externalURL, version, kind, backend
     }
 
     init(from decoder: Decoder) throws {
@@ -76,11 +80,13 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         let externalURL = try container.decodeIfPresent(URL.self, forKey: .externalURL)
         // An unknown value (a later kind synced from a newer build) falls back too.
         let kind = (try? container.decodeIfPresent(ServerKind.self, forKey: .kind)) ?? .jellyfin
+        let backend = (try? container.decodeIfPresent(BackendKind.self, forKey: .backend)) ?? .jellyfin
         if internalURL != nil || externalURL != nil {
-            self.init(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version, kind: kind)
+            self.init(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version,
+                      kind: kind, backend: backend)
         } else {
             let legacy = try container.decode(URL.self, forKey: .url)
-            self.init(id: id, name: name, url: legacy, version: version, kind: kind)
+            self.init(id: id, name: name, url: legacy, version: version, kind: kind, backend: backend)
         }
     }
 
@@ -93,6 +99,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         try container.encode(url, forKey: .url)
         try container.encodeIfPresent(version, forKey: .version)
         try container.encode(kind, forKey: .kind)
+        if backend != .jellyfin { try container.encode(backend, forKey: .backend) }
     }
 }
 

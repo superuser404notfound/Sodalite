@@ -61,12 +61,12 @@ final class JellyfinDownloadBackend: DownloadBackend {
             itemID: itemID, userID: userID, profile: profile, mediaSourceID: mediaSourceID, audioStreamIndex: audioStreamIndex)
     }
 
-    func itemDetail(itemID: String) async throws -> JellyfinItem {
+    func itemDetail(itemID: String) async throws -> MediaItem {
         guard let itemService else { throw Unavailable() }
         return try await itemService.getItemDetail(userID: userID, itemID: itemID)
     }
 
-    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [JellyfinItem] {
+    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem] {
         guard let playbackService else { throw Unavailable() }
         return try await playbackService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID)
     }
@@ -76,16 +76,17 @@ final class JellyfinDownloadBackend: DownloadBackend {
                                                             streamIndex: stream.index, format: stream.codec ?? "srt")
     }
 
-    func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL] {
-        guard let images = container?.jellyfinImageService else { return [:] }
+    func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] {
+        guard let images = container?.artworkService else { return [:] }
         var urls: [DownloadArtwork: URL] = [:]
         urls[.poster] = images.posterURL(for: item)
         urls[.backdrop] = images.backdropURL(for: item)
         if item.seriesId != nil {
             urls[.thumb] = images.episodeThumbnailURL(for: item)
             if let seriesID = item.seriesId {
-                urls[.seriesPoster] = images.imageURL(itemID: seriesID, serverID: item.serverID, imageType: .primary,
-                                                      tag: item.seriesPrimaryImageTag, maxWidth: 600)
+                // Asked for without a tag when the item carries none, as downloads always have.
+                urls[.seriesPoster] = images.imageURL(itemID: seriesID, serverID: item.serverID, slot: .primary,
+                                                      tag: item.artwork.seriesPrimary?.tag, maxWidth: 600)
             }
         }
         return urls

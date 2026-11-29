@@ -2,13 +2,13 @@
 import SwiftUI
 
 private struct ChannelSelection: Identifiable {
-    let channel: JellyfinChannel
+    let channel: Channel
     var id: String { channel.id }
 }
 
 private struct ChannelProgramSelection: Identifiable {
-    let channel: JellyfinChannel
-    let program: JellyfinProgram
+    let channel: Channel
+    let program: Program
     var id: String { "\(channel.id)-\(program.id)" }
 }
 
@@ -192,11 +192,11 @@ struct ChannelListView: View {
 
 /// Logo, identity, what is on now with its progress, what follows, and a direct play button.
 private struct ChannelRow: View {
-    let channel: JellyfinChannel
+    let channel: Channel
     /// The channel's loaded schedule. The row derives "now" and "next" from it on a minute clock
     /// rather than being handed two values computed once: a program boundary passes without anything
     /// else in the model changing, so nothing would otherwise invalidate those two lines (#96).
-    let schedule: [JellyfinProgram]
+    let schedule: [Program]
     let isFavorite: Bool
     let tint: Color
     let onPlay: () -> Void
@@ -256,16 +256,14 @@ private struct ChannelRow: View {
     }
 
     private var logoURL: URL? {
-        dependencies.jellyfinImageService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, imageType: .primary,
-            tag: channel.primaryImageTag, maxHeight: 120)
+        dependencies.artworkService.url(channel.artwork.primary, serverID: channel.serverID, maxHeight: 120)
     }
 }
 
 /// Drawn from the row's clock rather than one of its own: the bar and the two lines above it are
 /// the same statement about the same moment, and two clocks could disagree for a frame.
 private struct ChannelRowProgress: View {
-    let program: JellyfinProgram
+    let program: Program
     let now: Date
     let tint: Color
 
@@ -292,7 +290,7 @@ private struct ChannelRowProgress: View {
 /// the grid uses, so record behaviour is identical on both platforms.
 private struct ChannelScheduleSheet: View {
     let model: ChannelListViewModel
-    let channel: JellyfinChannel
+    let channel: Channel
     let tint: Color
     var onWatchLive: ((LivePlaybackContext) -> Void)?
 

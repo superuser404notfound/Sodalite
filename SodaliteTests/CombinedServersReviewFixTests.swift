@@ -43,11 +43,11 @@ struct CombinedServersReviewFixTests {
     }
 
     @Test func castPortraitsComeFromTheItemsServer() throws {
-        let service = JellyfinImageService(endpoint: { serverID in
+        let service = ArtworkService(endpoint: { serverID in
             serverID == "b" ? (URL(string: "http://b.lan:8096")!, "tok-b") : (URL(string: "http://a.lan:8096")!, "tok-a")
         })
-        let person = try JSONDecoder().decode(
-            PersonInfo.self, from: Data(#"{"Id":"p1","Name":"N","PrimaryImageTag":"t"}"#.utf8))
+        let person = Person(jellyfin: try JSONDecoder().decode(
+            PersonInfo.self, from: Data(#"{"Id":"p1","Name":"N","PrimaryImageTag":"t"}"#.utf8)))
         let cast = jellyfinCastMembers(from: [person], imageService: service, imageWidth: 200, serverID: "b")
         #expect(cast.first?.imageURL?.host == "b.lan")
     }

@@ -6,27 +6,27 @@ import Testing
 @MainActor
 struct CombinedHomeFanOutTests {
     final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var latest: [JellyfinItem] = []
-        var libraries: [JellyfinLibrary] = []
+        var latest: [MediaItem] = []
+        var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
         var fail: Error?
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             if delay > .zero { try await Task.sleep(for: delay) }
             if let fail { throw fail }
             return latest
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if let fail { throw fail }
             return libraries
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func movie(_ id: String, server: String, created: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func movie(_ id: String, server: String, created: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","ServerId":"\#(server)","DateCreated":"\#(created)"}"#.utf8))
     }
 
@@ -40,7 +40,7 @@ struct CombinedHomeFanOutTests {
         ]
         let vm = HomeViewModel(
             libraryService: a,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-a", serverID: sources[0].serverID, sources: sources)
         vm.secondaryDeadline = .milliseconds(200)
         return vm
@@ -94,7 +94,7 @@ struct CombinedHomeFanOutTests {
         let combined = model(a, b)
         let single = HomeViewModel(
             libraryService: a,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-a", serverID: combined.sources[0].serverID)
         #expect(combined.feedIdentity != single.feedIdentity)
         #expect(single.feedIdentity == single.cacheIdentity)
@@ -103,8 +103,8 @@ struct CombinedHomeFanOutTests {
     }
 
     @Test func librariesFromBothServersAreStampedAndActiveFirst() async throws {
-        let a = FakeLibrary(); a.libraries = [JellyfinLibrary(id: "la", name: "Movies", collectionType: "movies", imageTags: nil)]
-        let b = FakeLibrary(); b.libraries = [JellyfinLibrary(id: "lb", name: "Movies", collectionType: "movies", imageTags: nil)]
+        let a = FakeLibrary(); a.libraries = [MediaLibrary(id: "la", name: "Movies", collectionType: "movies")]
+        let b = FakeLibrary(); b.libraries = [MediaLibrary(id: "lb", name: "Movies", collectionType: "movies")]
         let vm = model(a, b)
         await vm.loadContent()
         #expect(vm.myMediaLibraries.map(\.id) == ["la", "lb"])

@@ -17,7 +17,7 @@ struct DownloadButtonStateTests {
         case .complete: m.transition(to: .downloading); m.transition(to: .complete)
         case .missingOnServer: m.transition(to: .downloading); m.transition(to: .complete); m.transition(to: .missingOnServer)
         }
-        return DownloadedItem(manifest: m, snapshot: DownloadSnapshot(item: try! JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8)), series: nil, season: nil, source: src), directory: URL(fileURLWithPath: "/x"))
+        return DownloadedItem(manifest: m, snapshot: DownloadSnapshot(item: try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(json.utf8)).toMediaItem(), series: nil, season: nil, source: src), directory: URL(fileURLWithPath: "/x"))
     }
 
     /// Vincent, device round 2026-09-29: the finished download wore the watched checkmark.

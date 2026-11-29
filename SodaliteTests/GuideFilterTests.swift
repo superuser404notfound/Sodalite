@@ -65,13 +65,14 @@ struct GuideFilterTests {
     @Test("ChannelType decodes off the channel list")
     func channelTypeDecodes() throws {
         let json = #"{"Id":"c1","Name":"Radio 1","ChannelType":"Radio"}"#
-        let decoded = try JSONDecoder().decode(JellyfinChannel.self, from: Data(json.utf8))
+        let decoded = try JSONDecoder().decode(Channel.self, from: Data(json.utf8))
         #expect(decoded.kind == .radio)
     }
 
-    private func channel(type: String?) -> JellyfinChannel {
-        JellyfinChannel(id: "c", name: "c", channelNumber: nil, imageTags: nil,
-                        currentProgram: nil, userData: nil, channelType: type)
+    /// Built from the wire type, so the narrowing is checked against what the server's word maps to.
+    private func channel(type: String?) -> Channel {
+        JellyfinChannelDTO(id: "c", name: "c", channelNumber: nil, currentProgram: nil, userData: nil,
+                           channelType: type).toChannel()
     }
 
     @Test("the endpoint merges filter items into the channel query")

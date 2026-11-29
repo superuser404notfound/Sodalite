@@ -8,7 +8,7 @@ enum MediaCardStyle: Sendable {
 }
 
 struct MediaCard: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     /// Tried when `imageURL` is nil or fails (e.g. series Thumb to backdrop/episode still for Continue Watching).
     let fallbackURL: URL?
@@ -46,7 +46,7 @@ struct MediaCard: View {
     private var cardHeight: CGFloat { cardSize.height }
 
     init(
-        item: JellyfinItem,
+        item: MediaItem,
         imageURL: URL?,
         fallbackURL: URL? = nil,
         style: MediaCardStyle = .poster,
@@ -111,7 +111,7 @@ struct MediaCard: View {
         }
         .overlay(alignment: .topTrailing) {
             ArtworkStateBadges(
-                isPlayed: item.userData?.played == true,
+                isPlayed: item.userState?.played == true,
                 posterWidth: tierPosterWidth,
                 scale: scale
             )
@@ -141,7 +141,7 @@ struct MediaCard: View {
 
     private var displayTitle: String {
         let policy = dependencies.spoilerPolicy(userID: appState.activeUser?.id)
-        guard style == .landscape, item.type == .episode else { return policy.displayName(of: item) }
+        guard style == .landscape, item.kind == .episode else { return policy.displayName(of: item) }
         let label = EpisodeMetadataFormatter.label(season: nil, episode: item.indexNumber,
                                                    title: policy.visibleTitle(of: item))
         return label.isEmpty ? policy.displayName(of: item) : label
@@ -149,7 +149,7 @@ struct MediaCard: View {
 
     private var displaySubtitle: String? {
         if let serverLabel { return serverLabel }
-        if item.type == .episode, let seriesName = item.seriesName {
+        if item.kind == .episode, let seriesName = item.seriesName {
             // Season only: the episode number is already on the title line above.
             return EpisodeMetadataFormatter.label(seriesName: seriesName,
                                                   season: item.parentIndexNumber,
@@ -165,7 +165,7 @@ struct MediaCard: View {
     private var progressOverlay: some View {
         if let resumeFraction {
             ResumeProgressBar(fraction: resumeFraction,
-                              remaining: item.resumeRemainingTicks?.ticksToDurationDisplay,
+                              remaining: item.resumeRemaining?.durationDisplay,
                               posterWidth: tierPosterWidth,
                               scale: scale)
         }
@@ -177,9 +177,9 @@ struct MediaCard: View {
         ResumeIndicator.cardFraction(
             style: style,
             posterProgressEnabled: dependencies.appearancePreferences.showPosterProgress,
-            playedPercentage: item.userData?.playedPercentage,
-            isPlayed: item.userData?.played == true,
-            playbackPositionTicks: item.userData?.playbackPositionTicks
+            playedPercentage: item.userState?.playedPercentage,
+            isPlayed: item.userState?.played == true,
+            position: item.userState?.position
         )
     }
 
@@ -189,12 +189,12 @@ struct MediaCard: View {
     private var accessibilityProgress: String {
         guard let resumeFraction else { return "" }
         let percent = resumeFraction.formatted(.percent.precision(.fractionLength(0)))
-        guard let remaining = item.resumeRemainingTicks?.ticksToDurationDisplay else { return percent }
+        guard let remaining = item.resumeRemaining?.durationDisplay else { return percent }
         return "\(percent), \(remaining)"
     }
 
     private var iconForType: String {
-        switch item.type {
+        switch item.kind {
         case .movie: "film"
         case .series: "tv"
         case .episode: "play.rectangle"

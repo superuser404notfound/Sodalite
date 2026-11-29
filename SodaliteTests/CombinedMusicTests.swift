@@ -9,12 +9,12 @@ struct CombinedMusicTests {
         var hasLibrary = false
         var fail = false
         var delay: Duration = .zero
-        var albums: [JellyfinItem] = []
+        var albums: [MediaItem] = []
         struct Boom: Error {}
 
-        func getAlbums(userID: String) async throws -> [JellyfinItem] { albums }
-        func getSongs(userID: String, albumID: String) async throws -> [JellyfinItem] { [] }
-        func getAllSongs(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getAlbums(userID: String) async throws -> [MediaItem] { albums }
+        func getSongs(userID: String, albumID: String) async throws -> [MediaItem] { [] }
+        func getAllSongs(userID: String, limit: Int) async throws -> [MediaItem] { [] }
         func hasMusicLibrary(userID: String) async throws -> Bool {
             if delay > .zero { try? await Task.sleep(for: delay) }
             if fail { throw Boom() }
@@ -26,8 +26,8 @@ struct CombinedMusicTests {
         MusicSource(serverID: id, serverName: id.uppercased(), userID: "u-\(id)", musicService: music, isActive: active)
     }
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func activeWithoutMusicStillYieldsTheSecondary() async {

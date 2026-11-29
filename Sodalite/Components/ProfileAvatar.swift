@@ -15,13 +15,13 @@ extension DependencyContainer {
     /// Avatar of a profile on a named server. Never with a token: Jellyfin serves a user's primary
     /// image without one, and an avatar is drawn for profiles whose server is not (or not yet) the
     /// verified live session, so a token here could only go to a host nothing proved (ASD-R201).
-    func profileAvatarURL(userID: String, tag: String?, baseURL: URL) -> URL? {
-        jellyfinImageService.userProfileImageURL(userID: userID, tag: tag, baseURL: baseURL, token: nil)
+    func profileAvatarURL(_ avatar: ArtworkRef?, baseURL: URL) -> URL? {
+        artworkService.userProfileImageURL(avatar, baseURL: baseURL)
     }
 
-    /// Avatar of the signed-in profile, through the image service's endpoint for the active session.
-    func activeProfileAvatarURL(userID: String, tag: String?) -> URL? {
-        jellyfinImageService.userProfileImageURL(userID: userID, tag: tag)
+    /// Avatar of the signed-in profile, through the active session's backend.
+    func activeProfileAvatarURL(_ avatar: ArtworkRef?) -> URL? {
+        artworkService.userProfileImageURL(avatar)
     }
 }
 

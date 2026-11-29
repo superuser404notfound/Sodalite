@@ -5,13 +5,13 @@ import Testing
 @Suite("GenreTilePick")
 struct GenreTilePickTests {
     private func tag(_ id: String, _ name: String) throws -> NamedItem {
-        try JSONDecoder().decode(NamedItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8))
+        try JSONDecoder().decode(JellyfinNamedItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8)).neutral
     }
 
-    private func item(_ id: String, genres: [String]?) throws -> JellyfinItem {
+    private func item(_ id: String, genres: [String]?) throws -> MediaItem {
         var json: [String: Any] = ["Id": id, "Name": id, "Type": "Movie"]
         if let genres { json["Genres"] = genres }
-        return try JSONDecoder().decode(JellyfinItem.self, from: JSONSerialization.data(withJSONObject: json))
+        return try JSONDecoder().decodeJellyfinItem(from: JSONSerialization.data(withJSONObject: json))
     }
 
     @Test func fieldsAddGenresOnce() {

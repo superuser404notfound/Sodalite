@@ -12,7 +12,7 @@ final class ServerSession {
     private(set) var userID: String
     /// A secondary's account as its server sees it, for the policy (Sodalite#202). nil until it has
     /// loaded, and always on the active session, whose user lives in `AppState`.
-    private(set) var user: JellyfinUser?
+    private(set) var user: UserProfile?
 
     init(backend: any MediaBackend, isActive: Bool, server: JellyfinServer?, userID: String) {
         self.backend = backend

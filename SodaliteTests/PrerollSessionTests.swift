@@ -8,14 +8,13 @@ import Foundation
 struct PrerollSessionTests {
     @MainActor final class Outcome { var value: Bool? }
 
-    private func movie(_ id: String = "m1", resumeTicks: Int64? = nil) throws -> JellyfinItem {
+    private func movie(_ id: String = "m1", resumeTicks: Int64? = nil) throws -> MediaItem {
         let userData = resumeTicks.map { #","UserData":{"PlaybackPositionTicks":\#($0),"Played":false}"# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"Movie","Type":"Movie","RunTimeTicks":72000000000\#(userData)}"#.utf8))
     }
 
-    private func makeVM(item: JellyfinItem, service: RecordingPlaybackService, prerolls: Bool = true,
+    private func makeVM(item: MediaItem, service: RecordingPlaybackService, prerolls: Bool = true,
                         startFromBeginning: Bool = false) -> PlayerViewModel {
         let prefs = PlaybackPreferences(store: UserDefaults(suiteName: "test.prerollsession.\(UUID())")!)
         prefs.playPrerolls = prerolls
@@ -45,7 +44,7 @@ struct PrerollSessionTests {
     @Test("intros without a stream URL are passed over, nothing is left on screen")
     func unplayableIntrosFallThrough() async throws {
         let service = RecordingPlaybackService()
-        service.introsByItem["m1"] = [JellyfinItem(seriesStub: "i1", name: "Pre")]
+        service.introsByItem["m1"] = [MediaItem(seriesStub: "i1", name: "Pre")]
         let vm = makeVM(item: try movie(), service: service)
         #expect(await vm.playPrerollsIfDue())
         #expect(!vm.isPlayingPreroll)

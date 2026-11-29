@@ -21,6 +21,9 @@ protocol MediaBackend: AnyObject {
     /// What an image request to this server may carry, nil while the address has not proved
     /// itself or there is no token.
     func imageAuthorization() -> ImageAuthorization?
+    /// The URL of an image on this server, built from the address and token as they stand now.
+    /// nil while the server has no address.
+    func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL?
 }
 
 /// The credential an image request carries, as a header.

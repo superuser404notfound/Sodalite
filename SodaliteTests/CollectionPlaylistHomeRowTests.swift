@@ -12,10 +12,18 @@ import Foundation
 /// enqueue nothing, so the row has to drop them before the default can be turned on.
 struct CollectionPlaylistHomeRowTests {
 
-    private func item(type: String, mediaType: String?) -> JellyfinItem {
+    private func json(type: String, mediaType: String?) -> Data {
         let media = mediaType.map { ",\"MediaType\":\"\($0)\"" } ?? ""
-        let json = "{\"Id\":\"p1\",\"Name\":\"Item\",\"Type\":\"\(type)\"\(media)}"
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return Data("{\"Id\":\"p1\",\"Name\":\"Item\",\"Type\":\"\(type)\"\(media)}".utf8)
+    }
+
+    private func item(type: String, mediaType: String?) -> MediaItem {
+        try! JSONDecoder().decodeJellyfinItem(from: json(type: type, mediaType: mediaType))
+    }
+
+    /// The wire shape, where the media type is still a word.
+    private func dto(type: String, mediaType: String?) -> JellyfinItemDTO {
+        try! JSONDecoder().decode(JellyfinItemDTO.self, from: json(type: type, mediaType: mediaType))
     }
 
     @Test func bothRowsAreEnabledByDefault() {
@@ -73,7 +81,7 @@ struct CollectionPlaylistHomeRowTests {
 
     /// MediaType rides along on a plain /Items response, no `Fields=` entry to forget.
     @Test func mediaTypeDecodesFromTheItemPayload() {
-        #expect(item(type: "Playlist", mediaType: "Video").mediaType == "Video")
-        #expect(item(type: "Playlist", mediaType: nil).mediaType == nil)
+        #expect(dto(type: "Playlist", mediaType: "Video").mediaType == "Video")
+        #expect(dto(type: "Playlist", mediaType: nil).mediaType == nil)
     }
 }

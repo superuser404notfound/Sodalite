@@ -2,14 +2,14 @@ import Foundation
 
 /// Merges the shelf's two rows across the servers of a combined Home (Sodalite#218), by the rules
 /// `HomeMerger` applies to Home's rows of the same name, so the shelf and Home agree on order and on
-/// which copy of a title they show. Its own type because the extension cannot see `JellyfinItem`;
+/// which copy of a title they show. Its own type because the extension cannot see `MediaItem`;
 /// `TopShelfMergerTests` holds the two to the same answers. `lists` arrive active server first.
 nonisolated enum TopShelfMerger {
     /// Home's Continue Watching: newest played first, and of two copies the newer one.
     static func resume(_ lists: [[TopShelfItem]], limit: Int) -> [TopShelfItem] {
         guard lists.count > 1 else { return lists.first ?? [] }
         let ordered = stableSort(entries(lists)) {
-            descending($0.item.userData?.lastPlayedDate, $1.item.userData?.lastPlayedDate)
+            descending(lastPlayed($0.item), lastPlayed($1.item))
         }
         return Array(deduplicate(ordered, newestWins: true).map(\.item).prefix(limit))
     }
@@ -25,8 +25,7 @@ nonisolated enum TopShelfMerger {
     /// Same title on two servers: type plus the first provider id it carries, as on Home.
     static func dedupeKey(_ item: TopShelfItem) -> String? {
         for provider in ["Tmdb", "Imdb", "Tvdb"] {
-            if let value = item.providerIds?.first(where: { $0.key.caseInsensitiveCompare(provider) == .orderedSame })?.value,
-               !value.isEmpty {
+            if let value = ProviderIDPick.value(in: item.providerIds ?? [:], provider: provider), !value.isEmpty {
                 return "\(item.type.rawValue):\(provider.lowercased()):\(value)"
             }
         }
@@ -52,7 +51,13 @@ nonisolated enum TopShelfMerger {
         }
     }
 
-    private static func descending(_ lhs: String?, _ rhs: String?) -> Bool? {
+    /// The instant Home orders by. Text compared wrong across servers that write a different number
+    /// of fractional digits, or `Z` against `+00:00`.
+    private static func lastPlayed(_ item: TopShelfItem) -> Date? {
+        item.userData?.lastPlayedDate.flatMap(ISODateParser.parseMilliseconds)
+    }
+
+    private static func descending(_ lhs: Date?, _ rhs: Date?) -> Bool? {
         switch (lhs, rhs) {
         case let (l?, r?): l == r ? nil : l > r
         case (.some, .none): true

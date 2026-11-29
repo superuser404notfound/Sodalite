@@ -9,8 +9,8 @@ import Foundation
 /// enabled state back to the aggregated row rather than taking a shelf away.
 @MainActor
 struct PerLibraryRowRedundancyTests {
-    private func library(_ id: String, _ name: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: name, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ name: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: name, collectionType: type)
     }
 
     private func perLibraryRow(_ id: String, _ type: String, isEnabled: Bool) -> HomeRowConfig {

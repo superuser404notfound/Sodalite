@@ -9,8 +9,8 @@ final class ChannelListViewModel {
 
     /// The channel and program loader this list shares with the guide (LTM-R203).
     private let lineup: LiveLineup
-    var channels: [JellyfinChannel] { lineup.channels }
-    var programsByChannel: [String: [JellyfinProgram]] { lineup.programsByChannel }
+    var channels: [Channel] { lineup.channels }
+    var programsByChannel: [String: [Program]] { lineup.programsByChannel }
     var isLoading: Bool { lineup.isLoadingChannels }
     var loadError: String? { lineup.loadError }
     /// Latched, see GuideViewModel.hasRadioChannels.
@@ -98,21 +98,21 @@ final class ChannelListViewModel {
         await lineup.ensurePrograms(for: channelIDs)
     }
 
-    func schedule(for channel: JellyfinChannel) -> [JellyfinProgram] {
+    func schedule(for channel: Channel) -> [Program] {
         programsByChannel[channel.id] ?? []
     }
 
     /// `AddCurrentProgram=true` already delivers this with the channel list, so the row's first line
     /// needs no extra request; the fetched schedule only refines it once loaded.
-    func currentProgram(for channel: JellyfinChannel) -> JellyfinProgram? {
+    func currentProgram(for channel: Channel) -> Program? {
         Self.currentProgram(at: Date(), in: schedule(for: channel), fallback: channel.currentProgram)
     }
 
     /// What is airing at `reference`. The fallback is the snapshot the channel list arrived with, so
     /// it only answers for a channel whose schedule has not loaded yet; once it has, the row follows
     /// the schedule and the clock rather than that one moment (#96).
-    static func currentProgram(at reference: Date, in schedule: [JellyfinProgram],
-                               fallback: JellyfinProgram?) -> JellyfinProgram? {
+    static func currentProgram(at reference: Date, in schedule: [Program],
+                               fallback: Program?) -> Program? {
         if let fromSchedule = schedule.first(where: { $0.isAiring(at: reference) }) {
             return fromSchedule
         }
@@ -122,13 +122,13 @@ final class ChannelListViewModel {
         return schedule.isEmpty ? fallback : nil
     }
 
-    func nextProgram(for channel: JellyfinChannel) -> JellyfinProgram? {
+    func nextProgram(for channel: Channel) -> Program? {
         Self.nextProgram(after: Date(), in: schedule(for: channel))
     }
 
     /// First program starting at or after `reference`. A gap in the schedule is not an end: the
     /// entry after the gap is still what comes next.
-    static func nextProgram(after reference: Date, in schedule: [JellyfinProgram]) -> JellyfinProgram? {
+    static func nextProgram(after reference: Date, in schedule: [Program]) -> Program? {
         schedule.first { program in
             guard let start = program.startDate else { return false }
             return start >= reference
@@ -136,7 +136,7 @@ final class ChannelListViewModel {
     }
 
     /// The channel's programs on one calendar day, for the schedule sheet.
-    func schedule(for channel: JellyfinChannel, on day: Date) -> [JellyfinProgram] {
+    func schedule(for channel: Channel, on day: Date) -> [Program] {
         let calendar = Calendar.current
         return (programsByChannel[channel.id] ?? []).filter { program in
             guard let start = program.startDate else { return false }

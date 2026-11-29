@@ -17,9 +17,9 @@ extension PlayerViewModel {
     /// cancelled on the way, so the caller must not load the movie.
     func playPrerollsIfDue() async -> Bool {
         let due = PrerollPolicy.shouldFetch(
-            enabled: preferences.playPrerolls, itemType: item.type, isLive: isLiveSession,
+            enabled: preferences.playPrerolls, itemType: item.kind, isLive: isLiveSession,
             isLocal: isLocalSession, isMultiviewTile: isMultiviewTile, isQueuePlayback: isQueuePlayback,
-            startFromBeginning: startFromBeginning, resumeTicks: item.userData?.playbackPositionTicks,
+            startFromBeginning: startFromBeginning, resumePosition: item.userState?.position,
             hasResumeOverride: resumeOverrideSeconds != nil, alreadyConsumed: prerollsConsumed)
         prerollsConsumed = true
         guard due else { return true }
@@ -64,7 +64,7 @@ extension PlayerViewModel {
         wait.resume(returning: end)
     }
 
-    private func playPreroll(_ intro: JellyfinItem, url: URL) async -> PrerollEnd {
+    private func playPreroll(_ intro: MediaItem, url: URL) async -> PrerollEnd {
         isPlayingPreroll = true
         showControls = false
         hostLoadActive = true
@@ -160,7 +160,7 @@ extension PlayerViewModel {
     /// The server's answer, or none: after `PrerollPolicy.fetchTimeout`, on any error, or as soon as
     /// the launch is cancelled. Unstructured on purpose, a task group would wait for a request that
     /// ignores cancellation before it let the movie start.
-    private func fetchIntros() async -> [JellyfinItem] {
+    private func fetchIntros() async -> [MediaItem] {
         let service = playbackService
         let itemID = item.id
         let userID = userID
@@ -192,13 +192,13 @@ extension PlayerViewModel {
 /// cancellation handler runs wherever the cancel came from.
 nonisolated final class PrerollFetchRace: @unchecked Sendable {
     private let lock = NSLock()
-    private var result: [JellyfinItem]?
-    private var waiter: CheckedContinuation<[JellyfinItem], Never>?
+    private var result: [MediaItem]?
+    private var waiter: CheckedContinuation<[MediaItem], Never>?
 
     /// True when this call decided the race.
     @discardableResult
-    func finish(_ intros: [JellyfinItem]) -> Bool {
-        let decided = lock.withLock { () -> (won: Bool, waiter: CheckedContinuation<[JellyfinItem], Never>?) in
+    func finish(_ intros: [MediaItem]) -> Bool {
+        let decided = lock.withLock { () -> (won: Bool, waiter: CheckedContinuation<[MediaItem], Never>?) in
             guard result == nil else { return (false, nil) }
             result = intros
             let pending = waiter
@@ -209,9 +209,9 @@ nonisolated final class PrerollFetchRace: @unchecked Sendable {
         return decided.won
     }
 
-    func value() async -> [JellyfinItem] {
+    func value() async -> [MediaItem] {
         await withCheckedContinuation { continuation in
-            let ready = lock.withLock { () -> [JellyfinItem]? in
+            let ready = lock.withLock { () -> [MediaItem]? in
                 if let result { return result }
                 waiter = continuation
                 return nil

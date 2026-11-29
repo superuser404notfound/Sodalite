@@ -27,7 +27,7 @@ enum SpoilerReveal {
     /// Defaults to the text surface, which is also the base decision: anything veiled at all has
     /// its description veiled, while artwork narrows further.
     static func isHidden(
-        _ item: JellyfinItem,
+        _ item: MediaItem,
         dependencies: DependencyContainer,
         appState: AppState,
         surface: SpoilerPolicy.Surface = .text
@@ -35,17 +35,17 @@ enum SpoilerReveal {
         dependencies.spoilerPolicy(userID: appState.activeUser?.id).isHidden(item, surface: surface)
     }
 
-    static func reveal(_ item: JellyfinItem, dependencies: DependencyContainer, appState: AppState) {
+    static func reveal(_ item: MediaItem, dependencies: DependencyContainer, appState: AppState) {
         let policy = dependencies.spoilerPolicy(userID: appState.activeUser?.id)
         dependencies.spoilerRevealMemory.reveal(policy.key(for: item))
     }
 
     /// Sodalite#222. Whether `hide` would veil this item again.
-    static func canHide(_ item: JellyfinItem, dependencies: DependencyContainer, appState: AppState) -> Bool {
+    static func canHide(_ item: MediaItem, dependencies: DependencyContainer, appState: AppState) -> Bool {
         dependencies.spoilerPolicy(userID: appState.activeUser?.id).isManuallyRevealed(item)
     }
 
-    static func hide(_ item: JellyfinItem, dependencies: DependencyContainer, appState: AppState) {
+    static func hide(_ item: MediaItem, dependencies: DependencyContainer, appState: AppState) {
         let policy = dependencies.spoilerPolicy(userID: appState.activeUser?.id)
         dependencies.spoilerRevealMemory.hide(policy.key(for: item))
     }
@@ -77,7 +77,7 @@ private struct SpoilerVeilModifier: ViewModifier {
 }
 
 private struct SpoilerItemVeilModifier: ViewModifier {
-    let item: JellyfinItem
+    let item: MediaItem
     let style: SpoilerVeilStyle
     /// Sodalite#66. Off where the caller already replaced the artwork with something that carries
     /// no plot, so blurring it would hide nothing and only cost the user the art.
@@ -104,7 +104,7 @@ private struct SpoilerItemVeilModifier: ViewModifier {
 extension View {
     /// Veils this view when the item is an unseen episode or movie under the user's settings.
     /// `veils: false` opts a call site out, for artwork that is not the item's own (Sodalite#66).
-    func spoilerVeil(for item: JellyfinItem, style: SpoilerVeilStyle, veils: Bool = true) -> some View {
+    func spoilerVeil(for item: MediaItem, style: SpoilerVeilStyle, veils: Bool = true) -> some View {
         modifier(SpoilerItemVeilModifier(item: item, style: style, veils: veils))
     }
 

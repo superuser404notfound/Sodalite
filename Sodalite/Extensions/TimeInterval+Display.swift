@@ -29,6 +29,13 @@ extension TimeInterval {
     }
 }
 
+extension Duration {
+    /// `durationDisplay` for a runtime or a time left.
+    var durationDisplay: String {
+        inSeconds.durationDisplay
+    }
+}
+
 extension Int64 {
     /// Jellyfin ticks (100ns units) as `durationDisplay`.
     var ticksToDurationDisplay: String {

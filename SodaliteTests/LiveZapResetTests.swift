@@ -4,18 +4,18 @@ import Foundation
 
 @MainActor
 struct LiveZapResetTests {
-    private let old = JellyfinChannel(id: "old", name: "Old", channelNumber: "1",
-                                      imageTags: nil, currentProgram: nil, userData: nil)
-    private func new() throws -> JellyfinChannel {
-        let program = try JSONDecoder.jellyfinLiveTv.decode(JellyfinProgram.self, from: Data(
+    private let old = Channel(id: "old", name: "Old", channelNumber: "1",
+                                      currentProgram: nil)
+    private func new() throws -> Channel {
+        let program = try JSONDecoder.jellyfinLiveTv.decode(Program.self, from: Data(
             #"{"Id":"p2","Name":"News at Nine","ChannelId":"new"}"#.utf8))
-        return JellyfinChannel(id: "new", name: "New", channelNumber: "2",
-                               imageTags: nil, currentProgram: program, userData: nil)
+        return Channel(id: "new", name: "New", channelNumber: "2",
+                               currentProgram: program)
     }
 
     private func makeViewModel(_ service: RecordingPlaybackService) -> PlayerViewModel {
         PlayerViewModel(
-            item: JellyfinItem(liveChannel: old, program: nil),
+            item: MediaItem(liveChannel: old, program: nil),
             startFromBeginning: true,
             playbackService: service,
             userID: "user",

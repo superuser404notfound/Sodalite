@@ -8,8 +8,8 @@ struct CombinedServersSettingsTests {
     private let serverA = JellyfinServer(id: "srv-a", name: "A", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil)
     private let serverB = JellyfinServer(id: "srv-b", name: "B", internalURL: URL(string: "http://b.lan:8096"), externalURL: nil)
 
-    private func user(_ id: String, server: String) throws -> JellyfinUser {
-        try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"\#(id)","Name":"\#(id)-name","ServerId":"\#(server)"}"#.utf8))
+    private func user(_ id: String, server: String) throws -> UserProfile {
+        try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"\#(id)","Name":"\#(id)-name","ServerId":"\#(server)"}"#.utf8))
     }
 
     private func twoServers() throws -> DependencyContainer {

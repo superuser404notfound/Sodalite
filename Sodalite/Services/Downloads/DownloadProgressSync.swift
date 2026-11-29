@@ -17,6 +17,11 @@ enum JellyfinDate {
         return ISO8601DateFormatter().date(from: trimmed)
     }
 
+    /// `date` cut to the whole second, the precision `parse` reads a stamp at.
+    static func wholeSeconds(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))
+    }
+
     static func format(_ date: Date) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

@@ -5,12 +5,12 @@ import Testing
 /// The library grid's filter menu (Sodalite#252): how a choice becomes a query on each server.
 @MainActor
 struct LibraryFilterTests {
-    private func value(_ name: String, in query: ItemQuery) -> String? {
-        query.toQueryItems().first { $0.name == name }?.value
+    private func value(_ name: String, in query: MediaQuery) -> String? {
+        ItemQuery(query).toQueryItems().first { $0.name == name }?.value
     }
 
-    private var movies: ItemQuery {
-        ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: .row)
+    private var movies: MediaQuery {
+        MediaQuery(parent: "lib", kinds: [.movie], fields: .row)
     }
 
     private var serverFacets: ServerFacets {
@@ -26,7 +26,7 @@ struct LibraryFilterTests {
 
     @Test func emptySelectionLeavesTheQueryAlone() throws {
         let narrowed = try #require(LibraryFilterSelection().applied(to: movies, facets: nil))
-        #expect(narrowed.toQueryItems() == movies.toQueryItems())
+        #expect(ItemQuery(narrowed).toQueryItems() == ItemQuery(movies).toQueryItems())
     }
 
     @Test func menuFiltersJoinTheWatchChoice() throws {
@@ -144,9 +144,9 @@ struct LibraryFilterTests {
     /// `/Users/{id}/Items` ignores the language parameters (Jellyfin 12.2), `/Items` honours them.
     @Test func languageFiltersMoveTheQueryToItemsWithUserId() {
         var query = movies
-        #expect(JellyfinEndpoint.items(userID: "u", query: query).path == "/Users/u/Items")
+        #expect(JellyfinEndpoint.items(userID: "u", query: ItemQuery(query)).path == "/Users/u/Items")
         query.subtitleLanguages = ["eng"]
-        let endpoint = JellyfinEndpoint.items(userID: "u", query: query)
+        let endpoint = JellyfinEndpoint.items(userID: "u", query: ItemQuery(query))
         #expect(endpoint.path == "/Items")
         #expect(endpoint.queryItems?.first { $0.name == "UserId" }?.value == "u")
     }
@@ -215,7 +215,7 @@ struct LibraryFilterTests {
 
     @Test func seriesStatusOnlyWhereTheGridHoldsSeries() {
         var shows = movies
-        shows.includeItemTypes = [.series]
+        shows.kinds = [.series]
         #expect(LibraryFilterGroups.visible(for: shows, facets: nil).contains(.seriesStatus))
         #expect(!LibraryFilterGroups.visible(for: movies, facets: nil).contains(.seriesStatus))
     }
@@ -223,12 +223,12 @@ struct LibraryFilterTests {
     /// Resolution and disc type describe files; a shows grid lists series rows.
     @Test func videoTypeIsHiddenOnAShowsGrid() {
         var shows = movies
-        shows.includeItemTypes = [.series]
+        shows.kinds = [.series]
         #expect(!LibraryFilterGroups.visible(for: shows, facets: nil).contains(.videoType))
         var mixed = movies
-        mixed.includeItemTypes = [.movie, .series]
+        mixed.kinds = [.movie, .series]
         #expect(LibraryFilterGroups.visible(for: mixed, facets: nil).contains(.videoType))
-        mixed.includeItemTypes = nil
+        mixed.kinds = nil
         #expect(LibraryFilterGroups.visible(for: mixed, facets: nil).contains(.videoType))
     }
 
@@ -250,7 +250,7 @@ struct LibraryFilterTests {
             HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: library, isActive: true),
             HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: library, isActive: false),
         ]
-        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: .minimal) }
+        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : MediaQuery(fields: .minimal) }
         #expect(pager.map(\.serverID) == ["a"])
     }
 
@@ -269,23 +269,23 @@ struct LibraryFilterTests {
     // MARK: - Shuffle
 
     final class ShuffleLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var queries: [ItemQuery] = []
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        var queries: [MediaQuery] = []
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)
-            if query.includeItemTypes == [.series] {
+            if query.kinds == [.series] {
                 let shows = try ["s1", "s2"].map { id in
-                    try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Series"}"#.utf8))
+                    try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Series"}"#.utf8))
                 }
-                return JellyfinItemsResponse(items: shows, totalRecordCount: 2)
+                return Page<MediaItem>(items: shows, total: 2)
             }
-            let episode = try JSONDecoder().decode(
-                JellyfinItem.self, from: Data(#"{"Id":"e-\#(query.parentID ?? "")","Name":"x","Type":"Episode"}"#.utf8))
-            return JellyfinItemsResponse(items: [episode], totalRecordCount: 1)
+            let episode = try JSONDecoder().decodeJellyfinItem(
+                from: Data(#"{"Id":"e-\#(query.parent ?? "")","Name":"x","Type":"Episode"}"#.utf8))
+            return Page<MediaItem>(items: [episode], total: 1)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
@@ -293,17 +293,17 @@ struct LibraryFilterTests {
     @Test func aFilteredShowsShuffleDrawsEpisodesFromTheMatchingSeries() async throws {
         let library = ShuffleLibrary()
         var shows = movies
-        shows.includeItemTypes = [.series]
+        shows.kinds = [.series]
         shows.states = [.unplayed, .favorite]
         shows.genreIDs = ["g-anim"]
         let queue = await VideoShuffleQueue.buildFromSeries(seriesQuery: shows, service: library, userID: "u")
         #expect(Set(queue.map(\.id)) == ["e-s1", "e-s2"])
-        let seriesQuery = try #require(library.queries.first { $0.includeItemTypes == [.series] })
+        let seriesQuery = try #require(library.queries.first { $0.kinds == [.series] })
         #expect(seriesQuery.genreIDs == ["g-anim"])
         // Shuffle ignores the watch choice (Sodalite#17) and keeps the menu's favorites.
         #expect(seriesQuery.states == [.favorite])
-        let episodeQueries = library.queries.filter { $0.includeItemTypes == [.episode] }
-        #expect(Set(episodeQueries.compactMap(\.parentID)) == ["s1", "s2"])
+        let episodeQueries = library.queries.filter { $0.kinds == [.episode] }
+        #expect(Set(episodeQueries.compactMap(\.parent)) == ["s1", "s2"])
         #expect(episodeQueries.allSatisfy { $0.genreIDs == nil })
     }
 }

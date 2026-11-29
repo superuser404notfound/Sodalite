@@ -21,8 +21,8 @@ struct PosterBadgeStoreCancellationTests {
 
         struct Unused: Error {}
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
-            guard let seriesID = query.parentID else { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
+            guard let seriesID = query.parent else { throw Unused() }
             lock.withLock { _calls.append(seriesID) }
             do {
                 try await Task.sleep(for: .milliseconds(200))
@@ -30,13 +30,13 @@ struct PosterBadgeStoreCancellationTests {
                 _ = lock.withLock { _cancelledSeries.insert(seriesID) }
                 throw error
             }
-            return JellyfinItemsResponse(items: [], totalRecordCount: 0)
+            return Page<MediaItem>(items: [], total: 0)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw Unused() }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
@@ -44,7 +44,7 @@ struct PosterBadgeStoreCancellationTests {
     func cancellingStopsTheSeriesChain() async {
         let service = SlowSeriesService()
         let store = PosterBadgeStore(route: { _ in (service, "u1") }, isEnabled: { true })
-        let seriesItems = (1...4).map { JellyfinItem(seriesStub: "s\($0)", name: "s\($0)") }
+        let seriesItems = (1...4).map { MediaItem(seriesStub: "s\($0)", name: "s\($0)") }
 
         let task = Task { await store.enrich(userID: "u1", seriesItems) }
         // Let the first sample start (and the chain begin) before cancelling mid-flight.

@@ -17,7 +17,7 @@ struct SidebarExitPolicyTests {
     func fromRail() {
         #expect(SidebarExitPolicy.next(focusIsInRail: true, selectedTab: .settings) == .selectHome)
         #expect(SidebarExitPolicy.next(focusIsInRail: true, selectedTab: .music) == .selectHome)
-        let pinned = PinnedLibraryTab(library: JellyfinLibrary(id: "m", name: "Movies", collectionType: "movies", imageTags: nil))
+        let pinned = PinnedLibraryTab(library: MediaLibrary(id: "m", name: "Movies", collectionType: "movies"))
         #expect(SidebarExitPolicy.next(focusIsInRail: true, selectedTab: .library(pinned)) == .selectHome)
     }
 

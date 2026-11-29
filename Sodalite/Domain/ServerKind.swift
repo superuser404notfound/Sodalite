@@ -7,6 +7,13 @@ nonisolated enum ServerKind: String, Codable, Sendable, Hashable {
     case jellyfin
     case emby
 
+    /// A kind a later build knows and this one does not reads as Jellyfin, so one record never
+    /// fails the whole server list it sits in.
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = ServerKind(rawValue: raw) ?? .jellyfin
+    }
+
     /// From `/System/Info/Public`. Jellyfin names itself in `ProductName`; Emby 4.9 and 4.10 send
     /// no `ProductName` at all but always send `RemoteAddresses`, and number their versions
     /// `4.x.y.z`. Anything else is treated as Jellyfin, which is what every server was before.

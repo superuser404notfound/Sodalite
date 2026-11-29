@@ -30,7 +30,8 @@ extension JellyfinServer {
             internalURL: internalURL ?? previous.internalURL,
             externalURL: externalURL ?? previous.externalURL,
             version: version,
-            kind: kind
+            kind: kind,
+            backend: backend
         )
     }
 }

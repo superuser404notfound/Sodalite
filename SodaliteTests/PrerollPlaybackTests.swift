@@ -16,14 +16,14 @@ struct PrerollPlaybackTests {
         }
     }
 
-    private func movie() throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func movie() throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"m1","Name":"Movie","Type":"Movie","RunTimeTicks":72000000000}"#.utf8))
     }
 
     private func setUp() throws -> (PlayerViewModel, RecordingPlaybackService, AetherEngine) {
         let service = RecordingPlaybackService()
-        service.introsByItem["m1"] = [JellyfinItem(seriesStub: "i1", name: "Pre-roll")]
+        service.introsByItem["m1"] = [MediaItem(seriesStub: "i1", name: "Pre-roll")]
         service.streamURLs["i1"] = try fixture
         let engine = try AetherEngine()
         let prefs = PlaybackPreferences(store: UserDefaults(suiteName: "test.prerollplayback.\(UUID())")!)

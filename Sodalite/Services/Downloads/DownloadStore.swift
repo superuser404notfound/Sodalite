@@ -162,13 +162,43 @@ final class DownloadStore {
         guard let children = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [:] }
         var result: [String: DownloadedItem] = [:]
         for child in children {
+            // A directory holding neither file is not a download (a stray folder, a half-made one).
             guard let manifestData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.manifestName)),
-                  let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName)),
-                  let manifest = try? JSONDecoder().decode(DownloadManifest.self, from: manifestData),
-                  let snapshot = try? JSONDecoder().decode(DownloadSnapshot.self, from: snapshotData) else { continue }
+                  let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName))
+            else { continue }
+            // Files that do not decode leave the download out of the list while its bytes still
+            // count as used, so the log has to say which one and why.
+            let manifest: DownloadManifest
+            let snapshot: DownloadSnapshot
+            do {
+                manifest = try JSONDecoder().decode(DownloadManifest.self, from: manifestData)
+            } catch {
+                LogTap.shared.note("[downloads] manifest of \(child.lastPathComponent) unreadable: \(Self.describe(error))")
+                continue
+            }
+            do {
+                snapshot = try JSONDecoder().decode(DownloadSnapshot.self, from: snapshotData)
+            } catch {
+                LogTap.shared.note("[downloads] snapshot of \(manifest.itemID) unreadable: \(Self.describe(error))")
+                continue
+            }
             result[manifest.itemID] = DownloadedItem(manifest: manifest, snapshot: snapshot, directory: child)
         }
         return result
+    }
+
+    /// The error's kind and the field path, never a value from the file.
+    private static func describe(_ error: Error) -> String {
+        guard let decoding = error as? DecodingError else { return String(describing: type(of: error)) }
+        let (kind, context): (String, DecodingError.Context?) = switch decoding {
+        case .keyNotFound(let key, let context): ("keyNotFound \(key.stringValue)", context)
+        case .typeMismatch(_, let context): ("typeMismatch", context)
+        case .valueNotFound(_, let context): ("valueNotFound", context)
+        case .dataCorrupted(let context): ("dataCorrupted", context)
+        @unknown default: ("DecodingError", nil)
+        }
+        let path = context?.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }.joined(separator: ".") ?? ""
+        return path.isEmpty ? "DecodingError.\(kind)" : "DecodingError.\(kind) at \(path)"
     }
 
     private func children(of url: URL) -> [URL] {

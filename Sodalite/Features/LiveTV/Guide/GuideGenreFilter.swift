@@ -22,7 +22,7 @@ struct GuideGenreFilter: Equatable, Sendable {
 
     /// Case- and diacritic-insensitive, which is how Jellyfin matches the `Genres` parameter
     /// against its stored clean values, so a dimmed cell and the server's answer agree.
-    func matches(_ program: JellyfinProgram) -> Bool {
+    func matches(_ program: Program) -> Bool {
         guard isActive else { return true }
         let wanted = Set(genres.map(\.guideFolded))
         return (program.genres ?? []).contains { wanted.contains($0.guideFolded) }
@@ -35,7 +35,7 @@ struct GuideGenreFilter: Equatable, Sendable {
     }
 
     /// Distinct genre names across `programs`, first spelling wins, in the order a person reads a list.
-    static func genreNames(in programs: [JellyfinProgram]) -> [String] {
+    static func genreNames(in programs: [Program]) -> [String] {
         var seen: [String: String] = [:]
         for genre in programs.flatMap({ $0.genres ?? [] }) {
             let trimmed = genre.trimmingCharacters(in: .whitespacesAndNewlines)

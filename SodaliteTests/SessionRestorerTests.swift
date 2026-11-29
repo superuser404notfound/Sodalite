@@ -163,7 +163,7 @@ struct SessionRestorerTests {
         let outcome = SessionRestorer(env: env).restore()
         #expect(env.savedActiveUserImageTags == ["tag-xyz"])
         guard case .authenticated(_, let u) = outcome else { Issue.record("expected authenticated, got \(tagOf(outcome))"); return }
-        #expect(u.primaryImageTag == "tag-xyz")
+        #expect(u.avatar?.tag == "tag-xyz")
     }
 
     @Test func useDefaultDifferentFromActive_authenticatesTargetAndSwitches() {
@@ -226,7 +226,7 @@ struct SessionRestorerTests {
         env.remembered = [RememberedUser(id: "U", serverID: "A", name: "Vince", imageTag: nil, token: "t")]
         let outcome = SessionRestorer(env: env).restore()
         guard case .authenticated(_, let u) = outcome else { Issue.record("expected authenticated, got \(tagOf(outcome))"); return }
-        #expect(u.primaryImageTag == nil)
+        #expect(u.avatar?.tag == nil)
     }
 
     // The remembered entry is authoritative, so a lost global name is no longer a reason to drop to the picker.
@@ -247,7 +247,7 @@ struct SessionRestorerTests {
         let outcome = SessionRestorer(env: env).restore()
         guard case .authenticated(_, let u) = outcome else { Issue.record("expected authenticated, got \(tagOf(outcome))"); return }
         #expect(u.name == "Main")
-        #expect(u.primaryImageTag == "legacy-tag")
+        #expect(u.avatar?.tag == "legacy-tag")
     }
 
     @Test func pre030Session_migratesIntoRememberedUsers() {

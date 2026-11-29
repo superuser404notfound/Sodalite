@@ -6,7 +6,7 @@ import Testing
 struct SparseGridStoreTests {
     /// MainActor-isolated so the `@Sendable` fetch closure may capture it under Swift 6.
     @MainActor final class Server {
-        var all: [JellyfinItem]
+        var all: [MediaItem]
         var requests: [Int] = []
         var failing: Set<Int> = []
         var totalOverride: Int?
@@ -16,31 +16,30 @@ struct SparseGridStoreTests {
         /// A cross-library list on that same server: the total is only what this answer reached.
         var reportsOnlyServed = false
         init(count: Int) { all = (0..<count).map { Server.item("i\($0)") } }
-        static func item(_ id: String, type: String = "Movie") -> JellyfinItem {
-            try! JSONDecoder().decode(JellyfinItem.self,
-                from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
+        static func item(_ id: String, type: String = "Movie") -> MediaItem {
+            try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
         }
-        func fetch(_ start: Int, _ limit: Int) async throws -> JellyfinItemsResponse {
+        func fetch(_ start: Int, _ limit: Int) async throws -> Page<MediaItem> {
             requests.append(start)
             if failing.contains(start) { throw URLError(.timedOut) }
             if emulatesAIOMetadata {
                 let served = limit > 100 ? 50 : limit
                 let items = Array(all.dropFirst(start).prefix(served))
                 let more = start + items.count < all.count
-                return JellyfinItemsResponse(items: items,
-                    totalRecordCount: start + items.count + (more && !items.isEmpty ? served : 0))
+                return Page<MediaItem>(items: items,
+                    total: start + items.count + (more && !items.isEmpty ? served : 0))
             }
             if reportsOnlyServed {
                 let items = Array(all.dropFirst(start).prefix(limit))
-                return JellyfinItemsResponse(items: items, totalRecordCount: start + items.count)
+                return Page<MediaItem>(items: items, total: start + items.count)
             }
-            return JellyfinItemsResponse(items: Array(all.dropFirst(start).prefix(limit)),
-                                         totalRecordCount: totalOverride ?? all.count)
+            return Page<MediaItem>(items: Array(all.dropFirst(start).prefix(limit)),
+                                         total: totalOverride ?? all.count)
         }
     }
 
-    private func started(_ server: Server, pageSize: Int = 10, seed: [JellyfinItem] = [],
-                         hidden: @escaping (JellyfinItem) -> Bool = { _ in false }) async -> SparseGridStore {
+    private func started(_ server: Server, pageSize: Int = 10, seed: [MediaItem] = [],
+                         hidden: @escaping (MediaItem) -> Bool = { _ in false }) async -> SparseGridStore {
         let store = SparseGridStore(pageSize: pageSize)
         store.start(fetch: { try await server.fetch($0, $1) }, isHidden: hidden, seed: seed)
         await store.waitForIdle()

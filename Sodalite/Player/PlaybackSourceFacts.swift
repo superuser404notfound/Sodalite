@@ -2,7 +2,7 @@ import Foundation
 
 /// What the stats panel needs to describe the media, resolved from the two places it can come from.
 ///
-/// The launch `JellyfinItem` is not a reliable description of what is playing. Episode rows arrive from a
+/// The launch `MediaItem` is not a reliable description of what is playing. Episode rows arrive from a
 /// list query whose fields carry neither `MediaSources` nor `MediaStreams`; a movie arrives from a detail
 /// fetch whose fields carry both. The session's own PlaybackInfo `MediaSource` has them on every path
 /// except the remembered-URL live shortcut, and it names the version actually playing rather than the
@@ -41,7 +41,7 @@ struct PlaybackSourceFacts: Equatable {
 
     static func resolve(
         session: PlaybackMediaSource?,
-        item: JellyfinItem,
+        item: MediaItem,
         selectedMediaSourceID: String?
     ) -> PlaybackSourceFacts {
         let itemSource = item.effectiveMediaSource(id: selectedMediaSourceID)

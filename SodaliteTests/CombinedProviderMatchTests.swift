@@ -4,8 +4,8 @@ import Testing
 
 @MainActor
 struct CombinedProviderMatchTests {
-    private func item(_ id: String, server: String, sort: String, tmdb: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func item(_ id: String, server: String, sort: String, tmdb: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(sort)","SortName":"\#(sort)","Type":"Movie","ServerId":"\#(server)","ProviderIds":{"Tmdb":"\#(tmdb)"}}"#.utf8))
     }
 

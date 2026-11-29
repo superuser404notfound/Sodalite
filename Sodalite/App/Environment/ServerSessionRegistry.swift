@@ -107,16 +107,11 @@ final class ServerSessionRegistry {
         return secondaries[serverID]?.session
     }
 
-    func session(for item: JellyfinItem) -> ServerSession { session(forServerID: item.serverID) }
+    func session(for item: MediaItem) -> ServerSession { session(forServerID: item.serverID) }
 
     /// The secondary session of a server, nil for the active one and for a server not taking part,
     /// where `session(forServerID:)` would fall back to the active one.
     func secondary(serverID: String) -> ServerSession? { secondaries[serverID]?.session }
-
-    func endpoint(forServerID serverID: String?) -> (baseURL: URL, token: String?)? {
-        guard let client = session(forServerID: serverID).jellyfinClient, let base = client.baseURL else { return nil }
-        return (base, client.verifiedAccessToken)
-    }
 
     func updateRoute(_ url: URL, for session: ServerSession) {
         guard let client = session.jellyfinClient, client.baseURL != url else { return }

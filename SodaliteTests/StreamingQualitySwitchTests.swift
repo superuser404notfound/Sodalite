@@ -8,8 +8,7 @@ import Testing
 @MainActor
 struct StreamingQualitySwitchTests {
     private func makeViewModel(_ service: RecordingPlaybackService) throws -> PlayerViewModel {
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self,
+        let item = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"ep-1","Name":"Episode","Type":"Episode","RunTimeTicks":36000000000}"#.utf8))
         return PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: service, userID: "user",
@@ -144,8 +143,8 @@ struct StreamingQualitySwitchTests {
         service.delayedItemIDs = ["ep-2"]
         let vm = try makeViewModel(service)
         vm.streamingQuality = .original
-        let next = try JSONDecoder().decode(
-            JellyfinItem.self, from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
+        let next = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
         vm.nextEpisode = next
 
         let warm = Task { await vm.warmSuccessor(next) }

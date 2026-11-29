@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import Sodalite
 
-/// Decoding + endpoint coverage for the EPG metadata fields added to `JellyfinProgram`.
+/// Decoding + endpoint coverage for the EPG metadata fields added to `Program`.
 @MainActor
 struct LiveTvProgramTests {
     private let decoder = JSONDecoder.jellyfinLiveTv
@@ -13,7 +13,7 @@ struct LiveTvProgramTests {
          "SeriesName":"Friends","ParentIndexNumber":5,"IndexNumber":1,
          "EpisodeTitle":"The One After Ross Says Rachel"}
         """
-        let program = try decoder.decode(JellyfinProgram.self, from: Data(json.utf8))
+        let program = try decoder.decode(Program.self, from: Data(json.utf8))
         #expect(program.seriesName == "Friends")
         #expect(program.parentIndexNumber == 5)
         #expect(program.indexNumber == 1)
@@ -26,7 +26,7 @@ struct LiveTvProgramTests {
         {"Id":"p3","Name":"Tom &amp; Jerry","ChannelId":"c1","Overview":"Cat &amp;amp; mouse",
          "EpisodeTitle":"Caf&#233;","Genres":["Food &amp; Cooking"]}
         """
-        let program = try decoder.decode(JellyfinProgram.self, from: Data(json.utf8))
+        let program = try decoder.decode(Program.self, from: Data(json.utf8))
         #expect(program.name == "Tom & Jerry")
         #expect(program.overview == "Cat & mouse")
         #expect(program.episodeTitle == "Café")
@@ -38,7 +38,7 @@ struct LiveTvProgramTests {
         {"Id":"c1","Name":"Food &amp; Drink TV","ChannelNumber":"7",
          "CurrentProgram":{"Id":"p1","Name":"Salt &amp; Pepper"}}
         """
-        let channel = try decoder.decode(JellyfinChannel.self, from: Data(json.utf8))
+        let channel = try decoder.decode(Channel.self, from: Data(json.utf8))
         #expect(channel.name == "Food & Drink TV")
         #expect(channel.currentProgram?.name == "Salt & Pepper")
         #expect(channel.channelNumber == "7")
@@ -48,7 +48,7 @@ struct LiveTvProgramTests {
         let json = """
         {"Id":"p2","Name":"Evening News","ChannelId":"c2"}
         """
-        let program = try decoder.decode(JellyfinProgram.self, from: Data(json.utf8))
+        let program = try decoder.decode(Program.self, from: Data(json.utf8))
         #expect(program.seriesName == nil)
         #expect(program.parentIndexNumber == nil)
         #expect(program.indexNumber == nil)

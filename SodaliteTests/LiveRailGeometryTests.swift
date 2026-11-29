@@ -34,20 +34,19 @@ struct LiveRailGeometryTests {
     private var programEnd: Date { programStart.addingTimeInterval(3600) }
     private var edge: Date { programStart.addingTimeInterval(1800) }
 
-    private func makeProgram(id: String, name: String, start: Date?, end: Date?) -> JellyfinProgram {
-        JellyfinProgram(
+    private func makeProgram(id: String, name: String, start: Date?, end: Date?) -> Program {
+        Program(
             id: id, channelId: "c1", channelName: "One", name: name, overview: nil,
-            startDate: start, endDate: end, genres: nil, imageTags: nil,
-            isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
+            startDate: start, endDate: end, genres: nil, isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
             seriesName: nil, parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }
 
-    private var program: JellyfinProgram {
+    private var program: Program {
         makeProgram(id: "p1", name: "NFL Football", start: programStart, end: programEnd)
     }
 
-    private func block(_ programs: [JellyfinProgram],
+    private func block(_ programs: [Program],
                        behind: Double = 0) -> PlayerViewModel.LiveRailBlock {
         PlayerViewModel.liveRailBlock(
             programs: programs,
@@ -273,31 +272,31 @@ struct LiveTransportLabelTests {
 
 /// Sodalite#104: a live episode carries everything a stored one does, and the player showed one line.
 ///
-/// `JellyfinItem(liveChannel:program:)` hard-coded `seriesName`, `parentIndexNumber` and
+/// `MediaItem(liveChannel:program:)` hard-coded `seriesName`, `parentIndexNumber` and
 /// `indexNumber` to nil, so `PlayerTitleOverlay` took its single-line branch on every live session
 /// while a recording of the very same episode took the two-line one.
 @Suite("A live programme names its series and episode (Sodalite#104)")
 struct LiveProgramMetadataTests {
 
     private func program(name: String, seriesName: String?, episodeTitle: String?,
-                         season: Int?, episode: Int?) -> JellyfinProgram {
-        JellyfinProgram(
+                         season: Int?, episode: Int?) -> Program {
+        Program(
             id: "p", channelId: "c", channelName: "One", name: name, overview: nil,
-            startDate: nil, endDate: nil, genres: nil, imageTags: nil, isLive: nil, isNews: nil,
+            startDate: nil, endDate: nil, genres: nil, isLive: nil, isNews: nil,
             isMovie: nil, isSeries: true, isKids: nil, isSports: nil, seriesName: seriesName,
             parentIndexNumber: season, indexNumber: episode, episodeTitle: episodeTitle,
             timerId: nil, seriesTimerId: nil)
     }
 
-    private let channel = JellyfinChannel(id: "c", name: "Comedy One", channelNumber: "1",
-                                          imageTags: nil, currentProgram: nil, userData: nil)
+    private let channel = Channel(id: "c", name: "Comedy One", channelNumber: "1",
+                                          currentProgram: nil)
 
     /// What the three title surfaces draw, which is the outcome both issues are about. Asserted
     /// instead of the individual fields because Sodalite#159 moves a field (`seriesName` now falls
     /// back to the programme name) without moving the rendered line above it.
     private func lines(name: String, seriesName: String?, episodeTitle: String?,
                        season: Int?, episode: Int?) -> PlayerTitleLines {
-        PlayerTitleLines(item: JellyfinItem(
+        PlayerTitleLines(item: MediaItem(
             liveChannel: channel,
             program: program(name: name, seriesName: seriesName, episodeTitle: episodeTitle,
                              season: season, episode: episode)))
@@ -305,7 +304,7 @@ struct LiveProgramMetadataTests {
 
     @Test("an episode reaches the overlay as a series and an episode")
     func anEpisodeCarriesItsNumbers() {
-        let item = JellyfinItem(liveChannel: channel,
+        let item = MediaItem(liveChannel: channel,
                                 program: program(name: "Friends", seriesName: "Friends",
                                                  episodeTitle: "The One With the Ball",
                                                  season: 3, episode: 15))
@@ -328,7 +327,7 @@ struct LiveProgramMetadataTests {
 
     @Test("half a numbering is no numbering")
     func alonelySeasonIsDropped() {
-        let item = JellyfinItem(liveChannel: channel,
+        let item = MediaItem(liveChannel: channel,
                                 program: program(name: "Nature", seriesName: "Nature",
                                                  episodeTitle: nil, season: 4, episode: nil))
         #expect(item.parentIndexNumber == nil)
@@ -346,7 +345,7 @@ struct LiveProgramMetadataTests {
         #expect(lines.header == "Evening News")
         #expect(lines.subtitle == nil)
         // And a channel with no guide entry at all keeps the channel's own name.
-        let bare = PlayerTitleLines(item: JellyfinItem(liveChannel: channel, program: nil))
+        let bare = PlayerTitleLines(item: MediaItem(liveChannel: channel, program: nil))
         #expect(bare.header == "Comedy One")
         #expect(bare.subtitle == nil)
     }
@@ -377,15 +376,15 @@ struct LiveProgramMetadataTests {
         #expect(lines.subtitle == "S52, E3 · Chasing Carbon")
     }
 
-    private func decodedProgram(_ fields: String) throws -> JellyfinProgram {
+    private func decodedProgram(_ fields: String) throws -> Program {
         let json = "{\"Id\":\"p\",\"Name\":\"Heat\",\(fields)}"
-        return try JSONDecoder().decode(JellyfinProgram.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(Program.self, from: Data(json.utf8))
     }
 
     @Test("a live movie reads name over year, like a stored one (Sodalite#159)")
     func aliveMovieCarriesItsYear() throws {
         let program = try decodedProgram("\"IsMovie\":true,\"ProductionYear\":1995")
-        let lines = PlayerTitleLines(item: JellyfinItem(liveChannel: channel, program: program))
+        let lines = PlayerTitleLines(item: MediaItem(liveChannel: channel, program: program))
         #expect(lines.header == "Heat")
         #expect(lines.subtitle == "1995")
         #expect(program.identityLabel == "1995")
@@ -394,7 +393,7 @@ struct LiveProgramMetadataTests {
     @Test("the year of anything but a movie is an air date and stays off screen (Sodalite#159)")
     func anonMovieYearIsIgnored() throws {
         let program = try decodedProgram("\"IsSeries\":true,\"ProductionYear\":2024")
-        let lines = PlayerTitleLines(item: JellyfinItem(liveChannel: channel, program: program))
+        let lines = PlayerTitleLines(item: MediaItem(liveChannel: channel, program: program))
         #expect(lines.header == "Heat")
         #expect(lines.subtitle == nil)
         #expect(program.identityLabel == nil)
@@ -403,7 +402,7 @@ struct LiveProgramMetadataTests {
     @Test("a movie with no year in the guide still reads as itself (Sodalite#159)")
     func amovieWithoutAYearIsOneLine() throws {
         let program = try decodedProgram("\"IsMovie\":true")
-        let lines = PlayerTitleLines(item: JellyfinItem(liveChannel: channel, program: program))
+        let lines = PlayerTitleLines(item: MediaItem(liveChannel: channel, program: program))
         #expect(lines.header == "Heat")
         #expect(lines.subtitle == nil)
     }
@@ -419,8 +418,7 @@ struct PlayerTitleLinesTests {
     /// Stored media, so the item comes off a decoded server row rather than the live adapter.
     private func lines(_ fields: String...) throws -> PlayerTitleLines {
         let json = "{\"Id\":\"i\",\"Type\":\"Episode\",\(fields.joined(separator: ","))}"
-        return PlayerTitleLines(item: try JSONDecoder().decode(JellyfinItem.self,
-                                                               from: Data(json.utf8)))
+        return PlayerTitleLines(item: try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8)))
     }
 
     @Test("a stored episode reads series over episode identity")
@@ -698,12 +696,11 @@ struct LiveNextUpTests {
 @Suite("The rail reads the programme the session was launched with (Sodalite#104)")
 struct LiveRailProgramSourceTests {
 
-    private func program(_ id: String) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(_ id: String) -> Program {
+        Program(
             id: id, channelId: "c", channelName: "One", name: "Loudenvielle, Highlights",
             overview: nil, startDate: Date(timeIntervalSinceReferenceDate: 800_000_000),
-            endDate: Date(timeIntervalSinceReferenceDate: 800_005_400), genres: nil, imageTags: nil,
-            isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
+            endDate: Date(timeIntervalSinceReferenceDate: 800_005_400), genres: nil, isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
             seriesName: nil, parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }

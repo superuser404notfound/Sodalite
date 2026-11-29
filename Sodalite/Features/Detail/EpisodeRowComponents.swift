@@ -151,7 +151,7 @@ struct EpisodeSkeletonCard: View {
 }
 
 struct EpisodeLandscapeCard: View {
-    let episode: JellyfinItem
+    let episode: MediaItem
     let imageURL: URL?
 
     /// The episode the page's Play button acts on, resolved by the page's own playTarget so the ring and the button cannot claim different cards.
@@ -160,7 +160,7 @@ struct EpisodeLandscapeCard: View {
     /// Passed explicitly (focusedEpisodeID == episode.id): @Environment(\.isFocused) in a Button label is unreliable on tvOS.
     var isFocused: Bool = false
 
-    /// Passed explicitly so the badge live-updates from the VM override map (the immutable episode.userData wouldn't change in-session).
+    /// Passed explicitly so the badge live-updates from the VM override map (the immutable episode user state wouldn't change in-session).
     var isPlayed: Bool = false
 
     /// Same reason as isPlayed; also the only feedback the context-menu favorite toggle has.
@@ -261,11 +261,11 @@ struct EpisodeLandscapeCard: View {
                     }
                 }
 
-                if let runtime = episode.runTimeTicks {
+                if let runtime = episode.runtime {
                     // The total stays on a started episode too (Sodalite#193): the badge on the
                     // artwork is the time left, this line is the episode's length, and the badge
                     // drops out where the locale's label does not fit beside the track.
-                    Text(runtime.ticksToDurationDisplay)
+                    Text(runtime.durationDisplay)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -281,13 +281,13 @@ struct EpisodeLandscapeCard: View {
     /// a refetch, while a server `played` that came WITH a position is a re-watch and keeps it.
     private var resumeFraction: Double? {
         guard !justMarkedPlayed else { return nil }
-        return ResumeIndicator.fraction(playedPercentage: episode.userData?.playedPercentage,
-                                        playbackPositionTicks: episode.userData?.playbackPositionTicks)
+        return ResumeIndicator.fraction(playedPercentage: episode.userState?.playedPercentage,
+                                        position: episode.userState?.position)
     }
 
     private var remainingLabel: String? {
         guard !justMarkedPlayed else { return nil }
-        return episode.resumeRemainingTicks?.ticksToDurationDisplay
+        return episode.resumeRemaining?.durationDisplay
     }
 
     private var stroke: EpisodeCardStroke {
@@ -311,7 +311,7 @@ struct EpisodeLandscapeCard: View {
 
 /// Navigable per-card synopsis box (mirrors ExpandableTextBox). Always reserves three lines so columns stay equal height; an overview-less episode renders non-focusable reserved space, no focusable-but-empty dead end.
 struct EpisodeSynopsisBox: View {
-    let episode: JellyfinItem
+    let episode: MediaItem
     let text: String
     @State private var showFullText = false
     @FocusState private var isFocused: Bool

@@ -11,11 +11,11 @@ struct RecordingsView: View {
     let model: RecordingsViewModel
     let tint: Color
 
-    @State private var playerItem: JellyfinItem?
+    @State private var playerItem: MediaItem?
     @State private var isPlayerPresented = false
-    @State private var recordingToDelete: JellyfinItem?
+    @State private var recordingToDelete: MediaItem?
 
-    private var imageService: JellyfinImageService { dependencies.jellyfinImageService }
+    private var imageService: ArtworkService { dependencies.artworkService }
     /// The server the Live TV tab runs against (Sodalite#85).
     private var session: ServerSession { serverSessionOverride ?? dependencies.sessionRegistry.active }
     private var sessionUserID: String? { session.isActive ? dependencies.activeUserID : session.userID }
@@ -23,7 +23,7 @@ struct RecordingsView: View {
 
     /// Same rule as the detail pages: the server's own CanDelete (it knows a DVR-only deletion grant),
     /// else the account policy.
-    private func canDelete(_ item: JellyfinItem) -> Bool {
+    private func canDelete(_ item: MediaItem) -> Bool {
         item.canDelete ?? policy.canDeleteContent
     }
 
@@ -114,8 +114,8 @@ struct RecordingsView: View {
                     RecordingCard(
                         item: item,
                         imageURL: imageService.imageURL(
-                            itemID: item.id, serverID: item.serverID, imageType: .primary,
-                            tag: item.imageTags?.primary, maxWidth: ImageWidth.wideCard),
+                            itemID: item.id, serverID: item.serverID, slot: .primary,
+                            tag: item.artwork.primary?.tag, maxWidth: ImageWidth.wideCard),
                         isInProgress: model.isInProgress(item),
                         tint: tint,
                         onPlay: {
@@ -165,7 +165,7 @@ struct RecordingsView: View {
         }
     }
 
-    private func timerSubtitle(_ timer: LiveTvTimer) -> String? {
+    private func timerSubtitle(_ timer: RecordingTimer) -> String? {
         var parts: [String] = []
         if let channel = timer.channelName { parts.append(channel) }
         if let start = timer.startDate {
@@ -178,7 +178,7 @@ struct RecordingsView: View {
 /// 16:9 recording card: backdrop, title, runtime line, in-progress badge. Select plays; delete goes
 /// through a dedicated focusable trash chip.
 private struct RecordingCard: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     /// Server-confirmed via IsInProgress (see RecordingsViewModel.inProgressIDs); item.status stays empty on modern Jellyfin recordings.
     let isInProgress: Bool
@@ -196,10 +196,10 @@ private struct RecordingCard: View {
         hSizeClass == .compact ? LayoutMetrics.current(hSizeClass).landscapeSize.height : 180
     }
 
-    /// "1h 32m" runtime; JellyfinItem has no display-ready date (premiereDate is a raw string), so runtime stands in.
+    /// "1h 32m" runtime; runtime stands in for a date.
     private var runtimeLabel: String? {
-        guard let ticks = item.runTimeTicks, ticks > 0 else { return nil }
-        return ticks.ticksToDurationDisplay
+        guard let runtime = item.runtime, runtime > .zero else { return nil }
+        return runtime.durationDisplay
     }
 
     var body: some View {

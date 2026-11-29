@@ -3,8 +3,8 @@ import SwiftUI
 /// Bundles the tapped program + its (real or synthesized) channel so the
 /// info sheet receives both atomically (same race fix as EPGSelection).
 private struct ProgramSelection: Identifiable {
-    let channel: JellyfinChannel
-    let program: JellyfinProgram
+    let channel: Channel
+    let program: Program
     var id: String { "\(channel.id)-\(program.id)" }
 }
 
@@ -14,7 +14,7 @@ struct LiveProgramsView: View {
     @State private var model: LiveProgramsViewModel
     let timers: LiveTimerStore
     /// The guide's channel list, used to upgrade a tapped program's synthesized channel to the real one.
-    let guideChannels: [JellyfinChannel]
+    let guideChannels: [Channel]
     let tint: Color
     /// True while the live player covers the screen. The rows are not worth refreshing behind it,
     /// and the moment it flips back is exactly when the snapshot has aged by a whole program (#96).
@@ -31,7 +31,7 @@ struct LiveProgramsView: View {
 
     init(model: LiveProgramsViewModel,
          timers: LiveTimerStore,
-         guideChannels: [JellyfinChannel],
+         guideChannels: [Channel],
          tint: Color,
          isPlayerPresented: Bool,
          isTabSelected: Bool,
@@ -68,9 +68,9 @@ struct LiveProgramsView: View {
                                     programs: programs,
                                     tint: tint,
                                     imageURLProvider: { program in
-                                        dependencies.jellyfinImageService.imageURL(
-                                            itemID: program.id, serverID: program.serverID, imageType: .primary,
-                                            tag: program.primaryImageTag, maxWidth: ImageWidth.wideCard)
+                                        dependencies.artworkService.url(
+                                            program.artwork.primary, serverID: program.serverID,
+                                            maxWidth: ImageWidth.wideCard)
                                     },
                                     onSelect: { program in
                                         guard let channel = model.channel(
@@ -133,10 +133,10 @@ struct LiveProgramsView: View {
 /// One category row: title above a horizontal scroll of `ProgramCard`s. Mirrors `HorizontalMediaRow`.
 private struct ProgramCategoryRow: View {
     let titleKey: LocalizedStringKey
-    let programs: [JellyfinProgram]
+    let programs: [Program]
     let tint: Color
-    let imageURLProvider: (JellyfinProgram) -> URL?
-    let onSelect: (JellyfinProgram) -> Void
+    let imageURLProvider: (Program) -> URL?
+    let onSelect: (Program) -> Void
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.shellPaysLeadingInset) private var shellPaysLeading
@@ -176,7 +176,7 @@ private struct ProgramCategoryRow: View {
 /// 16:9 program card (mirrors `MediaCard.landscape`, 360x202): image + TV placeholder, semantic focus
 /// stroke, title + channel/time subtitle (always rendered so cards in a row stay equal height).
 private struct ProgramCard: View {
-    let program: JellyfinProgram
+    let program: Program
     let imageURL: URL?
     let isFocused: Bool
 

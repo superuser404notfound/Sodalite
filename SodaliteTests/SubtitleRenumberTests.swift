@@ -56,8 +56,8 @@ struct SubtitleRenumberTests {
     }
 
     @Test func deletingAnExternalRefreshesBothListsAndTheActiveEmbeddedPick() throws {
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self, from: Data(#"{"Id":"m","Name":"m","Type":"Movie"}"#.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"m","Name":"m","Type":"Movie"}"#.utf8))
         let vm = PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: RecordingPlaybackService(), userID: "u",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.renumber.\(UUID())")!))

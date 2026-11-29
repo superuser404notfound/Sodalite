@@ -149,12 +149,12 @@ struct TraktSyncPlanTests {
         let hour: Int64 = 3600 * 10_000_000
         let movies = [
             TraktLocalMovie(itemID: "older", ids: TraktIDs(tmdb: 1), played: false,
-                            lastPlayed: pausedAt - day, rating: nil, runTimeTicks: 2 * hour),
+                            lastPlayed: pausedAt - day, rating: nil, runtime: Duration(jellyfinTicks: 2 * hour)),
             // Jellyfin's own last play is the same moment: Sodalite sent that pause itself.
             TraktLocalMovie(itemID: "own", ids: TraktIDs(tmdb: 2), played: false,
-                            lastPlayed: pausedAt, rating: nil, runTimeTicks: 2 * hour),
+                            lastPlayed: pausedAt, rating: nil, runtime: Duration(jellyfinTicks: 2 * hour)),
             TraktLocalMovie(itemID: "done", ids: TraktIDs(tmdb: 3), played: true,
-                            lastPlayed: nil, rating: nil, runTimeTicks: 2 * hour),
+                            lastPlayed: nil, rating: nil, runtime: Duration(jellyfinTicks: 2 * hour)),
         ]
         let result = TraktSyncPlan.playback(movies: movies, series: [], episodes: [], trakt: paused)
         #expect(Array(result.keys) == ["older"])

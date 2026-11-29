@@ -1,15 +1,16 @@
 import Foundation
 
-/// A Live TV channel (server-side a `BaseItemDto` of type `TvChannel`); decodes only the guide's fields.
-struct JellyfinChannel: Codable, Sendable, Identifiable, Equatable {
+/// A Live TV channel as Jellyfin and Emby send it (a `BaseItemDto` of type `TvChannel`), only the
+/// guide's fields. `toChannel()` in `JellyfinLiveTvMapping.swift` turns it into the app's `Channel`.
+struct JellyfinChannelDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let name: String
     let channelNumber: String?
-    let imageTags: [String: String]?
+    var imageTags: [String: String]? = nil
     /// Present when the channel list is fetched with `addCurrentProgram=true`.
-    let currentProgram: JellyfinProgram?
+    let currentProgram: JellyfinProgramDTO?
     /// Present when the channel list is fetched with `EnableUserData=true`.
-    let userData: ChannelUserData?
+    let userData: ChannelUserDataDTO?
     var serverID: String? = nil
     /// Jellyfin's `ChannelType` ("TV" / "Radio"), filled on every channel without a `Fields` entry.
     var channelType: String? = nil
@@ -24,20 +25,9 @@ struct JellyfinChannel: Codable, Sendable, Identifiable, Equatable {
         case serverID = "ServerId"
         case channelType = "ChannelType"
     }
-
-    /// Primary image tag, used to build the channel-logo URL.
-    var primaryImageTag: String? { imageTags?["Primary"] }
-
-    /// Server-side favorite flag (nil when UserData wasn't requested).
-    var isFavorite: Bool { userData?.isFavorite ?? false }
-
-    /// A channel without a type is TV: the M3U tuner never sets one, and Jellyfin defaults it so.
-    var kind: GuideFilter.ChannelKind {
-        channelType.flatMap(GuideFilter.ChannelKind.init(rawValue:)) ?? .tv
-    }
 }
 
-extension JellyfinChannel {
+extension JellyfinChannelDTO {
     /// Same XMLTV over-escaping as program text (#182): the name is display-only, so it is decoded
     /// here once rather than on every surface that draws it.
     init(from decoder: Decoder) throws {
@@ -48,15 +38,15 @@ extension JellyfinChannel {
             channelNumber: try c.decodeIfPresent(String.self, forKey: .channelNumber),
             imageTags: try c.decodeIfPresent([String: String].self, forKey: .imageTags),
             // A bad nested program must not cost the channel its place in the guide.
-            currentProgram: try? c.decodeIfPresent(JellyfinProgram.self, forKey: .currentProgram),
-            userData: try c.decodeIfPresent(ChannelUserData.self, forKey: .userData),
+            currentProgram: try? c.decodeIfPresent(JellyfinProgramDTO.self, forKey: .currentProgram),
+            userData: try c.decodeIfPresent(ChannelUserDataDTO.self, forKey: .userData),
             serverID: try c.decodeIfPresent(String.self, forKey: .serverID),
             channelType: try c.decodeIfPresent(String.self, forKey: .channelType))
     }
 }
 
 /// Channel `UserData` slice the guide reads; favorites use the same UserData.IsFavorite as regular items.
-struct ChannelUserData: Codable, Sendable, Equatable {
+struct ChannelUserDataDTO: Codable, Sendable, Equatable {
     let isFavorite: Bool?
 
     enum CodingKeys: String, CodingKey {
@@ -64,8 +54,8 @@ struct ChannelUserData: Codable, Sendable, Equatable {
     }
 }
 
-/// A single EPG program. Server-side a `BaseItemDto` of type `Program`.
-struct JellyfinProgram: Codable, Sendable, Identifiable, Equatable {
+/// A single EPG program as the server sends it (a `BaseItemDto` of type `Program`).
+struct JellyfinProgramDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let channelId: String?
     let channelName: String?
@@ -74,7 +64,7 @@ struct JellyfinProgram: Codable, Sendable, Identifiable, Equatable {
     let startDate: Date?
     let endDate: Date?
     let genres: [String]?
-    let imageTags: [String: String]?
+    var imageTags: [String: String]? = nil
     let isLive: Bool?
     let isNews: Bool?
     let isMovie: Bool?
@@ -124,33 +114,12 @@ struct JellyfinProgram: Codable, Sendable, Identifiable, Equatable {
         case productionYear = "ProductionYear"
     }
 
-    var primaryImageTag: String? { imageTags?["Primary"] }
-
-    /// Sodalite#159: the line a stored movie draws under its title.
-    var movieYear: Int? { isMovie == true ? productionYear : nil }
-
-    /// The identity line both guide surfaces draw under the program name: the episode cascade, and
-    /// for a movie, which has none, its year.
-    var identityLabel: String? {
-        EpisodeMetadataFormatter.programLabel(season: parentIndexNumber,
-                                              episode: indexNumber,
-                                              episodeTitle: episodeTitle,
-                                              seriesName: seriesName,
-                                              header: name)
-            ?? movieYear.map { String($0) }
-    }
-
-    /// Guide placeholder for channels without EPG data ("live-<channelID>"); id doesn't exist server-side, so don't offer record affordances.
+    /// "live-" ids were the guide's own placeholders and never name a server item, so one that
+    /// arrives here still reads as a placeholder and offers no recording.
     var isSynthesized: Bool { id.hasPrefix("live-") }
-
-    /// True when `now` falls inside [startDate, endDate).
-    func isAiring(at now: Date) -> Bool {
-        guard let start = startDate, let end = endDate else { return false }
-        return now >= start && now < end
-    }
 }
 
-extension JellyfinProgram {
+extension JellyfinProgramDTO {
     /// Decodes the XML entities over-escaping XMLTV feeds leave in the text ("Food &amp; Cooking",
     /// #182) once, here, so no surface has to remember to. Genres stay raw: the guide sends them back
     /// as `Genres`, which the server matches against the stored, still-escaped value.
@@ -187,7 +156,7 @@ extension JellyfinProgram {
 }
 
 /// Global EPG bounds from `/LiveTv/GuideInfo`; sets the guide's time axis.
-struct JellyfinGuideInfo: Codable, Sendable, Equatable {
+struct JellyfinGuideInfoDTO: Codable, Sendable, Equatable {
     let startDate: Date?
     let endDate: Date?
 
@@ -199,8 +168,8 @@ struct JellyfinGuideInfo: Codable, Sendable, Equatable {
 
 /// `/LiveTv/Channels` and `/LiveTv/Programs` both return the standard
 /// `{ Items, TotalRecordCount }` envelope.
-struct LiveTvChannelsResponse: Codable, Sendable {
-    let items: [JellyfinChannel]
+struct LiveTvChannelsResponseDTO: Codable, Sendable {
+    let items: [JellyfinChannelDTO]
     let totalRecordCount: Int?
     /// Elements `LossyList` threw away. Pagers count them, or a page that lost one reads as the last (audit FR-DAT-1).
     var dropped = 0
@@ -208,14 +177,14 @@ struct LiveTvChannelsResponse: Codable, Sendable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let list = try c.decode(LossyList<JellyfinChannel>.self, forKey: .items)
+        let list = try c.decode(LossyList<JellyfinChannelDTO>.self, forKey: .items)
         items = list.elements
         dropped = list.dropped
         totalRecordCount = try c.decodeIfPresent(Int.self, forKey: .totalRecordCount)
         JellyfinDecodeReport.droppedElements(list.dropped, of: list.dropped + list.elements.count)
     }
 
-    init(items: [JellyfinChannel], totalRecordCount: Int?, dropped: Int = 0) {
+    init(items: [JellyfinChannelDTO], totalRecordCount: Int?, dropped: Int = 0) {
         self.items = items
         self.dropped = dropped
         self.totalRecordCount = totalRecordCount
@@ -227,8 +196,8 @@ struct LiveTvChannelsResponse: Codable, Sendable {
     }
 }
 
-struct LiveTvProgramsResponse: Codable, Sendable {
-    let items: [JellyfinProgram]
+struct LiveTvProgramsResponseDTO: Codable, Sendable {
+    let items: [JellyfinProgramDTO]
     let totalRecordCount: Int?
     /// Elements `LossyList` threw away. Pagers count them, or a page that lost one reads as the last (audit FR-DAT-1).
     var dropped = 0
@@ -236,14 +205,14 @@ struct LiveTvProgramsResponse: Codable, Sendable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let list = try c.decode(LossyList<JellyfinProgram>.self, forKey: .items)
+        let list = try c.decode(LossyList<JellyfinProgramDTO>.self, forKey: .items)
         items = list.elements
         dropped = list.dropped
         totalRecordCount = try c.decodeIfPresent(Int.self, forKey: .totalRecordCount)
         JellyfinDecodeReport.droppedElements(list.dropped, of: list.dropped + list.elements.count)
     }
 
-    init(items: [JellyfinProgram], totalRecordCount: Int?, dropped: Int = 0) {
+    init(items: [JellyfinProgramDTO], totalRecordCount: Int?, dropped: Int = 0) {
         self.items = items
         self.dropped = dropped
         self.totalRecordCount = totalRecordCount
@@ -255,8 +224,8 @@ struct LiveTvProgramsResponse: Codable, Sendable {
     }
 }
 
-/// Recording timer status from `/LiveTv/Timers`. Unknown server values decode to `.unknown` rather than failing the whole timer (mirrors `SegmentType`).
-enum LiveTimerStatus: String, Codable, Sendable, Equatable {
+/// Recording timer status from `/LiveTv/Timers`. Unknown server values decode to `.unknown` rather than failing the whole timer (same tolerance as a media segment type).
+enum LiveTimerStatusDTO: String, Codable, Sendable, Equatable {
     case new = "New"
     case inProgress = "InProgress"
     case completed = "Completed"
@@ -267,12 +236,12 @@ enum LiveTimerStatus: String, Codable, Sendable, Equatable {
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let raw = try container.decode(String.self)
-        self = LiveTimerStatus(rawValue: raw) ?? .unknown
+        self = LiveTimerStatusDTO(rawValue: raw) ?? .unknown
     }
 }
 
 /// A scheduled single-program recording (`/LiveTv/Timers`).
-struct LiveTvTimer: Codable, Sendable, Identifiable, Equatable {
+struct LiveTvTimerDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let programId: String?
     let channelId: String?
@@ -282,7 +251,7 @@ struct LiveTvTimer: Codable, Sendable, Identifiable, Equatable {
     let endDate: Date?
     /// Set when this timer was spawned by a series timer.
     let seriesTimerId: String?
-    let status: LiveTimerStatus?
+    let status: LiveTimerStatusDTO?
 
     enum CodingKeys: String, CodingKey {
         case id = "Id"
@@ -298,7 +267,7 @@ struct LiveTvTimer: Codable, Sendable, Identifiable, Equatable {
 }
 
 /// A series recording rule (`/LiveTv/SeriesTimers`).
-struct LiveTvSeriesTimer: Codable, Sendable, Identifiable, Equatable {
+struct LiveTvSeriesTimerDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let name: String?
     let channelName: String?
@@ -312,53 +281,24 @@ struct LiveTvSeriesTimer: Codable, Sendable, Identifiable, Equatable {
     }
 }
 
-struct LiveTvTimersResponse: Codable, Sendable {
-    let items: [LiveTvTimer]
+struct LiveTvTimersResponseDTO: Codable, Sendable {
+    let items: [LiveTvTimerDTO]
 
     enum CodingKeys: String, CodingKey {
         case items = "Items"
     }
 }
 
-struct LiveTvSeriesTimersResponse: Codable, Sendable {
-    let items: [LiveTvSeriesTimer]
+struct LiveTvSeriesTimersResponseDTO: Codable, Sendable {
+    let items: [LiveTvSeriesTimerDTO]
 
     enum CodingKeys: String, CodingKey {
         case items = "Items"
-    }
-}
-
-/// Parses the ISO 8601 shapes Jellyfin and Seerr send: `...T10:00:00Z` with no fraction or with 1 to 7
-/// fractional digits. Two immutable parse styles shared by every decode, where the old decoder built
-/// a DateFormatter per date: 152 ms against 3 ms for a 500-program page (audit NET-203).
-nonisolated enum ISODateParser {
-    private static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
-    private static let plain = Date.ISO8601FormatStyle()
-    // "+02:00" offsets, which the two above do not read.
-    private static let fractionalColon = Date.ISO8601FormatStyle(timeZoneSeparator: .colon, includingFractionalSeconds: true)
-    private static let plainColon = Date.ISO8601FormatStyle(timeZoneSeparator: .colon)
-
-    static func parse(_ raw: String) -> Date? {
-        parseZoned(raw) ?? (hasZone(raw) ? nil : parseZoned(raw + "Z"))
-    }
-
-    private static func parseZoned(_ raw: String) -> Date? {
-        if let date = try? fractional.parse(raw) { return date }
-        if let date = try? plain.parse(raw) { return date }
-        if let date = try? fractionalColon.parse(raw) { return date }
-        return try? plainColon.parse(raw)
-    }
-
-    /// Zone designator after the time part: `Z`, `+hh:mm`, `-hhmm`. The old Live TV parser read a
-    /// zoneless stamp as UTC, so that shape gets a "Z" (audit FR-DAT-2).
-    private static func hasZone(_ raw: String) -> Bool {
-        guard let t = raw.firstIndex(where: { $0 == "T" || $0 == "t" }) else { return true }
-        return raw[t...].contains(where: { $0 == "Z" || $0 == "z" || $0 == "+" || $0 == "-" })
     }
 }
 
 /// Decodes a list one element at a time, so an entry that fails (an EPG program with no title) is
-/// dropped and the rest of the page survives (audit NET-206). The generic twin of `FailableJellyfinItem`.
+/// dropped and the rest of the page survives (audit NET-206). The generic twin of `FailableJellyfinItemDTO`.
 struct LossyList<Element: Decodable>: Decodable {
     let elements: [Element]
     let dropped: Int

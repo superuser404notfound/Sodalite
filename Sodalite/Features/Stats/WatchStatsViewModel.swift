@@ -8,7 +8,7 @@ final class WatchStatsViewModel {
     /// Items summed so far during the scan, surfaced as live progress.
     var progressCount = 0
 
-    let imageService: JellyfinImageService
+    let imageService: ArtworkService
 
     private let libraryService: JellyfinLibraryServiceProtocol
     private let userID: String
@@ -18,7 +18,7 @@ final class WatchStatsViewModel {
 
     init(
         libraryService: JellyfinLibraryServiceProtocol,
-        imageService: JellyfinImageService,
+        imageService: ArtworkService,
         userID: String
     ) {
         self.libraryService = libraryService
@@ -61,28 +61,28 @@ final class WatchStatsViewModel {
 
     // MARK: - Cheap count
 
-    private func count(types: [ItemType], playedOnly: Bool) async throws -> Int {
-        var q = ItemQuery(fields: .minimal)  // no per-item payload needed for a count
-        q.includeItemTypes = types
-        q.limit = 0
+    private func count(types: [MediaKind], playedOnly: Bool) async throws -> Int {
+        var q = MediaQuery(fields: .minimal)  // no per-item payload needed for a count
+        q.kinds = types
+        q.page = .offset(start: nil, limit: 0)
         if playedOnly { q.states = [.played] }
         let resp = try await libraryService.getItems(userID: userID, query: q)
-        return resp.totalRecordCount
+        return resp.total ?? resp.items.count
     }
 
     // MARK: - Rails
 
-    private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [JellyfinItem] {
-        var q = ItemQuery(fields: .row)
-        q.includeItemTypes = [.movie, .episode]
+    private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [MediaItem] {
+        var q = MediaQuery(fields: .row)
+        q.kinds = [.movie, .episode]
         q.states = [.played]
         q.sort = sort
         q.direction = .descending
-        q.limit = 12
+        q.page = .first(12)
         let resp = try await libraryService.getItems(userID: userID, query: q)
         if rewatchedOnly {
             // Genuine rewatches only, so the rail isn't just "everything watched".
-            return resp.items.filter { ($0.userData?.playCount ?? 0) > 1 }
+            return resp.items.filter { ($0.userState?.playCount ?? 0) > 1 }
         }
         return resp.items
     }
@@ -105,25 +105,24 @@ final class WatchStatsViewModel {
         var capped = false
 
         while true {
-            var q = ItemQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
-            q.includeItemTypes = [.movie, .episode]
+            var q = MediaQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
+            q.kinds = [.movie, .episode]
             q.states = [.played]
             q.sort = [.datePlayed]
             q.direction = .descending
-            q.limit = pageSize
-            q.startIndex = start
+            q.page = .offset(start: start, limit: pageSize)
             let resp = try await libraryService.getItems(userID: userID, query: q)
             if resp.items.isEmpty { break }
 
             for item in resp.items {
-                let plays = Int64(max(item.userData?.playCount ?? 1, 1))
-                if let ticks = item.runTimeTicks {
-                    seconds += (ticks / 10_000_000) * plays
+                let plays = Int64(max(item.userState?.playCount ?? 1, 1))
+                if let runtime = item.runtime {
+                    seconds += runtime.components.seconds * plays
                 }
                 if let genres = item.genres {
                     for g in genres { genreCounts[g, default: 0] += 1 }
                 }
-                if item.type == .episode, let sid = item.seriesId {
+                if item.kind == .episode, let sid = item.seriesId {
                     seriesIDs.insert(sid)
                 }
             }
@@ -132,7 +131,7 @@ final class WatchStatsViewModel {
             progressCount = start
 
             if start >= scanCap { capped = true; break }
-            if start >= resp.totalRecordCount { break }
+            if let total = resp.total, start >= total { break }
             if resp.items.count < pageSize { break }
         }
 

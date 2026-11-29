@@ -9,15 +9,14 @@ import AetherEngine
 @MainActor
 struct PlayerSessionStateTests {
 
-    private func episode(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func episode(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","RunTimeTicks":36000000000}"#.utf8))
     }
 
     private func makeViewModel(
         _ service: RecordingPlaybackService = RecordingPlaybackService(),
-        item: JellyfinItem, preferredMediaSourceID: String? = nil
+        item: MediaItem, preferredMediaSourceID: String? = nil
     ) -> PlayerViewModel {
         PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: service, userID: "user",
@@ -37,9 +36,10 @@ struct PlayerSessionStateTests {
         SubtitleCue(id: id, startTime: 0, endTime: 5, body: .text("line \(id)"))
     }
 
-    private func segment(_ type: SegmentType) throws -> MediaSegment {
-        try JSONDecoder().decode(MediaSegment.self, from: Data(
-            #"{"Id":"s","ItemId":"x","Type":"\#(type.rawValue)","StartTicks":0,"EndTicks":10}"#.utf8))
+    private func segment(_ type: String) throws -> Range<Duration> {
+        let wire = try JSONDecoder().decode(MediaSegment.self, from: Data(
+            #"{"Id":"s","ItemId":"x","Type":"\#(type)","StartTicks":0,"EndTicks":10}"#.utf8))
+        return Duration(jellyfinTicks: wire.startTicks)..<Duration(jellyfinTicks: wire.endTicks)
     }
 
     // MARK: - The reset
@@ -61,8 +61,8 @@ struct PlayerSessionStateTests {
         vm.resumeOverrideSeconds = 30
         vm.outageResumeSeconds = 40
         vm.serverConfirmedUnreachable = true
-        vm.introSegment = try segment(.intro)
-        vm.commercialSegments = [try segment(.commercial)]
+        vm.introSegment = try segment("Intro")
+        vm.commercialSegments = [try segment("Commercial")]
         vm.didAutoSkipCurrentIntro = true
         vm.hasStartedPlaying = true
         vm.hasReportedStart = true

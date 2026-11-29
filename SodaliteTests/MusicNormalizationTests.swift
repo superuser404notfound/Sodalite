@@ -6,8 +6,8 @@ import AetherEngine
 /// Sodalite#242: which gain a track plays at, and the line it leaves in the diagnostic log.
 struct MusicNormalizationTests {
 
-    private func track(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func track(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"a1","Name":"Song","Type":"Audio"\#(json)}"#.utf8))
     }
 

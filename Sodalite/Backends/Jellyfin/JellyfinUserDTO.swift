@@ -1,6 +1,6 @@
 import Foundation
 
-struct JellyfinUser: Codable, Sendable, Identifiable, Equatable {
+struct JellyfinUserDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let name: String
     let serverID: String
@@ -62,42 +62,33 @@ struct JellyfinUser: Codable, Sendable, Identifiable, Equatable {
         }
     }
 
-    /// Admin (implicit all-rights) or EnableContentDeletion. False when `policy` is unloaded (conservative default pre first getCurrentUser()).
-    var canDeleteContent: Bool {
-        guard let policy = policy else { return false }
-        return policy.isAdministrator || policy.enableContentDeletion
+    func toProfile() -> UserProfile {
+        UserProfile(
+            id: id,
+            name: name,
+            serverID: serverID,
+            hasPassword: hasPassword,
+            avatar: primaryImageTag.map { .user(id: id, tag: $0) },
+            permissions: policy?.toPermissions()
+        )
     }
+}
 
-    /// Jellyfin's `EnableLiveTvManagement`, which every timer and series-timer endpoint checks with no
-    /// administrator shortcut. False while the policy is unloaded, like `canDeleteContent`.
-    var canManageLiveTv: Bool {
-        policy?.enableLiveTvManagement == true
-    }
-
-    /// Jellyfin's `EnableVideoPlaybackTranscoding`. Without it the server still hands out a transcode
-    /// URL for a capped request, but copies the video, so no bitrate cap is ever applied (Sodalite#202).
-    /// True while the policy is unloaded: that is the server default, and the rungs were offered before.
-    var canTranscodeVideo: Bool {
-        policy?.enableVideoPlaybackTranscoding != false
-    }
-
-    /// Jellyfin's `EnableAudioPlaybackTranscoding`. Without it the server still names
-    /// AudioCodecNotSupported and hands out a TranscodingUrl, but `TryStreamCopy` copies the audio, so
-    /// a live channel whose sound only the server can decode plays silent (Sodalite#100).
-    /// True while the policy is unloaded, like `canTranscodeVideo`.
-    var canTranscodeAudio: Bool {
-        policy?.enableAudioPlaybackTranscoding != false
-    }
-
-    /// Nothing in the policy keeps library items from this user: every folder, no rating ceiling, no tag
-    /// filter. Jellyfin answers 404 for an item the user may not see exactly as for one that is gone, so
-    /// only for this user does a 404 on a known item id prove the item was deleted.
-    var seesWholeLibrary: Bool {
-        guard let policy else { return false }
-        return policy.enableAllFolders == true
-            && policy.maxParentalRating == nil
-            && (policy.blockedTags ?? []).isEmpty
-            && (policy.allowedTags ?? []).isEmpty
-            && (policy.blockUnratedItems ?? []).isEmpty
+extension JellyfinUserDTO.Policy {
+    /// Admin has implicit all rights for deletion, but Live TV management has no admin shortcut on the
+    /// server. Transcoding reads as granted unless the server says no (Sodalite#202, #100).
+    func toPermissions() -> ProfilePermissions {
+        ProfilePermissions(
+            isAdministrator: isAdministrator,
+            canDeleteContent: isAdministrator || enableContentDeletion,
+            canManageLiveTv: enableLiveTvManagement == true,
+            canTranscodeVideo: enableVideoPlaybackTranscoding != false,
+            canTranscodeAudio: enableAudioPlaybackTranscoding != false,
+            allFolders: enableAllFolders,
+            maxParentalRating: maxParentalRating,
+            blockedTags: blockedTags ?? [],
+            allowedTags: allowedTags ?? [],
+            blocksUnrated: blockUnratedItems ?? []
+        )
     }
 }

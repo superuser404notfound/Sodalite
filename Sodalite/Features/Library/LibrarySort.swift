@@ -118,7 +118,7 @@ struct LibrarySort: Equatable, Sendable {
     }
 
     /// Applies the choice to a grid query.
-    func applied(to query: ItemQuery) -> ItemQuery {
+    func applied(to query: MediaQuery) -> MediaQuery {
         var copy = query
         copy.sort = itemSort
         copy.direction = direction
@@ -204,7 +204,7 @@ extension LibrarySort {
     /// The client-side order a merged grid needs, matching what the server returns for this sort:
     /// the key in the chosen direction, a missing value as the smallest, SortName as the
     /// tiebreaker. nil only for two items the order cannot tell apart.
-    func orders(_ lhs: JellyfinItem, before rhs: JellyfinItem) -> Bool? {
+    func orders(_ lhs: MediaItem, before rhs: MediaItem) -> Bool? {
         func compare<T: Comparable>(_ l: T?, _ r: T?) -> Bool? {
             switch (l, r) {
             case let (l?, r?): l == r ? nil : (descending ? l > r : l < r)
@@ -219,11 +219,11 @@ extension LibrarySort {
         let primary: Bool?
         switch key {
         case .title: primary = nil
-        case .releaseDate: primary = compare(lhs.premiereDate, rhs.premiereDate)
-        case .dateAdded: primary = compare(lhs.dateCreated, rhs.dateCreated)
+        case .releaseDate: primary = compare(lhs.premiere, rhs.premiere)
+        case .dateAdded: primary = compare(lhs.added, rhs.added)
         case .rating: primary = compare(lhs.communityRating, rhs.communityRating)
-        case .runtime: primary = compare(lhs.runTimeTicks, rhs.runTimeTicks)
-        case .lastEpisodeAdded: primary = compare(lhs.dateLastMediaAdded, rhs.dateLastMediaAdded)
+        case .runtime: primary = compare(lhs.runtime, rhs.runtime)
+        case .lastEpisodeAdded: primary = compare(lhs.lastEpisodeAdded, rhs.lastEpisodeAdded)
         case .episodeOrder:
             let show = (lhs.seriesName ?? "").localizedStandardCompare(rhs.seriesName ?? "")
             if show != .orderedSame {

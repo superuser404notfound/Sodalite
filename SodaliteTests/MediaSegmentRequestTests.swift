@@ -20,10 +20,10 @@ struct MediaSegmentRequestTests {
         ],"TotalRecordCount":2}
         """
         let response = try JSONDecoder().decode(MediaSegmentsResponse.self, from: Data(json.utf8))
-        let segments = EpisodeSegments(items: response.items)
+        let segments = SkipSegments(segments: response.items)
         #expect(segments.recap?.endSeconds == 30)
         #expect(segments.intro?.startSeconds == 30)
-        #expect(segments.outro == nil)
+        #expect(segments.credits == nil)
         #expect(segments.commercials.isEmpty)
     }
 
@@ -36,7 +36,7 @@ struct MediaSegmentRequestTests {
         ],"TotalRecordCount":2}
         """
         let response = try JSONDecoder().decode(MediaSegmentsResponse.self, from: Data(json.utf8))
-        let segments = EpisodeSegments(items: response.items)
+        let segments = SkipSegments(segments: response.items)
         #expect(segments.commercials.map(\.startSeconds) == [600, 1500])
         #expect(segments.intro == nil)
     }

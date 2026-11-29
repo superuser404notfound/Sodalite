@@ -24,9 +24,9 @@ struct DownloadHomeServerTests {
         init(backends: [String: FakeDownloadBackend]) { self.backends = backends }
     }
 
-    private func movie(_ id: String, server: String?) -> JellyfinItem {
+    private func movie(_ id: String, server: String?) -> MediaItem {
         let serverField = server.map { #","ServerId":"\#($0)""# } ?? ""
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000\#(serverField)}"#.utf8))
+        return try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000\#(serverField)}"#.utf8))
     }
 
     private func secondary() -> FakeDownloadBackend {

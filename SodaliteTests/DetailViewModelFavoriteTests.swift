@@ -3,7 +3,7 @@ import Foundation
 @testable import Sodalite
 
 /// Per-episode favorites: the override map is the live source for the card badge and the panel
-/// button, because the immutable JellyfinItem's userData cannot change in-session. A failed server
+/// button, because the immutable MediaItem's userData cannot change in-session. A failed server
 /// write must leave no trace, else the badge lies about what the server stores.
 @MainActor
 struct DetailViewModelFavoriteTests {
@@ -11,7 +11,7 @@ struct DetailViewModelFavoriteTests {
 
     /// Only `setFavorite` carries behaviour; every other member exists to satisfy the protocol and
     /// throws, since these tests never load detail, seasons or episodes. Returning an empty
-    /// `JellyfinItemsResponse` is not an option: with MainActor default isolation its Decodable
+    /// `Page<MediaItem>` is not an option: with MainActor default isolation its Decodable
     /// conformance is actor-isolated and unreachable from these nonisolated protocol methods.
     final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
         var shouldThrow = false
@@ -22,21 +22,21 @@ struct DetailViewModelFavoriteTests {
             favoriteCalls.append((itemID, isFavorite))
         }
 
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
             throw ServiceFailure()
         }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse {
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
         func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {}
@@ -46,26 +46,26 @@ struct DetailViewModelFavoriteTests {
             ratingCalls.append((itemID, rating))
         }
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
-            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?
-        ) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?
+        ) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
     }
 
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func makeViewModel(service: MockItemService) throws -> DetailViewModel {
         DetailViewModel(
             item: try decodeItem(#"{"Id":"series1","Name":"Show","Type":"Series"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
     }

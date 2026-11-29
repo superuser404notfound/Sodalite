@@ -2,24 +2,24 @@ import Foundation
 
 protocol JellyfinLiveTvServiceProtocol: Sendable {
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse
-    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram]
+                     filter: GuideFilter) async throws -> ChannelPage
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program]
     /// Programs across the whole line-up in `window`, narrowed to `genres` (Jellyfin's pipe-delimited
     /// OR) and to `category`'s program flag when given. Paged internally up to `cap`.
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?,
-                         category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram]
-    func getGuideInfo() async throws -> JellyfinGuideInfo
+                         category: GuideFilter.Category?, cap: Int) async throws -> [Program]
+    func getGuideInfo() async throws -> GuideRange
     /// Channels are BaseItemDto, so favorite reuses the generic FavoriteItems endpoint.
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws
     /// `isInProgress` nil = everything; true/false filters server-side (active-recording detection).
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem]
-    func getTimers() async throws -> [LiveTvTimer]
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer]
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem]
+    func getTimers() async throws -> [RecordingTimer]
+    func getSeriesTimers() async throws -> [SeriesRecordingRule]
     func createTimer(programID: String) async throws
     func cancelTimer(timerID: String) async throws
     func createSeriesTimer(programID: String) async throws
     func cancelSeriesTimer(timerID: String) async throws
-    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram]
+    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program]
 }
 
 final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
@@ -30,52 +30,52 @@ final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
     }
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse {
+                     filter: GuideFilter) async throws -> ChannelPage {
         try await client.request(
             endpoint: JellyfinEndpoint.liveTvChannels(
                 userID: userID, startIndex: startIndex, limit: limit, filter: filter),
-            responseType: LiveTvChannelsResponse.self,
+            responseType: LiveTvChannelsResponseDTO.self,
             decoder: .jellyfinLiveTv
-        )
+        ).page
     }
 
-    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram] {
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] {
         guard !channelIDs.isEmpty else { return [] }
-        let response: LiveTvProgramsResponse = try await client.request(
+        let response: LiveTvProgramsResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.liveTvPrograms(
                 channelIDs: channelIDs, userID: userID, minEndDate: start, maxStartDate: end),
-            responseType: LiveTvProgramsResponse.self,
+            responseType: LiveTvProgramsResponseDTO.self,
             decoder: .jellyfinLiveTv
         )
-        return response.items
+        return response.items.map { $0.toProgram() }
     }
 
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?,
-                         category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] {
+                         category: GuideFilter.Category?, cap: Int) async throws -> [Program] {
         let pageSize = 500
-        var collected: [JellyfinProgram] = []
+        var collected: [Program] = []
         var offset = 0
         while collected.count < cap {
-            let response: LiveTvProgramsResponse = try await client.request(
+            let response: LiveTvProgramsResponseDTO = try await client.request(
                 endpoint: JellyfinEndpoint.liveTvProgramIndex(
                     userID: userID, window: window, genres: genres, category: category,
                     startIndex: offset, limit: pageSize),
-                responseType: LiveTvProgramsResponse.self,
+                responseType: LiveTvProgramsResponseDTO.self,
                 decoder: .jellyfinLiveTv
             )
-            collected.append(contentsOf: response.items)
+            collected.append(contentsOf: response.items.map { $0.toProgram() })
             offset += response.pageCount
             if response.pageCount < pageSize { break }
         }
         return collected
     }
 
-    func getGuideInfo() async throws -> JellyfinGuideInfo {
+    func getGuideInfo() async throws -> GuideRange {
         try await client.request(
             endpoint: JellyfinEndpoint.liveTvGuideInfo,
-            responseType: JellyfinGuideInfo.self,
+            responseType: JellyfinGuideInfoDTO.self,
             decoder: .jellyfinLiveTv
-        )
+        ).range
     }
 
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {
@@ -85,31 +85,31 @@ final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
         try await client.request(endpoint: endpoint)
     }
 
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] {
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] {
         // Recordings are plain BaseItemDtos: standard decoder, not the lenient LiveTv one.
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.liveTvRecordings(userID: userID, isInProgress: isInProgress),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
-    func getTimers() async throws -> [LiveTvTimer] {
-        let response: LiveTvTimersResponse = try await client.request(
+    func getTimers() async throws -> [RecordingTimer] {
+        let response: LiveTvTimersResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.liveTvTimers,
-            responseType: LiveTvTimersResponse.self,
+            responseType: LiveTvTimersResponseDTO.self,
             decoder: .jellyfinLiveTv
         )
-        return response.items
+        return response.items.map { $0.toRecordingTimer() }
     }
 
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer] {
-        let response: LiveTvSeriesTimersResponse = try await client.request(
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] {
+        let response: LiveTvSeriesTimersResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.liveTvSeriesTimers,
-            responseType: LiveTvSeriesTimersResponse.self,
+            responseType: LiveTvSeriesTimersResponseDTO.self,
             decoder: .jellyfinLiveTv
         )
-        return response.items
+        return response.items.map { $0.toSeriesRecordingRule() }
     }
 
     /// GET the server defaults (TimerInfoDto: padding, priority, program/channel binding) and POST them back unchanged, avoiding re-modeling every field.
@@ -148,13 +148,13 @@ final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
         )
     }
 
-    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] {
-        let response: LiveTvProgramsResponse = try await client.request(
+    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program] {
+        let response: LiveTvProgramsResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.liveTvRecommendedPrograms(
                 userID: userID, category: category, limit: limit),
-            responseType: LiveTvProgramsResponse.self,
+            responseType: LiveTvProgramsResponseDTO.self,
             decoder: .jellyfinLiveTv
         )
-        return response.items
+        return response.items.map { $0.toProgram() }
     }
 }

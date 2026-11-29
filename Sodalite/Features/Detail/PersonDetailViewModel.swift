@@ -20,11 +20,11 @@ struct PersonProfile: Equatable, Sendable {
         tmdbProfilePath = detail.profilePath
     }
 
-    init(jellyfin item: JellyfinItem) {
+    init(jellyfin item: MediaItem) {
         name = item.name
         biography = item.overview
         jellyfinPersonID = item.id
-        jellyfinImageTag = item.imageTags?.primary
+        jellyfinImageTag = item.artwork.primary?.tag
     }
 }
 

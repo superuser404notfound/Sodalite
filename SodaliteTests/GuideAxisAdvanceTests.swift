@@ -14,11 +14,11 @@ struct GuideAxisAdvanceTests {
     private let slotStart = GuideAxis.floorToSlot(Date(timeIntervalSince1970: 1_800_000_000))
     private let slot = TimeInterval(GuideAxis.slotMinutes * 60)
 
-    private func program(_ id: String, start: Date, end: Date) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(_ id: String, start: Date, end: Date) -> Program {
+        Program(
             id: id, channelId: "c1", channelName: "Test", name: id, overview: nil,
             startDate: start, endDate: end,
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
@@ -154,21 +154,21 @@ struct GuideAxisAdvanceTests {
 /// refetch policy is observed.
 final class StubGuideService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
     let guideEnd: Date?
-    let programs: [JellyfinProgram]
+    let programs: [Program]
     /// Handed out instead of `programs` from the second request on.
-    var secondAnswer: [JellyfinProgram]?
+    var secondAnswer: [Program]?
 
     private let lock = NSLock()
     private var requests = 0
     var programRequests: Int { lock.withLock { requests } }
 
-    init(guideEnd: Date? = nil, programs: [JellyfinProgram] = []) {
+    init(guideEnd: Date? = nil, programs: [Program] = []) {
         self.guideEnd = guideEnd
         self.programs = programs
     }
 
     func getPrograms(channelIDs: [String], userID: String,
-                     start: Date, end: Date) async throws -> [JellyfinProgram] {
+                     start: Date, end: Date) async throws -> [Program] {
         let count = lock.withLock { () -> Int in
             requests += 1
             return requests
@@ -177,22 +177,22 @@ final class StubGuideService: JellyfinLiveTvServiceProtocol, @unchecked Sendable
         return answer.filter { ($0.endDate ?? .distantFuture) > start && ($0.startDate ?? .distantPast) < end }
     }
 
-    func getGuideInfo() async throws -> JellyfinGuideInfo {
-        JellyfinGuideInfo(startDate: nil, endDate: guideEnd)
+    func getGuideInfo() async throws -> GuideRange {
+        GuideRange(startDate: nil, endDate: guideEnd)
     }
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse {
-        LiveTvChannelsResponse(items: [], totalRecordCount: 0)
+                     filter: GuideFilter) async throws -> ChannelPage {
+        ChannelPage(items: [], totalRecordCount: 0)
     }
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory,
-                                limit: Int) async throws -> [JellyfinProgram] { [] }
+                                limit: Int) async throws -> [Program] { [] }
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?,
-                         category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
+                         category: GuideFilter.Category?, cap: Int) async throws -> [Program] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
-    func getTimers() async throws -> [LiveTvTimer] { [] }
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
+    func getTimers() async throws -> [RecordingTimer] { [] }
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
     func createTimer(programID: String) async throws {}
     func cancelTimer(timerID: String) async throws {}
     func createSeriesTimer(programID: String) async throws {}

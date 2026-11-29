@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One track in a music list: the album tracklist and the album-less library's flat list share it.
 struct TrackRow: View {
-    let song: JellyfinItem
+    let song: MediaItem
     /// The number in the left column, or nil for none. The caller decides: an album knows its own
     /// running order, a flat list of tracks from several albums would count 1, 1, 2, 3, 2.
     let number: Int?
@@ -36,8 +36,8 @@ struct TrackRow: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let ticks = song.runTimeTicks,
-               let formatted = ResumeTimeFormatter.format(ticks: ticks) {
+            if let runtime = song.runtime,
+               let formatted = ResumeTimeFormatter.format(runtime) {
                 Text(formatted)
                     .font(.caption)
                     .foregroundStyle(focused ? Color.white.opacity(0.85) : Color.secondary)

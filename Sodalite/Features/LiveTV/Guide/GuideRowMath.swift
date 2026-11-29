@@ -86,7 +86,7 @@ extension GuideRowMath {
     }
 }
 
-extension JellyfinProgram {
+extension Program {
     /// nil when either end is missing, which is what the row-wide fallback keys off.
     var guideTimeRange: GuideTimeRange? {
         guard let startDate, let endDate else { return nil }

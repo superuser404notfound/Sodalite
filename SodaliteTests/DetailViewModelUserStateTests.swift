@@ -40,33 +40,33 @@ struct DetailViewModelUserStateTests {
     }
 
     final class Service: JellyfinItemServiceProtocol, @unchecked Sendable {
-        var detail: JellyfinItem?
+        var detail: MediaItem?
         var detailGate: Gate?
-        var seasons: [JellyfinItem] = []
-        var episodes: [String: [JellyfinItem]] = [:]
+        var seasons: [MediaItem] = []
+        var episodes: [String: [MediaItem]] = [:]
         var episodesGate: Gate?
         var favoriteGate: Gate?
         var playedGate: Gate?
         var favoriteCalls: [Bool] = []
         var playedCalls: [Bool] = []
 
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
             await detailGate?.wait()
             guard let detail else { throw Failure() }
             return detail
         }
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
-            JellyfinItemsResponse(items: seasons, totalRecordCount: seasons.count)
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
+            Page<MediaItem>(items: seasons, total: seasons.count)
         }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
             await episodesGate?.wait()
             let items = episodes[seasonID] ?? []
-            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+            return Page<MediaItem>(items: items, total: items.count)
         }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
         func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {
             favoriteCalls.append(isFavorite)
             await favoriteGate?.wait()
@@ -77,42 +77,42 @@ struct DetailViewModelUserStateTests {
         }
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Failure() }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
-            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?
-        ) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?
+        ) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
     }
 
     final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var nextUp: JellyfinItem?
+        var nextUp: MediaItem?
         var nextUpGate: Gate?
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             await nextUpGate?.wait()
             let items = nextUp.map { [$0] } ?? []
-            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+            return Page<MediaItem>(items: items, total: items.count)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Failure() }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func decode(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, season: String, position: Int64? = nil) throws -> JellyfinItem {
+    private func episode(_ id: String, season: String, position: Int64? = nil) throws -> MediaItem {
         let user = position.map { #","UserData":{"PlaybackPositionTicks":\#($0)}"# } ?? ""
         return try decode(
             #"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeasonId":"\#(season)","RunTimeTicks":1000\#(user)}"#)
     }
 
-    private func season(_ id: String) throws -> JellyfinItem {
+    private func season(_ id: String) throws -> MediaItem {
         try decode(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Season"}"#)
     }
 
@@ -122,7 +122,7 @@ struct DetailViewModelUserStateTests {
         DetailViewModel(
             item: try decode(json),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             libraryService: library
         )
@@ -135,14 +135,14 @@ struct DetailViewModelUserStateTests {
     @Test func markingWatchedDropsTheResumePositionFromTheEffectiveState() async throws {
         let vm = try makeVM(seriesJSON)
         let ep = try episode("e1", season: "s1", position: 400)
-        #expect(vm.effectiveState(of: ep).positionTicks == 400)
+        #expect(vm.effectiveState(of: ep).position == Duration(jellyfinTicks: 400))
 
         await vm.setEpisodePlayed(ep, isPlayed: true)
 
         let state = vm.effectiveState(of: ep)
-        #expect(state.positionTicks == 0)
-        #expect(PlayActionState.resolve(positionTicks: state.positionTicks, isPlayed: state.isPlayed) == .again)
-        #expect(vm.resolvedForPlayback(ep).userData?.playbackPositionTicks == 0)
+        #expect(state.position == Duration(jellyfinTicks: 0))
+        #expect(PlayActionState.resolve(position: state.position, isPlayed: state.isPlayed) == .again)
+        #expect(vm.resolvedForPlayback(ep).userState?.position.jellyfinTicks == 0)
     }
 
     // MARK: DET-206
@@ -169,7 +169,7 @@ struct DetailViewModelUserStateTests {
         vm.applyPlaybackPosition(itemID: "e1", ticks: 300)
 
         #expect(!vm.wasMarkedPlayedInSession(vm.episodes[0]))
-        #expect(vm.effectiveState(of: vm.episodes[0]).positionTicks == 300)
+        #expect(vm.effectiveState(of: vm.episodes[0]).position == Duration(jellyfinTicks: 300))
     }
 
     // MARK: DET-202
@@ -219,25 +219,25 @@ struct DetailViewModelUserStateTests {
         final class Failing: JellyfinItemServiceProtocol, @unchecked Sendable {
             let base = Service()
             func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw Failure() }
-            func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem { throw Failure() }
-            func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-            func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-            func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw Failure() }
-            func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw Failure() }
-            func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
-            func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
+            func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw Failure() }
+            func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+            func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+            func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw Failure() }
+            func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw Failure() }
+            func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
+            func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
             func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {}
             func setRating(userID: String, itemID: String, rating: Double?) async throws {}
             func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-            func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Failure() }
-            func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
-            func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> JellyfinItem? { nil }
-            func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+            func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
+            func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
+            func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { nil }
+            func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
             func deleteItem(itemID: String) async throws {}
         }
         let vm = DetailViewModel(
             item: try decode(seriesJSON), itemService: Failing(),
-            imageService: JellyfinImageService(baseURLProvider: { nil }), userID: "u1")
+            imageService: ArtworkService(baseURLProvider: { nil }), userID: "u1")
         vm.playedOverrides["other"] = true
 
         await vm.setSeasonPlayed(seasonID: "s1", isPlayed: true)
@@ -361,7 +361,7 @@ struct DetailViewModelUserStateTests {
 
         #expect(service.playedCalls == [true, false])
         #expect(!vm.isPlayed)
-        #expect(vm.item.userData?.played == false)
+        #expect(vm.item.userState?.played == false)
     }
 
     @Test func markingUnwatchedAlsoHidesTheResumeIndicator() async throws {
@@ -369,7 +369,7 @@ struct DetailViewModelUserStateTests {
         let ep = try episode("e1", season: "s1", position: 400)
         await vm.setEpisodePlayed(ep, isPlayed: false)
         #expect(vm.wasMarkedPlayedInSession(ep))
-        #expect(vm.effectiveState(of: ep).positionTicks == 0)
+        #expect(vm.effectiveState(of: ep).position == Duration(jellyfinTicks: 0))
     }
 
     @Test func aPlaybackStopAfterUnwatchingDoesNotFlipTheMovieBackToWatched() async throws {

@@ -15,8 +15,8 @@ struct DownloadManagerTests {
         return (manager, store, transport)
     }
 
-    private func movie(_ id: String) -> JellyfinItem {
-        try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+    private func movie(_ id: String) -> MediaItem {
+        try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
     }
 
     @Test func enqueueStoresTheSnapshotAndStartsTheTask() async throws {
@@ -161,7 +161,7 @@ struct DownloadManagerTests {
     @Test func enqueueWithoutAChoiceTakesTheBestVersion() async throws {
         let backend = FakeDownloadBackend()
         let (manager, store, transport) = makeManager(backend: backend)
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"""
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(#"""
             {"Id":"a","Name":"M","Type":"Movie","RunTimeTicks":36000000000,"MediaSources":[
             {"Id":"a","MediaStreams":[{"Index":0,"Type":"Video","Width":1920,"Height":1080}]},
             {"Id":"uhd","MediaStreams":[{"Index":0,"Type":"Video","Width":3840,"Height":2160}]}]}
@@ -212,16 +212,19 @@ final class FakeDownloadBackend: DownloadBackend {
         let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
         return try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
     }
-    func itemDetail(itemID: String) async throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+    /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
+    var detailUserData: String?
+    func itemDetail(itemID: String) async throws -> MediaItem {
+        let userData = detailUserData.map { #","UserData":\#($0)"# } ?? ""
+        return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000\#(userData)}"#.utf8))
     }
-    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [JellyfinItem] {
+    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem] {
         try seasonEpisodes.map {
-            try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#($0)","Name":"e","Type":"Episode","SeriesId":"s","SeasonId":"se","RunTimeTicks":18000000000}"#.utf8))
+            try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#($0)","Name":"e","Type":"Episode","SeriesId":"s","SeasonId":"se","RunTimeTicks":18000000000}"#.utf8))
         }
     }
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL? { nil }
-    func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL] { [:] }
+    func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] { [:] }
     func fetch(_ request: URLRequest) async throws -> Data { Data() }
     func availableCapacity() -> Int64? { available }
     func stopEncoding(playSessionID: String) async { killedSessions.append(playSessionID) }

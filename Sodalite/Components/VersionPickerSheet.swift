@@ -101,7 +101,7 @@ extension Array where Element == MediaSource {
 /// Drives the version sheet via `.sheet(item:)`. Carrying sources in the item (not a separate `@State` array via `.sheet(isPresented:)`) avoids SwiftUI's stale-content race where the closure captures the initial empty array.
 struct VersionPickerChoice: Identifiable {
     let id = UUID()
-    let item: JellyfinItem
+    let item: MediaItem
     let sources: [MediaSource]
     /// The version the page currently describes, so the sheet opens on it rather than on its own top row.
     let selectedID: String?

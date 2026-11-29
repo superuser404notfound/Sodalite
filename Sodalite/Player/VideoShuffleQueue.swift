@@ -1,7 +1,7 @@
 import Foundation
 
 /// Builds a shuffled play queue from a `SortBy=Random` query for the shuffle
-/// buttons. ItemQuery always sends `Recursive=true`, so a series id returns
+/// buttons. The query is always recursive, so a series id returns
 /// random episodes across seasons and a folder returns random leaf items.
 enum VideoShuffleQueue {
 
@@ -13,24 +13,23 @@ enum VideoShuffleQueue {
     /// overridden. Empty array on any failure (caller no-ops).
     static func build(
         parentID: String?,
-        baseQuery: ItemQuery? = nil,
-        itemTypes: [ItemType],
+        baseQuery: MediaQuery? = nil,
+        itemTypes: [MediaKind],
         limit: Int = defaultLimit,
         service: JellyfinLibraryServiceProtocol,
         userID: String
-    ) async -> [JellyfinItem] {
-        var query = baseQuery ?? ItemQuery(fields: .detail)
-        if let parentID { query.parentID = parentID }
-        query.includeItemTypes = itemTypes
+    ) async -> [MediaItem] {
+        var query = baseQuery ?? MediaQuery(fields: .detail)
+        if let parentID { query.parent = parentID }
+        query.kinds = itemTypes
         query.sort = [.random]
         query.direction = nil
-        query.limit = limit
-        query.startIndex = nil
+        query.page = .first(limit)
         // Shuffle ignores the watch-status filter per the feature spec (Sodalite#17); what the
         // filter menu put there (favorites, continue watching) stays.
         query.states = withoutWatchFilter(query.states)
         // A library grid may defer collection grouping to the server (Sodalite#44); a collapsed BoxSet in the queue is not playable, so shuffle always takes the flat list.
-        query.collapseBoxSetItems = false
+        query.collapseCollections = false
         // A folder-browsed grid lists one level; its shuffle draws from the whole tree beneath it (Sodalite#180).
         query.recursive = true
         // Never inherit the grid's card-sized field set: these items go to PlayerViewModel as they
@@ -49,31 +48,30 @@ enum VideoShuffleQueue {
     /// `IncludeItemTypes=Episode&Genres=Animation` with nothing). So the matching series are drawn
     /// first, then random episodes from each, mixed.
     static func buildFromSeries(
-        seriesQuery: ItemQuery,
+        seriesQuery: MediaQuery,
         limit: Int = defaultLimit,
         service: JellyfinLibraryServiceProtocol,
         userID: String
-    ) async -> [JellyfinItem] {
+    ) async -> [MediaItem] {
         var query = seriesQuery
-        query.includeItemTypes = [.series]
+        query.kinds = [.series]
         query.sort = [.random]
         query.direction = nil
-        query.limit = seriesSampleSize
-        query.startIndex = nil
+        query.page = .first(seriesSampleSize)
         query.states = withoutWatchFilter(query.states)
-        query.collapseBoxSetItems = false
+        query.collapseCollections = false
         query.recursive = true
         query.fields = .minimal
         guard let series = try? await service.getItems(userID: userID, query: query).items,
               !series.isEmpty else { return [] }
         let perSeries = max(1, limit / series.count)
-        let episodes = await withTaskGroup(of: [JellyfinItem].self) { group in
+        let episodes = await withTaskGroup(of: [MediaItem].self) { group in
             for show in series {
                 group.addTask {
                     await build(parentID: show.id, itemTypes: [.episode], limit: perSeries, service: service, userID: userID)
                 }
             }
-            var all: [JellyfinItem] = []
+            var all: [MediaItem] = []
             for await batch in group { all += batch }
             return all
         }

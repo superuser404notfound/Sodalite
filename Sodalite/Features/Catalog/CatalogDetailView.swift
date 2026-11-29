@@ -771,8 +771,8 @@ struct CatalogDetailView: View {
         switch media.mediaType {
         case .movie:
             do {
-                let item: JellyfinItem
-                switch try await resolveLibraryItem(userID: userID, types: [.movie]) {
+                let item: MediaItem
+                switch try await resolveLibraryItem(userID: userID, kinds: [.movie]) {
                 case .found(let found): item = found
                 case .gone:
                     titlePresence = .absent
@@ -789,8 +789,8 @@ struct CatalogDetailView: View {
             }
         case .tv:
             do {
-                let series: JellyfinItem
-                switch try await resolveLibraryItem(userID: userID, types: [.series]) {
+                let series: MediaItem
+                switch try await resolveLibraryItem(userID: userID, kinds: [.series]) {
                 case .found(let found): series = found
                 case .gone:
                     titlePresence = .absent
@@ -817,7 +817,7 @@ struct CatalogDetailView: View {
     }
 
     private enum LibraryLookup {
-        case found(JellyfinItem)
+        case found(MediaItem)
         /// Proven deleted.
         case gone
         /// Not found, which is not the same as gone.
@@ -826,7 +826,7 @@ struct CatalogDetailView: View {
 
     /// Jellyseerr's own `jellyfinMediaId` first: it is an exact link, written by the scan that decided this title is available. A 404 on it is real proof the item is gone, which no provider-id guess can give, but only for a user who could see it (`seesWholeLibrary`): a restricted profile gets the same 404 for an item outside its reach.
     /// Only when Seerr carries no link (Overseerr, or an unmatched title) does it fall back to the id-verified title search.
-    private func resolveLibraryItem(userID: String, types: [ItemType]) async throws -> LibraryLookup {
+    private func resolveLibraryItem(userID: String, kinds: [MediaKind]) async throws -> LibraryLookup {
         let service = dependencies.jellyfinItemService
         let info = movieDetail?.mediaInfo ?? tvDetail?.mediaInfo
         if let linkedID = info?.jellyfinMediaId, !linkedID.isEmpty {
@@ -841,7 +841,7 @@ struct CatalogDetailView: View {
             tmdbID: media.id,
             tvdbID: tvDetail?.externalIds?.tvdbId,
             imdbID: tvDetail?.externalIds?.imdbId ?? movieDetail?.externalIds?.imdbId,
-            includeItemTypes: types,
+            kinds: kinds,
             searchTerm: tvDetail?.name ?? movieDetail?.title ?? media.displayTitle
         )
         return match.map(LibraryLookup.found) ?? .unresolved

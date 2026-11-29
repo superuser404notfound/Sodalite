@@ -20,6 +20,6 @@ struct HomeHeroQueryTests {
     @Test func favoritesKeepWatchedTitles() {
         let query = HomeViewModel.heroQuery(.favorites)
         #expect(query.states.isEmpty)
-        #expect(query.isFavorite == true)
+        #expect(query.favoriteOnly == true)
     }
 }

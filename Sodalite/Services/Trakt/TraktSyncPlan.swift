@@ -7,8 +7,8 @@ nonisolated struct TraktLocalMovie: Sendable, Equatable {
     let played: Bool
     let lastPlayed: Date?
     let rating: Double?
-    var runTimeTicks: Int64? = nil
-    var positionTicks: Int64? = nil
+    var runtime: Duration? = nil
+    var position: Duration? = nil
 }
 
 nonisolated struct TraktLocalSeries: Sendable, Equatable {
@@ -25,8 +25,8 @@ nonisolated struct TraktLocalEpisode: Sendable, Equatable {
     let played: Bool
     let lastPlayed: Date?
     var rating: Double? = nil
-    var runTimeTicks: Int64? = nil
-    var positionTicks: Int64? = nil
+    var runtime: Duration? = nil
+    var position: Duration? = nil
 }
 
 /// Lookup keys for an id set, one per external id. Two records are the same title when any key
@@ -346,7 +346,7 @@ nonisolated enum TraktSyncPlan {
             if let movie = item.movie {
                 guard let local = TraktKey.keys(movie.ids).lazy.compactMap({ movieByKey[$0] }).first,
                       let hit = resume(itemID: local.itemID, played: local.played, lastPlayed: local.lastPlayed,
-                                       runtime: local.runTimeTicks, position: local.positionTicks, item: item)
+                                       runtime: local.runtime?.jellyfinTicks, position: local.position?.jellyfinTicks, item: item)
                 else { continue }
                 result[hit.0] = hit.1
             } else if let episode = item.episode, let show = item.show,
@@ -355,7 +355,7 @@ nonisolated enum TraktSyncPlan {
                           episodeByKey[TraktKey.episode(showKey: $0, season: season, number: number)]
                       }).first,
                       let hit = resume(itemID: local.itemID, played: local.played, lastPlayed: local.lastPlayed,
-                                       runtime: local.runTimeTicks, position: local.positionTicks, item: item)
+                                       runtime: local.runtime?.jellyfinTicks, position: local.position?.jellyfinTicks, item: item)
                 else { continue }
                 result[hit.0] = hit.1
             }

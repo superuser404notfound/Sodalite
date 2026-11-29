@@ -4,10 +4,10 @@ import SwiftUI
 /// cards can be played, marked or rated yet, so the card menu and the poster badge enrichment that
 /// row brings would only offer actions on an episode that does not exist.
 struct UpcomingRow: View {
-    let items: [JellyfinItem]
-    let imageURLProvider: (JellyfinItem) -> URL?
-    let onItemSelected: (JellyfinItem) -> Void
-    var itemLabel: ((JellyfinItem) -> String?)? = nil
+    let items: [MediaItem]
+    let imageURLProvider: (MediaItem) -> URL?
+    let onItemSelected: (MediaItem) -> Void
+    var itemLabel: ((MediaItem) -> String?)? = nil
     /// A heading the user typed, shown as is instead of the row type's title.
     var verbatimTitle: String? = nil
 
@@ -38,7 +38,7 @@ struct UpcomingRow: View {
                                 item: item,
                                 imageURL: imageURLProvider(item),
                                 badge: HomeUpcoming.badge(
-                                    for: item.premiereDate, now: Date(), calendar: .current, locale: locale
+                                    forDay: item.premiereDay, now: Date(), calendar: .current, locale: locale
                                 ),
                                 isFocused: isFocused,
                                 serverLabel: itemLabel?(item)
@@ -54,7 +54,7 @@ struct UpcomingRow: View {
 
 /// Landscape card with the show's art, its name, the episode number and when it airs.
 struct UpcomingCard: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     let badge: String?
     let isFocused: Bool

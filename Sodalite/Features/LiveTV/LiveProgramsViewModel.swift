@@ -8,7 +8,7 @@ import Observation
 @MainActor
 final class LiveProgramsViewModel {
     /// Programs per category. Categories with an empty array are not rendered.
-    private(set) var rows: [LiveProgramCategory: [JellyfinProgram]] = [:]
+    private(set) var rows: [LiveProgramCategory: [Program]] = [:]
     private(set) var isLoading = false
     private(set) var loadError: String?
 
@@ -67,7 +67,7 @@ final class LiveProgramsViewModel {
 
     /// The moment the rows stop describing "now": the earliest end among the programs that were
     /// airing when they arrived.
-    static func expiry(for rows: [LiveProgramCategory: [JellyfinProgram]], loadedAt: Date) -> Date {
+    static func expiry(for rows: [LiveProgramCategory: [Program]], loadedAt: Date) -> Date {
         let earliestEnd = rows.values
             .flatMap { $0 }
             .filter { $0.isAiring(at: loadedAt) }
@@ -94,7 +94,7 @@ final class LiveProgramsViewModel {
         defer { isLoading = false }
         let startedAt = Date()
 
-        await withTaskGroup(of: (LiveProgramCategory, [JellyfinProgram]?).self) { group in
+        await withTaskGroup(of: (LiveProgramCategory, [Program]?).self) { group in
             for category in LiveProgramCategory.allCases {
                 group.addTask { [service, userID] in
                     let programs = try? await service.getRecommendedPrograms(
@@ -102,7 +102,7 @@ final class LiveProgramsViewModel {
                     return (category, programs)
                 }
             }
-            var collected: [LiveProgramCategory: [JellyfinProgram]] = [:]
+            var collected: [LiveProgramCategory: [Program]] = [:]
             var anySucceeded = false
             for await (category, programs) in group {
                 if let programs {
@@ -133,21 +133,19 @@ final class LiveProgramsViewModel {
         }
     }
 
-    /// The `JellyfinChannel` a tapped program needs. Prefers the guide's real channel (logo tag,
+    /// The `Channel` a tapped program needs. Prefers the guide's real channel (logo tag,
     /// favorite state) if loaded; else synthesizes a minimal one from program id+name, decoupled from
     /// the guide's 50-at-a-time pagination.
-    func channel(for program: JellyfinProgram, guideChannels: [JellyfinChannel]) -> JellyfinChannel? {
+    func channel(for program: Program, guideChannels: [Channel]) -> Channel? {
         guard let channelID = program.channelId else { return nil }
         if let real = guideChannels.first(where: { $0.id == channelID }) {
             return real
         }
-        return JellyfinChannel(
+        // No tag is known here, and the server answers the logo by id alone, as it did before.
+        return Channel(
             id: channelID,
             name: program.channelName ?? program.name,
-            channelNumber: nil,
-            imageTags: nil,
-            currentProgram: nil,
-            userData: nil
+            artwork: ArtworkSet(primary: .item(id: channelID, slot: .primary, index: nil, tag: nil))
         )
     }
 }

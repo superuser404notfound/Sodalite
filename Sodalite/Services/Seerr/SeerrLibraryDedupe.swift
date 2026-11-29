@@ -31,11 +31,11 @@ enum SeerrLibraryDedupe {
     /// so an owned movie must not suppress a different series sharing that id (or the same title+year).
     /// Primary key: type + TMDB id; fallback (no TMDB provider id, e.g. manual imports/old scanner):
     /// type + normalized title + production year.
-    static func removing(_ media: [SeerrMedia], matching jellyfin: [JellyfinItem]) -> [SeerrMedia] {
+    static func removing(_ media: [SeerrMedia], matching jellyfin: [MediaItem]) -> [SeerrMedia] {
         var jellyfinTmdbKeys: Set<String> = []
         var jellyfinTitleYears: Set<String> = []
         for item in jellyfin {
-            guard let type = seerrType(item.type) else { continue }
+            guard let type = seerrType(item.kind) else { continue }
             if let tmdb = item.tmdbID { jellyfinTmdbKeys.insert("\(type)-\(tmdb)") }
             jellyfinTitleYears.insert("\(type)|" + titleYearKey(name: item.name, year: item.productionYear))
         }
@@ -49,7 +49,7 @@ enum SeerrLibraryDedupe {
         }
     }
 
-    private static func seerrType(_ type: ItemType) -> String? {
+    private static func seerrType(_ type: MediaKind) -> String? {
         switch type {
         case .movie: return SeerrMediaType.movie.rawValue
         case .series: return SeerrMediaType.tv.rawValue

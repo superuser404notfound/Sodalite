@@ -12,14 +12,14 @@ import Foundation
 @MainActor
 struct HomeContinueWatchingConcurrencyTests {
 
-    /// Items are handed in rather than built here: `JellyfinItem`'s stub init is MainActor-isolated
+    /// Items are handed in rather than built here: `MediaItem`'s stub init is MainActor-isolated
     /// under default isolation, and these methods are not.
     final class PairedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         private let lock = NSLock()
         private var log: [String] = []
 
-        let resumeItems: [JellyfinItem]
-        let nextUpItems: [JellyfinItem]
+        let resumeItems: [MediaItem]
+        let nextUpItems: [MediaItem]
         /// Long enough that a serialized pair could not overlap by accident, short enough to keep
         /// the suite fast.
         let resumeDelay: Duration
@@ -27,8 +27,8 @@ struct HomeContinueWatchingConcurrencyTests {
         let nextUpFails: Bool
 
         init(
-            resumeItems: [JellyfinItem],
-            nextUpItems: [JellyfinItem],
+            resumeItems: [MediaItem],
+            nextUpItems: [MediaItem],
             resumeDelay: Duration = .milliseconds(200),
             resumeFails: Bool = false,
             nextUpFails: Bool = false
@@ -45,28 +45,28 @@ struct HomeContinueWatchingConcurrencyTests {
         var events: [String] { lock.withLock { log } }
         private func note(_ event: String) { lock.withLock { log.append(event) } }
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             note("resume:start")
             try? await Task.sleep(for: resumeDelay)
             note("resume:end")
             if resumeFails { throw Unused() }
-            return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
+            return Page<MediaItem>(items: resumeItems, total: resumeItems.count)
         }
 
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             note("nextUp:start")
             if nextUpFails { throw Unused() }
-            return JellyfinItemsResponse(items: nextUpItems, totalRecordCount: nextUpItems.count)
+            return Page<MediaItem>(items: nextUpItems, total: nextUpItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Unused() }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     /// The repeated "resumed" is deliberate: Next Up excludes resumables server-side, so a repeat is
@@ -92,7 +92,7 @@ struct HomeContinueWatchingConcurrencyTests {
         )
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

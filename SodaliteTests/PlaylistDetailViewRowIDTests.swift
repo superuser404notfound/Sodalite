@@ -6,9 +6,9 @@ import Foundation
 /// built before the server's own add-dedupe), and PlaylistDetailView's ForEach used to key on the
 /// bare item id, giving SwiftUI two rows with one identity.
 struct PlaylistDetailViewRowIDTests {
-    private func item(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self, from: Data("{\"Id\":\"\(id)\",\"Name\":\"\(id)\",\"Type\":\"Movie\"}".utf8)
+    private func item(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
+            from: Data("{\"Id\":\"\(id)\",\"Name\":\"\(id)\",\"Type\":\"Movie\"}".utf8)
         )
     }
 

@@ -559,7 +559,7 @@ enum JellyfinEndpoint: APIEndpoint {
                 URLQueryItem(name: "UserId", value: userID),
             ] + flags + upcoming + [
                 URLQueryItem(name: "EnableImages", value: "true"),
-                // ChannelInfo populates ChannelName so the card subtitle + synthesized JellyfinChannel have a name without a channel fetch.
+                // ChannelInfo populates ChannelName so the card subtitle + synthesized Channel have a name without a channel fetch.
                 URLQueryItem(name: "Fields", value: "ChannelInfo,Overview,SeriesName,ParentIndexNumber,IndexNumber,EpisodeTitle"),
                 URLQueryItem(name: "SortBy", value: "StartDate"),
                 URLQueryItem(name: "Limit", value: String(limit)),
@@ -883,8 +883,8 @@ struct FacetScope: Sendable, Hashable {
         self.recursive = recursive
     }
 
-    init(query: ItemQuery) {
-        self.init(parentID: query.parentID, includeItemTypes: query.includeItemTypes, recursive: query.recursive)
+    init(query: MediaQuery) {
+        self.init(parentID: query.parent, includeItemTypes: query.kinds?.map(ItemType.init), recursive: query.recursive)
     }
 
     func queryItems(sendsRecursive: Bool) -> [URLQueryItem] {

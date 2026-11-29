@@ -15,8 +15,8 @@ struct FilterCacheAsyncWriteTests {
         return (FilterCache(directory: directory, writesAsynchronously: true), directory)
     }
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     @Test func aReadRightAfterAWriteSeesTheNewValue() {

@@ -34,8 +34,8 @@ struct PersonRoute: Identifiable, Hashable {
 /// Map Jellyfin cast people to CastMember (Jellyfin person id stored, TMDB personID nil until tap-resolved). Capped at 15.
 /// `imageWidth` comes from the caller's LayoutMetrics tier so the requested pixels track the rendered circle.
 func jellyfinCastMembers(
-    from people: [PersonInfo],
-    imageService: JellyfinImageService,
+    from people: [Person],
+    imageService: ArtworkService,
     imageWidth: Int,
     serverID: String? = nil
 ) -> [CastMember] {
@@ -46,7 +46,7 @@ func jellyfinCastMembers(
             role: person.role,
             imageURL: imageService.personImageURL(
                 personID: person.id,
-                tag: person.primaryImageTag,
+                tag: person.artwork?.tag,
                 maxWidth: imageWidth,
                 serverID: serverID
             ),
@@ -109,7 +109,7 @@ struct DetailActionRow<Content: View>: View {
 /// then the reader was the synopsis over again. Director and writer were never here, they are in the
 /// cast row.
 struct DetailInfoRows<LeftPrimary: View>: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let hasFullDetail: Bool
     @ViewBuilder let leftPrimary: () -> LeftPrimary
 
@@ -117,7 +117,7 @@ struct DetailInfoRows<LeftPrimary: View>: View {
     @Environment(\.dependencies) private var dependencies
 
     /// Whether there is anything for the trailing cell to show.
-    static func hasContent(_ item: JellyfinItem) -> Bool {
+    static func hasContent(_ item: MediaItem) -> Bool {
         !(item.taglines?.first?.isEmpty ?? true)
     }
 

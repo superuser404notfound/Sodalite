@@ -18,9 +18,9 @@ extension EnvironmentValues {
 /// Always equal: its one publisher (Home) routes into state storage that outlives every render, so
 /// a fresh closure per render changes nothing a reader needs to see.
 struct PlayMediaItemAction: Equatable {
-    let perform: (JellyfinItem, _ fromBeginning: Bool) -> Void
+    let perform: (MediaItem, _ fromBeginning: Bool) -> Void
 
-    func callAsFunction(_ item: JellyfinItem, fromBeginning: Bool = false) { perform(item, fromBeginning) }
+    func callAsFunction(_ item: MediaItem, fromBeginning: Bool = false) { perform(item, fromBeginning) }
 
     static func == (lhs: Self, rhs: Self) -> Bool { true }
 }
@@ -28,9 +28,9 @@ struct PlayMediaItemAction: Equatable {
 /// Always equal, for the same reason as `PlayMediaItemAction`. Also carries Remove All History,
 /// which takes the same card and is published by the same rows.
 struct DropSeriesAction: Equatable {
-    let perform: (JellyfinItem) -> Void
+    let perform: (MediaItem) -> Void
 
-    func callAsFunction(_ item: JellyfinItem) { perform(item) }
+    func callAsFunction(_ item: MediaItem) { perform(item) }
 
     static func == (lhs: Self, rhs: Self) -> Bool { true }
 }
@@ -43,7 +43,7 @@ extension View {
     ///
     /// On tvOS the remote's Play button on the focused card starts the same playback as the menu's
     /// Play (Sodalite#196), the way the TV app, Netflix and Hulu answer it.
-    func mediaContextMenu(for item: JellyfinItem, open: @escaping (JellyfinItem) -> Void) -> some View {
+    func mediaContextMenu(for item: MediaItem, open: @escaping (MediaItem) -> Void) -> some View {
         modifier(MediaContextMenuHost(item: item, open: open))
             .modifier(PlayButtonStartsPlayback(item: item))
     }
@@ -54,8 +54,8 @@ extension View {
 /// not off a shell-level host, because cards also live inside detail covers, where a dialog from the
 /// shell under the cover would never show.
 private struct MediaContextMenuHost: ViewModifier {
-    let item: JellyfinItem
-    let open: (JellyfinItem) -> Void
+    let item: MediaItem
+    let open: (MediaItem) -> Void
 
     #if os(tvOS)
     func body(content: Content) -> some View {
@@ -91,15 +91,15 @@ private struct MediaContextMenuHost: ViewModifier {
 
 extension PlayMediaItemAction {
     /// The card types whose Play goes straight to the player: a series plays its next episode.
-    static func plays(_ item: JellyfinItem) -> Bool {
-        item.type == .movie || item.type == .episode || item.type == .series
+    static func plays(_ item: MediaItem) -> Bool {
+        item.kind == .movie || item.kind == .episode || item.kind == .series
     }
 }
 
 /// Attached only where the screen publishes `playMediaItem` and the card can play, because a
 /// handler here takes the press from the tab root's music toggle above it.
 private struct PlayButtonStartsPlayback: ViewModifier {
-    let item: JellyfinItem
+    let item: MediaItem
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.playMediaItem) private var playMediaItem
@@ -122,8 +122,8 @@ private struct PlayButtonStartsPlayback: ViewModifier {
 }
 
 private struct MediaContextMenu: View {
-    let item: JellyfinItem
-    let open: (JellyfinItem) -> Void
+    let item: MediaItem
+    let open: (MediaItem) -> Void
     /// Nil on tvOS, where nothing downloads.
     let requestDownload: (() -> Void)?
 
@@ -132,20 +132,20 @@ private struct MediaContextMenu: View {
     @Environment(\.dropSeries) private var dropSeries
     @Environment(\.removeSeriesHistory) private var removeSeriesHistory
 
-    private var isPlayed: Bool { item.userData?.played ?? false }
-    private var isFavorite: Bool { item.userData?.isFavorite ?? false }
-    private var hasPosition: Bool { (item.userData?.playbackPositionTicks ?? 0) > 0 }
+    private var isPlayed: Bool { item.userState?.played ?? false }
+    private var isFavorite: Bool { item.userState?.favorite ?? false }
+    private var hasPosition: Bool { (item.userState?.position ?? .zero) > .zero }
 
     /// Watched on a series cascades to every episode, which the detail page asks before doing; a
     /// menu item has nowhere to ask, so it is offered only where one click means one title.
-    private var offersWatched: Bool { item.type == .movie || item.type == .episode }
+    private var offersWatched: Bool { item.kind == .movie || item.kind == .episode }
 
     var body: some View {
         Button("detail.episode.showDetails", systemImage: "info.circle") { open(item) }
 
-        if item.type == .episode, let seriesID = item.seriesId {
+        if item.kind == .episode, let seriesID = item.seriesId {
             Button("contextMenu.goToShow", systemImage: "tv") {
-                var series = JellyfinItem(seriesStub: seriesID, name: item.seriesName ?? "")
+                var series = MediaItem(seriesStub: seriesID, name: item.seriesName ?? "")
                 series.serverID = item.serverID
                 open(series)
             }

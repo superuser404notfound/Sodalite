@@ -7,7 +7,7 @@ final class HomeViewModel {
     /// Built from the Trakt snapshot by HomeView, outside the Jellyfin fan-out.
     var traktRows: [TraktHomeRowData] = []
     /// The banner at the top of Home, in the profile's HomeHeroMode (see loadHero).
-    var heroItems: [JellyfinItem] = []
+    var heroItems: [MediaItem] = []
     @ObservationIgnored var heroTask: Task<Void, Never>?
     @ObservationIgnored var heroLoaded: HeroSelection?
     var isLoading = true
@@ -50,9 +50,9 @@ final class HomeViewModel {
     /// The library list of the load that is running, as one shared task rather than one fetch per
     /// reader: the fan-out consumes it to reconcile the row config, and Latest Shows awaits it for
     /// the library id its query needs. Internal so +Rows can reach it. nil between loads.
-    var librariesTask: Task<[JellyfinLibrary]?, Never>?
+    var librariesTask: Task<[MediaLibrary]?, Never>?
     /// Every source's library list for the running load, by server id (Sodalite#85).
-    var librariesTasks: [String: Task<[JellyfinLibrary]?, Never>] = [:]
+    var librariesTasks: [String: Task<[MediaLibrary]?, Never>] = [:]
 
     /// Where rows come from, active server first. One entry unless servers are combined.
     var sources: [HomeSource]
@@ -171,7 +171,7 @@ final class HomeViewModel {
 
     // Internal (not private) so +Rows / +Precompute can reach the services + identity.
     let libraryService: JellyfinLibraryServiceProtocol
-    let imageService: JellyfinImageService
+    let imageService: ArtworkService
     let discoverService: SeerrDiscoverServiceProtocol?
     let userID: String
     let serverID: String
@@ -181,15 +181,15 @@ final class HomeViewModel {
     var homeScope: String { ProfileKey(serverID: serverID, userID: userID).storageScope }
     /// Libraries the My Media row offers: the video ones plus Collections and Playlists, which
     /// Jellyfin serves as views of their own. Populated by loadContent().
-    var myMediaLibraries: [JellyfinLibrary] = []
+    var myMediaLibraries: [MediaLibrary] = []
     /// What the My Media row draws: `myMediaLibraries` plus the "All Movies" / "All Series" tiles
     /// (Sodalite#240), in the profile's order. Kept apart so nothing that treats an entry as a real
     /// library (Latest rows, labels, grid identity, the feed cache) ever meets an "All" tile.
-    var myMediaTiles: [JellyfinLibrary] = []
+    var myMediaTiles: [MediaLibrary] = []
 
     init(
         libraryService: JellyfinLibraryServiceProtocol,
-        imageService: JellyfinImageService,
+        imageService: ArtworkService,
         discoverService: SeerrDiscoverServiceProtocol? = nil,
         userID: String,
         serverID: String,
@@ -333,7 +333,7 @@ final class HomeViewModel {
         /// time under a bare spinner, every launch. nil = the fetch failed and the stored config
         /// stands, which is the same fallback as before.
         /// `complete` is false when a combined Home's secondary did not answer (Sodalite#85).
-        case libraries([JellyfinLibrary]?, complete: Bool)
+        case libraries([MediaLibrary]?, complete: Bool)
     }
 
     /// One planned row, with everything the fetch needs already resolved.
@@ -351,11 +351,11 @@ final class HomeViewModel {
     }
 
     /// My Media's tiles: browsable libraries in the profile's order, hidden ones left out.
-    func myMediaVisible(_ libraries: [JellyfinLibrary]) -> [JellyfinLibrary] {
+    func myMediaVisible(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
         libraryLayout.visible(MyMediaLibraries.browsable(libraries), fallbackServerID: sources.first?.serverID ?? serverID)
     }
 
-    func applyMyMedia(_ libraries: [JellyfinLibrary]) {
+    func applyMyMedia(_ libraries: [MediaLibrary]) {
         myMediaLibraries = myMediaVisible(libraries)
         myMediaTiles = libraryLayout.visible(MyMediaLibraries.tiles(libraries), fallbackServerID: sources.first?.serverID ?? serverID)
     }
@@ -631,13 +631,13 @@ final class HomeViewModel {
     /// options, where the user asked for show art rather than the episode's own frame. Those two
     /// chains then stay on show-level art, which carries no plot, and the card drops the blur.
     func imageURL(
-        for item: JellyfinItem,
+        for item: MediaItem,
         rowType: HomeRowType,
         cwImage: AppearancePreferences.ContinueWatchingImage = .still,
         spoilerSafe: Bool = false
     ) -> URL? {
         if rowType == .upcoming {
-            if item.type == .movie {
+            if item.kind == .movie {
                 return imageService.backdropURL(for: item, maxWidth: ImageWidth.wideCard)
             }
             // Show art only: a Seerr entry has no image of its own, and a library one's still would
@@ -654,7 +654,7 @@ final class HomeViewModel {
         // disagree about the cell they share (Sodalite#129).
         switch cwImage {
         case .still:
-            if item.type == .episode {
+            if item.kind == .episode {
                 return imageService.episodeThumbnailURL(for: item)
             }
             return imageService.backdropURL(for: item, maxWidth: ImageWidth.wideCard)
@@ -668,21 +668,21 @@ final class HomeViewModel {
                 ?? imageService.posterURL(for: item, maxWidth: ImageWidth.wideCard)
         case .thumb:
             // Series Thumb by series id (tagless); paired with fallbackImageURL so a Thumb-less show degrades.
-            let seriesID = item.type == .episode ? item.seriesId : nil
+            let seriesID = item.kind == .episode ? item.seriesId : nil
             if spoilerSafe {
                 // Without a series id the item's own Thumb is the still again, so show art only.
                 guard let seriesID else { return imageService.seriesArtworkURL(for: item) }
                 return imageService.imageURL(
-                    itemID: seriesID, serverID: item.serverID, imageType: .thumb, maxWidth: ImageWidth.wideCard)
+                    itemID: seriesID, serverID: item.serverID, slot: .thumb, maxWidth: ImageWidth.wideCard)
             }
             return imageService.imageURL(
-                itemID: seriesID ?? item.id, serverID: item.serverID, imageType: .thumb, maxWidth: ImageWidth.wideCard)
+                itemID: seriesID ?? item.id, serverID: item.serverID, slot: .thumb, maxWidth: ImageWidth.wideCard)
         }
     }
 
     /// Fallback under the Thumb option so a Thumb-less show degrades to backdrop/still. Nil for the other options (their primary URL already chains).
     func fallbackImageURL(
-        for item: JellyfinItem,
+        for item: MediaItem,
         cwImage: AppearancePreferences.ContinueWatchingImage,
         spoilerSafe: Bool = false
     ) -> URL? {

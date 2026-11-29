@@ -114,14 +114,14 @@ final class PlayerViewModel {
     enum SubtitleSearchState: Equatable {
         case idle
         case loading
-        case results([RemoteSubtitleInfo])
+        case results([RemoteSubtitleCandidate])
         case empty
         case downloading(id: String)
         case error(String)
         /// Download POST accepted but track not attached by the time polling stopped (slow CDN).
         /// Carries the requested subtitle + the external streams that existed before the download so
         /// "Try again" re-checks without re-downloading. `message` is the localized pending copy.
-        case downloadTimedOut(info: RemoteSubtitleInfo, before: [ExternalSubtitleSignature], message: String)
+        case downloadTimedOut(info: RemoteSubtitleCandidate, before: [ExternalSubtitleSignature], message: String)
     }
 
     var subtitleSearchVisible = false
@@ -476,7 +476,7 @@ final class PlayerViewModel {
 
     /// Current season's episodes sorted by indexNumber, populated lazily after startPlayback for
     /// the transport-bar episode picker. Empty for movies/single-episode; TransportBar hides button at count <= 1.
-    var seasonEpisodes: [JellyfinItem] = []
+    var seasonEpisodes: [MediaItem] = []
 
     /// Source-container chapters from `item.chapters`, sorted by start position so the scrub-bar
     /// and dropdown iterate in playback order. TransportBar hides the button at count <= 1.
@@ -542,13 +542,13 @@ final class PlayerViewModel {
     /// When non-empty, playback advances through this shuffled list instead of the series
     /// successor; current item is `playQueue[queueIndex]`. Reuses the next-episode reload-in-place
     /// path to keep the engine AVPlayer alive across items (issue #15).
-    var playQueue: [JellyfinItem] = []
+    var playQueue: [MediaItem] = []
     /// Index of the current item in `playQueue` (launch item = 0; `playNextEpisode()` increments).
     var queueIndex: Int = 0
 
     var isQueuePlayback: Bool { !playQueue.isEmpty }
 
-    var nextEpisode: JellyfinItem?
+    var nextEpisode: MediaItem?
     var showNextEpisodeOverlay = false
     var nextEpisodeCountdown = 10
     /// What the countdown started FROM, so the ring can draw a fraction. Not the fixed default: the
@@ -653,10 +653,10 @@ final class PlayerViewModel {
     @ObservationIgnored var lastDisplayedSecond: Int = -1
 
     // Intro + outro + recap markers and commercial breaks, all from Jellyfin Media Segments / intro-skipper plugin in one call.
-    var introSegment: MediaSegment?
-    var outroSegment: MediaSegment?
-    var recapSegment: MediaSegment?
-    var commercialSegments: [MediaSegment] = []
+    var introSegment: Range<Duration>?
+    var outroSegment: Range<Duration>?
+    var recapSegment: Range<Duration>?
+    var commercialSegments: [Range<Duration>] = []
     /// The segment the player currently offers to skip (intro, recap or a break), nil when there is nothing to
     /// skip. Shows the skip pill even when controls are closed, and carries the seek target.
     var activeSkipSegment: ActiveSkipSegment?
@@ -685,7 +685,7 @@ final class PlayerViewModel {
 
     // MARK: - Dependencies
 
-    var item: JellyfinItem {
+    var item: MediaItem {
         didSet { applySubtitleOffsetReach() }
     }
     let player: AetherEngine
@@ -806,7 +806,7 @@ final class PlayerViewModel {
     /// Position the outage interrupted, so "Try again" resumes there instead of at the item's last
     /// server-side progress report (which is up to 10s stale, and a dead server never received the last one).
     @ObservationIgnored var outageResumeSeconds: Double?
-    /// Set by a retry; overrides the resume position `startPlayback()` would take from `item.userData`.
+    /// Set by a retry; overrides the resume position `startPlayback()` would take from `item.userState`.
     @ObservationIgnored var resumeOverrideSeconds: Double?
     /// Stall time before the connection chip appears. Long enough that an ordinary segment-boundary
     /// hiccup never shows it.
@@ -1099,7 +1099,7 @@ final class PlayerViewModel {
     var isAtLiveEdge: Bool = true
     var behindLiveSeconds: Double = 0
     /// Channel for live sessions. Nil for VOD. `resetLiveSessionState` is its only writer.
-    var liveChannel: JellyfinChannel?
+    var liveChannel: Channel?
     /// Sodalite#173: the channels Up/Down steps through, fetched in the background per live session.
     var zapLineup: LiveChannelLineup?
     /// Net presses since the last tune; 0 when idle.
@@ -1125,11 +1125,11 @@ final class PlayerViewModel {
     /// What is on air right now, as far as this session knows. Seeded with the programme that was on
     /// at tune time and kept current by `startFollowingLiveProgram` (#96), because `item` is built
     /// from it and the title above the picture reads `item`.
-    var liveProgram: JellyfinProgram?
+    var liveProgram: Program?
     /// Sodalite#104: the guide around the playhead, sorted by start, so the rail can frame the block
     /// the viewer is inside and name what follows it. A live session can sit an hour behind the edge,
     /// which is a different programme from the one on air.
-    var liveProgramWindow: [JellyfinProgram] = []
+    var liveProgramWindow: [Program] = []
     /// Wakes at the programme's end and asks what took its place. Nil for VOD.
     var liveProgramFollow: Task<Void, Never>?
     /// Live-TV service for tuner lifecycle (PlayerViewModel+Live). Nil for VOD.
@@ -1173,7 +1173,7 @@ final class PlayerViewModel {
     var pendingLiveAudioStreamIndex: Int?
 
     init(
-        item: JellyfinItem,
+        item: MediaItem,
         startFromBeginning: Bool,
         playbackService: JellyfinPlaybackServiceProtocol,
         userID: String,
@@ -1186,10 +1186,10 @@ final class PlayerViewModel {
         cachedPlaybackInfo: PrefetchedPlaybackInfo? = nil,
         preferredMediaSourceID: String? = nil,
         launchTrackPick: LaunchTrackPick? = nil,
-        playQueue: [JellyfinItem] = [],
+        playQueue: [MediaItem] = [],
         isLiveSession: Bool = false,
-        liveChannel: JellyfinChannel? = nil,
-        liveProgram: JellyfinProgram? = nil,
+        liveChannel: Channel? = nil,
+        liveProgram: Program? = nil,
         liveTvService: JellyfinLiveTvServiceProtocol? = nil,
         directStreamMemory: LiveDirectStreamMemory? = nil,
         zapFilter: GuideFilter = .default,
@@ -1276,7 +1276,7 @@ final class PlayerViewModel {
     ///
     /// `nil` is "never requested" and `[]` is the server answering "this file has none", so keeping
     /// them apart spares a chapterless file a round-trip on every launch (Sodalite#94).
-    static func needsDetailEnrichment(item: JellyfinItem, isLive: Bool) -> Bool {
+    static func needsDetailEnrichment(item: MediaItem, isLive: Bool) -> Bool {
         // A live item is synthesised from the channel plus its EPG program; there is no library item
         // behind it, and the live load path shows no chapter UI at all.
         guard !isLive else { return false }
@@ -1304,7 +1304,7 @@ final class PlayerViewModel {
         }
     }
 
-    private func applyEnrichedDetail(_ detail: JellyfinItem) {
+    private func applyEnrichedDetail(_ detail: MediaItem) {
         let hadTrickplay = item.trickplay != nil
         item.applyDetailFields(from: detail)
         applyChapterOrdering()
@@ -1422,7 +1422,7 @@ final class PlayerViewModel {
         applySessionPictureChoice()
         applyPictureMode()
         #if DEBUG
-        print("[PlayerVM] startPlayback: item=\(item.name), seriesId=\(item.seriesId ?? "nil"), type=\(item.type), chapters=\(chapters.count)")
+        print("[PlayerVM] startPlayback: item=\(item.name), seriesId=\(item.seriesId ?? "nil"), type=\(item.kind), chapters=\(chapters.count)")
         #endif
 
         // Now Playing is driven by AVKit's internal session (auto-activates with showsPlaybackControls
@@ -1536,9 +1536,9 @@ final class PlayerViewModel {
                 startPos = localStartTicks?.ticksToSeconds
                 resumePositionTicks = localStartTicks ?? 0
             } else if !startFromBeginning,
-               let ticks = item.userData?.playbackPositionTicks, ticks > 0 {
-                startPos = ticks.ticksToSeconds
-                resumePositionTicks = ticks
+               let position = item.userState?.position, position > .zero {
+                startPos = position.inSeconds
+                resumePositionTicks = position.jellyfinTicks
             } else {
                 startPos = nil
                 resumePositionTicks = 0
@@ -3859,7 +3859,7 @@ final class PlayerViewModel {
             // A late answer for the episode the player just left (audit PCORE-206).
             guard generation == sessionGeneration else { return }
             introSegment = segments.intro
-            outroSegment = segments.outro
+            outroSegment = segments.credits
             recapSegment = segments.recap
             commercialSegments = segments.commercials
         } catch {

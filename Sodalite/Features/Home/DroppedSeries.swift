@@ -30,7 +30,7 @@ enum DroppedSeriesStore {
     }
 
     /// `fallbackServerID` stands in for an item without a `ServerId`, which is the active server's.
-    static func drop(_ item: JellyfinItem, fallbackServerID: String, scope: String) {
+    static func drop(_ item: MediaItem, fallbackServerID: String, scope: String) {
         guard let entry = entry(for: item, fallbackServerID: fallbackServerID) else { return }
         var list = load(scope: scope)
         guard !list.contains(where: { $0.id == entry.id }) else { return }
@@ -47,7 +47,7 @@ enum DroppedSeriesStore {
 
     /// Continue Watching and Next Up without the dropped shows. `serverID` is the source the items
     /// came from, for the ones that carry no `ServerId`.
-    static func filter(_ items: [JellyfinItem], serverID: String, scope: String) -> [JellyfinItem] {
+    static func filter(_ items: [MediaItem], serverID: String, scope: String) -> [MediaItem] {
         let dropped = Set(load(scope: scope).map(\.id))
         guard !dropped.isEmpty else { return items }
         return items.filter { item in
@@ -69,7 +69,7 @@ enum DroppedSeriesStore {
         )
     }
 
-    static func entry(for item: JellyfinItem, fallbackServerID: String) -> DroppedSeries? {
+    static func entry(for item: MediaItem, fallbackServerID: String) -> DroppedSeries? {
         guard let seriesID = item.seriesId else { return nil }
         return DroppedSeries(
             seriesID: seriesID,

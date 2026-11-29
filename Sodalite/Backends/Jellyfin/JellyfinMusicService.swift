@@ -2,16 +2,16 @@ import Foundation
 
 protocol JellyfinMusicServiceProtocol: Sendable {
     /// All music albums on the server, sorted by name.
-    func getAlbums(userID: String) async throws -> [JellyfinItem]
+    func getAlbums(userID: String) async throws -> [MediaItem]
     /// Tracks in an album, sorted by disc then track number.
-    func getSongs(userID: String, albumID: String) async throws -> [JellyfinItem]
+    func getSongs(userID: String, albumID: String) async throws -> [MediaItem]
     /// Every track in the server's music libraries, name-sorted, capped at `limit`.
     ///
     /// The album grid's fallback, and the only route to a track that belongs to no album. Jellyfin
     /// builds `MusicAlbum` from folder boundaries rather than from the tracks' `Album` tag, so a
     /// library whose files sit in one flat folder holds `Audio` items and no albums at all, and this
     /// app reached music through albums exclusively (Sodalite#88).
-    func getAllSongs(userID: String, limit: Int) async throws -> [JellyfinItem]
+    func getAllSongs(userID: String, limit: Int) async throws -> [MediaItem]
     /// True when at least one library has collectionType "music".
     func hasMusicLibrary(userID: String) async throws -> Bool
 }
@@ -25,22 +25,22 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         self.libraryService = libraryService
     }
 
-    func getAlbums(userID: String) async throws -> [JellyfinItem] {
+    func getAlbums(userID: String) async throws -> [MediaItem] {
         var query = ItemQuery(fields: .musicList)
         query.includeItemTypes = [.musicAlbum]
         query.sort = [.title]
         query.direction = .ascending
-        let response: JellyfinItemsResponse = try await client.request(
+        let response = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         // The one outcome an empty grid cannot explain by itself (Sodalite#88). A total above zero
         // means the server holds albums and the lenient element decode dropped every one of them; a
         // total of zero means this query is not the one that finds them, and then the next question
         // is what was asked, so the query shape rides along.
         if response.items.isEmpty {
             LogTap.shared.note(
-                "[music] getAlbums empty: total=\(response.totalRecordCount) query=\(Self.rendered(query))"
+                "[music] getAlbums empty: total=\(response.total.map(String.init) ?? "nil") query=\(Self.rendered(query))"
             )
         }
         return response.items
@@ -59,24 +59,24 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         return query
     }
 
-    func getAllSongs(userID: String, limit: Int) async throws -> [JellyfinItem] {
+    func getAllSongs(userID: String, limit: Int) async throws -> [MediaItem] {
         let libraryIDs = try await musicLibraryIDs(userID: userID)
         guard !libraryIDs.isEmpty else {
             LogTap.shared.note("[music] all songs: no music library to ask")
             return []
         }
-        var collected: [JellyfinItem] = []
+        var collected: [MediaItem] = []
         var available = 0
         for libraryID in libraryIDs {
-            let response: JellyfinItemsResponse = try await client.request(
+            let response: Page<MediaItem> = try await client.request(
                 endpoint: JellyfinEndpoint.items(
                     userID: userID,
                     query: Self.allSongsQuery(libraryID: libraryID, limit: limit)
                 ),
-                responseType: JellyfinItemsResponse.self
-            )
+                responseType: JellyfinItemsResponseDTO.self
+            ).neutral
             collected.append(contentsOf: response.items)
-            available += response.totalRecordCount
+            available += response.total ?? response.items.count
         }
         // Server SortBy orders each library on its own; the merge across libraries is ours, and
         // getSongs already found the server's ordering not worth trusting on its own.
@@ -103,16 +103,16 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
             .joined(separator: "&")
     }
 
-    func getSongs(userID: String, albumID: String) async throws -> [JellyfinItem] {
+    func getSongs(userID: String, albumID: String) async throws -> [MediaItem] {
         var query = ItemQuery(fields: .musicList)
         query.parentID = albumID
         query.includeItemTypes = [.audio]
         query.sort = [.parentIndex, .index]
         query.direction = .ascending
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         // Re-sort client-side: server SortBy is unreliable for tracks (single-disc albums often have null ParentIndexNumber → arbitrary order). Disc → track → title; untagged (nil index) last.
         return response.items.sorted { a, b in
             let discA = a.parentIndexNumber ?? 0

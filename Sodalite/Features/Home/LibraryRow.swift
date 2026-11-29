@@ -5,10 +5,10 @@ struct LibraryRow: View {
     let titleKey: LocalizedStringKey
     /// A heading the user typed, shown as is instead of `titleKey`.
     var verbatimTitle: String? = nil
-    let libraries: [JellyfinLibrary]
+    let libraries: [MediaLibrary]
     /// A suffix for the tile name, the server's when two servers share a library name (Sodalite#85).
-    var label: (JellyfinLibrary) -> String? = { _ in nil }
-    let onSelect: (JellyfinLibrary) -> Void
+    var label: (MediaLibrary) -> String? = { _ in nil }
+    let onSelect: (MediaLibrary) -> Void
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.shellPaysLeadingInset) private var shellPaysLeading
@@ -41,7 +41,7 @@ struct LibraryRow: View {
 }
 
 private struct LibraryTile: View {
-    let library: JellyfinLibrary
+    let library: MediaLibrary
     let label: String?
     let action: () -> Void
 
@@ -67,7 +67,7 @@ private struct LibraryTile: View {
     var body: some View {
         ArtworkTile(
             title: drawsNameOverArtwork ? name : nil,
-            artworkURL: dependencies.jellyfinImageService.libraryArtworkURL(for: library),
+            artworkURL: dependencies.artworkService.libraryArtworkURL(for: library),
             size: size,
             serverBadge: label,
             action: action
@@ -93,7 +93,7 @@ private struct LibraryTile: View {
         .accessibilityLabel([library.name, label].compactMap { $0 }.joined(separator: ", "))
     }
 
-    private func symbol(for library: JellyfinLibrary) -> String {
+    private func symbol(for library: MediaLibrary) -> String {
         switch MyMediaLibraries.aggregateType(library) {
         case .movie: return HomeRowType.allMovies.systemImage
         case .series: return HomeRowType.allSeries.systemImage

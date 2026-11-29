@@ -16,10 +16,10 @@ enum ArtworkShape {
     /// A poster row or grid takes the shape most of its own images have. Only items with a primary
     /// image of their own vote: an episode drawn with its series poster says nothing about the row.
     /// A row that is landscape or square by design keeps its style.
-    static func style(for items: [JellyfinItem], default fallback: MediaCardStyle) -> MediaCardStyle {
+    static func style(for items: [MediaItem], default fallback: MediaCardStyle) -> MediaCardStyle {
         guard fallback == .poster else { return fallback }
         let votes = items.lazy
-            .filter { $0.imageTags?.primary != nil }
+            .filter { $0.artwork.primary != nil }
             .compactMap { style(forAspectRatio: $0.primaryImageAspectRatio) }
         let counts = Dictionary(votes.map { ($0, 1) }, uniquingKeysWith: +)
         let total = counts.values.reduce(0, +)

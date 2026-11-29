@@ -3,16 +3,16 @@ import Foundation
 /// `MovieCatalogQuerying` (getCollectionItems / findByProviderIDs) is inherited: resolving a replaced
 /// movie needs those two and nothing else, and a narrow face keeps it testable.
 protocol JellyfinItemServiceProtocol: MovieCatalogQuerying {
-    func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem
+    func getItemDetail(userID: String, itemID: String) async throws -> MediaItem
     /// Local trailers; bare array response (not the {Items:[...]} envelope), possibly empty.
-    func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem]
+    func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem]
     /// Extras (clips, featurettes, deleted scenes, ...); bare array response, possibly empty.
-    func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem]
-    func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse
+    func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem]
+    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem>
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem>
+    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem>
     /// One page of a playlist in its stored order.
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse
+    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem>
     func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws
     func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws
     /// The viewer's own rating, 0 to 10; nil clears it.
@@ -20,9 +20,9 @@ protocol JellyfinItemServiceProtocol: MovieCatalogQuerying {
     /// Forgets the resume position, which takes the item out of Continue Watching; played state stays.
     func clearPlaybackPosition(userID: String, itemID: String) async throws
     /// Resolves a library item by TMDB id; first verified match or nil. `searchTerm` narrows the candidate set (see findByProviderIDs).
-    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem?
+    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem?
     /// People matching a name, carrying ProviderIds so the caller can tell same-named people apart. People live in their own namespace, so an /Items search never returns them.
-    func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem]
+    func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem]
     func deleteItem(itemID: String) async throws
 }
 
@@ -33,72 +33,72 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
         self.client = client
     }
 
-    func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+    func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
         try await client.request(
             endpoint: JellyfinEndpoint.itemDetail(userID: userID, itemID: itemID),
-            responseType: JellyfinItem.self
-        )
+            responseType: JellyfinItemDTO.self
+        ).toMediaItem()
     }
 
-    func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] {
+    func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] {
         let response: LossyJellyfinItems = try await client.request(
             endpoint: JellyfinEndpoint.localTrailers(userID: userID, itemID: itemID),
             responseType: LossyJellyfinItems.self
         )
-        return response.elements
+        return response.items
     }
 
-    func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] {
+    func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] {
         let response: LossyJellyfinItems = try await client.request(
             endpoint: JellyfinEndpoint.specialFeatures(userID: userID, itemID: itemID),
             responseType: LossyJellyfinItems.self
         )
-        return response.elements
+        return response.items
     }
 
-    func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
+    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.seasons(seriesID: seriesID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
     }
 
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.episodes(seriesID: seriesID, seasonID: seasonID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
     }
 
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse {
+    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.similarItems(itemID: itemID, userID: userID, limit: limit),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
     }
 
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse {
+    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.playlistItems(
                 playlistID: playlistID, userID: userID, startIndex: startIndex, limit: limit),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
     }
 
-    func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
         try await client.request(
-            endpoint: JellyfinEndpoint.items(userID: userID, query: query),
-            responseType: JellyfinItemsResponse.self
-        )
+            endpoint: JellyfinEndpoint.items(userID: userID, query: ItemQuery(query)),
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
     }
 
-    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? {
+    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? {
         try await findByProviderIDs(
             userID: userID,
             tmdbID: tmdbID,
             tvdbID: nil,
             imdbID: nil,
-            includeItemTypes: [.movie, .series],
+            kinds: [.movie, .series],
             searchTerm: searchTerm
         )
     }
@@ -108,9 +108,9 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
         tmdbID: Int?,
         tvdbID: Int?,
         imdbID: String?,
-        includeItemTypes: [ItemType],
+        kinds: [MediaKind],
         searchTerm: String?
-    ) async throws -> JellyfinItem? {
+    ) async throws -> MediaItem? {
         var values: [String] = []
         if let tmdbID { values.append("tmdb.\(tmdbID)") }
         if let tvdbID { values.append("tvdb.\(tvdbID)") }
@@ -119,26 +119,30 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
 
         // Jellyfin has NO server-side provider-id filter (AnyProviderIdEquals is an Emby parameter; Jellyfin drops unknown query items silently). A narrow title search is the only way to get the right item into the candidate set, and every candidate is verified against the ids below, so a miss returns nil instead of an arbitrary item.
         let query = ItemQuery(
-            includeItemTypes: includeItemTypes,
+            includeItemTypes: kinds.map(ItemType.init),
             limit: searchTerm == nil ? nil : candidateLimit,
             searchTerm: searchTerm,
             fields: ItemFields.minimal.adding(.providerIDs)
         )
-        let candidates = try await getCollectionItems(userID: userID, query: query).items
+        // Checked on the ids as sent, so a provider written in two casings still matches either value.
+        let candidates = try await client.request(
+            endpoint: JellyfinEndpoint.items(userID: userID, query: query),
+            responseType: JellyfinItemsResponseDTO.self
+        ).items
         for value in values {
             if let hit = candidates.first(where: { $0.carriesProviderID(value) }) {
-                return hit
+                return hit.toMediaItem()
             }
         }
         return nil
     }
 
-    func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+    func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] {
+        let response: JellyfinItemsResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.persons(userID: userID, searchTerm: name, limit: limit),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
-        return response.items
+        return response.neutral.items
     }
 
     /// Title search only narrows, it never decides: the provider-id check does. Wide enough to survive

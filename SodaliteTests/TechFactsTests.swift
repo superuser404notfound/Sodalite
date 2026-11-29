@@ -8,8 +8,8 @@ import SwiftUI
 /// and four subtitles, and both surfaces now have to describe the version the viewer picked.
 struct TechFactsTests {
 
-    private func decode(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private static let movieJSON = #"""

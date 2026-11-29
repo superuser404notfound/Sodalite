@@ -61,12 +61,12 @@ struct EmbyLiveServerTests {
     @Test("list rows carry the year and the date Emby holds back unasked")
     func listRows() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: .row)
-        query.includeItemTypes = [.movie]
+        var query = MediaQuery(fields: .row)
+        query.kinds = [.movie]
         let movies = try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items
         #expect(!movies.isEmpty)
         #expect(movies.contains { $0.productionYear != nil })
-        #expect(movies.allSatisfy { $0.dateCreated != nil })
+        #expect(movies.allSatisfy { $0.added != nil })
     }
 
     @Test("Next Up lists the next episode of a series just watched, Resume what is in progress")
@@ -74,8 +74,8 @@ struct EmbyLiveServerTests {
         let (client, userID) = try await signedIn()
         let library = JellyfinLibraryService(client: client)
         let items = JellyfinItemService(client: client)
-        var query = ItemQuery(fields: .minimal)
-        query.includeItemTypes = [.episode]
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.episode]
         query.sort = [.title]
         let all = try await library.getItems(userID: userID, query: query).items
         let first = try #require(all.first)
@@ -95,7 +95,7 @@ struct EmbyLiveServerTests {
         try await items.updateUserData(itemID: second.id, userID: userID, positionTicks: 250_000_000, played: false, lastPlayed: .now)
         let resume = try await library.getResumeItems(userID: userID, mediaType: "Video", limit: 20).items
         #expect(resume.contains { $0.id == second.id })
-        #expect(resume.allSatisfy { ($0.userData?.playbackPositionTicks ?? 0) > 0 })
+        #expect(resume.allSatisfy { ($0.userState?.position ?? .zero) > .zero })
         let afterResume = try await library.getNextUp(userID: userID, seriesID: nil, limit: 10, rewatching: false).items
         #expect(!afterResume.contains { $0.id == second.id })
 
@@ -105,8 +105,8 @@ struct EmbyLiveServerTests {
     @Test("a position write keeps played and favorite")
     func userDataWrite() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: .minimal)
-        query.includeItemTypes = [.movie]
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         try await client.request(endpoint: JellyfinEndpoint.markFavorite(userID: userID, itemID: movie.id))
         let items = JellyfinItemService(client: client)
@@ -125,7 +125,7 @@ struct EmbyLiveServerTests {
         let libraries = try await JellyfinLibraryService(client: client).getLibraries(userID: userID)
         let movies = try #require(libraries.first { $0.collectionType == "movies" })
         let facets = try await JellyfinLibraryService(client: client).getFilterFacets(
-            userID: userID, scope: FacetScope(parentID: movies.id, includeItemTypes: [.movie]))
+            userID: userID, query: MediaQuery(parent: movies.id, kinds: [.movie], fields: .minimal))
         #expect(!facets.audioLanguages.isEmpty)
         #expect(!facets.years.isEmpty)
     }
@@ -133,8 +133,8 @@ struct EmbyLiveServerTests {
     @Test("PlaybackInfo with Sodalite's device profile offers direct play, reports go through")
     func playback() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: .minimal)
-        query.includeItemTypes = [.movie]
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let playback = JellyfinPlaybackService(client: client)
         let info = try await playback.getPlaybackInfo(itemID: movie.id, userID: userID, profile: DirectPlayProfile.current())
@@ -163,10 +163,10 @@ struct EmbyLiveServerTests {
     @Test("a request for skip segments answers, with or without markers")
     func segments() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: .minimal)
-        query.includeItemTypes = [.episode]
+        var query = MediaQuery(fields: .minimal)
+        query.kinds = [.episode]
         let episode = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let segments = try await JellyfinPlaybackService(client: client).getEpisodeSegments(itemID: episode.id)
-        if let intro = segments.intro { #expect(intro.endTicks > intro.startTicks) }
+        if let intro = segments.intro { #expect(intro.upperBound > intro.lowerBound) }
     }
 }

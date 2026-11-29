@@ -23,10 +23,9 @@ struct PersonDetailViewModelTests {
         )
     }
 
-    private func item(_ id: String, name: String, type: String, overview: String? = nil) throws -> JellyfinItem {
+    private func item(_ id: String, name: String, type: String, overview: String? = nil) throws -> MediaItem {
         let extra = overview.map { #","Overview":"\#($0)""# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(name)","Type":"\#(type)"\#(extra)}"#.utf8)
         )
     }
@@ -82,8 +81,7 @@ struct PersonDetailViewModelTests {
     @Test func withSeerrTheProfileAndFilmographyComeFromTMDB() async throws {
         let spy = PersonLibraryTests.ItemsSpy()
         spy.itemsByType = [.movie: [try item("m1", name: "Late Night", type: "Movie")]]
-        spy.persons = [try JSONDecoder().decode(
-            JellyfinItem.self,
+        spy.persons = [try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"p1","Name":"Mindy Kaling","Type":"Person","ProviderIds":{"Tmdb":"55638"}}"#.utf8)
         )]
         let media = MediaSpy()
@@ -171,8 +169,7 @@ struct PersonDetailViewModelTests {
     /// not cost a search request.
     @Test func aProviderIDOnTheServerSkipsTheNameSearch() async throws {
         let spy = PersonLibraryTests.ItemsSpy()
-        spy.details = ["p1": try JSONDecoder().decode(
-            JellyfinItem.self,
+        spy.details = ["p1": try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"p1","Name":"Mindy Kaling","Type":"Person","ProviderIds":{"Tmdb":"55638"}}"#.utf8)
         )]
         let search = SearchSpy()

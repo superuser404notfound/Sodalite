@@ -14,31 +14,31 @@ struct CollectionGroupingQueryTests {
     /// Default stays `false`: every existing call site (home rows, search, detail) must keep sending
     /// the flat list, else a freshly added movie hides behind a collection tile.
     @Test func defaultQuerySuppressesCollapsing() {
-        let items = ItemQuery(includeItemTypes: [.movie], fields: .row).toQueryItems()
+        let items = ItemQuery(MediaQuery(kinds: [.movie], fields: .row)).toQueryItems()
         #expect(value(items, "CollapseBoxSetItems") == "false")
     }
 
     /// nil is the whole point: the param must be absent so the server applies its own
     /// EnableGroupingMoviesIntoCollections config. An explicit `false` would override it.
     @Test func serverDefaultOmitsTheParameter() {
-        var query = ItemQuery(includeItemTypes: [.movie], fields: .row)
-        query.collapseBoxSetItems = nil
-        let items = query.toQueryItems()
+        var query = MediaQuery(kinds: [.movie], fields: .row)
+        query.collapseCollections = nil
+        let items = ItemQuery(query).toQueryItems()
         #expect(!items.contains { $0.name == "CollapseBoxSetItems" })
     }
 
     @Test func alwaysSendsTrue() {
-        var query = ItemQuery(includeItemTypes: [.movie], fields: .row)
-        query.collapseBoxSetItems = true
-        #expect(value(query.toQueryItems(), "CollapseBoxSetItems") == "true")
+        var query = MediaQuery(kinds: [.movie], fields: .row)
+        query.collapseCollections = true
+        #expect(value(ItemQuery(query).toQueryItems(), "CollapseBoxSetItems") == "true")
     }
 
     /// The rest of the query must be untouched by the new field.
     @Test func recursiveAndFieldsSurviveEveryMode() {
         for mode: Bool? in [nil, true, false] {
-            var query = ItemQuery(parentID: "lib1", includeItemTypes: [.movie], fields: .row)
-            query.collapseBoxSetItems = mode
-            let items = query.toQueryItems()
+            var query = MediaQuery(parent: "lib1", kinds: [.movie], fields: .row)
+            query.collapseCollections = mode
+            let items = ItemQuery(query).toQueryItems()
             #expect(value(items, "Recursive") == "true")
             #expect(value(items, "ParentId") == "lib1")
             #expect(items.contains { $0.name == "Fields" })
@@ -140,38 +140,37 @@ struct CollectionGroupingSyncTests {
 /// so the shuffle build must pin the flat list regardless of the grouping preference.
 @MainActor
 struct CollectionGroupingShuffleTests {
-    /// JellyfinItemsResponse is decode-only (no memberwise init); build the empty one from JSON.
-    private static func emptyResponse() throws -> JellyfinItemsResponse {
-        try JSONDecoder().decode(
-            JellyfinItemsResponse.self,
+    /// Page<MediaItem> is decode-only (no memberwise init); build the empty one from JSON.
+    private static func emptyResponse() throws -> Page<MediaItem> {
+        try JSONDecoder().decodeJellyfinItemsResponse(
             from: Data(#"{"Items":[],"TotalRecordCount":0}"#.utf8)
         )
     }
 
     @MainActor
     private final class QueryRecorder: JellyfinLibraryServiceProtocol {
-        private(set) var lastQuery: ItemQuery?
+        private(set) var lastQuery: MediaQuery?
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             lastQuery = query
             return try CollectionGroupingShuffleTests.emptyResponse()
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             try CollectionGroupingShuffleTests.emptyResponse()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             try CollectionGroupingShuffleTests.emptyResponse()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
     @Test func shuffleNeverCollapses() async {
         let recorder = QueryRecorder()
-        var baseQuery = ItemQuery(parentID: "lib1", includeItemTypes: [.movie], fields: .row)
-        baseQuery.collapseBoxSetItems = nil
+        var baseQuery = MediaQuery(parent: "lib1", kinds: [.movie], fields: .row)
+        baseQuery.collapseCollections = nil
 
         _ = await VideoShuffleQueue.build(
             parentID: "lib1",
@@ -181,6 +180,6 @@ struct CollectionGroupingShuffleTests {
             userID: "user1"
         )
 
-        #expect(recorder.lastQuery?.collapseBoxSetItems == false)
+        #expect(recorder.lastQuery?.collapseCollections == false)
     }
 }

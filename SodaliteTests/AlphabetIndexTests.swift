@@ -20,23 +20,22 @@ struct AlphabetIndexTests {
         #expect(AlphabetIndex.letter(for: name) == expected)
     }
 
-    private var base: ItemQuery {
-        ItemQuery(parentID: "lib", includeItemTypes: [.movie], sort: [.title], direction: .ascending,
-                  limit: 200, fields: .row)
+    private var base: MediaQuery {
+        MediaQuery(parent: "lib", kinds: [.movie], sort: [.title], direction: .ascending,
+                   page: .first(200), fields: .row)
     }
 
     @Test func ascendingCountsTitlesBeforeTheLetter() throws {
         var filtered = base
         filtered.states = [.unplayed]
-        filtered.startIndex = 400
+        filtered.page = .offset(start: 400, limit: 200)
         let query = try #require(AlphabetIndex.countQuery(for: "P", base: filtered, descending: false))
-        #expect(query.nameLessThan == "p")
-        #expect(query.nameStartsWithOrGreater == nil)
-        #expect(query.limit == 0)
-        #expect(query.startIndex == nil)
+        #expect(query.nameBefore == "p")
+        #expect(query.nameFromOrAfter == nil)
+        #expect(query.page == .offset(start: nil, limit: 0))
         #expect(query.fields == .minimal)
         #expect(query.states == [.unplayed])
-        #expect(query.parentID == "lib")
+        #expect(query.parent == "lib")
     }
 
     @Test func ascendingHashIsSlotZeroWithoutRequest() {
@@ -45,12 +44,12 @@ struct AlphabetIndexTests {
 
     @Test func descendingCountsTitlesFromTheNextLetter() throws {
         let p = try #require(AlphabetIndex.countQuery(for: "P", base: base, descending: true))
-        #expect(p.nameStartsWithOrGreater == "q")
-        #expect(p.nameLessThan == nil)
+        #expect(p.nameFromOrAfter == "q")
+        #expect(p.nameBefore == nil)
         let z = try #require(AlphabetIndex.countQuery(for: "Z", base: base, descending: true))
-        #expect(z.nameStartsWithOrGreater == "{")
+        #expect(z.nameFromOrAfter == "{")
         let hash = try #require(AlphabetIndex.countQuery(for: "#", base: base, descending: true))
-        #expect(hash.nameStartsWithOrGreater == "a")
+        #expect(hash.nameFromOrAfter == "a")
     }
 
     @Test func railShowsForEveryTitleSortedGrid() {

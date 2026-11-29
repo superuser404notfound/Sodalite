@@ -109,10 +109,12 @@ extension DependencyContainer {
                 internalURL: local.internalURL,
                 externalURL: local.externalURL,
                 version: payload.server.version,
-                kind: local.kind
+                kind: local.kind,
+                backend: local.backend
             )
         } else {
-            incoming = payload.server.with(kind: local?.kind ?? payload.server.kind)
+            incoming = payload.server.with(kind: local?.kind ?? payload.server.kind,
+                                           backend: local?.backend ?? payload.server.backend)
             serverSyncMetadata.setURLsUpdatedAt(payload.urlsUpdatedAt, serverID: serverID)
         }
         if let idx = servers.firstIndex(where: { $0.id == serverID }) {

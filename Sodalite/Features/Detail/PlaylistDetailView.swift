@@ -10,10 +10,10 @@ struct PlaylistDetailView: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
     @State private var viewModel: DetailViewModel?
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
     @State private var showPlayer = false
-    @State private var playItem: JellyfinItem?
-    @State private var playQueue: [JellyfinItem] = []
+    @State private var playItem: MediaItem?
+    @State private var playQueue: [MediaItem] = []
     /// Play and Shuffle start every entry from the top; a picked row resumes it (Sodalite#213).
     @State private var playFromBeginning = true
     /// Value-based focus, keyed by item id, same shape as CollectionDetailView.
@@ -28,7 +28,7 @@ struct PlaylistDetailView: View {
     /// One shot: no yank back to row one on every return from a film.
     @State private var didFocusFirstRow = false
 
-    let item: JellyfinItem
+    let item: MediaItem
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     private var isPhonePortrait: Bool {
@@ -96,7 +96,7 @@ struct PlaylistDetailView: View {
                 viewModel = DetailViewModel(
                     item: item,
                     itemService: session.backend.items,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID,
                     playbackService: session.backend.playback
                 )
@@ -108,8 +108,8 @@ struct PlaylistDetailView: View {
     }
 
     /// Playlist members restricted to playable video leaves; the list, count, and both play queues all read this so what's shown is exactly what Play/Shuffle enqueues.
-    private func videoItems(_ vm: DetailViewModel) -> [JellyfinItem] {
-        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.type) }
+    private func videoItems(_ vm: DetailViewModel) -> [MediaItem] {
+        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
     }
 
     /// A playlist can hold the same item twice (an imported .m3u, or one built before the server's
@@ -118,7 +118,7 @@ struct PlaylistDetailView: View {
     /// order it appears, so the common case (no duplicates) keeps pure content identity: an edit
     /// elsewhere in the list doesn't reflow every row the way a position-qualified id would (Audit
     /// 2026-09-25 BROWSE-8).
-    static func uniqueRowIDs(for items: [JellyfinItem]) -> [String] {
+    static func uniqueRowIDs(for items: [MediaItem]) -> [String] {
         var seen: [String: Int] = [:]
         return items.map { item in
             let occurrence = seen[item.id, default: 0]
@@ -278,7 +278,7 @@ struct PlaylistDetailView: View {
                     let (index, media) = indexed
                     CollectionItemRow(
                         item: media,
-                        imageURL: dependencies.jellyfinImageService.posterURL(for: media, maxWidth: ImageWidth.thumbnail),
+                        imageURL: dependencies.artworkService.posterURL(for: media, maxWidth: ImageWidth.thumbnail),
                         onSelect: { play(fromRow: rowID, vm: vm, fromBeginning: false) }
                     )
                     .mediaContextMenu(for: media, open: { selectedItem = $0 })

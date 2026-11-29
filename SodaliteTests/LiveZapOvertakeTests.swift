@@ -7,15 +7,15 @@ import Foundation
 @MainActor
 struct LiveZapOvertakeTests {
     private let lineupA = LiveChannelLineup(channels: (0..<5).map {
-        JellyfinChannel(id: "a\($0)", name: "a\($0)", channelNumber: nil,
-                        imageTags: nil, currentProgram: nil, userData: nil)
+        Channel(id: "a\($0)", name: "a\($0)", channelNumber: nil,
+                        currentProgram: nil)
     })
 
     private func makeViewModel(liveChannelID: String, playback: RecordingPlaybackService) -> PlayerViewModel {
-        let channel = JellyfinChannel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
-                                      imageTags: nil, currentProgram: nil, userData: nil)
+        let channel = Channel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
+                                      currentProgram: nil)
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: playback,
             userID: "user-overtake",

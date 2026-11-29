@@ -21,14 +21,14 @@ struct HomeLibraryFanOutTests {
         /// serialized fan-out could not possibly beat it, short enough to keep the suite fast.
         var librariesDelay: Duration = .milliseconds(300)
         /// nil makes getLibraries fail after its delay, which is the reported case.
-        var libraries: [JellyfinLibrary]?
+        var libraries: [MediaLibrary]?
 
         struct Unused: Error {}
 
         var events: [String] { lock.withLock { log } }
         private func note(_ event: String) { lock.withLock { log.append(event) } }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             note("libraries:start")
             try? await Task.sleep(for: librariesDelay)
             note("libraries:end")
@@ -36,19 +36,19 @@ struct HomeLibraryFanOutTests {
             return libraries
         }
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             note("resume")
             throw Unused()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             note("latest")
             return []
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             note("items")
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             note("nextUp")
             throw Unused()
         }
@@ -61,7 +61,7 @@ struct HomeLibraryFanOutTests {
         let serverID = "fanout-\(UUID().uuidString)"
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

@@ -5,17 +5,17 @@ import Testing
 /// Sodalite#230: the episode page and the player's auto-advance share one successor rule, and the
 /// page only moves on after a stop that finished the episode.
 struct EpisodeSuccessionTests {
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, season: String = "s1", index: Int?, runtime: Int64? = 1_000) throws -> JellyfinItem {
+    private func episode(_ id: String, season: String = "s1", index: Int?, runtime: Int64? = 1_000) throws -> MediaItem {
         let indexField = index.map { #","IndexNumber":\#($0)"# } ?? ""
         let runtimeField = runtime.map { #","RunTimeTicks":\#($0)"# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"show","SeasonId":"\#(season)"\#(indexField)\#(runtimeField)}"#)
     }
 
-    private func season(_ id: String, index: Int) throws -> JellyfinItem {
+    private func season(_ id: String, index: Int) throws -> MediaItem {
         try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Season","IndexNumber":\#(index)}"#)
     }
 
@@ -34,7 +34,7 @@ struct EpisodeSuccessionTests {
         #expect(EpisodeSuccession.next(after: list[0], in: list) == nil)
     }
 
-    private func dated(_ id: String, aired: String, name: String? = nil) throws -> JellyfinItem {
+    private func dated(_ id: String, aired: String, name: String? = nil) throws -> MediaItem {
         try item(#"{"Id":"\#(id)","Name":"\#(name ?? id)","Type":"Episode","SeriesId":"show","SeasonId":"s2024","PremiereDate":"\#(aired)"}"#)
     }
 
@@ -127,15 +127,15 @@ struct EpisodeSuccessionTests {
 struct DetailViewModelSuccessorTests {
     private typealias Service = DetailViewModelRefreshSeasonsTests.MockItemService
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, season: String, index: Int) throws -> JellyfinItem {
+    private func episode(_ id: String, season: String, index: Int) throws -> MediaItem {
         try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"show","SeasonId":"\#(season)","IndexNumber":\#(index)}"#)
     }
 
-    private func season(_ id: String, index: Int) throws -> JellyfinItem {
+    private func season(_ id: String, index: Int) throws -> MediaItem {
         try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Season","IndexNumber":\#(index)}"#)
     }
 
@@ -143,7 +143,7 @@ struct DetailViewModelSuccessorTests {
         let vm = DetailViewModel(
             item: try item(#"{"Id":"show","Name":"Show","Type":"Series"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
         vm.seasons = [try season("s1", index: 1), try season("s2", index: 2)]

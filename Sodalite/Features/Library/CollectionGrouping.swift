@@ -12,7 +12,7 @@ enum CollectionGrouping: String, CaseIterable, Sendable {
     case always
     case never
 
-    /// `ItemQuery.collapseBoxSetItems`. nil omits the param, which is what lets the server decide.
+    /// `MediaQuery.collapseCollections`. nil omits the param, which is what lets the server decide.
     var queryValue: Bool? {
         switch self {
         case .system: nil

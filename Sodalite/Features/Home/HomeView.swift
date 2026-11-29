@@ -5,9 +5,9 @@ struct HomeView: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: HomeViewModel?
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
     /// The hero's Play: the same detail page as a click on it, told to start playing once it is ready.
-    @State private var heroPlayItem: JellyfinItem?
+    @State private var heroPlayItem: MediaItem?
     /// A card menu's Play from Beginning rides the same route, told to start at zero.
     @State private var heroPlayFromBeginning = false
     @Environment(\.shellLeadingSlot) private var shellLeadingSlot
@@ -41,7 +41,7 @@ struct HomeView: View {
     @State private var prefetchTask: Task<Void, Never>?
 
     /// The card whose show a menu asked to wipe; the alert below confirms before anything is sent.
-    @State private var historyRemovalItem: JellyfinItem?
+    @State private var historyRemovalItem: MediaItem?
     /// Set when the server refused the removal: the viewer confirmed a destructive step, so a silent
     /// failure would read as done.
     @State private var historyRemovalError: String?
@@ -161,7 +161,7 @@ struct HomeView: View {
             if viewModel == nil {
                 viewModel = HomeViewModel(
                     libraryService: dependencies.jellyfinLibraryService,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     discoverService: dependencies.seerrDiscoverService,
                     userID: userID,
                     serverID: appState.activeServer?.id ?? userID,
@@ -288,7 +288,7 @@ struct HomeView: View {
             }
             viewModel = HomeViewModel(
                 libraryService: dependencies.jellyfinLibraryService,
-                imageService: dependencies.jellyfinImageService,
+                imageService: dependencies.artworkService,
                 discoverService: dependencies.seerrDiscoverService,
                 userID: userID,
                 serverID: appState.activeServer?.id ?? userID,
@@ -361,7 +361,7 @@ struct HomeView: View {
 
     /// Unplayed on the series is the server's own cascade: every episode loses its played mark,
     /// play count, last-played date and resume position, which is all the history Jellyfin keeps.
-    private func removeSeriesHistory(of item: JellyfinItem) {
+    private func removeSeriesHistory(of item: MediaItem) {
         guard let seriesID = item.seriesId else { return }
         let session = dependencies.sessionRegistry.session(for: item)
         Task {
@@ -427,7 +427,7 @@ struct HomeView: View {
     /// (Continue Watching on Backdrop or Thumb). Its chain then stays off the episode's own still,
     /// and the card shows the show art unblurred: a backdrop is marketing art, not a plot point.
     private func needsSpoilerSafeArtwork(
-        _ item: JellyfinItem,
+        _ item: MediaItem,
         cwImage: AppearancePreferences.ContinueWatchingImage
     ) -> Bool {
         guard cwImage != .still else { return false }
@@ -500,13 +500,13 @@ struct HomeView: View {
                             items: row.items,
                             imageURLProvider: { vm.imageURL(for: $0, rowType: row.type) },
                             onItemSelected: { item in
-                                if item.type == .movie {
+                                if item.kind == .movie {
                                     selectedItem = item
                                     return
                                 }
                                 // The episode has no page of its own yet, so the card opens its show.
                                 guard let seriesID = item.seriesId else { return }
-                                var series = JellyfinItem(seriesStub: seriesID, name: item.seriesName ?? "")
+                                var series = MediaItem(seriesStub: seriesID, name: item.seriesName ?? "")
                                 series.serverID = item.serverID
                                 selectedItem = series
                             },
@@ -690,11 +690,11 @@ struct HomeView: View {
         let region = Locale.current.region?.identifier ?? "US"
         return FilterDestination(
             title: provider.name,
-            query: ItemQuery(
-                includeItemTypes: [.movie, .series],
+            query: MediaQuery(
+                kinds: [.movie, .series],
                 sort: [.title],
                 direction: .ascending,
-                limit: 200,
+                page: .first(200),
                 studioNames: provider.jellyfinStudioNames,
                 // Card fields only, and the same set the provider precompute writes into this
                 // tile's FilterCache entry: the grid and its pre-warmed cache must hold the same
@@ -720,9 +720,9 @@ struct HomeView: View {
         let title = viewModel?.customTitle(forRow: row.id) ?? HomeShowAll.title(for: row)
         // A library row belongs to one server; every other row merges all of them.
         if row.type == .libraryLatest, let libraryID = row.libraryID {
-            let library = JellyfinLibrary(
+            let library = MediaLibrary(
                 id: libraryID, name: row.libraryName ?? "", collectionType: row.collectionType,
-                imageTags: nil, serverID: row.serverID
+                serverID: row.serverID
             )
             return FilterDestination(
                 title: title,
@@ -768,15 +768,15 @@ struct HomeView: View {
     /// Every movie or every series on every combined server, alphabetical. The grid behind both the
     /// rows' Show All and My Media's "All" tiles (Sodalite#240), so the two share one cache slot and
     /// one remembered sort.
-    private func allItemsFilter(_ type: ItemType) -> FilterDestination {
+    private func allItemsFilter(_ type: MediaKind) -> FilterDestination {
         let rowType: HomeRowType = type == .movie ? .allMovies : .allSeries
         return FilterDestination(
             title: String(localized: type == .movie ? "home.allMovies" : "home.allSeries"),
-            query: ItemQuery(
-                includeItemTypes: [type],
+            query: MediaQuery(
+                kinds: [type],
                 sort: [.title],
                 direction: .ascending,
-                limit: 50,
+                page: .first(50),
                 fields: .row
             ),
             cacheScope: homeTileScope(FilterCacheKey.Home.row(rowType.rawValue)),
@@ -789,9 +789,9 @@ struct HomeView: View {
     /// one-level, server-ordered shape the row asked for.
     private func collectionShelfFilter(for row: HomeRowData) -> FilterDestination? {
         guard let libraryID = row.libraryID,
-              row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).limit ?? 0
+              row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).page.limit ?? 0
         else { return nil }
-        let library = JellyfinLibrary(
+        let library = MediaLibrary(
             id: libraryID, name: row.libraryName ?? "", type: .boxsets, serverID: row.serverID
         )
         return FilterDestination(
@@ -809,11 +809,11 @@ struct HomeView: View {
     private func makeFilter(for tag: TagCardData, type: HomeRowType) -> FilterDestination {
         FilterDestination(
             title: tag.name,
-            query: ItemQuery(
-                includeItemTypes: [.movie, .series],
+            query: MediaQuery(
+                kinds: [.movie, .series],
                 sort: [.title],
                 direction: .ascending,
-                limit: 50,
+                page: .first(50),
                 genres: [tag.name],
                 // Mirrors precomputeGenreCaches, which pre-warms this exact cache key.
                 fields: .row
@@ -825,7 +825,7 @@ struct HomeView: View {
         )
     }
 
-    private func makeLibraryFilter(for library: JellyfinLibrary) -> FilterDestination {
+    private func makeLibraryFilter(for library: MediaLibrary) -> FilterDestination {
         if let type = MyMediaLibraries.aggregateType(library) { return allItemsFilter(type) }
         let grouping = HomeRowConfig.collectionGrouping(scope: appState.profileKey?.storageScope ?? "")
         let query = MyMediaLibraries.gridQuery(
@@ -856,7 +856,7 @@ struct HomeView: View {
 struct FilterDestination: Identifiable, Hashable {
     let id = UUID()
     let title: String
-    let query: ItemQuery
+    let query: MediaQuery
     /// TMDB watch-provider id augmenting the studio filter with Jellyseerr's live "streaming now" list, picking up studio-tag-less titles (Modern Family on Disney+, Suits on Netflix). nil runs only the studio match.
     var smartProviderID: Int?
     /// ISO 3166-1 alpha-2 region for smartProviderID; TMDB watch-provider data is region-specific (Disney+ DE != US), defaults to Locale.current.

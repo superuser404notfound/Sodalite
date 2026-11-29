@@ -4,7 +4,7 @@ import Foundation
 /// and the program that prompted playback (for initial Now Playing metadata).
 struct LivePlaybackContext: Identifiable, Equatable {
     var id: String { channel.id }
-    let channel: JellyfinChannel
-    let program: JellyfinProgram?
+    let channel: Channel
+    let program: Program?
     var zapFilter: GuideFilter = .default
 }

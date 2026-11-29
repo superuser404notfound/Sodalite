@@ -124,12 +124,12 @@ extension PlayerViewModel {
             guard generation == subtitleSearchGeneration, item.id == itemID else { return }
             // Hash matches are timed against this exact file; surface first, then popularity.
             let results = raw.sorted { lhs, rhs in
-                if (lhs.isHashMatch == true) != (rhs.isHashMatch == true) {
-                    return lhs.isHashMatch == true
+                if lhs.isHashMatch != rhs.isHashMatch {
+                    return lhs.isHashMatch
                 }
-                return (lhs.downloadCount ?? 0) > (rhs.downloadCount ?? 0)
+                return (lhs.downloads ?? 0) > (rhs.downloads ?? 0)
             }
-            let hashMatchCount = results.filter { $0.isHashMatch == true }.count
+            let hashMatchCount = results.filter { $0.isHashMatch }.count
             LogTap.shared.note("[SubSearch] lang=\(subtitleSearchLanguage) results=\(results.count) hashMatch=\(hashMatchCount)")
             if results.isEmpty {
                 subtitleSearchState = .empty
@@ -151,7 +151,7 @@ extension PlayerViewModel {
     /// RemoteSearch with one retry: the OpenSubtitles provider cold-starts and
     /// times out on a session's first query, so a retry avoids a false "no
     /// provider installed" message.
-    private func searchRemoteSubtitlesWithRetry(language: String, itemID: String) async throws -> [RemoteSubtitleInfo] {
+    private func searchRemoteSubtitlesWithRetry(language: String, itemID: String) async throws -> [RemoteSubtitleCandidate] {
         do {
             return try await playbackService.searchRemoteSubtitles(itemID: itemID, language: language)
         } catch {
@@ -164,7 +164,7 @@ extension PlayerViewModel {
     /// Downloads `info` server-side, finds the newly attached external stream,
     /// applies it live, and dismisses. If the server hasn't attached it by the
     /// time polling stops (slow CDN), parks in `.downloadTimedOut` ("Try again").
-    func downloadAndApplySubtitle(_ info: RemoteSubtitleInfo) async {
+    func downloadAndApplySubtitle(_ info: RemoteSubtitleCandidate) async {
         subtitleSearchState = .downloading(id: info.id)
         // External subs are never deduped; their signatures (not their indices, which shift when the
         // server renumbers) are the "before" snapshot for spotting the newly attached one.
@@ -199,7 +199,7 @@ extension PlayerViewModel {
     /// `itemID` / `sourceID` are the session the download was started for: the poll outlives an
     /// auto-advance, and reading them live would apply this item's new stream index to the next one.
     private func applyNewlyAttachedSubtitle(
-        info: RemoteSubtitleInfo, before: [ExternalSubtitleSignature], itemID: String, sourceID: String
+        info: RemoteSubtitleCandidate, before: [ExternalSubtitleSignature], itemID: String, sourceID: String
     ) async {
         var newStream: MediaStream?
         for attempt in 0..<5 {
@@ -243,7 +243,7 @@ extension PlayerViewModel {
         subtitleSearchLanguageOptions.firstIndex { $0.code == subtitleSearchLanguage } ?? 0
     }
 
-    private var currentSubtitleResults: [RemoteSubtitleInfo] {
+    private var currentSubtitleResults: [RemoteSubtitleCandidate] {
         if case .results(let r) = subtitleSearchState { return r }
         return []
     }

@@ -7,14 +7,16 @@ import Testing
 /// artwork must never resolve to nil, and a library without one must never resolve to a URL that
 /// would 404 into an empty tile.
 struct LibraryArtworkURLTests {
-    private let service = JellyfinImageService(baseURLProvider: { URL(string: "https://jf.test") })
+    private let service = ArtworkService(baseURLProvider: { URL(string: "https://jf.test") })
 
-    private func library(primary: String? = nil, thumb: String? = nil) -> JellyfinLibrary {
-        JellyfinLibrary(
+    private func library(primary: String? = nil, thumb: String? = nil) -> MediaLibrary {
+        MediaLibrary(
             id: "lib1",
             name: "Movies",
             collectionType: "movies",
-            imageTags: ImageTags(primary: primary, backdrop: nil, thumb: thumb, logo: nil, banner: nil)
+            artwork: ArtworkSet(
+                primary: primary.map { .item(id: "lib1", slot: .primary, index: nil, tag: $0) },
+                thumb: thumb.map { .item(id: "lib1", slot: .thumb, index: nil, tag: $0) })
         )
     }
 
@@ -44,7 +46,7 @@ struct LibraryArtworkURLTests {
     func noArtwork() {
         #expect(service.libraryArtworkURL(for: library()) == nil)
         #expect(service.libraryArtworkURL(
-            for: JellyfinLibrary(id: "lib2", name: "Shows", collectionType: "tvshows", imageTags: nil)
+            for: MediaLibrary(id: "lib2", name: "Shows", collectionType: "tvshows")
         ) == nil)
     }
 }

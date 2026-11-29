@@ -27,9 +27,9 @@ struct SearchView: View {
     /// One cover for all three result kinds. Stacking a `fullScreenCover` per kind is the shape
     /// where only the last one attached ever presents, and the older path dies without a warning.
     private enum Destination: Identifiable {
-        case library(JellyfinItem)
+        case library(MediaItem)
         /// A result's Play: its detail page, straight into the player.
-        case play(JellyfinItem, fromBeginning: Bool)
+        case play(MediaItem, fromBeginning: Bool)
         case catalog(SeerrMedia)
         case person(PersonRoute)
 
@@ -151,7 +151,7 @@ struct SearchView: View {
         guard let vm = viewModel else { return }
         var urls: [URL] = []
         for item in vm.jellyfinResults {
-            if let url = dependencies.jellyfinImageService.posterURL(for: item) {
+            if let url = dependencies.artworkService.posterURL(for: item) {
                 urls.append(url)
             }
         }
@@ -306,7 +306,7 @@ struct SearchView: View {
         .padding(.vertical, 20)
     }
 
-    private func librarySection(items: [JellyfinItem]) -> some View {
+    private func librarySection(items: [MediaItem]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionHeader(icon: "house.fill", title: "search.section.library", tint: .accentColor)
                 .padding(.leading, leadingInset)
@@ -320,11 +320,11 @@ struct SearchView: View {
                         } content: { isFocused in
                             MediaCard(
                                 item: item,
-                                imageURL: dependencies.jellyfinImageService.imageURL(
+                                imageURL: dependencies.artworkService.imageURL(
                                     itemID: item.id,
                                     serverID: item.serverID,
-                                    imageType: .primary,
-                                    tag: item.imageTags?.primary,
+                                    slot: .primary,
+                                    tag: item.artwork.primary?.tag,
                                     maxWidth: ImageWidth.card
                                 ),
                                 style: .poster,

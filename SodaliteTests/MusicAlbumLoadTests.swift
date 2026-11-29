@@ -11,28 +11,28 @@ struct MusicAlbumLoadTests {
     private struct Boom: Error {}
 
     final class MusicSpy: JellyfinMusicServiceProtocol, @unchecked Sendable {
-        var albums: [JellyfinItem] = []
-        var songs: [JellyfinItem] = []
-        var looseTracks: [JellyfinItem] = []
+        var albums: [MediaItem] = []
+        var songs: [MediaItem] = []
+        var looseTracks: [MediaItem] = []
         var error: Error?
         var looseTrackError: Error?
         private(set) var albumRequests: [String] = []
         private(set) var songRequests: [String] = []
         private(set) var looseTrackRequests: [Int] = []
 
-        func getAlbums(userID: String) async throws -> [JellyfinItem] {
+        func getAlbums(userID: String) async throws -> [MediaItem] {
             albumRequests.append(userID)
             if let error { throw error }
             return albums
         }
 
-        func getSongs(userID: String, albumID: String) async throws -> [JellyfinItem] {
+        func getSongs(userID: String, albumID: String) async throws -> [MediaItem] {
             songRequests.append(albumID)
             if let error { throw error }
             return songs
         }
 
-        func getAllSongs(userID: String, limit: Int) async throws -> [JellyfinItem] {
+        func getAllSongs(userID: String, limit: Int) async throws -> [MediaItem] {
             looseTrackRequests.append(limit)
             if let looseTrackError { throw looseTrackError }
             return looseTracks
@@ -41,16 +41,14 @@ struct MusicAlbumLoadTests {
         func hasMusicLibrary(userID: String) async throws -> Bool { true }
     }
 
-    private func album(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func album(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"Album \#(id)","Type":"MusicAlbum"}"#.utf8)
         )
     }
 
-    private func track(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func track(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"Track \#(id)","Type":"Audio"}"#.utf8)
         )
     }

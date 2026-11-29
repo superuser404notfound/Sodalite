@@ -13,7 +13,7 @@ struct HomeLatestMoviesRowTests {
     final class RecordingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         struct LatestCall: Sendable, Equatable {
             let parentID: String?
-            let includeItemTypes: [ItemType]?
+            let kinds: [MediaKind]?
         }
 
         private let lock = NSLock()
@@ -22,48 +22,47 @@ struct HomeLatestMoviesRowTests {
 
         var librariesDelay: Duration = .milliseconds(150)
         var latestDelay: Duration = .zero
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         /// What a ParentId-scoped query answers, per library id.
-        var latestByLibrary: [String: [JellyfinItem]] = [:]
+        var latestByLibrary: [String: [MediaItem]] = [:]
         /// What the unscoped aggregate answers.
-        var aggregate: [JellyfinItem] = []
+        var aggregate: [MediaItem] = []
 
         struct Unused: Error {}
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             try? await Task.sleep(for: librariesDelay)
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
-            lock.withLock { calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes)) }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
+            lock.withLock { calls.append(LatestCall(parentID: parentID, kinds: kinds)) }
             if latestDelay > .zero { try? await Task.sleep(for: latestDelay) }
-            guard includeItemTypes == [.movie] else { return [] }
+            guard kinds == [.movie] else { return [] }
             guard let parentID else { return aggregate }
             return latestByLibrary[parentID] ?? []
         }
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             throw Unused()
         }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private static func movie(_ id: String, added: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private static func movie(_ id: String, added: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","DateCreated":"\#(added)"}"#.utf8)
         )
     }
 
-    private static func library(_ id: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil)
+    private static func library(_ id: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type)
     }
 
     /// A saved layout, so the aggregated row stays on: a fresh install with two movies libraries
@@ -73,7 +72,7 @@ struct HomeLatestMoviesRowTests {
         HomeRowConfig.saveToStorage(HomeRowConfig.defaultConfig(), scope: Self.scope(serverID))
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )
@@ -101,7 +100,7 @@ struct HomeLatestMoviesRowTests {
 
         let row = vm.rows.first { $0.type == .latestMovies }
         #expect(row?.items.map(\.id) == ["m1"], "the row did not show the library's movies: \(service.latestCalls)")
-        #expect(!service.latestCalls.contains { $0.parentID == nil && $0.includeItemTypes == [.movie] },
+        #expect(!service.latestCalls.contains { $0.parentID == nil && $0.kinds == [.movie] },
                 "the row still asked the unscoped aggregate: \(service.latestCalls)")
     }
 
@@ -148,7 +147,7 @@ struct HomeLatestMoviesRowTests {
 
         let clock = ContinuousClock()
         let start = clock.now
-        let lists = await vm.latestLists(source: vm.sources[0], libraryIDs: ["a", "b", "c", "d"], includeItemTypes: [.movie], limit: 16)
+        let lists = await vm.latestLists(source: vm.sources[0], libraryIDs: ["a", "b", "c", "d"], kinds: [.movie], limit: 16)
         #expect(lists.map { $0.map(\.id) } == [["a"], ["b"], ["c"], ["d"]])
         #expect(clock.now - start < .milliseconds(700))
     }

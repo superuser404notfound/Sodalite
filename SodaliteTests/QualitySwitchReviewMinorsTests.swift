@@ -6,8 +6,7 @@ import Testing
 @MainActor
 struct QualitySwitchReviewMinorsTests {
     private func makeViewModel(_ service: RecordingPlaybackService) throws -> PlayerViewModel {
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self,
+        let item = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"ep-1","Name":"Episode","Type":"Episode","RunTimeTicks":36000000000}"#.utf8))
         return PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: service, userID: "user",

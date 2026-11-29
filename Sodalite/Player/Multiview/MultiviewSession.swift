@@ -3,12 +3,12 @@ import AetherEngine
 
 struct MultiviewTile: Identifiable {
     let id: UUID
-    var channel: JellyfinChannel
+    var channel: Channel
     var viewModel: PlayerViewModel
     let slot: Int
 
     /// A tile's full screen can zap, so the view model is the source of truth for what it shows.
-    var currentChannel: JellyfinChannel { viewModel.liveChannel ?? channel }
+    var currentChannel: Channel { viewModel.liveChannel ?? channel }
 }
 
 enum MultiviewError: LocalizedError, Equatable {
@@ -32,7 +32,7 @@ final class MultiviewSession {
     private(set) var parkedTileIDs: Set<UUID> = []
 
     @ObservationIgnored private let pool: MultiviewEnginePool
-    @ObservationIgnored private let makeTileVM: (JellyfinChannel, AetherEngine) -> PlayerViewModel
+    @ObservationIgnored private let makeTileVM: (Channel, AetherEngine) -> PlayerViewModel
     @ObservationIgnored private let audioFollowDelay: Duration
     @ObservationIgnored private let retune: (PlayerViewModel) async -> Void
     @ObservationIgnored private let suspend: @MainActor @Sendable (PlayerViewModel) async -> Void
@@ -49,9 +49,9 @@ final class MultiviewSession {
 
     init(
         first: PlayerViewModel,
-        channel: JellyfinChannel,
+        channel: Channel,
         pool: MultiviewEnginePool,
-        makeTileVM: @escaping (JellyfinChannel, AetherEngine) -> PlayerViewModel,
+        makeTileVM: @escaping (Channel, AetherEngine) -> PlayerViewModel,
         audioFollowDelay: Duration = .milliseconds(300),
         retune: @escaping (PlayerViewModel) async -> Void = { await $0.retuneLiveStream() },
         suspend: @escaping @MainActor @Sendable (PlayerViewModel) async -> Void = {
@@ -83,7 +83,7 @@ final class MultiviewSession {
         Set(tiles.map(\.currentChannel.id))
     }
 
-    func add(_ channel: JellyfinChannel) throws {
+    func add(_ channel: Channel) throws {
         guard canAddTile else { throw MultiviewError.full }
         let used = Set(tiles.map(\.slot))
         guard let slot = (0..<Self.maxTiles).first(where: { !used.contains($0) }) else { throw MultiviewError.full }
@@ -97,7 +97,7 @@ final class MultiviewSession {
         vm.beginPlayback()
     }
 
-    func replace(_ id: UUID, with channel: JellyfinChannel) throws {
+    func replace(_ id: UUID, with channel: Channel) throws {
         guard let index = tiles.firstIndex(where: { $0.id == id }) else { return }
         let old = tiles[index].viewModel
         old.stopPlayback()

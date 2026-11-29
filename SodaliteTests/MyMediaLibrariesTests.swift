@@ -7,8 +7,8 @@ import Foundation
 /// Both are views without a folder behind them, so admitting them is not just a wider filter: the
 /// tile's grid query has to change shape, and that is what these tests hold in place.
 struct MyMediaLibrariesTests {
-    private func library(_ id: String, _ type: String?) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ type: String?) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type)
     }
 
     @Test func theTwoViewTypesAreAdmittedAlongsideTheVideoLibraries() {
@@ -71,8 +71,8 @@ struct MyMediaLibrariesTests {
 /// Sodalite#240: one tile for every movie and one for every series, once a viewer has more than one
 /// library of that kind, on one server or across combined ones.
 struct MyMediaAggregateTilesTests {
-    private func library(_ id: String, _ type: String?, server: String = "a") -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil, serverID: server)
+    private func library(_ id: String, _ type: String?, server: String = "a") -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type, serverID: server)
     }
 
     @Test func oneLibraryOfAKindGetsNoAllTile() {
