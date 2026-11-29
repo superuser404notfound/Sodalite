@@ -8,14 +8,6 @@ import Observation
 @MainActor
 final class GuideViewModel {
 
-    /// Channels are fetched in full rather than 50-at-a-time, because client-side search needs the
-    /// whole set and the scroll-triggered page load was a visible stutter. 200 is a compromise
-    /// between round trips and first-page latency.
-    static let pageSize = 200
-    /// IPTV playlists can carry tens of thousands of entries. Past this the guide stops fetching;
-    /// the search cover says so rather than pretending the set is complete.
-    static let channelHardCap = 2000
-
     let metrics: GuideMetrics
     let timers: LiveTimerStore
 
