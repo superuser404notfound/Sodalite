@@ -96,8 +96,8 @@ extension Array where Element == JellyfinChapterDTO {
 }
 
 extension JellyfinTrickplayDTO {
-    /// `width` is the key the rendition was filed under: that is the width the tile route takes and
-    /// the one the pick compares, and Jellyfin writes the same number into `Width`.
+    /// `width` is the key the rendition was filed under. The tile route takes that width and the pick
+    /// compares it, and Jellyfin writes the same number into `Width`.
     nonisolated func rendition(width: Int) -> TrickplayRendition {
         TrickplayRendition(width: width, height: height, tileWidth: tileWidth, tileHeight: tileHeight,
                            thumbnailCount: thumbnailCount, interval: .milliseconds(interval), bandwidth: bandwidth)

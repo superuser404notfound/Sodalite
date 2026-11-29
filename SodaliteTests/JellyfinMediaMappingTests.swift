@@ -44,7 +44,20 @@ struct JellyfinMediaMappingTests {
         }
     }
 
-    /// The Emby stream `EmbyDialectTests` decodes: its extended types land on the same range as
+    /// A download snapshot stores both, so their JSON is a format on disk.
+    @Test func dynamicRangeAndTrackKindKeepTheirStoredShape() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        func stored<T: Encodable>(_ value: T) throws -> String { String(decoding: try encoder.encode(value), as: UTF8.self) }
+        #expect(try stored(DynamicRange.other("HDR")) == #"{"other":{"_0":"HDR"}}"#)
+        #expect(try stored(DynamicRange.dolbyVision) == #"{"dolbyVision":{}}"#)
+        #expect(try stored(DynamicRange.hdr10Plus) == #"{"hdr10Plus":{}}"#)
+        #expect([TrackKind.video, .audio, .subtitle, .embeddedImage, .unknown].map(\.rawValue)
+            == ["video", "audio", "subtitle", "embeddedImage", "unknown"])
+        #expect(try stored([TrackKind.embeddedImage]) == #"["embeddedImage"]"#)
+    }
+
+    /// The Emby stream `EmbyDialectTests` decodes. Its extended types land on the same range as
     /// Jellyfin's `VideoRangeType` would.
     @Test func embyExtendedVideoTypeMapsToTheSameRange() throws {
         let emby = try decode(JellyfinMediaStreamDTO.self,

@@ -134,8 +134,8 @@ struct DownloadSnapshotMigrationTests {
         #expect(snapshot.source.tracks?.map(\.index) == [0, 2, 3, 4])
     }
 
-    /// What the offline player reads from the v2 file: the picked audio, both text subtitles as
-    /// sidecars keyed by track index, and the resume point.
+    /// What the offline player reads from the v2 file. That is the picked audio, both text subtitles
+    /// as sidecars keyed by track index, and the resume point.
     @Test func v2SnapshotSubtitleSidecarsResolve() throws {
         let snapshot = try JSONDecoder().decode(DownloadSnapshot.self, from: v2Data())
         var manifest = DownloadManifest(itemID: "ep-0101", seriesID: "ser-bb", seasonID: "sea-bb-1",

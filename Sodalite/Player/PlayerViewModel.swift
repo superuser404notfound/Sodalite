@@ -984,8 +984,8 @@ final class PlayerViewModel {
     var activePlaybackSource: PlaybackMediaSource? {
         didSet { activeVersion = activePlaybackSource?.version }
     }
-    /// The file this session plays: the version of `activePlaybackSource`, or for a download, which
-    /// asks the server nothing, the version its snapshot stored.
+    /// The file this session plays. That is the version of `activePlaybackSource`, or for a download,
+    /// which asks the server nothing, the version its snapshot stored.
     private(set) var activeVersion: MediaVersion?
     var playSessionID: String?
     var activePlayMethod: PlayMethod = .directPlay

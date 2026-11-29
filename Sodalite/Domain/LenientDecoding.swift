@@ -33,6 +33,17 @@ extension KeyedDecodingContainer {
         return all
     }
 
+    /// A map of lists, each list read like `lossyList`, so one element that does not decode drops
+    /// only itself. nil when the key is missing or not a map of lists.
+    nonisolated func lossyListMap<T: Decodable>(_ type: T.Type, forKey key: Key) -> [String: [T]]? {
+        guard let all = (try? decodeIfPresent([String: [LossyElement<T>]].self, forKey: key)) ?? nil else { return nil }
+        let lists = all.mapValues { $0.map(\.value) }
+        let total = lists.values.reduce(0) { $0 + $1.count }
+        let dropped = lists.values.reduce(0) { $0 + $1.filter { $0 == nil }.count }
+        LossyDecodeReport.droppedElements(dropped, of: total, field: key.stringValue)
+        return lists.mapValues { $0.compactMap { $0 } }
+    }
+
     /// `lossyListKeepingGaps` without the log line, for a list whose gaps are expected and that
     /// reports its own real drops.
     nonisolated func unreportedLossyList<T: Decodable>(_ type: T.Type, forKey key: Key) -> [T?]? {

@@ -10,7 +10,7 @@ enum DownloadPlanner {
         let url: URL
         let expectedBytes: Int64?
         let sidecarStreams: [MediaTrack]
-        /// The file as it lands on the device: for a transcode, only the tracks that survive it.
+        /// The file as it lands on the device. For a transcode that is only the tracks that survive it.
         let localSource: MediaVersion
         let mediaFileExtension: String
 

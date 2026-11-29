@@ -33,7 +33,7 @@ nonisolated struct MediaVersion: Codable, Sendable, Hashable, Identifiable {
         self.isDiscFolder = isDiscFolder
     }
 
-    /// The same version with another track list: the local file of a transcode carries fewer tracks.
+    /// The same version with another track list. The local file of a transcode carries fewer tracks.
     func replacingTracks(_ tracks: [MediaTrack]) -> MediaVersion {
         MediaVersion(id: id, name: name, path: path, container: container, size: size, bitrate: bitrate,
                      tracks: tracks, isPlaceholder: isPlaceholder, isDiscFolder: isDiscFolder)

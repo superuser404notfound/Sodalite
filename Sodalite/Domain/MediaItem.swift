@@ -13,7 +13,6 @@ nonisolated struct Person: Codable, Sendable, Hashable {
 /// A title, episode, season, album, track, channel or folder as every screen sees it, whatever
 /// server it came from. The backend maps its own wire shape into this; this type's `Codable` is only
 /// for the app's own caches and never reads server JSON.
-///
 nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     let id: String
     let name: String
@@ -452,7 +451,7 @@ extension MediaItem {
             remoteTrailers: c.lossyList(RemoteTrailer.self, forKey: .remoteTrailers),
             externalIDs: c.lenient(ExternalIDs.self, forKey: .externalIDs) ?? .none,
             chapters: readsPlaybackFields ? c.lossyList(Chapter.self, forKey: .chapters) : nil,
-            trickplay: readsPlaybackFields ? c.lenient([String: [TrickplayRendition]].self, forKey: .trickplay) : nil,
+            trickplay: readsPlaybackFields ? c.lossyListMap(TrickplayRendition.self, forKey: .trickplay) : nil,
             albumArtist: c.lenient(String.self, forKey: .albumArtist),
             artists: c.lenient([String].self, forKey: .artists),
             albumId: c.lenient(String.self, forKey: .albumId),

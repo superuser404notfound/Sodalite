@@ -122,7 +122,7 @@ struct DownloadSnapshot: Codable, Sendable {
     let item: MediaItem
     let series: MediaItem?
     let season: MediaItem?
-    /// The version as the LOCAL file carries it: for a transcode, only the tracks that survived it.
+    /// The version as the LOCAL file carries it. For a transcode that is only the tracks that survived it.
     let source: MediaVersion
 
     private enum CodingKeys: String, CodingKey {

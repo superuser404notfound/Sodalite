@@ -45,8 +45,8 @@ nonisolated enum JellyfinArtworkResolver {
         }
     }
 
-    /// Built the way the player always built it: the path appended to the address and the query
-    /// through `URLComponents`, not the hand-assembled query the other images use.
+    /// Built the way the player always built it. The path is appended to the address and the query
+    /// goes through `URLComponents`, not the hand-assembled query the other images use.
     private static func chapterURL(itemID: String, index: Int, tag: String, base: URL, token: String?,
                                    maxWidth: Int?) -> URL? {
         var components = URLComponents(url: base.appendingPathComponent("/Items/\(itemID)/Images/Chapter/\(index)"),
