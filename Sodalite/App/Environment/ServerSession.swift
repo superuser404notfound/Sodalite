@@ -1,17 +1,12 @@
 import Foundation
 import Observation
 
-/// One Jellyfin server's live session: a client and the services built on it (Sodalite#85). The
-/// active session wraps the container's own `jellyfinClient`, whose writers stay where they are.
+/// One server's live session, with the backend it talks through (Sodalite#85). The active session's
+/// backend wraps the container's own `jellyfinClient`, whose writers stay where they are.
 @MainActor
 @Observable
 final class ServerSession {
-    let client: JellyfinClient
-    let libraryService: JellyfinLibraryServiceProtocol
-    let itemService: JellyfinItemServiceProtocol
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let liveTvService: JellyfinLiveTvServiceProtocol
-    let musicService: JellyfinMusicServiceProtocol
+    let backend: any MediaBackend
     let isActive: Bool
     private(set) var server: JellyfinServer?
     private(set) var userID: String
@@ -19,27 +14,16 @@ final class ServerSession {
     /// loaded, and always on the active session, whose user lives in `AppState`.
     private(set) var user: JellyfinUser?
 
-    init(
-        client: JellyfinClient,
-        libraryService: JellyfinLibraryServiceProtocol,
-        itemService: JellyfinItemServiceProtocol,
-        playbackService: JellyfinPlaybackServiceProtocol,
-        liveTvService: JellyfinLiveTvServiceProtocol,
-        musicService: JellyfinMusicServiceProtocol,
-        isActive: Bool,
-        server: JellyfinServer?,
-        userID: String
-    ) {
-        self.client = client
-        self.libraryService = libraryService
-        self.itemService = itemService
-        self.playbackService = playbackService
-        self.liveTvService = liveTvService
-        self.musicService = musicService
+    init(backend: any MediaBackend, isActive: Bool, server: JellyfinServer?, userID: String) {
+        self.backend = backend
         self.isActive = isActive
         self.server = server
         self.userID = userID
     }
+
+    /// Until the item model is neutral, the route resolve, the registry and the download backend still drive the
+    /// Jellyfin client directly. This is app plumbing only, and feature code goes through `backend`.
+    var jellyfinClient: JellyfinClient? { (backend as? JellyfinBackend)?.client }
 
     /// A secondary session on its own client over the shared Jellyfin HTTPClient, so the request
     /// limit stays one ceiling for every server.
@@ -51,31 +35,22 @@ final class ServerSession {
         httpClient: HTTPClientProtocol,
         routeGate: RouteGate? = nil
     ) -> ServerSession {
-        let client = JellyfinClient(httpClient: httpClient)
-        client.onAccessTokenSet = { LogSecrets.register($0) }
-        routeGate?.reset()
-        client.routeGate = routeGate
-        client.baseURL = baseURL
-        client.serverKind = candidate.server.kind
-        client.accessToken = candidate.credential.token
-        let libraryService = JellyfinLibraryService(client: client)
-        return ServerSession(
-            client: client,
-            libraryService: libraryService,
-            itemService: JellyfinItemService(client: client),
-            playbackService: JellyfinPlaybackService(client: client),
-            liveTvService: JellyfinLiveTvService(client: client),
-            musicService: JellyfinMusicService(client: client, libraryService: libraryService),
+        ServerSession(
+            backend: BackendFactory.make(
+                server: candidate.server, baseURL: baseURL, httpClient: httpClient,
+                routeGate: routeGate, token: candidate.credential.token),
             isActive: false,
             server: candidate.server,
             userID: candidate.credential.userID
         )
     }
 
+    var capabilities: BackendCapabilities { backend.capabilities }
+
     /// Loads `user` once; a server that is away gets asked again on the next refresh or route probe.
     func loadUserIfNeeded() async {
         guard !isActive, user == nil,
-              let loaded = try? await JellyfinAuthService(client: client).getCurrentUser(userID: userID) else { return }
+              let loaded = try? await backend.auth.getCurrentUser(userID: userID) else { return }
         user = loaded
     }
 

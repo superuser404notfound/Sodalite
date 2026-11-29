@@ -20,21 +20,10 @@ struct JellyfinLibrary: Codable, Sendable, Identifiable, Equatable {
     /// same layout can mint the same one (Sodalite#85).
     var originKey: String { "\(serverID ?? "")|\(id)" }
 
-    var libraryType: LibraryType {
+    nonisolated var libraryType: LibraryType {
         guard let collectionType else { return .unknown }
-        return LibraryType(rawValue: collectionType) ?? .unknown
+        return LibraryType(jellyfinCollectionType: collectionType) ?? .unknown
     }
-}
-
-enum LibraryType: String, Sendable {
-    case movies
-    case tvshows
-    case music
-    case books
-    case homevideos
-    case boxsets
-    case playlists
-    case unknown
 }
 
 /// Decodes one item, yielding nil instead of throwing when the element is malformed (e.g. a Jellyfin

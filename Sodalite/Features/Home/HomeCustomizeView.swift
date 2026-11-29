@@ -185,7 +185,7 @@ struct HomeCustomizeView: View {
             FocusableTile(action: { toggleHeroLibrary(library) }) { isFocused in
                 tileShell(isFocused: isFocused, isMoving: false, isEnabled: isOn) {
                     Image(systemName: MyMediaLibraries.aggregateType(library).map { $0 == .movie ? HomeRowType.allMovies.systemImage : HomeRowType.allSeries.systemImage }
-                        ?? Self.libraryIcon(library.collectionType))
+                        ?? Self.libraryIcon(library.libraryType))
                         .font(.title3)
                         .frame(width: 44)
                         .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
@@ -482,7 +482,7 @@ struct HomeCustomizeView: View {
     }
 
     private func originalTitle(_ config: HomeRowConfig) -> Text {
-        if config.type == .libraryLatest, config.collectionType == "boxsets" {
+        if config.type == .libraryLatest, config.libraryType == .boxsets {
             return Text(verbatim: config.libraryName ?? "")
         } else if config.type == .libraryLatest {
             return Text(
@@ -606,7 +606,7 @@ struct HomeCustomizeView: View {
             FocusableTile(isHighlighted: isMoving, action: onTap) { isFocused in
                 tileShell(isFocused: isFocused, isMoving: isMoving, isEnabled: isVisible) {
                     Image(systemName: MyMediaLibraries.aggregateType(library).map { $0 == .movie ? HomeRowType.allMovies.systemImage : HomeRowType.allSeries.systemImage }
-                        ?? Self.libraryIcon(library.collectionType))
+                        ?? Self.libraryIcon(library.libraryType))
                         .font(.title3)
                         .frame(width: 44)
                         .foregroundStyle(isVisible ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
@@ -629,13 +629,13 @@ struct HomeCustomizeView: View {
         .padding(.horizontal, hInset)
     }
 
-    private static func libraryIcon(_ collectionType: String?) -> String {
-        switch collectionType {
-        case "movies": "film"
-        case "tvshows": "tv"
-        case "boxsets": "rectangle.stack"
-        case "playlists": "list.bullet"
-        case "homevideos": "video"
+    private static func libraryIcon(_ type: LibraryType) -> String {
+        switch type {
+        case .movies: "film"
+        case .tvshows: "tv"
+        case .boxsets: "rectangle.stack"
+        case .playlists: "list.bullet"
+        case .homevideos: "video"
         default: "folder"
         }
     }

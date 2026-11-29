@@ -10,7 +10,7 @@ struct LibraryFilterTests {
     }
 
     private var movies: ItemQuery {
-        ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: JellyfinEndpoint.homeRowFields)
+        ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: .row)
     }
 
     private var serverFacets: ServerFacets {
@@ -31,7 +31,7 @@ struct LibraryFilterTests {
 
     @Test func menuFiltersJoinTheWatchChoice() throws {
         var query = movies
-        query.filters = ["IsUnplayed"]
+        query.states = [.unplayed]
         var selection = LibraryFilterSelection()
         selection.states = [.favorites, .continueWatching]
         let narrowed = try #require(selection.applied(to: query, facets: nil))
@@ -250,7 +250,7 @@ struct LibraryFilterTests {
             HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: library, isActive: true),
             HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: library, isActive: false),
         ]
-        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: "") }
+        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: .minimal) }
         #expect(pager.map(\.serverID) == ["a"])
     }
 
@@ -294,14 +294,14 @@ struct LibraryFilterTests {
         let library = ShuffleLibrary()
         var shows = movies
         shows.includeItemTypes = [.series]
-        shows.filters = ["IsUnplayed", "IsFavorite"]
+        shows.states = [.unplayed, .favorite]
         shows.genreIDs = ["g-anim"]
         let queue = await VideoShuffleQueue.buildFromSeries(seriesQuery: shows, service: library, userID: "u")
         #expect(Set(queue.map(\.id)) == ["e-s1", "e-s2"])
         let seriesQuery = try #require(library.queries.first { $0.includeItemTypes == [.series] })
         #expect(seriesQuery.genreIDs == ["g-anim"])
         // Shuffle ignores the watch choice (Sodalite#17) and keeps the menu's favorites.
-        #expect(seriesQuery.filters == ["IsFavorite"])
+        #expect(seriesQuery.states == [.favorite])
         let episodeQueries = library.queries.filter { $0.includeItemTypes == [.episode] }
         #expect(Set(episodeQueries.compactMap(\.parentID)) == ["s1", "s2"])
         #expect(episodeQueries.allSatisfy { $0.genreIDs == nil })

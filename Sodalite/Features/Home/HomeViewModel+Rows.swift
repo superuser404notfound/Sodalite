@@ -24,7 +24,7 @@ extension HomeViewModel {
 
         let query = ItemQuery(
             ids: Array(Set(seriesIDs)),
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         guard let response = try? await source.libraryService.getItems(userID: source.userID, query: query) else {
             return items
@@ -67,10 +67,10 @@ extension HomeViewModel {
         let query = ItemQuery(
             parentID: libraryID,
             includeItemTypes: includeItemTypes,
-            sortBy: "DateCreated",
-            sortOrder: "Descending",
+            sort: [.dateAdded],
+            direction: .descending,
             limit: limit,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         return (try? await source.libraryService.getItems(userID: source.userID, query: query).items) ?? []
     }
@@ -160,7 +160,7 @@ extension HomeViewModel {
                 // newest Limit*2 items across every library before the type filter applies, so a
                 // server whose recent additions are all episodes answers zero movies (Sodalite#231).
                 let libraries = await homeLibraries(source: source)
-                let allMovieLibraries = libraries.filter { ($0.collectionType ?? "") == "movies" }
+                let allMovieLibraries = libraries.filter { $0.libraryType == .movies }
                 let movieLibraries = allMovieLibraries.filter {
                     !libraryLayout.isHidden($0, fallbackServerID: source.serverID)
                 }
@@ -195,7 +195,7 @@ extension HomeViewModel {
                 // the newest Limit*2 items across every library and groups them in memory, so one
                 // bulk import fills the window and the row collapses to the few series inside it.
                 let libraries = await homeLibraries(source: source)
-                let allShowLibraries = libraries.filter { ($0.collectionType ?? "") == "tvshows" }
+                let allShowLibraries = libraries.filter { $0.libraryType == .tvshows }
                 let showLibraries = allShowLibraries.filter {
                     !libraryLayout.isHidden($0, fallbackServerID: source.serverID)
                 }
@@ -232,10 +232,10 @@ extension HomeViewModel {
             case .allMovies:
                 let query = ItemQuery(
                     includeItemTypes: [.movie],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -244,10 +244,10 @@ extension HomeViewModel {
             case .allSeries:
                 let query = ItemQuery(
                     includeItemTypes: [.series],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -256,11 +256,11 @@ extension HomeViewModel {
             case .favorites:
                 let query = ItemQuery(
                     includeItemTypes: [.movie, .series, .boxSet],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 30,
                     isFavorite: true,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -271,11 +271,11 @@ extension HomeViewModel {
                 // foldIntoSeries here, the individual episode is the point of the row.
                 let query = ItemQuery(
                     includeItemTypes: [.episode],
-                    sortBy: "SeriesSortName,ParentIndexNumber,IndexNumber",
-                    sortOrder: "Ascending",
+                    sort: [.seriesTitle, .parentIndex, .index],
+                    direction: .ascending,
                     limit: 30,
                     isFavorite: true,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -284,10 +284,10 @@ extension HomeViewModel {
             case .topRatedMovies:
                 let query = ItemQuery(
                     includeItemTypes: [.movie],
-                    sortBy: "CommunityRating",
-                    sortOrder: "Descending",
+                    sort: [.communityRating],
+                    direction: .descending,
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -296,10 +296,10 @@ extension HomeViewModel {
             case .topRatedShows:
                 let query = ItemQuery(
                     includeItemTypes: [.series],
-                    sortBy: "CommunityRating",
-                    sortOrder: "Descending",
+                    sort: [.communityRating],
+                    direction: .descending,
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -308,10 +308,10 @@ extension HomeViewModel {
             case .recentlyAdded:
                 let query = ItemQuery(
                     includeItemTypes: [.movie, .series],
-                    sortBy: "DateCreated",
-                    sortOrder: "Descending",
+                    sort: [.dateAdded],
+                    direction: .descending,
                     limit: 20,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -340,10 +340,10 @@ extension HomeViewModel {
             case .collections:
                 let query = ItemQuery(
                     includeItemTypes: [.boxSet],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 30,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
@@ -355,10 +355,10 @@ extension HomeViewModel {
                 // computed property, so `MediaTypes=` cannot be counted on).
                 let query = ItemQuery(
                     includeItemTypes: [.playlist],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 60,
-                    fields: JellyfinEndpoint.homeRowFields
+                    fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 let video = response.items.filter { !$0.isAudioPlaylist }
@@ -370,7 +370,7 @@ extension HomeViewModel {
             case .libraryLatest:
                 // Per-library Latest scoped by parentID alone. Deliberately NO IncludeItemTypes: it would filter before GroupItems grouping, collapsing an episodes-only library to one tile (Sodalite#12, DrHurt "latest in Series - French only loads 1 item"). ParentId already constrains the library, so the type hint the aggregate rows need (they drop ParentId) is the bug here.
                 guard let libraryID = config.libraryID else { return nil }
-                if config.collectionType == "boxsets" {
+                if config.libraryType == .boxsets {
                     let query = Self.collectionShelfQuery(libraryID: libraryID)
                     let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                     items = response.items
@@ -414,7 +414,7 @@ extension HomeViewModel {
     /// members are linked, not nested, so the scope still answers with the folders alone, and a
     /// non-recursive query is what marks a home-video folder walk to the grid.
     static func collectionShelfQuery(libraryID: String, limit: Int = 30) -> ItemQuery {
-        ItemQuery(parentID: libraryID, limit: limit, fields: JellyfinEndpoint.homeRowFields)
+        ItemQuery(parentID: libraryID, limit: limit, fields: .row)
     }
 
     func loadTagRow(type: HomeRowType) async -> HomeTagRowData? {
@@ -459,7 +459,7 @@ extension HomeViewModel {
             }
 
             let probeLimit = GenreTilePick.candidateCount
-            let probeFields = GenreTilePick.fields(JellyfinEndpoint.homeRowFields)
+            let probeFields = GenreTilePick.fields(.row)
             let probes: [(String, [JellyfinItem])] = await withTaskGroup(
                 of: (String, [JellyfinItem]).self,
                 returning: [(String, [JellyfinItem])].self
@@ -473,7 +473,7 @@ extension HomeViewModel {
                     group.addTask {
                         let query = ItemQuery(
                             includeItemTypes: [.movie, .series],
-                            sortBy: "Random",
+                            sort: [.random],
                             limit: probeLimit,
                             genres: [tag.name],
                             fields: probeFields

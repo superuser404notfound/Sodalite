@@ -21,21 +21,21 @@ struct AlphabetIndexTests {
     }
 
     private var base: ItemQuery {
-        ItemQuery(parentID: "lib", includeItemTypes: [.movie], sortBy: "SortName", sortOrder: "Ascending",
-                  limit: 200, fields: JellyfinEndpoint.homeRowFields)
+        ItemQuery(parentID: "lib", includeItemTypes: [.movie], sort: [.title], direction: .ascending,
+                  limit: 200, fields: .row)
     }
 
     @Test func ascendingCountsTitlesBeforeTheLetter() throws {
         var filtered = base
-        filtered.filters = ["IsUnplayed"]
+        filtered.states = [.unplayed]
         filtered.startIndex = 400
         let query = try #require(AlphabetIndex.countQuery(for: "P", base: filtered, descending: false))
         #expect(query.nameLessThan == "p")
         #expect(query.nameStartsWithOrGreater == nil)
         #expect(query.limit == 0)
         #expect(query.startIndex == nil)
-        #expect(query.fields == "")
-        #expect(query.filters == ["IsUnplayed"])
+        #expect(query.fields == .minimal)
+        #expect(query.states == [.unplayed])
         #expect(query.parentID == "lib")
     }
 

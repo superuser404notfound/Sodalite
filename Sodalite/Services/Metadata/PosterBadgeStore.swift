@@ -104,7 +104,7 @@ final class PosterBadgeStore {
         do {
             response = try await library.getItems(
                 userID: userID,
-                query: ItemQuery(ids: ids, fields: "MediaStreams"))
+                query: ItemQuery(ids: ids, fields: ItemFields.minimal.adding(.mediaStreams)))
         } catch {
             return  // Nothing cached, so a later pass over the same row tries again.
         }
@@ -139,10 +139,10 @@ final class PosterBadgeStore {
     private func sampleSeries(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
         let query = ItemQuery(parentID: seriesID,
                               includeItemTypes: [.episode],
-                              sortBy: "DateCreated",
-                              sortOrder: "Descending",
+                              sort: [.dateAdded],
+                              direction: .descending,
                               limit: 1,
-                              fields: "MediaStreams")
+                              fields: ItemFields.minimal.adding(.mediaStreams))
         guard let response = try? await library.getItems(userID: userID, query: query) else { return }
         enriched["\(serverID ?? "")|\(seriesID)"] = response.items.first.map {
             MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.mediaStreams)

@@ -11,7 +11,7 @@ struct UpcomingSeerrLookupTests {
         init(played: [JellyfinItem], series: [JellyfinItem]) { self.played = played; self.series = series }
 
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
-            if query.filters == ["IsPlayed"] { return .init(items: played, totalRecordCount: played.count) }
+            if query.states == [.played] { return .init(items: played, totalRecordCount: played.count) }
             if query.ids != nil { return .init(items: series, totalRecordCount: series.count) }
             return .init(items: [], totalRecordCount: 0)
         }

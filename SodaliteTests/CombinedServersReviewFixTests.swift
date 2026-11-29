@@ -39,7 +39,7 @@ struct CombinedServersReviewFixTests {
                        baseURL: { $0.url })
         let session = registry.session(forServerID: "b")
         #expect(session.server?.internalURL == URL(string: "http://new.lan:8096"))
-        #expect(session.client.baseURL == URL(string: "http://new.lan:8096"))
+        #expect(session.jellyfinClient?.baseURL == URL(string: "http://new.lan:8096"))
     }
 
     @Test func castPortraitsComeFromTheItemsServer() throws {
@@ -54,22 +54,22 @@ struct CombinedServersReviewFixTests {
 
     /// Two servers behind one reverse proxy, told apart by path only.
     @Test func imageAuthTellsPathPrefixesApart() {
-        let auth = ImageAuth(bases: [
-            (URL(string: "https://media.example.com/jfA")!, "tok-a"),
-            (URL(string: "https://media.example.com/jfB")!, "tok-b"),
+        let auth = ImageAuth([
+            jellyfinImageAuth("https://media.example.com/jfA", "tok-a"),
+            jellyfinImageAuth("https://media.example.com/jfB", "tok-b"),
         ])
-        #expect(auth.token(for: URL(string: "https://media.example.com/jfA/Items/1/Images/Primary")!) == "tok-a")
-        #expect(auth.token(for: URL(string: "https://media.example.com/jfB/Items/1/Images/Primary")!) == "tok-b")
-        #expect(auth.token(for: URL(string: "https://media.example.com/other/x")!) == nil)
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/jfA/Items/1/Images/Primary")!)?.token == "tok-a")
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/jfB/Items/1/Images/Primary")!)?.token == "tok-b")
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/other/x")!)?.token == nil)
     }
 
     @Test func imageAuthPrefersTheLongestMatchingBase() {
-        let auth = ImageAuth(bases: [
-            (URL(string: "https://media.example.com")!, "tok-root"),
-            (URL(string: "https://media.example.com/jfB/")!, "tok-b"),
+        let auth = ImageAuth([
+            jellyfinImageAuth("https://media.example.com", "tok-root"),
+            jellyfinImageAuth("https://media.example.com/jfB/", "tok-b"),
         ])
-        #expect(auth.token(for: URL(string: "https://media.example.com/jfB/Items/1")!) == "tok-b")
-        #expect(auth.token(for: URL(string: "https://media.example.com/Items/1")!) == "tok-root")
-        #expect(auth.token(for: URL(string: "https://media.example.com/jfBx/Items/1")!) == "tok-root")
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/jfB/Items/1")!)?.token == "tok-b")
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/Items/1")!)?.token == "tok-root")
+        #expect(auth.authorization(for: URL(string: "https://media.example.com/jfBx/Items/1")!)?.token == "tok-root")
     }
 }

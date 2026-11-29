@@ -122,7 +122,7 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
             includeItemTypes: includeItemTypes,
             limit: searchTerm == nil ? nil : candidateLimit,
             searchTerm: searchTerm,
-            fields: "ProviderIds"
+            fields: ItemFields.minimal.adding(.providerIDs)
         )
         let candidates = try await getCollectionItems(userID: userID, query: query).items
         for value in values {
@@ -161,9 +161,9 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
     }
 
     func setRating(userID: String, itemID: String, rating: Double?) async throws {
-        // Emby stores no readable rating (see ServerKind.supportsUserRating); a write would only
+        // Emby stores no readable rating (see JellyfinCapabilities); a write would only
         // cost a full UserData round trip for nothing.
-        guard client.serverKind.supportsUserRating else { return }
+        guard JellyfinCapabilities.for(client.serverKind).userRating else { return }
         guard let rating else {
             try await client.request(endpoint: JellyfinEndpoint.clearUserRating(itemID: itemID, userID: userID))
             return
@@ -232,7 +232,7 @@ extension JellyfinItemService {
     /// The record off a slim item query, not the detail route: UserData rides on every item, and
     /// the detail carries streams, people and chapters nobody reads here.
     fileprivate func embyUserDataRecord(itemID: String, userID: String) async throws -> [String: JSONValue] {
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .minimal)
         query.ids = [itemID]
         let response = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),

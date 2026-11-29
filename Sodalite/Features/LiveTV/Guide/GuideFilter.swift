@@ -41,10 +41,9 @@ struct GuideFilter: Equatable, Sendable {
 
     var isDefault: Bool { self == .default }
 
-    /// What the server is asked for. Two filters with equal items share one fetched channel list.
-    var queryItems: [URLQueryItem] {
-        favoritesOnly ? [URLQueryItem(name: "IsFavorite", value: "true")] : []
-    }
+    /// The part of the filter the server answers. Two filters with the same scope share one
+    /// fetched channel list, so a change in it needs a new fetch and a change elsewhere does not.
+    var serverScope: Bool { favoritesOnly }
 
     func admits(kindOf channel: JellyfinChannel) -> Bool {
         kind.map { channel.kind == $0 } ?? true

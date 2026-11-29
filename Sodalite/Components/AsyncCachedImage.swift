@@ -8,7 +8,7 @@ import SwiftUI
 private let imageLoadAttemptLimit = 3
 private let imageLoadRetryDelayMilliseconds = 250
 
-/// Authenticated, memory-cached AsyncImage replacement: attaches the Jellyfin `X-Emby-Token` header (stock AsyncImage can't inject headers, so auth-gated image endpoints 401), re-issues on URL change via `.task(id:)` (profile switch swaps the token), and keeps a memory-only cache (URLSession's disk cache can serve stale 401s across launches).
+/// Authenticated, memory-cached AsyncImage replacement: attaches the server's image credential header (stock AsyncImage can't inject headers, so auth-gated image endpoints 401), re-issues on URL change via `.task(id:)` (profile switch swaps the token), and keeps a memory-only cache (URLSession's disk cache can serve stale 401s across launches).
 struct AsyncCachedImage<Content: View, Placeholder: View>: View {
     let url: URL?
     /// Second URL tried when the primary is nil or fails, e.g. a series Thumb falling back to backdrop/episode still.
@@ -374,7 +374,7 @@ final class ImageCache: @unchecked Sendable {
 // MARK: - Prefetch
 
 extension ImageCache {
-    /// Background batch cache-warm: skips cached URLs, fans out the rest with bounded concurrency, drops failures silently. `auth` mirrors `load`: X-Emby-Token only for a participating Jellyfin server so external CDN URLs don't leak the token.
+    /// Background batch cache-warm: skips cached URLs, fans out the rest with bounded concurrency, drops failures silently. `auth` mirrors `load`: the credential only for a participating server so external CDN URLs don't leak the token.
     /// Returns how many images it decoded into the cache, for the caller's diagnostic line.
     @discardableResult
     static func prefetch(
@@ -414,13 +414,13 @@ extension ImageCache {
     }
 
     /// The one place an artwork request is built: 15 s rather than the 60 s default (one hanging
-    /// poster otherwise holds a row in placeholder for a minute), and `X-Emby-Token` only for a
-    /// participating Jellyfin server, so an external CDN never sees the token (audit CMP-R202).
+    /// poster otherwise holds a row in placeholder for a minute), and the credential header only for a
+    /// participating server, so an external CDN never sees the token (audit CMP-R202).
     nonisolated static func request(for url: URL, auth: ImageAuth?, timeout: TimeInterval = 15) -> URLRequest {
         var request = URLRequest(url: url)
         request.timeoutInterval = timeout
-        if let token = auth?.token(for: url) {
-            request.setValue(token, forHTTPHeaderField: "X-Emby-Token")
+        if let authorization = auth?.authorization(for: url) {
+            request.setValue(authorization.token, forHTTPHeaderField: authorization.headerName)
         }
         return request
     }

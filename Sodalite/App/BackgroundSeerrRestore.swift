@@ -10,7 +10,7 @@ extension DependencyContainer {
         // No scene means no Jellyfin restore and no route pass, so home was never proved and a
         // LAN-only Seerr would wait for it forever. Run the pass here (it is bounded by the route
         // cap and the identity patience) before the Seerr restore asks (audit final review FR-NET-6).
-        if verifiesServerIdentity, jellyfinClient.baseURL == nil, activeServer?.internalURL != nil, restoreSession() {
+        if verifiesServerIdentity, sessionRegistry.active.backend.baseURL == nil, activeServer?.internalURL != nil, restoreSession() {
             await routeResolveTask?.value
         }
         await applySeerrSession(

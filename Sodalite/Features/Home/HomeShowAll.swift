@@ -29,7 +29,7 @@ enum HomeShowAll {
     /// when the others of its kind are hidden in Customize Home.
     static func grid(for row: HomeRowData, latestLibraryID: String? = nil, now: Date = Date()) -> Grid? {
         guard row.hasMore else { return nil }
-        let fields = JellyfinEndpoint.homeRowFields
+        let fields = ItemFields.row
         func list(_ types: [ItemType], sort: LibrarySort, offersSort: Bool = false, isFavorite: Bool? = nil, parentID: String? = nil) -> Grid {
             Grid(
                 query: ItemQuery(
@@ -46,7 +46,7 @@ enum HomeShowAll {
             return Grid(
                 query: ItemQuery(
                     parentID: latestLibraryID, includeItemTypes: [.series], limit: pageSize,
-                    fields: fields + ",DateLastMediaAdded"
+                    fields: fields.adding(.dateLastMediaAdded)
                 ),
                 defaultSort: .newestEpisode,
                 offersSort: false
@@ -81,7 +81,7 @@ enum HomeShowAll {
             return grid
         case .libraryLatest:
             guard !row.isCollectionShelf, let libraryID = row.libraryID else { return nil }
-            return libraryLatest(libraryID: libraryID, collectionType: row.collectionType)
+            return libraryLatest(libraryID: libraryID, libraryType: row.libraryType)
         case .allMovies, .allSeries, .continueWatching, .nextUp, .upcoming,
              .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists:
             return nil
@@ -114,21 +114,21 @@ enum HomeShowAll {
 
     /// A library's newest titles. Flat like the row, never grouped into collections: a freshly added
     /// movie would hide behind its box set.
-    private static func libraryLatest(libraryID: String, collectionType: String?) -> Grid {
+    private static func libraryLatest(libraryID: String, libraryType: LibraryType) -> Grid {
         let types: [ItemType]
-        switch collectionType {
-        case "movies": types = [.movie]
-        case "tvshows": types = [.series]
-        case "homevideos": types = [.video]
+        switch libraryType {
+        case .movies: types = [.movie]
+        case .tvshows: types = [.series]
+        case .homevideos: types = [.video]
         default: types = [.movie, .series]
         }
-        let isShows = collectionType == "tvshows"
+        let isShows = libraryType == .tvshows
         return Grid(
             query: ItemQuery(
                 parentID: libraryID,
                 includeItemTypes: types,
                 limit: pageSize,
-                fields: JellyfinEndpoint.homeRowFields + (isShows ? ",DateLastMediaAdded" : "")
+                fields: isShows ? .row.adding(.dateLastMediaAdded) : .row
             ),
             defaultSort: isShows ? .newestEpisode : .newestAdded,
             offersSort: false

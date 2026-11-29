@@ -53,14 +53,14 @@ struct LoginView: View {
             }
         }
         // Keyed on the view model's arrival: it is built in onAppear, which is not ordered against
-        // this task, and the route belongs to the sign-in client it owns.
+        // this task, and the route belongs to the sign-in backend it owns.
         .task(id: viewModel != nil) {
             // The view model pins an optimistic address in its init so the first frame has one; this
             // is the probe that corrects it. Reached directly (a server with one profile, a deep
             // link) the picker's own resolve never ran, and without this the sign-in would spend its
             // whole life on the last route that worked, which away from home is the LAN address.
             guard let viewModel else { return }
-            await dependencies.resolveSignInRoute(for: server, client: viewModel.signInClient)
+            await dependencies.resolveSignInRoute(for: server, backend: viewModel.signInBackend)
         }
         .onDisappear {
             viewModel?.stopQuickConnect()
@@ -360,7 +360,7 @@ struct LoginView: View {
         // On the server being signed in to and without a token, like the picker card: the live
         // session's host and token belong to another server.
         let url = viewModel.flatMap { vm in
-            vm.signInClient.baseURL.flatMap { base in
+            vm.signInBackend.baseURL.flatMap { base in
                 dependencies.profileAvatarURL(userID: user.id, tag: user.primaryImageTag, baseURL: base)
             }
         }
@@ -381,7 +381,7 @@ struct LoginView: View {
     }
 
     /// Emby has no Quick Connect, only Emby Connect through its own cloud (Sodalite#51).
-    private var offersQuickConnect: Bool { server.kind != .emby }
+    private var offersQuickConnect: Bool { viewModel?.signInBackend.capabilities.quickSignIn ?? false }
 
     @ViewBuilder
     private func loginFormSection(vm: LoginViewModel) -> some View {

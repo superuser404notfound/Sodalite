@@ -49,7 +49,7 @@ struct ReplacedMovieResolver: Sendable {
         let response = try await service.getCollectionItems(
             userID: userID,
             // Presence check only: the response is scanned for the id and thrown away.
-            query: ItemQuery(ids: [id], limit: 1, fields: "")
+            query: ItemQuery(ids: [id], limit: 1, fields: .minimal)
         )
         return response.items.contains { $0.id == id }
     }
@@ -77,7 +77,7 @@ struct ReplacedMovieResolver: Sendable {
                 limit: Self.candidateLimit,
                 searchTerm: stale.name,
                 // The match is returned to a live player session, so it needs the playback fields.
-                fields: JellyfinEndpoint.detailFields
+                fields: .detail
             )
         )
         let matches = response.items.filter {

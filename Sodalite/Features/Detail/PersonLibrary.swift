@@ -72,16 +72,16 @@ enum PersonLibrary {
     ) async -> PersonLibraryResults {
         async let movies = items(
             itemService: itemService, userID: userID, personID: personID,
-            type: .movie, sortBy: "PremiereDate", sortOrder: "Descending"
+            type: .movie, sort: [.premiereDate], direction: .descending
         )
         async let series = items(
             itemService: itemService, userID: userID, personID: personID,
-            type: .series, sortBy: "PremiereDate", sortOrder: "Descending"
+            type: .series, sort: [.premiereDate], direction: .descending
         )
         // Guest spots scatter across shows, so episodes read best grouped by series and in order.
         async let episodes = items(
             itemService: itemService, userID: userID, personID: personID,
-            type: .episode, sortBy: "SeriesSortName,ParentIndexNumber,IndexNumber", sortOrder: "Ascending"
+            type: .episode, sort: [.seriesTitle, .parentIndex, .index], direction: .ascending
         )
         return await PersonLibraryResults(movies: movies, series: series, episodes: episodes)
     }
@@ -91,19 +91,19 @@ enum PersonLibrary {
         userID: String,
         personID: String,
         type: ItemType,
-        sortBy: String,
-        sortOrder: String
+        sort: [ItemSortKey],
+        direction: SortDirection
     ) async -> [JellyfinItem] {
         let query = ItemQuery(
             includeItemTypes: [type],
-            sortBy: sortBy,
-            sortOrder: sortOrder,
+            sort: sort,
+            direction: direction,
             limit: rowLimit,
             personIDs: [personID],
             // Asked for on the wire so the row limit is spent on titles the library actually holds.
             isMissing: type == .episode ? false : nil,
             // Card rows need image tags only; a tap re-fetches full fields in the detail view.
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         let response = try? await itemService.getCollectionItems(userID: userID, query: query)
         return presentable(response?.items ?? [])

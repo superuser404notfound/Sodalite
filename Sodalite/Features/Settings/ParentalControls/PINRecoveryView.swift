@@ -105,13 +105,13 @@ struct PINRecoveryView: View {
         guard let user = selected, let server = selectedServer else { return }
         isValidating = true
         defer { isValidating = false }
-        // login() is a pure REST call on a client of its own: the live one holds the active session's
+        // login() is a pure REST call on a backend of its own: the live one holds the active session's
         // token and must never point at the recovery server, not even for the length of this call.
-        // The client waits for its address to prove it is this server, and the answer has to be this
+        // Its client waits for its address to prove it is this server, and the answer has to be this
         // very profile: any other 2xx is not the parent's password (audit review R-ROUTE-4).
-        let client = dependencies.makeSignInClient(for: server)
+        let backend = dependencies.makeSignInBackend(for: server)
         do {
-            let auth = try await JellyfinAuthService(client: client).login(
+            let auth = try await backend.auth.login(
                 username: user.name, password: password
             )
             guard auth.user.id == user.id else { throw APIError.unauthorized(message: nil) }

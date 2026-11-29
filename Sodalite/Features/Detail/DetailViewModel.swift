@@ -683,13 +683,13 @@ final class DetailViewModel {
             // Chronological oldest-first: franchise box-sets read in release order; SortName would put "Avengers" before "Iron Man". PremiereDate is Jellyfin's original theatrical/first-air date.
             var query = ItemQuery(
                 parentID: item.id,
-                sortBy: "PremiereDate,ProductionYear,SortName",
-                sortOrder: "Ascending",
+                sort: [.premiereDate, .productionYear, .title],
+                direction: .ascending,
                 limit: CollectionMembers.pageSize,
                 // Full set on purpose: Play/Shuffle enqueue these members verbatim and the player
                 // reads chapters, trickplay, mediaStreams and mediaSources off the queue entry
                 // with no re-fetch (Sodalite#68).
-                fields: JellyfinEndpoint.detailFields
+                fields: .detail
             )
             // The first page paints at once; a long collection fills in behind it.
             var members: [JellyfinItem] = []

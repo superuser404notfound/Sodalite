@@ -75,7 +75,7 @@ final class DependencyContainer {
             clientID: TraktConfig.clientID, store: self,
             libraryService: jellyfinLibraryService, itemService: jellyfinItemService)
         service.secondaryLibrary = { [weak self] serverID in
-            self?.sessionRegistry.secondary(serverID: serverID).map { ($0.libraryService, $0.userID) }
+            self?.sessionRegistry.secondary(serverID: serverID).map { ($0.backend.library, $0.userID) }
         }
         return service
     }()
@@ -246,7 +246,8 @@ final class DependencyContainer {
             itemService: jellyfinItemService,
             playbackService: jellyfinPlaybackService,
             liveTvService: jellyfinLiveTvService,
-            musicService: jellyfinMusicService
+            musicService: jellyfinMusicService,
+            authService: jellyfinAuthService
         )
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
@@ -265,7 +266,7 @@ final class DependencyContainer {
             route: { [weak sessionRegistry] serverID in
                 guard let session = sessionRegistry?.session(forServerID: serverID), !session.isActive
                 else { return (libraryService, nil) }
-                return (session.libraryService, session.userID)
+                return (session.backend.library, session.userID)
             },
             isEnabled: { profileSettings.current.appearance.showPosterBadges }
         )
@@ -273,7 +274,7 @@ final class DependencyContainer {
         let playbackService = self.jellyfinPlaybackService
         self.hdr10PlusProbeStore = HDR10PlusProbeStore(
             streamURL: { [weak sessionRegistry] item, sourceID, container in
-                (sessionRegistry?.session(for: item).playbackService ?? playbackService).buildStreamURL(
+                (sessionRegistry?.session(for: item).backend.playback ?? playbackService).buildStreamURL(
                     itemID: item.id, mediaSourceID: sourceID, container: container, isStatic: true)
             },
             isEnabled: { profileSettings.current.appearance.showDetailBadges }
@@ -329,7 +330,7 @@ final class DependencyContainer {
             },
             secondaryRoute: { [weak sessionRegistry] item in
                 guard let session = sessionRegistry?.resolve(serverID: item.serverID), !session.isActive else { return nil }
-                return (session.playbackService, session.userID)
+                return (session.backend.playback, session.userID)
             },
             isRoutable: { [weak sessionRegistry] item in
                 sessionRegistry?.resolve(serverID: item.serverID) != nil

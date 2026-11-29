@@ -22,13 +22,13 @@ struct RecentlyReleasedRowsTests {
         let query = ItemQuery(
             includeItemTypes: [.movie],
             maxPremiereDate: reference,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         #expect(value(query.toQueryItems(), "MaxPremiereDate") == "2026-03-20T09:46:40Z")
     }
 
     @Test func queryOmitsMaxPremiereDateWhenUnset() {
-        let query = ItemQuery(includeItemTypes: [.movie], fields: "")
+        let query = ItemQuery(includeItemTypes: [.movie], fields: .minimal)
         #expect(!query.toQueryItems().contains { $0.name == "MaxPremiereDate" })
     }
 

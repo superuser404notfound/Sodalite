@@ -18,11 +18,10 @@ struct ThemeSongClaim: ViewModifier {
     }
 
     private func take() {
-        guard claim == nil, let itemID else { return }
-        let client = session.client
+        guard claim == nil, let itemID, let themeSongs = session.backend.themeSongs else { return }
         let userID = session.userID
         claim = dependencies.themeSongPlayer.claim(key: "\(session.server?.id ?? ""):\(itemID)") {
-            try await JellyfinThemeSongService(client: client).themeSong(userID: userID, itemID: itemID)
+            try await themeSongs.themeSong(userID: userID, itemID: itemID)
         }
     }
 

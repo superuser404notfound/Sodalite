@@ -2,7 +2,7 @@ import Foundation
 
 /// The media-segment kinds Sodalite offers a one-press skip for. Outro is deliberately absent:
 /// it is covered by the next-episode overlay, not by a button.
-enum SkipSegmentKind: Sendable {
+nonisolated enum SkipSegmentKind: Sendable, Hashable {
     case recap
     case intro
     case commercial

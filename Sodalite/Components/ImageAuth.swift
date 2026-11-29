@@ -1,21 +1,21 @@
 import Foundation
 
-/// Which Jellyfin token an image request may carry. Matched against each participating server's
+/// Which credential an image request may carry. Matched against each participating server's
 /// base URL (scheme, host, port and path), longest first, so neither a second server on the same
 /// box nor one behind the same reverse proxy under another path receives the first one's token
 /// (Sodalite#85). A value, so a detached prefetch can take it along.
 nonisolated struct ImageAuth: Sendable {
-    private let entries: [(prefix: String, token: String)]
+    private let entries: [(prefix: String, authorization: ImageAuthorization)]
 
-    init(bases: [(baseURL: URL, token: String)]) {
-        entries = bases.compactMap { base in
-            Self.normalized(base.baseURL).map { ($0, base.token) }
+    init(_ authorizations: [ImageAuthorization]) {
+        entries = authorizations.compactMap { authorization in
+            Self.normalized(authorization.baseURL).map { ($0, authorization) }
         }.sorted { $0.prefix.count > $1.prefix.count }
     }
 
-    func token(for url: URL) -> String? {
+    func authorization(for url: URL) -> ImageAuthorization? {
         guard let target = Self.normalized(url) else { return nil }
-        return entries.first { target == $0.prefix || target.hasPrefix($0.prefix + "/") }?.token
+        return entries.first { target == $0.prefix || target.hasPrefix($0.prefix + "/") }?.authorization
     }
 
     /// `scheme://host:port/path` with an explicit port and no trailing slash.
@@ -27,12 +27,10 @@ nonisolated struct ImageAuth: Sendable {
         return "\(scheme)://\(host):\(port)\(path)"
     }
 
+    /// Each backend hands out only a verified address and token, so a server whose LAN address has
+    /// not proved itself yet contributes nothing (audit NET-201).
     @MainActor
     static func snapshot(_ registry: ServerSessionRegistry) -> ImageAuth {
-        ImageAuth(bases: registry.participants.compactMap { session in
-            guard let base = session.client.baseURL,
-                  let token = session.client.verifiedAccessToken, !token.isEmpty else { return nil }
-            return (base, token)
-        })
+        ImageAuth(registry.participants.compactMap { $0.backend.imageAuthorization() })
     }
 }

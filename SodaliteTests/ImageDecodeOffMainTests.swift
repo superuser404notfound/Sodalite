@@ -37,8 +37,8 @@ struct ImageDecodeOffMainTests {
     /// `HTTPClient.decode` now, and no `decoder.decode(` call is left in them.
     @Test func theClientsDecodeThroughHTTPClient() throws {
         for path in ["Sodalite/Services/Seerr/SeerrClient.swift",
-                     "Sodalite/Services/Jellyfin/JellyfinClient.swift",
-                     "Sodalite/Services/Jellyfin/JellyfinPlaybackService.swift"] {
+                     "Sodalite/Backends/Jellyfin/JellyfinClient.swift",
+                     "Sodalite/Backends/Jellyfin/JellyfinPlaybackService.swift"] {
             let source = try sourceFile(path)
             #expect(source.contains("HTTPClient.decodeValue(from:"), "\(path) does not use HTTPClient.decode")
             #expect(!source.contains("decoder.decode(") && !source.contains("JSONDecoder().decode("),

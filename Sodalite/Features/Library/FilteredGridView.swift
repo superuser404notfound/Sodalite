@@ -6,12 +6,12 @@ enum WatchStatusFilter: String, CaseIterable, Hashable {
     case unwatched
     case watched
 
-    /// Jellyfin `Filters` value, nil for the unfiltered default.
-    var jellyfinFilter: String? {
+    /// The state filter the watch control asks for, nil for the unfiltered default.
+    var itemState: ItemStateFilter? {
         switch self {
         case .all: nil
-        case .unwatched: "IsUnplayed"
-        case .watched: "IsPlayed"
+        case .unwatched: .unplayed
+        case .watched: .played
         }
     }
 
@@ -378,8 +378,8 @@ struct FilteredGridView: View {
                     isPresented: $showPlayer,
                     item: showPlayer ? playItem : nil,
                     startFromBeginning: true,
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -798,12 +798,12 @@ struct FilteredGridView: View {
         Task {
             let queue = throughSeries
                 ? await VideoShuffleQueue.buildFromSeries(
-                    seriesQuery: base, service: session.libraryService, userID: userID)
+                    seriesQuery: base, service: session.backend.library, userID: userID)
                 : await VideoShuffleQueue.build(
                     parentID: query.parentID,
                     baseQuery: base,
                     itemTypes: types,
-                    service: session.libraryService,
+                    service: session.backend.library,
                     userID: userID
                 )
             guard let first = queue.first else { return }
@@ -849,7 +849,7 @@ struct FilteredGridView: View {
             return
         }
         guard let userID = sessionUserID,
-              let answer = try? await session.libraryService.getFilterFacets(userID: userID, scope: scope)
+              let answer = try? await session.backend.library.getFilterFacets(userID: userID, scope: scope)
         else { return }
         facets = LibraryFacets.merge([(serverKey, answer)])
     }
@@ -885,8 +885,8 @@ struct FilteredGridView: View {
 
         // Watch-status filter applies server-side to BOTH phases (phase 1 + the full-library map phase 2 resolves against), so phase 2 can't re-introduce filtered-out items.
         var effectiveQuery = sort.applied(to: query)
-        if let filter = watchFilter.jellyfinFilter {
-            effectiveQuery.filters = [filter]
+        if let filter = watchFilter.itemState {
+            effectiveQuery.states = [filter]
         }
         // Not cached: the cache feeds the next first paint, which is always unfiltered.
         let isWatchFiltered = watchFilter != .all || !filterSelection.isEmpty
@@ -906,7 +906,7 @@ struct FilteredGridView: View {
                 resolver?.reset()
                 return
             }
-            let service = session.libraryService
+            let service = session.backend.library
             let seed = storeKey == nil ? store.loadedItems : []
             storeKey = reloadKey
             guard let effectiveQuery = menuNarrowed(watchAndSortQuery, serverID: serverKey) else {
@@ -961,7 +961,7 @@ struct FilteredGridView: View {
         var combinedTmdbMap: [String: JellyfinItem]?
         if isMerged, let sources, smartProviderID != nil {
             // A combined Home's provider tile: both phases from every server (Sodalite#85).
-            let libraryQuery = ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.jellyfinFilter)
+            let libraryQuery = ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.itemState)
             let combined = await CombinedProviderMatch.fetch(
                 sources: sources,
                 studioQuery: { menuNarrowed(watchAndSortQuery, serverID: $0.serverID) },
@@ -975,13 +975,14 @@ struct FilteredGridView: View {
             // nil = fetch failed/cancelled, distinct from "server empty": a failure must never replace the grid or persist into FilterCache as a valid empty (that poisoned the cache and killed instant-paint until the next pre-warm).
             let narrowedQuery = menuNarrowed(watchAndSortQuery, serverID: serverKey)
             let narrowedScan = menuNarrowed(
-                ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.jellyfinFilter), serverID: serverKey
+                ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.itemState), serverID: serverKey
             )
             // A menu this library cannot match is an empty answer, not a failure.
             let noMatch = JellyfinItemsResponse(items: [], totalRecordCount: 0)
+            let library = session.backend.library
             async let studioMatchTask: JellyfinItemsResponse? = { [narrowedQuery, noMatch] in
                 guard let narrowedQuery else { return noMatch }
-                return try? await session.libraryService.getItems(
+                return try? await library.getItems(
                     userID: userID, query: narrowedQuery
                 )
             }()
@@ -990,7 +991,7 @@ struct FilteredGridView: View {
                 guard smartProviderID != nil, !reusePhase2 else { return [] }
                 guard let narrowedScan else { return [] }
                 // Fetch the whole library in one shot, not per-id AnyProviderIdEquals lookups: robust against Jellyfin version quirks and amortised across every TMDB id.
-                return try? await session.libraryService.getItems(
+                return try? await library.getItems(
                     userID: userID, query: narrowedScan
                 ).items
             }()

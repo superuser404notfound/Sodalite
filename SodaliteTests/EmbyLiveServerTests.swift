@@ -61,7 +61,7 @@ struct EmbyLiveServerTests {
     @Test("list rows carry the year and the date Emby holds back unasked")
     func listRows() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: JellyfinEndpoint.homeRowFields)
+        var query = ItemQuery(fields: .row)
         query.includeItemTypes = [.movie]
         let movies = try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items
         #expect(!movies.isEmpty)
@@ -74,9 +74,9 @@ struct EmbyLiveServerTests {
         let (client, userID) = try await signedIn()
         let library = JellyfinLibraryService(client: client)
         let items = JellyfinItemService(client: client)
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .minimal)
         query.includeItemTypes = [.episode]
-        query.sortBy = "SortName"
+        query.sort = [.title]
         let all = try await library.getItems(userID: userID, query: query).items
         let first = try #require(all.first)
         let series = try #require(first.seriesId)
@@ -105,7 +105,7 @@ struct EmbyLiveServerTests {
     @Test("a position write keeps played and favorite")
     func userDataWrite() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .minimal)
         query.includeItemTypes = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         try await client.request(endpoint: JellyfinEndpoint.markFavorite(userID: userID, itemID: movie.id))
@@ -133,7 +133,7 @@ struct EmbyLiveServerTests {
     @Test("PlaybackInfo with Sodalite's device profile offers direct play, reports go through")
     func playback() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .minimal)
         query.includeItemTypes = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let playback = JellyfinPlaybackService(client: client)
@@ -163,7 +163,7 @@ struct EmbyLiveServerTests {
     @Test("a request for skip segments answers, with or without markers")
     func segments() async throws {
         let (client, userID) = try await signedIn()
-        var query = ItemQuery(fields: "")
+        var query = ItemQuery(fields: .minimal)
         query.includeItemTypes = [.episode]
         let episode = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let segments = try await JellyfinPlaybackService(client: client).getEpisodeSegments(itemID: episode.id)

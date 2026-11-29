@@ -25,7 +25,7 @@ struct PrefetchInFlightTests {
     /// R-BROWSE-1: a run replaced after waiting for the cancelled one loads every URL, once.
     @Test func aReplacedRunLoadsEveryUrlOnce() async throws {
         let urls = try (0..<4).map { try #require(URL(string: "https://img.example/prefetch-replace-\($0).jpg")) }
-        let auth = ImageAuth(bases: [])
+        let auth = ImageAuth([])
         let started = LoadLog()
         let first = Task {
             await ImageCache.prefetch(urls, auth: auth) { url, _ in

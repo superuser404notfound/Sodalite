@@ -917,7 +917,7 @@ final class PlayerViewModel {
     /// can cancel it before `player.load()`; untracked it would resume after stopPlayback's
     /// player.stop() and restart playback behind a dismissed player (audio runs until app restart).
     var loadTask: Task<Void, Never>?
-    /// Late fetch of the `detailFields` a slim launch item arrived without (Sodalite#94).
+    /// Late fetch of the detail field level a slim launch item arrived without (Sodalite#94).
     @ObservationIgnored private var detailEnrichmentTask: Task<Void, Never>?
     /// Latched by `stopPlayback()`; startPlayback resets it at entry and re-checks after every await
     /// so a teardown racing an in-flight load (incl. next-episode / season-picker tasks, not loadTask
@@ -1267,11 +1267,11 @@ final class PlayerViewModel {
         chapterImageIndices = ordered.imageIndices
     }
 
-    /// Whether the item still owes us the fields only `detailFields` requests.
+    /// Whether the item still owes us the fields only the detail field level requests.
     ///
     /// Chapters and the trickplay manifest ride on the item, and every route that starts an episode
     /// (the series Play button, an episode row, an auto-advance, the in-player season picker) hands
-    /// over a list item fetched with `episodeListFields` or `homeRowFields`, neither of which names
+    /// over a list item fetched with `episodeListFields` or the row field level, neither of which names
     /// them. Movies looked immune only because their detail screen plays the item it fetched itself.
     ///
     /// `nil` is "never requested" and `[]` is the server answering "this file has none", so keeping

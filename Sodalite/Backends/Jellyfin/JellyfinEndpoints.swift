@@ -496,7 +496,7 @@ enum JellyfinEndpoint: APIEndpoint {
                 // Server-side favorite sorting (via UserData IsFavorite) keeps StartIndex pagination + incremental diffing intact, which a client re-sort would break.
                 URLQueryItem(name: "EnableUserData", value: "true"),
                 URLQueryItem(name: "EnableFavoriteSorting", value: "true"),
-            ] + filter.queryItems
+            ] + JellyfinLiveTvEncoding.queryItems(for: filter)
 
         case .liveTvPrograms(let channelIDs, let userID, let minEnd, let maxStart):
             // Local formatter: ISO8601DateFormatter isn't Sendable so can't be a shared static; these requests are low-frequency.
@@ -670,16 +670,17 @@ struct ItemQuery: Sendable {
     /// `Ids=` lookup; batch-resolves parent series for episodes /Items/Latest returns ungrouped (series with one fresh episode).
     var ids: [String]?
     var includeItemTypes: [ItemType]?
-    var sortBy: String?
-    var sortOrder: String?
+    /// Empty sends no `SortBy`, which leaves the order to the server.
+    var sort: [ItemSortKey] = []
+    var direction: SortDirection?
     var limit: Int?
     var startIndex: Int?
     var searchTerm: String?
     var genres: [String]?
     var studioNames: [String]?
     var isFavorite: Bool?
-    /// Jellyfin `Filters` (IsPlayed/IsUnplayed/IsResumable); drives the library-grid watch-status filter (Sodalite#17).
-    var filters: [String]?
+    /// Jellyfin `Filters`; drives the library-grid watch-status filter (Sodalite#17) and the menu's state filters.
+    var states: Set<ItemStateFilter> = []
     /// Single provider-id match ("tmdb.123"). `AnyProviderIdEquals` takes one value only, so the home smart-provider filter fans out multi-id lookups as parallel queries.
     var anyProviderIdEquals: String?
     /// `PersonIds=`: every item a person is credited on. Unlike provider ids this one Jellyfin does
@@ -701,9 +702,9 @@ struct ItemQuery: Sendable {
     /// Jellyfin `Fields=`, deliberately without a default. It used to be optional with a
     /// `fields ?? defaultFields` fallback, so a caller that simply did not think about it silently
     /// asked for the detail-screen set; four grid queries did exactly that (Sodalite#68). Pick one:
-    /// `JellyfinEndpoint.homeRowFields` for anything that renders a card, `detailFields` for items
-    /// handed to the player without a re-fetch, `""` when only ids or `totalRecordCount` are read.
-    var fields: String
+    /// `.row` for anything that renders a card, `.detail` for items handed to the player
+    /// without a re-fetch, `.minimal` when only ids or `totalRecordCount` are read.
+    var fields: ItemFields
     /// `CollapseBoxSetItems`: false (the default) keeps every movie standing alone, true forces
     /// BoxSet grouping, nil omits the param so the server's own "Group movies into collections"
     /// config decides (Sodalite#44). Only the My Media library grids pass nil; home rows, search and
@@ -737,12 +738,11 @@ struct ItemQuery: Sendable {
     var isHD: Bool?
     var is4K: Bool?
     var is3D: Bool?
-    /// `VideoTypes` (Dvd, BluRay, Iso).
-    var videoTypes: [String]?
+    /// `VideoTypes`: only the disc kinds of these go out.
+    var videoTypes: Set<LibraryVideoTypeFilter> = []
     var audioLanguages: [String]?
     var subtitleLanguages: [String]?
-    /// `SeriesStatus` (Continuing, Ended, Unreleased).
-    var seriesStatus: [String]?
+    var seriesStatus: Set<LibrarySeriesStatusFilter> = []
 
     /// The language filters only work on `/Items`, see `JellyfinEndpoint.items`.
     var needsItemsRoot: Bool {
@@ -762,8 +762,10 @@ struct ItemQuery: Sendable {
         if let types = includeItemTypes {
             items.append(URLQueryItem(name: "IncludeItemTypes", value: types.map(\.rawValue).joined(separator: ",")))
         }
-        if let sortBy { items.append(URLQueryItem(name: "SortBy", value: sortBy)) }
-        if let sortOrder { items.append(URLQueryItem(name: "SortOrder", value: sortOrder)) }
+        if !sort.isEmpty { items.append(URLQueryItem(name: "SortBy", value: JellyfinQueryEncoding.sortBy(sort))) }
+        if let sortOrder = JellyfinQueryEncoding.sortOrder(direction) {
+            items.append(URLQueryItem(name: "SortOrder", value: sortOrder))
+        }
         if let limit { items.append(URLQueryItem(name: "Limit", value: String(limit))) }
         if let startIndex { items.append(URLQueryItem(name: "StartIndex", value: String(startIndex))) }
         if let searchTerm { items.append(URLQueryItem(name: "SearchTerm", value: searchTerm)) }
@@ -778,8 +780,8 @@ struct ItemQuery: Sendable {
             items.append(URLQueryItem(name: "Studios", value: studioNames.joined(separator: "|")))
         }
         if let isFavorite { items.append(URLQueryItem(name: "IsFavorite", value: String(isFavorite))) }
-        if let filters {
-            items.append(URLQueryItem(name: "Filters", value: filters.joined(separator: ",")))
+        if let filters = JellyfinQueryEncoding.filters(states) {
+            items.append(URLQueryItem(name: "Filters", value: filters))
         }
         if let anyProviderIdEquals {
             items.append(URLQueryItem(name: "AnyProviderIdEquals", value: anyProviderIdEquals))
@@ -812,12 +814,16 @@ struct ItemQuery: Sendable {
         appendFlag("IsHd", isHD, to: &items)
         appendFlag("Is4K", is4K, to: &items)
         appendFlag("Is3D", is3D, to: &items)
-        appendList("VideoTypes", videoTypes, separator: ",", to: &items)
+        if let videoTypes = JellyfinQueryEncoding.videoTypes(videoTypes) {
+            items.append(URLQueryItem(name: "VideoTypes", value: videoTypes))
+        }
         appendList("AudioLanguages", audioLanguages, separator: ",", to: &items)
         appendList("SubtitleLanguages", subtitleLanguages, separator: ",", to: &items)
-        appendList("SeriesStatus", seriesStatus, separator: ",", to: &items)
+        if let seriesStatus = JellyfinQueryEncoding.seriesStatus(seriesStatus) {
+            items.append(URLQueryItem(name: "SeriesStatus", value: seriesStatus))
+        }
 
-        items.append(URLQueryItem(name: "Fields", value: fields))
+        items.append(URLQueryItem(name: "Fields", value: JellyfinFieldEncoding.fieldsParameter(fields)))
         items.append(URLQueryItem(name: "Recursive", value: String(recursive)))
         // Omitted entirely when nil: Jellyfin only consults its own grouping config while the param is absent (an explicit false overrides the admin's setting). The Collections row uses a dedicated BoxSet query, unaffected either way.
         if let collapseBoxSetItems {

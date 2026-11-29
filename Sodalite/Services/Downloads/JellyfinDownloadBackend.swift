@@ -19,12 +19,12 @@ final class JellyfinDownloadBackend: DownloadBackend {
         serverID.flatMap { container?.sessionRegistry.secondary(serverID: $0) }
     }
 
-    private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.client }
+    private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.jellyfinClient }
     private var playbackService: JellyfinPlaybackServiceProtocol? {
-        serverID == nil ? container?.jellyfinPlaybackService : secondary?.playbackService
+        serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
     private var itemService: JellyfinItemServiceProtocol? {
-        serverID == nil ? container?.jellyfinItemService : secondary?.itemService
+        serverID == nil ? container?.jellyfinItemService : secondary?.backend.items
     }
 
     /// nil until a LAN address has proved it is this server, so a queued download waits for the

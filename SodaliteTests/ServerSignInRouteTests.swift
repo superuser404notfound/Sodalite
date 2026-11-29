@@ -32,8 +32,9 @@ struct ServerSignInRouteTests {
         container.serverRouteStore.setLastRoute(.internal, serverID: serverID)
         let server = try #require(container.listKnownServers().first)
 
-        let client = container.makeSignInClient(for: server)
-        let resolved = await container.resolveSignInRoute(for: server, client: client)
+        let backend = container.makeSignInBackend(for: server)
+        let client = try #require((backend as? JellyfinBackend)?.client)
+        let resolved = await container.resolveSignInRoute(for: server, backend: backend)
 
         #expect(resolved == externalURL)
         #expect(client.baseURL == externalURL)
@@ -45,8 +46,9 @@ struct ServerSignInRouteTests {
         container.serverRouteStore.setLastRoute(.external, serverID: serverID)
         let server = try #require(container.listKnownServers().first)
 
-        let client = container.makeSignInClient(for: server)
-        let resolved = await container.resolveSignInRoute(for: server, client: client)
+        let backend = container.makeSignInBackend(for: server)
+        let client = try #require((backend as? JellyfinBackend)?.client)
+        let resolved = await container.resolveSignInRoute(for: server, backend: backend)
 
         #expect(resolved == internalURL)
         #expect(client.baseURL == internalURL)
@@ -57,7 +59,7 @@ struct ServerSignInRouteTests {
         let container = try container(answering: [externalURL])
         let server = try #require(container.listKnownServers().first)
 
-        await container.resolveSignInRoute(for: server, client: container.makeSignInClient(for: server))
+        await container.resolveSignInRoute(for: server, backend: container.makeSignInBackend(for: server))
 
         #expect(container.serverRouteStore.lastRoute(serverID: serverID) == .external)
     }
@@ -70,7 +72,7 @@ struct ServerSignInRouteTests {
         let server = try #require(container.listKnownServers().first)
 
         let resolved = await container.resolveSignInRoute(
-            for: server, client: container.makeSignInClient(for: server))
+            for: server, backend: container.makeSignInBackend(for: server))
 
         #expect(resolved == externalURL)
     }
@@ -85,8 +87,9 @@ struct ServerSignInRouteTests {
         container.jellyfinClient.accessToken = "token-of-server-a-0123456789"
         let server = try #require(container.listKnownServers().first)
 
-        let client = container.makeSignInClient(for: server)
-        await container.resolveSignInRoute(for: server, client: client)
+        let backend = container.makeSignInBackend(for: server)
+        let client = try #require((backend as? JellyfinBackend)?.client)
+        await container.resolveSignInRoute(for: server, backend: backend)
 
         #expect(container.jellyfinClient.baseURL == active)
         #expect(container.jellyfinClient.accessToken == "token-of-server-a-0123456789")
@@ -112,7 +115,7 @@ struct ServerSignInRouteTests {
         let server = try #require(container.listKnownServers().first)
 
         let resolved = await container.resolveSignInRoute(
-            for: server, client: container.makeSignInClient(for: server))
+            for: server, backend: container.makeSignInBackend(for: server))
 
         #expect(resolved == externalURL)
     }

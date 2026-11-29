@@ -95,7 +95,7 @@ struct ServerShapedCollectionsTests {
     @Test func shelfQueryKeepsServerOrderAndScope() {
         let query = HomeViewModel.collectionShelfQuery(libraryID: "c1")
         #expect(query.parentID == "c1")
-        #expect(query.sortBy == nil)
+        #expect(query.sort.isEmpty)
         #expect(query.includeItemTypes == nil)
         #expect(query.recursive)
     }

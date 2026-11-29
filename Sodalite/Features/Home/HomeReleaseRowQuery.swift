@@ -13,11 +13,11 @@ enum HomeReleaseRowQuery {
     static func movies(now: Date, limit: Int) -> ItemQuery {
         ItemQuery(
             includeItemTypes: [.movie],
-            sortBy: "PremiereDate,ProductionYear,SortName",
-            sortOrder: "Descending",
+            sort: [.premiereDate, .productionYear, .title],
+            direction: .descending,
             limit: limit,
             maxPremiereDate: now,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
     }
 
@@ -26,12 +26,12 @@ enum HomeReleaseRowQuery {
     static func episodes(now: Date, limit: Int) -> ItemQuery {
         ItemQuery(
             includeItemTypes: [.episode],
-            sortBy: "PremiereDate",
-            sortOrder: "Descending",
+            sort: [.premiereDate],
+            direction: .descending,
             limit: limit,
             isMissing: false,
             maxPremiereDate: now,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
     }
 

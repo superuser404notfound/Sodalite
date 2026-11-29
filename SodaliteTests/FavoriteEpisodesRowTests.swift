@@ -34,11 +34,11 @@ struct FavoriteEpisodesRowTests {
     @Test func rowQueryAsksForFavoritedEpisodes() {
         let query = ItemQuery(
             includeItemTypes: [.episode],
-            sortBy: "SeriesSortName,ParentIndexNumber,IndexNumber",
-            sortOrder: "Ascending",
+            sort: [.seriesTitle, .parentIndex, .index],
+            direction: .ascending,
             limit: 30,
             isFavorite: true,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         let items = query.toQueryItems()
         #expect(value(items, "IncludeItemTypes") == "Episode")

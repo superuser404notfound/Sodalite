@@ -99,11 +99,11 @@ final class SearchViewModel {
     private func searchJellyfin(query: String) async -> ServiceResult<JellyfinItem> {
         let q = ItemQuery(
             includeItemTypes: [.movie, .series],
-            sortBy: "SortName",
-            sortOrder: "Ascending",
+            sort: [.title],
+            direction: .ascending,
             limit: 30,
             searchTerm: query,
-            fields: JellyfinEndpoint.homeRowFields
+            fields: .row
         )
         guard sources.count > 1 else {
             do {

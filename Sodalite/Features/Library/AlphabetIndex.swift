@@ -22,7 +22,7 @@ enum AlphabetIndex {
         var query = base
         query.limit = 0
         query.startIndex = nil
-        query.fields = ""
+        query.fields = .minimal
         if descending {
             query.nameStartsWithOrGreater = queryValue(after: letter)
         } else {

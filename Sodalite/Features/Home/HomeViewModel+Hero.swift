@@ -150,21 +150,21 @@ extension HomeViewModel {
         var query = ItemQuery(
             includeItemTypes: [.movie, .series],
             limit: heroLimit * 2,
-            fields: JellyfinEndpoint.homeRowFields + ",Overview,Genres,OfficialRating,ProductionYear"
+            fields: .row.adding(.overview, .genres, .officialRating, .productionYear)
         )
         switch mode {
         case .recentlyAdded:
-            query.sortBy = "DateCreated"
-            query.sortOrder = "Descending"
+            query.sort = [.dateAdded]
+            query.direction = .descending
             // The banner advertises what to watch next, so a title already seen has no place in it
             // (Sodalite#246). A show counts as seen only once every episode is, so one with new
             // episodes stays. The Recently Added rows below keep everything, as Jellyfin intends.
-            query.filters = ["IsUnplayed"]
+            query.states = [.unplayed]
         case .discover:
-            query.sortBy = "Random"
-            query.filters = ["IsUnplayed"]
+            query.sort = [.random]
+            query.states = [.unplayed]
         case .favorites:
-            query.sortBy = "Random"
+            query.sort = [.random]
             query.isFavorite = true
         case .off:
             break

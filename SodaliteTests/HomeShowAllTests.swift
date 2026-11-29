@@ -180,9 +180,9 @@ struct HomeShowAllTests {
         let shows = try #require(HomeShowAll.grid(for: row(.latestShows)))
         #expect(shows.query.includeItemTypes == [.series])
         #expect(shows.defaultSort == .newestEpisode)
-        #expect(shows.defaultSort.applied(to: shows.query).sortBy == "DateLastContentAdded,SortName")
+        #expect(JellyfinQueryEncoding.sortBy(shows.defaultSort.applied(to: shows.query).sort) == "DateLastContentAdded,SortName")
         // A combined grid merges servers by the date, so it has to be on the cards.
-        #expect(shows.query.fields.contains("DateLastMediaAdded"))
+        #expect(shows.query.fields.extras.contains(.dateLastMediaAdded))
     }
 
     @Test func aLatestRowWithOneLibraryLeftPagesThatLibrary() throws {
@@ -224,8 +224,8 @@ struct HomeShowAllTests {
         let grid = try #require(HomeShowAll.grid(for: row(.favoriteEpisodes)))
         #expect(grid.query.includeItemTypes == [.episode])
         #expect(grid.query.isFavorite == true)
-        #expect(grid.defaultSort.applied(to: grid.query).sortBy == "SeriesSortName,ParentIndexNumber,IndexNumber,SortName")
-        #expect(grid.defaultSort.applied(to: grid.query).sortOrder == "Ascending")
+        #expect(JellyfinQueryEncoding.sortBy(grid.defaultSort.applied(to: grid.query).sort) == "SeriesSortName,ParentIndexNumber,IndexNumber,SortName")
+        #expect(grid.defaultSort.applied(to: grid.query).direction == .ascending)
     }
 
     @Test func aCatalogRowOpensItsLibraryNewestFirst() throws {

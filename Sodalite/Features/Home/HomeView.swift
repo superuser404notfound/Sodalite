@@ -366,7 +366,7 @@ struct HomeView: View {
         let session = dependencies.sessionRegistry.session(for: item)
         Task {
             do {
-                try await session.itemService.setPlayed(userID: session.userID, itemID: seriesID, isPlayed: false)
+                try await session.backend.items.setPlayed(userID: session.userID, itemID: seriesID, isPlayed: false)
                 NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
                 TopShelfRefresher.invalidate()
             } catch {
@@ -692,14 +692,14 @@ struct HomeView: View {
             title: provider.name,
             query: ItemQuery(
                 includeItemTypes: [.movie, .series],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 200,
                 studioNames: provider.jellyfinStudioNames,
                 // Card fields only, and the same set the provider precompute writes into this
                 // tile's FilterCache entry: the grid and its pre-warmed cache must hold the same
                 // shape of item, else a tap swaps one for the other (Sodalite#68).
-                fields: JellyfinEndpoint.homeRowFields
+                fields: .row
             ),
             smartProviderID: provider.tmdbWatchProviderID,
             smartProviderRegion: region,
@@ -753,13 +753,13 @@ struct HomeView: View {
     /// left, or across combined servers, the grid lists the hidden ones too.
     private func latestLibraryScope(for row: HomeRowData) -> String? {
         guard combinedSources == nil, let vm = viewModel else { return nil }
-        let kind: String
+        let kind: LibraryType
         switch row.type {
-        case .latestMovies: kind = "movies"
-        case .latestShows: kind = "tvshows"
+        case .latestMovies: kind = .movies
+        case .latestShows: kind = .tvshows
         default: return nil
         }
-        let ofKind = vm.myMediaLibraries.filter { $0.collectionType == kind }
+        let ofKind = vm.myMediaLibraries.filter { $0.libraryType == kind }
         let shown = ofKind.filter { !vm.libraryLayout.isHidden($0, fallbackServerID: vm.serverID) }
         guard shown.count == 1, ofKind.count > 1 else { return nil }
         return shown[0].id
@@ -774,10 +774,10 @@ struct HomeView: View {
             title: String(localized: type == .movie ? "home.allMovies" : "home.allSeries"),
             query: ItemQuery(
                 includeItemTypes: [type],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 50,
-                fields: JellyfinEndpoint.homeRowFields
+                fields: .row
             ),
             cacheScope: homeTileScope(FilterCacheKey.Home.row(rowType.rawValue)),
             sortScope: sortScopeID.map { LibrarySortScope.homeRow(rowType.rawValue, scope: $0) },
@@ -792,7 +792,7 @@ struct HomeView: View {
               row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).limit ?? 0
         else { return nil }
         let library = JellyfinLibrary(
-            id: libraryID, name: row.libraryName ?? "", collectionType: "boxsets", imageTags: nil, serverID: row.serverID
+            id: libraryID, name: row.libraryName ?? "", type: .boxsets, serverID: row.serverID
         )
         return FilterDestination(
             title: library.name,
@@ -811,12 +811,12 @@ struct HomeView: View {
             title: tag.name,
             query: ItemQuery(
                 includeItemTypes: [.movie, .series],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 50,
                 genres: [tag.name],
                 // Mirrors precomputeGenreCaches, which pre-warms this exact cache key.
-                fields: JellyfinEndpoint.homeRowFields
+                fields: .row
             ),
             // Without a cache scope FilteredGridView.init falls to the empty-state branch with isLoading=true on every visit (the brief flash on opening a genre tile). Tag name is a stable enough key, once the session is in the scope: "Action" is the same name on every server.
             cacheScope: homeTileScope(FilterCacheKey.Home.genre(name: tag.name)),

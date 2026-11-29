@@ -159,6 +159,8 @@ targets:
     platform: tvOS
     sources:
       - path: SodaliteTopShelf
+      # One file from the app, so the mirror's reader and writer share the backend names.
+      - path: Sodalite/Domain/BackendKind.swift
     settings:
       base:
         INFOPLIST_FILE: SupportingFiles/SodaliteTopShelf-Info.plist

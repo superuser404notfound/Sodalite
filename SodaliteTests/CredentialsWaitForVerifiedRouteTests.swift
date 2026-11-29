@@ -371,15 +371,16 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
         let server = try #require(container.listKnownServers().first)
-        let client = container.makeSignInClient(for: server)
-        _ = await container.resolveSignInRoute(for: server, client: client)
+        let backend = container.makeSignInBackend(for: server)
+        let client = try #require((backend as? JellyfinBackend)?.client)
+        _ = await container.resolveSignInRoute(for: server, backend: backend)
         let gate = try #require(client.routeGate)
         #expect(gate.allows(internalURL))
 
         NotificationCenter.default.post(name: .networkPathWillChange, object: nil)
 
         #expect(!gate.allows(internalURL))
-        _ = await container.resolveSignInRoute(for: server, client: client)
+        _ = await container.resolveSignInRoute(for: server, backend: backend)
         #expect(gate.allows(internalURL))
     }
 

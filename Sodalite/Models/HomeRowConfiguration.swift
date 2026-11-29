@@ -143,10 +143,15 @@ struct HomeRowConfig: Codable, Sendable, Identifiable, Equatable {
     /// `.libraryLatest` only: scopes the Latest query and gives the row a stable identity across launches/server switches.
     var libraryID: String?
     var libraryName: String?
-    /// `.libraryLatest` collectionType ("movies"/"tvshows"); drives which item type the Latest query asks for.
+    /// `.libraryLatest` only: the library's raw collection type as the server sends it. Stored as is,
+    /// so a saved layout reads back unchanged; compare through `libraryType`.
     var collectionType: String?
     /// The user's own heading for the row, set in Customize Home. nil keeps the built-in title.
     var customTitle: String? = nil
+
+    nonisolated var libraryType: LibraryType {
+        collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) ?? .unknown
+    }
 
     /// Every row but the Trakt lists, which are several rows that each carry their list's own name.
     var isRenamable: Bool { type != .traktLists }
@@ -161,10 +166,10 @@ struct HomeRowConfig: Codable, Sendable, Identifiable, Equatable {
 
     /// Customize-list icon; `.libraryLatest` derives from collectionType so TV libraries don't get the "film" fallback (Sodalite#15).
     var systemImage: String {
-        if type == .libraryLatest, collectionType == "tvshows" {
+        if type == .libraryLatest, libraryType == .tvshows {
             return "tv"
         }
-        if type == .libraryLatest, collectionType == "boxsets" {
+        if type == .libraryLatest, libraryType == .boxsets {
             return HomeRowType.collections.systemImage
         }
         return type.systemImage
@@ -194,14 +199,14 @@ extension HomeRowConfig {
     /// row but the library's own folders in the server's order: a server that groups its collections
     /// into several such libraries (one per shelf) means each to be a shelf of its own, and the
     /// aggregated Collections row would pour all of them into one.
-    static let perLibraryLatestTypes: Set<String> = ["movies", "tvshows", "boxsets"]
+    static let perLibraryLatestTypes: Set<LibraryType> = [.movies, .tvshows, .boxsets]
 
     /// The aggregated row a per-library row splits its library out of.
-    static func aggregatedLatestRow(forCollectionType collectionType: String?) -> HomeRowType? {
-        switch collectionType {
-        case "movies": .latestMovies
-        case "tvshows": .latestShows
-        case "boxsets": .collections
+    static func aggregatedLatestRow(for type: LibraryType) -> HomeRowType? {
+        switch type {
+        case .movies: .latestMovies
+        case .tvshows: .latestShows
+        case .boxsets: .collections
         default: nil
         }
     }
@@ -222,27 +227,27 @@ extension HomeRowConfig {
         isFreshInstall: Bool = false
     ) -> [HomeRowConfig] {
         let latestLibs = libraries.filter {
-            perLibraryLatestTypes.contains($0.collectionType ?? "")
+            perLibraryLatestTypes.contains($0.libraryType)
         }
         let liveIDs = Set(latestLibs.map(\.id))
         let splitTypes = Set(
-            Dictionary(grouping: latestLibs) { $0.collectionType ?? "" }
+            Dictionary(grouping: latestLibs) { $0.libraryType }
                 .filter { $0.value.count > 1 }
                 .keys
         )
-        let splitLibs = latestLibs.filter { splitTypes.contains($0.collectionType ?? "") }
+        let splitLibs = latestLibs.filter { splitTypes.contains($0.libraryType) }
         let splitIDs = Set(splitLibs.map(\.id))
-        let hadCollectionRows = stored.contains { $0.type == .libraryLatest && $0.collectionType == "boxsets" }
+        let hadCollectionRows = stored.contains { $0.type == .libraryLatest && $0.libraryType == .boxsets }
 
-        var retiredEnabledTypes: Set<String> = []
+        var retiredEnabledTypes: Set<LibraryType> = []
         var result = stored.filter { config in
             guard config.type == .libraryLatest else { return true }
             guard let libraryID = config.libraryID else { return false }
             if splitIDs.contains(libraryID) { return true }
             // Retired for redundancy, not because the library vanished: hand the state over. A row
             // whose library is gone takes its content with it, so it hands over nothing.
-            if liveIDs.contains(libraryID), config.isEnabled, let type = config.collectionType {
-                retiredEnabledTypes.insert(type)
+            if liveIDs.contains(libraryID), config.isEnabled, config.collectionType != nil {
+                retiredEnabledTypes.insert(config.libraryType)
             }
             return false
         }
@@ -286,8 +291,8 @@ extension HomeRowConfig {
         }
 
         // After the append above, so the aggregated row is guaranteed to be there to switch on.
-        for collectionType in retiredEnabledTypes {
-            guard let rowType = aggregatedLatestRow(forCollectionType: collectionType),
+        for libraryType in retiredEnabledTypes {
+            guard let rowType = aggregatedLatestRow(for: libraryType),
                   let index = result.firstIndex(where: { $0.type == rowType })
             else { continue }
             result[index].isEnabled = true
@@ -299,8 +304,8 @@ extension HomeRowConfig {
         // for, and finding the fix behind Reset is not a reasonable ask. Latest rows stay opt-in.
         let collectionsOn = result.contains { $0.type == .collections && $0.isEnabled }
         if !hadCollectionRows, collectionsOn,
-           result.contains(where: { $0.type == .libraryLatest && $0.collectionType == "boxsets" }) {
-            return applyingSplitDefault(result, only: ["boxsets"])
+           result.contains(where: { $0.type == .libraryLatest && $0.libraryType == .boxsets }) {
+            return applyingSplitDefault(result, only: [.boxsets])
         }
         return result
     }
@@ -309,16 +314,22 @@ extension HomeRowConfig {
     /// standing where the aggregated row stood, and the aggregated row goes off. Mixing a second
     /// library into one shelf is what hid a TMDB Trending library inside Latest Movies (Discord,
     /// 2026-10-16). Only a fresh install and Reset apply it; a saved layout keeps its rows.
-    static func applyingSplitDefault(_ configs: [HomeRowConfig], only types: Set<String>? = nil) -> [HomeRowConfig] {
+    static func applyingSplitDefault(_ configs: [HomeRowConfig], only types: Set<LibraryType>? = nil) -> [HomeRowConfig] {
         let perLibrary = configs.filter { $0.type == .libraryLatest }
+        // Grouped by the stored string, not the enum: two unknown collection types stay apart, as
+        // they always did. Only the three types with an aggregated row ever split anyway.
         let splitTypes = Dictionary(grouping: perLibrary) { $0.collectionType ?? "" }
-            .filter { $0.value.count > 1 && (types?.contains($0.key) ?? true) }
+            .filter { group in
+                group.value.count > 1
+                    && (types?.contains(LibraryType(jellyfinCollectionType: group.key) ?? .unknown) ?? true)
+            }
             .keys
         guard !splitTypes.isEmpty else { return configs }
 
         var ordered = configs.sorted { $0.sortOrder < $1.sortOrder }
         for collectionType in splitTypes.sorted() {
-            guard let aggregate = aggregatedLatestRow(forCollectionType: collectionType) else { continue }
+            guard let libraryType = LibraryType(jellyfinCollectionType: collectionType),
+                  let aggregate = aggregatedLatestRow(for: libraryType) else { continue }
             let isSplitRow = { (config: HomeRowConfig) in
                 config.type == .libraryLatest && config.collectionType == collectionType
             }

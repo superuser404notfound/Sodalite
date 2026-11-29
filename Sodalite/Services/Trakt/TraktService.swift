@@ -622,9 +622,9 @@ final class TraktService {
         let profile = self.profile
         Task {
             do {
-                var query = ItemQuery(includeItemTypes: [.episode], sortBy: "SortName", limit: 10_000, fields: "")
+                var query = ItemQuery(includeItemTypes: [.episode], sort: [.title], limit: 10_000, fields: .minimal)
                 query.parentID = item.id
-                query.filters = ["IsPlayed"]
+                query.states = [.played]
                 let episodes = try await library.service.getItems(userID: library.userID, query: query).items
                 var bySeason: [Int: [TraktSyncBody.Show.Season.Episode]] = [:]
                 for episode in episodes where !episode.isVirtual && episode.userData?.played == true {

@@ -21,7 +21,7 @@ extension DependencyContainer {
             baseURL: { preferredURL(for: $0) }
         )
         // A secondary built just now holds its token until a pass has probed it (audit NET-201).
-        if sessionRegistry.participants.contains(where: { !$0.isActive && $0.client.routeGate?.isSettled == false }) {
+        if sessionRegistry.participants.contains(where: { !$0.isActive && $0.jellyfinClient?.routeGate?.isSettled == false }) {
             scheduleRouteResolve()
         }
         // Also when nothing changed: a logout cleared the slot, and the registry only reports change.
@@ -49,7 +49,7 @@ extension DependencyContainer {
 
     private func resolveSecondaryRoute(_ session: ServerSession, generation: UInt64) async {
         guard let server = session.server else { return }
-        let gate = session.client.routeGate
+        let gate = session.jellyfinClient?.routeGate
         let epoch = gate?.epoch ?? 0
         guard let resolved = await ServerRouteResolver.resolve(
             internalURL: server.internalURL,
@@ -79,7 +79,7 @@ extension DependencyContainer {
                 serverID: session.server?.id ?? activeUserID,
                 serverName: session.server?.name ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                libraryService: session.libraryService,
+                libraryService: session.backend.library,
                 isActive: session.isActive
             )
         }
@@ -155,22 +155,24 @@ extension DependencyContainer {
             SearchSource(
                 serverID: session.server?.id ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                itemService: session.itemService,
+                itemService: session.backend.items,
                 isActive: session.isActive
             )
         }
     }
 
-    /// Live TV's sources, active first.
+    /// Live TV's sources, active first. A server without Live TV is no source, as a probe that
+    /// finds no channel would decide anyway.
     func liveTVSources(activeUserID: String) -> [LiveTVSource] {
-        sessionRegistry.participants.map { session in
-            LiveTVSource(
+        sessionRegistry.participants.compactMap { session in
+            guard let liveTV = session.backend.liveTV else { return nil }
+            return LiveTVSource(
                 serverID: session.server?.id ?? "",
                 serverName: session.server?.name ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                liveTvService: session.liveTvService,
-                playbackService: session.playbackService,
-                itemService: session.itemService,
+                liveTvService: liveTV,
+                playbackService: session.backend.playback,
+                itemService: session.backend.items,
                 isActive: session.isActive
             )
         }
@@ -185,14 +187,15 @@ extension DependencyContainer {
 }
 
 extension DependencyContainer {
-    /// Music's sources, active first (Sodalite#85).
+    /// Music's sources, active first (Sodalite#85). A server without music is no source.
     func musicSources(activeUserID: String) -> [MusicSource] {
-        sessionRegistry.participants.map { session in
-            MusicSource(
+        sessionRegistry.participants.compactMap { session in
+            guard let music = session.backend.music else { return nil }
+            return MusicSource(
                 serverID: session.server?.id ?? "",
                 serverName: session.server?.name ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                musicService: session.musicService,
+                musicService: music,
                 isActive: session.isActive
             )
         }
@@ -206,15 +209,17 @@ extension DependencyContainer {
     }
 
     /// The service and user an album's or a track's own server answers with; the active profile's
-    /// for an item without a server stamp.
+    /// for an item without a server stamp. A server without music gets no user, so nothing is asked.
     func musicRoute(for item: JellyfinItem) -> (service: JellyfinMusicServiceProtocol, userID: String?) {
         let session = sessionRegistry.session(for: item)
-        return session.isActive ? (jellyfinMusicService, activeUserID) : (session.musicService, session.userID)
+        if session.isActive { return (jellyfinMusicService, activeUserID) }
+        guard let music = session.backend.music else { return (jellyfinMusicService, nil) }
+        return (music, session.userID)
     }
 
-    /// Jellyfin or Emby for the server an item came from (Sodalite#51).
-    func serverKind(for item: JellyfinItem) -> ServerKind {
-        sessionRegistry.session(forServerID: item.serverID).client.serverKind
+    /// What the server an item came from can do (Sodalite#51).
+    func capabilities(for item: JellyfinItem) -> BackendCapabilities {
+        sessionRegistry.session(forServerID: item.serverID).capabilities
     }
 
     // MARK: - Session-bound reports (audit LTM-201, LTM-R201)

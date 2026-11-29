@@ -19,16 +19,16 @@ enum VideoShuffleQueue {
         service: JellyfinLibraryServiceProtocol,
         userID: String
     ) async -> [JellyfinItem] {
-        var query = baseQuery ?? ItemQuery(fields: JellyfinEndpoint.detailFields)
+        var query = baseQuery ?? ItemQuery(fields: .detail)
         if let parentID { query.parentID = parentID }
         query.includeItemTypes = itemTypes
-        query.sortBy = "Random"
-        query.sortOrder = nil
+        query.sort = [.random]
+        query.direction = nil
         query.limit = limit
         query.startIndex = nil
         // Shuffle ignores the watch-status filter per the feature spec (Sodalite#17); what the
         // filter menu put there (favorites, continue watching) stays.
-        query.filters = withoutWatchFilter(query.filters)
+        query.states = withoutWatchFilter(query.states)
         // A library grid may defer collection grouping to the server (Sodalite#44); a collapsed BoxSet in the queue is not playable, so shuffle always takes the flat list.
         query.collapseBoxSetItems = false
         // A folder-browsed grid lists one level; its shuffle draws from the whole tree beneath it (Sodalite#180).
@@ -36,7 +36,7 @@ enum VideoShuffleQueue {
         // Never inherit the grid's card-sized field set: these items go to PlayerViewModel as they
         // are, including on auto-advance, and it reads chapters/trickplay/mediaStreams/mediaSources
         // straight off the queue entry (Sodalite#68).
-        query.fields = JellyfinEndpoint.detailFields
+        query.fields = .detail
         let response = try? await service.getItems(userID: userID, query: query)
         return response?.items ?? []
     }
@@ -56,14 +56,14 @@ enum VideoShuffleQueue {
     ) async -> [JellyfinItem] {
         var query = seriesQuery
         query.includeItemTypes = [.series]
-        query.sortBy = "Random"
-        query.sortOrder = nil
+        query.sort = [.random]
+        query.direction = nil
         query.limit = seriesSampleSize
         query.startIndex = nil
-        query.filters = withoutWatchFilter(query.filters)
+        query.states = withoutWatchFilter(query.states)
         query.collapseBoxSetItems = false
         query.recursive = true
-        query.fields = ""
+        query.fields = .minimal
         guard let series = try? await service.getItems(userID: userID, query: query).items,
               !series.isEmpty else { return [] }
         let perSeries = max(1, limit / series.count)
@@ -80,8 +80,7 @@ enum VideoShuffleQueue {
         return Array(episodes.shuffled().prefix(limit))
     }
 
-    private static func withoutWatchFilter(_ filters: [String]?) -> [String]? {
-        let kept = (filters ?? []).filter { $0 != "IsPlayed" && $0 != "IsUnplayed" }
-        return kept.isEmpty ? nil : kept
+    private static func withoutWatchFilter(_ states: Set<ItemStateFilter>) -> Set<ItemStateFilter> {
+        states.subtracting([.played, .unplayed])
     }
 }
