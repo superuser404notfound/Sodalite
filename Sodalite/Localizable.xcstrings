@@ -79843,6 +79843,328 @@
         }
       }
     },
+    "changelog.1_2_0.subPathDownloads.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahování ze serveru dostupného pod cestou, například example.com/jellyfin, už nepadá, když je potřeba soubor nejdřív převést."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download fra en server, der nås under en sti som example.com/jellyfin, fejler ikke længere, når filen først skal konverteres."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads von einem Server, der unter einem Pfad wie example.com/jellyfin erreichbar ist, schlagen nicht mehr fehl, wenn die Datei erst umgewandelt werden muss."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λήψεις από διακομιστή που προσεγγίζεται μέσω διαδρομής, όπως example.com/jellyfin, δεν αποτυγχάνουν πλέον όταν το αρχείο πρέπει πρώτα να μετατραπεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading from a server reached under a path, like example.com/jellyfin, no longer fails when the file has to be converted first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar desde un servidor al que se accede bajo una ruta, como example.com/jellyfin, ya no falla cuando el archivo hay que convertirlo primero."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataaminen palvelimelta, johon päästään polun kautta, kuten example.com/jellyfin, ei enää epäonnistu, kun tiedosto täytyy ensin muuntaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement depuis un serveur accessible sous un chemin, comme example.com/jellyfin, n’échoue plus quand le fichier doit d’abord être converti."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preuzimanje s poslužitelja dostupnog putem putanje, poput example.com/jellyfin, više ne ne uspijeva kada se datoteka prvo mora pretvoriti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az útvonal alatt elérhető szerverről, például example.com/jellyfin, a letöltés már nem hiúsul meg, ha a fájlt előbb át kell alakítani."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il download da un server raggiungibile sotto un percorso, come example.com/jellyfin, non fallisce più quando il file va prima convertito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "example.com/jellyfin のようにパス配下で公開されているサーバーからのダウンロードが、ファイルを先に変換する必要がある場合でも失敗しなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "example.com/jellyfin처럼 경로 아래에서 접속하는 서버에서 다운로드할 때, 파일을 먼저 변환해야 해도 더 이상 실패하지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlasting fra en server som nås under en sti, som example.com/jellyfin, feiler ikke lenger når filen først må konverteres."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaden van een server die onder een pad bereikbaar is, zoals example.com/jellyfin, mislukt niet meer als het bestand eerst moet worden omgezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobieranie z serwera dostępnego pod ścieżką, na przykład example.com/jellyfin, nie kończy się już błędem, gdy plik trzeba najpierw przekonwertować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar de um servidor acessado sob um caminho, como example.com/jellyfin, não falha mais quando o arquivo precisa ser convertido primeiro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir de um servidor acedido sob um caminho, como example.com/jellyfin, já não falha quando o ficheiro tem de ser convertido primeiro."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descărcarea de pe un server accesat sub o cale, precum example.com/jellyfin, nu mai eșuează când fișierul trebuie convertit mai întâi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка с сервера, доступного по вложенному пути, например example.com/jellyfin, больше не завершается ошибкой, если файл сначала нужно конвертировать."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sťahovanie zo servera dostupného pod cestou, napríklad example.com/jellyfin, už nezlyháva, keď treba súbor najprv skonvertovať."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedladdning från en server som nås under en sökväg, som example.com/jellyfin, misslyckas inte längre när filen först måste konverteras."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "example.com/jellyfin gibi bir yol altından erişilen bir sunucudan indirme, dosyanın önce dönüştürülmesi gerektiğinde artık başarısız olmuyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження із сервера, доступного за вкладеним шляхом, наприклад example.com/jellyfin, більше не завершується помилкою, якщо файл спершу потрібно конвертувати."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从通过子路径访问的服务器（如 example.com/jellyfin）下载时，即使文件需要先转换，也不再失败。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從透過子路徑存取的伺服器（如 example.com/jellyfin）下載時，即使檔案需要先轉換，也不再失敗。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.subPathDownloads.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahování za podcestou"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads bag en understi"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads hinter einem Unterpfad"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λήψεις πίσω από υποδιαδρομή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads behind a sub path"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargas tras una subruta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataukset aliosoitteen takaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargements derrière un sous-chemin"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preuzimanja iza podputanje"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letöltés alútvonal mögül"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download dietro un sottopercorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブパス配下のダウンロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하위 경로 뒤의 다운로드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastinger bak en understi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads achter een subpad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobieranie spod podścieżki"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads atrás de um subcaminho"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferências atrás de um subcaminho"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descărcări în spatele unei subcăi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузки за вложенным путём"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sťahovanie za podcestou"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedladdningar bakom en undersökväg"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt yolun arkasındaki indirmeler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження за вкладеним шляхом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子路径后的下载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子路徑後的下載"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.traditionalChinese.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -80161,6 +80483,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繁體中文字幕"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.transcodeGate.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V domácí síti se převedený stream nyní spustí až poté, co Sodalite potvrdí, že komunikuje s tvým serverem, stejně jako už to dělalo přímé přehrávání."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På dit hjemmenetværk starter en konverteret stream nu først, når Sodalite har bekræftet, at den taler med din server, som direkte afspilning allerede gjorde."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem Heimnetz startet ein umgewandelter Stream jetzt erst, nachdem Sodalite bestätigt hat, dass es mit deinem Server spricht, so wie es Direct Play schon tat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο οικιακό σου δίκτυο, ένα μετατρεπόμενο stream ξεκινά πλέον μόνο αφού το Sodalite επιβεβαιώσει ότι μιλά με τον διακομιστή σου, όπως έκανε ήδη η άμεση αναπαραγωγή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your home network, a converted stream now starts only after Sodalite has confirmed it is talking to your server, as direct play already did."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu red doméstica, una transmisión convertida ahora solo arranca cuando Sodalite ha confirmado que habla con tu servidor, como ya hacía la reproducción directa."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotiverkossasi muunnettu striimi alkaa nyt vasta, kun Sodalite on varmistanut puhuvansa palvelimesi kanssa, kuten suora toisto jo teki."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ton réseau local, un flux converti ne démarre désormais qu’une fois que Sodalite a confirmé qu’il parle bien à ton serveur, comme le faisait déjà la lecture directe."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na kućnoj mreži pretvoreni stream sada počinje tek nakon što Sodalite potvrdi da razgovara s tvojim poslužiteljem, kao što je već činila izravna reprodukcija."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az otthoni hálózaton az átalakított stream mostantól csak azután indul el, hogy a Sodalite megerősítette, hogy a te szerveroddal beszél, ahogy a közvetlen lejátszás már eddig is."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulla tua rete domestica, uno stream convertito ora parte solo dopo che Sodalite ha confermato di parlare con il tuo server, come già faceva la riproduzione diretta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームネットワークでは、変換ストリームは、ダイレクト再生と同じように、Sodalite がお使いのサーバーと通信していることを確認してから開始されるようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 네트워크에서는 직접 재생처럼, 변환된 스트림도 Sodalite가 내 서버와 통신 중임을 확인한 뒤에야 시작됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På hjemmenettverket ditt starter en konvertert strøm nå først etter at Sodalite har bekreftet at den snakker med serveren din, slik direkteavspilling allerede gjorde."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op je thuisnetwerk start een omgezette stream nu pas nadat Sodalite heeft bevestigd dat het met jouw server praat, zoals direct afspelen al deed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W sieci domowej konwertowany strumień startuje teraz dopiero po tym, jak Sodalite potwierdzi, że rozmawia z Twoim serwerem, tak jak robiło to już bezpośrednie odtwarzanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na sua rede doméstica, um stream convertido agora só começa depois que o Sodalite confirma que está falando com o seu servidor, como a reprodução direta já fazia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tua rede doméstica, um stream convertido só arranca agora depois de o Sodalite confirmar que está a falar com o teu servidor, como a reprodução direta já fazia."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În rețeaua ta de acasă, un flux convertit pornește acum abia după ce Sodalite a confirmat că vorbește cu serverul tău, așa cum făcea deja redarea directă."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В домашней сети конвертируемый поток теперь запускается только после того, как Sodalite подтвердит, что общается с вашим сервером, как это уже делало прямое воспроизведение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V domácej sieti sa prevedený stream teraz spustí až po tom, čo Sodalite potvrdí, že komunikuje s tvojím serverom, tak ako to už robilo priame prehrávanie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På ditt hemmanätverk startar en konverterad ström nu först när Sodalite har bekräftat att den pratar med din server, som direktuppspelning redan gjorde."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ev ağında, dönüştürülen bir akış artık doğrudan oynatmada olduğu gibi yalnızca Sodalite sunucunla konuştuğunu doğruladıktan sonra başlıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У домашній мережі конвертований потік тепер запускається лише після того, як Sodalite підтвердить, що спілкується з вашим сервером, як це вже робило пряме відтворення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家庭网络中，转码流现在会等 Sodalite 确认连接的是你的服务器后才开始，和直接播放一样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家用網路中，轉碼串流現在會等 Sodalite 確認連線的是你的伺服器後才開始，和直接播放一樣。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.transcodeGate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převedené streamy čekají na kontrolu serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konverterede streams venter på servertjekket"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgewandelte Streams warten auf die Serverprüfung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μετατρεπόμενα streams περιμένουν τον έλεγχο του διακομιστή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converted streams wait for the server check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las transmisiones convertidas esperan la comprobación del servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muunnetut striimit odottavat palvelimen tarkistusta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les flux convertis attendent la vérification du serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretvoreni streamovi čekaju provjeru poslužitelja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az átalakított streamek megvárják a szerverellenőrzést"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli stream convertiti attendono il controllo del server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変換ストリームはサーバー確認を待つように"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변환된 스트림은 서버 확인을 기다립니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konverterte strømmer venter på servertjekken"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omgezette streams wachten op de servercontrole"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konwertowane strumienie czekają na sprawdzenie serwera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streams convertidos esperam a verificação do servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streams convertidos esperam pela verificação do servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluxurile convertite așteaptă verificarea serverului"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертируемые потоки ждут проверки сервера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prevedené streamy čakajú na kontrolu servera"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konverterade strömmar väntar på serverkontrollen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dönüştürülen akışlar sunucu kontrolünü bekliyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертовані потоки чекають на перевірку сервера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转码流会等待服务器验证"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉碼串流會等待伺服器驗證"
           }
         }
       }
