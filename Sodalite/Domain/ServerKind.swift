@@ -24,10 +24,6 @@ nonisolated enum ServerKind: String, Codable, Sendable, Hashable {
         return .jellyfin
     }
 
-    /// The viewer's own 0 to 10 score (Sodalite#48). Emby 4.10.2 accepts a `Rating` write and a like,
-    /// but neither ever comes back in UserData (measured), so on Emby the button would only lie.
-    var supportsUserRating: Bool { self == .jellyfin }
-
     var displayName: String {
         switch self {
         case .jellyfin: "Jellyfin"

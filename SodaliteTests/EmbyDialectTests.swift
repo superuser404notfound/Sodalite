@@ -115,12 +115,6 @@ struct EmbyDialectTests {
         #expect(merged["PlayedPercentage"] == nil)
     }
 
-    @Test("Emby has no personal rating to show")
-    func rating() {
-        #expect(ServerKind.jellyfin.supportsUserRating)
-        #expect(!ServerKind.emby.supportsUserRating)
-    }
-
     // MARK: Markers and chapters
 
     @Test("intro and credits markers become skip segments")

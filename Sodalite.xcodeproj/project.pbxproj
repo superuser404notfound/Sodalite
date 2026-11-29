@@ -396,6 +396,7 @@
 		246FA071154CEB612A61B636 /* DownloadPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3512C10C68809E763C731719 /* DownloadPlanner.swift */; };
 		248679675CF7B4C617B19C4A /* ViewConditional.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC9442A4D4AD7B3F96516B3 /* ViewConditional.swift */; };
 		24A23FB39A9EB29464FDD985 /* GuardianPINRecoveryCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 497B7BADCDE76F771616D13D /* GuardianPINRecoveryCandidates.swift */; };
+		24B8B9C56D47957B0A084E68 /* BackendCapabilitiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6E106DC4C480628C5F69DA /* BackendCapabilitiesTests.swift */; };
 		24D7D3AA07E19AECAF1F7146 /* LibraryFilterValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390D223200E97B1A6B72745E /* LibraryFilterValues.swift */; };
 		24DD8A1A57FADDE14E0D3343 /* HorizontalMediaRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7501601A2864C83A34FEEB88 /* HorizontalMediaRow.swift */; };
 		2567386EADBABB28A6BEBD7B /* GuardianPINRecoveryCandidatesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA60D8A55CE7A835EEAB00EF /* GuardianPINRecoveryCandidatesTests.swift */; };
@@ -790,6 +791,7 @@
 		4CA65A8E6AC08B3BDBB0FFA6 /* PrefetchedPlaybackInfoQualityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0A396658C255FB9EA66913 /* PrefetchedPlaybackInfoQualityTests.swift */; };
 		4CABF5A9EF1F5B7019A3FE38 /* LogTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A3CE174D07975F74B21F10 /* LogTap.swift */; };
 		4CC51E031DB22FE9352BAC85 /* SeerrNotificationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA2D320AE52671C5BC612F3 /* SeerrNotificationPreferences.swift */; };
+		4CDCE845BCC771DDD8F77900 /* JellyfinCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96958141AD23861647A57338 /* JellyfinCapabilities.swift */; };
 		4CEAA65DE89D5E94CA5F1942 /* ParticipantPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436766093C62BD0B74176861 /* ParticipantPlannerTests.swift */; };
 		4D070CC40766FA263DCED1A6 /* ImageAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9903945CC1B8F03EC2462EE /* ImageAuth.swift */; };
 		4D0C2882C3D6B0443E961F02 /* SeerrServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52B58D4E42BF82C030A8DA2 /* SeerrServer.swift */; };
@@ -827,6 +829,7 @@
 		505A63B23F5DC6F5960ACD98 /* NowPlayingWakeSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653E7EF00474F38C86221991 /* NowPlayingWakeSink.swift */; };
 		50AC05242DDAD481A91E524E /* LiveRailGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABD54A37321E5D6A5380099 /* LiveRailGeometryTests.swift */; };
 		50B0DE32838542C6D6797F1B /* DownloadSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3A6351BB0A42F10CFFCD27 /* DownloadSettingsView.swift */; };
+		50CD4F3EA2D23A31C648D7D8 /* BackendCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608D177C398E511C6F8BE80A /* BackendCapabilities.swift */; };
 		50DABB905931A0EAD2E05874 /* PersonDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D481025E8D5A533316EE52A1 /* PersonDetailViewModel.swift */; };
 		51273E26BF398AF58865A9C6 /* LogExportPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186423150D25793975716259 /* LogExportPage.swift */; };
 		5135BB5FABAEAD27031166C6 /* GuardianPINCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = A215171E4C39FDCBB7719619 /* GuardianPINCrypto.swift */; };
@@ -1524,6 +1527,7 @@
 		961258362B2611952B42E0A8 /* StableTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D7377FE2EE2770A0460BA8 /* StableTap.swift */; };
 		96297A7AA8F4768B321974E1 /* ServerKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169C27DAF363BA963A0E0801 /* ServerKind.swift */; };
 		962BB4B442E4F165EA5D8317 /* CloudArrivalRestorePolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13F9EEF413B9E29120B1755B /* CloudArrivalRestorePolicyTests.swift */; };
+		965BCB2BA6BBCC4AC3D1CC53 /* JellyfinCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96958141AD23861647A57338 /* JellyfinCapabilities.swift */; };
 		96720342DDEC4A60FDDA0ABB /* DependencyContainer+Downloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238F4A8D6BE8EEF69C700C1C /* DependencyContainer+Downloads.swift */; };
 		9680CA5E54E6FF4FFD6A80AF /* ServerTwins.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE6C742E02EBBE1CB83F652 /* ServerTwins.swift */; };
 		96A3D146A758D14061FDF5F0 /* DetailSecondaryInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4AB0E8D4D9D9CE9852E8DF8 /* DetailSecondaryInfo.swift */; };
@@ -2199,6 +2203,7 @@
 		DA8411911BFB2CB814D28D2B /* LaunchTrackPickTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA1A913821131C24E320DB5 /* LaunchTrackPickTests.swift */; };
 		DA952AF59583AAB0848BE23A /* CollectionRowLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0613EB05E644E087EF39C207 /* CollectionRowLayoutTests.swift */; };
 		DA9CAB11FBF9487928E256D0 /* ItemFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD44EE1210432A7481C49C4 /* ItemFields.swift */; };
+		DA9F4E545C1A312F555D8807 /* BackendCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608D177C398E511C6F8BE80A /* BackendCapabilities.swift */; };
 		DACB952FDB305C67E7D693A5 /* PlayerNoticeBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9A5495C7680F383A85DFE5 /* PlayerNoticeBanner.swift */; };
 		DACF32FFB7DE70DC73073A45 /* PlayerTrackDropdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8630F13AD6A7B6C4F5C33E /* PlayerTrackDropdown.swift */; };
 		DAF8E5C0E78BFADFD26D25EF /* GenreTilePickTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71969467EA10A75E7F5F87A3 /* GenreTilePickTests.swift */; };
@@ -2469,12 +2474,14 @@
 		F4CE208D249B086EA508AAA4 /* ServerSessionEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7866B723A81DDA4953A50B3 /* ServerSessionEnvironmentTests.swift */; };
 		F4D5CE6F24D47AA32651E03F /* HomeViewModel+Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B72371460030EB19A5DC39F /* HomeViewModel+Rows.swift */; };
 		F50629B6BEC97F1C7303F15A /* ProfileHomeStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61534B9E3CAE690951CEB703 /* ProfileHomeStoreTests.swift */; };
+		F507B1DEFAAE11327A3E3F89 /* JellyfinCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96958141AD23861647A57338 /* JellyfinCapabilities.swift */; };
 		F50872F7E5C58ABEB8FC67A1 /* SeerrMediaCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C70C69CE2B4D51320E884C /* SeerrMediaCard.swift */; };
 		F517D12411E0A5F7484EF17F /* PosterBadgeOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01696A03EAD1FC14EEA5F35 /* PosterBadgeOverlay.swift */; };
 		F529D9DFA1CD12E929C2C729 /* MediaCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 231D308F2B70E534C8F04447 /* MediaCard.swift */; };
 		F52B009295674B06AF509201 /* ImageLoadLadderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6AE703C0A166EA3C902E85 /* ImageLoadLadderTests.swift */; };
 		F57D0A815DDC080BDCE63F53 /* SeerrCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78986EB0B976522A915FD22B /* SeerrCollection.swift */; };
 		F584FC077EFD2EF5470693CE /* StatusPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0C5262F5963EF5C89A22A1 /* StatusPill.swift */; };
+		F58BAFE553369D96CD61FE77 /* BackendCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608D177C398E511C6F8BE80A /* BackendCapabilities.swift */; };
 		F592F86796861116F4A54963 /* HomeRowConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168C9C4EDD234AD97BFA1D96 /* HomeRowConfiguration.swift */; };
 		F5CADD2FBD40B1E2F7732AF1 /* DependencyContainer+Trakt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95CB3CEA8F662B8CEAA9AC7 /* DependencyContainer+Trakt.swift */; };
 		F5CDEDC98BD374716A2F516D /* ServerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05FF54C47743C8E0878832B3 /* ServerSession.swift */; };
@@ -3081,6 +3088,7 @@
 		5E2509512DE5F3DD304BACE8 /* PlayerErrorFocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerErrorFocusTests.swift; sourceTree = "<group>"; };
 		5E3B4163B93AAAB2AC8BD894 /* MyRequestsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRequestsModels.swift; sourceTree = "<group>"; };
 		5E3E9F1FC8C17D4465BA1132 /* GuideAxis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideAxis.swift; sourceTree = "<group>"; };
+		5E6E106DC4C480628C5F69DA /* BackendCapabilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendCapabilitiesTests.swift; sourceTree = "<group>"; };
 		5E7DA37325C6DAACB5C42086 /* SidebarRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRail.swift; sourceTree = "<group>"; };
 		5E8136D19ED8A02F5CA7A904 /* JellyfinPasswordAdoptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinPasswordAdoptionTests.swift; sourceTree = "<group>"; };
 		5E97880F967A329D4C748338 /* RememberedSeerrSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RememberedSeerrSession.swift; sourceTree = "<group>"; };
@@ -3093,6 +3101,7 @@
 		60205B666CCE844275012AB4 /* PlayerSessionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSessionStateTests.swift; sourceTree = "<group>"; };
 		6026A54BB12475741F988832 /* HomeMerger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeMerger.swift; sourceTree = "<group>"; };
 		604F845AC7E6891F45117119 /* JellyfinAuthResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinAuthResponse.swift; sourceTree = "<group>"; };
+		608D177C398E511C6F8BE80A /* BackendCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendCapabilities.swift; sourceTree = "<group>"; };
 		60C5E3F51875B4DD3DE2B2AC /* RedirectPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedirectPolicyTests.swift; sourceTree = "<group>"; };
 		6103321F2E25924263193999 /* DiscoveryProbeRace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryProbeRace.swift; sourceTree = "<group>"; };
 		614E28A7002618314BCD6123 /* CertificateTrustFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificateTrustFailure.swift; sourceTree = "<group>"; };
@@ -3349,6 +3358,7 @@
 		961E6A3B7932ED4F14791880 /* SeerrLibraryDedupeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrLibraryDedupeTests.swift; sourceTree = "<group>"; };
 		9623313C1149761C270A5552 /* HDR10PlusProbeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HDR10PlusProbeStore.swift; sourceTree = "<group>"; };
 		964D87B3751E5E786DE9A1A7 /* LibraryGridFieldsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryGridFieldsTests.swift; sourceTree = "<group>"; };
+		96958141AD23861647A57338 /* JellyfinCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinCapabilities.swift; sourceTree = "<group>"; };
 		96C22420A548F6C0072EBCC1 /* LiveRailChromeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRailChromeTests.swift; sourceTree = "<group>"; };
 		96DEE022060CA00DACCEFDD6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		96E9BCF980E52BB93981B79A /* ProfileSettingsRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSettingsRegistryTests.swift; sourceTree = "<group>"; };
@@ -4185,6 +4195,7 @@
 				DE46251D3E90AB177A1A44B7 /* AudioDelayTests.swift */,
 				5233EFDA726F3855AD326160 /* AudioShapingSettingsTests.swift */,
 				319871CEDEF5EBA6EFCF4C63 /* AuthDefaultProfilePinTests.swift */,
+				5E6E106DC4C480628C5F69DA /* BackendCapabilitiesTests.swift */,
 				97E3CAAF7F7D2AEAC972431F /* BackendKindTests.swift */,
 				77633DFD5621FD5A146A1671 /* BackgroundMotionPolicyTests.swift */,
 				588112BFC0A31A2AA0D4CD08 /* BackgroundPickerLayoutTests.swift */,
@@ -4726,6 +4737,7 @@
 		2CC5F46102B1DFAA7EA53E1F /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				608D177C398E511C6F8BE80A /* BackendCapabilities.swift */,
 				9ED12B2DB1C1CC869D57F7EF /* BackendKind.swift */,
 				ADD44EE1210432A7481C49C4 /* ItemFields.swift */,
 				6EC9C6AC88B798FEB8FD8829 /* ItemSort.swift */,
@@ -4941,6 +4953,7 @@
 				799C780420B76F78FF39FB8E /* EmbyDialect.swift */,
 				254275C1E280A7C5F76AF46B /* EmbyNextUp.swift */,
 				C6816E694E53867338EFE022 /* JellyfinAuthService.swift */,
+				96958141AD23861647A57338 /* JellyfinCapabilities.swift */,
 				30054886AC1EA2FB89F726E1 /* JellyfinClient.swift */,
 				15F5E49366BD3654B8E34AB1 /* JellyfinEndpoints.swift */,
 				576EBABE503B7E8AE24B36A9 /* JellyfinFieldEncoding.swift */,
@@ -5896,6 +5909,7 @@
 				08203A851833AC0203930F8F /* AudioShapingSettings.swift in Sources */,
 				8D8D5F5E6F5428C71332EE16 /* AuthPreferences.swift in Sources */,
 				C722DB2F670CB77987EF6D07 /* BackCommand.swift in Sources */,
+				DA9F4E545C1A312F555D8807 /* BackendCapabilities.swift in Sources */,
 				B8F70899F59AB93A71CBC8B2 /* BackendKind.swift in Sources */,
 				E89123312513DC196EC3728A /* BackgroundMotionPolicy.swift in Sources */,
 				89DC817944593738F3CC4280 /* BackgroundPickerView.swift in Sources */,
@@ -6087,6 +6101,7 @@
 				22C6D797EC18F6CEFE4123D0 /* JSONValue.swift in Sources */,
 				B7240ED53B689C5E69362880 /* JellyfinAuthResponse.swift in Sources */,
 				E8BCCFE5E1D28534B43FBCBF /* JellyfinAuthService.swift in Sources */,
+				F507B1DEFAAE11327A3E3F89 /* JellyfinCapabilities.swift in Sources */,
 				2BC4D2CD01F1D21815D81B75 /* JellyfinClient.swift in Sources */,
 				3C74E1DD5264985A75540EA4 /* JellyfinDownloadBackend.swift in Sources */,
 				A8D44B7A0D134EDD8BF2B01C /* JellyfinEndpoints.swift in Sources */,
@@ -6566,6 +6581,7 @@
 				287762F098478E650E4CEDE0 /* AudioShapingSettings.swift in Sources */,
 				9D8F177619267AE8785EC722 /* AuthPreferences.swift in Sources */,
 				2E14F0A2C763C89F1B16BE02 /* BackCommand.swift in Sources */,
+				F58BAFE553369D96CD61FE77 /* BackendCapabilities.swift in Sources */,
 				DD246EC362059967EFFE2DD5 /* BackendKind.swift in Sources */,
 				CB816A3368A0F3FECEF84C84 /* BackgroundMotionPolicy.swift in Sources */,
 				6812A22EB3301759F0492FD7 /* BackgroundPickerView.swift in Sources */,
@@ -6763,6 +6779,7 @@
 				4115318BCC4798788C59F3C7 /* JSONValue.swift in Sources */,
 				1343F44728A96BD5EA2E3A49 /* JellyfinAuthResponse.swift in Sources */,
 				A3116B34BCC0E54B4AE56197 /* JellyfinAuthService.swift in Sources */,
+				965BCB2BA6BBCC4AC3D1CC53 /* JellyfinCapabilities.swift in Sources */,
 				2635E47F9306E75BC4226AA0 /* JellyfinClient.swift in Sources */,
 				95B1357F553010F9DE48CDE1 /* JellyfinDownloadBackend.swift in Sources */,
 				6885A0628F82A06ED9187B9F /* JellyfinEndpoints.swift in Sources */,
@@ -7260,6 +7277,7 @@
 				54842FA0FD986B36F87FA7B3 /* AudioDelayTests.swift in Sources */,
 				573DEEAACFAA6E4B63237478 /* AudioShapingSettingsTests.swift in Sources */,
 				2707A7F7EDBB9D8DE8E44152 /* AuthDefaultProfilePinTests.swift in Sources */,
+				24B8B9C56D47957B0A084E68 /* BackendCapabilitiesTests.swift in Sources */,
 				309ADC819E3B4F35373E5272 /* BackendKindTests.swift in Sources */,
 				0945B38B940B620593F6D76C /* BackgroundMotionPolicyTests.swift in Sources */,
 				CF4EC28EDB43B31A93892C1A /* BackgroundPickerLayoutTests.swift in Sources */,
@@ -7787,6 +7805,7 @@
 				C890F59A6894CA7433152CD1 /* AudioShapingSettings.swift in Sources */,
 				7DE057BFC94CB03E34FDEBAA /* AuthPreferences.swift in Sources */,
 				89802903A96259A11AD50437 /* BackCommand.swift in Sources */,
+				50CD4F3EA2D23A31C648D7D8 /* BackendCapabilities.swift in Sources */,
 				7250031D5304AD964D06F2C8 /* BackendKind.swift in Sources */,
 				C7484CC6ECEF7365D4765AE4 /* BackgroundMotionPolicy.swift in Sources */,
 				32FAF2DA394EF114FB09A5A6 /* BackgroundPickerView.swift in Sources */,
@@ -7978,6 +7997,7 @@
 				D7887FCCEBCA1A51A8BB7290 /* JSONValue.swift in Sources */,
 				2DA60A67217E7F2E5E9C1633 /* JellyfinAuthResponse.swift in Sources */,
 				65A8AB9EAD2EF306391B3A43 /* JellyfinAuthService.swift in Sources */,
+				4CDCE845BCC771DDD8F77900 /* JellyfinCapabilities.swift in Sources */,
 				89A90FC2FC2381EEA790E1A2 /* JellyfinClient.swift in Sources */,
 				5C622CF35DBA3A1C5FA22047 /* JellyfinDownloadBackend.swift in Sources */,
 				2882C019C25053A6D0D711BD /* JellyfinEndpoints.swift in Sources */,

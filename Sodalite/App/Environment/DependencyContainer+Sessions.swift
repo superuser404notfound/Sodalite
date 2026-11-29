@@ -212,9 +212,14 @@ extension DependencyContainer {
         return session.isActive ? (jellyfinMusicService, activeUserID) : (session.musicService, session.userID)
     }
 
-    /// Jellyfin or Emby for the server an item came from (Sodalite#51).
-    func serverKind(for item: JellyfinItem) -> ServerKind {
-        sessionRegistry.session(forServerID: item.serverID).client.serverKind
+    /// What the server an item came from can do (Sodalite#51).
+    func capabilities(for item: JellyfinItem) -> BackendCapabilities {
+        sessionRegistry.session(forServerID: item.serverID).capabilities
+    }
+
+    /// For a screen that has a server and no item yet, such as the sign-in form.
+    func capabilities(for server: JellyfinServer) -> BackendCapabilities {
+        JellyfinCapabilities.for(server.kind)
     }
 
     // MARK: - Session-bound reports (audit LTM-201, LTM-R201)

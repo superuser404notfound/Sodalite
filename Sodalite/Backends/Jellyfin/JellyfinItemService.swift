@@ -161,9 +161,9 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
     }
 
     func setRating(userID: String, itemID: String, rating: Double?) async throws {
-        // Emby stores no readable rating (see ServerKind.supportsUserRating); a write would only
+        // Emby stores no readable rating (see JellyfinCapabilities); a write would only
         // cost a full UserData round trip for nothing.
-        guard client.serverKind.supportsUserRating else { return }
+        guard JellyfinCapabilities.for(client.serverKind).userRating else { return }
         guard let rating else {
             try await client.request(endpoint: JellyfinEndpoint.clearUserRating(itemID: itemID, userID: userID))
             return

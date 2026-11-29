@@ -72,6 +72,9 @@ final class ServerSession {
         )
     }
 
+    /// Read off the client's kind each time, so a kind detected after the session was built shows.
+    var capabilities: BackendCapabilities { JellyfinCapabilities.for(client.serverKind) }
+
     /// Loads `user` once; a server that is away gets asked again on the next refresh or route probe.
     func loadUserIfNeeded() async {
         guard !isActive, user == nil,

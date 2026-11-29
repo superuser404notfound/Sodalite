@@ -259,7 +259,7 @@ struct MovieDetailView: View {
             guard let itemID = note.userInfo?[PlaybackEndKey.itemID] as? String,
                   let vm = viewModel, itemID == vm.item.id, vm.item.type == .movie,
                   vm.rating == nil,
-                  dependencies.serverKind(for: vm.item).supportsUserRating,
+                  dependencies.capabilities(for: vm.item).userRating,
                   dependencies.playbackPreferences.askForRatingAfterMovie else { return }
             ratingPromptAfterPlayer = RatingPrompt(itemID: itemID, title: vm.item.name)
         }
@@ -878,7 +878,7 @@ struct MovieDetailView: View {
             .focused($focusedAction, equals: .watched)
 
             // Sodalite#48: the viewer's own score, Jellyfin's UserData.Rating, so Scrob and the like see it.
-            if dependencies.serverKind(for: vm.item).supportsUserRating {
+            if dependencies.capabilities(for: vm.item).userRating {
                 GlassActionButton(
                     title: vm.rating == nil ? "detail.rate" : "detail.rating",
                     systemImage: vm.rating == nil ? "star" : "star.fill",

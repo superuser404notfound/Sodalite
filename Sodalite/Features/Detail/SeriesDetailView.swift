@@ -1255,7 +1255,7 @@ struct SeriesDetailView: View {
             }
 
             // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
-            if !isShowingEpisode, dependencies.serverKind(for: vm.item).supportsUserRating {
+            if !isShowingEpisode, dependencies.capabilities(for: vm.item).userRating {
                 GlassActionButton(
                     title: vm.rating == nil ? "detail.rate" : "detail.rating",
                     systemImage: vm.rating == nil ? "star" : "star.fill",
@@ -1311,7 +1311,7 @@ struct SeriesDetailView: View {
                 )
                 .focused($focusedAction, equals: .watched)
 
-                if dependencies.serverKind(for: ep).supportsUserRating {
+                if dependencies.capabilities(for: ep).userRating {
                     GlassActionButton(
                         title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
                         systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
@@ -1640,7 +1640,7 @@ struct SeriesDetailView: View {
             )
         }
 
-        if dependencies.serverKind(for: episode).supportsUserRating {
+        if dependencies.capabilities(for: episode).userRating {
             Button {
                 ratingPrompt = RatingPrompt(itemID: episode.id)
             } label: {
