@@ -111,10 +111,3 @@ extension JellyfinLibrary {
         self.init(id: id, name: name, collectionType: type.jellyfinCollectionType, imageTags: imageTags, serverID: serverID)
     }
 }
-
-extension GuideFilter {
-    /// What the server is asked for. Two filters with equal items share one fetched channel list.
-    var queryItems: [URLQueryItem] {
-        favoritesOnly ? [URLQueryItem(name: "IsFavorite", value: "true")] : []
-    }
-}

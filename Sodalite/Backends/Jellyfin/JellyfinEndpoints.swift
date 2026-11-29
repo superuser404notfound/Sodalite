@@ -496,7 +496,7 @@ enum JellyfinEndpoint: APIEndpoint {
                 // Server-side favorite sorting (via UserData IsFavorite) keeps StartIndex pagination + incremental diffing intact, which a client re-sort would break.
                 URLQueryItem(name: "EnableUserData", value: "true"),
                 URLQueryItem(name: "EnableFavoriteSorting", value: "true"),
-            ] + filter.queryItems
+            ] + JellyfinLiveTvEncoding.queryItems(for: filter)
 
         case .liveTvPrograms(let channelIDs, let userID, let minEnd, let maxStart):
             // Local formatter: ISO8601DateFormatter isn't Sendable so can't be a shared static; these requests are low-frequency.

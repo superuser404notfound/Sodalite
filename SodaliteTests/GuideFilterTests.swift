@@ -15,19 +15,19 @@ struct GuideFilterTests {
     /// no channel carries (#201). Sending them changed nothing but the reader's expectations.
     @Test("the default filter sends nothing, kind and category are narrowed on the client")
     func defaultFilter() {
-        #expect(GuideFilter.default.queryItems.isEmpty)
+        #expect(JellyfinLiveTvEncoding.queryItems(for: .default).isEmpty)
         #expect(GuideFilter.default.isDefault)
         var filter = GuideFilter.default
         filter.kind = .radio
         filter.category = .sports
-        #expect(filter.queryItems.isEmpty)
+        #expect(JellyfinLiveTvEncoding.queryItems(for: filter).isEmpty)
     }
 
     /// The Live TV tab gate asks "does this server have channels at all". Narrowing that probe to
     /// TV would hide the whole tab from a server whose tuners are radio only.
     @Test("the any filter admits every kind")
     func anyFilter() {
-        #expect(GuideFilter.any.queryItems.isEmpty)
+        #expect(JellyfinLiveTvEncoding.queryItems(for: .any).isEmpty)
         #expect(!GuideFilter.any.isDefault)
         #expect(GuideFilter.any.admits(kindOf: channel(type: "Radio")))
         #expect(GuideFilter.any.admits(kindOf: channel(type: "TV")))
@@ -37,8 +37,8 @@ struct GuideFilterTests {
     func favorites() {
         var filter = GuideFilter.default
         filter.favoritesOnly = true
-        #expect(value(filter.queryItems, "IsFavorite") == "true")
-        #expect(filter.queryItems.count == 1)
+        #expect(value(JellyfinLiveTvEncoding.queryItems(for: filter), "IsFavorite") == "true")
+        #expect(JellyfinLiveTvEncoding.queryItems(for: filter).count == 1)
         #expect(!filter.isDefault)
     }
 

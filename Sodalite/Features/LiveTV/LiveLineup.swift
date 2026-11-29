@@ -107,7 +107,7 @@ final class LiveLineup {
 
     func apply(filter newFilter: GuideFilter) async {
         guard newFilter != filter else { return }
-        let refetch = newFilter.queryItems != filter.queryItems
+        let refetch = newFilter.serverScope != filter.serverScope
         filter = newFilter
         if refetch {
             async let resolved: Void = categories.apply(newFilter.category)
