@@ -1,8 +1,8 @@
 import Foundation
 
-/// One server's API as the app sees it: the services a session reads through, plus what the
-/// server can do. The service protocols still carry Jellyfin names in Plan 1; Plan 2 renames
-/// them together with the model they return.
+/// One server's API as the app sees it. It holds the services a session reads through, plus what
+/// the server can do. The service protocols still carry Jellyfin names until the item model is
+/// neutral, and then they are renamed together with the model they return.
 @MainActor
 protocol MediaBackend: AnyObject {
     var kind: BackendKind { get }

@@ -49,7 +49,7 @@ nonisolated enum JellyfinQueryEncoding {
         return values.isEmpty ? nil : values.joined(separator: ",")
     }
 
-    /// `VideoTypes`: the disc kinds only, the resolution choices go out as their own flags.
+    /// `VideoTypes` carries the disc kinds only. The resolution choices go out as their own flags.
     static func videoTypes(_ types: Set<LibraryVideoTypeFilter>) -> String? {
         let values = LibraryVideoTypeFilter.allCases.filter(types.contains).compactMap { type -> String? in
             switch type {

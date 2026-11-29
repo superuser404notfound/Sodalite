@@ -23,7 +23,7 @@ struct SharedSessionMirrorTests {
         #expect(secondary.isEmby == true)
     }
 
-    /// A newer app writing a backend an older reader does not know: the unknown string must not
+    /// A newer app writing a backend an older reader does not know. The unknown string must not
     /// blank the shelf. (The reverse, an old extension reading a new slot, is plain Codable
     /// ignoring the extra key.)
     @Test func unknownBackendStillDecodesAsJellyfin() throws {
@@ -37,18 +37,18 @@ struct SharedSessionMirrorTests {
         #expect(sessions.secondaries.first?.backend == .jellyfin)
     }
 
-    @Test func newMirrorWritesBothFields() throws {
+    @Test func jellyfinAndEmbySlotsCarryNoBackendKey() throws {
         let url = URL(string: "http://emby.lan:8096")!
         let emby = try #require(SharedSessionMirror.encodedPayload(
             serverURL: url, userID: "u1", accessToken: "t", isEmby: true, backend: .jellyfin))
         let embyJSON = try #require(JSONSerialization.jsonObject(with: emby) as? [String: Any])
-        #expect(embyJSON["backend"] as? String == "jellyfin")
+        #expect(embyJSON["backend"] == nil)
         #expect(embyJSON["isEmby"] as? Bool == true)
 
         let jelly = try #require(SharedSessionMirror.encodedPayload(
             serverURL: url, userID: "u1", accessToken: "t", isEmby: false, backend: .jellyfin))
         let jellyJSON = try #require(JSONSerialization.jsonObject(with: jelly) as? [String: Any])
-        #expect(jellyJSON["backend"] as? String == "jellyfin")
+        #expect(jellyJSON["backend"] == nil)
         #expect(jellyJSON["isEmby"] == nil)
 
         // And the extension's reader takes what the writer wrote.
@@ -57,11 +57,18 @@ struct SharedSessionMirrorTests {
         #expect(SharedSession.decode(jelly)?.backend == .jellyfin)
     }
 
-    @Test func participantMemberWritesBackend() throws {
+    /// Every backend is Jellyfin today, so the field is pinned at the payload level.
+    @Test func aNamedBackendRoundTripsThroughSlotAndMember() throws {
+        let slot = try JSONEncoder().encode(SharedSessionMirror.Payload(
+            serverURL: "http://s.lan:1", userID: "u", accessToken: "t", backend: "silo"))
+        #expect(SharedSession.decode(slot)?.backend == .silo)
+
         let member = ShelfParticipants.Member(serverID: "s", serverURL: "http://b.lan:1", userID: "u",
-                                              accessToken: "t", isEmby: nil, backend: "jellyfin")
-        let data = try JSONEncoder().encode(ShelfParticipants(activeUserID: "a", secondaries: [member]))
-        let decoded = try JSONDecoder().decode(ShelfParticipants.self, from: data)
-        #expect(decoded.secondaries.first?.backend == "jellyfin")
+                                              accessToken: "t", isEmby: nil, backend: "silo")
+        let data = try JSONEncoder().encode(ShelfParticipants(activeUserID: "u", secondaries: [member]))
+        let participants = try JSONDecoder().decode(ShelfParticipants.self, from: data)
+        let active = try #require(SharedSession.decode(slot))
+        let sessions = ShelfSessions(active: active, participants: participants)
+        #expect(sessions.secondaries.first?.backend == .silo)
     }
 }

@@ -222,11 +222,6 @@ extension DependencyContainer {
         sessionRegistry.session(forServerID: item.serverID).capabilities
     }
 
-    /// For a screen that has a server and no item yet, such as the sign-in form.
-    func capabilities(for server: JellyfinServer) -> BackendCapabilities {
-        JellyfinCapabilities.for(server.kind)
-    }
-
     // MARK: - Session-bound reports (audit LTM-201, LTM-R201)
 
     /// A playback service on a client of its own that carries the active session's address and

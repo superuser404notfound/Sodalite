@@ -62,7 +62,7 @@ final class WatchStatsViewModel {
     // MARK: - Cheap count
 
     private func count(types: [ItemType], playedOnly: Bool) async throws -> Int {
-        var q = ItemQuery(fields: .none)  // no per-item payload needed for a count
+        var q = ItemQuery(fields: .minimal)  // no per-item payload needed for a count
         q.includeItemTypes = types
         q.limit = 0
         if playedOnly { q.states = [.played] }
@@ -105,7 +105,7 @@ final class WatchStatsViewModel {
         var capped = false
 
         while true {
-            var q = ItemQuery(fields: ItemFields.none.adding(.genres))  // runtime / seriesId / userData ride along free
+            var q = ItemQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
             q.includeItemTypes = [.movie, .episode]
             q.states = [.played]
             q.sort = [.datePlayed]

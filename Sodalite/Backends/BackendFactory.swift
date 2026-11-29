@@ -1,10 +1,10 @@
 import Foundation
 
-/// Builds the backend for a server a session talks to. Always Jellyfin in Plan 1: Emby is a
-/// dialect of it, carried by the client's `serverKind`.
+/// Builds the backend for a server a session talks to. Today that is always Jellyfin.
+/// Emby is a dialect of it, carried by the client's `serverKind`.
 @MainActor
 enum BackendFactory {
-    /// The client is set up in the order the route gate needs: the gate is reset BEFORE the address
+    /// The client is set up in the order the route gate needs. The gate is reset BEFORE the address
     /// is set, so the token cannot go to a LAN address the gate still counts as proved from before
     /// (audit NET-201).
     static func make(

@@ -34,7 +34,7 @@ struct AlphabetIndexTests {
         #expect(query.nameStartsWithOrGreater == nil)
         #expect(query.limit == 0)
         #expect(query.startIndex == nil)
-        #expect(query.fields == .none)
+        #expect(query.fields == .minimal)
         #expect(query.states == [.unplayed])
         #expect(query.parentID == "lib")
     }

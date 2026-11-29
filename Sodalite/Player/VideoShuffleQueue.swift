@@ -63,7 +63,7 @@ enum VideoShuffleQueue {
         query.states = withoutWatchFilter(query.states)
         query.collapseBoxSetItems = false
         query.recursive = true
-        query.fields = .none
+        query.fields = .minimal
         guard let series = try? await service.getItems(userID: userID, query: query).items,
               !series.isEmpty else { return [] }
         let perSeries = max(1, limit / series.count)

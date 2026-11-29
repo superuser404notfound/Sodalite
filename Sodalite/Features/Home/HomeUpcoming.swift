@@ -38,7 +38,7 @@ nonisolated enum HomeUpcoming {
             direction: .descending,
             limit: 200,
             states: [.played],
-            fields: .none
+            fields: .minimal
         )
     }
 
@@ -50,7 +50,7 @@ nonisolated enum HomeUpcoming {
             direction: .ascending,
             limit: limit,
             minPremiereDate: now.addingTimeInterval(-24 * 60 * 60),
-            fields: .none
+            fields: .minimal
         )
     }
 

@@ -1,1 +1,0 @@
-Backend-neutral types the app shares across media servers: kinds, identifiers and models that no single server API shapes. Nothing in this folder may name a Jellyfin, Emby or Silo endpoint, header or wire format.

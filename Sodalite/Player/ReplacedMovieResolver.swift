@@ -49,7 +49,7 @@ struct ReplacedMovieResolver: Sendable {
         let response = try await service.getCollectionItems(
             userID: userID,
             // Presence check only: the response is scanned for the id and thrown away.
-            query: ItemQuery(ids: [id], limit: 1, fields: .none)
+            query: ItemQuery(ids: [id], limit: 1, fields: .minimal)
         )
         return response.items.contains { $0.id == id }
     }

@@ -10,7 +10,7 @@ nonisolated enum LibraryVideoTypeFilter: String, CaseIterable, Hashable, Sendabl
     case bluRay
     case iso
 
-    /// Not translated: these are the labels on the discs and the boxes in every language.
+    /// Not translated, because these are the labels on the discs and the boxes in every language.
     var label: String {
         switch self {
         case .sd: "SD"

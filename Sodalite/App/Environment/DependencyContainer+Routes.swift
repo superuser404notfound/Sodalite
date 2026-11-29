@@ -175,17 +175,18 @@ extension DependencyContainer {
     /// The container holds the client only weakly, so it lives exactly as long as the screen keeps
     /// the backend.
     func makeSignInBackend(for server: JellyfinServer, token: String? = nil) -> any MediaBackend {
-        let client = JellyfinClient(httpClient: httpClient)
-        client.baseURL = preferredURL(for: server)
-        client.serverKind = server.kind
-        let gate = RouteGate(isEnforced: verifiesServerIdentity)
-        gate.reset()
-        client.routeGate = gate
+        let backend = BackendFactory.make(
+            server: server,
+            baseURL: preferredURL(for: server),
+            httpClient: httpClient,
+            routeGate: RouteGate(isEnforced: verifiesServerIdentity),
+            token: token
+        )
+        guard let client = (backend as? JellyfinBackend)?.client else { return backend }
         signInClients.removeAll { $0.client == nil }
         signInClients.append(SignInClientEntry(client: client, server: server))
         startSignInResolve(for: server, client: client)
-        if let token { client.accessToken = token }
-        return JellyfinBackend(client: client)
+        return backend
     }
 
     /// One probe per sign-in client at a time; the screens await it instead of starting another.

@@ -122,7 +122,7 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
             includeItemTypes: includeItemTypes,
             limit: searchTerm == nil ? nil : candidateLimit,
             searchTerm: searchTerm,
-            fields: ItemFields.none.adding(.providerIDs)
+            fields: ItemFields.minimal.adding(.providerIDs)
         )
         let candidates = try await getCollectionItems(userID: userID, query: query).items
         for value in values {
@@ -232,7 +232,7 @@ extension JellyfinItemService {
     /// The record off a slim item query, not the detail route: UserData rides on every item, and
     /// the detail carries streams, people and chapters nobody reads here.
     fileprivate func embyUserDataRecord(itemID: String, userID: String) async throws -> [String: JSONValue] {
-        var query = ItemQuery(fields: .none)
+        var query = ItemQuery(fields: .minimal)
         query.ids = [itemID]
         let response = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),

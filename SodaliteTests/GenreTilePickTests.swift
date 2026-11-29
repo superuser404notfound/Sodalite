@@ -16,7 +16,7 @@ struct GenreTilePickTests {
 
     @Test func fieldsAddGenresOnce() {
         func wire(_ fields: ItemFields) -> String { JellyfinFieldEncoding.fieldsParameter(GenreTilePick.fields(fields)) }
-        #expect(wire(.none) == "Genres")
+        #expect(wire(.minimal) == "Genres")
         #expect(wire(.row) == "ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,Width,Height,DateCreated,SortName,ProviderIds,PrimaryImageAspectRatio,Genres")
         #expect(wire(.row.adding(.genres)) == "ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,Width,Height,DateCreated,SortName,ProviderIds,PrimaryImageAspectRatio,Genres")
         #expect(wire(.detail) == "Overview,Genres,People,Studios,MediaStreams,MediaSources,CommunityRating,CriticRating,OfficialRating,ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,ProviderIds,Chapters,LocalTrailerCount,SpecialFeatureCount,RemoteTrailers,Trickplay,PrimaryImageAspectRatio")

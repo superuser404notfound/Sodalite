@@ -88,7 +88,7 @@ struct TopShelfCombinedSessionsTests {
                        baseURL: { $0.internalURL! })
         #expect(fired == 1)
         #expect(registry.shelfParticipants == ShelfParticipants(activeUserID: "u-a", secondaries: [
-            .init(serverID: "b", serverURL: "http://b.lan:8096", userID: "u-b", accessToken: "tok-b", backend: "jellyfin"),
+            .init(serverID: "b", serverURL: "http://b.lan:8096", userID: "u-b", accessToken: "tok-b"),
         ]))
 
         registry.updateRoute(URL(string: "https://b.example.com")!, for: registry.session(forServerID: "b"))

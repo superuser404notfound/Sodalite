@@ -12,7 +12,7 @@ struct StudioFilterCheckTests {
 
     @Test func fieldsAddStudiosOnce() {
         func wire(_ fields: ItemFields) -> String { JellyfinFieldEncoding.fieldsParameter(StudioFilterCheck.fields(fields)) }
-        #expect(wire(.none) == "Studios")
+        #expect(wire(.minimal) == "Studios")
         #expect(wire(.row) == "ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,Width,Height,DateCreated,SortName,ProviderIds,PrimaryImageAspectRatio,Studios")
         #expect(wire(.row.adding(.studios)) == "ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,Width,Height,DateCreated,SortName,ProviderIds,PrimaryImageAspectRatio,Studios")
         #expect(wire(.detail) == "Overview,Genres,People,Studios,MediaStreams,MediaSources,CommunityRating,CriticRating,OfficialRating,ImageTags,BackdropImageTags,ParentBackdropImageTags,SeriesPrimaryImageTag,ProviderIds,Chapters,LocalTrailerCount,SpecialFeatureCount,RemoteTrailers,Trickplay,PrimaryImageAspectRatio")

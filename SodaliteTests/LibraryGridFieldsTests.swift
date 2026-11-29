@@ -21,7 +21,7 @@ struct ItemQueryFieldSetTests {
     /// The counting path (`WatchStatsViewModel`) wants no per-item payload at all. An empty set must
     /// still emit the parameter, so the server cannot fall back to a default of its own.
     @Test func emptyFieldSetStillEmitsTheParameter() {
-        let items = ItemQuery(includeItemTypes: [.movie], limit: 0, fields: .none).toQueryItems()
+        let items = ItemQuery(includeItemTypes: [.movie], limit: 0, fields: .minimal).toQueryItems()
         #expect(value(items, "Fields") == "")
     }
 

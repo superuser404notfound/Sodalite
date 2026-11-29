@@ -22,7 +22,7 @@ nonisolated enum JellyfinFieldEncoding {
     static func fieldsParameter(_ fields: ItemFields) -> String {
         let base: String
         switch fields.level {
-        case .none: base = ""
+        case .minimal: base = ""
         case .row: base = JellyfinEndpoint.homeRowFields
         case .detail: base = JellyfinEndpoint.detailFields
         case .musicList: base = JellyfinEndpoint.musicListFields

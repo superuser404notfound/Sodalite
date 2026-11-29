@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// One server's live session: the backend it talks through (Sodalite#85). The active session's
+/// One server's live session, with the backend it talks through (Sodalite#85). The active session's
 /// backend wraps the container's own `jellyfinClient`, whose writers stay where they are.
 @MainActor
 @Observable
@@ -21,8 +21,8 @@ final class ServerSession {
         self.userID = userID
     }
 
-    /// Plan 1 bridge: the route resolve, the registry and the download backend still drive the
-    /// Jellyfin client directly. App plumbing only, feature code goes through `backend`.
+    /// Until the item model is neutral, the route resolve, the registry and the download backend still drive the
+    /// Jellyfin client directly. This is app plumbing only, and feature code goes through `backend`.
     var jellyfinClient: JellyfinClient? { (backend as? JellyfinBackend)?.client }
 
     /// A secondary session on its own client over the shared Jellyfin HTTPClient, so the request

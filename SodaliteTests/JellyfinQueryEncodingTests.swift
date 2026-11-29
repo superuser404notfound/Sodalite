@@ -62,7 +62,7 @@ struct JellyfinQueryEncodingTests {
     }
 
     @Test func datePlayedDescending() {
-        var query = ItemQuery(fields: .none)
+        var query = ItemQuery(fields: .minimal)
         query.sort = [.datePlayed]
         query.direction = .descending
         #expect(Self.wire(query) == ["SortBy=DatePlayed", "SortOrder=Descending", "Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
@@ -70,14 +70,14 @@ struct JellyfinQueryEncodingTests {
     }
 
     @Test func randomHasNoOrder() {
-        var query = ItemQuery(fields: .none)
+        var query = ItemQuery(fields: .minimal)
         query.sort = [.random]
         #expect(JellyfinQueryEncoding.sortOrder(nil) == nil)
         #expect(Self.wire(query) == ["SortBy=Random", "Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
     @Test func noSortSendsNoSortParameters() {
-        #expect(Self.wire(ItemQuery(fields: .none)) == ["Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
+        #expect(Self.wire(ItemQuery(fields: .minimal)) == ["Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
     @Test func stateFiltersKeepTodaysOrder() {
@@ -111,7 +111,7 @@ struct JellyfinQueryEncodingTests {
         #expect(Set(expected.keys) == Set(LibrarySortKey.allCases))
         for key in LibrarySortKey.allCases {
             for descending in [false, true] {
-                let query = LibrarySort(key: key, descending: descending).applied(to: ItemQuery(fields: .none))
+                let query = LibrarySort(key: key, descending: descending).applied(to: ItemQuery(fields: .minimal))
                 #expect(Self.wire(query) == [
                     "SortBy=\(expected[key] ?? "?")", "SortOrder=\(descending ? "Descending" : "Ascending")",
                     "Fields=", "Recursive=true", "CollapseBoxSetItems=false"

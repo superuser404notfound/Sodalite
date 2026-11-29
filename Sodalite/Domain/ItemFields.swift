@@ -5,7 +5,7 @@ import Foundation
 nonisolated struct ItemFields: Hashable, Sendable {
     enum Level: Hashable, Sendable {
         /// Only ids or a total count are read.
-        case none
+        case minimal
         /// Everything a poster or landscape card renders.
         case row
         /// Everything the detail page and the player read off the item.
@@ -27,7 +27,7 @@ nonisolated struct ItemFields: Hashable, Sendable {
         self.extras = extras
     }
 
-    static let none = ItemFields(level: .none)
+    static let minimal = ItemFields(level: .minimal)
     static let row = ItemFields(level: .row)
     static let detail = ItemFields(level: .detail)
     static let musicList = ItemFields(level: .musicList)

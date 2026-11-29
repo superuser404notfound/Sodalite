@@ -381,7 +381,7 @@ struct LoginView: View {
     }
 
     /// Emby has no Quick Connect, only Emby Connect through its own cloud (Sodalite#51).
-    private var offersQuickConnect: Bool { dependencies.capabilities(for: server).quickSignIn }
+    private var offersQuickConnect: Bool { viewModel?.signInBackend.capabilities.quickSignIn ?? false }
 
     @ViewBuilder
     private func loginFormSection(vm: LoginViewModel) -> some View {

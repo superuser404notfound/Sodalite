@@ -13,7 +13,7 @@ struct ItemFieldsEncodingTests {
     }
 
     @Test func noneEncodesToEmpty() {
-        #expect(JellyfinFieldEncoding.fieldsParameter(.none) == "")
+        #expect(JellyfinFieldEncoding.fieldsParameter(.minimal) == "")
     }
 
     @Test func musicListEncodesToTodaysString() {
@@ -34,10 +34,10 @@ struct ItemFieldsEncodingTests {
     }
 
     @Test func adHocLiteralsEncodeLikeBefore() {
-        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.none.adding(.genres)) == "Genres")
-        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.none.adding(.providerIDs)) == "ProviderIds")
-        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.none.adding(.mediaStreams)) == "MediaStreams")
-        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.none.adding(.studios)) == "Studios")
+        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.minimal.adding(.genres)) == "Genres")
+        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.minimal.adding(.providerIDs)) == "ProviderIds")
+        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.minimal.adding(.mediaStreams)) == "MediaStreams")
+        #expect(JellyfinFieldEncoding.fieldsParameter(ItemFields.minimal.adding(.studios)) == "Studios")
     }
 
     @Test func ensuringDoesNotDuplicateWhatTheLevelCarries() {

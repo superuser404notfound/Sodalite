@@ -15,7 +15,7 @@ struct AlphabetJumpResolverTests {
         }
     }
 
-    private let base = ItemQuery(parentID: "lib", sort: [.title], direction: .ascending, limit: 200, fields: .none)
+    private let base = ItemQuery(parentID: "lib", sort: [.title], direction: .ascending, limit: 200, fields: .minimal)
 
     @Test func resolverCachesPerLetter() async {
         let counter = Counter()

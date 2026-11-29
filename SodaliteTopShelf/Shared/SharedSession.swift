@@ -62,7 +62,7 @@ nonisolated struct ShelfParticipants: Codable, Equatable, Sendable {
         let userID: String
         let accessToken: String
         var isEmby: Bool? = nil
-        /// `BackendKind.rawValue`, see `SharedSessionMirror.Payload.backend`.
+        /// `BackendKind.rawValue`, absent for Jellyfin, see `SharedSessionMirror.Payload.backend`.
         var backend: String? = nil
     }
 

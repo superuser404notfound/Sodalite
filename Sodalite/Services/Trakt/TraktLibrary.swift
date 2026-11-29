@@ -48,11 +48,11 @@ struct TraktLibrary {
                      playedOnly: Bool) async throws -> (TraktLibrary, Index) {
         let states: Set<ItemStateFilter> = playedOnly ? [.played] : []
         async let movieItems = pages(service: service, userID: userID, types: [.movie], states: states,
-                                     fields: ItemFields.none.adding(.providerIDs))
+                                     fields: ItemFields.minimal.adding(.providerIDs))
         async let seriesItems = pages(service: service, userID: userID, types: [.series], states: [],
                                       fields: .row)
         async let episodeItems = pages(service: service, userID: userID, types: [.episode], states: states,
-                                       fields: .none)
+                                       fields: .minimal)
         let (movies, series, episodes) = try await (movieItems, seriesItems, episodeItems)
 
         var library = TraktLibrary()

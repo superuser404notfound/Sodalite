@@ -703,7 +703,7 @@ struct ItemQuery: Sendable {
     /// `fields ?? defaultFields` fallback, so a caller that simply did not think about it silently
     /// asked for the detail-screen set; four grid queries did exactly that (Sodalite#68). Pick one:
     /// `.row` for anything that renders a card, `.detail` for items handed to the player
-    /// without a re-fetch, `.none` when only ids or `totalRecordCount` are read.
+    /// without a re-fetch, `.minimal` when only ids or `totalRecordCount` are read.
     var fields: ItemFields
     /// `CollapseBoxSetItems`: false (the default) keeps every movie standing alone, true forces
     /// BoxSet grouping, nil omits the param so the server's own "Group movies into collections"

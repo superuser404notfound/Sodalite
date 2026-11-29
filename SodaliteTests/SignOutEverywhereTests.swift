@@ -83,7 +83,7 @@ struct SignOutEverywhereTests {
         return container
     }
 
-    /// Review focus (Plan 1, Task 7): the revoke runs on a backend of its own that carries the
+    /// The revoke runs on a backend of its own that carries the
     /// profile's token, never on the active session's backend or the live client.
     @Test func signOutEverywhereRevokesOnItsOwnBackend() async throws {
         let http = RecordingHTTPClient()

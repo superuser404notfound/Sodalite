@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Sodalite
 
-/// The backend boundary under `ServerSession` (Plan 1, Task 6). Jellyfin and Emby both come out of
+/// The backend boundary under `ServerSession`. Jellyfin and Emby both come out of
 /// the factory as a `JellyfinBackend`, and a Combine secondary keeps the route gate it had.
 @Suite(.serialized)
 @MainActor
@@ -32,7 +32,7 @@ struct BackendFactoryTests {
         }
     }
 
-    /// Review focus: no token leaves for a LAN address the gate has not heard answer as this server.
+    /// No token leaves for a LAN address the gate has not heard answer as this server.
     @Test func secondaryKeepsItsRouteGateUnsettled() throws {
         let gate = RouteGate(isEnforced: true)
         let session = ServerSession.secondary(candidate(), baseURL: lanURL, httpClient: HTTPClient(), routeGate: gate)

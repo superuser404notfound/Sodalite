@@ -14,8 +14,9 @@ enum SharedSessionMirror {
         /// Set only for an Emby server (Sodalite#51), so a Jellyfin slot stays byte for byte what
         /// older builds of the extension read.
         var isEmby: Bool? = nil
-        /// `BackendKind.rawValue`. Written next to `isEmby`, which keeps its meaning; a reader that
-        /// finds none or an unknown name treats the slot as Jellyfin.
+        /// `BackendKind.rawValue`, written only for a backend other than Jellyfin (the same way
+        /// `isEmby` is set or absent). A reader that finds none or an unknown name treats the slot
+        /// as Jellyfin.
         var backend: String? = nil
     }
 
@@ -26,7 +27,7 @@ enum SharedSessionMirror {
             userID: userID,
             accessToken: accessToken,
             isEmby: isEmby ? true : nil,
-            backend: backend.rawValue
+            backend: backend == .jellyfin ? nil : backend.rawValue
         )
         return try? JSONEncoder().encode(payload)
     }

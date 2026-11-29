@@ -28,7 +28,7 @@ struct RecentlyReleasedRowsTests {
     }
 
     @Test func queryOmitsMaxPremiereDateWhenUnset() {
-        let query = ItemQuery(includeItemTypes: [.movie], fields: .none)
+        let query = ItemQuery(includeItemTypes: [.movie], fields: .minimal)
         #expect(!query.toQueryItems().contains { $0.name == "MaxPremiereDate" })
     }
 

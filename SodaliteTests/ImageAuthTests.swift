@@ -38,7 +38,7 @@ struct ImageAuthTests {
         #expect(auth.authorization(for: URL(string: "http://jf.example/Items/1")!)?.token == nil)
     }
 
-    /// Review focus (Plan 1, Task 7): two combined servers behind one host, told apart by path.
+    /// Two combined servers behind one host, told apart by path.
     /// Each artwork request carries its own server's token, under the header its backend names,
     /// and never the other one's.
     @Test func imageAuthPicksEachServersOwnHeaderAndToken() throws {

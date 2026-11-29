@@ -250,7 +250,7 @@ struct LibraryFilterTests {
             HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: library, isActive: true),
             HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: library, isActive: false),
         ]
-        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: .none) }
+        let pager = MergedPager.sources(from: sources) { $0.serverID == "b" ? nil : ItemQuery(fields: .minimal) }
         #expect(pager.map(\.serverID) == ["a"])
     }
 
