@@ -7,7 +7,7 @@ import Testing
 @Suite("Playhead ticks")
 struct PlayheadTicksTests {
 
-    @Test func playheadTicksMatchTheOldTruncation() {
+    @Test func aTruncatedPlayheadRoundTripsThroughDurationToTheSameJellyfinTicks() {
         let fixed: [(Double, Int64)] = [
             (0, 0),
             (0.1, 1_000_000),

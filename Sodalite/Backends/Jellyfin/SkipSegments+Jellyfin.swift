@@ -3,7 +3,7 @@ import Foundation
 extension Duration {
     /// Jellyfin's 100 ns ticks, exactly.
     nonisolated init(jellyfinTicks ticks: Int64) {
-        self.init(secondsComponent: ticks / 10_000_000, attosecondsComponent: (ticks % 10_000_000) * 100_000_000_000)
+        self.init(hundredNanoseconds: ticks)
     }
 }
 

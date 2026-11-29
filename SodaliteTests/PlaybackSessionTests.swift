@@ -124,6 +124,44 @@ struct PlaybackSessionTests {
         #expect(stops.first?.headers["Authorization"]?.contains("tok-child") == false)
     }
 
+    /// LTM-201 at the player's own call site: the close made under the parent sends its stop with the
+    /// parent's token, though the child is active by the time it runs.
+    @Test func aVideoCloseMadeBeforeAProfileSwitchStopsUnderTheStartingProfile() async throws {
+        let http = RecordingHTTPClient()
+        let container = DependencyContainer(
+            keychainService: InMemoryKeychain(),
+            httpClient: http,
+            defaults: UserDefaults(suiteName: "t6-ltm-201-\(UUID().uuidString)")!
+        )
+        container.verifiesServerIdentity = false
+        let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        try container.saveSession(server: server, user: parent, token: "tok-parent")
+
+        let movie = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"A","Name":"A","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+        let vm = PlayerViewModel(
+            item: movie, startFromBeginning: false, playbackService: container.jellyfinPlaybackService,
+            userID: "parent",
+            preferences: PlaybackPreferences(store: UserDefaults(suiteName: "t6-ltm-201-prefs-\(UUID())")!))
+        vm.hasReportedStart = true
+        vm.playSessionID = "ps"
+        vm.mediaSourceID = "src"
+        let close = vm.makeServerSessionClose(position: .seconds(1), refreshesShelf: false, container: container)
+
+        try container.switchToUser(
+            RememberedUser(id: "child", serverID: "srv", name: "C", imageTag: nil, token: "tok-child"), server: server)
+        close()
+        for _ in 0..<300 where !http.sent.contains(where: { $0.path == "/Sessions/Playing/Stopped" }) {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        let stops = http.sent.filter { $0.path == "/Sessions/Playing/Stopped" }
+        #expect(stops.count == 1)
+        #expect(stops.first?.headers["Authorization"]?.contains("tok-parent") == true)
+        #expect(stops.first?.headers["Authorization"]?.contains("tok-child") == false)
+    }
+
     /// FR-NET-2 through a session: music's reporter keys on the profile, so a re-login of the same
     /// profile keeps reporting, on the new token.
     @Test func musicReportsKeyOnTheProfileNotTheToken() async throws {

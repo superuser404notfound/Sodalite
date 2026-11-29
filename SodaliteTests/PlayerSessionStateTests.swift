@@ -73,6 +73,7 @@ struct PlayerSessionStateTests {
         vm.remainingSampledAt = Date()
         vm.detectedPictureArea = .fullFrame
         vm.pictureAreaScanState = .finished
+        _ = vm.playbackSession
 
         vm.resetSessionState(.itemSwitch(to: try episode("e2")))
 
@@ -106,6 +107,7 @@ struct PlayerSessionStateTests {
         #expect(vm.provisionalPictureArea == .fullFrame)
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.pictureAreaTask == nil)
+        #expect(vm.currentPlaybackSession == nil)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.
@@ -117,7 +119,9 @@ struct PlayerSessionStateTests {
         vm.detectedPictureArea = scope
         vm.pictureAreaScanState = .scanning
         vm.pictureAreaTask = Task {}
+        _ = vm.playbackSession
         vm.resetSessionState(.sameItemReload)
+        #expect(vm.currentPlaybackSession == nil)
         #expect(vm.pictureAreaTask == nil)
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.detectedPictureArea == scope)

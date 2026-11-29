@@ -94,6 +94,10 @@ nonisolated struct JellyfinPlaybackStopDTO: Encodable, Sendable {
 
 extension JellyfinPlaybackStartDTO {
     nonisolated init(_ event: PlaybackEvent) {
+        // Every caller names both today. The fallback stays for release, a new caller that forgets
+        // them trips in tests instead of reporting a direct play of version "".
+        if event.method == nil { assertionFailure("a start report needs a play method") }
+        if event.versionID == nil { assertionFailure("a start report needs a version") }
         self.init(itemId: event.itemID, mediaSourceId: event.versionID ?? "", playSessionId: event.session?.rawValue,
                   positionTicks: event.position.jellyfinTicks, canSeek: true,
                   playMethod: event.method ?? .directPlay, audioStreamIndex: nil, subtitleStreamIndex: nil)
@@ -102,6 +106,8 @@ extension JellyfinPlaybackStartDTO {
 
 extension JellyfinPlaybackProgressDTO {
     nonisolated init(_ event: PlaybackEvent) {
+        if event.method == nil { assertionFailure("a progress report needs a play method") }
+        if event.versionID == nil { assertionFailure("a progress report needs a version") }
         self.init(itemId: event.itemID, mediaSourceId: event.versionID ?? "", playSessionId: event.session?.rawValue,
                   positionTicks: event.position.jellyfinTicks, isPaused: event.isPaused, canSeek: true,
                   playMethod: event.method ?? .directPlay, audioStreamIndex: nil, subtitleStreamIndex: nil)

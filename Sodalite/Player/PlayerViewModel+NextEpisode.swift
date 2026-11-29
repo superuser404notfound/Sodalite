@@ -272,6 +272,8 @@ extension PlayerViewModel {
         stopPictureAreaScan()
         if pictureAreaScanState == .scanning { pictureAreaScanState = .idle }
         pictureChoiceCarries = !scope.isItemSwitch
+        // Every scope can bring a new play session id, and the reports must not ride the old one.
+        currentPlaybackSession = nil
         guard case .itemSwitch(let newItem) = scope else { return }
 
         item = newItem

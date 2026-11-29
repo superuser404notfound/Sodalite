@@ -1975,7 +1975,8 @@ final class PlayerViewModel {
     /// explicit encode kill. Captures every value now and dispatches when called, because
     /// `player.stop()` and the tuner release in between clear what the report needs.
     func makeServerSessionClose(position finalPosition: Duration, reportsPosition: Bool = true,
-                                refreshesShelf: Bool = true) -> () -> Void {
+                                refreshesShelf: Bool = true,
+                                container: DependencyContainer = .shared) -> () -> Void {
         if hasStartedPlaying, reportsPosition {
             recordLocalProgress(position: finalPosition, played: hasReachedEndOfContent)
         }
@@ -1984,7 +1985,7 @@ final class PlayerViewModel {
         // the position write.
         // The detached report builds its request later; a snapshot keeps it on this session when the
         // profile changes in between (audit LTM-R201).
-        let session = playbackSession.pinned(to: DependencyContainer.shared.sessionBoundReportService(for: playbackService))
+        let session = playbackSession.pinned(to: container.sessionBoundReportService(for: playbackService))
         let liveTuner = activeLiveTuner
         let method = activePlayMethod
         // Fire-and-forget so the caller can start the dismiss animation without waiting on PlaybackStopped.
