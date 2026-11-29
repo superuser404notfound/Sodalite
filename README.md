@@ -264,6 +264,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Overview**: Live TV opens on what is on right now, sorted by category.
 - **Program guide**: a full grid with channel column, time ruler and a live now-line. Open a program to watch or record it.
 - **Channel favorites**: star channels; favorites come first.
+- **Large IPTV playlists**: every channel loads, even on playlists with tens of thousands of entries, so search and favorites reach all of them. The first 200 show right away, the rest follow in the background.
 - **Channel up and down** (Apple TV): Up and Down, or the channel keys on a TV remote, switch channels in the player.
 - **Multiview** (Apple TV): up to four channels at once. Sound follows the selected tile, a click makes it full screen, holding picks another channel.
 - **Timeshift**: pause and rewind live TV with frame previews, then Return to Live. Keep 10, 30 or 90 minutes or 3 hours (Settings → Playback), within the free space.

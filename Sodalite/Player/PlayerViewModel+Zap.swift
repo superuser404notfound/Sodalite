@@ -52,16 +52,15 @@ extension PlayerViewModel {
     static func fetchLineup(service: JellyfinLiveTvServiceProtocol, userID: String,
                                     filter: GuideFilter) async -> Result<LiveChannelLineup, Error> {
         var channels: [JellyfinChannel] = []
-        var fetched = 0
-        while fetched < GuideViewModel.channelHardCap {
+        var paging = LiveChannelPaging()
+        while !paging.isComplete {
             do {
+                let limit = paging.limit
                 let page = try await service.getChannels(
-                    userID: userID, startIndex: fetched,
-                    limit: GuideViewModel.pageSize, filter: filter)
-                fetched += page.pageCount
+                    userID: userID, startIndex: paging.startIndex, limit: limit, filter: filter)
+                let fresh = paging.record(page, requestedLimit: limit)
                 // The kind is narrowed here, not by the server, which ignores Type (#201).
-                channels += page.items.filter(filter.admits(kindOf:))
-                if page.pageCount < GuideViewModel.pageSize { break }
+                channels += fresh.filter(filter.admits(kindOf:))
             } catch {
                 return .failure(error)
             }

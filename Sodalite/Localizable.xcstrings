@@ -78233,6 +78233,328 @@
         }
       }
     },
+    "changelog.1_2_0.largePlaylists.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé vysílání načítalo jen prvních 2000 kanálů. Velké IPTV playlisty se teď načtou celé, takže každý kanál najdete v průvodci, ve vyhledávání i mezi oblíbenými."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv hentede kun de første 2000 kanaler. Store IPTV-playlister hentes nu helt, så hver kanal findes i guiden, i søgningen og kan gøres til favorit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-TV lud nur die ersten 2000 Sender. Große IPTV-Playlists laden jetzt vollständig, sodass jeder Sender im Guide, in der Suche und bei den Favoriten auftaucht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ζωντανή TV φόρτωνε μόνο τα πρώτα 2000 κανάλια. Οι μεγάλες λίστες IPTV φορτώνουν πλέον ολόκληρες, οπότε κάθε κανάλι εμφανίζεται στον οδηγό, στην αναζήτηση και στα αγαπημένα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live TV loaded only the first 2000 channels. Large IPTV playlists now load in full, so every channel shows up in the guide, in search and for favorites."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV en directo cargaba solo los primeros 2000 canales. Las listas IPTV grandes ahora se cargan completas, así que cada canal aparece en la guía, en la búsqueda y en favoritos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suora TV latasi vain ensimmäiset 2000 kanavaa. Suuret IPTV-soittolistat latautuvat nyt kokonaan, joten jokainen kanava löytyy oppaasta, hausta ja suosikeista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV en direct ne chargeait que les 2000 premières chaînes. Les grandes playlists IPTV se chargent désormais en entier : chaque chaîne apparaît dans le guide, la recherche et les favoris."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV uživo učitavao je samo prvih 2000 kanala. Veliki IPTV popisi sada se učitavaju u cijelosti, pa se svaki kanal pojavljuje u vodiču, pretrazi i favoritima."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az élő TV csak az első 2000 csatornát töltötte be. A nagy IPTV-listák most teljesen betöltődnek, így minden csatorna megjelenik a műsorújságban, a keresésben és a kedvencek között."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV in diretta caricava solo i primi 2000 canali. Le playlist IPTV grandi ora si caricano per intero, così ogni canale compare nella guida, nella ricerca e tra i preferiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブTVは最初の2000チャンネルしか読み込んでいませんでした。大きなIPTVプレイリストも全体を読み込むようになり、すべてのチャンネルが番組表、検索、お気に入りに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 TV가 처음 2000개 채널만 불러왔습니다. 이제 큰 IPTV 재생 목록도 전부 불러오므로 모든 채널이 편성표, 검색, 즐겨찾기에 나타납니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkte-TV lastet bare de første 2000 kanalene. Store IPTV-spillelister lastes nå helt, så hver kanal finnes i guiden, i søket og kan bli favoritt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv laadde alleen de eerste 2000 zenders. Grote IPTV-playlists laden nu volledig, zodat elke zender in de gids, in het zoeken en bij de favorieten verschijnt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telewizja na żywo wczytywała tylko pierwsze 2000 kanałów. Duże playlisty IPTV wczytują się teraz w całości, więc każdy kanał pojawia się w przewodniku, w wyszukiwaniu i w ulubionych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TV ao vivo carregava só os primeiros 2000 canais. Listas IPTV grandes agora carregam inteiras, então todo canal aparece no guia, na busca e nos favoritos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TV em direto carregava só os primeiros 2000 canais. As listas IPTV grandes carregam agora por inteiro, por isso cada canal aparece no guia, na pesquisa e nos favoritos."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV-ul live încărca doar primele 2000 de canale. Listele IPTV mari se încarcă acum complet, așa că fiecare canal apare în ghid, în căutare și la favorite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прямой эфир загружал только первые 2000 каналов. Большие IPTV-плейлисты теперь загружаются целиком, и каждый канал виден в телегиде, в поиске и в избранном."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé vysielanie načítavalo len prvých 2000 kanálov. Veľké IPTV playlisty sa teraz načítajú celé, takže každý kanál nájdete v sprievodcovi, vo vyhľadávaní aj medzi obľúbenými."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv läste bara in de första 2000 kanalerna. Stora IPTV-spellistor läses nu in helt, så varje kanal syns i guiden, i sökningen och bland favoriterna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı TV yalnızca ilk 2000 kanalı yüklüyordu. Büyük IPTV listeleri artık tamamen yükleniyor, böylece her kanal rehberde, aramada ve favorilerde görünüyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пряме ТБ завантажувало лише перші 2000 каналів. Великі IPTV-плейлисти тепер завантажуються повністю, і кожен канал видно в телегіді, у пошуку та в обраному."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直播电视以前只加载前 2000 个频道。现在大型 IPTV 播放列表会完整加载，每个频道都会出现在节目指南、搜索和收藏中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直播電視以前只載入前 2000 個頻道。現在大型 IPTV 播放清單會完整載入，每個頻道都會出現在節目表、搜尋和收藏中。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.largePlaylists.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny kanály velkých playlistů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kanaler i store playlister"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Sender großer Playlists"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλα τα κανάλια μεγάλων λιστών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every channel of large playlists"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los canales de las listas grandes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suurten soittolistojen kaikki kanavat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les chaînes des grandes playlists"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svi kanali velikih popisa"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagy listák összes csatornája"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i canali delle playlist grandi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きなプレイリストの全チャンネル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "큰 재생 목록의 모든 채널"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kanaler i store spillelister"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle zenders van grote playlists"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie kanały dużych playlist"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os canais de listas grandes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os canais de listas grandes"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toate canalele listelor mari"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все каналы больших плейлистов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všetky kanály veľkých playlistov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla kanaler i stora spellistor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Büyük listelerin tüm kanalları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі канали великих плейлистів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大型播放列表的全部频道"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大型播放清單的全部頻道"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.narrowActions.body" : {
       "extractionState" : "manual",
       "localizations" : {
