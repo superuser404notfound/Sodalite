@@ -86,7 +86,7 @@ extension PlayerViewModel {
         }
 
         // Stage-1 PlaybackInfo: copy ceiling + the tuner upstream URL (MediaSource.Path) for the direct attempt.
-        var info = try await openLiveTuner(maxStreamingBitrate: DirectPlayProfile.liveCopyCeilingBitrate)
+        var info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
         guard var source = info.mediaSources.first else { throw PlayerEngineError.noSource }
         var stageOneTuner = source.liveStreamId
 
@@ -121,7 +121,7 @@ extension PlayerViewModel {
                     stageOneTuner = nil
                 }
                 info = try await openLiveTuner(
-                    maxStreamingBitrate: DirectPlayProfile.liveCopyCeilingBitrate,
+                    maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
                     enableDirectPlay: false)
                 guard let retried = info.mediaSources.first else { throw PlayerEngineError.noSource }
                 source = retried
@@ -197,8 +197,8 @@ extension PlayerViewModel {
         do {
             info = try await playbackService.getLivePlaybackInfo(
                 itemID: itemID, userID: userID,
-                profile: DirectPlayProfile.liveProfile(),
-                maxStreamingBitrate: DirectPlayProfile.liveCopyCeilingBitrate,
+                capabilities: .aetherEngine(), purpose: .live,
+                maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
                 enableDirectPlay: true,
                 autoOpenLiveStream: false)
         } catch {
@@ -265,7 +265,7 @@ extension PlayerViewModel {
         let request = Task {
             try await svc.getLivePlaybackInfo(
                 itemID: itemID, userID: user,
-                profile: DirectPlayProfile.liveProfile(),
+                capabilities: .aetherEngine(), purpose: .live,
                 maxStreamingBitrate: maxStreamingBitrate,
                 enableDirectPlay: enableDirectPlay,
                 autoOpenLiveStream: true)
@@ -527,7 +527,7 @@ extension PlayerViewModel {
             info = prefetched.info
             source = prefetched.source
         } else {
-            info = try await openLiveTuner(maxStreamingBitrate: DirectPlayProfile.liveCopyCeilingBitrate)
+            info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
             guard let first = info.mediaSources.first else { throw PlayerEngineError.noSource }
             source = first
         }
@@ -545,7 +545,7 @@ extension PlayerViewModel {
                 releaseTuner(staleTuner, reason: "re-negotiating at the re-encode cap")
                 if prefetched != nil { onStageOneReleased() }
             }
-            info = try await openLiveTuner(maxStreamingBitrate: DirectPlayProfile.liveReencodeCapBitrate)
+            info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveReencodeCapBitrate)
             guard let rebounded = info.mediaSources.first else { throw PlayerEngineError.noSource }
             source = rebounded
         }

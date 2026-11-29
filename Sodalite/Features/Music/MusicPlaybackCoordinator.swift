@@ -306,7 +306,8 @@ final class MusicPlaybackCoordinator {
             let info = try await playbackService.getPlaybackInfo(
                 itemID: item.id,
                 userID: userID,
-                profile: nil
+                capabilities: nil,
+                purpose: .music
             )
             // Superseded while fetching (rapid Next, stop, handoff): a newer load owns the engine + bookkeeping.
             guard generation == loadGeneration else { return }

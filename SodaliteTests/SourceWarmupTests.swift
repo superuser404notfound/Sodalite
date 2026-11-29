@@ -26,8 +26,8 @@ struct PlaybackStreamSelectionTests {
             URL(string: "http://server" + relativePath)
         }
 
-        func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse { throw NotUsed() }
-        func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
+        func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse { throw NotUsed() }
+        func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
         func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
         func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
         func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}

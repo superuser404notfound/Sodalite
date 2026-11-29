@@ -206,7 +206,7 @@ extension PlayerViewModel {
             if attempt > 0 { try? await Task.sleep(for: .milliseconds(600)) }
             guard item.id == itemID else { return }
             let response = try? await playbackService.getPlaybackInfo(
-                itemID: itemID, userID: userID, profile: nil
+                itemID: itemID, userID: userID, capabilities: nil, purpose: .stream
             )
             guard item.id == itemID else { return }
             guard let response else { continue }
@@ -358,7 +358,7 @@ extension PlayerViewModel {
         do {
             try await playbackService.deleteSubtitle(itemID: itemID, index: streamIndex)
             let response = try await playbackService.getPlaybackInfo(
-                itemID: itemID, userID: userID, profile: nil
+                itemID: itemID, userID: userID, capabilities: nil, purpose: .stream
             )
             guard item.id == itemID else { return }
             if let source = response.mediaSources.first(where: { $0.id == mediaSourceID })

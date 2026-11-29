@@ -204,7 +204,7 @@ final class FakeDownloadBackend: DownloadBackend {
     var versionOrder: VersionOrder = .quality
     var canTranscodeVideo = true
 
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+    func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
         if yieldsInPlaybackInfo { try await Task.sleep(for: .milliseconds(20)) }
         if failingItemIDs.contains(itemID) { throw Refused() }
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""

@@ -133,7 +133,7 @@ extension PlayerViewModel {
         let quality = effectiveStreamingQuality
         guard let info = try? await playbackService.getPlaybackInfo(
             itemID: next.id, userID: userID,
-            profile: DirectPlayProfile.current(maxStreamingBitrate: quality.maxStreamingBitrate)
+            capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), purpose: .stream
         ) else { return }
         // Minutes pass at most, but the successor can still move underneath this: an episode picked
         // from the season list replaces it, and a response naming the old one would then put its

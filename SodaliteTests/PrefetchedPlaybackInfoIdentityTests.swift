@@ -42,7 +42,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         var deviceID: String { "device" }
         private(set) var requestedItemIDs: [String] = []
 
-        func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse {
+        func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
             requestedItemIDs.append(itemID)
             return try JSONDecoder().decode(
                 PlaybackInfoResponse.self,
@@ -52,7 +52,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
             )
         }
 
-        func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
+        func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
             throw NotUsed()
         }
         func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}

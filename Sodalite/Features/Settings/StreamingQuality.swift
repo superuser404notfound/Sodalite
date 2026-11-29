@@ -106,7 +106,7 @@ enum TranscodeCodecProbe {
         // `vodPlaybackInfoBody`).
         guard let info = try? await service.getPlaybackInfo(
                 itemID: itemID, userID: userID,
-                profile: DirectPlayProfile.current(maxStreamingBitrate: probeCap),
+                capabilities: .aetherEngine(maxStreamingBitrate: probeCap), purpose: .stream,
                 mediaSourceID: mediaSourceID, audioStreamIndex: nil),
               let path = info.mediaSources.first?.transcodingUrl else { return nil }
         guard isPlaylist(transcodingPath: path) else {

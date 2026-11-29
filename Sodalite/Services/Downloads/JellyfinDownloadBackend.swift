@@ -55,10 +55,10 @@ final class JellyfinDownloadBackend: DownloadBackend {
         }
     }
 
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+    func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
         guard let playbackService else { throw Unavailable() }
         return try await playbackService.getPlaybackInfo(
-            itemID: itemID, userID: userID, profile: profile, mediaSourceID: mediaSourceID, audioStreamIndex: audioStreamIndex)
+            itemID: itemID, userID: userID, capabilities: capabilities, purpose: .download, mediaSourceID: mediaSourceID, audioStreamIndex: audioStreamIndex)
     }
 
     func itemDetail(itemID: String) async throws -> MediaItem {

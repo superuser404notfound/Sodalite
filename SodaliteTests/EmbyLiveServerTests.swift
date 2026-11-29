@@ -137,7 +137,7 @@ struct EmbyLiveServerTests {
         query.kinds = [.movie]
         let movie = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let playback = JellyfinPlaybackService(client: client)
-        let info = try await playback.getPlaybackInfo(itemID: movie.id, userID: userID, profile: DirectPlayProfile.current())
+        let info = try await playback.getPlaybackInfo(itemID: movie.id, userID: userID, capabilities: .aetherEngine(), purpose: .stream)
         let source = try #require(info.mediaSources.first)
         #expect(source.supportsDirectPlay == true || source.transcodingUrl != nil)
 

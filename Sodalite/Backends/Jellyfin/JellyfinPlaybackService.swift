@@ -7,11 +7,11 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     /// Stable per-install device id, the one the auth header and the stream URLs carry. Exposed
     /// because the tuner sweep has to tell our own session apart from every other client's (#147).
     var deviceID: String { get }
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse
     /// Same request pinned to one media source, naming the audio stream a transcode should carry.
     /// Jellyfin applies a stream index only to the source the request names, and then answers with
     /// that source alone (Sodalite#87).
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
     /// Live PlaybackInfo: AutoOpenLiveStream probes the stream (known codecs → DirectStream/copy, real LiveStreamId for tuner release); maxStreamingBitrate caps a transcode.
     ///
@@ -23,7 +23,7 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     /// `autoOpenLiveStream` false asks without opening anything: no tuner, no probe, no handle to close.
     /// The answer carries the channel's lineup source as is, which for an M3U channel is the provider
     /// URL in `Path`, and that is all the direct route needs (#204).
-    func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse
+    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws
@@ -55,9 +55,9 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
 extension JellyfinPlaybackServiceProtocol {
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, profile: profile)
+        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose)
     }
 }
 
@@ -70,20 +70,27 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     init(client: JellyfinClient) {
         self.client = client
-    }
 
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]? = nil) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, profile: profile,
+    }
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
+        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose,
                                   mediaSourceID: nil, audioStreamIndex: nil)
     }
 
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+        let profile = await Self.profile(capabilities, purpose: purpose)
         let body = Self.vodPlaybackInfoBody(profile: profile ?? [:], mediaSourceID: mediaSourceID,
                                             audioStreamIndex: audioStreamIndex)
         return try await postPlaybackInfo(profile: profile, body: body) { payload in
             JellyfinEndpoint.playbackInfo(itemID: itemID, userID: userID, payload: payload)
         }
+    }
+
+    /// No capabilities means no profile in the body, which is how music asks.
+    private static func profile(_ capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async -> [String: Any]? {
+        guard let capabilities else { return nil }
+        return await DirectPlayProfile.deviceProfile(capabilities, purpose: purpose)
     }
 
     /// The VOD body: the rung travels as the top-level `MaxStreamingBitrate` too (Sodalite#87), and
@@ -102,7 +109,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         return body
     }
 
-    func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]? = nil, maxStreamingBitrate: Int, enableDirectPlay: Bool = true, autoOpenLiveStream: Bool = true) async throws -> PlaybackInfoResponse {
+    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool = true, autoOpenLiveStream: Bool = true) async throws -> PlaybackInfoResponse {
+        let profile = await Self.profile(capabilities, purpose: purpose)
         let body = Self.playbackInfoBody(profile: profile ?? [:], maxStreamingBitrate: nil,
                                          enableDirectPlay: enableDirectPlay)
         return try await postPlaybackInfo(profile: profile, body: body) { payload in
@@ -141,7 +149,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     ) async throws -> PlaybackInfoResponse {
         let baseURL = try await client.admittedBaseURL()
 
-        // Caller picks the profile (DirectPlayProfile.current() touches UIScreen, must run on the main actor); empty fallback shouldn't happen in practice.
+        // The profile is built on the main actor (it reads the screen); empty fallback shouldn't happen in practice.
         let deviceProfile = profile ?? [:]
 
         #if DEBUG

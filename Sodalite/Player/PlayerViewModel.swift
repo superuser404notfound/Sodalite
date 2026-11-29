@@ -1768,7 +1768,7 @@ final class PlayerViewModel {
         let audioStreamIndex = pendingAudioStreamIndex ?? pickedAudioIndex
         pendingMediaSourceID = nil
         pendingAudioStreamIndex = nil
-        let profile = DirectPlayProfile.current(
+        let capabilities = PlaybackCapabilities.aetherEngine(
             maxStreamingBitrate: effectiveStreamingQuality.maxStreamingBitrate)
         // Only a prefetch that names THIS item: the play target can move between the prefetch and
         // the launch (Next Up rolling forward as the player exits, an auto-advance, a replaced item),
@@ -1779,7 +1779,7 @@ final class PlayerViewModel {
             info = cached
         } else {
             info = try await playbackService.getPlaybackInfo(
-                itemID: item.id, userID: userID, profile: profile,
+                itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
                 mediaSourceID: pinnedSourceID, audioStreamIndex: audioStreamIndex)
             try throwIfSuperseded()
         }
@@ -1803,7 +1803,7 @@ final class PlayerViewModel {
         if Self.serverBurnsInSubtitle(source.transcodingUrl) {
             LogTap.shared.note("[Quality] server burns in a subtitle; asking again pinned to \(source.id)")
             info = try await playbackService.getPlaybackInfo(
-                itemID: item.id, userID: userID, profile: profile,
+                itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
                 mediaSourceID: source.id, audioStreamIndex: audioStreamIndex ?? startAudioIndex)
             try throwIfSuperseded()
             guard let pinned = info.mediaSources.first else { throw PlayerEngineError.noSource }
@@ -1813,7 +1813,7 @@ final class PlayerViewModel {
             LogTap.shared.note("[Audio] transcode starts with audio \(startAudioIndex), asking again pinned to \(source.id)")
             do {
                 let reasked = try await playbackService.getPlaybackInfo(
-                    itemID: item.id, userID: userID, profile: profile,
+                    itemID: item.id, userID: userID, capabilities: capabilities, purpose: .stream,
                     mediaSourceID: source.id, audioStreamIndex: startAudioIndex)
                 try throwIfSuperseded()
                 if let pinned = reasked.mediaSources.first {

@@ -14,7 +14,7 @@ import Foundation
 struct DirectPlayProfileWMVTests {
 
     private func videoProfile() -> [String: Any] {
-        let profiles = DirectPlayProfile.baseProfile()["DirectPlayProfiles"] as? [[String: Any]] ?? []
+        let profiles = DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .stream)["DirectPlayProfiles"] as? [[String: Any]] ?? []
         return profiles.first { $0["Type"] as? String == "Video" } ?? [:]
     }
 

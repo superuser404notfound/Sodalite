@@ -14,7 +14,7 @@ struct DownloadPlannerTests {
     }
 
     @Test func downloadProfileTranscodesToFragmentedProgressiveMP4() {
-        let profile = DirectPlayProfile.downloadProfile(maxStreamingBitrate: 10_000_000)
+        let profile = DirectPlayProfile.deviceProfile(.aetherEngine(maxStreamingBitrate: 10_000_000), purpose: .download)
         #expect(profile["MaxStreamingBitrate"] as? Int == 10_000_000)
         let video = (profile["TranscodingProfiles"] as? [[String: Any]])?.first { $0["Type"] as? String == "Video" }
         #expect(video?["Protocol"] as? String == "http")

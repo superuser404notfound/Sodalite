@@ -41,7 +41,7 @@ enum JSONValue: Codable, Sendable, Equatable {
         }
     }
 
-    /// Bridge from a JSONSerialization object; used by PlaybackInfo whose DeviceProfile body is a plain dict from DirectPlayProfile.
+    /// Bridge from a JSONSerialization object; used by PlaybackInfo whose DeviceProfile body is a plain dict the Jellyfin backend builds from PlaybackCapabilities.
     init(jsonObject: Any) throws {
         let data = try JSONSerialization.data(withJSONObject: jsonObject)
         self = try JSONDecoder().decode(JSONValue.self, from: data)

@@ -158,13 +158,13 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
             _events.append("kill:\(playSessionID)")
         }
     }
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, profile: profile,
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
+        try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose,
                                   mediaSourceID: nil, audioStreamIndex: nil)
     }
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
+    func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        let cap = profile?["MaxStreamingBitrate"] as? Int
+        let cap = capabilities?.maxStreamingBitrate
         lock.withLock {
             _playbackInfoRequests.append(itemID)
             _requestedCaps.append(cap)
@@ -190,7 +190,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
     }
 
     private struct NotUsed: Error {}
-    func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
+    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
         guard autoOpenLiveStream else {
             lock.withLock { _unopenedLivePlaybackInfoRequests.append(itemID) }
             let path = unopenedPaths[itemID].map { #","Path":"\#($0)""# } ?? ""

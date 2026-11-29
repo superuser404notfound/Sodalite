@@ -961,7 +961,7 @@ final class DetailViewModel {
             let quality = self.streamingQuality()
             let response = try? await playbackService.getPlaybackInfo(
                 itemID: itemID, userID: self.userID,
-                profile: DirectPlayProfile.current(maxStreamingBitrate: quality.maxStreamingBitrate)
+                capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), purpose: .stream
             )
             if Task.isCancelled { return }
             self.cachedPlaybackInfo = response.map {

@@ -43,7 +43,7 @@ protocol DownloadBackend: AnyObject {
     var allowsCellular: Bool { get }
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
+    func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
@@ -99,14 +99,14 @@ final class DownloadManager {
         guard let profile = store.activeProfile, backend.hasServer else { throw DownloadEnqueueError.noServer }
 
         let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: item)
-        let probe = try await backend.playbackInfo(itemID: item.id, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: versionID, audioStreamIndex: nil)
+        let probe = try await backend.playbackInfo(itemID: item.id, capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: versionID, audioStreamIndex: nil)
         guard let first = probe.mediaSources.first(where: { $0.id == versionID }) ?? probe.mediaSources.first else { throw DownloadEnqueueError.noSource }
         let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.mediaStreams ?? [])
         // Ask again pinned to the audio track when a transcode is going to happen: Jellyfin only
         // applies AudioStreamIndex when the request names the source (MediaInfoHelper), and the
         // pinned body already carries MediaSourceId and SubtitleStreamIndex -1 (no burn-in).
         let info = quality.bites(sourceBitrate: first.bitrate)
-            ? try await backend.playbackInfo(itemID: item.id, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: first.id, audioStreamIndex: audio)
+            ? try await backend.playbackInfo(itemID: item.id, capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: first.id, audioStreamIndex: audio)
             : probe
         guard let source = info.mediaSources.first(where: { $0.id == first.id }) ?? info.mediaSources.first else { throw DownloadEnqueueError.noSource }
 
@@ -235,7 +235,7 @@ final class DownloadManager {
               let profile = store.activeProfile else { return }
         let manifest = item.manifest
         guard let info = try? await backend.playbackInfo(
-                  itemID: itemID, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: manifest.quality.maxStreamingBitrate),
+                  itemID: itemID, capabilities: .aetherEngine(maxStreamingBitrate: manifest.quality.maxStreamingBitrate),
                   mediaSourceID: manifest.mediaSourceID, audioStreamIndex: manifest.audioStreamIndex),
               let source = info.mediaSources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.mediaSources.first
         else { return }
