@@ -19,8 +19,8 @@ struct ServerCuratedHomeRowsTests {
         }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             itemQueries.append(query)
-            if query.filters == ["IsPlayed"] { return .init(items: recentlyPlayed, totalRecordCount: recentlyPlayed.count) }
-            if query.parentID != nil, query.sortBy == "DateCreated" { return .init(items: parentPage, totalRecordCount: parentPage.count) }
+            if query.states == [.played] { return .init(items: recentlyPlayed, totalRecordCount: recentlyPlayed.count) }
+            if query.parentID != nil, query.sort == [.dateAdded] { return .init(items: parentPage, totalRecordCount: parentPage.count) }
             return .init(items: [], totalRecordCount: 0)
         }
         func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { upcoming }
@@ -66,9 +66,9 @@ struct ServerCuratedHomeRowsTests {
         let vm = model(library)
         let row = try await vm.loadRow(config: config, source: vm.sources[0])
         #expect(row?.items.map(\.id) == ["a", "b"])
-        let query = try #require(library.itemQueries.first { $0.sortBy == "DateCreated" })
+        let query = try #require(library.itemQueries.first { $0.sort == [.dateAdded] })
         #expect(query.parentID == "lib")
-        #expect(query.sortOrder == "Descending")
+        #expect(query.direction == .descending)
         #expect(query.fields == .row)
     }
 
@@ -80,7 +80,7 @@ struct ServerCuratedHomeRowsTests {
         let vm = model(library)
         let row = try await vm.loadRow(config: config, source: vm.sources[0])
         #expect(row?.items.map(\.id) == ["new"])
-        #expect(!library.itemQueries.contains { $0.sortBy == "DateCreated" })
+        #expect(!library.itemQueries.contains { $0.sort == [.dateAdded] })
     }
 
     // MARK: - Upcoming from /Shows/Upcoming

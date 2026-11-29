@@ -52,10 +52,10 @@ enum LibraryStateFilter: String, CaseIterable, Hashable, Sendable {
     case favorites
     case continueWatching
 
-    var jellyfinFilter: String {
+    var itemState: ItemStateFilter {
         switch self {
-        case .favorites: "IsFavorite"
-        case .continueWatching: "IsResumable"
+        case .favorites: .favorite
+        case .continueWatching: .resumable
         }
     }
 
@@ -81,66 +81,6 @@ enum LibraryFeatureFilter: String, CaseIterable, Hashable, Sendable {
         case .extras: "library.filter.feature.extras"
         case .themeSongs: "library.filter.feature.themeSongs"
         case .themeVideos: "library.filter.feature.themeVideos"
-        }
-    }
-}
-
-enum LibraryVideoTypeFilter: String, CaseIterable, Hashable, Sendable {
-    case sd
-    case hd
-    case uhd
-    case threeD
-    case dvd
-    case bluRay
-    case iso
-
-    /// Not translated: these are the labels on the discs and the boxes in every language.
-    var label: String {
-        switch self {
-        case .sd: "SD"
-        case .hd: "HD"
-        case .uhd: "4K"
-        case .threeD: "3D"
-        case .dvd: "DVD"
-        case .bluRay: "Blu-ray"
-        case .iso: "ISO"
-        }
-    }
-
-    /// SD and HD are the two values of one parameter, `IsHd=false/true`, so only one of them goes
-    /// out. 4K is its own `Is4K`, which Jellyfin 12.2 ORs with `IsHd` (measured: HD 9 movies, 4K 50,
-    /// both 59), and HD alone leaves 4K out. So 4K combines with either, SD and HD replace each other.
-    var isSDOrHD: Bool { self == .sd || self == .hd }
-
-    /// The `VideoTypes` value of a disc kind; the three share one parameter and match any.
-    var jellyfinVideoType: String? {
-        switch self {
-        case .dvd: "Dvd"
-        case .bluRay: "BluRay"
-        case .iso: "Iso"
-        default: nil
-        }
-    }
-}
-
-enum LibrarySeriesStatusFilter: String, CaseIterable, Hashable, Sendable {
-    case continuing
-    case ended
-    case unreleased
-
-    var jellyfinValue: String {
-        switch self {
-        case .continuing: "Continuing"
-        case .ended: "Ended"
-        case .unreleased: "Unreleased"
-        }
-    }
-
-    var titleKey: String {
-        switch self {
-        case .continuing: "library.filter.seriesStatus.continuing"
-        case .ended: "library.filter.seriesStatus.ended"
-        case .unreleased: "library.filter.seriesStatus.unreleased"
         }
     }
 }
@@ -279,9 +219,9 @@ struct LibraryFilterSelection: Hashable, Sendable {
         videoTypes.insert(videoType)
     }
 
-    /// The menu's `Filters` values, which join whatever the grid already sends there.
-    var jellyfinFilters: [String] {
-        LibraryStateFilter.allCases.filter(states.contains).map(\.jellyfinFilter)
+    /// The menu's state filters, which join whatever the grid already narrows by.
+    var itemStates: Set<ItemStateFilter> {
+        Set(states.map(\.itemState))
     }
 
     /// `query` narrowed for one server, or nil when that server cannot hold a single match: every
@@ -293,8 +233,7 @@ struct LibraryFilterSelection: Hashable, Sendable {
     /// tile's own genre, and `Studios` names replace a studio tile's.
     func applied(to query: ItemQuery, facets: ServerFacets?) -> ItemQuery? {
         var narrowed = query
-        let filters = (query.filters ?? []) + jellyfinFilters.filter { !(query.filters ?? []).contains($0) }
-        narrowed.filters = filters.isEmpty ? nil : filters
+        narrowed.states = query.states.union(itemStates)
 
         if !features.isEmpty {
             if features.contains(.subtitles) { narrowed.hasSubtitles = true }
@@ -307,7 +246,7 @@ struct LibraryFilterSelection: Hashable, Sendable {
         if videoTypes.contains(.hd) { narrowed.isHD = true }
         if videoTypes.contains(.uhd) { narrowed.is4K = true }
         if videoTypes.contains(.threeD) { narrowed.is3D = true }
-        let discs = LibraryVideoTypeFilter.allCases.filter(videoTypes.contains).compactMap(\.jellyfinVideoType)
+        let discs = videoTypes.filter(\.isDiscKind)
         if !discs.isEmpty { narrowed.videoTypes = discs }
 
         if !genres.isEmpty {
@@ -337,7 +276,7 @@ struct LibraryFilterSelection: Hashable, Sendable {
         if !audioLanguages.isEmpty { narrowed.audioLanguages = Self.sorted(audioLanguages) }
         if !subtitleLanguages.isEmpty { narrowed.subtitleLanguages = Self.sorted(subtitleLanguages) }
         if !seriesStatus.isEmpty {
-            narrowed.seriesStatus = LibrarySeriesStatusFilter.allCases.filter(seriesStatus.contains).map(\.jellyfinValue)
+            narrowed.seriesStatus = seriesStatus
         }
         return narrowed
     }

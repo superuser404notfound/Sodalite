@@ -6,11 +6,11 @@ import Foundation
 /// the server later shows up in the banner without anyone opening Customize Home again.
 nonisolated enum HomeHeroLibraries {
     /// The banner asks for movies and shows only, so these are the libraries that can feed it.
-    static let eligibleCollectionTypes: Set<String> = ["movies", "tvshows", "mixed"]
+    static let eligibleTypes: Set<LibraryType> = [.movies, .tvshows, .mixed]
 
     static func eligible(_ libraries: [JellyfinLibrary]) -> [JellyfinLibrary] {
         // An "All" tile (Sodalite#240) is no library the banner could draw from.
-        libraries.filter { eligibleCollectionTypes.contains($0.collectionType ?? "") && !MyMediaLibraries.isAggregate($0) }
+        libraries.filter { eligibleTypes.contains($0.libraryType) && !MyMediaLibraries.isAggregate($0) }
     }
 
     private static func key(scope: String) -> String { "homeHeroExcludedLibraries.\(scope)" }

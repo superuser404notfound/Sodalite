@@ -26,8 +26,8 @@ struct HomeRowData: Identifiable, Sendable, Codable {
     var libraryName: String? = nil
     /// The server a per-library row belongs to; nil on a row merged from several (Sodalite#85).
     var serverID: String? = nil
-    /// The library's `CollectionType` on a per-library row: "boxsets" makes it a collection shelf
-    /// titled with the library's own name rather than "Latest in".
+    /// The library's raw `CollectionType` on a per-library row, as the feed cache stores it. A
+    /// collection library makes it a shelf titled with the library's own name rather than "Latest in".
     var collectionType: String? = nil
     /// The server had more than the row shows, so the row ends in a Show All card (Sodalite#258).
     /// Read off the fetch, not off the row's length: a folded Latest row can end short of its cap
@@ -82,7 +82,11 @@ struct HomeRowData: Identifiable, Sendable, Codable {
         )
     }
 
-    var isCollectionShelf: Bool { type == .libraryLatest && collectionType == "boxsets" }
+    nonisolated var libraryType: LibraryType {
+        collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) ?? .unknown
+    }
+
+    var isCollectionShelf: Bool { type == .libraryLatest && libraryType == .boxsets }
 
     var id: String {
         if type == .libraryLatest, let libraryID {

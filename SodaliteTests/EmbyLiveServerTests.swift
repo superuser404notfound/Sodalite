@@ -76,7 +76,7 @@ struct EmbyLiveServerTests {
         let items = JellyfinItemService(client: client)
         var query = ItemQuery(fields: .none)
         query.includeItemTypes = [.episode]
-        query.sortBy = "SortName"
+        query.sort = [.title]
         let all = try await library.getItems(userID: userID, query: query).items
         let first = try #require(all.first)
         let series = try #require(first.seriesId)

@@ -24,7 +24,7 @@ struct CombinedGridTests {
         b.all = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"b1","Name":"x","Type":"Movie"}"#.utf8))]
         let sources = [HomeSource(serverID: "a", serverName: "A", userID: "u-a", libraryService: a, isActive: true),
                        HomeSource(serverID: "b", serverName: "B", userID: "u-b", libraryService: b, isActive: false)]
-        let query = ItemQuery(includeItemTypes: [.movie], sortBy: "SortName", sortOrder: "Ascending", limit: 50,
+        let query = ItemQuery(includeItemTypes: [.movie], sort: [.title], direction: .ascending, limit: 50,
                               genres: ["Drama"], fields: .row)
         let pagerSources = MergedPager.sources(from: sources, query: query)
         let page = await MergedPager(sources: pagerSources, sort: .default, pageSize: 50).nextPage()

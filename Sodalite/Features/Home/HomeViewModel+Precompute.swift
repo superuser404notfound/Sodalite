@@ -120,8 +120,8 @@ extension HomeViewModel {
                 guard let info = providerInfos.first(where: { $0.id == combined[index].0 }) else { continue }
                 let studioQuery = ItemQuery(
                     includeItemTypes: [.movie, .series],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 200,
                     studioNames: info.studioNames,
                     fields: .row
@@ -197,8 +197,8 @@ extension HomeViewModel {
                 guard !Task.isCancelled else { return }
                 let query = ItemQuery(
                     includeItemTypes: [.movie, .series],
-                    sortBy: "SortName",
-                    sortOrder: "Ascending",
+                    sort: [.title],
+                    direction: .ascending,
                     limit: 50,
                     genres: [name],
                     fields: .row
@@ -226,8 +226,8 @@ extension HomeViewModel {
                     group.addTask {
                         let query = ItemQuery(
                             includeItemTypes: [.movie, .series],
-                            sortBy: "SortName",
-                            sortOrder: "Ascending",
+                            sort: [.title],
+                            direction: .ascending,
                             limit: 50,
                             genres: [name],
                             fields: .row
@@ -310,8 +310,8 @@ extension HomeViewModel {
     ) async -> [JellyfinItem] {
         let studioQuery = ItemQuery(
             includeItemTypes: [.movie, .series],
-            sortBy: "SortName",
-            sortOrder: "Ascending",
+            sort: [.title],
+            direction: .ascending,
             limit: 200,
             studioNames: info.studioNames,
             fields: .row
@@ -352,7 +352,7 @@ extension HomeViewModel {
                 group.addTask {
                     let query = ItemQuery(
                         includeItemTypes: [.movie, .series],
-                        sortBy: "Random",
+                        sort: [.random],
                         limit: 1,
                         studioNames: provider.jellyfinStudioNames,
                         fields: .row

@@ -81,7 +81,7 @@ enum HomeShowAll {
             return grid
         case .libraryLatest:
             guard !row.isCollectionShelf, let libraryID = row.libraryID else { return nil }
-            return libraryLatest(libraryID: libraryID, collectionType: row.collectionType)
+            return libraryLatest(libraryID: libraryID, libraryType: row.libraryType)
         case .allMovies, .allSeries, .continueWatching, .nextUp, .upcoming,
              .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists:
             return nil
@@ -114,15 +114,15 @@ enum HomeShowAll {
 
     /// A library's newest titles. Flat like the row, never grouped into collections: a freshly added
     /// movie would hide behind its box set.
-    private static func libraryLatest(libraryID: String, collectionType: String?) -> Grid {
+    private static func libraryLatest(libraryID: String, libraryType: LibraryType) -> Grid {
         let types: [ItemType]
-        switch collectionType {
-        case "movies": types = [.movie]
-        case "tvshows": types = [.series]
-        case "homevideos": types = [.video]
+        switch libraryType {
+        case .movies: types = [.movie]
+        case .tvshows: types = [.series]
+        case .homevideos: types = [.video]
         default: types = [.movie, .series]
         }
-        let isShows = collectionType == "tvshows"
+        let isShows = libraryType == .tvshows
         return Grid(
             query: ItemQuery(
                 parentID: libraryID,

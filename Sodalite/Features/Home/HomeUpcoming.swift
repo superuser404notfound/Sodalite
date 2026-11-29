@@ -34,10 +34,10 @@ nonisolated enum HomeUpcoming {
     static func recentlyPlayedQuery() -> ItemQuery {
         ItemQuery(
             includeItemTypes: [.episode],
-            sortBy: "DatePlayed",
-            sortOrder: "Descending",
+            sort: [.datePlayed],
+            direction: .descending,
             limit: 200,
-            filters: ["IsPlayed"],
+            states: [.played],
             fields: .none
         )
     }
@@ -46,8 +46,8 @@ nonisolated enum HomeUpcoming {
     static func scheduleQuery(now: Date, limit: Int) -> ItemQuery {
         ItemQuery(
             includeItemTypes: [.episode],
-            sortBy: "PremiereDate,SortName",
-            sortOrder: "Ascending",
+            sort: [.premiereDate, .title],
+            direction: .ascending,
             limit: limit,
             minPremiereDate: now.addingTimeInterval(-24 * 60 * 60),
             fields: .none

@@ -34,8 +34,8 @@ final class WatchStatsViewModel {
             async let totalMovies = count(types: [.movie], playedOnly: false)
             async let playedEpisodes = count(types: [.episode], playedOnly: true)
             async let totalEpisodes = count(types: [.episode], playedOnly: false)
-            async let rewatched = fetchRail(sortBy: "PlayCount", rewatchedOnly: true)
-            async let recent = fetchRail(sortBy: "DatePlayed", rewatchedOnly: false)
+            async let rewatched = fetchRail(sort: [.playCount], rewatchedOnly: true)
+            async let recent = fetchRail(sort: [.datePlayed], rewatchedOnly: false)
 
             let scan = try await runScan()
 
@@ -65,19 +65,19 @@ final class WatchStatsViewModel {
         var q = ItemQuery(fields: .none)  // no per-item payload needed for a count
         q.includeItemTypes = types
         q.limit = 0
-        if playedOnly { q.filters = ["IsPlayed"] }
+        if playedOnly { q.states = [.played] }
         let resp = try await libraryService.getItems(userID: userID, query: q)
         return resp.totalRecordCount
     }
 
     // MARK: - Rails
 
-    private func fetchRail(sortBy: String, rewatchedOnly: Bool) async throws -> [JellyfinItem] {
+    private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [JellyfinItem] {
         var q = ItemQuery(fields: .row)
         q.includeItemTypes = [.movie, .episode]
-        q.filters = ["IsPlayed"]
-        q.sortBy = sortBy
-        q.sortOrder = "Descending"
+        q.states = [.played]
+        q.sort = sort
+        q.direction = .descending
         q.limit = 12
         let resp = try await libraryService.getItems(userID: userID, query: q)
         if rewatchedOnly {
@@ -107,9 +107,9 @@ final class WatchStatsViewModel {
         while true {
             var q = ItemQuery(fields: ItemFields.none.adding(.genres))  // runtime / seriesId / userData ride along free
             q.includeItemTypes = [.movie, .episode]
-            q.filters = ["IsPlayed"]
-            q.sortBy = "DatePlayed"
-            q.sortOrder = "Descending"
+            q.states = [.played]
+            q.sort = [.datePlayed]
+            q.direction = .descending
             q.limit = pageSize
             q.startIndex = start
             let resp = try await libraryService.getItems(userID: userID, query: q)

@@ -239,8 +239,8 @@ struct PosterBadgeStoreTests {
         #expect(query.parentID == "s1")
         #expect(query.includeItemTypes == [.episode])
         #expect(query.limit == 1)
-        #expect(query.sortBy == "DateCreated")
-        #expect(query.sortOrder == "Descending")
+        #expect(query.sort == [.dateAdded])
+        #expect(query.direction == .descending)
         #expect(query.fields == ItemFields.none.adding(.mediaStreams))
         #expect(store.badges(for: series).dynamicRange == .hdr10)
     }

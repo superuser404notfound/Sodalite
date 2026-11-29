@@ -8,8 +8,8 @@ struct LibrarySortTests {
 
     @Test("the default is what every grid shipped with before the picker existed")
     func defaultMatchesShippedBehaviour() {
-        #expect(LibrarySort.default.jellyfinSortBy == "SortName")
-        #expect(LibrarySort.default.jellyfinSortOrder == "Ascending")
+        #expect(JellyfinQueryEncoding.sortBy(LibrarySort.default.itemSort) == "SortName")
+        #expect(JellyfinQueryEncoding.sortOrder(LibrarySort.default.direction) == "Ascending")
     }
 
     @Test("every key maps to a Jellyfin sort field")
@@ -24,7 +24,7 @@ struct LibrarySortTests {
             .episodeOrder: "SeriesSortName,ParentIndexNumber,IndexNumber"
         ]
         for key in LibrarySortKey.allCases {
-            #expect(key.jellyfinValue == expected[key], "\(key.rawValue) lost its Jellyfin field")
+            #expect(JellyfinQueryEncoding.sortBy(key.itemSort) == expected[key], "\(key.rawValue) lost its Jellyfin field")
         }
     }
 
@@ -34,17 +34,17 @@ struct LibrarySortTests {
     func tiebreaker() {
         for key in LibrarySortKey.allCases where key != .title {
             let sort = LibrarySort(key: key, descending: true)
-            #expect(sort.jellyfinSortBy == "\(key.jellyfinValue),SortName")
+            #expect(sort.itemSort == key.itemSort + [.title])
         }
-        #expect(LibrarySort(key: .title, descending: true).jellyfinSortBy == "SortName")
+        #expect(LibrarySort(key: .title, descending: true).itemSort == [.title])
     }
 
     @Test("the sort replaces whatever the tile query was built with")
     func appliedOverridesQuery() {
-        let query = ItemQuery(sortBy: "SortName", sortOrder: "Ascending", fields: .none)
+        let query = ItemQuery(sort: [.title], direction: .ascending, fields: .none)
         let applied = LibrarySort(key: .rating, descending: true).applied(to: query)
-        #expect(applied.sortBy == "CommunityRating,SortName")
-        #expect(applied.sortOrder == "Descending")
+        #expect(JellyfinQueryEncoding.sortBy(applied.sort) == "CommunityRating,SortName")
+        #expect(applied.direction == .descending)
     }
 
     @Test("storage survives a round trip")

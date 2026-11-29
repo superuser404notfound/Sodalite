@@ -692,8 +692,8 @@ struct HomeView: View {
             title: provider.name,
             query: ItemQuery(
                 includeItemTypes: [.movie, .series],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 200,
                 studioNames: provider.jellyfinStudioNames,
                 // Card fields only, and the same set the provider precompute writes into this
@@ -753,13 +753,13 @@ struct HomeView: View {
     /// left, or across combined servers, the grid lists the hidden ones too.
     private func latestLibraryScope(for row: HomeRowData) -> String? {
         guard combinedSources == nil, let vm = viewModel else { return nil }
-        let kind: String
+        let kind: LibraryType
         switch row.type {
-        case .latestMovies: kind = "movies"
-        case .latestShows: kind = "tvshows"
+        case .latestMovies: kind = .movies
+        case .latestShows: kind = .tvshows
         default: return nil
         }
-        let ofKind = vm.myMediaLibraries.filter { $0.collectionType == kind }
+        let ofKind = vm.myMediaLibraries.filter { $0.libraryType == kind }
         let shown = ofKind.filter { !vm.libraryLayout.isHidden($0, fallbackServerID: vm.serverID) }
         guard shown.count == 1, ofKind.count > 1 else { return nil }
         return shown[0].id
@@ -774,8 +774,8 @@ struct HomeView: View {
             title: String(localized: type == .movie ? "home.allMovies" : "home.allSeries"),
             query: ItemQuery(
                 includeItemTypes: [type],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 50,
                 fields: .row
             ),
@@ -792,7 +792,7 @@ struct HomeView: View {
               row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).limit ?? 0
         else { return nil }
         let library = JellyfinLibrary(
-            id: libraryID, name: row.libraryName ?? "", collectionType: "boxsets", imageTags: nil, serverID: row.serverID
+            id: libraryID, name: row.libraryName ?? "", type: .boxsets, serverID: row.serverID
         )
         return FilterDestination(
             title: library.name,
@@ -811,8 +811,8 @@ struct HomeView: View {
             title: tag.name,
             query: ItemQuery(
                 includeItemTypes: [.movie, .series],
-                sortBy: "SortName",
-                sortOrder: "Ascending",
+                sort: [.title],
+                direction: .ascending,
                 limit: 50,
                 genres: [tag.name],
                 // Mirrors precomputeGenreCaches, which pre-warms this exact cache key.

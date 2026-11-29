@@ -11,7 +11,7 @@ struct CombinedTagRowTests {
         var genreItems: [JellyfinItem] = []
         func getGenres(userID: String) async throws -> [NamedItem] { genres }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
-            if query.sortBy == "Random" { return .init(items: sample.map { [$0] } ?? [], totalRecordCount: sample == nil ? 0 : 1) }
+            if query.sort == [.random] { return .init(items: sample.map { [$0] } ?? [], totalRecordCount: sample == nil ? 0 : 1) }
             return .init(items: genreItems, totalRecordCount: genreItems.count)
         }
         func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }

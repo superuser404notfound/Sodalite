@@ -1,7 +1,7 @@
 import Foundation
 
-/// Sort key for the library grids (Sodalite#78). The raw value is the storage/wire form and must stay
-/// stable; `jellyfinValue` is the server's `SortBy`, which is free to differ.
+/// Sort key for the library grids (Sodalite#78). The raw value is the storage form and must stay
+/// stable; `itemSort` is what the query asks the server to order by, which is free to differ.
 enum LibrarySortKey: String, CaseIterable, Sendable {
     case title
     case releaseDate
@@ -17,17 +17,15 @@ enum LibrarySortKey: String, CaseIterable, Sendable {
     /// What the sort picker offers. The other keys only open the grid behind a Home row.
     static let menuChoices: [LibrarySortKey] = [.title, .releaseDate, .dateAdded, .rating, .runtime]
 
-    var jellyfinValue: String {
+    var itemSort: [ItemSortKey] {
         switch self {
-        case .title: "SortName"
-        case .releaseDate: "PremiereDate"
-        case .dateAdded: "DateCreated"
-        case .rating: "CommunityRating"
-        case .runtime: "Runtime"
-        // Series.DateLastMediaAdded. Measured on Jellyfin 12.2: the same order /Items/Latest groups
-        // shows in, where DateCreated puts a long-running show at the date it was first added.
-        case .lastEpisodeAdded: "DateLastContentAdded"
-        case .episodeOrder: "SeriesSortName,ParentIndexNumber,IndexNumber"
+        case .title: [.title]
+        case .releaseDate: [.premiereDate]
+        case .dateAdded: [.dateAdded]
+        case .rating: [.communityRating]
+        case .runtime: [.runtime]
+        case .lastEpisodeAdded: [.lastContentAdded]
+        case .episodeOrder: [.seriesTitle, .parentIndex, .index]
         }
     }
 
@@ -104,26 +102,26 @@ struct LibrarySort: Equatable, Sendable {
         "\(key.rawValue):\(descending ? "desc" : "asc")"
     }
 
-    /// `SortBy` with SortName appended as the tiebreaker. Half a library carries no premiere date, no
+    /// The key with the title appended as the tiebreaker. Half a library carries no premiere date, no
     /// rating or no runtime, and Jellyfin returns those ties in whatever order the query plan hands
     /// over; that order is not stable between requests, so a paginated grid would drop and duplicate
     /// items across page boundaries.
-    var jellyfinSortBy: String {
-        key == .title ? key.jellyfinValue : "\(key.jellyfinValue),SortName"
+    var itemSort: [ItemSortKey] {
+        key == .title ? key.itemSort : key.itemSort + [.title]
     }
 
-    /// One value, not a per-field list: older servers apply a single order to every sort field, so the
-    /// SortName tiebreaker runs Z-A under a descending primary. Deterministic either way, which is all
+    /// One direction, not one per key: older servers apply a single order to every sort field, so the
+    /// title tiebreaker runs Z-A under a descending primary. Deterministic either way, which is all
     /// the tiebreaker is there for.
-    var jellyfinSortOrder: String {
-        descending ? "Descending" : "Ascending"
+    var direction: SortDirection {
+        descending ? .descending : .ascending
     }
 
     /// Applies the choice to a grid query.
     func applied(to query: ItemQuery) -> ItemQuery {
         var copy = query
-        copy.sortBy = jellyfinSortBy
-        copy.sortOrder = jellyfinSortOrder
+        copy.sort = itemSort
+        copy.direction = direction
         return copy
     }
 

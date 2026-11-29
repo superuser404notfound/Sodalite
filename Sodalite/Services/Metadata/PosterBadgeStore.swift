@@ -139,8 +139,8 @@ final class PosterBadgeStore {
     private func sampleSeries(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
         let query = ItemQuery(parentID: seriesID,
                               includeItemTypes: [.episode],
-                              sortBy: "DateCreated",
-                              sortOrder: "Descending",
+                              sort: [.dateAdded],
+                              direction: .descending,
                               limit: 1,
                               fields: ItemFields.none.adding(.mediaStreams))
         guard let response = try? await library.getItems(userID: userID, query: query) else { return }

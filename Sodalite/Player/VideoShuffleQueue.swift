@@ -22,13 +22,13 @@ enum VideoShuffleQueue {
         var query = baseQuery ?? ItemQuery(fields: .detail)
         if let parentID { query.parentID = parentID }
         query.includeItemTypes = itemTypes
-        query.sortBy = "Random"
-        query.sortOrder = nil
+        query.sort = [.random]
+        query.direction = nil
         query.limit = limit
         query.startIndex = nil
         // Shuffle ignores the watch-status filter per the feature spec (Sodalite#17); what the
         // filter menu put there (favorites, continue watching) stays.
-        query.filters = withoutWatchFilter(query.filters)
+        query.states = withoutWatchFilter(query.states)
         // A library grid may defer collection grouping to the server (Sodalite#44); a collapsed BoxSet in the queue is not playable, so shuffle always takes the flat list.
         query.collapseBoxSetItems = false
         // A folder-browsed grid lists one level; its shuffle draws from the whole tree beneath it (Sodalite#180).
@@ -56,11 +56,11 @@ enum VideoShuffleQueue {
     ) async -> [JellyfinItem] {
         var query = seriesQuery
         query.includeItemTypes = [.series]
-        query.sortBy = "Random"
-        query.sortOrder = nil
+        query.sort = [.random]
+        query.direction = nil
         query.limit = seriesSampleSize
         query.startIndex = nil
-        query.filters = withoutWatchFilter(query.filters)
+        query.states = withoutWatchFilter(query.states)
         query.collapseBoxSetItems = false
         query.recursive = true
         query.fields = .none
@@ -80,8 +80,7 @@ enum VideoShuffleQueue {
         return Array(episodes.shuffled().prefix(limit))
     }
 
-    private static func withoutWatchFilter(_ filters: [String]?) -> [String]? {
-        let kept = (filters ?? []).filter { $0 != "IsPlayed" && $0 != "IsUnplayed" }
-        return kept.isEmpty ? nil : kept
+    private static func withoutWatchFilter(_ states: Set<ItemStateFilter>) -> Set<ItemStateFilter> {
+        states.subtracting([.played, .unplayed])
     }
 }

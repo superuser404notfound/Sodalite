@@ -28,8 +28,8 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
     func getAlbums(userID: String) async throws -> [JellyfinItem] {
         var query = ItemQuery(fields: .musicList)
         query.includeItemTypes = [.musicAlbum]
-        query.sortBy = "SortName"
-        query.sortOrder = "Ascending"
+        query.sort = [.title]
+        query.direction = .ascending
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
             responseType: JellyfinItemsResponse.self
@@ -53,8 +53,8 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         var query = ItemQuery(fields: .musicList)
         query.parentID = libraryID
         query.includeItemTypes = [.audio]
-        query.sortBy = "SortName"
-        query.sortOrder = "Ascending"
+        query.sort = [.title]
+        query.direction = .ascending
         query.limit = limit
         return query
     }
@@ -107,8 +107,8 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         var query = ItemQuery(fields: .musicList)
         query.parentID = albumID
         query.includeItemTypes = [.audio]
-        query.sortBy = "ParentIndexNumber,IndexNumber"
-        query.sortOrder = "Ascending"
+        query.sort = [.parentIndex, .index]
+        query.direction = .ascending
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
             responseType: JellyfinItemsResponse.self
