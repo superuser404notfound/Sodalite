@@ -8,7 +8,7 @@ import Testing
 /// of passing on a silent no-op.
 struct LivePlaybackNotFaked: Error {}
 
-extension JellyfinLiveTvServiceProtocol {
+extension LiveTVBackend {
     func openLive(_ request: PlaybackRequest, maxStreamingBitrate: Int, enableDirectPlay: Bool) async throws -> PlaybackOffer {
         throw LivePlaybackNotFaked()
     }
@@ -22,6 +22,7 @@ extension JellyfinLiveTvServiceProtocol {
         Issue.record("stopTranscode(\(session.rawValue)) reached a guide-only Live TV fake; pass livePlayback:")
     }
     func streamsOnAir() async throws -> [OnAirStream] { [] }
+    var liveOpenTimeout: Duration { .seconds(60) }
     func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
         LiveServerRoutes(transcode: nil, tunerFile: nil, staticStream: nil)
     }

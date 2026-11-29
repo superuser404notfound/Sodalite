@@ -759,7 +759,7 @@ struct HomeView: View {
         case .latestShows: kind = .tvshows
         default: return nil
         }
-        let ofKind = vm.myMediaLibraries.filter { $0.libraryType == kind }
+        let ofKind = vm.myMediaLibraries.filter { $0.type == kind }
         let shown = ofKind.filter { !vm.libraryLayout.isHidden($0, fallbackServerID: vm.serverID) }
         guard shown.count == 1, ofKind.count > 1 else { return nil }
         return shown[0].id
@@ -841,7 +841,7 @@ struct HomeView: View {
                     ?? CacheIdentity(serverID: "", userID: "")
             ),
             sortScope: sortScopeID.map { LibrarySortScope.library(id: library.id, scope: $0) },
-            hidesAudioPlaylists: MyMediaLibraries.hidesAudioPlaylists(library.libraryType),
+            hidesAudioPlaylists: MyMediaLibraries.hidesAudioPlaylists(library.type),
             serverID: viewModel?.sources.first(where: { $0.serverID == library.serverID && !$0.isActive })?.serverID
         )
     }

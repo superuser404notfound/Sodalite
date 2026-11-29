@@ -5,9 +5,9 @@ struct LiveTVSource {
     let serverID: String
     let serverName: String
     let userID: String
-    let liveTvService: JellyfinLiveTvServiceProtocol
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let itemService: JellyfinItemServiceProtocol
+    let liveTvService: LiveTVBackend
+    let playbackService: PlaybackBackend
+    let itemService: ItemsBackend
     let isActive: Bool
 }
 

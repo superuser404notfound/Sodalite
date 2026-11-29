@@ -5,7 +5,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct CombinedTagRowTests {
-    final class GenreLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class GenreLibrary: LibraryBackend, @unchecked Sendable {
         var genres: [NamedItem] = []
         var sample: MediaItem?
         var genreItems: [MediaItem] = []

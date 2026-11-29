@@ -8,7 +8,7 @@ import Foundation
 struct DetailViewModelSpecialFeaturesTests {
     struct ServiceFailure: Error {}
 
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         var detail: MediaItem?
         var extras: [MediaItem] = []
         var specialFeatureRequests: [String] = []

@@ -20,17 +20,17 @@ enum JellyfinLiveRoute {
     }
 
     /// The three server routes, built now. The transcode and the tuner file wait for the address
-    /// proof (`buildTranscodeURL`), the static route for a verified token.
-    static func routes(for source: OfferedSource, using service: JellyfinPlaybackServiceProtocol,
+    /// proof (`transcodeURL`), the static route for a verified token.
+    static func routes(for source: OfferedSource, using service: PlaybackBackend,
                        tunerFile: (String) -> URL?) -> LiveServerRoutes {
         let recipe = source.recipe
         let offersStatic = recipe.method == .directPlay || recipe.method == .directStream
         return LiveServerRoutes(
-            transcode: recipe.transcodePath.flatMap { service.buildTranscodeURL(relativePath: $0) },
+            transcode: recipe.transcodePath.flatMap { service.transcodeURL(relativePath: $0) },
             tunerFile: recipe.tunerFilePath.flatMap(tunerFile),
-            staticStream: offersStatic ? service.buildStreamURL(
+            staticStream: offersStatic ? service.streamURL(
                 itemID: recipe.itemID,
-                mediaSourceID: recipe.versionID,
+                versionID: recipe.versionID,
                 container: "ts",
                 isStatic: true
             ) : nil)

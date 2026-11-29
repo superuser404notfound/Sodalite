@@ -15,10 +15,10 @@ struct PlayerLauncher: UIViewControllerRepresentable {
     @Binding var isPresented: Bool
     let item: MediaItem?
     let startFromBeginning: Bool
-    let playbackService: JellyfinPlaybackServiceProtocol
+    let playbackService: PlaybackBackend
     /// Lets a session whose movie was replaced under it (a Radarr upgrade rewrites the file, so Jellyfin
     /// mints a new id) resolve the new item instead of dying on the old one. Episodes do not need it.
-    var itemService: JellyfinItemServiceProtocol?
+    var itemService: ItemsBackend?
     let userID: String
     let preferences: PlaybackPreferences
     /// Sodalite#46 per-title track memory; nil disables remembering for this launch.

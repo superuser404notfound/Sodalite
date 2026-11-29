@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct HomeSourceRowTests {
-    final class RecordingLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class RecordingLibrary: LibraryBackend, @unchecked Sendable {
         var userIDs: [String] = []
         var latest: [MediaItem] = []
         var fail: Error?

@@ -14,7 +14,7 @@ struct HomeFeedPersistenceTests {
     /// Answers Continue Watching and nothing else. `failsEverything` is the unreachable server: it
     /// throws from every endpoint, because an endpoint that returns an empty array has ANSWERED and
     /// must not read as a failure.
-    final class FeedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class FeedService: LibraryBackend, @unchecked Sendable {
         let resumeItems: [MediaItem]
         let libraries: [MediaLibrary]
         let failsEverything: Bool

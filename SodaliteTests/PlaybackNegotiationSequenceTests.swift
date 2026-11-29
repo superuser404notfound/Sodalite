@@ -178,7 +178,7 @@ struct PlaybackNegotiationSequenceTests {
 /// Records every VOD offer request and answers it with what the test hands it, mapped the way the
 /// Jellyfin service maps PlaybackInfo. Stream URLs
 /// point at a closed local port, so a load fails at once instead of playing.
-final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
+final class NegotiationRecordingService: PlaybackBackend, @unchecked Sendable {
     struct Request {
         let itemID: String
         let userID: String
@@ -226,17 +226,16 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        let url = "\(base)/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)"
+    func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+        let url = "\(base)/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(versionID)"
         lock.withLock { _builtURLs.append(url) }
         return URL(string: url)
     }
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
+    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
-    func buildTranscodeURL(relativePath: String) -> URL? { URL(string: base + relativePath) }
+    func transcodeURL(relativePath: String) -> URL? { URL(string: base + relativePath) }
 }

@@ -139,7 +139,7 @@ struct LiveLineupTests {
 
 /// Three channels on the default filter. The program index answers `indexChannels`, optionally held
 /// at a gate or failing; program requests are recorded.
-private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class LineupStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var gateArmed = false
     private var gate: CheckedContinuation<Void, Never>?

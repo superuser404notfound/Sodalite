@@ -33,8 +33,8 @@ struct MyMediaLibrariesTests {
     /// Jellyfin's Playlists view decodes to a type of its own; without the case it fell through to
     /// `.unknown` and the tile would have queried movies and series.
     @Test func theCollectionTypesDecodeToTheirOwnLibraryType() {
-        #expect(library("c1", "boxsets").libraryType == .boxsets)
-        #expect(library("p1", "playlists").libraryType == .playlists)
+        #expect(library("c1", "boxsets").type == .boxsets)
+        #expect(library("p1", "playlists").type == .playlists)
     }
 
     @Test func eachViewAsksForItsOwnItemType() {

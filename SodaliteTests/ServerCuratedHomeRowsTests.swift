@@ -7,7 +7,7 @@ import Testing
 /// rather than in the schedule query Sodalite reads on Jellyfin.
 @MainActor
 struct ServerCuratedHomeRowsTests {
-    final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class FakeLibrary: LibraryBackend, @unchecked Sendable {
         var latest: [MediaItem] = []
         var parentPage: [MediaItem] = []
         var recentlyPlayed: [MediaItem] = []

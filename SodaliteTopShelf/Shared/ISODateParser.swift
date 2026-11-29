@@ -1,9 +1,10 @@
 import Foundation
 
 /// Parses the ISO 8601 shapes Jellyfin and Seerr send: `...T10:00:00Z` with no fraction or with 1 to 7
-/// fractional digits. Two immutable parse styles shared by every decode, where the old decoder built
-/// a DateFormatter per date: 152 ms against 3 ms for a 500-program page (audit NET-203). Lives with
-/// the Top Shelf so the shelf orders its rows by the same instants Home does.
+/// fractional digits, with a `Z` or a `+02:00` offset. Four immutable parse styles shared by every
+/// decode, where the old decoder built a DateFormatter per date: 152 ms against 3 ms for a 500-program
+/// page (audit NET-203). Lives with the Top Shelf so the shelf orders its rows by the same instants
+/// Home does.
 nonisolated enum ISODateParser {
     private static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     private static let plain = Date.ISO8601FormatStyle()

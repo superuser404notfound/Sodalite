@@ -97,9 +97,9 @@ final class DetailViewModel {
         selectedSeasonID.flatMap { seasonExtras[$0] } ?? []
     }
 
-    private let itemService: JellyfinItemServiceProtocol
-    private let libraryService: JellyfinLibraryServiceProtocol?
-    private let playbackService: JellyfinPlaybackServiceProtocol?
+    private let itemService: ItemsBackend
+    private let libraryService: LibraryBackend?
+    private let playbackService: PlaybackBackend?
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
@@ -134,11 +134,11 @@ final class DetailViewModel {
 
     init(
         item: MediaItem,
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         imageService: ArtworkService,
         userID: String,
-        libraryService: JellyfinLibraryServiceProtocol? = nil,
-        playbackService: JellyfinPlaybackServiceProtocol? = nil,
+        libraryService: LibraryBackend? = nil,
+        playbackService: PlaybackBackend? = nil,
         seerrMediaService: SeerrMediaServiceProtocol? = nil,
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,

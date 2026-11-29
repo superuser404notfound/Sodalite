@@ -6,7 +6,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct CombinedHomeReviewFixTests {
-    final class SlowLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SlowLibrary: LibraryBackend, @unchecked Sendable {
         var libraries: [MediaLibrary] = []
         var librariesDelay: Duration = .zero
         var librariesFail = false

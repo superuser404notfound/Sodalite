@@ -9,7 +9,7 @@ import Testing
 @MainActor
 struct SpoilerArtworkTests {
     /// Home only needs the library service to load rows; these tests never load.
-    private final class UnusedLibraryService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    private final class UnusedLibraryService: LibraryBackend, @unchecked Sendable {
         struct Unused: Error {}
         func getLibraries(userID: String) async throws -> [MediaLibrary] { throw Unused() }
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {

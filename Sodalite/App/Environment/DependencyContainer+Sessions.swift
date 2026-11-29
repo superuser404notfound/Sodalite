@@ -210,7 +210,7 @@ extension DependencyContainer {
 
     /// The service and user an album's or a track's own server answers with; the active profile's
     /// for an item without a server stamp. A server without music gets no user, so nothing is asked.
-    func musicRoute(for item: MediaItem) -> (service: JellyfinMusicServiceProtocol, userID: String?) {
+    func musicRoute(for item: MediaItem) -> (service: MusicBackend, userID: String?) {
         let session = sessionRegistry.session(for: item)
         if session.isActive { return (jellyfinMusicService, activeUserID) }
         guard let music = session.backend.music else { return (jellyfinMusicService, nil) }
@@ -228,7 +228,7 @@ extension DependencyContainer {
     /// token as they are right now. The live client reads both when a request is SENT, so a report
     /// that goes out after a profile or server switch would land in the new account. nil while the
     /// address has not proved itself: such a session gets no token on a snapshot either.
-    func snapshotPlaybackService() -> JellyfinPlaybackServiceProtocol? {
+    func snapshotPlaybackService() -> PlaybackBackend? {
         guard let base = jellyfinClient.verifiedBaseURL, let token = jellyfinClient.verifiedAccessToken else { return nil }
         let client = JellyfinClient(httpClient: httpClient)
         client.onAccessTokenSet = { LogSecrets.register($0) }
@@ -275,8 +275,14 @@ extension DependencyContainer {
     /// `service` itself for a secondary session (its own client never switches), a bound service for
     /// the live one. For a report about to be sent from a task that outlives the screen, such as a
     /// player's stop.
-    func sessionBoundReportService(for service: JellyfinPlaybackServiceProtocol) -> any PlaybackReporting {
+    func sessionBoundReportService(for service: PlaybackBackend) -> any PlaybackReporting {
         guard (service as AnyObject) === (jellyfinPlaybackService as AnyObject) else { return service }
         return boundPlaybackService()
+    }
+
+    /// The session backend that owns `playback`, so the player's images come from the address and
+    /// token its stream does. nil for a service no session owns, such as a test double.
+    func backend(serving playback: PlaybackBackend) -> (any MediaBackend)? {
+        sessionRegistry.participants.first { ($0.backend.playback as AnyObject) === (playback as AnyObject) }?.backend
     }
 }

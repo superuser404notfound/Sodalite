@@ -49,7 +49,7 @@ protocol DownloadBackend: AnyObject {
     func transcodeURL(for source: OfferedSource) -> URL?
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL?
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL?
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
@@ -483,7 +483,7 @@ final class DownloadManager {
     private func fetchSidecars(plan: DownloadPlanner.Plan, item: DownloadedItem, profile: ProfileKey, backend: any DownloadBackend) async {
         var files: [Int: String] = [:]
         for stream in plan.sidecarStreams {
-            guard let url = backend.subtitleURL(itemID: item.id, mediaSourceID: item.manifest.mediaSourceID, stream: stream),
+            guard let url = backend.subtitleURL(itemID: item.id, versionID: item.manifest.mediaSourceID, track: stream),
                   let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             let name = "sub-\(stream.index).\(url.pathExtension.isEmpty ? "srt" : url.pathExtension)"
             guard (try? data.write(to: item.directory.appendingPathComponent(name), options: .atomic)) != nil else { continue }

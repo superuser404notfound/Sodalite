@@ -13,8 +13,8 @@ import UIKit
 struct LivePlayerLauncher: UIViewControllerRepresentable {
     @Binding var isPresented: Bool
     let context: LivePlaybackContext?
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let liveTvService: JellyfinLiveTvServiceProtocol
+    let playbackService: PlaybackBackend
+    let liveTvService: LiveTVBackend
     let userID: String
     /// The server the channel lives on, not necessarily the active one (Sodalite#85).
     let serverName: String

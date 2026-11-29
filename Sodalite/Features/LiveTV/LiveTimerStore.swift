@@ -30,10 +30,10 @@ final class LiveTimerStore {
     /// replaces it). Toggles no-op on it so a double press cannot DELETE /LiveTv/Timers/pending.
     private static let pendingTimerID = "pending"
 
-    private let service: JellyfinLiveTvServiceProtocol
+    private let service: LiveTVBackend
     private let userID: String
 
-    init(service: JellyfinLiveTvServiceProtocol, userID: String) {
+    init(service: LiveTVBackend, userID: String) {
         self.service = service
         self.userID = userID
     }

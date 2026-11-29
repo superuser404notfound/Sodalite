@@ -113,19 +113,6 @@ final class AppState {
         serverReachability = .unknown
     }
 
-    /// Replaces activeUser.name + .permissions (preserving other fields) after a profile switch/restore once getCurrentUser() returns the server's own view: policy, else the keychain stub's nil permissions keeps permission-gated UI hidden until logout/login; name, because the keychain bootstrap can carry another server's profile name from an install predating the per-server name resolution.
-    func updateActiveUserIdentity(name: String, permissions: ProfilePermissions?) {
-        guard let current = activeUser else { return }
-        activeUser = UserProfile(
-            id: current.id,
-            name: name,
-            serverID: current.serverID,
-            hasPassword: current.hasPassword,
-            avatar: current.avatar,
-            permissions: permissions
-        )
-    }
-
     /// Whether a session on `session` may transcode video (Sodalite#202), by the policy of the account
     /// that server knows. The server default (allowed) while that policy has not loaded.
     func canTranscodeVideo(on session: ServerSession?) -> Bool {

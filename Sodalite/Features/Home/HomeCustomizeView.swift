@@ -185,7 +185,7 @@ struct HomeCustomizeView: View {
             FocusableTile(action: { toggleHeroLibrary(library) }) { isFocused in
                 tileShell(isFocused: isFocused, isMoving: false, isEnabled: isOn) {
                     Image(systemName: MyMediaLibraries.aggregateType(library).map { $0 == .movie ? HomeRowType.allMovies.systemImage : HomeRowType.allSeries.systemImage }
-                        ?? Self.libraryIcon(library.libraryType))
+                        ?? Self.libraryIcon(library.type))
                         .font(.title3)
                         .frame(width: 44)
                         .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
@@ -606,7 +606,7 @@ struct HomeCustomizeView: View {
             FocusableTile(isHighlighted: isMoving, action: onTap) { isFocused in
                 tileShell(isFocused: isFocused, isMoving: isMoving, isEnabled: isVisible) {
                     Image(systemName: MyMediaLibraries.aggregateType(library).map { $0 == .movie ? HomeRowType.allMovies.systemImage : HomeRowType.allSeries.systemImage }
-                        ?? Self.libraryIcon(library.libraryType))
+                        ?? Self.libraryIcon(library.type))
                         .font(.title3)
                         .frame(width: 44)
                         .foregroundStyle(isVisible ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))

@@ -26,7 +26,7 @@ struct TwinSource: Sendable {
     let serverID: String
     let serverName: String
     let userID: String
-    let itemService: any JellyfinItemServiceProtocol
+    let itemService: any ItemsBackend
 }
 
 enum ServerTwins {

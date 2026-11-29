@@ -241,8 +241,8 @@ struct SessionBoundReportTests {
 
 @MainActor
 private final class ServiceBox {
-    var current: JellyfinPlaybackServiceProtocol
-    init(_ service: JellyfinPlaybackServiceProtocol) { current = service }
+    var current: PlaybackBackend
+    init(_ service: PlaybackBackend) { current = service }
 }
 
 private final class GatedUserDataService: UserItemDataServing, @unchecked Sendable {

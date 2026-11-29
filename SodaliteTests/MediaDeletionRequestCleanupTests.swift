@@ -7,7 +7,7 @@ import Foundation
 /// ("processing") for a title that no longer exists, permanently. Deleting it is part of the delete.
 @MainActor
 struct MediaDeletionRequestCleanupTests {
-    private final class ItemsSpy: JellyfinItemServiceProtocol, @unchecked Sendable {
+    private final class ItemsSpy: ItemsBackend, @unchecked Sendable {
         var deleted: [String] = []
         var throwOnDelete = false
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw Boom() }

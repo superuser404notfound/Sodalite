@@ -170,7 +170,7 @@ final class HomeViewModel {
     private(set) var loadGeneration: Int = 0
 
     // Internal (not private) so +Rows / +Precompute can reach the services + identity.
-    let libraryService: JellyfinLibraryServiceProtocol
+    let libraryService: LibraryBackend
     let imageService: ArtworkService
     let discoverService: SeerrDiscoverServiceProtocol?
     let userID: String
@@ -188,7 +188,7 @@ final class HomeViewModel {
     var myMediaTiles: [MediaLibrary] = []
 
     init(
-        libraryService: JellyfinLibraryServiceProtocol,
+        libraryService: LibraryBackend,
         imageService: ArtworkService,
         discoverService: SeerrDiscoverServiceProtocol? = nil,
         userID: String,

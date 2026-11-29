@@ -21,12 +21,12 @@ import AetherEngine
 final class MusicPlaybackCoordinator {
     // Non-private because the +NowPlaying extension (separate file) accesses them.
     let engine: AetherEngine
-    private let playbackService: JellyfinPlaybackServiceProtocol
+    private let playbackService: PlaybackBackend
     let imageService: ArtworkService
     private let userIDProvider: () -> String?
     /// A track from another server in a combined setup is streamed from, and reported to, its own
     /// server as that server's user (Sodalite#85). nil means the active server.
-    private let secondaryRoute: (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)?
+    private let secondaryRoute: (MediaItem) -> (service: PlaybackBackend, userID: String)?
     /// Whether an item's server still takes part. A track whose server left a combined setup has no
     /// session to stream or report through, and must not fall back to the active account.
     private let isRoutable: (MediaItem) -> Bool
@@ -107,10 +107,10 @@ final class MusicPlaybackCoordinator {
     private static let progressReportInterval: TimeInterval = 10
 
     init(engine: AetherEngine,
-         playbackService: JellyfinPlaybackServiceProtocol,
+         playbackService: PlaybackBackend,
          imageService: ArtworkService,
          userIDProvider: @escaping () -> String?,
-         secondaryRoute: @escaping (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)? = { _ in nil },
+         secondaryRoute: @escaping (MediaItem) -> (service: PlaybackBackend, userID: String)? = { _ in nil },
          isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
          bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
         self.engine = engine

@@ -71,7 +71,7 @@ struct PinnedLibraryTab: Codable, Hashable, Sendable {
     }
 
     var systemImage: String {
-        switch library.libraryType {
+        switch library.type {
         case .movies: "film"
         case .tvshows: "play.tv"
         case .homevideos: "video"

@@ -50,7 +50,7 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.login(username: username, password: password)
-            authResult = (server, enriched(response.user.toProfile()), response.accessToken, password)
+            authResult = (server, enriched(response.user), response.accessToken, password)
             isLoading = false
             loginSucceeded = true
         } catch {
@@ -148,7 +148,7 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.authenticateWithQuickConnect(secret: secret)
-            authResult = (server, enriched(response.user.toProfile()), response.accessToken, String?.none)
+            authResult = (server, enriched(response.user), response.accessToken, String?.none)
             isLoading = false
             loginSucceeded = true
         } catch {

@@ -523,18 +523,18 @@ struct PlayerOverlayView: View {
     }
 
     private func episodeThumbnailURL(for item: MediaItem) -> URL? {
-        guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        return PlayerArtwork.episodeThumbnailURL(for: item, baseURL: baseURL)
+        guard let backend = viewModel.mediaBackend else { return nil }
+        return PlayerArtwork.episodeThumbnailURL(for: item, backend: backend)
     }
 
     private var remoteViewArtworkURL: URL? {
-        guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        return PlayerArtwork.remoteViewArtworkURL(for: viewModel.item, baseURL: baseURL)
+        guard let backend = viewModel.mediaBackend else { return nil }
+        return PlayerArtwork.remoteViewArtworkURL(for: viewModel.item, backend: backend)
     }
 
     private var remoteViewBackdropURL: URL? {
-        guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        return PlayerArtwork.remoteViewBackdropURL(for: viewModel.item, baseURL: baseURL)
+        guard let backend = viewModel.mediaBackend else { return nil }
+        return PlayerArtwork.remoteViewBackdropURL(for: viewModel.item, backend: backend)
     }
 
     /// The folded iPhone Duo split, unless the picture is not on this screen at all (AirPlay, an external

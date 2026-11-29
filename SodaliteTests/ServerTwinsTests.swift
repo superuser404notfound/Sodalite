@@ -20,7 +20,7 @@ struct ServerTwinsTests {
         return try JSONDecoder().decodeJellyfinItem(from: JSONSerialization.data(withJSONObject: json))
     }
 
-    final class Spy: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class Spy: ItemsBackend, @unchecked Sendable {
         /// Search term to the item it finds; the provider-id check is the real service's job.
         var hits: [String: MediaItem] = [:]
         var details: [String: MediaItem] = [:]

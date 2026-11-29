@@ -48,7 +48,7 @@ enum PersonLibrary {
     /// from Seerr (catalog cast, the people row in search) knows only the TMDB id and pays one
     /// name search for it.
     static func resolvePersonID(
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         userID: String,
         jellyfinPersonID: String?,
         name: String,
@@ -66,7 +66,7 @@ enum PersonLibrary {
     /// The three rows in parallel. Each type gets its own sort, and a failing row degrades to empty
     /// instead of taking the other two with it.
     static func load(
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         userID: String,
         personID: String
     ) async -> PersonLibraryResults {
@@ -87,7 +87,7 @@ enum PersonLibrary {
     }
 
     private static func items(
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         userID: String,
         personID: String,
         type: MediaKind,

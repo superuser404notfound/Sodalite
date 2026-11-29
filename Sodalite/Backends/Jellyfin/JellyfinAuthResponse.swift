@@ -11,3 +11,7 @@ struct JellyfinAuthResponse: Codable, Sendable {
         case serverID = "ServerId"
     }
 }
+
+extension JellyfinAuthResponse {
+    var signedInUser: SignedInUser { SignedInUser(user: user.toProfile(), accessToken: accessToken) }
+}

@@ -33,19 +33,19 @@ enum JellyfinPlaybackRoute {
     /// The one place that turns a source into the URL playback opens, because warming a source the
     /// app has not started yet (AetherEngine#551) only pays off if it warms the SAME URL the load
     /// will later open, byte for byte. The engine adopts warmed bytes by exact URL.
-    static func route(_ recipe: PlaybackRouteRecipe, using service: JellyfinPlaybackServiceProtocol) -> PlaybackRoute? {
+    static func route(_ recipe: PlaybackRouteRecipe, using service: PlaybackBackend) -> PlaybackRoute? {
         switch recipe.method {
         case .directPlay, .directStream:
             let isDirectPlay = recipe.method == .directPlay
-            guard let url = service.buildStreamURL(
+            guard let url = service.streamURL(
                 itemID: recipe.itemID,
-                mediaSourceID: recipe.versionID,
+                versionID: recipe.versionID,
                 container: recipe.container,
                 isStatic: isDirectPlay
             ) else { return nil }
             return PlaybackRoute(url: url, method: isDirectPlay ? .directPlay : .directStream)
         case .transcode:
-            guard let path = recipe.transcodePath, let url = service.buildTranscodeURL(relativePath: path) else { return nil }
+            guard let path = recipe.transcodePath, let url = service.transcodeURL(relativePath: path) else { return nil }
             return PlaybackRoute(url: url, method: .transcode)
         case nil:
             return nil
@@ -103,7 +103,7 @@ enum JellyfinPlaybackRoute {
     }
 }
 
-extension JellyfinPlaybackServiceProtocol {
+extension PlaybackBackend {
     /// The route of an offered source, built now. Load and warm both come through here, so for the
     /// same address and token they open the same string (AetherEngine#551).
     func route(for source: OfferedSource) -> PlaybackRoute? {
@@ -112,7 +112,7 @@ extension JellyfinPlaybackServiceProtocol {
 
     /// The transcode a source offers, built now, for the codec probe.
     func transcodeURL(for source: OfferedSource) -> URL? {
-        source.recipe.transcodePath.flatMap { buildTranscodeURL(relativePath: $0) }
+        source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) }
     }
 }
 

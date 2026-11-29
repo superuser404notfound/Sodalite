@@ -44,7 +44,7 @@ struct LiveTimerStoreSnapshotTests {
     }
 }
 
-private final class EmptyTimerService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class EmptyTimerService: LiveTVBackend, @unchecked Sendable {
     func getChannels(userID: String, startIndex: Int, limit: Int, filter: GuideFilter) async throws -> ChannelPage {
         ChannelPage(items: [], totalRecordCount: 0)
     }

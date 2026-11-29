@@ -29,12 +29,12 @@ final class ServerSessionRegistry {
     init(
         activeClient: JellyfinClient,
         httpClient: HTTPClientProtocol,
-        libraryService: JellyfinLibraryServiceProtocol? = nil,
-        itemService: JellyfinItemServiceProtocol? = nil,
-        playbackService: JellyfinPlaybackServiceProtocol? = nil,
-        liveTvService: JellyfinLiveTvServiceProtocol? = nil,
-        musicService: JellyfinMusicServiceProtocol? = nil,
-        authService: JellyfinAuthServiceProtocol? = nil
+        libraryService: LibraryBackend? = nil,
+        itemService: ItemsBackend? = nil,
+        playbackService: PlaybackBackend? = nil,
+        liveTvService: LiveTVBackend? = nil,
+        musicService: MusicBackend? = nil,
+        authService: AuthBackend? = nil
     ) {
         self.httpClient = httpClient
         let active = ServerSession(

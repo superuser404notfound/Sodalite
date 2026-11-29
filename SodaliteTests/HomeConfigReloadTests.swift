@@ -9,7 +9,7 @@ import Foundation
 /// coalesced, because Home Customize posts one notification per toggle.
 @MainActor
 struct HomeConfigReloadTests {
-    final class MockLibraryService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class MockLibraryService: LibraryBackend, @unchecked Sendable {
         /// loadContent() always starts with getLibraries, so this counts reloads.
         var getLibrariesCalls = 0
         /// Held inside getLibraries, so a test can reschedule while a load is running.

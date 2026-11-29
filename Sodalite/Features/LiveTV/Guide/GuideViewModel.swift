@@ -52,12 +52,12 @@ final class GuideViewModel {
     /// Category narrowing (#201), applied client-side like the genres.
     var categories: GuideCategoryController { lineup.categories }
 
-    private let service: JellyfinLiveTvServiceProtocol
+    private let service: LiveTVBackend
     private var didLoad = false
     /// The server's EPG horizon, kept because every later axis rebuild has to honour it too.
     private var guideEnd: Date?
 
-    init(service: JellyfinLiveTvServiceProtocol,
+    init(service: LiveTVBackend,
          userID: String,
          timers: LiveTimerStore,
          metrics: GuideMetrics = .current,

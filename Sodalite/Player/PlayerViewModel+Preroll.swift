@@ -33,8 +33,8 @@ extension PlayerViewModel {
         for intro in intros {
             let source = intro.versions?.first
             // Static: the file as it is, so no PlaybackInfo, no play session and no encode to kill.
-            guard let url = playbackService.buildStreamURL(
-                itemID: intro.id, mediaSourceID: source?.id ?? intro.id,
+            guard let url = playbackService.streamURL(
+                itemID: intro.id, versionID: source?.id ?? intro.id,
                 container: source?.container, isStatic: true) else {
                 LogTap.shared.note("[Preroll] end id=\(intro.id) reason=no_url")
                 continue

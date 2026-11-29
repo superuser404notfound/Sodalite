@@ -6,7 +6,7 @@ import Testing
 struct ServerScopedStoresTests {
     /// Answers every batch with the same video range, so two fakes tell their servers apart.
     @MainActor
-    private final class RangeLibrary: JellyfinLibraryServiceProtocol {
+    private final class RangeLibrary: LibraryBackend {
         let range: String
         private(set) var userIDs: [String] = []
         init(range: String) { self.range = range }

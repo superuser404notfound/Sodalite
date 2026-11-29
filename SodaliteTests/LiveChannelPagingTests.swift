@@ -108,7 +108,7 @@ struct LiveChannelPagingTests {
     }
 }
 
-private final class LargeLineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class LargeLineupStub: LiveTVBackend, @unchecked Sendable {
     let total: Int
     let ignoresStartIndex: Bool
     let duplicateFirstChannelOnSecondPage: Bool

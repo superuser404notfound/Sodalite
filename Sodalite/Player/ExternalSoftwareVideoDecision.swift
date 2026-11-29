@@ -9,7 +9,7 @@ import Foundation
 /// The backends are the same two the host mounts its engine surface for. Pure and platform neutral,
 /// like `ExternalSubtitleWindowDecision`, so the gating is testable without a UIWindow.
 enum ExternalSoftwareVideoDecision {
-    static func shouldOwnExternalScreen(backend: PlaybackBackend, externalScenePresent: Bool) -> Bool {
+    static func shouldOwnExternalScreen(backend: EnginePlaybackBackend, externalScenePresent: Bool) -> Bool {
         switch backend {
         case .software, .aether: externalScenePresent
         case .native, .audio, .none: false

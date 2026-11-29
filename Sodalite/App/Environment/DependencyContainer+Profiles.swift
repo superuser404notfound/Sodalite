@@ -104,8 +104,8 @@ extension DependencyContainer {
               auth.user.id == userID,
               isActiveProfile(ProfileRef(serverID: server.id, userID: userID))
         else { return nil }
-        try? saveSession(server: server, user: auth.user.toProfile(), token: auth.accessToken, password: password)
-        return auth.user.toProfile()
+        try? saveSession(server: server, user: auth.user, token: auth.accessToken, password: password)
+        return auth.user
     }
 
     // MARK: - Ending a profile

@@ -8,7 +8,7 @@ import Foundation
 struct DetailViewModelPlaylistItemsTests {
     struct NotUsed: Error {}
 
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         var playlist: [MediaItem] = []
         var pageRequests: [(startIndex: Int, limit: Int)] = []
         var collectionRequests = 0

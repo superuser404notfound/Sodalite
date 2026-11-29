@@ -14,7 +14,7 @@ struct HomeContinueWatchingConcurrencyTests {
 
     /// Items are handed in rather than built here: `MediaItem`'s stub init is MainActor-isolated
     /// under default isolation, and these methods are not.
-    final class PairedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class PairedService: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var log: [String] = []
 

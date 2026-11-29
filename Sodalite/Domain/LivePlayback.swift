@@ -79,4 +79,7 @@ protocol LivePlaybackServing: Sendable {
     /// The server routes of an offered live source, built now from the address and token as they
     /// stand.
     func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes
+    /// How long the server may take to answer an open. An open given up on is waited out that long,
+    /// because the close that follows its answer would land on the next open of the channel.
+    var liveOpenTimeout: Duration { get }
 }

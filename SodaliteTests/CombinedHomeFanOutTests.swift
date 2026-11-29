@@ -5,7 +5,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct CombinedHomeFanOutTests {
-    final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class FakeLibrary: LibraryBackend, @unchecked Sendable {
         var latest: [MediaItem] = []
         var libraries: [MediaLibrary] = []
         var delay: Duration = .zero

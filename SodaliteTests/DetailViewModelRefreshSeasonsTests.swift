@@ -12,7 +12,7 @@ struct DetailViewModelRefreshSeasonsTests {
 
     /// Only `getSeasons` and `getEpisodes` carry behaviour; refreshSeasons() is the only path under
     /// test.
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         var seasons: [MediaItem] = []
         var episodesBySeason: [String: [MediaItem]] = [:]
 

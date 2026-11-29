@@ -49,7 +49,7 @@ extension PlayerViewModel {
         }
     }
 
-    static func fetchLineup(service: JellyfinLiveTvServiceProtocol, userID: String,
+    static func fetchLineup(service: LiveTVBackend, userID: String,
                                     filter: GuideFilter) async -> Result<LiveChannelLineup, Error> {
         var channels: [Channel] = []
         var paging = LiveChannelPaging()

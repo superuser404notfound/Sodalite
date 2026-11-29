@@ -34,7 +34,7 @@ struct TraktLibrary {
     }
 
     /// Movies and series with their provider ids. One query each, like the provider precompute.
-    static func index(service: JellyfinLibraryServiceProtocol, userID: String) async throws -> Index {
+    static func index(service: LibraryBackend, userID: String) async throws -> Index {
         let query = MediaQuery(kinds: [.movie, .series], sort: [.title], page: .first(10_000),
                                fields: .row)
         let items = try await service.getItems(userID: userID, query: query).items
@@ -44,7 +44,7 @@ struct TraktLibrary {
     /// `playedOnly` is the cheap pass for a sync whose Trakt side did not move: it only needs what
     /// Jellyfin has watched, to push. Series are always read in full, because the episode match
     /// runs on their ids.
-    static func load(service: JellyfinLibraryServiceProtocol, userID: String,
+    static func load(service: LibraryBackend, userID: String,
                      playedOnly: Bool) async throws -> (TraktLibrary, Index) {
         let states: Set<ItemStateFilter> = playedOnly ? [.played] : []
         async let movieItems = pages(service: service, userID: userID, types: [.movie], states: states,
@@ -82,7 +82,7 @@ struct TraktLibrary {
         return (library, index)
     }
 
-    private static func pages(service: JellyfinLibraryServiceProtocol, userID: String, types: [MediaKind],
+    private static func pages(service: LibraryBackend, userID: String, types: [MediaKind],
                               states: Set<ItemStateFilter>, fields: ItemFields) async throws -> [MediaItem] {
         let pageSize = 2_000
         var all: [MediaItem] = []

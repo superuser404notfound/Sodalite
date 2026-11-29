@@ -713,10 +713,15 @@ final class PlayerViewModel {
         return ratio.isFinite && ratio > 0 ? CGFloat(ratio) : 1
     }
 
-    let playbackService: JellyfinPlaybackServiceProtocol
+    let playbackService: PlaybackBackend
+    /// The backend `playbackService` belongs to, for the chapter images and the player's artwork, so
+    /// they come from the same address and token as the stream. Resolved once and then held, so a
+    /// server that leaves Combine mid-session keeps its pictures. nil for a test double.
+    @ObservationIgnored private(set) lazy var mediaBackend: (any MediaBackend)? =
+        DependencyContainer.shared.backend(serving: playbackService)
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
-    let itemService: JellyfinItemServiceProtocol?
+    let itemService: ItemsBackend?
     let userID: String
     /// Name of the server this session runs against, for the error sentences that identify it.
     let serverName: String
@@ -828,11 +833,9 @@ final class PlayerViewModel {
         guard chapters.indices.contains(index) else { return nil }
         let chapter = chapters[index]
         if let tag = chapter.image?.tag, !tag.isEmpty,
-           let url = playbackService.buildChapterImageURL(
-               itemID: item.id,
-               chapterIndex: chapterImageIndices[index],
-               imageTag: tag,
-               maxWidth: 320
+           let url = mediaBackend?.artworkURL(
+               .chapter(itemID: item.id, index: chapterImageIndices[index], tag: tag),
+               maxWidth: 320, maxHeight: nil
            ),
            let image = await Self.loadServerChapterImage(from: url) {
             return image
@@ -1140,7 +1143,7 @@ final class PlayerViewModel {
     /// Wakes at the programme's end and asks what took its place. Nil for VOD.
     var liveProgramFollow: Task<Void, Never>?
     /// Live-TV service for tuner lifecycle (PlayerViewModel+Live). Nil for VOD.
-    let liveTvService: JellyfinLiveTvServiceProtocol?
+    let liveTvService: LiveTVBackend?
     /// Opens and closes the live streams. It is the Live TV service unless a test hands in its own. Nil for VOD.
     let livePlayback: LivePlaybackServing?
     /// Latched by `observeLiveEdge()` so a retune (re-runs `loadLiveStream`) can't stack duplicate sinks.
@@ -1184,10 +1187,10 @@ final class PlayerViewModel {
     init(
         item: MediaItem,
         startFromBeginning: Bool,
-        playbackService: JellyfinPlaybackServiceProtocol,
+        playbackService: PlaybackBackend,
         userID: String,
         preferences: PlaybackPreferences,
-        itemService: JellyfinItemServiceProtocol? = nil,
+        itemService: ItemsBackend? = nil,
         trackMemory: TrackSelectionMemory? = nil,
         spoilerPolicy: SpoilerPolicy = .disabled,
         canTranscodeVideo: Bool = true,
@@ -1199,7 +1202,7 @@ final class PlayerViewModel {
         isLiveSession: Bool = false,
         liveChannel: Channel? = nil,
         liveProgram: Program? = nil,
-        liveTvService: JellyfinLiveTvServiceProtocol? = nil,
+        liveTvService: LiveTVBackend? = nil,
         livePlayback: LivePlaybackServing? = nil,
         directStreamMemory: LiveDirectStreamMemory? = nil,
         zapFilter: GuideFilter = .default,
@@ -1338,7 +1341,7 @@ final class PlayerViewModel {
             let itemID = item.id
             let service = playbackService
             let tiles = TrickplayTileStore(tileSet: tileSet) { index in
-                service.buildTrickplayTileURL(itemID: itemID, width: tileSet.width, tileIndex: index)
+                service.trickplayTileURL(itemID: itemID, width: tileSet.width, tileIndex: index)
             }
             scrubPreview.configure(serverTiles: tiles, enabled: preferences.showScrubPreview)
             if preferences.showScrubPreview {
@@ -1526,8 +1529,8 @@ final class PlayerViewModel {
                 // Sodalite#185: the server answers Static=true on a disc folder with an ffmpeg session.
                 stillsURL = nil
             } else {
-                stillsURL = playbackService.buildStreamURL(
-                    itemID: item.id, mediaSourceID: source.id,
+                stillsURL = playbackService.streamURL(
+                    itemID: item.id, versionID: source.id,
                     container: source.container, isStatic: true)
             }
             // Session-coupled: elective thumbnail decodes yield while the engine's playback
@@ -1615,9 +1618,9 @@ final class PlayerViewModel {
             let externalSubs = Self.externalSubtitleDescriptors(
                 streams: subtitleStreams, playMethod: subtitlePlayMethod) { stream in
                 if let local { return local.subtitleURL(forStream: stream.index) }
-                return playbackService.buildSubtitleURL(
-                    itemID: item.id, mediaSourceID: mediaSourceID,
-                    streamIndex: stream.index, format: stream.codec ?? "srt")
+                return playbackService.subtitleURL(
+                    itemID: item.id, versionID: mediaSourceID,
+                    track: stream, format: stream.codec ?? "srt")
             }
             externalEngineTrackIDs = externalSubs.mapping
             let upscaleScaler = await upscaleScalerForLoad()
@@ -4199,14 +4202,15 @@ final class PlayerViewModel {
     /// the engine's hybrid rule).
     private func engineTrackID(forExternalStream stream: MediaTrack?, jellyfinIndex id: Int) -> Int? {
         if let mapped = externalEngineTrackIDs[id] { return mapped }
-        guard let url = playbackService.buildSubtitleURL(
-            itemID: item.id, mediaSourceID: mediaSourceID,
-            streamIndex: id, format: stream?.codec ?? "srt") else { return nil }
+        // Every caller found the track in `subtitleStreams`; without one there is no sidecar to add.
+        guard let track = stream, let url = playbackService.subtitleURL(
+            itemID: item.id, versionID: mediaSourceID,
+            track: track, format: track.codec ?? "srt") else { return nil }
         let info = player.addExternalSubtitleTrack(ExternalSubtitleTrack(
-            url: url, name: stream.flatMap(Self.sidecarName),
-            language: stream?.language, isForced: stream?.isForced == true,
-            isHearingImpaired: stream?.isHearingImpaired == true,
-            formatHint: stream.flatMap(Self.sidecarFormatHint)))
+            url: url, name: Self.sidecarName(track),
+            language: track.language, isForced: track.isForced == true,
+            isHearingImpaired: track.isHearingImpaired == true,
+            formatHint: Self.sidecarFormatHint(track)))
         externalEngineTrackIDs[id] = info.id
         return info.id
     }

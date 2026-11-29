@@ -164,3 +164,10 @@ nonisolated struct JellyfinItemsResponseDTO: Decodable, Sendable {
         Page(items: items.map { $0.toMediaItem() }, total: totalRecordCount)
     }
 }
+
+extension MediaLibrary {
+    /// A user view off `/UserViews`, which answers with items.
+    init(view item: JellyfinItemDTO) {
+        self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
+    }
+}

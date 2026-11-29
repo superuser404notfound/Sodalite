@@ -10,7 +10,7 @@ struct MusicAlbumLoadTests {
 
     private struct Boom: Error {}
 
-    final class MusicSpy: JellyfinMusicServiceProtocol, @unchecked Sendable {
+    final class MusicSpy: MusicBackend, @unchecked Sendable {
         var albums: [MediaItem] = []
         var songs: [MediaItem] = []
         var looseTracks: [MediaItem] = []

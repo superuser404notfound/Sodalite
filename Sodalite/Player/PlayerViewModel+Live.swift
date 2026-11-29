@@ -253,7 +253,7 @@ extension PlayerViewModel {
         // close that follows that answer would otherwise land on the stream this open is for.
         let unsettled = await LiveTunerGate.shared.settle(
             timeout: liveTunerCloseSettle, opening: itemID,
-            abandonedOpenTimeout: JellyfinEndpoint.livePlaybackInfoTimeout + 5)
+            abandonedOpenTimeout: svc.liveOpenTimeout.inSeconds + 5)
         try Task.checkCancellation()
         if unsettled > 0 {
             LogTap.shared.note("[Live] opening with \(unsettled) tuner close(s) or abandoned open(s) still unanswered")
@@ -1473,7 +1473,7 @@ extension PlayerViewModel {
     /// against the answer rather than against what it hoped for: a failed ask reports nothing and
     /// earns the blind interval instead of a retry every thirty seconds.
     func adoptCurrentLiveProgram(
-        channel: Channel, service: JellyfinLiveTvServiceProtocol
+        channel: Channel, service: LiveTVBackend
     ) async -> Program? {
         let now = Date()
         // Sodalite#104: a span rather than the airing programme alone. The rail frames the block the

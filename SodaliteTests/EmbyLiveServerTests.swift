@@ -141,7 +141,7 @@ struct EmbyLiveServerTests {
         let source = try #require(info.sources.first)
         #expect(playback.route(for: source)?.method == .directPlay || source.transcodeDelivery != nil)
 
-        let url = try #require(playback.buildStreamURL(itemID: movie.id, mediaSourceID: source.id, container: source.version.container, isStatic: true))
+        let url = try #require(playback.streamURL(itemID: movie.id, versionID: source.id, container: source.version.container, isStatic: true))
         var request = URLRequest(url: url)
         request.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
         let (data, response) = try await URLSession.shared.data(for: request)

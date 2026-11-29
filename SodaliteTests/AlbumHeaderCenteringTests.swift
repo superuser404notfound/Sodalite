@@ -242,7 +242,7 @@ private actor Gate {
     }
 }
 
-private final class GatedMusicSpy: JellyfinMusicServiceProtocol, @unchecked Sendable {
+private final class GatedMusicSpy: MusicBackend, @unchecked Sendable {
     let gate = Gate()
     var songs: [MediaItem] = []
 

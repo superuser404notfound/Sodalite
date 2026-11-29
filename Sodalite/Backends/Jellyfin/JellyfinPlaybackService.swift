@@ -1,41 +1,6 @@
 import Foundation
 
-/// `EpisodeCatalogQuerying` (getSeasons / getEpisodes) is inherited: the replaced-item lookup needs those
-/// two and nothing else, and a narrow face keeps it testable without the twenty methods below.
-/// The session reports and the transcode kill come from `PlaybackReporting`. The kill there is the
-/// one a VOD session or a download leaves; Live TV ends its own through
-/// `LivePlaybackServing.stopTranscode`.
-protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying, PlaybackReporting {
-    var baseURL: URL? { get }
-    /// One VOD PlaybackInfo request. A request pinned to one version names the audio a transcode
-    /// should carry. Jellyfin applies a stream index only to the source the request names, and then
-    /// answers with that source alone (Sodalite#87).
-    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
-    func getEpisodeSegments(itemID: String) async throws -> SkipSegments
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
-    /// The static audio file of one version, which music plays without asking for a route.
-    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL?
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL?
-    /// Server-rendered chapter image (from the "Chapter image extraction" task); `chapterIndex` indexes the original `Chapters` array. Nil without server/token, caller decodes a still itself.
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL?
-    /// Server-generated trickplay tile sprite (Jellyfin 10.9+ Trickplay task); a grid of thumbnails at the given rendition `width`. Nil without server/token. Present only when the server generated tiles.
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL?
-    /// Searches server subtitle provider(s); `language` is 3-letter ISO 639-2. Empty = no results, throws on missing provider plugin (404/500).
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate]
-    /// Server downloads `subtitleID` and attaches it to `itemID` as an external stream.
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws
-    /// Deletes external subtitle at `index`; needs subtitle-management rights.
-    func deleteSubtitle(itemID: String, index: Int) async throws
-    func buildTranscodeURL(relativePath: String) -> URL?
-    /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
-    func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
-}
-
-extension JellyfinPlaybackServiceProtocol {
-    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
-}
-
-final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
+final class JellyfinPlaybackService: PlaybackBackend {
     let client: JellyfinClient
 
     var baseURL: URL? { client.baseURL }
@@ -293,8 +258,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        buildMediaStreamURL(pathPrefix: "Videos", itemID: itemID, mediaSourceID: mediaSourceID, container: container, defaultExt: "mp4", isStatic: isStatic)
+    func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+        buildMediaStreamURL(pathPrefix: "Videos", itemID: itemID, mediaSourceID: versionID, container: container, defaultExt: "mp4", isStatic: isStatic)
     }
 
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? {
@@ -324,10 +289,11 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         JellyfinTokenQuery.items(token)
     }
 
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? {
+    /// The track's Jellyfin stream index goes in the path.
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
         guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
         let fmt = Self.subtitleRouteFormat(forCodec: format)
-        let path = "/Videos/\(itemID)/\(mediaSourceID)/Subtitles/\(streamIndex)/0/Stream.\(fmt)"
+        let path = "/Videos/\(itemID)/\(versionID)/Subtitles/\(track.index)/0/Stream.\(fmt)"
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
         components?.queryItems = Self.tokenQueryItems(token)
         return components?.url
@@ -344,20 +310,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         }
     }
 
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? {
-        guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
-        let path = "/Items/\(itemID)/Images/Chapter/\(chapterIndex)"
-        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
-        components?.queryItems = [
-            // `tag` selects the render and doubles as a cache key (task re-run invalidates it).
-            URLQueryItem(name: "tag", value: imageTag),
-            URLQueryItem(name: "maxWidth", value: String(maxWidth)),
-            URLQueryItem(name: "quality", value: "90"),
-        ] + Self.tokenQueryItems(token)
-        return components?.url
-    }
-
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
+    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
         guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
         let path = "/Videos/\(itemID)/Trickplay/\(width)/\(tileIndex).jpg"
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
@@ -367,7 +320,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     /// nil until the address proved itself: a TranscodingUrl carries the server's `ApiKey`, and the
     /// tuner file URL built on top of it our token (audit NET-201).
-    func buildTranscodeURL(relativePath: String) -> URL? {
+    func transcodeURL(relativePath: String) -> URL? {
         guard let baseURL = client.verifiedBaseURL else { return nil }
         return JellyfinPlaybackRoute.spliced(relativePath: relativePath, onto: baseURL)
     }
@@ -400,14 +353,14 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
             let query = JellyfinTokenQuery.queryString(token)
             relative += (relative.contains("?") ? "&" : "?") + query
         }
-        return buildTranscodeURL(relativePath: relative)
+        return transcodeURL(relativePath: relative)
     }
 
     /// The server-relative `/LiveTv/LiveStreamFiles/{streamId}/stream.{ext}` part of a live
     /// `MediaSource.Path`, or nil when the path is not that route. Other tuner hosts put a provider
     /// URL, a local file path or nothing at all in `Path`, and none of those may be handed to the live
     /// loader as though it were Jellyfin's own. Matching from `/LiveTv/` onward rather than on a prefix
-    /// also drops whatever base path the server's local URL carries, since `buildTranscodeURL` splices
+    /// also drops whatever base path the server's local URL carries, since `transcodeURL(relativePath:)` splices
     /// ours back on.
     static func liveStreamFileRelativePath(fromSourcePath path: String) -> String? {
         guard let components = URLComponents(string: path),

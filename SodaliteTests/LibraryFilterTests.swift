@@ -268,7 +268,7 @@ struct LibraryFilterTests {
 
     // MARK: - Shuffle
 
-    final class ShuffleLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class ShuffleLibrary: LibraryBackend, @unchecked Sendable {
         var queries: [MediaQuery] = []
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)

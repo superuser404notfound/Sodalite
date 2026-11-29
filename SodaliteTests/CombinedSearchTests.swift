@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct CombinedSearchTests {
-    final class FakeItems: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class FakeItems: ItemsBackend, @unchecked Sendable {
         var items: [MediaItem] = []
         var delay: Duration = .zero
         var fail = false

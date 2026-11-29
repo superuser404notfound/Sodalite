@@ -618,7 +618,7 @@ struct TabRootView: View {
                 sortScope: appState.profileKey.map {
                     LibrarySortScope.library(id: pin.libraryID, scope: $0.storageScope)
                 },
-                hidesAudioPlaylists: MyMediaLibraries.hidesAudioPlaylists(library.libraryType),
+                hidesAudioPlaylists: MyMediaLibraries.hidesAudioPlaylists(library.type),
                 isTabRoot: true
             )
         }

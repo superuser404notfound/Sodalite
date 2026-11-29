@@ -6,8 +6,8 @@ import Foundation
 /// `canTranscodeAudio` and `serverReachability` arrived) is added here and in no other place
 /// (audit PHOST-R204).
 struct LiveSessionFactory {
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let liveTvService: JellyfinLiveTvServiceProtocol
+    let playbackService: PlaybackBackend
+    let liveTvService: LiveTVBackend
     let userID: String
     let preferences: PlaybackPreferences
     let directStreamMemory: LiveDirectStreamMemory

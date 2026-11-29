@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct CombinedLiveTVTests {
-    final class FakeLive: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+    final class FakeLive: LiveTVBackend, @unchecked Sendable {
         var channelCount = 0
         var delay: Duration = .zero
         var fail = false

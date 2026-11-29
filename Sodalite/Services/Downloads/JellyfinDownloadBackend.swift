@@ -20,10 +20,10 @@ final class JellyfinDownloadBackend: DownloadBackend {
     }
 
     private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.jellyfinClient }
-    private var playbackService: JellyfinPlaybackServiceProtocol? {
+    private var playbackService: PlaybackBackend? {
         serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
-    private var itemService: JellyfinItemServiceProtocol? {
+    private var itemService: ItemsBackend? {
         serverID == nil ? container?.jellyfinItemService : secondary?.backend.items
     }
 
@@ -77,9 +77,8 @@ final class JellyfinDownloadBackend: DownloadBackend {
         return try await playbackService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID)
     }
 
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL? {
-        playbackService?.buildSubtitleURL(itemID: itemID, mediaSourceID: mediaSourceID,
-                                                            streamIndex: stream.index, format: stream.codec ?? "srt")
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL? {
+        playbackService?.subtitleURL(itemID: itemID, versionID: versionID, track: track, format: track.codec ?? "srt")
     }
 
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] {

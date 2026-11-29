@@ -27,14 +27,14 @@ final class LiveProgramsViewModel {
     /// Used when nothing in the answer is airing, so there is no end date to expire on.
     static let unknownScheduleLifetime: TimeInterval = 600
 
-    private let service: JellyfinLiveTvServiceProtocol
+    private let service: LiveTVBackend
     private let userID: String
     /// The fetch under way, owned by the model rather than by whichever view asked for it. A tab page
     /// rebuilt by a profile switch cancels the task that started the load, and a cancelled request
     /// came back as "every category failed": the error page stood until the next tab change.
     private var inFlight: Task<Void, Never>?
 
-    init(service: JellyfinLiveTvServiceProtocol, userID: String) {
+    init(service: LiveTVBackend, userID: String) {
         self.service = service
         self.userID = userID
     }

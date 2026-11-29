@@ -12,8 +12,8 @@ struct PlayerLauncher: View {
     @Binding var isPresented: Bool
     let item: MediaItem?
     let startFromBeginning: Bool
-    let playbackService: JellyfinPlaybackServiceProtocol
-    var itemService: JellyfinItemServiceProtocol?
+    let playbackService: PlaybackBackend
+    var itemService: ItemsBackend?
     let userID: String
     let preferences: PlaybackPreferences
     var trackMemory: TrackSelectionMemory?

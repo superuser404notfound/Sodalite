@@ -97,7 +97,7 @@ struct PlayerSessionTeardownTests {
 
 /// Records the playback reports and, as the live player's `LivePlaybackServing`, every tuner open,
 /// close and transcode kill, all in one event list so a test can read their order.
-final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlaybackServing, @unchecked Sendable {
+final class RecordingPlaybackService: PlaybackBackend, LivePlaybackServing, @unchecked Sendable {
     private let lock = NSLock()
     private var _stoppedReports: [JellyfinPlaybackStopDTO] = []
     private var _killedEncodings: [String] = []
@@ -238,6 +238,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
         }
     }
     func streamsOnAir() async throws -> [OnAirStream] { [] }
+    var liveOpenTimeout: Duration { .seconds(60) }
     func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
         JellyfinLiveRoute.routes(for: source, using: self, tunerFile: { _ in nil })
     }
@@ -253,7 +254,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
     }
     /// Stream URLs by item id, for tests that need the engine to really open something; nil for the rest.
     var streamURLs: [String: URL] = [:]
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
+    func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
         streamURLs[itemID]
     }
 
@@ -271,9 +272,8 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
         return introsByItem[itemID] ?? []
     }
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
+    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     /// Holds `searchRemoteSubtitles` at this gate (each call passes it once) before answering `[]`.
     var searchGate: TestGate?
     func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
@@ -284,5 +284,5 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, LivePlayb
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
     var transcodeBase: String?
-    func buildTranscodeURL(relativePath: String) -> URL? { transcodeBase.flatMap { URL(string: $0 + relativePath) } }
+    func transcodeURL(relativePath: String) -> URL? { transcodeBase.flatMap { URL(string: $0 + relativePath) } }
 }

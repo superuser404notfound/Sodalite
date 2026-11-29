@@ -6,6 +6,6 @@ struct HomeSource: Sendable {
     let serverID: String
     let serverName: String
     let userID: String
-    let libraryService: JellyfinLibraryServiceProtocol
+    let libraryService: LibraryBackend
     let isActive: Bool
 }

@@ -32,7 +32,7 @@ struct LiveTvPagingDropTests {
     }
 }
 
-private final class PagingStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class PagingStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var _starts: [Int] = []
     let total: Int

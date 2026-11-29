@@ -38,13 +38,13 @@ enum LibraryGridPaging: Equatable {
 /// One server's grid, read forward by cursor.
 @MainActor
 final class CursorGridPager {
-    private let library: JellyfinLibraryServiceProtocol
+    private let library: LibraryBackend
     private let userID: String
     private let query: MediaQuery
     private var cursor: String?
     private(set) var hasMore = true
 
-    init(library: JellyfinLibraryServiceProtocol, userID: String, query: MediaQuery) {
+    init(library: LibraryBackend, userID: String, query: MediaQuery) {
         self.library = library
         self.userID = userID
         self.query = query

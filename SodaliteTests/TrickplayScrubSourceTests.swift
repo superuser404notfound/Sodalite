@@ -34,7 +34,7 @@ struct TrickplayScrubSourceTests {
         client.baseURL = URL(string: "https://jf.example/jellyfin")
         client.accessToken = "tok"
         let url = try #require(JellyfinPlaybackService(client: client)
-            .buildTrickplayTileURL(itemID: "abc", width: 320, tileIndex: 4))
+            .trickplayTileURL(itemID: "abc", width: 320, tileIndex: 4))
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(url.path == "/jellyfin/Videos/abc/Trickplay/320/4.jpg")
         #expect(items == [URLQueryItem(name: "api_key", value: "tok"), URLQueryItem(name: "ApiKey", value: "tok")])

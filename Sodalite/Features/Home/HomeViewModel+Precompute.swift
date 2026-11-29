@@ -144,7 +144,7 @@ extension HomeViewModel {
 
     private struct PassInputs {
         let pending: Bool
-        let libraryService: JellyfinLibraryServiceProtocol
+        let libraryService: LibraryBackend
         let discoverService: SeerrDiscoverServiceProtocol?
         let userID: String
         /// A combined Home's other servers (Sodalite#85); empty with one server.
@@ -266,7 +266,7 @@ extension HomeViewModel {
 
     private struct GenrePassInputs {
         let genreNames: [String]
-        let libraryService: JellyfinLibraryServiceProtocol
+        let libraryService: LibraryBackend
         let userID: String
         let sources: [HomeSource]
     }
@@ -304,7 +304,7 @@ extension HomeViewModel {
         info: ProviderResolveInfo,
         region: String,
         tmdbMap: [String: MediaItem],
-        libraryService: JellyfinLibraryServiceProtocol,
+        libraryService: LibraryBackend,
         discoverService: SeerrDiscoverServiceProtocol?,
         userID: String
     ) async -> [MediaItem] {

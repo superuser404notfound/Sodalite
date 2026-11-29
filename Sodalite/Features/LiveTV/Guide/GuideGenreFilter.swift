@@ -102,9 +102,3 @@ extension String {
         return value.flatMap(Unicode.Scalar.init).map(Character.init)
     }
 }
-
-/// Which programs a line-up-wide program query covers.
-enum GuideProgramWindow: Equatable, Sendable {
-    case airing
-    case range(start: Date, end: Date)
-}

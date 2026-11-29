@@ -164,7 +164,7 @@ struct LiveProgramsFreshnessTests {
 }
 
 /// Counts recommended-programs calls and can be made to fail; every other endpoint is unused here.
-private final class StubLiveTvService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class StubLiveTvService: LiveTVBackend, @unchecked Sendable {
     /// Seconds the returned program still has to run, measured from the moment it is asked for.
     let airingFor: TimeInterval
     var failing = false

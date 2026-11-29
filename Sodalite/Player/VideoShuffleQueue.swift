@@ -16,7 +16,7 @@ enum VideoShuffleQueue {
         baseQuery: MediaQuery? = nil,
         itemTypes: [MediaKind],
         limit: Int = defaultLimit,
-        service: JellyfinLibraryServiceProtocol,
+        service: LibraryBackend,
         userID: String
     ) async -> [MediaItem] {
         var query = baseQuery ?? MediaQuery(fields: .detail)
@@ -50,7 +50,7 @@ enum VideoShuffleQueue {
     static func buildFromSeries(
         seriesQuery: MediaQuery,
         limit: Int = defaultLimit,
-        service: JellyfinLibraryServiceProtocol,
+        service: LibraryBackend,
         userID: String
     ) async -> [MediaItem] {
         var query = seriesQuery

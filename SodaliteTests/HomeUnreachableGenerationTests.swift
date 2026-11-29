@@ -5,7 +5,7 @@ import Testing
 /// BRW-205: a superseded load's secondary timeouts must not show up in the next load's notice.
 @MainActor
 struct HomeUnreachableGenerationTests {
-    final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Library: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var _slow: Bool
         init(slow: Bool) { _slow = slow }

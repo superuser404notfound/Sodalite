@@ -13,15 +13,15 @@ struct PlaybackStreamSelectionTests {
 
     /// Builds the same URLs the real service builds, because the shape of the URL is the subject
     /// here: which id goes in the path, which goes in the query, and whether `Static` is set.
-    final class MockService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
+    final class MockService: PlaybackBackend, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
 
-        func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-            var s = "http://server/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)&api_key=t"
+        func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+            var s = "http://server/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(versionID)&api_key=t"
             if isStatic { s += "&Static=true" }
             return URL(string: s)
         }
-        func buildTranscodeURL(relativePath: String) -> URL? {
+        func transcodeURL(relativePath: String) -> URL? {
             URL(string: "http://server" + relativePath)
         }
 
@@ -34,9 +34,8 @@ struct PlaybackStreamSelectionTests {
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
         func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
-        func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
-        func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
-        func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+        func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
+        func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
         func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}

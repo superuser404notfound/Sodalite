@@ -5,7 +5,7 @@ import Testing
 /// BRW-202: a failed Seerr lookup must not be remembered as "no next episode".
 @MainActor
 struct UpcomingSeerrLookupTests {
-    final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Library: LibraryBackend, @unchecked Sendable {
         let played: [MediaItem]
         let series: [MediaItem]
         init(played: [MediaItem], series: [MediaItem]) { self.played = played; self.series = series }

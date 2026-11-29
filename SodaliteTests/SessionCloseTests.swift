@@ -29,7 +29,7 @@ struct SessionCloseTests {
                                           currentProgram: nil)
 
     private func makeLiveViewModel(_ service: RecordingPlaybackService,
-                                   liveTv: JellyfinLiveTvServiceProtocol? = nil) -> PlayerViewModel {
+                                   liveTv: LiveTVBackend? = nil) -> PlayerViewModel {
         PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
@@ -386,7 +386,7 @@ struct SessionCloseTests {
     }
 }
 
-private final class GatedProgramsService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class GatedProgramsService: LiveTVBackend, @unchecked Sendable {
     let gate: TestGate
     let program: Program
     init(gate: TestGate, program: Program) { self.gate = gate; self.program = program }

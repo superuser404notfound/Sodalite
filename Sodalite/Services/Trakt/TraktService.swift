@@ -48,10 +48,10 @@ final class TraktService {
     @ObservationIgnored private var snapshotEditsProfile: ProfileKey?
     /// A Combine secondary's library and user for a server id, nil for the active server or one that
     /// is not taking part. Set by the container (audit FR-BRW-3).
-    @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: JellyfinLibraryServiceProtocol, userID: String)?)?
+    @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: LibraryBackend, userID: String)?)?
     @ObservationIgnored private weak var store: TraktSessionStoring?
-    @ObservationIgnored private let libraryService: JellyfinLibraryServiceProtocol
-    @ObservationIgnored private let itemService: JellyfinItemServiceProtocol
+    @ObservationIgnored private let libraryService: LibraryBackend
+    @ObservationIgnored private let itemService: ItemsBackend
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// Bumped whenever a sync starts or the profile changes, so a cancelled sync unwinding late does
     /// not clear the state of the one that replaced it.
@@ -66,7 +66,7 @@ final class TraktService {
     static let syncInterval: TimeInterval = 5 * 60
 
     init(clientID: String?, store: TraktSessionStoring,
-         libraryService: JellyfinLibraryServiceProtocol, itemService: JellyfinItemServiceProtocol,
+         libraryService: LibraryBackend, itemService: ItemsBackend,
          makeClient: ((String) -> TraktClient)? = nil) {
         self.clientID = clientID
         // One URLSession for every client: it is cookie-less and cache-less and each request carries
@@ -616,7 +616,7 @@ final class TraktService {
     }
 
     private func pushSecondarySeries(_ item: MediaItem, seasonNumber: Int?,
-                                     library: (service: JellyfinLibraryServiceProtocol, userID: String),
+                                     library: (service: LibraryBackend, userID: String),
                                      client: TraktClient) {
         guard let ids = TraktIDs(item: item), !ids.isEmpty else { return }
         let profile = self.profile

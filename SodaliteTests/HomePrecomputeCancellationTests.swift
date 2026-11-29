@@ -11,7 +11,7 @@ struct HomePrecomputeCancellationTests {
 
     /// Each call sleeps long enough that a real network round trip could never beat a cancellation
     /// requested a moment after it starts; it records whether it was cancelled or ran to completion.
-    final class SlowGenreService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SlowGenreService: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var _outcomes: [String] = []
         private var _started = 0

@@ -37,7 +37,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
 
     /// Answers PlaybackInfo with a source whose id equals the requested item id, which is what Jellyfin
     /// does for an ordinary single-version item.
-    final class MockPlaybackService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
+    final class MockPlaybackService: PlaybackBackend, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
         private(set) var requestedItemIDs: [String] = []
 
@@ -60,20 +60,19 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
-        func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
+        func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? { nil }
         func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
-        func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
-        func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
-        func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+        func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
+        func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
         func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}
-        func buildTranscodeURL(relativePath: String) -> URL? { nil }
+        func transcodeURL(relativePath: String) -> URL? { nil }
     }
 
     /// Next Up answers with whatever the test staged, standing in for the server rolling forward once
     /// the watched episode crosses the played threshold.
-    final class MockLibraryService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class MockLibraryService: LibraryBackend, @unchecked Sendable {
         var nextUp: Page<MediaItem>
 
         init(nextUp: Page<MediaItem>) {
@@ -92,7 +91,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
 
     /// Every member throws: the scenarios below never load detail, and `refreshResumePosition` treats a
     /// failed episode fetch as "nothing to reconcile", which keeps the Next Up branch isolated.
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw NotUsed() }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }

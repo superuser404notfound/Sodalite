@@ -10,14 +10,14 @@ final class WatchStatsViewModel {
 
     let imageService: ArtworkService
 
-    private let libraryService: JellyfinLibraryServiceProtocol
+    private let libraryService: LibraryBackend
     private let userID: String
 
     private let pageSize = 500
     private let scanCap = 20_000
 
     init(
-        libraryService: JellyfinLibraryServiceProtocol,
+        libraryService: LibraryBackend,
         imageService: ArtworkService,
         userID: String
     ) {

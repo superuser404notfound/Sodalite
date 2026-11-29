@@ -39,7 +39,7 @@ struct DetailViewModelUserStateTests {
         }
     }
 
-    final class Service: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class Service: ItemsBackend, @unchecked Sendable {
         var detail: MediaItem?
         var detailGate: Gate?
         var seasons: [MediaItem] = []
@@ -86,7 +86,7 @@ struct DetailViewModelUserStateTests {
         func deleteItem(itemID: String) async throws {}
     }
 
-    final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Library: LibraryBackend, @unchecked Sendable {
         var nextUp: MediaItem?
         var nextUpGate: Gate?
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
@@ -216,7 +216,7 @@ struct DetailViewModelUserStateTests {
     }
 
     @Test func aFailedSeasonMarkRollsBackOnlyItsOwnKeys() async throws {
-        final class Failing: JellyfinItemServiceProtocol, @unchecked Sendable {
+        final class Failing: ItemsBackend, @unchecked Sendable {
             let base = Service()
             func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw Failure() }
             func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw Failure() }

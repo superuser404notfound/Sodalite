@@ -5,7 +5,7 @@ import Testing
 /// Sodalite#85: the Music tab is gated and served across the combined servers, as Live TV is.
 @MainActor
 struct CombinedMusicTests {
-    final class FakeMusic: JellyfinMusicServiceProtocol, @unchecked Sendable {
+    final class FakeMusic: MusicBackend, @unchecked Sendable {
         var hasLibrary = false
         var fail = false
         var delay: Duration = .zero

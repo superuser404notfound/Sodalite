@@ -20,7 +20,7 @@ final class PosterBadgeStore {
 
     /// The library service and user an item's server answers through. A nil user means the
     /// caller's, which is how the active server keeps reading `AppState.activeUser` (Sodalite#85).
-    private let route: @MainActor (_ serverID: String?) -> (library: JellyfinLibraryServiceProtocol, userID: String?)
+    private let route: @MainActor (_ serverID: String?) -> (library: LibraryBackend, userID: String?)
     private let isEnabled: @MainActor () -> Bool
 
     /// `MediaItem.originKey` -> what its streams said. An entry with empty badges is a negative result and stops
@@ -35,7 +35,7 @@ final class PosterBadgeStore {
     /// `userID` is passed per call rather than resolved here: `DependencyContainer.activeUserID`
     /// reads the keychain, and the callers hold `AppState.activeUser?.id` already (same reason
     /// `spoilerPolicy(userID:)` takes it as a parameter, Sodalite#50).
-    init(route: @escaping @MainActor (String?) -> (library: JellyfinLibraryServiceProtocol, userID: String?),
+    init(route: @escaping @MainActor (String?) -> (library: LibraryBackend, userID: String?),
          isEnabled: @escaping @MainActor () -> Bool) {
         self.route = route
         self.isEnabled = isEnabled
@@ -99,7 +99,7 @@ final class PosterBadgeStore {
         }
     }
 
-    private func fetchBatch(_ ids: [String], serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func fetchBatch(_ ids: [String], serverID: String?, library: LibraryBackend, userID: String) async {
         let response: Page<MediaItem>
         do {
             response = try await library.getItems(
@@ -118,7 +118,7 @@ final class PosterBadgeStore {
         enriched.merge(found) { _, new in new }
     }
 
-    private func enqueueSample(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func enqueueSample(_ seriesID: String, serverID: String?, library: LibraryBackend, userID: String) async {
         let previous = seriesTail
         let sample = Task { @MainActor [weak self] in
             await previous?.value
@@ -136,7 +136,7 @@ final class PosterBadgeStore {
         }
     }
 
-    private func sampleSeries(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func sampleSeries(_ seriesID: String, serverID: String?, library: LibraryBackend, userID: String) async {
         let query = MediaQuery(parent: seriesID,
                                kinds: [.episode],
                                sort: [.dateAdded],

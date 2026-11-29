@@ -13,7 +13,7 @@ struct HomeLibraryFanOutTests {
 
     /// Records the order calls arrive in, so "did the rows wait for the library list" is observable
     /// rather than inferred from a wall-clock measurement that a loaded CI box could flake on.
-    final class OrderingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class OrderingService: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var log: [String] = []
 
