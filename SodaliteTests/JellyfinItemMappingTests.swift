@@ -165,6 +165,28 @@ struct JellyfinItemMappingTests {
         }
     }
 
+    /// The stamp the fallback writes has three fractional digits, so a server date with seven comes
+    /// back within a millisecond, not to the tick.
+    @Test func theSnapshotFallbackKeepsSubSecondDatesToTheMillisecond() throws {
+        let item = try jellyfinItem(#"""
+        {"Id":"m","Name":"M","Type":"Movie",
+         "PremiereDate":"2017-10-04T12:34:56.7891234Z","EndDate":"2017-10-05T01:02:03.0004567Z",
+         "DateCreated":"2026-11-01T08:09:10.1234567Z","DateLastMediaAdded":"2026-11-02T08:09:10.9999999Z",
+         "UserData":{"LastPlayedDate":"2026-10-01T20:00:00.5555555Z"}}
+        """#)
+        let back = JellyfinItemDTO(snapshotOf: item).toMediaItem()
+        let pairs: [(Date?, Date?)] = [
+            (item.premiere, back.premiere), (item.ended, back.ended), (item.added, back.added),
+            (item.lastEpisodeAdded, back.lastEpisodeAdded),
+            (item.userState?.lastPlayed, back.userState?.lastPlayed),
+        ]
+        for (original, trip) in pairs {
+            let original = try #require(original)
+            let trip = try #require(trip)
+            #expect(abs(original.timeIntervalSince(trip)) < 0.001)
+        }
+    }
+
     /// snapshot.json keeps the server's shape, so files from earlier builds and this one read alike.
     @MainActor
     @Test func aSnapshotStoresTheServersShape() throws {
@@ -188,7 +210,8 @@ struct JellyfinItemMappingTests {
             #expect(back == item)
         }
         let upcoming = MediaItem(upcomingEpisodeOf: try jellyfinItem(Self.episodeJSON), seasonNumber: 2,
-                                 episodeNumber: 3, name: nil, airDate: "2026-10-25")
+                                 episodeNumber: 3, name: nil, premiere: ISODateParser.parse("2026-10-25"),
+                                 premiereDay: DateComponents(calendarDayOf: "2026-10-25"))
         #expect(try JSONDecoder().decode(MediaItem.self, from: JSONEncoder().encode(upcoming)) == upcoming)
     }
 

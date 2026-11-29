@@ -58,7 +58,8 @@ struct HomeMergerTests {
                        try aired("a25", "2026-10-25T00:00:00.0000000Z"),
                        try aired("a26", "2026-10-26T00:00:00.0000000Z")]
         let show = try item("show", server: "b", type: "Series")
-        let card = MediaItem(upcomingEpisodeOf: show, seasonNumber: 1, episodeNumber: 2, name: "Next", airDate: "2026-10-25")
+        let card = MediaItem(upcomingEpisodeOf: show, seasonNumber: 1, episodeNumber: 2, name: "Next", premiere: ISODateParser.parse("2026-10-25"),
+                                 premiereDay: DateComponents(calendarDayOf: "2026-10-25"))
         let up = HomeMerger.merge([library, [card]], type: .upcoming, mergedContinueWatching: false)
         #expect(up.map(\.id) == ["a24", card.id, "a25", "a26"])
         let down = HomeMerger.merge([library, [card]], type: .recentlyReleasedMovies, mergedContinueWatching: false)

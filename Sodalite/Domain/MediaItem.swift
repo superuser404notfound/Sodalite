@@ -342,9 +342,10 @@ nonisolated extension MediaItem {
     /// An announced episode the library does not list, built from Seerr's `nextEpisodeToAir` for the
     /// Upcoming row (Sodalite#198). Virtual like the server's own unaired entries, so nothing tries
     /// to play it, and it borrows the series' artwork because it has none of its own. The id is
-    /// namespaced under the series so it can never collide with a real item. `airDate` is Seerr's
-    /// bare day, which is a day and no instant.
-    init(upcomingEpisodeOf series: MediaItem, seasonNumber: Int?, episodeNumber: Int, name: String?, airDate: String) {
+    /// namespaced under the series so it can never collide with a real item. Seerr's air date is a
+    /// bare day, so `premiereDay` carries it and `premiere` is whatever instant the caller read from it.
+    init(upcomingEpisodeOf series: MediaItem, seasonNumber: Int?, episodeNumber: Int, name: String?,
+         premiere: Date?, premiereDay: DateComponents?) {
         self.init(
             id: "upcoming:\(series.id):\(seasonNumber ?? 0):\(episodeNumber)",
             name: name ?? "",
@@ -353,8 +354,8 @@ nonisolated extension MediaItem {
             seriesId: series.id,
             parentIndexNumber: seasonNumber,
             indexNumber: episodeNumber,
-            premiere: ISODateParser.parse(airDate),
-            premiereDay: DateComponents(calendarDayOf: airDate),
+            premiere: premiere,
+            premiereDay: premiereDay,
             artwork: ArtworkSet(parentBackdrops: series.artwork.backdrops, seriesPrimary: series.artwork.primary),
             isVirtual: true,
             serverID: series.serverID

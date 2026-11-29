@@ -167,9 +167,10 @@ nonisolated struct JellyfinItemsResponseDTO: Decodable, Sendable {
 
 extension JellyfinItemDTO {
     /// The way back, for a download whose detail fetch failed: its snapshot then holds the item the
-    /// page already had. Every value the app reads survives the trip; what the app never read off
-    /// the wire (a location other than "Virtual", a media type other than an audio playlist's) does
-    /// not, and dates keep millisecond precision.
+    /// page already had. Every value the app reads survives the trip except dates, which come back
+    /// to the millisecond only (Jellyfin sends seven fractional digits, the stamp writes three).
+    /// What the app never read off the wire (a location other than "Virtual", a media type other
+    /// than an audio playlist's) does not survive at all.
     nonisolated init(snapshotOf item: MediaItem) {
         let art = item.artwork
         let hasTags = [art.primary, art.thumb, art.logo, art.banner].contains { $0 != nil }

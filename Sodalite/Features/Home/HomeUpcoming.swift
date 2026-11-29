@@ -145,7 +145,8 @@ nonisolated enum HomeUpcoming {
             seasonNumber: episode.seasonNumber,
             episodeNumber: episode.episodeNumber,
             name: episode.name,
-            airDate: airDate
+            premiere: ISODateParser.parse(airDate),
+            premiereDay: DateComponents(calendarDayOf: airDate)
         )
     }
 
