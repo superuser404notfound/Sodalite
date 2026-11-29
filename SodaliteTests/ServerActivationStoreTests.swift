@@ -36,7 +36,7 @@ struct ServerActivationStoreTests {
         let container = DependencyContainer(keychainService: InMemoryKeychain(), defaults: defaults())
         let server = JellyfinServer(id: "srv-a", name: "A", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
         let user = try JSONDecoder().decode(
-            JellyfinUser.self, from: Data(#"{"Id":"u1","Name":"V","ServerId":"srv-a"}"#.utf8))
+            UserProfile.self, from: Data(#"{"Id":"u1","Name":"V","ServerId":"srv-a"}"#.utf8))
         try container.saveSession(server: server, user: user, token: "t1")
         #expect(container.serverActivation.lastActivated(serverID: "srv-a") != nil)
     }
@@ -45,7 +45,7 @@ struct ServerActivationStoreTests {
         let container = DependencyContainer(keychainService: InMemoryKeychain(), defaults: defaults())
         let server = JellyfinServer(id: "srv-a", name: "A", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
         let user = try JSONDecoder().decode(
-            JellyfinUser.self, from: Data(#"{"Id":"u1","Name":"V","ServerId":"srv-a"}"#.utf8))
+            UserProfile.self, from: Data(#"{"Id":"u1","Name":"V","ServerId":"srv-a"}"#.utf8))
         try container.saveSession(server: server, user: user, token: "t1")
         try container.removeServer(id: "srv-a")
         #expect(container.serverActivation.lastActivated(serverID: "srv-a") == nil)

@@ -12,7 +12,7 @@ struct SidebarProfileHeader: View {
 
     @Environment(\.appState) private var appState
 
-    private var user: JellyfinUser? { appState.activeUser }
+    private var user: UserProfile? { appState.activeUser }
 
     var body: some View {
         if let user {
@@ -40,7 +40,7 @@ struct SidebarProfileHeader: View {
 /// On the focused row's white pill it goes black like the glyphs beside it: white initials in a
 /// white-on-white circle and a white hairline left nothing to see there (Sodalite#207).
 struct SidebarProfileAvatar: View {
-    let user: JellyfinUser
+    let user: UserProfile
     var state: SidebarItemState = .rest
 
     @Environment(\.dependencies) private var dependencies
@@ -50,7 +50,7 @@ struct SidebarProfileAvatar: View {
     var body: some View {
         ProfileAvatar(
             name: user.name,
-            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.primaryImageTag),
+            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.avatarTag),
             font: .system(size: 16, weight: .semibold, design: .rounded),
             fill: isOnFocusPill ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Color.Theme.restFill),
             textStyle: AnyShapeStyle(state.labelColor)

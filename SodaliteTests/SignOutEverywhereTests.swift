@@ -17,7 +17,7 @@ struct SignOutEverywhereTests {
         // The genuine server answers at its address; the stranger case stubs its own.
         container.jellyfinProbe = { _, _ in true }
         let active = try JSONDecoder().decode(
-            JellyfinUser.self,
+            UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
         )
         try container.saveSession(server: server, user: active, token: "token-user-a", password: "hunter2")
@@ -75,7 +75,7 @@ struct SignOutEverywhereTests {
         )
         container.jellyfinProbe = { _, _ in true }
         let active = try JSONDecoder().decode(
-            JellyfinUser.self,
+            UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
         )
         try container.saveSession(server: server, user: active, token: "token-user-a", password: "hunter2")

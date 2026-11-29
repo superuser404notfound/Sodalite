@@ -1,7 +1,7 @@
 import Foundation
 
 struct JellyfinAuthResponse: Codable, Sendable {
-    let user: JellyfinUser
+    let user: JellyfinUserDTO
     let accessToken: String
     let serverID: String
 

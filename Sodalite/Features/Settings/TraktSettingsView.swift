@@ -53,7 +53,7 @@ struct TraktSettingsView: View {
         .hidesShellTabBar()
         .hidesNavigationBarChrome()
         .task {
-            guard appState.activeUser?.policy?.isAdministrator == true else { return }
+            guard appState.activeUser?.permissions?.isAdministrator == true else { return }
             serverHasPlugin = await dependencies.activeServerHasTraktPlugin()
         }
         .onDisappear {

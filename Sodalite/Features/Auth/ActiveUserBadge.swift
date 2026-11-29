@@ -39,7 +39,7 @@ struct ActiveUserBadge: View {
 
     // MARK: - Content
 
-    private func content(for user: JellyfinUser) -> some View {
+    private func content(for user: UserProfile) -> some View {
         HStack(spacing: 8) {
             Text(user.name)
                 .font(.callout)
@@ -68,10 +68,10 @@ struct ActiveUserBadge: View {
         .accessibilityAddTraits(onTap != nil ? .isButton : [])
     }
 
-    private func avatar(for user: JellyfinUser) -> some View {
+    private func avatar(for user: UserProfile) -> some View {
         ProfileAvatar(
             name: user.name,
-            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.primaryImageTag),
+            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.avatarTag),
             diameter: diameter,
             font: .system(size: 18, weight: .semibold, design: .rounded)
         )

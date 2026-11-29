@@ -3,12 +3,12 @@ import Foundation
 @testable import Sodalite
 
 /// The account-policy gates read off `/Users/Me`'s Policy block.
-struct JellyfinUserPolicyTests {
+struct UserProfilePermissionsTests {
 
-    func user(policy: String?) throws -> JellyfinUser {
+    func user(policy: String?) throws -> UserProfile {
         let policyJSON = policy.map { #", "Policy": {"IsAdministrator": false, "EnableContentDeletion": false\#($0)}"# } ?? ""
         let json = #"{"Id": "u", "Name": "N", "ServerId": "s"\#(policyJSON)}"#
-        return try JSONDecoder().decode(JellyfinUser.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(JellyfinUserDTO.self, from: Data(json.utf8)).toProfile()
     }
 
     // MARK: - seesWholeLibrary (audit 2026-09-25 CL-3)
@@ -61,7 +61,7 @@ struct JellyfinUserPolicyTests {
     }
 }
 
-extension JellyfinUserPolicyTests {
+extension UserProfilePermissionsTests {
 
     // MARK: - canManageLiveTv (audit 2026-09-25 LTV-5)
 
@@ -74,16 +74,64 @@ extension JellyfinUserPolicyTests {
     }
 }
 
-extension JellyfinUserPolicyTests {
+extension UserProfilePermissionsTests {
 
     // MARK: - Sparse Policy blocks (TestFlight feedback 2026-10-21)
 
     /// A server that leaves a grant out of Policy must still let the user log in; the grant reads as withheld.
     @Test func aPolicyMissingItsGrantsStillDecodes() throws {
         let json = #"{"Id": "u", "Name": "N", "ServerId": "s", "Policy": {"EnableAllFolders": true}}"#
-        let u = try JSONDecoder().decode(JellyfinUser.self, from: Data(json.utf8))
-        #expect(u.policy?.isAdministrator == false)
+        let u = try JSONDecoder().decode(JellyfinUserDTO.self, from: Data(json.utf8)).toProfile()
+        #expect(u.permissions?.isAdministrator == false)
         #expect(u.canDeleteContent == false)
-        #expect(u.policy?.enableAllFolders == true)
+        #expect(u.permissions?.allFolders == true)
+    }
+}
+
+/// The mapping from a server's user JSON to the neutral profile.
+struct UserProfileMappingTests {
+
+    private func profile(_ json: String) throws -> UserProfile {
+        try JSONDecoder().decode(JellyfinUserDTO.self, from: Data(json.utf8)).toProfile()
+    }
+
+    @Test func policyMapsToPermissions() throws {
+        let p = try profile(#"""
+        {"Id":"u","Name":"N","ServerId":"s","HasPassword":true,"PrimaryImageTag":"tag",
+         "Policy":{"IsAdministrator":false,"EnableContentDeletion":true,"EnableLiveTvManagement":true,
+         "EnableAllFolders":false,"MaxParentalRating":12,"BlockedTags":["a"],"AllowedTags":["b"],
+         "BlockUnratedItems":["Movie"],"EnableVideoPlaybackTranscoding":false,"EnableAudioPlaybackTranscoding":false}}
+        """#)
+        #expect(p.id == "u" && p.name == "N" && p.serverID == "s")
+        #expect(p.hasPassword == true)
+        #expect(p.avatarTag == "tag")
+        #expect(p.permissions == ProfilePermissions(
+            isAdministrator: false, canDeleteContent: true, canManageLiveTv: true,
+            canTranscodeVideo: false, canTranscodeAudio: false, allFolders: false,
+            maxParentalRating: 12, blockedTags: ["a"], allowedTags: ["b"], blocksUnrated: ["Movie"]))
+    }
+
+    @Test func anAdministratorMayDeleteWithoutTheFlag() throws {
+        let p = try profile(#"{"Id":"u","Name":"N","ServerId":"s","Policy":{"IsAdministrator":true,"EnableContentDeletion":false}}"#)
+        #expect(p.canDeleteContent)
+        #expect(p.canManageLiveTv == false)
+    }
+
+    @Test func missingPolicyKeepsTodaysDefaults() throws {
+        let p = try profile(#"{"Id":"u","Name":"N","ServerId":"s"}"#)
+        #expect(p.permissions == nil)
+        #expect(p.canDeleteContent == false)
+        #expect(p.canManageLiveTv == false)
+        #expect(p.canTranscodeVideo)
+        #expect(p.canTranscodeAudio)
+        #expect(p.seesWholeLibrary == false)
+    }
+
+    @Test func missingFieldInPolicyReadsAsNotGranted() throws {
+        let p = try profile(#"{"Id":"u","Name":"N","ServerId":"s","Policy":{"IsAdministrator":false}}"#)
+        #expect(p.canDeleteContent == false)
+        #expect(p.canManageLiveTv == false)
+        #expect(p.canTranscodeVideo)
+        #expect(p.permissions?.blockedTags == [])
     }
 }

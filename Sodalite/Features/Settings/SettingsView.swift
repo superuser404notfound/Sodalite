@@ -138,12 +138,12 @@ struct SettingsView: View {
             )))
     }
 
-    /// Loads from the server when `primaryImageTag` is set, else initials.
+    /// Loads from the server when `avatarTag` is set, else initials.
     private var avatar: some View {
         ProfileAvatar(
             name: appState.activeUser?.name ?? "",
             url: appState.activeUser.flatMap {
-                dependencies.activeProfileAvatarURL(userID: $0.id, tag: $0.primaryImageTag)
+                dependencies.activeProfileAvatarURL(userID: $0.id, tag: $0.avatarTag)
             }
         )
     }

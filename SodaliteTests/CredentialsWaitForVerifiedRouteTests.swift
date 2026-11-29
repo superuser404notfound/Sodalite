@@ -55,8 +55,8 @@ struct CredentialsWaitForVerifiedRouteTests {
     private let externalURL = URL(string: "https://jf.example.com")!
     private let meJSON = Data(#"{"Id":"user-a","Name":"Parent","ServerId":"0f1e2d3c4b5a69788796a5b4c3d2e1f0"}"#.utf8)
 
-    private func user() throws -> JellyfinUser {
-        try JSONDecoder().decode(JellyfinUser.self, from: meJSON)
+    private func user() throws -> UserProfile {
+        try JSONDecoder().decode(UserProfile.self, from: meJSON)
     }
 
     private func container(

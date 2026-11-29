@@ -14,8 +14,8 @@ struct CombinedLiveTVReviewFixTests {
                             itemService: JellyfinItemService(client: client), isActive: active)
     }
 
-    private func user(manage: Bool, delete: Bool = false) throws -> JellyfinUser {
-        try JSONDecoder().decode(JellyfinUser.self, from: Data(
+    private func user(manage: Bool, delete: Bool = false) throws -> UserProfile {
+        try JSONDecoder().decode(UserProfile.self, from: Data(
             #"{"Id":"u","Name":"n","ServerId":"s","Policy":{"IsAdministrator":false,"EnableLiveTvManagement":\#(manage),"EnableContentDeletion":\#(delete)}}"#.utf8))
     }
 

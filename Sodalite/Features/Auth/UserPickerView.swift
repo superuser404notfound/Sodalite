@@ -9,10 +9,10 @@ struct UserPickerView: View {
     var addMode: Bool = false
     var onCompletion: (() -> Void)? = nil
 
-    @State private var users: [JellyfinUser] = []
+    @State private var users: [UserProfile] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
-    @State private var selectedUser: JellyfinUser?
+    @State private var selectedUser: UserProfile?
     @State private var manualLogin = false
     /// True when /Users/Public returned profiles but all are already remembered: empty state says so instead of "no users visible".
     @State private var allProfilesAlreadyAdded = false
@@ -309,7 +309,7 @@ struct UserPickerView: View {
 // MARK: - Card
 
 private struct UserPickerCard: View {
-    let user: JellyfinUser
+    let user: UserProfile
     let baseURL: URL?
     let action: () -> Void
 
@@ -354,6 +354,6 @@ private struct UserPickerCard: View {
     /// another server, and an avatar needs none.
     private var profileImageURL: URL? {
         guard let baseURL else { return nil }
-        return dependencies.profileAvatarURL(userID: user.id, tag: user.primaryImageTag, baseURL: baseURL)
+        return dependencies.profileAvatarURL(userID: user.id, tag: user.avatarTag, baseURL: baseURL)
     }
 }

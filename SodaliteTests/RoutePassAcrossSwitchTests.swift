@@ -33,9 +33,9 @@ struct RoutePassAcrossSwitchTests {
     private let serverB = JellyfinServer(
         id: "srv-b", name: "B", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
 
-    private func user(_ id: String, server: String) throws -> JellyfinUser {
+    private func user(_ id: String, server: String) throws -> UserProfile {
         try JSONDecoder().decode(
-            JellyfinUser.self,
+            UserProfile.self,
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","ServerId":"\#(server)"}"#.utf8)
         )
     }

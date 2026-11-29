@@ -78,8 +78,8 @@ struct SessionBoundReportTests {
         container.verifiesServerIdentity = false
         let serverA = JellyfinServer(id: "a", name: "A", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil)
         let serverB = JellyfinServer(id: "b", name: "B", internalURL: URL(string: "http://b.lan:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"a"}"#.utf8))
-        let child = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"child","Name":"C","ServerId":"b"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"a"}"#.utf8))
+        let child = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"child","Name":"C","ServerId":"b"}"#.utf8))
         try container.saveSession(server: serverA, user: parent, token: "tok-parent")
         let reporter = container.boundPlaybackReporter()
         // Built per report from the session as it is then, never the live service (R-W2-1).
@@ -104,7 +104,7 @@ struct SessionBoundReportTests {
         )
         container.verifiesServerIdentity = false
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-old")
         let reporter = container.boundPlaybackReporter()
 
@@ -134,7 +134,7 @@ struct SessionBoundReportTests {
             return .matches
         }
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-parent")
         #expect(container.jellyfinClient.verifiedBaseURL == nil)
 
@@ -165,7 +165,7 @@ struct SessionBoundReportTests {
         )
         container.verifiesServerIdentity = false
         let serverA = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: serverA, user: parent, token: "tok-parent")
         container.musicPlaybackCoordinator.play(queue: [try track("A")], startAt: 0)
         await waitFor { http.sent.contains { $0.path == "/Items/A/PlaybackInfo" } }
@@ -187,7 +187,7 @@ struct SessionBoundReportTests {
         let container = DependencyContainer(keychainService: keychain)
         container.verifiesServerIdentity = false
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
-        let parent = try JSONDecoder().decode(JellyfinUser.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
+        let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-parent")
         container.musicPlaybackCoordinator.play(queue: [try track("A")], startAt: 0)
         #expect(container.musicPlaybackCoordinator.currentItem != nil)

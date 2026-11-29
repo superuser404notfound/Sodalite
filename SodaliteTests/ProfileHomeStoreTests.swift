@@ -36,7 +36,7 @@ struct ProfileHomeStoreTests {
         #expect(state.profileKey == nil)
         state.setAuthenticated(
             server: JellyfinServer(id: "srv", name: "Main", url: URL(string: "https://jf.example")!, version: "10.10"),
-            user: JellyfinUser(id: "u1", name: "vincent", serverID: "srv", hasPassword: true, primaryImageTag: nil, policy: nil)
+            user: UserProfile(id: "u1", name: "vincent", serverID: "srv", hasPassword: true, avatarTag: nil, permissions: nil)
         )
         #expect(state.profileKey == ProfileKey(serverID: "srv", userID: "u1"))
     }

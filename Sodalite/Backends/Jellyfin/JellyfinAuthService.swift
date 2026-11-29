@@ -5,10 +5,10 @@ protocol JellyfinAuthServiceProtocol: Sendable {
     func initiateQuickConnect() async throws -> QuickConnectInitResponse
     func checkQuickConnect(secret: String) async throws -> Bool
     func authenticateWithQuickConnect(secret: String) async throws -> JellyfinAuthResponse
-    func getPublicUsers() async throws -> [JellyfinUser]
+    func getPublicUsers() async throws -> [UserProfile]
     /// `userID` is the profile the token belongs to. Jellyfin answers from the token alone; Emby has
     /// no /Users/Me and needs the id.
-    func getCurrentUser(userID: String) async throws -> JellyfinUser
+    func getCurrentUser(userID: String) async throws -> UserProfile
     /// The ids of every user the server knows. On Emby, where only an admin may list users, it is
     /// the subset of `candidateIDs` that still exists.
     func getAllUserIDs(candidateIDs: [String]) async throws -> [String]
@@ -54,19 +54,19 @@ final class JellyfinAuthService: JellyfinAuthServiceProtocol {
     }
 
     /// Login-screen user list; empty when "Show users on login screen" is off (or pre-10.x), callers fall back to a manual username field.
-    func getPublicUsers() async throws -> [JellyfinUser] {
+    func getPublicUsers() async throws -> [UserProfile] {
         try await client.request(
             endpoint: JellyfinEndpoint.publicUsers,
-            responseType: [JellyfinUser].self
-        )
+            responseType: [JellyfinUserDTO].self
+        ).map { $0.toProfile() }
     }
 
     /// /Users/Me, preferred over /Users/{id} because it needs no admin permission, resolves to whoever the token represents.
-    func getCurrentUser(userID: String) async throws -> JellyfinUser {
+    func getCurrentUser(userID: String) async throws -> UserProfile {
         try await client.request(
             endpoint: client.serverKind == .emby ? JellyfinEndpoint.userByID(userID: userID) : JellyfinEndpoint.currentUser,
-            responseType: JellyfinUser.self
-        )
+            responseType: JellyfinUserDTO.self
+        ).toProfile()
     }
 
     func revokeCurrentSession() async throws {
@@ -81,7 +81,7 @@ final class JellyfinAuthService: JellyfinAuthServiceProtocol {
         guard client.serverKind == .emby else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.allUsers,
-                responseType: [JellyfinUser].self
+                responseType: [JellyfinUserDTO].self
             ).map(\.id)
         }
         // Measured on Emby 4.10.2: a non-admin token reads any user by id, an unknown id is 404.
@@ -89,7 +89,7 @@ final class JellyfinAuthService: JellyfinAuthServiceProtocol {
         var present: [String] = []
         for id in candidateIDs {
             do {
-                _ = try await client.request(endpoint: JellyfinEndpoint.userByID(userID: id), responseType: JellyfinUser.self)
+                _ = try await client.request(endpoint: JellyfinEndpoint.userByID(userID: id), responseType: JellyfinUserDTO.self)
                 present.append(id)
             } catch APIError.httpError(statusCode: 404, _) {
                 continue

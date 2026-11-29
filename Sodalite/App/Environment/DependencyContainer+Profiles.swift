@@ -16,7 +16,7 @@ extension DependencyContainer {
     /// What the server said about the token the active session is holding.
     enum SessionCheck {
         /// The token resolves; the user carries the server's own name, policy and avatar tag.
-        case valid(JellyfinUser)
+        case valid(UserProfile)
         /// Nothing to check: no active server, no user pointer, or no token on this device.
         case noSession
         /// The token was refused and no stored password could mint a new one. The profile, its
@@ -31,7 +31,7 @@ extension DependencyContainer {
     enum ProfileRefresh {
         /// The session stands. Carries the refreshed user when something changed and the caller
         /// should apply it, nil when nothing did (or nobody was there to apply it to).
-        case kept(JellyfinUser?)
+        case kept(UserProfile?)
         /// The server refused the token and no password could replace it: the profile is gone from
         /// this device and the caller routes back to the picker.
         case rejected(profileName: String?)
@@ -95,7 +95,7 @@ extension DependencyContainer {
     private func reauthenticateWithStoredPassword(
         server: JellyfinServer,
         userID: String
-    ) async -> JellyfinUser? {
+    ) async -> UserProfile? {
         guard let password = try? keychainService.loadString(
                   for: KeychainKeys.jellyfinPassword(serverID: server.id, userID: userID)
               ),
@@ -104,8 +104,8 @@ extension DependencyContainer {
               auth.user.id == userID,
               isActiveProfile(ProfileRef(serverID: server.id, userID: userID))
         else { return nil }
-        try? saveSession(server: server, user: auth.user, token: auth.accessToken, password: password)
-        return auth.user
+        try? saveSession(server: server, user: auth.user.toProfile(), token: auth.accessToken, password: password)
+        return auth.user.toProfile()
     }
 
     // MARK: - Ending a profile

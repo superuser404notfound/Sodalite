@@ -18,7 +18,7 @@ struct LoginView: View {
 
     let server: JellyfinServer
     /// Nil means "Sign in manually": show the full form including the username field.
-    var preSelectedUser: JellyfinUser? = nil
+    var preSelectedUser: UserProfile? = nil
     var addMode: Bool = false
     var onCompletion: (() -> Void)? = nil
 
@@ -356,12 +356,12 @@ struct LoginView: View {
 
     // Identical composition to the UserPicker card so the transition reads as "same user, now enter password".
     @ViewBuilder
-    private func userAvatar(for user: JellyfinUser, diameter: CGFloat = 140) -> some View {
+    private func userAvatar(for user: UserProfile, diameter: CGFloat = 140) -> some View {
         // On the server being signed in to and without a token, like the picker card: the live
         // session's host and token belong to another server.
         let url = viewModel.flatMap { vm in
             vm.signInBackend.baseURL.flatMap { base in
-                dependencies.profileAvatarURL(userID: user.id, tag: user.primaryImageTag, baseURL: base)
+                dependencies.profileAvatarURL(userID: user.id, tag: user.avatarTag, baseURL: base)
             }
         }
         ProfileAvatar(name: user.name, url: url, diameter: diameter)

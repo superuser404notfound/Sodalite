@@ -14,9 +14,9 @@ struct ActiveProfileRemovalTests {
         id: "srv-90", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil
     )
 
-    private func user(_ id: String, _ name: String) throws -> JellyfinUser {
+    private func user(_ id: String, _ name: String) throws -> UserProfile {
         try JSONDecoder().decode(
-            JellyfinUser.self,
+            UserProfile.self,
             from: Data(#"{"Id":"\#(id)","Name":"\#(name)","ServerId":"srv-90"}"#.utf8)
         )
     }

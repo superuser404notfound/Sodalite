@@ -13,7 +13,7 @@ final class LoginViewModel {
     var isPollingQuickConnect = false
 
     // savedPassword set only for regular (non-Quick-Connect) logins; cached in keychain so Seerr can reuse it.
-    var authResult: (server: JellyfinServer, user: JellyfinUser, token: String, savedPassword: String?)?
+    var authResult: (server: JellyfinServer, user: UserProfile, token: String, savedPassword: String?)?
 
     let server: JellyfinServer
     /// This sign-in's own backend (see `DependencyContainer.makeSignInBackend`); never the live one.
@@ -21,14 +21,14 @@ final class LoginViewModel {
 
     private let keychainService: KeychainServiceProtocol
     private let dependencies: DependencyContainer
-    /// Kept to backfill `primaryImageTag` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
-    private let preSelectedUser: JellyfinUser?
+    /// Kept to backfill `avatarTag` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
+    private let preSelectedUser: UserProfile?
     private var quickConnectSecret: String?
     private var quickConnectTask: Task<Void, Never>?
 
     init(
         server: JellyfinServer,
-        preSelectedUser: JellyfinUser? = nil,
+        preSelectedUser: UserProfile? = nil,
         dependencies: DependencyContainer
     ) {
         self.server = server
@@ -50,7 +50,7 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.login(username: username, password: password)
-            authResult = (server, enriched(response.user), response.accessToken, password)
+            authResult = (server, enriched(response.user.toProfile()), response.accessToken, password)
             isLoading = false
             loginSucceeded = true
         } catch {
@@ -59,20 +59,20 @@ final class LoginViewModel {
         }
     }
 
-    /// Backfills `primaryImageTag` from the picker's user, but only when the IDs match so we never mislabel an avatar.
-    private func enriched(_ user: JellyfinUser) -> JellyfinUser {
-        guard user.primaryImageTag == nil,
+    /// Backfills `avatarTag` from the picker's user, but only when the IDs match so we never mislabel an avatar.
+    private func enriched(_ user: UserProfile) -> UserProfile {
+        guard user.avatarTag == nil,
               let preSelectedUser,
               preSelectedUser.id == user.id,
-              let tag = preSelectedUser.primaryImageTag
+              let tag = preSelectedUser.avatarTag
         else { return user }
-        return JellyfinUser(
+        return UserProfile(
             id: user.id,
             name: user.name,
             serverID: user.serverID,
             hasPassword: user.hasPassword,
-            primaryImageTag: tag,
-            policy: user.policy
+            avatarTag: tag,
+            permissions: user.permissions
         )
     }
 
@@ -148,7 +148,7 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.authenticateWithQuickConnect(secret: secret)
-            authResult = (server, enriched(response.user), response.accessToken, String?.none)
+            authResult = (server, enriched(response.user.toProfile()), response.accessToken, String?.none)
             isLoading = false
             loginSucceeded = true
         } catch {
