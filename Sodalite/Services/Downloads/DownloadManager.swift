@@ -43,6 +43,7 @@ protocol DownloadBackend: AnyObject {
     var allowsCellular: Bool { get }
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
+    /// The backend asks with the download profile, not the player's.
     func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]

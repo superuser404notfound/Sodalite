@@ -70,8 +70,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
 
     init(client: JellyfinClient) {
         self.client = client
-
     }
+
     func getPlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async throws -> PlaybackInfoResponse {
         try await getPlaybackInfo(itemID: itemID, userID: userID, capabilities: capabilities, purpose: purpose,
                                   mediaSourceID: nil, audioStreamIndex: nil)
