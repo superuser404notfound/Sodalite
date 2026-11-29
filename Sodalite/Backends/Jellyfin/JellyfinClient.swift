@@ -14,10 +14,10 @@ final class JellyfinClient {
     var accessToken: String? {
         didSet { if let accessToken { onAccessTokenSet?(accessToken) } }
     }
-    /// Set by `DependencyContainer` on the live client only, so the token reaches the log redactors.
+    /// Hands every token this client receives to the log redactors.
     var onAccessTokenSet: ((String) -> Void)?
     /// Holds requests back from a LAN address that has not proved it is this session's server
-    /// (audit NET-201). nil on a sign-in client, whose route is resolved before it sends anything.
+    /// (audit NET-201). Every client the app builds carries one, sign-in clients included.
     var routeGate: RouteGate?
     /// Set on a client that reports for a session that may already be over (a stop, a track's
     /// progress): the address follows this source instead of `baseURL`, and the request is dropped
