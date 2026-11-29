@@ -34,6 +34,18 @@ struct HomeMergerTests {
         #expect(merged.map(\.id) == ["rb", "ra", "na1", "nb1", "na2"])
     }
 
+    /// Two servers that write a different number of fractional digits. As text "…00.5000000Z" sorts
+    /// before "…00Z", which put the older item first; as dates the half second wins. An undated item
+    /// and one whose date does not parse both go last, where an empty date always sorted.
+    @Test func latestMergesByInstantAcrossFractionLengths() throws {
+        let jellyfin = [try item("half", server: "a", #""DateCreated":"2026-09-01T10:00:00.5000000Z""#),
+                        try item("garbled", server: "a", #""DateCreated":"yesterday""#)]
+        let emby = [try item("whole", server: "b", #""DateCreated":"2026-09-01T10:00:00Z""#),
+                    try item("undated", server: "b")]
+        let merged = HomeMerger.merge([emby, jellyfin], type: .latestMovies, mergedContinueWatching: false)
+        #expect(merged.map(\.id) == ["half", "whole", "undated", "garbled"])
+    }
+
     @Test func nextUpIsRoundRobinInSourceOrder() throws {
         let a = [try item("a1", server: "a"), try item("a2", server: "a"), try item("a3", server: "a")]
         let b = [try item("b1", server: "b")]

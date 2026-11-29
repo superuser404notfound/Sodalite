@@ -18,7 +18,7 @@ enum PlayerArtwork {
     static func remoteViewArtworkURL(for item: JellyfinItem, baseURL: URL) -> URL? {
         let art = item.artwork
         return JellyfinArtworkResolver.playerURL(
-            for: (item.type == .episode ? art.seriesPrimary : nil) ?? art.primary ?? art.backdrops.first,
+            for: (item.kind == .episode ? art.seriesPrimary : nil) ?? art.primary ?? art.backdrops.first,
             base: "\(baseURL)", maxWidth: ImageWidth.cover, quality: 85)
     }
 
@@ -26,7 +26,7 @@ enum PlayerArtwork {
     /// portrait poster last, because a filled screen beats a black one.
     static func remoteViewBackdropURL(for item: JellyfinItem, baseURL: URL) -> URL? {
         let art = item.artwork
-        let wide = art.backdrops.first ?? art.parentBackdrops.first ?? (item.type == .episode ? art.primary : nil)
+        let wide = art.backdrops.first ?? art.parentBackdrops.first ?? (item.kind == .episode ? art.primary : nil)
         return JellyfinArtworkResolver.playerURL(
             for: wide, base: "\(baseURL)", maxWidth: ImageWidth.fullBleed, quality: 85)
             ?? remoteViewArtworkURL(for: item, baseURL: baseURL)
@@ -37,7 +37,7 @@ enum PlayerArtwork {
     /// which fills the square slot better than a landscape still.
     static func nowPlayingURL(for item: JellyfinItem, baseURL: URL, usesSeriesPoster: Bool) -> URL? {
         let base = baseURL.absoluteString
-        if usesSeriesPoster, item.type == .episode, let seriesId = item.seriesId {
+        if usesSeriesPoster, item.kind == .episode, let seriesId = item.seriesId {
             // Tagless when the episode carries no series tag, so the query keeps its own order here.
             let tagParam = item.artwork.seriesPrimary?.tag.map { "&tag=\($0)" } ?? ""
             return URL(string: "\(base)/Items/\(seriesId)/Images/Primary?maxWidth=\(ImageWidth.cover)&quality=85\(tagParam)")

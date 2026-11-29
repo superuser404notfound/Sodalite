@@ -58,7 +58,7 @@ struct ProviderMatchMergingTests {
         var tmdbMap: [String: JellyfinItem] = [:]
         for candidate in [movie, show] {
             if let tmdbID = candidate.tmdbID {
-                tmdbMap[ProviderMatchMerging.tmdbKey(type: candidate.type, tmdbID: tmdbID)] = candidate
+                tmdbMap[ProviderMatchMerging.tmdbKey(type: candidate.kind, tmdbID: tmdbID)] = candidate
             }
         }
 

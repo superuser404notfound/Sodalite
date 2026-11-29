@@ -34,7 +34,7 @@ struct ReplacedMovieResolver: Sendable {
     private static let candidateLimit = 20
 
     func replacement(for stale: JellyfinItem) async -> JellyfinItem? {
-        guard stale.type == .movie else { return nil }
+        guard stale.kind == .movie else { return nil }
         // A failed query throws and lands here as nil, which is not the same answer as an empty result:
         // only a query that came back and did NOT contain the id proves the id is gone.
         guard let stillListed = try? await isStillListed(stale.id), !stillListed else { return nil }
@@ -101,7 +101,7 @@ enum ReplacedItemResolver {
         if stale.seriesId != nil {
             return await ReplacedEpisodeResolver(service: episodes, userID: userID).replacement(for: stale)
         }
-        guard stale.type == .movie, let movies else { return nil }
+        guard stale.kind == .movie, let movies else { return nil }
         return await ReplacedMovieResolver(service: movies, userID: userID).replacement(for: stale)
     }
 }

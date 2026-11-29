@@ -25,12 +25,12 @@ enum ResumeIndicator {
     /// this one thing", and a series, box set, album or playlist has no such point: its
     /// `playedPercentage` counts CHILDREN watched. Reading it as progress put a capsule under every
     /// favourited series for the share of its episodes seen, which looks like a resume point and is
-    /// not one. `playbackPositionTicks` is what separates the two, and it is the same gate
-    /// ``JellyfinItem/resumeRemainingTicks`` already applies to the label beside the bar. That the
+    /// not one. The resume position is what separates the two, and it is the same gate
+    /// ``JellyfinItem/resumeRemaining`` already applies to the label beside the bar. That the
     /// label was honest while the bar was not is why this survived: a series simply drew the capsule
     /// alone, which reads as deliberate.
-    static func fraction(playedPercentage: Double?, playbackPositionTicks: Int64?) -> Double? {
-        guard let playbackPositionTicks, playbackPositionTicks > 0,
+    static func fraction(playedPercentage: Double?, position: Duration?) -> Double? {
+        guard let position, position > .zero,
               let playedPercentage, playedPercentage > 0
         else { return nil }
         return min(playedPercentage / 100, 1)
@@ -46,9 +46,9 @@ enum ResumeIndicator {
     /// a re-watch, and then the position is the share: the same movie must not read 49 percent on
     /// the episode-shaped card and blank on its poster.
     static func watchedShare(playedPercentage: Double?, isPlayed: Bool,
-                             playbackPositionTicks: Int64?) -> Double? {
+                             position: Duration?) -> Double? {
         guard let playedPercentage, playedPercentage > 0 else { return nil }
-        guard !isPlayed || (playbackPositionTicks ?? 0) > 0 else { return nil }
+        guard !isPlayed || (position ?? .zero) > .zero else { return nil }
         return min(playedPercentage / 100, 1)
     }
 
@@ -64,17 +64,17 @@ enum ResumeIndicator {
                              posterProgressEnabled: Bool,
                              playedPercentage: Double?,
                              isPlayed: Bool,
-                             playbackPositionTicks: Int64?) -> Double? {
+                             position: Duration?) -> Double? {
         switch style {
         case .square:
             return nil
         case .landscape:
             return fraction(playedPercentage: playedPercentage,
-                            playbackPositionTicks: playbackPositionTicks)
+                            position: position)
         case .poster:
             guard posterProgressEnabled else { return nil }
             return watchedShare(playedPercentage: playedPercentage, isPlayed: isPlayed,
-                                playbackPositionTicks: playbackPositionTicks)
+                                position: position)
         }
     }
 }

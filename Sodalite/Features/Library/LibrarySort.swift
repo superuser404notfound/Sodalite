@@ -219,11 +219,11 @@ extension LibrarySort {
         let primary: Bool?
         switch key {
         case .title: primary = nil
-        case .releaseDate: primary = compare(lhs.premiereDate, rhs.premiereDate)
-        case .dateAdded: primary = compare(lhs.dateCreated, rhs.dateCreated)
+        case .releaseDate: primary = compare(lhs.premiere, rhs.premiere)
+        case .dateAdded: primary = compare(lhs.added, rhs.added)
         case .rating: primary = compare(lhs.communityRating, rhs.communityRating)
-        case .runtime: primary = compare(lhs.runTimeTicks, rhs.runTimeTicks)
-        case .lastEpisodeAdded: primary = compare(lhs.dateLastMediaAdded, rhs.dateLastMediaAdded)
+        case .runtime: primary = compare(lhs.runtime, rhs.runtime)
+        case .lastEpisodeAdded: primary = compare(lhs.lastEpisodeAdded, rhs.lastEpisodeAdded)
         case .episodeOrder:
             let show = (lhs.seriesName ?? "").localizedStandardCompare(rhs.seriesName ?? "")
             if show != .orderedSame {

@@ -506,7 +506,7 @@ struct PlayerOverlayView: View {
 
     /// Episodes show "Next Episode"; a movie reached via a shuffle queue shows "Up Next".
     private func nextEpisodeLabel(for episode: JellyfinItem) -> String {
-        episode.type == .episode
+        episode.kind == .episode
             ? String(localized: "player.nextEpisode", defaultValue: "Next Episode")
             : String(localized: "player.upNext", defaultValue: "Up Next")
     }

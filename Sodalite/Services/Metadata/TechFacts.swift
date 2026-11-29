@@ -61,11 +61,11 @@ struct TechFacts: Equatable {
         // for it and the reader was the synopsis over again, which is the "redundant with the show
         // screen" in that report.
         var about: [Row] = []
-        if item.type == .series {
-            if let status = seriesStatus(item.status) {
+        if item.kind == .series {
+            if let status = seriesStatus(item.seriesStatus) {
                 about.append(Row(id: "status", label: .key("detail.tech.status"), value: status))
             }
-            if let premiere = premiereText(item.premiereDate) {
+            if let premiere = premiereText(item.premiereDay) {
                 about.append(Row(id: "premiere", label: .key("detail.tech.premiere"), value: premiere))
             }
             // Jellyfin's ChildCount on a series is its season count. Absent on a slim item, and zero
@@ -185,25 +185,25 @@ struct TechFacts: Equatable {
 
     /// Jellyfin's series status, which is the raw English word it stores ("Continuing" / "Ended").
     /// Anything else the server invents is passed through rather than swallowed.
-    private static func seriesStatus(_ raw: String?) -> String? {
-        guard let raw, !raw.isEmpty else { return nil }
-        switch raw {
-        case "Continuing": return String(localized: "detail.status.continuing", defaultValue: "Continuing")
-        case "Ended": return String(localized: "detail.status.ended", defaultValue: "Ended")
-        default: return raw
+    private static func seriesStatus(_ status: SeriesStatus?) -> String? {
+        switch status {
+        case .continuing: return String(localized: "detail.status.continuing", defaultValue: "Continuing")
+        case .ended: return String(localized: "detail.status.ended", defaultValue: "Ended")
+        case .other(let word): return word.isEmpty ? nil : word
+        case nil: return nil
         }
     }
 
-    /// The premiere as a date in the viewer's locale. Only the day is parsed: Jellyfin writes seven
-    /// fractional digits ("2005-02-21T00:00:00.0000000Z"), which `ISO8601DateFormatter` rejects at
-    /// any setting of `.withFractionalSeconds`, and a premiere has no time of day worth printing.
-    private static func premiereText(_ raw: String?) -> String? {
-        guard let raw, raw.count >= 10 else { return nil }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = "yyyy-MM-dd"
-        guard let date = formatter.date(from: String(raw.prefix(10))) else { return nil }
+    /// The premiere as a date in the viewer's locale. Only the day counts: a premiere has no time of
+    /// day worth printing.
+    private static func premiereText(_ day: DateComponents?) -> String? {
+        guard let day else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        // A day that does not exist (February 30) reads as no date, as the strict parser before did.
+        guard let date = calendar.date(from: day) else { return nil }
+        let back = calendar.dateComponents([.year, .month, .day], from: date)
+        guard back.year == day.year, back.month == day.month, back.day == day.day else { return nil }
         return date.formatted(date: .abbreviated, time: .omitted)
     }
 

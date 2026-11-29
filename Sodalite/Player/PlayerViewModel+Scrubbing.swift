@@ -130,8 +130,8 @@ extension PlayerViewModel {
 
     var effectiveDuration: Double {
         if player.duration > 0 { return player.duration }
-        if let ticks = item.runTimeTicks, ticks > 0 {
-            return Double(ticks) / 10_000_000
+        if let runtime = item.runtime, runtime > .zero {
+            return runtime.inSeconds
         }
         return 0
     }

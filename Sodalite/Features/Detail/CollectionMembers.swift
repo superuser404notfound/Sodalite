@@ -18,8 +18,8 @@ enum CollectionMembers {
         func admits(_ item: JellyfinItem) -> Bool {
             switch self {
             case .all: true
-            case .movies: item.type == .movie
-            case .shows: item.type == .series
+            case .movies: item.kind == .movie
+            case .shows: item.kind == .series
             }
         }
     }
@@ -31,13 +31,13 @@ enum CollectionMembers {
     /// collections, or one whose covers are not posters is a shelf to browse, so it gets a grid.
     static func usesGrid(_ items: [JellyfinItem]) -> Bool {
         items.count > listLimit
-            || items.contains { $0.type == .boxSet }
+            || items.contains { $0.kind == .boxSet }
             || gridSections(items, filter: .all).contains { $0.style != .poster }
     }
 
     /// The Movies / Shows filter only where there is something to tell apart.
     static func offersFilter(_ items: [JellyfinItem]) -> Bool {
-        items.contains { $0.type == .movie } && items.contains { $0.type == .series }
+        items.contains { $0.kind == .movie } && items.contains { $0.kind == .series }
     }
 
     static func visible(_ items: [JellyfinItem], filter: Filter) -> [JellyfinItem] {
@@ -62,9 +62,9 @@ enum CollectionMembers {
                                   style: ArtworkShape.style(for: shown, default: .poster))]
         guard filter == .all, offersFilter(items) else { return single }
 
-        let movies = items.filter { $0.type == .movie }
-        let shows = items.filter { $0.type == .series }
-        let rest = items.filter { $0.type != .movie && $0.type != .series }
+        let movies = items.filter { $0.kind == .movie }
+        let shows = items.filter { $0.kind == .series }
+        let rest = items.filter { $0.kind != .movie && $0.kind != .series }
         let groups: [GridSection] = [
             GridSection(id: "other", title: nil, items: rest,
                         style: ArtworkShape.style(for: rest, default: .poster)),

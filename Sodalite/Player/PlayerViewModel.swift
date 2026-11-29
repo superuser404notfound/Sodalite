@@ -806,7 +806,7 @@ final class PlayerViewModel {
     /// Position the outage interrupted, so "Try again" resumes there instead of at the item's last
     /// server-side progress report (which is up to 10s stale, and a dead server never received the last one).
     @ObservationIgnored var outageResumeSeconds: Double?
-    /// Set by a retry; overrides the resume position `startPlayback()` would take from `item.userData`.
+    /// Set by a retry; overrides the resume position `startPlayback()` would take from `item.userState`.
     @ObservationIgnored var resumeOverrideSeconds: Double?
     /// Stall time before the connection chip appears. Long enough that an ordinary segment-boundary
     /// hiccup never shows it.
@@ -1422,7 +1422,7 @@ final class PlayerViewModel {
         applySessionPictureChoice()
         applyPictureMode()
         #if DEBUG
-        print("[PlayerVM] startPlayback: item=\(item.name), seriesId=\(item.seriesId ?? "nil"), type=\(item.type), chapters=\(chapters.count)")
+        print("[PlayerVM] startPlayback: item=\(item.name), seriesId=\(item.seriesId ?? "nil"), type=\(item.kind), chapters=\(chapters.count)")
         #endif
 
         // Now Playing is driven by AVKit's internal session (auto-activates with showsPlaybackControls
@@ -1536,9 +1536,9 @@ final class PlayerViewModel {
                 startPos = localStartTicks?.ticksToSeconds
                 resumePositionTicks = localStartTicks ?? 0
             } else if !startFromBeginning,
-               let ticks = item.userData?.playbackPositionTicks, ticks > 0 {
-                startPos = ticks.ticksToSeconds
-                resumePositionTicks = ticks
+               let position = item.userState?.position, position > .zero {
+                startPos = position.inSeconds
+                resumePositionTicks = position.jellyfinTicks
             } else {
                 startPos = nil
                 resumePositionTicks = 0

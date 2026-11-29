@@ -33,7 +33,7 @@ enum ServerTwins {
     /// Movies only. An episode's page is its series', so a version from another server would mean
     /// swapping the whole series under the viewer.
     static func isEligible(_ item: JellyfinItem) -> Bool {
-        item.type == .movie && (item.tmdbID != nil || item.imdbID != nil || item.tvdbID != nil)
+        item.kind == .movie && (item.tmdbID != nil || item.imdbID != nil || item.tvdbID != nil)
     }
 
     /// Titles to narrow each server's candidates by. Jellyfin has no provider-id filter, so a title
@@ -63,7 +63,7 @@ enum ServerTwins {
         let others = sources.filter { $0.serverID != own }
         guard !others.isEmpty else { return [] }
         let tmdb = item.tmdbID, tvdb = item.tvdbID, imdb = item.imdbID
-        let type = item.type
+        let type = ItemType(item.kind)
         let terms = searchTerms(for: item)
 
         var found: [Int: JellyfinItem] = [:]

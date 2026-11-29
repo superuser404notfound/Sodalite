@@ -6,12 +6,12 @@ enum PrerollPolicy {
     /// A server that does not answer must not hold the movie back longer than this.
     static let fetchTimeout: Duration = .seconds(3)
 
-    static func shouldFetch(enabled: Bool, itemType: ItemType, isLive: Bool, isLocal: Bool,
+    static func shouldFetch(enabled: Bool, itemType: MediaKind, isLive: Bool, isLocal: Bool,
                             isMultiviewTile: Bool, isQueuePlayback: Bool, startFromBeginning: Bool,
-                            resumeTicks: Int64?, hasResumeOverride: Bool, alreadyConsumed: Bool) -> Bool {
+                            resumePosition: Duration?, hasResumeOverride: Bool, alreadyConsumed: Bool) -> Bool {
         guard enabled, !alreadyConsumed, itemType == .movie || itemType == .episode else { return false }
         guard !isLive, !isLocal, !isMultiviewTile, !isQueuePlayback, !hasResumeOverride else { return false }
-        return startFromBeginning || (resumeTicks ?? 0) <= 0
+        return startFromBeginning || (resumePosition ?? .zero) <= .zero
     }
 
     /// Server order kept; drops the main item's own id and repeats.

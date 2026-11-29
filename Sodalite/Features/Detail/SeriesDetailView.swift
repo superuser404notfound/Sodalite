@@ -1009,8 +1009,8 @@ struct SeriesDetailView: View {
     /// place they survived, on the state that has the least room for them. nil when there is no
     /// runtime, so the line collapses rather than drawing empty.
     private func episodeMetadataLine(vm: DetailViewModel) -> String? {
-        guard let runtime = selectedEpisode?.runTimeTicks, runtime > 0 else { return nil }
-        return runtime.ticksToDurationDisplay
+        guard let runtime = selectedEpisode?.runtime, runtime > .zero else { return nil }
+        return runtime.durationDisplay
     }
 
     // MARK: - Action Buttons
@@ -1181,7 +1181,7 @@ struct SeriesDetailView: View {
 
             // Restart-from-beginning when the play target carries progress (button reads "Resume"), mirroring MovieDetailView. playTarget covers both series root and episode panel.
             if let target = playTarget(vm: vm),
-               vm.effectiveState(of: target).positionTicks > 0 {
+               vm.effectiveState(of: target).position > .zero {
                 GlassActionButton(
                     title: "detail.replay",
                     systemImage: "arrow.counterclockwise",
@@ -1265,7 +1265,7 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .rating)
             }
 
-            if !isShowingEpisode, vm.item.type == .series, dependencies.trakt.isConnected {
+            if !isShowingEpisode, vm.item.kind == .series, dependencies.trakt.isConnected {
                 TraktWatchlistButton(item: vm.item)
                     .focused($focusedAction, equals: .traktWatchlist)
             }
@@ -1479,8 +1479,8 @@ struct SeriesDetailView: View {
         if !episodeLabel.isEmpty {
             parts.append(episodeLabel)
         }
-        if vm.effectiveState(of: target).positionTicks > 0,
-           let remaining = target.resumeRemainingTicks?.ticksToDurationDisplay {
+        if vm.effectiveState(of: target).position > .zero,
+           let remaining = target.resumeRemaining?.durationDisplay {
             parts.append(remaining)
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -1496,17 +1496,17 @@ struct SeriesDetailView: View {
 
     private func playState(for target: JellyfinItem, vm: DetailViewModel) -> PlayActionState {
         let state = vm.effectiveState(of: target)
-        return PlayActionState.resolve(positionTicks: state.positionTicks, isPlayed: state.isPlayed)
+        return PlayActionState.resolve(position: state.position, isPlayed: state.isPlayed)
     }
 
     /// 0…1 progress into the target episode; nil when fresh or no run-time metadata so the button suppresses the overlay instead of drawing an empty bar.
     private func playProgressFraction(vm: DetailViewModel) -> Double? {
         guard let target = playTarget(vm: vm),
-              case let ticks = vm.effectiveState(of: target).positionTicks, ticks > 0,
-              let total = target.runTimeTicks, total > 0 else {
+              case let position = vm.effectiveState(of: target).position, position > .zero,
+              let total = target.runtime, total > .zero else {
             return nil
         }
-        return min(1.0, max(0.0, Double(ticks) / Double(total)))
+        return min(1.0, max(0.0, position.ratio(to: total)))
     }
 
     private func episodeShorthand(for episode: JellyfinItem) -> String {
@@ -1516,8 +1516,8 @@ struct SeriesDetailView: View {
 
     /// "Request in Seerr" only for series that may still grow (status "Continuing" vs "Ended"). Missing status stays permissive and shows the button.
     private func shouldShowSeerrRequest(for item: JellyfinItem) -> Bool {
-        guard let status = item.status else { return true }
-        return status == "Continuing"
+        guard let status = item.seriesStatus else { return true }
+        return status == .continuing
     }
 
     /// Where a move down into the cast row lands; see `MovieDetailView.aimFirstCastEntry` for why the

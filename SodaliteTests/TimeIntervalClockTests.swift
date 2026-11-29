@@ -27,7 +27,7 @@ struct TimeIntervalClockTests {
     @Test func existingCallersKeepTheirFormat() {
         #expect(MusicTimeFormatter.string(65.9) == "1:05")
         #expect(MusicTimeFormatter.string(.infinity) == "0:00")
-        #expect(ResumeTimeFormatter.format(ticks: 3_030_000_000) == "5:03")
-        #expect(ResumeTimeFormatter.format(ticks: 0) == nil)
+        #expect(ResumeTimeFormatter.format(Duration(jellyfinTicks: 3_030_000_000)) == "5:03")
+        #expect(ResumeTimeFormatter.format(.zero) == nil)
     }
 }

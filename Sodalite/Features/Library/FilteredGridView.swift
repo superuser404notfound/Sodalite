@@ -676,7 +676,7 @@ struct FilteredGridView: View {
     }
 
     private func open(_ item: JellyfinItem) {
-        if item.type == .folder {
+        if item.kind == .folder {
             selectedFolder = item
         } else {
             selectedPlays = false

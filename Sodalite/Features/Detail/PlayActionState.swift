@@ -15,8 +15,8 @@ enum PlayActionState: Equatable {
     /// The position is what decides, not the watched flag. Jellyfin writes "watched" and a new
     /// position together on a re-watch (the same middle branch of `UpdatePlayState` the resume
     /// capsule had to learn about in Sodalite#99), so an item that is both is being watched now.
-    static func resolve(positionTicks: Int64?, isPlayed: Bool) -> PlayActionState {
-        if (positionTicks ?? 0) > 0 { return .resume }
+    static func resolve(position: Duration?, isPlayed: Bool) -> PlayActionState {
+        if (position ?? .zero) > .zero { return .resume }
         return isPlayed ? .again : .fresh
     }
 }

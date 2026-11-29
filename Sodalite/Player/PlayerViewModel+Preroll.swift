@@ -17,9 +17,9 @@ extension PlayerViewModel {
     /// cancelled on the way, so the caller must not load the movie.
     func playPrerollsIfDue() async -> Bool {
         let due = PrerollPolicy.shouldFetch(
-            enabled: preferences.playPrerolls, itemType: item.type, isLive: isLiveSession,
+            enabled: preferences.playPrerolls, itemType: item.kind, isLive: isLiveSession,
             isLocal: isLocalSession, isMultiviewTile: isMultiviewTile, isQueuePlayback: isQueuePlayback,
-            startFromBeginning: startFromBeginning, resumeTicks: item.userData?.playbackPositionTicks,
+            startFromBeginning: startFromBeginning, resumePosition: item.userState?.position,
             hasResumeOverride: resumeOverrideSeconds != nil, alreadyConsumed: prerollsConsumed)
         prerollsConsumed = true
         guard due else { return true }

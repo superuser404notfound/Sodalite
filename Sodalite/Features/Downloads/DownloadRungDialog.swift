@@ -8,7 +8,7 @@ struct DownloadFacts: Equatable {
 
     static func of(_ item: JellyfinItem, sourceID: String?, order: VersionOrder) -> DownloadFacts {
         let source = item.effectiveMediaSource(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
-        return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtimeTicks: item.runTimeTicks)
+        return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtimeTicks: item.runtime?.jellyfinTicks)
     }
 
     /// A season is an estimate over its episodes: the highest bitrate decides which rungs bite, sizes
@@ -20,7 +20,7 @@ struct DownloadFacts: Equatable {
         return DownloadFacts(
             bitrate: sources.compactMap { $0?.bitrate }.max(),
             size: sizes.contains(where: { $0 == nil }) ? nil : sizes.compactMap { $0 }.reduce(0, +),
-            runtimeTicks: episodes.compactMap(\.runTimeTicks).reduce(0, +))
+            runtimeTicks: episodes.compactMap { $0.runtime?.jellyfinTicks }.reduce(0, +))
     }
 }
 

@@ -115,7 +115,7 @@ final class DownloadManager {
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
         guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
-        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runTimeTicks,
+        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
                                         audioStreamIndex: audio, baseURL: baseURL)
         // What is queued or running has not landed yet, but it will: its bytes are spoken for.
         let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
@@ -138,10 +138,13 @@ final class DownloadManager {
         manifest.versionID = versionID == nil ? nil : source.id
         manifest.originServerID = origin?.serverID
         manifest.originUserID = origin?.backend.userID
-        manifest.progress.positionTicks = detail.userData?.playbackPositionTicks ?? 0
-        manifest.progress.played = detail.userData?.played ?? false
-        manifest.progress.lastPlayed = JellyfinDate.parse(detail.userData?.lastPlayedDate)
-        manifest.runtimeTicks = detail.runTimeTicks
+        manifest.progress.positionTicks = detail.userState?.position.jellyfinTicks ?? 0
+        manifest.progress.played = detail.userState?.played ?? false
+        // Whole seconds, as `JellyfinDate` reads the server's stamp, so the next sync compares equal.
+        manifest.progress.lastPlayed = detail.userState?.lastPlayed.map {
+            Date(timeIntervalSince1970: $0.timeIntervalSince1970.rounded(.down))
+        }
+        manifest.runtimeTicks = detail.runtime?.jellyfinTicks
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }

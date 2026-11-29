@@ -53,7 +53,7 @@ final class ArtworkService {
     func episodeThumbnailURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
         let art = item.artwork
         let ref = art.primary ?? art.thumb ?? art.backdrops.first ?? art.parentBackdrops.first
-            ?? (item.type == .episode ? art.seriesPrimary : nil)
+            ?? (item.kind == .episode ? art.seriesPrimary : nil)
         return url(ref, serverID: item.serverID, maxWidth: maxWidth)
     }
 
@@ -61,7 +61,7 @@ final class ArtworkService {
     /// still; a folder's primary is usually a portrait or a square channel avatar, so its thumb and
     /// backdrop go first and the primary is the last resort.
     func folderBrowseArtworkURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
-        guard item.type == .folder else { return episodeThumbnailURL(for: item, maxWidth: maxWidth) }
+        guard item.kind == .folder else { return episodeThumbnailURL(for: item, maxWidth: maxWidth) }
         let art = item.artwork
         if let ref = art.thumb ?? art.backdrops.first {
             return url(ref, serverID: item.serverID, maxWidth: maxWidth)
@@ -71,7 +71,7 @@ final class ArtworkService {
 
     func posterURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.card) -> URL? {
         let art = item.artwork
-        return url(art.primary ?? (item.type == .episode ? art.seriesPrimary : nil),
+        return url(art.primary ?? (item.kind == .episode ? art.seriesPrimary : nil),
                    serverID: item.serverID, maxWidth: maxWidth)
     }
 

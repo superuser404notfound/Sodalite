@@ -65,7 +65,7 @@ final class PosterBadgeStore {
         var seen: Set<String> = []
         for item in items where enriched[item.originKey] == nil && !inFlight.contains(item.originKey)
                                 && item.mediaStreams == nil && seen.insert(item.originKey).inserted {
-            switch item.type {
+            switch item.kind {
             case .movie, .episode: direct.append(item)
             case .series:          series.append(item)
             default:               continue

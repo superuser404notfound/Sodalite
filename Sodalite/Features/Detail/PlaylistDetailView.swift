@@ -109,7 +109,7 @@ struct PlaylistDetailView: View {
 
     /// Playlist members restricted to playable video leaves; the list, count, and both play queues all read this so what's shown is exactly what Play/Shuffle enqueues.
     private func videoItems(_ vm: DetailViewModel) -> [JellyfinItem] {
-        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.type) }
+        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
     }
 
     /// A playlist can hold the same item twice (an imported .m3u, or one built before the server's

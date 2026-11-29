@@ -36,8 +36,8 @@ struct TrackRow: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let ticks = song.runTimeTicks,
-               let formatted = ResumeTimeFormatter.format(ticks: ticks) {
+            if let runtime = song.runtime,
+               let formatted = ResumeTimeFormatter.format(runtime) {
                 Text(formatted)
                     .font(.caption)
                     .foregroundStyle(focused ? Color.white.opacity(0.85) : Color.secondary)

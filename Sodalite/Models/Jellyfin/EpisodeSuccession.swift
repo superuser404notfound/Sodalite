@@ -61,7 +61,7 @@ enum EpisodeSuccession {
     }
 
     private static func airDate(_ episode: JellyfinItem) -> Date? {
-        episode.premiereDate.flatMap(ISODateParser.parse)
+        episode.premiere
     }
 
     /// Two episodes on the same day (a morning and an evening edition) fall back to the name, and the

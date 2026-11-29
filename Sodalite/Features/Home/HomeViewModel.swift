@@ -637,7 +637,7 @@ final class HomeViewModel {
         spoilerSafe: Bool = false
     ) -> URL? {
         if rowType == .upcoming {
-            if item.type == .movie {
+            if item.kind == .movie {
                 return imageService.backdropURL(for: item, maxWidth: ImageWidth.wideCard)
             }
             // Show art only: a Seerr entry has no image of its own, and a library one's still would
@@ -654,7 +654,7 @@ final class HomeViewModel {
         // disagree about the cell they share (Sodalite#129).
         switch cwImage {
         case .still:
-            if item.type == .episode {
+            if item.kind == .episode {
                 return imageService.episodeThumbnailURL(for: item)
             }
             return imageService.backdropURL(for: item, maxWidth: ImageWidth.wideCard)
@@ -668,7 +668,7 @@ final class HomeViewModel {
                 ?? imageService.posterURL(for: item, maxWidth: ImageWidth.wideCard)
         case .thumb:
             // Series Thumb by series id (tagless); paired with fallbackImageURL so a Thumb-less show degrades.
-            let seriesID = item.type == .episode ? item.seriesId : nil
+            let seriesID = item.kind == .episode ? item.seriesId : nil
             if spoilerSafe {
                 // Without a series id the item's own Thumb is the still again, so show art only.
                 guard let seriesID else { return imageService.seriesArtworkURL(for: item) }

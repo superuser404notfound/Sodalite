@@ -23,7 +23,7 @@ struct DetailRouterView: View {
 
     var body: some View {
         Group {
-            switch item.type {
+            switch item.kind {
             case .movie:
                 MovieDetailView(
                     item: shown,
@@ -70,7 +70,7 @@ struct DetailRouterView: View {
 
     /// Sodalite#219. An episode plays its series' song (the server inherits it); a playlist has none.
     private var themeSongItemID: String? {
-        switch item.type {
+        switch item.kind {
         case .movie, .series, .season, .boxSet: shown.id
         case .episode: item.seriesId
         default: nil

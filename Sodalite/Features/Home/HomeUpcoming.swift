@@ -78,7 +78,11 @@ nonisolated enum HomeUpcoming {
 
     /// Whole days from today to the air day, negative once it has aired.
     static func daysUntil(_ premiereDate: String?, now: Date, calendar: Calendar) -> Int? {
-        guard let components = airDay(premiereDate), let airDate = calendar.date(from: components) else { return nil }
+        daysUntil(day: airDay(premiereDate), now: now, calendar: calendar)
+    }
+
+    static func daysUntil(day: DateComponents?, now: Date, calendar: Calendar) -> Int? {
+        guard let components = day, let airDate = calendar.date(from: components) else { return nil }
         return calendar.dateComponents(
             [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: airDate)
         ).day
@@ -92,10 +96,10 @@ nonisolated enum HomeUpcoming {
         let wanted = Set(caughtUp)
         var seen = Set<String>()
         return schedule.filter { item in
-            guard item.type == .episode,
+            guard item.kind == .episode,
                   let seriesID = item.seriesId, wanted.contains(seriesID),
-                  item.userData?.played != true,
-                  let days = daysUntil(item.premiereDate, now: now, calendar: calendar), days >= 0
+                  item.userState?.played != true,
+                  let days = daysUntil(day: item.premiereDay, now: now, calendar: calendar), days >= 0
             else { return false }
             return seen.insert(seriesID).inserted
         }
@@ -112,9 +116,9 @@ nonisolated enum HomeUpcoming {
         let episodes = fromLibrary(list, caughtUp: caughtUp.filter { !covered.contains($0) }, now: now, calendar: calendar)
         var seen = Set(found.map(\.id))
         let films = list.filter { item in
-            guard item.type == .movie,
-                  item.userData?.played != true,
-                  let days = daysUntil(item.premiereDate, now: now, calendar: calendar), days >= 0
+            guard item.kind == .movie,
+                  item.userState?.played != true,
+                  let days = daysUntil(day: item.premiereDay, now: now, calendar: calendar), days >= 0
             else { return false }
             return seen.insert(item.id).inserted
         }
@@ -131,7 +135,11 @@ nonisolated enum HomeUpcoming {
     /// an ended show simply comes back without a next episode.
     static func isLookupCandidate(_ series: JellyfinItem) -> Bool {
         guard series.tmdbID != nil else { return false }
-        return series.status?.caseInsensitiveCompare("Ended") != .orderedSame
+        switch series.seriesStatus {
+        case .ended: return false
+        case .other(let word): return word.caseInsensitiveCompare("Ended") != .orderedSame
+        case .continuing, nil: return true
+        }
     }
 
     /// Seerr's next episode as a card, nil when there is none or its date has passed (TMDB keeps
@@ -154,9 +162,9 @@ nonisolated enum HomeUpcoming {
     /// Soonest first, ties by show name, capped to the row's length.
     static func ordered(_ items: [JellyfinItem]) -> [JellyfinItem] {
         let sorted = items.sorted { lhs, rhs in
-            let l = lhs.premiereDate.map { String($0.prefix(10)) } ?? ""
-            let r = rhs.premiereDate.map { String($0.prefix(10)) } ?? ""
-            if l != r { return l < r }
+            let l = lhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []
+            let r = rhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []
+            if l != r { return l.lexicographicallyPrecedes(r) }
             return (lhs.seriesName ?? lhs.name).localizedStandardCompare(rhs.seriesName ?? rhs.name) == .orderedAscending
         }
         return Array(sorted.prefix(limit))
@@ -165,9 +173,13 @@ nonisolated enum HomeUpcoming {
     /// The card's pill: "Today", "Tomorrow", "In 3 days" for the coming week, a short date after
     /// that. Foundation words it in every locale, so none of it lives in the string catalog.
     static func badge(for premiereDate: String?, now: Date, calendar: Calendar, locale: Locale) -> String? {
-        guard let components = airDay(premiereDate),
+        badge(forDay: airDay(premiereDate), now: now, calendar: calendar, locale: locale)
+    }
+
+    static func badge(forDay day: DateComponents?, now: Date, calendar: Calendar, locale: Locale) -> String? {
+        guard let components = day,
               let airDate = calendar.date(from: components),
-              let days = daysUntil(premiereDate, now: now, calendar: calendar), days >= 0
+              let days = daysUntil(day: components, now: now, calendar: calendar), days >= 0
         else { return nil }
         let text: String
         if days < 7 {

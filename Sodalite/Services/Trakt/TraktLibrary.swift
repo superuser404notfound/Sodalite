@@ -15,7 +15,7 @@ struct TraktLibrary {
             for item in items {
                 guard let ids = TraktIDs(item: item) else { continue }
                 for key in TraktKey.keys(ids) {
-                    switch item.type {
+                    switch item.kind {
                     case .movie: movies[key] = movies[key] ?? item
                     case .series: series[key] = series[key] ?? item
                     default: break
@@ -58,24 +58,24 @@ struct TraktLibrary {
         var library = TraktLibrary()
         library.movies = movies.compactMap { item in
             guard let ids = TraktIDs(item: item) else { return nil }
-            return TraktLocalMovie(itemID: item.id, ids: ids, played: item.userData?.played == true,
-                                   lastPlayed: item.userData?.lastPlayedDate.flatMap(TraktDate.parse),
-                                   rating: item.userData?.rating, runTimeTicks: item.runTimeTicks,
-                                   positionTicks: item.userData?.playbackPositionTicks)
+            return TraktLocalMovie(itemID: item.id, ids: ids, played: item.userState?.played == true,
+                                   lastPlayed: item.userState?.lastPlayed.map(TraktDate.milliseconds),
+                                   rating: item.userState?.rating, runtime: item.runtime,
+                                   position: item.userState?.position)
         }
         library.series = series.compactMap { item in
             guard let ids = TraktIDs(item: item) else { return nil }
-            return TraktLocalSeries(itemID: item.id, ids: ids, rating: item.userData?.rating)
+            return TraktLocalSeries(itemID: item.id, ids: ids, rating: item.userState?.rating)
         }
         library.episodes = episodes.compactMap { item in
             guard !item.isVirtual, let seriesID = item.seriesId,
                   let season = item.parentIndexNumber, let number = item.indexNumber
             else { return nil }
             return TraktLocalEpisode(itemID: item.id, seriesID: seriesID, season: season, number: number,
-                                     played: item.userData?.played == true,
-                                     lastPlayed: item.userData?.lastPlayedDate.flatMap(TraktDate.parse),
-                                     rating: item.userData?.rating, runTimeTicks: item.runTimeTicks,
-                                     positionTicks: item.userData?.playbackPositionTicks)
+                                     played: item.userState?.played == true,
+                                     lastPlayed: item.userState?.lastPlayed.map(TraktDate.milliseconds),
+                                     rating: item.userState?.rating, runtime: item.runtime,
+                                     position: item.userState?.position)
         }
         // The full movie list is only in hand when not filtered; the index wants every movie.
         let index = Index(items: series + (playedOnly ? [] : movies))

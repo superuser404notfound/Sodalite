@@ -4,14 +4,14 @@ import Foundation
 /// (Sodalite#85). Pure: lists in, list out. `lists` arrive in source priority order, active first.
 nonisolated enum HomeMerger {
     enum Order: Equatable {
-        case lastPlayedDescending, roundRobin, resumeThenRoundRobin, dateCreatedDescending
+        case lastPlayedDescending, roundRobin, resumeThenRoundRobin, addedDescending
         case premiereDescending, premiereAscending, ratingDescending, sortNameAscending, episodeOrder
     }
 
     static func order(for type: HomeRowType, mergedContinueWatching: Bool) -> Order {
         switch type {
         case .continueWatching: mergedContinueWatching ? .resumeThenRoundRobin : .lastPlayedDescending
-        case .latestMovies, .recentlyAdded: .dateCreatedDescending
+        case .latestMovies, .recentlyAdded: .addedDescending
         case .recentlyReleasedMovies: .premiereDescending
         case .upcoming: .premiereAscending
         case .topRatedMovies, .topRatedShows: .ratingDescending
@@ -44,7 +44,7 @@ nonisolated enum HomeMerger {
         for provider in ["Tmdb", "Imdb", "Tvdb"] {
             if let value = ids.value(forProviderIgnoringCase: provider),
                !value.isEmpty {
-                return "\(item.type.rawValue):\(provider.lowercased()):\(value)"
+                return "\(item.kind):\(provider.lowercased()):\(value)"
             }
         }
         return nil
@@ -82,18 +82,18 @@ nonisolated enum HomeMerger {
         case .roundRobin:
             return roundRobin(entries)
         case .resumeThenRoundRobin:
-            let resume = entries.filter { ($0.item.userData?.playbackPositionTicks ?? 0) > 0 }
-            let rest = entries.filter { ($0.item.userData?.playbackPositionTicks ?? 0) <= 0 }
-            return stableSort(resume) { descending($0.item.userData?.lastPlayedDate, $1.item.userData?.lastPlayedDate) }
+            let resume = entries.filter { ($0.item.userState?.position ?? .zero) > .zero }
+            let rest = entries.filter { ($0.item.userState?.position ?? .zero) <= .zero }
+            return stableSort(resume) { descending($0.item.userState?.lastPlayed, $1.item.userState?.lastPlayed) }
                 + roundRobin(rest)
         case .lastPlayedDescending:
-            return stableSort(entries) { descending($0.item.userData?.lastPlayedDate, $1.item.userData?.lastPlayedDate) }
-        case .dateCreatedDescending:
-            return stableSort(entries) { descending($0.item.dateCreated, $1.item.dateCreated) }
+            return stableSort(entries) { descending($0.item.userState?.lastPlayed, $1.item.userState?.lastPlayed) }
+        case .addedDescending:
+            return stableSort(entries) { descending($0.item.added, $1.item.added) }
         case .premiereDescending:
-            return stableSort(entries) { descending($0.item.premiereDate, $1.item.premiereDate) }
+            return stableSort(entries) { descending($0.item.premiere, $1.item.premiere) }
         case .premiereAscending:
-            return stableSort(entries) { ascending($0.item.premiereDate, $1.item.premiereDate) }
+            return stableSort(entries) { ascending($0.item.premiere, $1.item.premiere) }
         case .ratingDescending:
             return stableSort(entries) {
                 switch ($0.item.communityRating, $1.item.communityRating) {
@@ -134,8 +134,9 @@ nonisolated enum HomeMerger {
         }
     }
 
-    /// ISO 8601 strings from one server family compare correctly as strings; nil sorts last.
-    private static func descending(_ lhs: String?, _ rhs: String?) -> Bool? {
+    /// Newest first, nil last. Dates compare as instants, so two servers that write a different
+    /// number of fractional digits still interleave in time order.
+    private static func descending<T: Comparable>(_ lhs: T?, _ rhs: T?) -> Bool? {
         switch (lhs, rhs) {
         case let (l?, r?): l == r ? nil : l > r
         case (.some, .none): true
@@ -145,7 +146,7 @@ nonisolated enum HomeMerger {
     }
 
     /// Same as `descending`, soonest first, nil still last.
-    private static func ascending(_ lhs: String?, _ rhs: String?) -> Bool? {
+    private static func ascending<T: Comparable>(_ lhs: T?, _ rhs: T?) -> Bool? {
         switch (lhs, rhs) {
         case let (l?, r?): l == r ? nil : l < r
         case (.some, .none): true
@@ -162,7 +163,7 @@ nonisolated enum HomeMerger {
             guard let key = dedupeKey(entry.item) else { continue }
             guard let current = winners[key] else { winners[key] = entry; continue }
             if newestWins { continue }
-            let hasProgress = { (e: Entry) in (e.item.userData?.playbackPositionTicks ?? 0) > 0 }
+            let hasProgress = { (e: Entry) in (e.item.userState?.position ?? .zero) > .zero }
             if hasProgress(entry) != hasProgress(current) {
                 if hasProgress(entry) { winners[key] = entry }
             } else if entry.source < current.source {

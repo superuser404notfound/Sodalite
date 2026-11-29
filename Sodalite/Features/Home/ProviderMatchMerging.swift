@@ -19,7 +19,7 @@ enum ProviderMatchMerging {
     /// movie, or one of two same-id items silently drop out of the phase 2 augment (Audit
     /// 2026-09-25 BROWSE-5). Shared by both tmdbMap builds (FilteredGridView, the provider
     /// precompute) so the two can't drift on which side of the movie/tv split an item lands.
-    nonisolated static func tmdbKey(type: ItemType, tmdbID: Int) -> String {
+    nonisolated static func tmdbKey(type: MediaKind, tmdbID: Int) -> String {
         "\(type == .series ? "tv" : "movie")-\(tmdbID)"
     }
 
@@ -43,7 +43,7 @@ enum ProviderMatchMerging {
     nonisolated static func tmdbMap(_ items: [JellyfinItem]) -> [String: JellyfinItem] {
         var map: [String: JellyfinItem] = [:]
         for item in items {
-            if let id = item.tmdbID { map[tmdbKey(type: item.type, tmdbID: id)] = item }
+            if let id = item.tmdbID { map[tmdbKey(type: item.kind, tmdbID: id)] = item }
         }
         return map
     }

@@ -82,7 +82,7 @@ final class WatchStatsViewModel {
         let resp = try await libraryService.getItems(userID: userID, query: q)
         if rewatchedOnly {
             // Genuine rewatches only, so the rail isn't just "everything watched".
-            return resp.items.filter { ($0.userData?.playCount ?? 0) > 1 }
+            return resp.items.filter { ($0.userState?.playCount ?? 0) > 1 }
         }
         return resp.items
     }
@@ -116,14 +116,14 @@ final class WatchStatsViewModel {
             if resp.items.isEmpty { break }
 
             for item in resp.items {
-                let plays = Int64(max(item.userData?.playCount ?? 1, 1))
-                if let ticks = item.runTimeTicks {
-                    seconds += (ticks / 10_000_000) * plays
+                let plays = Int64(max(item.userState?.playCount ?? 1, 1))
+                if let runtime = item.runtime {
+                    seconds += runtime.components.seconds * plays
                 }
                 if let genres = item.genres {
                     for g in genres { genreCounts[g, default: 0] += 1 }
                 }
-                if item.type == .episode, let sid = item.seriesId {
+                if item.kind == .episode, let sid = item.seriesId {
                     seriesIDs.insert(sid)
                 }
             }

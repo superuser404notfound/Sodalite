@@ -500,7 +500,7 @@ struct HomeView: View {
                             items: row.items,
                             imageURLProvider: { vm.imageURL(for: $0, rowType: row.type) },
                             onItemSelected: { item in
-                                if item.type == .movie {
+                                if item.kind == .movie {
                                     selectedItem = item
                                     return
                                 }

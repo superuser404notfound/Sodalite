@@ -57,7 +57,7 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// series through itself; a caller that fetched an episode without SeriesId gets no scope and
     /// falls back to the global default rather than a wrong rule.
     func seriesScopeKey(for item: JellyfinItem) -> String? {
-        switch item.type {
+        switch item.kind {
         case .series:
             return Self.seriesKey(userID: userID, seriesID: item.id)
         case .episode, .season:
@@ -88,8 +88,8 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
         guard isHidden(item) else { return false }
         switch surface {
         case .text: return true
-        case .artwork: return item.type == .episode
-        case .title: return item.type == .episode && hideEpisodeTitles
+        case .artwork: return item.kind == .episode
+        case .title: return item.kind == .episode && hideEpisodeTitles
         }
     }
 
@@ -127,10 +127,10 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
         case .some(true):
             // The series page keeps its own synopsis: a premise is not a spoiler, and the user
             // opened that page deliberately.
-            guard item.type == .episode || item.type == .season else { return false }
+            guard item.kind == .episode || item.kind == .season else { return false }
         case .none:
             guard enabled else { return false }
-            switch item.type {
+            switch item.kind {
             // A season synopsis describes that season's arc, so it is the same class of spoiler as
             // an episode synopsis and rides the same switch.
             case .episode where hideEpisodes: break
@@ -139,10 +139,10 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
             default: return false
             }
         }
-        if item.userData?.played == true { return false }
+        if item.userState?.played == true { return false }
         // Started counts as revealed: every Continue Watching entry is in progress, so without
         // this the one row users look at most would be a wall of blur.
-        if (item.userData?.playedPercentage ?? 0) > 0 { return false }
+        if (item.userState?.playedPercentage ?? 0) > 0 { return false }
         if hasWatchedChild(item) { return false }
         return true
     }
@@ -152,7 +152,7 @@ nonisolated struct SpoilerPolicy: Sendable, Equatable {
     /// watched. Needs both counts, and a caller that skipped ChildCount gets no reveal rather than
     /// a wrong one.
     private func hasWatchedChild(_ item: JellyfinItem) -> Bool {
-        guard let total = item.childCount, let unplayed = item.userData?.unplayedItemCount else {
+        guard let total = item.childCount, let unplayed = item.userState?.unplayedCount else {
             return false
         }
         return unplayed < total

@@ -196,10 +196,10 @@ private struct RecordingCard: View {
         hSizeClass == .compact ? LayoutMetrics.current(hSizeClass).landscapeSize.height : 180
     }
 
-    /// "1h 32m" runtime; JellyfinItem has no display-ready date (premiereDate is a raw string), so runtime stands in.
+    /// "1h 32m" runtime; runtime stands in for a date.
     private var runtimeLabel: String? {
-        guard let ticks = item.runTimeTicks, ticks > 0 else { return nil }
-        return ticks.ticksToDurationDisplay
+        guard let runtime = item.runtime, runtime > .zero else { return nil }
+        return runtime.durationDisplay
     }
 
     var body: some View {

@@ -257,7 +257,7 @@ struct MovieDetailView: View {
         // Sodalite#48: a film played to its end, not stopped early, is the moment to ask.
         .onReceive(NotificationCenter.default.publisher(for: .playbackDidReachEnd)) { note in
             guard let itemID = note.userInfo?[PlaybackEndKey.itemID] as? String,
-                  let vm = viewModel, itemID == vm.item.id, vm.item.type == .movie,
+                  let vm = viewModel, itemID == vm.item.id, vm.item.kind == .movie,
                   vm.rating == nil,
                   dependencies.capabilities(for: vm.item).userRating,
                   dependencies.playbackPreferences.askForRatingAfterMovie else { return }
@@ -419,7 +419,7 @@ struct MovieDetailView: View {
                 heroImageURL: vm.backdropURL(for: vm.item),
                 heroPosterURL: vm.heroPosterURL(for: vm.item),
                 heroTallImageURL: vm.backdropURL(for: vm.item, maxWidth: ImageWidth.tallHero),
-                portraitHero: vm.item.type == .movie,
+                portraitHero: vm.item.kind == .movie,
                 hero: {
                 DetailHeroLogo(viewModel: vm)
             }, primary: {
@@ -520,7 +520,7 @@ struct MovieDetailView: View {
         // Centred on the upright iPhone, like the logo above it and the buttons below.
         VStack(alignment: isPhonePortrait ? .center : .leading, spacing: 16) {
             // Title/logo lives in the hero slot (see DetailContentOverlay); panel opens into the metadata row.
-            if vm.item.type == .episode, let series = vm.item.seriesName {
+            if vm.item.kind == .episode, let series = vm.item.seriesName {
                 Text(episodeSubtitle(vm: vm, seriesName: series))
                     .font(.headline)
                     .foregroundStyle(.secondary)
@@ -845,7 +845,7 @@ struct MovieDetailView: View {
                 .focused($focusedAction, equals: .trailer)
             }
 
-            if vm.item.type != .episode {
+            if vm.item.kind != .episode {
                 GlassActionButton(
                     title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
                     systemImage: vm.isFavorite ? "heart.fill" : "heart",
@@ -854,7 +854,7 @@ struct MovieDetailView: View {
                 .focused($focusedAction, equals: .favorite)
             }
 
-            if vm.item.type == .episode, let seriesId = vm.item.seriesId {
+            if vm.item.kind == .episode, let seriesId = vm.item.seriesId {
                 GlassActionButton(
                     title: "detail.showSeries",
                     systemImage: "tv",
@@ -888,7 +888,7 @@ struct MovieDetailView: View {
                 .focused($focusedAction, equals: .rating)
             }
 
-            if vm.item.type == .movie, dependencies.trakt.isConnected {
+            if vm.item.kind == .movie, dependencies.trakt.isConnected {
                 TraktWatchlistButton(item: vm.item)
                     .focused($focusedAction, equals: .traktWatchlist)
             }
@@ -917,7 +917,7 @@ struct MovieDetailView: View {
             .focused($focusedAction, equals: .moreDetails)
 
             // Episodes only reach here via DetailRouterView's no-parent-series fallback; per-episode deletion isn't supported (delete lives on series detail, matching SeriesDetailView's !isShowingEpisode guard).
-            if canDelete(vm.item) && vm.item.type != .episode {
+            if canDelete(vm.item) && vm.item.kind != .episode {
                 GlassActionButton(
                     title: "detail.delete.button",
                     systemImage: "trash",
@@ -931,7 +931,7 @@ struct MovieDetailView: View {
     // MARK: - Helpers
 
     private func hasProgress(vm: DetailViewModel) -> Bool {
-        vm.effectiveState(of: vm.item).positionTicks > 0
+        vm.effectiveState(of: vm.item).position > .zero
     }
 
     /// Sodalite#146: the label is the state. A finished title used to read "Play", which is true and
@@ -939,7 +939,7 @@ struct MovieDetailView: View {
     /// having to find the watched check in the row below.
     private func playButtonTitle(vm: DetailViewModel) -> LocalizedStringKey {
         let state = vm.effectiveState(of: vm.item)
-        switch PlayActionState.resolve(positionTicks: state.positionTicks, isPlayed: state.isPlayed) {
+        switch PlayActionState.resolve(position: state.position, isPlayed: state.isPlayed) {
         case .fresh: return "detail.play"
         case .resume: return "detail.resume"
         case .again: return "detail.playAgain"
@@ -951,17 +951,17 @@ struct MovieDetailView: View {
     /// Sodalite#99, so a timestamp here was the one place answering a different question. No "left"
     /// wrapper for the same reason the cards carry none: the bar says what the number counts.
     private func resumeRemaining(vm: DetailViewModel) -> String? {
-        guard vm.effectiveState(of: vm.item).positionTicks > 0 else { return nil }
-        return vm.item.resumeRemainingTicks?.ticksToDurationDisplay
+        guard vm.effectiveState(of: vm.item).position > .zero else { return nil }
+        return vm.item.resumeRemaining?.durationDisplay
     }
 
     /// 0…1 progress for the play button's overlay; nil when fresh or no run-time metadata.
     private func playProgressFraction(vm: DetailViewModel) -> Double? {
-        let ticks = vm.effectiveState(of: vm.item).positionTicks
-        guard ticks > 0, let total = vm.item.runTimeTicks, total > 0 else {
+        let position = vm.effectiveState(of: vm.item).position
+        guard position > .zero, let total = vm.item.runtime, total > .zero else {
             return nil
         }
-        return min(1.0, max(0.0, Double(ticks) / Double(total)))
+        return min(1.0, max(0.0, position.ratio(to: total)))
     }
 
     private func episodeSubtitle(vm: DetailViewModel, seriesName: String) -> String {

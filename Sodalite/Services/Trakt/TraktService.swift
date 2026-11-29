@@ -554,7 +554,7 @@ final class TraktService {
 
     private func ratingBody(for item: JellyfinItem, rating: Int?) async -> TraktSyncBody? {
         var body = TraktSyncBody()
-        switch item.type {
+        switch item.kind {
         case .movie:
             guard let ids = TraktIDs(item: item) else { return nil }
             body.movies = [.init(ids: ids.external, rating: rating)]
@@ -574,7 +574,7 @@ final class TraktService {
     /// rather than at the next sync; unwatched has to, or the sync would pull it back in.
     func playedChanged(for item: JellyfinItem, played: Bool, seasonNumber: Int? = nil) {
         guard let client, session?.options.syncWatched == true else { return }
-        if item.type == .series, played {
+        if item.kind == .series, played {
             // A show or season level add makes Trakt stamp a new play "now" on every aired episode,
             // watched before or not. The sync sends the episodes that are really missing, each with
             // its own date (CAT-202).
@@ -588,7 +588,7 @@ final class TraktService {
             sync(ignoringInterval: true)
             return
         }
-        if item.type == .series { markedSeriesIDs.remove(item.id); remarkedDuringSync.remove(item.id) }
+        if item.kind == .series { markedSeriesIDs.remove(item.id); remarkedDuringSync.remove(item.id) }
         let profile = self.profile
         Task {
             guard let body = await historyBody(for: item, seasonNumber: seasonNumber, watchedAt: played ? Date() : nil)
@@ -627,10 +627,10 @@ final class TraktService {
                 query.states = [.played]
                 let episodes = try await library.service.getItems(userID: library.userID, query: query).items
                 var bySeason: [Int: [TraktSyncBody.Show.Season.Episode]] = [:]
-                for episode in episodes where !episode.isVirtual && episode.userData?.played == true {
+                for episode in episodes where !episode.isVirtual && episode.userState?.played == true {
                     guard let season = episode.parentIndexNumber, let number = episode.indexNumber else { continue }
                     if let seasonNumber, season != seasonNumber { continue }
-                    let date = episode.userData?.lastPlayedDate.flatMap(TraktDate.parse)
+                    let date = episode.userState?.lastPlayed.map(TraktDate.milliseconds)
                     bySeason[season, default: []].append(.init(number: number, watchedAt: TraktDate.wire(date)))
                 }
                 guard !bySeason.isEmpty else { return }
@@ -659,7 +659,7 @@ final class TraktService {
 
     private func historyBody(for item: JellyfinItem, seasonNumber: Int?, watchedAt: Date?) async -> TraktSyncBody? {
         var body = TraktSyncBody()
-        switch item.type {
+        switch item.kind {
         case .movie:
             guard let ids = TraktIDs(item: item) else { return nil }
             body.movies = [.init(ids: ids.external, watchedAt: watchedAt.map(TraktDate.wire))]
@@ -691,7 +691,7 @@ final class TraktService {
         guard let client, let profile, let ids = TraktIDs(item: item) else { throw TraktError.notConnected }
         var body = TraktSyncBody()
         let kind: TraktListItem.Kind
-        switch item.type {
+        switch item.kind {
         case .movie:
             body.movies = [.init(ids: ids.external)]
             kind = .movie
@@ -737,8 +737,8 @@ final class TraktService {
     /// a scrobble that did not land must never disturb playback.
     func scrobble(_ action: TraktEndpoint.ScrobbleAction, item: JellyfinItem, positionTicks: Int64) {
         guard let client, session?.options.scrobble == true,
-              let runtime = item.runTimeTicks, runtime > 0 else { return }
-        let progress = min(100, max(0, Double(positionTicks) / Double(runtime) * 100))
+              let runtime = item.runtime, runtime > .zero else { return }
+        let progress = min(100, max(0, Duration(jellyfinTicks: positionTicks).ratio(to: runtime) * 100))
         Task {
             guard let body = await scrobbleBody(for: item, progress: progress) else { return }
             do {
@@ -752,7 +752,7 @@ final class TraktService {
     }
 
     private func scrobbleBody(for item: JellyfinItem, progress: Double) async -> TraktScrobbleBody? {
-        switch item.type {
+        switch item.kind {
         case .movie:
             guard let ids = TraktIDs(item: item) else { return nil }
             return TraktScrobbleBody(movie: TraktMovie(title: item.name, year: item.productionYear, ids: ids.external),

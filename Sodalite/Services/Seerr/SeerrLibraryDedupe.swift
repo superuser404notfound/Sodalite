@@ -35,7 +35,7 @@ enum SeerrLibraryDedupe {
         var jellyfinTmdbKeys: Set<String> = []
         var jellyfinTitleYears: Set<String> = []
         for item in jellyfin {
-            guard let type = seerrType(item.type) else { continue }
+            guard let type = seerrType(item.kind) else { continue }
             if let tmdb = item.tmdbID { jellyfinTmdbKeys.insert("\(type)-\(tmdb)") }
             jellyfinTitleYears.insert("\(type)|" + titleYearKey(name: item.name, year: item.productionYear))
         }
@@ -49,7 +49,7 @@ enum SeerrLibraryDedupe {
         }
     }
 
-    private static func seerrType(_ type: ItemType) -> String? {
+    private static func seerrType(_ type: MediaKind) -> String? {
         switch type {
         case .movie: return SeerrMediaType.movie.rawValue
         case .series: return SeerrMediaType.tv.rawValue

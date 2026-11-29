@@ -40,7 +40,7 @@ extension PlayerViewModel {
     var completionAwarePositionTicks: Int64 {
         PlaybackCompletionReport.positionTicks(
             playhead: currentPositionTicks,
-            runtimeTicks: item.runTimeTicks,
+            runtimeTicks: item.runtime?.jellyfinTicks,
             reachedEndOfContent: hasReachedEndOfContent
         )
     }

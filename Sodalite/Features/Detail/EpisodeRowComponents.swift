@@ -160,7 +160,7 @@ struct EpisodeLandscapeCard: View {
     /// Passed explicitly (focusedEpisodeID == episode.id): @Environment(\.isFocused) in a Button label is unreliable on tvOS.
     var isFocused: Bool = false
 
-    /// Passed explicitly so the badge live-updates from the VM override map (the immutable episode.userData wouldn't change in-session).
+    /// Passed explicitly so the badge live-updates from the VM override map (the immutable episode user state wouldn't change in-session).
     var isPlayed: Bool = false
 
     /// Same reason as isPlayed; also the only feedback the context-menu favorite toggle has.
@@ -261,11 +261,11 @@ struct EpisodeLandscapeCard: View {
                     }
                 }
 
-                if let runtime = episode.runTimeTicks {
+                if let runtime = episode.runtime {
                     // The total stays on a started episode too (Sodalite#193): the badge on the
                     // artwork is the time left, this line is the episode's length, and the badge
                     // drops out where the locale's label does not fit beside the track.
-                    Text(runtime.ticksToDurationDisplay)
+                    Text(runtime.durationDisplay)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -281,13 +281,13 @@ struct EpisodeLandscapeCard: View {
     /// a refetch, while a server `played` that came WITH a position is a re-watch and keeps it.
     private var resumeFraction: Double? {
         guard !justMarkedPlayed else { return nil }
-        return ResumeIndicator.fraction(playedPercentage: episode.userData?.playedPercentage,
-                                        playbackPositionTicks: episode.userData?.playbackPositionTicks)
+        return ResumeIndicator.fraction(playedPercentage: episode.userState?.playedPercentage,
+                                        position: episode.userState?.position)
     }
 
     private var remainingLabel: String? {
         guard !justMarkedPlayed else { return nil }
-        return episode.resumeRemainingTicks?.ticksToDurationDisplay
+        return episode.resumeRemaining?.durationDisplay
     }
 
     private var stroke: EpisodeCardStroke {

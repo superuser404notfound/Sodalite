@@ -123,13 +123,13 @@ struct ResumeCapsuleTests {
         item.setResumePosition(1000)
         #expect(item.userData?.played == true)
         #expect(item.userData?.playedPercentage == 100)
-        #expect(ResumeIndicator.fraction(playedPercentage: item.userData?.playedPercentage,
-                                         playbackPositionTicks: item.userData?.playbackPositionTicks) == nil)
+        #expect(ResumeIndicator.fraction(playedPercentage: item.userState?.playedPercentage,
+                                         position: item.userState?.position) == nil)
     }
 
     @Test func anUntouchedItemDrawsNothing() {
-        #expect(ResumeIndicator.fraction(playedPercentage: nil, playbackPositionTicks: 5) == nil)
-        #expect(ResumeIndicator.fraction(playedPercentage: 0, playbackPositionTicks: 5) == nil)
+        #expect(ResumeIndicator.fraction(playedPercentage: nil, position: Duration(jellyfinTicks: 5)) == nil)
+        #expect(ResumeIndicator.fraction(playedPercentage: 0, position: Duration(jellyfinTicks: 5)) == nil)
     }
 
     /// A container carries a percentage that counts its CHILDREN, never a resume position, and the
@@ -141,8 +141,8 @@ struct ResumeCapsuleTests {
         let series = try decodeItem(#"{"Id":"s","Name":"S","Type":"Series","UserData":{"PlayedPercentage":85,"Played":false}}"#)
         #expect(series.userData?.playedPercentage == 85)
         #expect(series.userData?.playbackPositionTicks == nil)
-        #expect(ResumeIndicator.fraction(playedPercentage: series.userData?.playedPercentage,
-                                         playbackPositionTicks: series.userData?.playbackPositionTicks) == nil)
+        #expect(ResumeIndicator.fraction(playedPercentage: series.userState?.playedPercentage,
+                                         position: series.userState?.position) == nil)
     }
 
     /// A series: a percentage that counts episodes watched, and no playback position behind it.
@@ -150,7 +150,7 @@ struct ResumeCapsuleTests {
                       percentage: Double? = 85, played: Bool = false, position: Int64? = nil) -> Double? {
         ResumeIndicator.cardFraction(style: style, posterProgressEnabled: posterProgress,
                                      playedPercentage: percentage, isPlayed: played,
-                                     playbackPositionTicks: position)
+                                     position: position.map(Duration.init(jellyfinTicks:)))
     }
 
     /// The episode card asks for a resume POINT and is unaffected by the poster setting.
@@ -181,7 +181,7 @@ struct ResumeCapsuleTests {
     /// nothing for it while the Top Shelf cell beside it drew the bar, because `TopShelfProgress`
     /// never had the watched gate this rule carried.
     @Test func aRewatchedEpisodeKeepsItsResumePoint() {
-        #expect(ResumeIndicator.fraction(playedPercentage: 49, playbackPositionTicks: 2_060_000_000) == 0.49)
+        #expect(ResumeIndicator.fraction(playedPercentage: 49, position: Duration(jellyfinTicks: 2_060_000_000)) == 0.49)
         #expect(card(.landscape, posterProgress: false, percentage: 49,
                      played: true, position: 2_060_000_000) == 0.49)
     }
@@ -202,8 +202,8 @@ struct ResumeCapsuleTests {
     }
 
     @Test func aStartedItemDrawsItsShare() {
-        #expect(ResumeIndicator.fraction(playedPercentage: 42, playbackPositionTicks: 420) == 0.42)
-        #expect(ResumeIndicator.fraction(playedPercentage: 140, playbackPositionTicks: 999) == 1)
+        #expect(ResumeIndicator.fraction(playedPercentage: 42, position: Duration(jellyfinTicks: 420)) == 0.42)
+        #expect(ResumeIndicator.fraction(playedPercentage: 140, position: Duration(jellyfinTicks: 999)) == 1)
     }
 
     // MARK: - The label
@@ -217,7 +217,7 @@ struct ResumeCapsuleTests {
          "UserData":{"PlayedPercentage":60}}
         """#)
         #expect(album.userData?.playedPercentage == 60)
-        #expect(album.resumeRemainingTicks == nil)
+        #expect(album.resumeRemaining == nil)
     }
 
     @Test func aStartedItemGetsItsRemainder() throws {
@@ -226,7 +226,7 @@ struct ResumeCapsuleTests {
         {"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":36000000000,
          "UserData":{"PlaybackPositionTicks":12000000000,"PlayedPercentage":33.3}}
         """#)
-        #expect(item.resumeRemainingTicks == 24_000_000_000)
+        #expect(item.resumeRemaining == Duration(jellyfinTicks: 24_000_000_000))
     }
 
     /// Under a minute there is nothing worth saying, and the formatter would round it up to "1m",
@@ -236,14 +236,14 @@ struct ResumeCapsuleTests {
         {"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":36000000000,
          "UserData":{"PlaybackPositionTicks":35999000000,"PlayedPercentage":99.9}}
         """#)
-        #expect(item.resumeRemainingTicks == nil)
+        #expect(item.resumeRemaining == nil)
     }
 
     @Test func anItemWithoutARuntimeGetsNoLabel() throws {
         let item = try decodeItem(#"""
         {"Id":"s","Name":"S","Type":"Series","UserData":{"PlaybackPositionTicks":12000000000}}
         """#)
-        #expect(item.resumeRemainingTicks == nil)
+        #expect(item.resumeRemaining == nil)
     }
 
     /// Sodalite#165: a time left never promises less than there is. Rounding to the nearest minute

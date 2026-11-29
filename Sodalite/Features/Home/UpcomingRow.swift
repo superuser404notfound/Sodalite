@@ -38,7 +38,7 @@ struct UpcomingRow: View {
                                 item: item,
                                 imageURL: imageURLProvider(item),
                                 badge: HomeUpcoming.badge(
-                                    for: item.premiereDate, now: Date(), calendar: .current, locale: locale
+                                    forDay: item.premiereDay, now: Date(), calendar: .current, locale: locale
                                 ),
                                 isFocused: isFocused,
                                 serverLabel: itemLabel?(item)

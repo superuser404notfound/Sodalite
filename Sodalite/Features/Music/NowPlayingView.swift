@@ -749,8 +749,8 @@ private struct QueueRow: View {
                 focused: focused
             )
 
-            if let ticks = track.runTimeTicks,
-               let formatted = ResumeTimeFormatter.format(ticks: ticks) {
+            if let runtime = track.runtime,
+               let formatted = ResumeTimeFormatter.format(runtime) {
                 Text(formatted)
                     .font(.caption)
                     .foregroundStyle(focused ? Color.white.opacity(0.85) : Color.secondary)

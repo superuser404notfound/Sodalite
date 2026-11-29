@@ -6,7 +6,7 @@ extension HomeViewModel {
 
     /// The series an entry below series level belongs to, nil for everything that is already one.
     private func seriesFoldTarget(_ item: JellyfinItem) -> String? {
-        switch item.type {
+        switch item.kind {
         case .episode, .season: item.seriesId
         default: nil
         }

@@ -135,13 +135,13 @@ struct DetailViewModelUserStateTests {
     @Test func markingWatchedDropsTheResumePositionFromTheEffectiveState() async throws {
         let vm = try makeVM(seriesJSON)
         let ep = try episode("e1", season: "s1", position: 400)
-        #expect(vm.effectiveState(of: ep).positionTicks == 400)
+        #expect(vm.effectiveState(of: ep).position == Duration(jellyfinTicks: 400))
 
         await vm.setEpisodePlayed(ep, isPlayed: true)
 
         let state = vm.effectiveState(of: ep)
-        #expect(state.positionTicks == 0)
-        #expect(PlayActionState.resolve(positionTicks: state.positionTicks, isPlayed: state.isPlayed) == .again)
+        #expect(state.position == Duration(jellyfinTicks: 0))
+        #expect(PlayActionState.resolve(position: state.position, isPlayed: state.isPlayed) == .again)
         #expect(vm.resolvedForPlayback(ep).userData?.playbackPositionTicks == 0)
     }
 
@@ -169,7 +169,7 @@ struct DetailViewModelUserStateTests {
         vm.applyPlaybackPosition(itemID: "e1", ticks: 300)
 
         #expect(!vm.wasMarkedPlayedInSession(vm.episodes[0]))
-        #expect(vm.effectiveState(of: vm.episodes[0]).positionTicks == 300)
+        #expect(vm.effectiveState(of: vm.episodes[0]).position == Duration(jellyfinTicks: 300))
     }
 
     // MARK: DET-202
@@ -369,7 +369,7 @@ struct DetailViewModelUserStateTests {
         let ep = try episode("e1", season: "s1", position: 400)
         await vm.setEpisodePlayed(ep, isPlayed: false)
         #expect(vm.wasMarkedPlayedInSession(ep))
-        #expect(vm.effectiveState(of: ep).positionTicks == 0)
+        #expect(vm.effectiveState(of: ep).position == Duration(jellyfinTicks: 0))
     }
 
     @Test func aPlaybackStopAfterUnwatchingDoesNotFlipTheMovieBackToWatched() async throws {

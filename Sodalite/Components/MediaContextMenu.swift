@@ -92,7 +92,7 @@ private struct MediaContextMenuHost: ViewModifier {
 extension PlayMediaItemAction {
     /// The card types whose Play goes straight to the player: a series plays its next episode.
     static func plays(_ item: JellyfinItem) -> Bool {
-        item.type == .movie || item.type == .episode || item.type == .series
+        item.kind == .movie || item.kind == .episode || item.kind == .series
     }
 }
 
@@ -132,18 +132,18 @@ private struct MediaContextMenu: View {
     @Environment(\.dropSeries) private var dropSeries
     @Environment(\.removeSeriesHistory) private var removeSeriesHistory
 
-    private var isPlayed: Bool { item.userData?.played ?? false }
-    private var isFavorite: Bool { item.userData?.isFavorite ?? false }
-    private var hasPosition: Bool { (item.userData?.playbackPositionTicks ?? 0) > 0 }
+    private var isPlayed: Bool { item.userState?.played ?? false }
+    private var isFavorite: Bool { item.userState?.favorite ?? false }
+    private var hasPosition: Bool { (item.userState?.position ?? .zero) > .zero }
 
     /// Watched on a series cascades to every episode, which the detail page asks before doing; a
     /// menu item has nowhere to ask, so it is offered only where one click means one title.
-    private var offersWatched: Bool { item.type == .movie || item.type == .episode }
+    private var offersWatched: Bool { item.kind == .movie || item.kind == .episode }
 
     var body: some View {
         Button("detail.episode.showDetails", systemImage: "info.circle") { open(item) }
 
-        if item.type == .episode, let seriesID = item.seriesId {
+        if item.kind == .episode, let seriesID = item.seriesId {
             Button("contextMenu.goToShow", systemImage: "tv") {
                 var series = JellyfinItem(seriesStub: seriesID, name: item.seriesName ?? "")
                 series.serverID = item.serverID

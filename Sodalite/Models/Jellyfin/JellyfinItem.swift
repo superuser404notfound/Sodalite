@@ -128,20 +128,6 @@ struct JellyfinItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         type == .playlist && mediaType?.caseInsensitiveCompare("Audio") == .orderedSame
     }
 
-    /// Time left, for the resume capsule's label (Sodalite#99). `nil` unless the item carries a real
-    /// resume point, which is the gate that keeps container items honest: a series or an album has a
-    /// `playedPercentage` (episodes watched, tracks played) but never a `playbackPositionTicks`, so
-    /// subtracting a missing position from the runtime would have advertised a whole album as "left
-    /// to play". Under a minute counts as nothing left, since the label would round it to "1m".
-    var resumeRemainingTicks: Int64? {
-        guard let total = runTimeTicks,
-              let position = userData?.playbackPositionTicks,
-              position > 0
-        else { return nil }
-        let remaining = total - position
-        return remaining >= 60 * 10_000_000 ? remaining : nil
-    }
-
     /// Does this item actually carry `provider.value` (e.g. "tmdb.1399")? Jellyfin has no server-side
     /// provider-id filter, so a query that looks like a lookup returns whatever the library sorts first;
     /// every such "hit" has to be verified here or it is just an arbitrary item.
@@ -373,31 +359,6 @@ struct JellyfinItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     func isFinished(byStopAt ticks: Int64) -> Bool {
         guard let total = runTimeTicks, total > 0 else { return false }
         return Double(ticks) / Double(total) * 100 >= Self.playedThresholdPercent
-    }
-
-    /// Patch resume position in place after playback stops (issue #24): sets ticks + recomputes playedPercentage, no server round-trip. Creates userData if none.
-    mutating func setResumePosition(_ ticks: Int64) {
-        // Only a percentage computed from THIS stop may decide "watched": with no runtime the fallback
-        // is the server's last percentage, and a stale 95% would drop a fresh position on the floor.
-        let computed: Double? = {
-            guard let total = runTimeTicks, total > 0 else { return nil }
-            return min(100, max(0, Double(ticks) / Double(total) * 100))
-        }()
-        let pct = computed ?? userData?.playedPercentage
-        let base = userData ?? UserItemData(
-            playbackPositionTicks: nil, playCount: nil, isFavorite: nil,
-            played: nil, unplayedItemCount: nil, playedPercentage: nil,
-            lastPlayedDate: nil
-        )
-        // Past the threshold the server records "watched, no resume". Writing the raw end position
-        // instead left the play button offering to resume the episode that had just finished, and the
-        // detail view re-applies this patch after refreshing from the server, so the stale position
-        // won the reconciliation (Sodalite#67).
-        if let computed, computed >= Self.playedThresholdPercent {
-            userData = base.with(playbackPositionTicks: 0, playedPercentage: 100, played: true)
-            return
-        }
-        userData = base.with(playbackPositionTicks: ticks, playedPercentage: pct)
     }
 
     /// Fill in the fields only `detailFields` carries, from a detail fetch of the same item.

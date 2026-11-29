@@ -238,7 +238,7 @@ struct CollectionDetailView: View {
     /// Members already loaded; filtered to playable leaf types so a nested series can't seed an
     /// unplayable queue entry.
     private func playableItems(vm: DetailViewModel) -> [JellyfinItem] {
-        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.type) }
+        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
     }
 
     @ViewBuilder
@@ -388,7 +388,7 @@ struct CollectionItemRow: View {
     /// `Friends · S3, E15` above an episode's title: a playlist mixes shows, and the episode title
     /// alone does not say which one it belongs to. Nil for everything that is not an episode.
     static func seriesLine(for item: JellyfinItem) -> String? {
-        guard item.type == .episode, let series = item.seriesName, !series.isEmpty else { return nil }
+        guard item.kind == .episode, let series = item.seriesName, !series.isEmpty else { return nil }
         return EpisodeMetadataFormatter.label(seriesName: series,
                                               season: item.parentIndexNumber,
                                               episode: item.indexNumber,
@@ -438,8 +438,8 @@ struct CollectionItemRow: View {
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
-                        if let runtime = item.runTimeTicks {
-                            Text(runtime.ticksToDurationDisplay)
+                        if let runtime = item.runtime {
+                            Text(runtime.durationDisplay)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -483,10 +483,10 @@ struct CollectionItemRow: View {
 
                 Spacer()
 
-                if item.userData?.played == true {
+                if item.userState?.played == true {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(Color.Theme.success)
-                } else if let pct = item.userData?.playedPercentage, pct > 0 {
+                } else if let pct = item.userState?.playedPercentage, pct > 0 {
                     Text("\(Int(pct))%")
                         .font(.caption)
                         .foregroundStyle(.tint)
