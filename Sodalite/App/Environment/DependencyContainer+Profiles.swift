@@ -62,7 +62,7 @@ extension DependencyContainer {
             guard isActiveProfile(profile) else { return superseded }
             // Read after the request: it waited in the route gate, and the pass may have moved the
             // address it was finally sent to (audit final review FR-NET-3).
-            let askedURL = jellyfinClient.baseURL
+            let askedURL = liveConnection.baseURL
             // A refusal is only the server's when the address it came from is this server: on
             // another network the home LAN address may be a stranger's Jellyfin, and it would get
             // the stored password next, then the profile would be dropped on every device (audit
@@ -126,7 +126,7 @@ extension DependencyContainer {
         try? keychainService.delete(for: KeychainKeys.activeUserName)
         try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
 
-        jellyfinClient.accessToken = nil
+        liveConnection.accessToken = nil
         SharedSessionMirror.clear()
 
         // This profile's rows and thumbnails carry its library permissions and watched flags, and

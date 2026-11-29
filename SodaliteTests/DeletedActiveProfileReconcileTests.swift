@@ -65,7 +65,7 @@ struct DeletedActiveProfileReconcileTests {
 
         #expect(rememberedIDs(container) == ["user-b"])
         #expect(appState.rejectedProfileName == "Vincent")
-        #expect(container.jellyfinClient.accessToken == nil)
+        #expect(container.liveConnection.accessToken == nil)
     }
 
     /// Deleting a user takes its tokens with it, so the table itself can come back refused. That
@@ -106,7 +106,7 @@ struct DeletedActiveProfileReconcileTests {
         await container.reconcileRememberedProfiles()
 
         #expect(rememberedIDs(container) == ["user-a", "user-b"])
-        #expect(container.jellyfinClient.accessToken == "token-a")
+        #expect(container.liveConnection.accessToken == "token-a")
     }
 
     /// A refused token that a stored password can replace is an expired token, not a deleted user.
@@ -121,7 +121,7 @@ struct DeletedActiveProfileReconcileTests {
         await container.reconcileRememberedProfiles()
 
         #expect(rememberedIDs(container) == ["user-a", "user-b"])
-        #expect(container.jellyfinClient.accessToken == "fresh-token")
+        #expect(container.liveConnection.accessToken == "fresh-token")
     }
 
     /// A server that cannot be reached has told this device nothing about who it still has.

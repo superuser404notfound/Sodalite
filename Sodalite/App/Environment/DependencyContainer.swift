@@ -41,17 +41,26 @@ final class DependencyContainer {
     /// container's body runs); this is the handle everything else reads it through, so no view model
     /// reaches the keychain for it.
     var serverTrustStore: ServerTrustStore { ServerTrustDelegate.shared.store }
-    let jellyfinClient: JellyfinClient
+    /// The backend the active server needs. `pointLive` is the only writer of its address and
+    /// token, and rebuilds it when the next server needs another kind of backend.
+    private(set) var liveBackend: any MediaBackend
+    var liveConnection: any BackendConnection { liveBackend.connection }
+    /// Builds the live backend when `pointLive` meets a server of another kind. A test swaps it.
+    @ObservationIgnored var makeLiveBackend: @MainActor (JellyfinServer, URL?, HTTPClientProtocol, RouteGate?, String?) -> any MediaBackend
+        = BackendFactory.make(server:baseURL:httpClient:routeGate:token:)
     let serverDiscoveryService: ServerDiscoveryServiceProtocol
     let serverDiscovery: JellyfinServerDiscoveryProtocol
-    let jellyfinAuthService: AuthBackend
-    let jellyfinLibraryService: LibraryBackend
-    let jellyfinLiveTvService: LiveTVBackend
-    let jellyfinMusicService: MusicBackend
-    let jellyfinItemService: ItemsBackend
+    // The live backend's services, read at call time so a rebuilt backend is seen at once. The
+    // backend keeps each one for its lifetime, so identity checks such as
+    // `sessionBoundReportService` hold.
+    var jellyfinAuthService: AuthBackend { liveBackend.auth }
+    var jellyfinLibraryService: LibraryBackend { liveBackend.library }
+    var jellyfinLiveTvService: LiveTVBackend? { liveBackend.liveTV }
+    var jellyfinMusicService: MusicBackend? { liveBackend.music }
+    var jellyfinItemService: ItemsBackend { liveBackend.items }
     let artworkService: ArtworkService
-    let jellyfinPlaybackService: MediaPlaybackBackend
-    /// Every Jellyfin session held at once; the active one wraps `jellyfinClient` (Sodalite#85).
+    var jellyfinPlaybackService: MediaPlaybackBackend { liveBackend.playback }
+    /// Every server session held at once; the active one wraps `liveBackend` (Sodalite#85).
     let sessionRegistry: ServerSessionRegistry
     /// Per-profile playback and appearance settings plus the shared device values. The two
     /// properties below resolve to the active profile, so a view that reads them follows a switch.
@@ -223,32 +232,17 @@ final class DependencyContainer {
         let verifiesServerIdentity = httpClient is HTTPClient
         let liveClient = JellyfinClient(httpClient: httpClient)
         liveClient.routeGate = RouteGate(isEnforced: verifiesServerIdentity)
-        self.jellyfinClient = liveClient
+        // Jellyfin until a session points it elsewhere: the sign-in screens and the first restore
+        // read through it before any server is known.
+        let liveBackend = JellyfinBackend(client: liveClient)
+        self.liveBackend = liveBackend
         // Both discovery services share ONE client of their own: a probe the user is watching a
         // spinner for must not queue behind Home's fan-out or Catalog's rows, and the transport
         // timing that says which phase ate a capped probe belongs on discovery only (Sodalite#82).
         let discoveryClient: HTTPClientProtocol = discoveryHTTPClient ?? HTTPClient.discovery()
         self.serverDiscoveryService = ServerDiscoveryService(httpClient: discoveryClient)
         self.serverDiscovery = JellyfinServerDiscovery()
-        self.jellyfinAuthService = JellyfinAuthService(client: jellyfinClient)
-        self.jellyfinLibraryService = JellyfinLibraryService(client: jellyfinClient)
-        self.jellyfinLiveTvService = JellyfinLiveTvService(client: jellyfinClient)
-        self.jellyfinMusicService = JellyfinMusicService(
-            client: jellyfinClient,
-            libraryService: jellyfinLibraryService
-        )
-        self.jellyfinItemService = JellyfinItemService(client: jellyfinClient)
-        self.jellyfinPlaybackService = JellyfinPlaybackService(client: jellyfinClient)
-        let sessionRegistry = ServerSessionRegistry(
-            activeClient: jellyfinClient,
-            httpClient: httpClient,
-            libraryService: jellyfinLibraryService,
-            itemService: jellyfinItemService,
-            playbackService: jellyfinPlaybackService,
-            liveTvService: jellyfinLiveTvService,
-            musicService: jellyfinMusicService,
-            authService: jellyfinAuthService
-        )
+        let sessionRegistry = ServerSessionRegistry(activeBackend: liveBackend, httpClient: httpClient)
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
         self.artworkService = ArtworkService(backend: { [weak sessionRegistry] serverID in
@@ -261,17 +255,17 @@ final class DependencyContainer {
         self.spoilerRevealMemory = SpoilerRevealMemory(store: defaults)
         self.spoilerSeriesRules = SpoilerSeriesRules(store: defaults)
         self.storeKitService = StoreKitService()
-        let libraryService = self.jellyfinLibraryService
+        let libraryService = liveBackend.library
         self.posterBadgeStore = PosterBadgeStore(
             route: { [weak sessionRegistry] serverID in
-                guard let session = sessionRegistry?.session(forServerID: serverID), !session.isActive
-                else { return (libraryService, nil) }
+                guard let session = sessionRegistry?.session(forServerID: serverID) else { return (libraryService, nil) }
+                guard !session.isActive else { return (session.backend.library, nil) }
                 return (session.backend.library, session.userID)
             },
             isEnabled: { profileSettings.current.appearance.showPosterBadges }
         )
         // Static=true, so the probe always opens the original file and never a transcode.
-        let playbackService = self.jellyfinPlaybackService
+        let playbackService = liveBackend.playback
         self.hdr10PlusProbeStore = HDR10PlusProbeStore(
             streamURL: { [weak sessionRegistry] item, sourceID, container in
                 (sessionRegistry?.session(for: item).backend.playback ?? playbackService).streamURL(
@@ -308,7 +302,7 @@ final class DependencyContainer {
         self.myRequestsWatcher = MyRequestsWatcher(preferences: seerrNotificationPreferences)
 
         self.mediaDeletionService = MediaDeletionService(
-            jellyfinItems: self.jellyfinItemService,
+            jellyfinItems: liveBackend.items,
             seerrMedia: self.seerrMediaService,
             seerrRequests: self.seerrRequestService,
             isSeerrAuthenticated: { [weak seerrClient] in
@@ -321,7 +315,7 @@ final class DependencyContainer {
         let capturedKeychain = keychainService
         self.musicPlaybackCoordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
-            playbackService: jellyfinPlaybackService,
+            playbackService: liveBackend.playback,
             imageService: artworkService,
             userIDProvider: {
                 guard let serverID = try? capturedKeychain.loadString(for: KeychainKeys.activeServerID)
@@ -376,7 +370,7 @@ final class DependencyContainer {
 
         // Every credential the session holds is named to both log redactors as it arrives, so a line
         // carrying it in an encoding no key matcher knows still loses it (audit DIAG-1).
-        jellyfinClient.onAccessTokenSet = { LogSecrets.register($0) }
+        liveConnection.onAccessTokenSet = { LogSecrets.register($0) }
         seerrClient.onSessionCookieSet = { LogSecrets.registerCookie($0) }
         musicPlaybackCoordinator.bindActiveReporter = { [weak self] in self?.boundPlaybackReporter() ?? { nil } }
 
@@ -535,6 +529,34 @@ final class DependencyContainer {
         }
     }
 
+    /// The only writer of the live address and token for a session. A server that needs another
+    /// kind of backend rebuilds `liveBackend`, and the active session with it, on the one live gate.
+    /// The gate is reset before the address moves, as in `BackendFactory.make` (audit NET-201).
+    func pointLive(at server: JellyfinServer, url: URL?, token: String?) {
+        if server.backend != liveBackend.kind {
+            let previous = liveConnection
+            liveBackend = makeLiveBackend(server, url, httpClient, previous.routeGate, token)
+            sessionRegistry.replaceActive(with: liveBackend)
+            // Whatever still holds the old backend must not keep talking for the new session.
+            previous.baseURL = nil
+            previous.accessToken = nil
+        } else {
+            liveConnection.routeGate?.reset()
+            liveConnection.baseURL = url
+            liveConnection.adopt(server)
+            liveConnection.accessToken = token
+        }
+        liveRouteDidChange()
+    }
+
+    /// No server is active any more: the live connection keeps no address and no token.
+    func pointLiveAtNoServer() {
+        liveConnection.routeGate?.reset()
+        liveConnection.baseURL = nil
+        liveConnection.accessToken = nil
+        liveRouteDidChange()
+    }
+
     /// Silent `try?`: a missing/unreadable keychain entry means no session to restore (app falls back to login); no recovery path benefits from the underlying error.
     func restoreSession() -> Bool {
         guard let server = activeServer else {
@@ -547,16 +569,12 @@ final class DependencyContainer {
             return false
         }
 
-        jellyfinClient.baseURL = preferredURL(for: server)
-
-        jellyfinClient.serverKind = server.kind
-        jellyfinClient.accessToken = token
+        pointLive(at: server, url: preferredURL(for: server), token: token)
 
         // The route pass re-projects SharedSessionMirror once the address has proved itself, which
         // keeps TopShelf in lockstep even if a prior version never wrote it.
         serverActivation.stamp(serverID: server.id)
         refreshSessionRegistry()
-        liveRouteDidChange()
         return true
     }
 
@@ -589,10 +607,7 @@ final class DependencyContainer {
             )
         }
 
-        jellyfinClient.baseURL = preferredURL(for: server)
-
-        jellyfinClient.serverKind = server.kind
-        jellyfinClient.accessToken = token
+        pointLive(at: server, url: preferredURL(for: server), token: token)
         // The route pass writes the new session once its address has proved itself; until then the
         // shelf must not keep showing the previous one.
         SharedSessionMirror.clear()
@@ -611,7 +626,6 @@ final class DependencyContainer {
         serverActivation.stamp(serverID: server.id)
         refreshSessionRegistry()
         cloudSyncMarkServer(server.id)
-        liveRouteDidChange()
     }
 
     // MARK: - Known Servers
@@ -690,9 +704,7 @@ final class DependencyContainer {
         cloudSyncMarkServer(serverID)
         appState?.updateActiveServer(updated)
         if activeServer?.id == serverID {
-            jellyfinClient.baseURL = preferredURL(for: updated)
-            jellyfinClient.serverKind = updated.kind
-            liveRouteDidChange()
+            pointLive(at: updated, url: preferredURL(for: updated), token: liveConnection.accessToken)
         }
     }
 
@@ -720,9 +732,8 @@ final class DependencyContainer {
         // Only while it is still the active server: the probe can outlast a server switch. The route
         // pass rewrites the Top Shelf mirror, which carries the kind too.
         if updated.kind != server.kind, activeServer?.id == updated.id {
-            jellyfinClient.serverKind = updated.kind
+            pointLive(at: updated, url: liveConnection.baseURL, token: liveConnection.accessToken)
             refreshSessionRegistry()
-            liveRouteDidChange()
         }
         return updated
     }
@@ -828,7 +839,7 @@ final class DependencyContainer {
         return resumableProfile(serverID: serverID).map { SessionCredential(userID: $0.id, token: $0.token) }
     }
 
-    /// Switches the active server: sets the pointer, loads the cached token, reconfigures JellyfinClient, rewrites SharedSessionMirror, bumps serverDidSwitch. Seerr is left to the caller's restore path. Throws .unknown (not in knownServers) or .missingToken (caller routes to the target's profile picker). Both throws land before the first write, so a switch that cannot complete leaves no half-switched session behind.
+    /// Switches the active server: sets the pointer, loads the cached token, repoints the live connection, rewrites SharedSessionMirror, bumps serverDidSwitch. Seerr is left to the caller's restore path. Throws .unknown (not in knownServers) or .missingToken (caller routes to the target's profile picker). Both throws land before the first write, so a switch that cannot complete leaves no half-switched session behind.
     func switchServer(to serverID: String) throws {
         guard let server = listKnownServers().first(where: { $0.id == serverID }) else {
             throw ServerSwitchError.unknown
@@ -902,16 +913,12 @@ final class DependencyContainer {
             try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
         }
 
-        jellyfinClient.baseURL = preferredURL(for: server)
-
-        jellyfinClient.serverKind = server.kind
-        jellyfinClient.accessToken = token
+        pointLive(at: server, url: preferredURL(for: server), token: token)
         // Written by the route pass once the address has proved itself (audit NET-201).
         SharedSessionMirror.clear()
 
         serverActivation.stamp(serverID: serverID)
         refreshSessionRegistry()
-        liveRouteDidChange()
 
         // Seerr (per server+user) is left to the caller's post-switch restore path so callers can route to a picker first when userID is nil.
         Task { @MainActor in
@@ -966,20 +973,15 @@ final class DependencyContainer {
                     // appState.activeServer standing, so activeSessionIdentity never moves and the
                     // deleted server's track would play on under the successor's picker.
                     stopSessionScopedMusic()
-                    jellyfinClient.baseURL = preferredURL(for: successor)
-                    jellyfinClient.serverKind = successor.kind
-                    jellyfinClient.accessToken = nil
+                    pointLive(at: successor, url: preferredURL(for: successor), token: nil)
                     SharedSessionMirror.clear()
-                    liveRouteDidChange()
                 }
             } else {
                 sessionNote("removed the last server; no session left on this device.")
                 stopSessionScopedMusic()
                 try? keychainService.delete(for: KeychainKeys.activeServerID)
-                jellyfinClient.baseURL = nil
-                jellyfinClient.accessToken = nil
+                pointLiveAtNoServer()
                 SharedSessionMirror.clear()
-                liveRouteDidChange()
             }
         }
 
@@ -1156,9 +1158,7 @@ final class DependencyContainer {
         }
 
         serverActivation.stamp(serverID: server.id)
-        jellyfinClient.baseURL = preferredURL(for: server)
-        jellyfinClient.serverKind = server.kind
-        jellyfinClient.accessToken = remembered.token
+        pointLive(at: server, url: preferredURL(for: server), token: remembered.token)
         // Written by the route pass once the address has proved itself (audit NET-201).
         SharedSessionMirror.clear()
 
@@ -1166,7 +1166,6 @@ final class DependencyContainer {
 
         refreshSessionRegistry()
         cloudSyncMarkServer(server.id)
-        liveRouteDidChange()
     }
 
     /// Re-stamps the server's own name for a (server, user) onto both stores that cache it: the global activeUserName entry and the server's remembered profile. Called once /Users/Me has spoken, so a rename (or a name inherited from another server by an install predating the per-server name resolution) heals instead of surviving every launch.
@@ -1385,10 +1384,8 @@ final class DependencyContainer {
         try? keychainService.delete(for: KeychainKeys.activeUserName)
         try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
 
-        jellyfinClient.baseURL = nil
-        jellyfinClient.accessToken = nil
+        pointLiveAtNoServer()
         refreshSessionRegistry()
-        liveRouteDidChange()
 
         SharedSessionMirror.clearAll()
 
@@ -1912,7 +1909,7 @@ final class DependencyContainer {
         // this is the home network, and the launch pass is still finding out (audit NET-201). At
         // home that takes tens of milliseconds.
         if verifiesServerIdentity {
-            await jellyfinClient.routeGate?.waitUntilSettled()
+            await liveConnection.routeGate?.waitUntilSettled()
             guard generation == seerrSyncGeneration, !Task.isCancelled else { return .transientFailure }
             seerrClient.baseURL = preferredSeerrURL(for: server)
             // A LAN-only Seerr off the proved home network may be anybody's: the cookie stays here

@@ -72,7 +72,7 @@ struct SessionBoundReportTests {
     @Test func aServerThatLeftTheRegistryResolvesToNothing() {
         let http = HTTPClient()
         let live = JellyfinClient(httpClient: http)
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         let server = JellyfinServer(id: "a", name: "a", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil)
         registry.apply(active: (server, "u-a"), secondaries: [], baseURL: { $0.url })
         #expect(registry.resolve(serverID: "a") === registry.active)
@@ -142,7 +142,7 @@ struct SessionBoundReportTests {
         let server = JellyfinServer(id: "srv", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
         let parent = try JSONDecoder().decode(UserProfile.self, from: Data(#"{"Id":"parent","Name":"P","ServerId":"srv"}"#.utf8))
         try container.saveSession(server: server, user: parent, token: "tok-parent")
-        #expect(container.jellyfinClient.verifiedBaseURL == nil)
+        #expect(container.liveConnection.verifiedBaseURL == nil)
 
         let service = container.sessionBoundReportService(for: container.jellyfinPlaybackService)
         let stop = Task {

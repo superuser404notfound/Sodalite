@@ -6,8 +6,8 @@ protocol AuthBackend: Sendable {
     func checkQuickConnect(secret: String) async throws -> Bool
     func authenticateWithQuickConnect(secret: String) async throws -> SignedInUser
     func getPublicUsers() async throws -> [UserProfile]
-    /// `userID` is the profile the token belongs to. Jellyfin answers from the token alone; Emby has
-    /// no /Users/Me and needs the id.
+    /// `userID` is the profile the token belongs to. Some servers answer from the token alone,
+    /// others need the id.
     func getCurrentUser(userID: String) async throws -> UserProfile
     /// The ids of every user the server knows. On Emby, where only an admin may list users, it is
     /// the subset of `candidateIDs` that still exists.

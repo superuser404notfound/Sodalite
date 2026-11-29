@@ -24,8 +24,6 @@ final class JellyfinClient {
     /// when the check says the session is no longer the live one. The token it carries is its own.
     var baseURLSource: (() -> URL?)?
     var sessionIsStillCurrent: (() -> Bool)?
-    /// A sign-in client's route probe while it runs, so the screens share one (audit review R-ROUTE-24).
-    var pendingRouteResolve: Task<URL, Never>?
 
     /// `accessToken` for a URL built on the spot (image `api_key`, a download's header), or nil
     /// while the address has not proved itself, so such a URL goes out without it.
@@ -148,5 +146,12 @@ final class JellyfinClient {
         let newID = UUID().uuidString
         UserDefaults.standard.set(newID, forKey: key)
         return newID
+    }
+}
+
+extension JellyfinClient: BackendConnection {
+    /// The services read the kind where Emby's API differs from Jellyfin's (Sodalite#51).
+    func adopt(_ server: JellyfinServer) {
+        serverKind = server.kind
     }
 }

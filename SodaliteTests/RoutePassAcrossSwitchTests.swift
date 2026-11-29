@@ -72,14 +72,14 @@ struct RoutePassAcrossSwitchTests {
 
         try container.switchServer(to: serverB.id)
         await container.routeResolveTask?.value
-        #expect(container.jellyfinClient.baseURL == urlB)
+        #expect(container.liveConnection.baseURL == urlB)
         #expect(appState.serverReachability == .reachable)
 
         await latch.open()
         await stale.value
 
-        #expect(container.jellyfinClient.baseURL == urlB)
-        #expect(container.jellyfinClient.accessToken == "token-b")
+        #expect(container.liveConnection.baseURL == urlB)
+        #expect(container.liveConnection.accessToken == "token-b")
         #expect(appState.serverReachability == .reachable)
     }
 

@@ -6,6 +6,8 @@ import Foundation
 @MainActor
 protocol MediaBackend: AnyObject {
     var kind: BackendKind { get }
+    /// The address, token and route gate this backend's requests go out with.
+    var connection: any BackendConnection { get }
     var capabilities: BackendCapabilities { get }
     var library: LibraryBackend { get }
     var items: ItemsBackend { get }

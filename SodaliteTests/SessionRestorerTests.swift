@@ -43,7 +43,7 @@ final class FakeRestoreEnv: SessionRestoreEnvironment {
     func isProtected(serverID: String, userID: String) -> Bool { protectedKeys.contains("\(serverID)|\(userID)") }
     func saveActiveServerID(_ id: String) { savedActiveServerIDs.append(id); activeServerIDStored = id }
     func saveActiveUserImageTag(_ tag: String) { savedActiveUserImageTags.append(tag) }
-    func setClientBaseURL(_ url: URL, kind: ServerKind) { clientBaseURLs.append(url) }
+    func setClientBaseURL(_ url: URL, server: JellyfinServer) { clientBaseURLs.append(url) }
     func rememberUser(_ user: RememberedUser) throws {
         rememberedAdded.append(user)
         remembered.removeAll { $0.id == user.id && $0.serverID == user.serverID }  // upsert-by-id, as production

@@ -62,7 +62,7 @@ struct ProfileSwitchBoundaryTests {
 
         #expect(isUnreachable(check))
         #expect(activeUserSlot(container) == "user-b")
-        #expect(container.jellyfinClient.accessToken == "token-b")
+        #expect(container.liveConnection.accessToken == "token-b")
     }
 
     /// Same, with the switch landing while the re-login is in flight.
@@ -79,7 +79,7 @@ struct ProfileSwitchBoundaryTests {
 
         #expect(isUnreachable(check))
         #expect(activeUserSlot(container) == "user-b")
-        #expect(container.jellyfinClient.accessToken == "token-b")
+        #expect(container.liveConnection.accessToken == "token-b")
         #expect(container.listRememberedUsers(serverID: server.id).map(\.id).sorted() == ["user-a", "user-b"])
     }
 
@@ -95,7 +95,7 @@ struct ProfileSwitchBoundaryTests {
 
         #expect(isUnreachable(check))
         #expect(activeUserSlot(container) == "user-b")
-        #expect(container.jellyfinClient.accessToken == "token-b")
+        #expect(container.liveConnection.accessToken == "token-b")
         #expect(appState.rejectedProfileName == nil)
     }
 

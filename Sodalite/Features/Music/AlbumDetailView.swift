@@ -30,7 +30,11 @@ import SwiftUI
     /// The album's own server answers, in a combined setup too (Sodalite#85).
     func load(album: MediaItem, using dependencies: DependencyContainer) async {
         let route = dependencies.musicRoute(for: album)
-        await load(albumID: album.id, service: route.service, userID: route.userID, serverID: album.serverID)
+        guard let service = route.service else {
+            LogTap.shared.note("[music] songs: the album's server has no music, nothing requested")
+            return
+        }
+        await load(albumID: album.id, service: service, userID: route.userID, serverID: album.serverID)
     }
 
     func load(albumID: String, service: MusicBackend, userID: String?, serverID: String? = nil) async {

@@ -35,6 +35,7 @@ struct CursorPagingTests {
         let cursorLibrary = CursorLibrary()
 
         var kind: BackendKind { inner.kind }
+        var connection: any BackendConnection { inner.connection }
         var capabilities: BackendCapabilities {
             var caps = inner.capabilities
             caps.offsetPaging = false

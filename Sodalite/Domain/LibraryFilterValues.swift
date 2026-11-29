@@ -56,13 +56,13 @@ nonisolated struct LanguageFacet: Hashable, Sendable {
 /// ids belong to this server only, which is why a combined grid keeps one of these per server.
 nonisolated struct ServerFacets: Sendable, Equatable {
     var genres: [String] = []
-    /// Lowercased name to id, from `/Items/Filters2`. Empty on a server that does not have it.
+    /// Lowercased name to id. Empty on a server that does not send genre ids.
     var genreIDs: [String: String] = [:]
     var officialRatings: [String] = []
     var tags: [String] = []
     var years: [Int] = []
     var studios: [String] = []
-    /// Lowercased name to id, from `/Studios`.
+    /// Lowercased name to id.
     var studioIDs: [String: String] = [:]
     var audioLanguages: [LanguageFacet] = []
     var subtitleLanguages: [LanguageFacet] = []

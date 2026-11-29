@@ -14,7 +14,7 @@ struct ArtworkURLTests {
         live.baseURL = URL(string: activeBase)
         live.accessToken = "tok-a"
         live.serverKind = kind
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         registry.apply(
             active: (JellyfinServer(id: "a", name: "A", internalURL: URL(string: activeBase), externalURL: nil), "u-a"),
             secondaries: [ParticipantCandidate(

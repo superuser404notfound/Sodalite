@@ -783,9 +783,8 @@ struct AppRouter: View {
     private func sweepOrphanedLiveStreams() async {
         guard appState.isAuthenticated else { return }
         var targets: [LiveTunerLedger.SweepTarget] = []
-        if let userID = dependencies.activeUserID {
-            targets.append(.init(userID: userID, playback: dependencies.jellyfinPlaybackService,
-                                 live: dependencies.jellyfinLiveTvService))
+        if let userID = dependencies.activeUserID, let live = dependencies.jellyfinLiveTvService {
+            targets.append(.init(userID: userID, playback: dependencies.jellyfinPlaybackService, live: live))
         }
         // A tuner opened on a secondary Combine server sits under that server's user id. A server
         // without Live TV opened none.

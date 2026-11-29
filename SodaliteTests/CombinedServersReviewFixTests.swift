@@ -29,7 +29,7 @@ struct CombinedServersReviewFixTests {
     @Test func aReusedSecondaryFollowsItsServersNewAddress() {
         let http = HTTPClient()
         let live = JellyfinClient(httpClient: http)
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         let credential = SessionCredential(userID: "u-b", token: "tok-b")
         registry.apply(active: (server("a", "http://a.lan:8096"), "u-a"),
                        secondaries: [ParticipantCandidate(server: server("b", "http://old.lan:8096"), credential: credential)],
@@ -39,7 +39,7 @@ struct CombinedServersReviewFixTests {
                        baseURL: { $0.url })
         let session = registry.session(forServerID: "b")
         #expect(session.server?.internalURL == URL(string: "http://new.lan:8096"))
-        #expect(session.jellyfinClient?.baseURL == URL(string: "http://new.lan:8096"))
+        #expect(session.connection.baseURL == URL(string: "http://new.lan:8096"))
     }
 
     @Test func castPortraitsComeFromTheItemsServer() throws {

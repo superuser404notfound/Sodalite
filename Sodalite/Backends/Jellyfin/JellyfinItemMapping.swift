@@ -170,4 +170,19 @@ extension MediaLibrary {
     init(view item: JellyfinItemDTO) {
         self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
     }
+
+    /// A library as a user view describes it. `collectionType` is Jellyfin's raw word for the kind,
+    /// which Home row configs and the filter cache store.
+    init(id: String, name: String, collectionType: String?, artwork: ArtworkSet = ArtworkSet(), serverID: String? = nil) {
+        self.init(
+            id: id, name: name,
+            type: collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) ?? .unknown,
+            collectionType: collectionType, artwork: artwork, serverID: serverID)
+    }
+
+    /// A library the app makes up itself (the All tiles, a collection shelf's grid).
+    init(id: String, name: String, type: LibraryType, artwork: ArtworkSet = ArtworkSet(), serverID: String? = nil) {
+        self.init(id: id, name: name, type: type, collectionType: type.jellyfinCollectionType,
+                  artwork: artwork, serverID: serverID)
+    }
 }

@@ -9,7 +9,7 @@ struct ImageAuthTests {
         let live = JellyfinClient(httpClient: http)
         live.baseURL = URL(string: "http://nas:8096")
         live.accessToken = "tok-a"
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         registry.apply(
             active: (JellyfinServer(id: "a", name: "A", internalURL: URL(string: "http://nas:8096"), externalURL: nil), "u-a"),
             secondaries: [ParticipantCandidate(

@@ -83,16 +83,16 @@ struct ServerSignInRouteTests {
     @Test func signingInNeverTouchesTheLiveSession() async throws {
         let container = try container(answering: [externalURL])
         let active = URL(string: "https://a.example.org")!
-        container.jellyfinClient.baseURL = active
-        container.jellyfinClient.accessToken = "token-of-server-a-0123456789"
+        container.liveConnection.baseURL = active
+        container.liveConnection.accessToken = "token-of-server-a-0123456789"
         let server = try #require(container.listKnownServers().first)
 
         let backend = container.makeSignInBackend(for: server)
         let client = try #require((backend as? JellyfinBackend)?.client)
         await container.resolveSignInRoute(for: server, backend: backend)
 
-        #expect(container.jellyfinClient.baseURL == active)
-        #expect(container.jellyfinClient.accessToken == "token-of-server-a-0123456789")
+        #expect(container.liveConnection.baseURL == active)
+        #expect(container.liveConnection.accessToken == "token-of-server-a-0123456789")
         #expect(client.accessToken == nil)
         #expect(client.baseURL == externalURL)
     }

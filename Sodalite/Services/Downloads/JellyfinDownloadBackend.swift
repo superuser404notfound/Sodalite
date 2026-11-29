@@ -19,7 +19,9 @@ final class JellyfinDownloadBackend: DownloadBackend {
         serverID.flatMap { container?.sessionRegistry.secondary(serverID: $0) }
     }
 
-    private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.jellyfinClient }
+    private var connection: (any BackendConnection)? {
+        serverID == nil ? container?.liveConnection : secondary?.connection
+    }
     private var playbackService: MediaPlaybackBackend? {
         serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
@@ -29,9 +31,10 @@ final class JellyfinDownloadBackend: DownloadBackend {
 
     /// nil until a LAN address has proved it is this server, so a queued download waits for the
     /// route resolve instead of sending its token ahead of it (audit NET-201).
-    var baseURL: URL? { client?.verifiedBaseURL }
-    var hasServer: Bool { client?.baseURL != nil }
-    var authorization: String { client?.verifiedAuthHeader ?? "" }
+    var baseURL: URL? { connection?.verifiedBaseURL }
+    var hasServer: Bool { connection?.baseURL != nil }
+    /// The MediaBrowser header is Jellyfin's own.
+    var authorization: String { (connection as? JellyfinClient)?.verifiedAuthHeader ?? "" }
     var userID: String { (serverID == nil ? container?.activeUserID : secondary?.userID) ?? "" }
     var preferredAudioLanguage: String? { container?.playbackPreferences.preferredAudioLanguage }
     var versionOrder: VersionOrder { container?.playbackPreferences.versionOrder ?? .quality }
