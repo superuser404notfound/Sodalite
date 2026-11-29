@@ -15,8 +15,8 @@ final class GuideViewModel {
     /// The channel and program loader this guide shares with the channel list (LTM-R203).
     private let lineup: LiveLineup
     /// What the grid renders: the fetched set narrowed by the search text.
-    var channels: [JellyfinChannel] { lineup.channels }
-    var programsByChannel: [String: [JellyfinProgram]] { lineup.programsByChannel }
+    var channels: [Channel] { lineup.channels }
+    var programsByChannel: [String: [Program]] { lineup.programsByChannel }
     var isLoadingChannels: Bool { lineup.isLoadingChannels }
     var channelsComplete: Bool { lineup.channelsComplete }
     var loadError: String? { lineup.loadError }
@@ -26,8 +26,8 @@ final class GuideViewModel {
 
     /// Hero content: the last program focused IN THE GRID, held while focus sits on the ruler or
     /// the controls so the strip does not blank out mid-navigation.
-    private(set) var heroProgram: JellyfinProgram?
-    private(set) var heroChannel: JellyfinChannel?
+    private(set) var heroProgram: Program?
+    private(set) var heroChannel: Channel?
 
     /// The user's time position, as a time rather than an x. It survives reloads, filter switches
     /// and jumps, and it is what vertical moves aim at.
@@ -72,7 +72,7 @@ final class GuideViewModel {
         lineup.genres.onSnapToNow = { [unowned self] in jumpToNow() }
     }
 
-    var allLoadedPrograms: [JellyfinProgram] { programsByChannel.values.flatMap { $0 } }
+    var allLoadedPrograms: [Program] { programsByChannel.values.flatMap { $0 } }
 
     // MARK: - Loading
 
@@ -147,7 +147,7 @@ final class GuideViewModel {
 
     /// Name substring or channel-number prefix, case- and diacritic-insensitive. Number matching is
     /// a prefix on purpose: containment would make "3" drag in channel 13 and 30.
-    static func matches(channel: JellyfinChannel, query: String) -> Bool {
+    static func matches(channel: Channel, query: String) -> Bool {
         let needle = query.guideFolded
         guard !needle.isEmpty else { return true }
         if channel.name.guideFolded.contains(needle) { return true }
@@ -162,7 +162,7 @@ final class GuideViewModel {
         await lineup.ensurePrograms(for: channelIDs)
     }
 
-    func programs(for channelID: String) -> [JellyfinProgram] {
+    func programs(for channelID: String) -> [Program] {
         programsByChannel[channelID] ?? []
     }
 
@@ -174,7 +174,7 @@ final class GuideViewModel {
 
     // MARK: - Hero and navigation
 
-    func setHero(program: JellyfinProgram?, channel: JellyfinChannel?) {
+    func setHero(program: Program?, channel: Channel?) {
         heroProgram = program
         heroChannel = channel
     }

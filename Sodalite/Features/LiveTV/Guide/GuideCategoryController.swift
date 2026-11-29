@@ -69,7 +69,7 @@ final class GuideCategoryController {
         onChannelsChanged()
     }
 
-    func admits(_ channel: JellyfinChannel) -> Bool {
+    func admits(_ channel: Channel) -> Bool {
         channelIDs?.contains(channel.id) ?? true
     }
 }

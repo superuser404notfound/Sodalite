@@ -7,8 +7,8 @@ import SwiftUI
 /// `@State`s the cover presents as soon as the program is set and the channel reads nil on the
 /// first open, leaving the sheet empty.
 private struct GuideSelection: Identifiable {
-    let channel: JellyfinChannel
-    let program: JellyfinProgram
+    let channel: Channel
+    let program: Program
     var id: String { "\(channel.id)-\(program.id)" }
 }
 

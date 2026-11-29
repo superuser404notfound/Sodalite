@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ProgramInfoPopover: View {
-    let program: JellyfinProgram
-    let channel: JellyfinChannel
+    let program: Program
+    let channel: Channel
     let tint: Color
     /// Launch live playback when the user taps Watch Live.
     var onWatchLive: ((LivePlaybackContext) -> Void)?

@@ -165,7 +165,7 @@ struct RecordingsView: View {
         }
     }
 
-    private func timerSubtitle(_ timer: LiveTvTimer) -> String? {
+    private func timerSubtitle(_ timer: RecordingTimer) -> String? {
         var parts: [String] = []
         if let channel = timer.channelName { parts.append(channel) }
         if let start = timer.startDate {

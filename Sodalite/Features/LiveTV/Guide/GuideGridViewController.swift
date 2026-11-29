@@ -14,15 +14,15 @@ final class GuideGridViewController: UIViewController,
     UICollectionViewDataSource, UICollectionViewDelegate, GuideGridLayoutDelegate {
 
     struct Row {
-        let channel: JellyfinChannel
-        let programs: [JellyfinProgram]
+        let channel: Channel
+        let programs: [Program]
         /// Content-space geometry per program, computed once per rebuild with overlaps resolved.
         /// The layout asks for this per cell, so deriving it from dates on every call would be the
         /// same walk repeated for every visible column.
         let spans: [(x: CGFloat, width: CGFloat)]
 
         /// What airs now, never a gap placeholder: that one has no program to hand the player.
-        var airing: JellyfinProgram? {
+        var airing: Program? {
             programs.first { !$0.isSynthesized && $0.isAiring(at: Date()) }
         }
     }
@@ -44,9 +44,9 @@ final class GuideGridViewController: UIViewController,
 
     let dependencies: DependencyContainer
     let theme: ResolvedAppearanceTheme
-    let onSelect: (JellyfinChannel, JellyfinProgram) -> Void
-    let onPlayChannel: (JellyfinChannel, JellyfinProgram?) -> Void
-    let onToggleFavorite: (JellyfinChannel) -> Void
+    let onSelect: (Channel, Program) -> Void
+    let onPlayChannel: (Channel, Program?) -> Void
+    let onToggleFavorite: (Channel) -> Void
     /// Fires when the grid takes focus, so the tab can hand the chrome back to the focus engine the
     /// moment it is no longer in the way rather than after a fixed wait.
     var onGridFocused: (() -> Void)?
@@ -109,9 +109,9 @@ final class GuideGridViewController: UIViewController,
          tint: Color,
          dependencies: DependencyContainer,
          theme: ResolvedAppearanceTheme,
-         onSelect: @escaping (JellyfinChannel, JellyfinProgram) -> Void,
-         onPlayChannel: @escaping (JellyfinChannel, JellyfinProgram?) -> Void,
-         onToggleFavorite: @escaping (JellyfinChannel) -> Void) {
+         onSelect: @escaping (Channel, Program) -> Void,
+         onPlayChannel: @escaping (Channel, Program?) -> Void,
+         onToggleFavorite: @escaping (Channel) -> Void) {
         self.model = model
         self.tint = tint
         self.dependencies = dependencies
@@ -554,8 +554,8 @@ final class GuideGridViewController: UIViewController,
 
     /// The row's programs with placeholder entries where the EPG says nothing for half an hour or
     /// more (`GuideRowMath.entriesFillingGaps`), so a vertical move always has a cell at the anchor.
-    private func withGapPlaceholders(_ programs: [JellyfinProgram],
-                                     channel: JellyfinChannel) -> [JellyfinProgram] {
+    private func withGapPlaceholders(_ programs: [Program],
+                                     channel: Channel) -> [Program] {
         GuideRowMath.entriesFillingGaps(programs.map(\.guideTimeRange), axis: model.axis,
                                         segmentMinutes: Self.placeholderMinutes).map { entry in
             switch entry {
@@ -694,9 +694,8 @@ final class GuideGridViewController: UIViewController,
     private func configure(_ cell: GuideChannelCell, at indexPath: IndexPath) {
         guard indexPath.item < rows.count else { return }
         let channel = rows[indexPath.item].channel
-        let logoURL = dependencies.artworkService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, slot: .primary,
-            tag: channel.primaryImageTag, maxHeight: Int(metrics.channelLogoSize * 2))
+        let logoURL = dependencies.artworkService.url(
+            channel.artwork.primary, serverID: channel.serverID, maxHeight: Int(metrics.channelLogoSize * 2))
         cell.configure(name: channel.name, number: channel.channelNumber, logoURL: logoURL,
                        isFavorite: model.timers.isFavorite(channel.id), tint: tint,
                        metrics: metrics, dependencies: dependencies, theme: theme)
@@ -734,28 +733,12 @@ final class GuideGridViewController: UIViewController,
         item < row.programs.count && row.programs[item].isSynthesized
     }
 
-    /// Placeholder for a stretch of a row the EPG does not cover. The "live-" id prefix marks it
-    /// `isSynthesized`, so the hero and the program popover treat it like the one below.
-    private func gapProgram(for channel: JellyfinChannel, range: GuideTimeRange) -> JellyfinProgram {
-        JellyfinProgram(
-            id: "live-\(channel.id)-\(Int(range.start.timeIntervalSince1970))", channelId: channel.id,
-            channelName: channel.name, name: NSLocalizedString("livetv.noProgramInfo", comment: ""),
-            overview: nil, startDate: range.start, endDate: range.end, genres: nil,
-            isLive: nil, isNews: nil, isMovie: nil, isSeries: nil,
-            isKids: nil, isSports: nil, seriesName: nil, parentIndexNumber: nil,
-            indexNumber: nil, episodeTitle: nil, timerId: nil, seriesTimerId: nil)
+    private func gapProgram(for channel: Channel, range: GuideTimeRange) -> Program {
+        .guideGap(on: channel, range: range)
     }
 
-    /// Placeholder program for a channel with no EPG data. The id does not exist server-side, so
-    /// `isSynthesized` keeps the record affordances hidden.
-    func synthesizedProgram(for channel: JellyfinChannel) -> JellyfinProgram {
-        JellyfinProgram(
-            id: "live-\(channel.id)", channelId: channel.id, channelName: channel.name,
-            name: channel.name, overview: nil, startDate: Date().addingTimeInterval(-1),
-            endDate: Date().addingTimeInterval(3600), genres: nil,
-            isLive: true, isNews: nil, isMovie: nil, isSeries: nil,
-            isKids: nil, isSports: nil, seriesName: nil, parentIndexNumber: nil,
-            indexNumber: nil, episodeTitle: nil, timerId: nil, seriesTimerId: nil)
+    func synthesizedProgram(for channel: Channel) -> Program {
+        .guidePlaceholder(for: channel, now: Date())
     }
 
     #if os(tvOS)
@@ -783,9 +766,9 @@ struct GuideGridContainer: UIViewControllerRepresentable {
     var isActive: Bool = true
     /// Bumped when the live player closes, so the grid can take focus back from the segment picker.
     var focusRequest: Int = 0
-    let onSelect: (JellyfinChannel, JellyfinProgram) -> Void
-    let onPlayChannel: (JellyfinChannel, JellyfinProgram?) -> Void
-    let onToggleFavorite: (JellyfinChannel) -> Void
+    let onSelect: (Channel, Program) -> Void
+    let onPlayChannel: (Channel, Program?) -> Void
+    let onToggleFavorite: (Channel) -> Void
     var onGridFocused: () -> Void = {}
 
     @Environment(\.dependencies) private var dependencies

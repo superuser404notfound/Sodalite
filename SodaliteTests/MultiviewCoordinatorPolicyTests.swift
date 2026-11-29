@@ -6,8 +6,8 @@ import AetherEngine
 
 @MainActor
 struct MultiviewCoordinatorPolicyTests {
-    private func channel(_ id: String) -> JellyfinChannel {
-        JellyfinChannel(id: id, name: id, channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
+    private func channel(_ id: String) -> Channel {
+        Channel(id: id, name: id, channelNumber: nil, currentProgram: nil)
     }
 
     private func makeVM() throws -> PlayerViewModel {

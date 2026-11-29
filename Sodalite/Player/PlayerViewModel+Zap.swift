@@ -2,7 +2,7 @@ import AetherEngine
 import Foundation
 
 struct LiveZapBanner: Equatable {
-    let channel: JellyfinChannel?
+    let channel: Channel?
     let direction: Int
 }
 
@@ -11,11 +11,11 @@ extension PlayerViewModel {
     /// a commit lands on, and a started tune cannot be called back (Sodalite#173).
     static let zapSettle: Duration = .milliseconds(1200)
 
-    var zapTarget: JellyfinChannel? {
+    var zapTarget: Channel? {
         neighbourChannel(offset: zapPendingOffset)
     }
 
-    private func neighbourChannel(offset: Int) -> JellyfinChannel? {
+    private func neighbourChannel(offset: Int) -> Channel? {
         guard let current = liveChannel?.id else { return nil }
         return zapLineup?.neighbour(of: current, offset: offset, skipping: zapSkipsChannelIDs?() ?? [])
     }
@@ -51,7 +51,7 @@ extension PlayerViewModel {
 
     static func fetchLineup(service: JellyfinLiveTvServiceProtocol, userID: String,
                                     filter: GuideFilter) async -> Result<LiveChannelLineup, Error> {
-        var channels: [JellyfinChannel] = []
+        var channels: [Channel] = []
         var paging = LiveChannelPaging()
         while !paging.isComplete {
             do {
@@ -199,7 +199,7 @@ extension PlayerViewModel {
     /// Single owner of channel-bound state for a zap (Sodalite#173), the live counterpart of
     /// `resetSessionState`. The audio pick goes too: a recovery retune keeps it on purpose, but stream
     /// indices only mean something on the channel they were picked on.
-    func resetLiveSessionState(switchingTo channel: JellyfinChannel) {
+    func resetLiveSessionState(switchingTo channel: Channel) {
         liveChannel = channel
         liveProgram = channel.currentProgram
         item = MediaItem(liveChannel: channel, program: channel.currentProgram)

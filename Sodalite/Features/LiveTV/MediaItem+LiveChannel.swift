@@ -2,7 +2,7 @@ import Foundation
 
 extension MediaItem {
     /// Live-channel item so PlayerViewModel works unchanged for live playback; display name prefers the current program's title.
-    init(liveChannel channel: JellyfinChannel, program: JellyfinProgram?) {
+    init(liveChannel channel: Channel, program: Program?) {
         // Sodalite#159: the header slot, which is what the guide puts above the episode line. With
         // only `SeriesName` in it, an EPG entry that names a programme and an episode but no series
         // (NOVA, and every sports broadcast) lost the programme name entirely: `name` below has

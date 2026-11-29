@@ -30,7 +30,7 @@ struct LiveChannelPaging {
     /// ignores `StartIndex` answers every request with the first page, and the loop would otherwise
     /// only stop at the ceiling. One such page is not enough, a list that shifted far enough between
     /// two requests can produce one and still has channels after it.
-    mutating func record(_ page: LiveTvChannelsResponse, requestedLimit: Int) -> [JellyfinChannel] {
+    mutating func record(_ page: ChannelPage, requestedLimit: Int) -> [Channel] {
         startIndex += page.pageCount
         let fresh = page.items.filter { seenIDs.insert($0.id).inserted }
         if !page.items.isEmpty && fresh.isEmpty {

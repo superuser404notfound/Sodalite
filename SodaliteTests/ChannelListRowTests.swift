@@ -8,18 +8,18 @@ import Foundation
 @MainActor
 struct ChannelListRowTests {
 
-    private func program(_ name: String, start: TimeInterval, end: TimeInterval) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(_ name: String, start: TimeInterval, end: TimeInterval) -> Program {
+        Program(
             id: name, channelId: "c1", channelName: "Test", name: name, overview: nil,
             startDate: Date(timeIntervalSince1970: start),
             endDate: Date(timeIntervalSince1970: end),
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }
 
-    private var schedule: [JellyfinProgram] {
+    private var schedule: [Program] {
         [program("A", start: 0, end: 3600),
          program("B", start: 3600, end: 7200),
          program("C", start: 10_800, end: 14_400)]

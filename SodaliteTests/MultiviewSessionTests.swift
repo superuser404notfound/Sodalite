@@ -10,11 +10,11 @@ struct MultiviewSessionTests {
         var entries: [String] = []
     }
 
-    private func channel(_ id: String) -> JellyfinChannel {
-        JellyfinChannel(id: id, name: id, channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
+    private func channel(_ id: String) -> Channel {
+        Channel(id: id, name: id, channelNumber: nil, currentProgram: nil)
     }
 
-    private func makeVM(_ channel: JellyfinChannel, engine: AetherEngine, role: SharedOutputRole) -> PlayerViewModel {
+    private func makeVM(_ channel: Channel, engine: AetherEngine, role: SharedOutputRole) -> PlayerViewModel {
         PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
@@ -419,7 +419,7 @@ struct MultiviewEnginePoolTests {
 struct LiveRetuneTileRefusalTests {
     @Test("a retune clears what the previous tune left behind")
     func retuneResetsStaleRefusal() async {
-        let channel = JellyfinChannel(id: "c1", name: "c1", channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
+        let channel = Channel(id: "c1", name: "c1", channelNumber: nil, currentProgram: nil)
         let vm = PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,

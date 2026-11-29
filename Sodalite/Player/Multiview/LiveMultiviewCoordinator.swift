@@ -39,7 +39,7 @@ final class LiveMultiviewCoordinator {
         let body: String
     }
 
-    typealias TileFactory = (JellyfinChannel, AetherEngine) -> PlayerViewModel
+    typealias TileFactory = (Channel, AetherEngine) -> PlayerViewModel
 
     /// How long a tile's full screen may hide the others before they hand their tuners back.
     static let hiddenTileParkDelay: Duration = .seconds(300)
@@ -48,7 +48,7 @@ final class LiveMultiviewCoordinator {
     let theme: ResolvedAppearanceTheme
     var pickerRequest: MultiviewPickerRequest?
     /// Nil until the first tile's zap lineup has loaded.
-    private(set) var lineup: [JellyfinChannel]?
+    private(set) var lineup: [Channel]?
 
     @ObservationIgnored private weak var host: UIViewController?
     /// What presented the player this came from; after a PiP restore that is not the launcher host.
@@ -76,7 +76,7 @@ final class LiveMultiviewCoordinator {
         host: UIViewController,
         presenter: UIViewController? = nil,
         first: PlayerViewModel,
-        channel: JellyfinChannel,
+        channel: Channel,
         makeTileVM: @escaping TileFactory,
         theme: ResolvedAppearanceTheme,
         onPlayerDismiss: @escaping () -> Void
@@ -100,7 +100,7 @@ final class LiveMultiviewCoordinator {
 
     // MARK: - Pure policy
 
-    static func pickerChannels(lineup: [JellyfinChannel], onTiles: Set<String>) -> [JellyfinChannel] {
+    static func pickerChannels(lineup: [Channel], onTiles: Set<String>) -> [Channel] {
         lineup.filter { !onTiles.contains($0.id) }
     }
 
@@ -129,7 +129,7 @@ final class LiveMultiviewCoordinator {
     static func wireEntry(
         _ controller: PlayerHostController,
         host: PlayerLauncherHostVC,
-        fallbackChannel: JellyfinChannel,
+        fallbackChannel: Channel,
         makeTileVM: @escaping TileFactory,
         theme: ResolvedAppearanceTheme,
         onPlayerDismiss: @escaping () -> Void
@@ -291,7 +291,7 @@ final class LiveMultiviewCoordinator {
         if session.shouldEnd || session.tiles.isEmpty { end() }
     }
 
-    func choose(_ channel: JellyfinChannel, for request: MultiviewPickerRequest) {
+    func choose(_ channel: Channel, for request: MultiviewPickerRequest) {
         pickerRequest = nil
         guard !finished else { return }
         do {
@@ -308,7 +308,7 @@ final class LiveMultiviewCoordinator {
         session.channelsOnTiles()
     }
 
-    func pickerChannels() -> [JellyfinChannel]? {
+    func pickerChannels() -> [Channel]? {
         lineup.map { Self.pickerChannels(lineup: $0, onTiles: channelsOnTiles()) }
     }
 

@@ -6,9 +6,9 @@ import SwiftUI
 @MainActor
 struct ProgramInfoPopoverTests {
     /// Stub channel so the popover initializer has a non-optional channel.
-    private let channel = JellyfinChannel(
+    private let channel = Channel(
         id: "c1", name: "Test Channel", channelNumber: nil,
-        imageTags: nil, currentProgram: nil, userData: nil)
+        currentProgram: nil)
 
     /// Builds a minimal program with only the episode-identity fields set.
     private func program(
@@ -16,13 +16,12 @@ struct ProgramInfoPopoverTests {
         seriesName: String? = nil,
         parentIndexNumber: Int? = nil,
         indexNumber: Int? = nil
-    ) -> JellyfinProgram {
-        JellyfinProgram(
+    ) -> Program {
+        Program(
             id: "p1", channelId: nil, channelName: nil,
             name: "Program Name", overview: nil,
             startDate: nil, endDate: nil,
-            genres: nil, imageTags: nil,
-            isLive: nil, isNews: nil, isMovie: nil, isSeries: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil, isSeries: nil,
             isKids: nil, isSports: nil,
             seriesName: seriesName,
             parentIndexNumber: parentIndexNumber,

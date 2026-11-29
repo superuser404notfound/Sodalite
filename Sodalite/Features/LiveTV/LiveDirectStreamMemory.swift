@@ -46,7 +46,7 @@ final class LiveDirectStreamMemory {
     }
 
     /// The user id keeps two profiles (and two servers) apart, matching `TrackSelectionMemory`.
-    /// Plain strings, not a `JellyfinChannel`: the store has no business knowing the Jellyfin model.
+    /// Plain strings, not a `Channel`: the store has no business knowing the channel model.
     nonisolated static func scopeKey(userID: String, channelID: String) -> String {
         "\(userID)|\(channelID)"
     }

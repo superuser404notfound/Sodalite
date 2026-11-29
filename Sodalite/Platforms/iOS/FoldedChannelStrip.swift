@@ -36,7 +36,7 @@ struct FoldedChannelStrip: View {
         .frame(height: 56)
     }
 
-    private func chip(_ channel: JellyfinChannel, isCurrent: Bool) -> some View {
+    private func chip(_ channel: Channel, isCurrent: Bool) -> some View {
         Button {
             guard !isCurrent else { return }
             viewModel.zap(toChannel: channel.id)

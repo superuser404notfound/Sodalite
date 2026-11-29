@@ -1099,7 +1099,7 @@ final class PlayerViewModel {
     var isAtLiveEdge: Bool = true
     var behindLiveSeconds: Double = 0
     /// Channel for live sessions. Nil for VOD. `resetLiveSessionState` is its only writer.
-    var liveChannel: JellyfinChannel?
+    var liveChannel: Channel?
     /// Sodalite#173: the channels Up/Down steps through, fetched in the background per live session.
     var zapLineup: LiveChannelLineup?
     /// Net presses since the last tune; 0 when idle.
@@ -1125,11 +1125,11 @@ final class PlayerViewModel {
     /// What is on air right now, as far as this session knows. Seeded with the programme that was on
     /// at tune time and kept current by `startFollowingLiveProgram` (#96), because `item` is built
     /// from it and the title above the picture reads `item`.
-    var liveProgram: JellyfinProgram?
+    var liveProgram: Program?
     /// Sodalite#104: the guide around the playhead, sorted by start, so the rail can frame the block
     /// the viewer is inside and name what follows it. A live session can sit an hour behind the edge,
     /// which is a different programme from the one on air.
-    var liveProgramWindow: [JellyfinProgram] = []
+    var liveProgramWindow: [Program] = []
     /// Wakes at the programme's end and asks what took its place. Nil for VOD.
     var liveProgramFollow: Task<Void, Never>?
     /// Live-TV service for tuner lifecycle (PlayerViewModel+Live). Nil for VOD.
@@ -1188,8 +1188,8 @@ final class PlayerViewModel {
         launchTrackPick: LaunchTrackPick? = nil,
         playQueue: [MediaItem] = [],
         isLiveSession: Bool = false,
-        liveChannel: JellyfinChannel? = nil,
-        liveProgram: JellyfinProgram? = nil,
+        liveChannel: Channel? = nil,
+        liveProgram: Program? = nil,
         liveTvService: JellyfinLiveTvServiceProtocol? = nil,
         directStreamMemory: LiveDirectStreamMemory? = nil,
         zapFilter: GuideFilter = .default,

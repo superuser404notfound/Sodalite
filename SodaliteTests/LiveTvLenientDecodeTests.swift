@@ -30,7 +30,7 @@ struct LiveTvLenientDecodeTests {
     @Test("a program decodes its start and end through the shared parser")
     func programDates() throws {
         let json = #"{"Id":"p","Name":"N","StartDate":"2026-06-11T10:20:00.0000000Z","EndDate":"2026-06-11T11:20:00Z"}"#
-        let program = try decoder.decode(JellyfinProgram.self, from: Data(json.utf8))
+        let program = try decoder.decode(Program.self, from: Data(json.utf8))
         #expect(program.startDate == reference)
         #expect(program.endDate == reference.addingTimeInterval(3600))
     }
@@ -40,7 +40,7 @@ struct LiveTvLenientDecodeTests {
         let json = """
         {"Items":[{"Id":"a","Name":"One"},{"Id":"b"},{"Id":"c","Name":"Three"}],"TotalRecordCount":3}
         """
-        let page = try decoder.decode(LiveTvProgramsResponse.self, from: Data(json.utf8))
+        let page = try decoder.decode(LiveTvProgramsResponseDTO.self, from: Data(json.utf8))
         #expect(page.items.map(\.id) == ["a", "c"])
         #expect(page.totalRecordCount == 3)
     }
@@ -52,7 +52,7 @@ struct LiveTvLenientDecodeTests {
                   {"Id":"c1","Name":"One","CurrentProgram":{"Id":"p"}},
                   {"Id":"c2","Name":"Two"}]}
         """
-        let page = try decoder.decode(LiveTvChannelsResponse.self, from: Data(json.utf8))
+        let page = try decoder.decode(LiveTvChannelsResponseDTO.self, from: Data(json.utf8))
         #expect(page.items.map(\.id) == ["c1", "c2"])
         #expect(page.items[0].currentProgram == nil)
     }
@@ -65,7 +65,7 @@ struct LiveTvLenientDecodeTests {
         }
         let data = Data(#"{"Items":[\#(items.joined(separator: ","))],"TotalRecordCount":6000}"#.utf8)
         let start = ContinuousClock.now
-        let page = try decoder.decode(LiveTvProgramsResponse.self, from: data)
+        let page = try decoder.decode(LiveTvProgramsResponseDTO.self, from: data)
         #expect(page.items.count == 6_000)
         #expect(ContinuousClock.now - start < .seconds(3))
     }

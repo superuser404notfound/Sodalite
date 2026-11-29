@@ -8,9 +8,9 @@ import Foundation
 @MainActor
 struct GuideChannelSearchTests {
 
-    private func channel(_ name: String, number: String? = nil) -> JellyfinChannel {
-        JellyfinChannel(id: name, name: name, channelNumber: number,
-                        imageTags: nil, currentProgram: nil, userData: nil)
+    private func channel(_ name: String, number: String? = nil) -> Channel {
+        Channel(id: name, name: name, channelNumber: number,
+                        currentProgram: nil)
     }
 
     @Test("an empty query matches everything")

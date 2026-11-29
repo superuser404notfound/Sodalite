@@ -34,20 +34,19 @@ struct LiveRailGeometryTests {
     private var programEnd: Date { programStart.addingTimeInterval(3600) }
     private var edge: Date { programStart.addingTimeInterval(1800) }
 
-    private func makeProgram(id: String, name: String, start: Date?, end: Date?) -> JellyfinProgram {
-        JellyfinProgram(
+    private func makeProgram(id: String, name: String, start: Date?, end: Date?) -> Program {
+        Program(
             id: id, channelId: "c1", channelName: "One", name: name, overview: nil,
-            startDate: start, endDate: end, genres: nil, imageTags: nil,
-            isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
+            startDate: start, endDate: end, genres: nil, isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
             seriesName: nil, parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }
 
-    private var program: JellyfinProgram {
+    private var program: Program {
         makeProgram(id: "p1", name: "NFL Football", start: programStart, end: programEnd)
     }
 
-    private func block(_ programs: [JellyfinProgram],
+    private func block(_ programs: [Program],
                        behind: Double = 0) -> PlayerViewModel.LiveRailBlock {
         PlayerViewModel.liveRailBlock(
             programs: programs,
@@ -280,17 +279,17 @@ struct LiveTransportLabelTests {
 struct LiveProgramMetadataTests {
 
     private func program(name: String, seriesName: String?, episodeTitle: String?,
-                         season: Int?, episode: Int?) -> JellyfinProgram {
-        JellyfinProgram(
+                         season: Int?, episode: Int?) -> Program {
+        Program(
             id: "p", channelId: "c", channelName: "One", name: name, overview: nil,
-            startDate: nil, endDate: nil, genres: nil, imageTags: nil, isLive: nil, isNews: nil,
+            startDate: nil, endDate: nil, genres: nil, isLive: nil, isNews: nil,
             isMovie: nil, isSeries: true, isKids: nil, isSports: nil, seriesName: seriesName,
             parentIndexNumber: season, indexNumber: episode, episodeTitle: episodeTitle,
             timerId: nil, seriesTimerId: nil)
     }
 
-    private let channel = JellyfinChannel(id: "c", name: "Comedy One", channelNumber: "1",
-                                          imageTags: nil, currentProgram: nil, userData: nil)
+    private let channel = Channel(id: "c", name: "Comedy One", channelNumber: "1",
+                                          currentProgram: nil)
 
     /// What the three title surfaces draw, which is the outcome both issues are about. Asserted
     /// instead of the individual fields because Sodalite#159 moves a field (`seriesName` now falls
@@ -377,9 +376,9 @@ struct LiveProgramMetadataTests {
         #expect(lines.subtitle == "S52, E3 · Chasing Carbon")
     }
 
-    private func decodedProgram(_ fields: String) throws -> JellyfinProgram {
+    private func decodedProgram(_ fields: String) throws -> Program {
         let json = "{\"Id\":\"p\",\"Name\":\"Heat\",\(fields)}"
-        return try JSONDecoder().decode(JellyfinProgram.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(Program.self, from: Data(json.utf8))
     }
 
     @Test("a live movie reads name over year, like a stored one (Sodalite#159)")
@@ -697,12 +696,11 @@ struct LiveNextUpTests {
 @Suite("The rail reads the programme the session was launched with (Sodalite#104)")
 struct LiveRailProgramSourceTests {
 
-    private func program(_ id: String) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(_ id: String) -> Program {
+        Program(
             id: id, channelId: "c", channelName: "One", name: "Loudenvielle, Highlights",
             overview: nil, startDate: Date(timeIntervalSinceReferenceDate: 800_000_000),
-            endDate: Date(timeIntervalSinceReferenceDate: 800_005_400), genres: nil, imageTags: nil,
-            isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
+            endDate: Date(timeIntervalSinceReferenceDate: 800_005_400), genres: nil, isLive: true, isNews: nil, isMovie: nil, isSeries: nil, isKids: nil, isSports: nil,
             seriesName: nil, parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
     }

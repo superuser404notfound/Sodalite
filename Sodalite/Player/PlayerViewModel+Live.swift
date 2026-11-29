@@ -725,7 +725,7 @@ extension PlayerViewModel {
         let start: Date
         let end: Date
         /// The programme this block frames, nil when the rail is a rolling window instead.
-        let program: JellyfinProgram?
+        let program: Program?
 
         var seconds: Double { Swift.max(0, end.timeIntervalSince(start)) }
 
@@ -770,7 +770,7 @@ extension PlayerViewModel {
     }
 
     /// The block the PLAYHEAD is inside, which on a timeshifted session is not the programme on air.
-    static func liveRailBlock(programs: [JellyfinProgram],
+    static func liveRailBlock(programs: [Program],
                               playheadWallClock: Date,
                               liveEdgeWallClock: Date,
                               fallbackSpanSeconds: Double) -> LiveRailBlock {
@@ -862,14 +862,14 @@ extension PlayerViewModel {
     /// as a rail labelled 3:27 to 4:57 under a title that read "Loudenvielle, Highlights", which is
     /// the rolling window (ninety minutes of buffer depth, ending at "now") wearing a programme's
     /// clothes.
-    static func railPrograms(window: [JellyfinProgram],
-                             launched: JellyfinProgram?) -> [JellyfinProgram] {
+    static func railPrograms(window: [Program],
+                             launched: Program?) -> [Program] {
         window.isEmpty ? [launched].compactMap { $0 } : window
     }
 
     /// What follows the block on screen, for the next-up line. Nil while the guide says nothing about
     /// what comes after it, which is also what a rolling-window rail reports.
-    var liveNextProgram: JellyfinProgram? {
+    var liveNextProgram: Program? {
         let blockEnd = liveRailBlock.end
         return liveProgramWindow
             .filter { ($0.startDate ?? .distantPast) >= blockEnd }
@@ -1521,7 +1521,7 @@ extension PlayerViewModel {
     static let liveProgramReachAhead: TimeInterval = 6 * 3600
 
     /// When to look again at what is on air.
-    static func nextLiveProgramCheck(after program: JellyfinProgram?, from now: Date) -> Date {
+    static func nextLiveProgramCheck(after program: Program?, from now: Date) -> Date {
         guard let end = program?.endDate, end > now else {
             return now.addingTimeInterval(liveProgramBlindInterval)
         }
@@ -1553,8 +1553,8 @@ extension PlayerViewModel {
     /// against the answer rather than against what it hoped for: a failed ask reports nothing and
     /// earns the blind interval instead of a retry every thirty seconds.
     func adoptCurrentLiveProgram(
-        channel: JellyfinChannel, service: JellyfinLiveTvServiceProtocol
-    ) async -> JellyfinProgram? {
+        channel: Channel, service: JellyfinLiveTvServiceProtocol
+    ) async -> Program? {
         let now = Date()
         // Sodalite#104: a span rather than the airing programme alone. The rail frames the block the
         // PLAYHEAD is inside, which on a timeshifted session is an earlier programme, and it names the

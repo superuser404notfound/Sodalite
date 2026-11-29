@@ -5,8 +5,8 @@ import Observation
 @MainActor
 final class RecordingsViewModel {
     private(set) var recordings: [MediaItem] = []
-    private(set) var timers: [LiveTvTimer] = []
-    private(set) var seriesTimers: [LiveTvSeriesTimer] = []
+    private(set) var timers: [RecordingTimer] = []
+    private(set) var seriesTimers: [SeriesRecordingRule] = []
     /// Ids the server reports currently being written (IsInProgress=true). Drives the "Läuft" badge;
     /// item fields can't (BaseItemDto.Status stays empty on recording items).
     private(set) var inProgressIDs: Set<String> = []
@@ -63,14 +63,14 @@ final class RecordingsViewModel {
         } catch { errorMessage = ErrorText.user(for: error) }
     }
 
-    func cancelTimer(_ timer: LiveTvTimer) async {
+    func cancelTimer(_ timer: RecordingTimer) async {
         do {
             try await liveTvService.cancelTimer(timerID: timer.id)
             timers.removeAll { $0.id == timer.id }
         } catch { errorMessage = ErrorText.user(for: error) }
     }
 
-    func cancelSeriesTimer(_ timer: LiveTvSeriesTimer) async {
+    func cancelSeriesTimer(_ timer: SeriesRecordingRule) async {
         do {
             try await liveTvService.cancelSeriesTimer(timerID: timer.id)
             seriesTimers.removeAll { $0.id == timer.id }

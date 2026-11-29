@@ -8,11 +8,11 @@ import Foundation
 @MainActor
 struct LiveProgramsFreshnessTests {
 
-    private func program(_ name: String, start: Date, end: Date) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(_ name: String, start: Date, end: Date) -> Program {
+        Program(
             id: name, channelId: "c1", channelName: "Test", name: name, overview: nil,
             startDate: start, endDate: end,
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)
@@ -23,7 +23,7 @@ struct LiveProgramsFreshnessTests {
     @Test("the first airing program to end sets the expiry")
     func expiryIsEarliestAiringEnd() {
         let now = Date(timeIntervalSince1970: 10_000)
-        let rows: [LiveProgramCategory: [JellyfinProgram]] = [
+        let rows: [LiveProgramCategory: [Program]] = [
             .airing: [program("long", start: now - 600, end: now + 3600),
                       program("short", start: now - 600, end: now + 900)],
             .movies: [program("movie", start: now - 60, end: now + 1800)],
@@ -34,7 +34,7 @@ struct LiveProgramsFreshnessTests {
     @Test("a program that is not airing yet does not set the expiry")
     func upcomingProgramsDoNotExpireTheSnapshot() {
         let now = Date(timeIntervalSince1970: 10_000)
-        let rows: [LiveProgramCategory: [JellyfinProgram]] = [
+        let rows: [LiveProgramCategory: [Program]] = [
             .airing: [program("airing", start: now - 60, end: now + 3600)],
             .movies: [program("tonight", start: now + 300, end: now + 600)],
         ]
@@ -46,7 +46,7 @@ struct LiveProgramsFreshnessTests {
     @Test("a program about to end still buys the snapshot its minimum lifetime")
     func expiryHasAFloor() {
         let now = Date(timeIntervalSince1970: 10_000)
-        let rows: [LiveProgramCategory: [JellyfinProgram]] = [
+        let rows: [LiveProgramCategory: [Program]] = [
             .airing: [program("ending", start: now - 3600, end: now + 10)],
         ]
         #expect(LiveProgramsViewModel.expiry(for: rows, loadedAt: now)
@@ -56,7 +56,7 @@ struct LiveProgramsFreshnessTests {
     @Test("nothing airing means nothing to expire on, so the snapshot gets the blind lifetime")
     func expiryWithoutAiringPrograms() {
         let now = Date(timeIntervalSince1970: 10_000)
-        let rows: [LiveProgramCategory: [JellyfinProgram]] = [
+        let rows: [LiveProgramCategory: [Program]] = [
             .movies: [program("tonight", start: now + 3600, end: now + 7200)],
         ]
         #expect(LiveProgramsViewModel.expiry(for: rows, loadedAt: now)
@@ -178,32 +178,32 @@ private final class StubLiveTvService: JellyfinLiveTvServiceProtocol, @unchecked
     init(airingFor: TimeInterval) { self.airingFor = airingFor }
 
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory,
-                                limit: Int) async throws -> [JellyfinProgram] {
+                                limit: Int) async throws -> [Program] {
         lock.withLock { count += 1 }
         if let delay { try await Task.sleep(for: delay) }
         if failing { throw URLError(.notConnectedToInternet) }
         let now = Date()
-        return [JellyfinProgram(
+        return [Program(
             id: "\(category.rawValue)-1", channelId: "c1", channelName: "Test",
             name: category.rawValue, overview: nil,
             startDate: now.addingTimeInterval(-60), endDate: now.addingTimeInterval(airingFor),
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)]
     }
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
-                     filter: GuideFilter) async throws -> LiveTvChannelsResponse {
-        LiveTvChannelsResponse(items: [], totalRecordCount: 0)
+                     filter: GuideFilter) async throws -> ChannelPage {
+        ChannelPage(items: [], totalRecordCount: 0)
     }
-    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [JellyfinProgram] { [] }
-    func getGuideInfo() async throws -> JellyfinGuideInfo { JellyfinGuideInfo(startDate: nil, endDate: nil) }
-    func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] { [] }
+    func getGuideInfo() async throws -> GuideRange { GuideRange(startDate: nil, endDate: nil) }
+    func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [Program] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
     func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
-    func getTimers() async throws -> [LiveTvTimer] { [] }
-    func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
+    func getTimers() async throws -> [RecordingTimer] { [] }
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
     func createTimer(programID: String) async throws {}
     func cancelTimer(timerID: String) async throws {}
     func createSeriesTimer(programID: String) async throws {}
@@ -215,12 +215,12 @@ private final class StubLiveTvService: JellyfinLiveTvServiceProtocol, @unchecked
 @MainActor
 struct LiveProgramFollowTests {
 
-    private func program(endingIn seconds: TimeInterval?, from now: Date) -> JellyfinProgram {
-        JellyfinProgram(
+    private func program(endingIn seconds: TimeInterval?, from now: Date) -> Program {
+        Program(
             id: "p", channelId: "c1", channelName: "Test", name: "Programme", overview: nil,
             startDate: now.addingTimeInterval(-600),
             endDate: seconds.map { now.addingTimeInterval($0) },
-            genres: nil, imageTags: nil, isLive: nil, isNews: nil, isMovie: nil,
+            genres: nil, isLive: nil, isNews: nil, isMovie: nil,
             isSeries: nil, isKids: nil, isSports: nil, seriesName: nil,
             parentIndexNumber: nil, indexNumber: nil, episodeTitle: nil,
             timerId: nil, seriesTimerId: nil)

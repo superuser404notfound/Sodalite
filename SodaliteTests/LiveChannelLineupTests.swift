@@ -4,8 +4,8 @@ import Testing
 struct LiveChannelLineupTests {
     private func lineup(_ count: Int) -> LiveChannelLineup {
         LiveChannelLineup(channels: (0..<count).map {
-            JellyfinChannel(id: "c\($0)", name: "C\($0)", channelNumber: "\($0 + 1)",
-                            imageTags: nil, currentProgram: nil, userData: nil)
+            Channel(id: "c\($0)", name: "C\($0)", channelNumber: "\($0 + 1)",
+                            currentProgram: nil)
         })
     }
 

@@ -23,11 +23,7 @@ struct GuideFilter: Equatable, Sendable {
         }
     }
 
-    /// Jellyfin's `ChannelType`.
-    enum ChannelKind: String, Sendable {
-        case tv = "TV"
-        case radio = "Radio"
-    }
+    typealias ChannelKind = LiveChannelKind
 
     var favoritesOnly = false
     var category: Category?
@@ -45,7 +41,7 @@ struct GuideFilter: Equatable, Sendable {
     /// fetched channel list, so a change in it needs a new fetch and a change elsewhere does not.
     var serverScope: Bool { favoritesOnly }
 
-    func admits(kindOf channel: JellyfinChannel) -> Bool {
+    func admits(kindOf channel: Channel) -> Bool {
         kind.map { channel.kind == $0 } ?? true
     }
 }

@@ -559,7 +559,7 @@ enum JellyfinEndpoint: APIEndpoint {
                 URLQueryItem(name: "UserId", value: userID),
             ] + flags + upcoming + [
                 URLQueryItem(name: "EnableImages", value: "true"),
-                // ChannelInfo populates ChannelName so the card subtitle + synthesized JellyfinChannel have a name without a channel fetch.
+                // ChannelInfo populates ChannelName so the card subtitle + synthesized Channel have a name without a channel fetch.
                 URLQueryItem(name: "Fields", value: "ChannelInfo,Overview,SeriesName,ParentIndexNumber,IndexNumber,EpisodeTitle"),
                 URLQueryItem(name: "SortBy", value: "StartDate"),
                 URLQueryItem(name: "Limit", value: String(limit)),

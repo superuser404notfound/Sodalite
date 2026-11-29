@@ -20,8 +20,8 @@ struct LiveSessionFactory {
     /// `engine` and `role` are for a multiview tile, which plays on an engine of its own.
     @MainActor
     func makeViewModel(
-        channel: JellyfinChannel,
-        program: JellyfinProgram?,
+        channel: Channel,
+        program: Program?,
         zapFilter: GuideFilter,
         engine: AetherEngine? = nil,
         role: SharedOutputRole = .primary

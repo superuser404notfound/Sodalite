@@ -173,7 +173,7 @@ struct MultiviewView: View {
     }
 
     /// classicjazz on #175: the programme reads before the channel, so it leads and the channel sits under it.
-    private func channelLabel(_ channel: JellyfinChannel, program: String?) -> some View {
+    private func channelLabel(_ channel: Channel, program: String?) -> some View {
         let program = program.flatMap { $0.isEmpty ? nil : $0 }
         let number = channel.channelNumber.flatMap { $0.isEmpty ? nil : $0 }
         let subtitle = program == nil
@@ -251,9 +251,9 @@ struct MultiviewView: View {
 /// The channel list for adding a tile or changing one, without the channels already on screen.
 private struct MultiviewChannelPicker: View {
     /// Nil while the lineup is loading.
-    let channels: [JellyfinChannel]?
+    let channels: [Channel]?
     let tint: Color
-    let onSelect: (JellyfinChannel) -> Void
+    let onSelect: (Channel) -> Void
 
     @FocusState private var focusedChannel: String?
 
@@ -283,7 +283,7 @@ private struct MultiviewChannelPicker: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func row(_ channel: JellyfinChannel) -> some View {
+    private func row(_ channel: Channel) -> some View {
         let isFocused = focusedChannel == channel.id
         return HStack(spacing: 24) {
             Text(channel.channelNumber ?? "")

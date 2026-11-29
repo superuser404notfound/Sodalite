@@ -3,8 +3,8 @@ import SwiftUI
 /// What the focused program is, without opening anything. The strip holds the last program focused
 /// in the grid, so moving focus to the ruler or the controls does not blank it.
 struct GuideHeroView: View {
-    let program: JellyfinProgram?
-    let channel: JellyfinChannel?
+    let program: Program?
+    let channel: Channel?
     let metrics: GuideMetrics
     let tint: Color
 
@@ -62,7 +62,7 @@ struct GuideHeroView: View {
     }
 
     @ViewBuilder
-    private func details(for program: JellyfinProgram) -> some View {
+    private func details(for program: Program) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(program.name)
                 .font(.title3)
@@ -92,7 +92,7 @@ struct GuideHeroView: View {
 
     /// Episode identity, channel, time window and genre on one line. Anything missing drops out
     /// rather than leaving an empty separator behind.
-    private func subtitleLine(for program: JellyfinProgram) -> String? {
+    private func subtitleLine(for program: Program) -> String? {
         var parts: [String] = []
         if let identity = program.identityLabel { parts.append(identity) }
         if let name = channel?.name ?? program.channelName { parts.append(name) }
@@ -106,17 +106,15 @@ struct GuideHeroView: View {
 
     private var programImageURL: URL? {
         guard let program, !program.isSynthesized else { return nil }
-        return dependencies.artworkService.imageURL(
-            itemID: program.id, serverID: program.serverID, slot: .primary,
-            tag: program.primaryImageTag,
+        return dependencies.artworkService.url(
+            program.artwork.primary, serverID: program.serverID,
             maxWidth: Int(metrics.heroThumbSize.width * 2))
     }
 
     private var channelLogoURL: URL? {
         guard let channel else { return nil }
-        return dependencies.artworkService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, slot: .primary,
-            tag: channel.primaryImageTag,
+        return dependencies.artworkService.url(
+            channel.artwork.primary, serverID: channel.serverID,
             maxWidth: Int(metrics.heroThumbSize.width * 2))
     }
 }
@@ -124,7 +122,7 @@ struct GuideHeroView: View {
 /// Progress and time remaining for an airing program. Its own view with its own clock, so the
 /// minute tick invalidates this bar and nothing above it.
 private struct GuideHeroProgressBar: View {
-    let program: JellyfinProgram
+    let program: Program
     let tint: Color
 
     var body: some View {

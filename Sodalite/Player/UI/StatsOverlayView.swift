@@ -28,7 +28,7 @@ struct StatsOverlayView: View {
     let availableSections: Set<Int>
     /// Live session: the channel section takes the file section's place, because a tuner has no file.
     let isLiveSession: Bool
-    let liveChannel: JellyfinChannel?
+    let liveChannel: Channel?
     let liveRoute: PlayerViewModel.LiveRoute?
     /// Jellyfin's handle for the open tuner, which is what a server-side log is correlated against.
     let liveStreamID: String?
