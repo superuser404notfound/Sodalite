@@ -252,6 +252,7 @@ struct LiveTVTabView: View {
                     isPresented: $isPlayerPresented,
                     context: isPlayerPresented ? liveContext : nil,
                     playbackService: source.playbackService,
+                    backend: source.backend,
                     liveTvService: source.liveTvService,
                     userID: source.userID,
                     serverName: source.serverName,

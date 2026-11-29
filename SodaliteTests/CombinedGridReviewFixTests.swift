@@ -93,7 +93,7 @@ struct CombinedGridReviewFixTests {
         #expect(merged.map(\.id) == ["b1", "a2"])
     }
 
-    final class SplitLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SplitLibrary: LibraryBackend, @unchecked Sendable {
         var studio: [MediaItem] = []
         var scanDelay: Duration = .zero
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {

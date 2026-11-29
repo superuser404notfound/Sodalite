@@ -29,7 +29,7 @@ struct SessionCloseTests {
                                           currentProgram: nil)
 
     private func makeLiveViewModel(_ service: RecordingPlaybackService,
-                                   liveTv: JellyfinLiveTvServiceProtocol? = nil) -> PlayerViewModel {
+                                   liveTv: LiveTVBackend? = nil) -> PlayerViewModel {
         PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
@@ -38,7 +38,8 @@ struct SessionCloseTests {
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.sessionClose.\(UUID())")!),
             isLiveSession: true,
             liveChannel: channel,
-            liveTvService: liveTv)
+            liveTvService: liveTv,
+            livePlayback: service)
     }
 
     private func settle(_ service: RecordingPlaybackService, kills: Int) async {
@@ -173,7 +174,7 @@ struct SessionCloseTests {
         }
         defer { NotificationCenter.default.removeObserver(token) }
 
-        vm.makeServerSessionClose(positionTicks: 1_000)()
+        vm.makeServerSessionClose(position: Duration(jellyfinTicks: 1_000))()
         await settle(service, kills: 1)
 
         #expect(vm.traktScrobbleState == nil)
@@ -211,11 +212,11 @@ struct SessionCloseTests {
         vm.liveTunerCloseSettle = 0.3
         vm.hasReportedStart = true
         vm.playSessionID = "ps-live"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         vm.canRetryAfterOutage = true
 
         vm.retryAfterOutage()
-        #expect(vm.activeLiveStreamID == nil)
+        #expect(vm.activeLiveTuner == nil)
         #expect(vm.hostLoadActive)
         await gate.arrival(1)
         // Well past the gate's settle window: the reopen still waits for the close.
@@ -248,7 +249,7 @@ struct SessionCloseTests {
         vm.liveTunerCloseSettle = 0.3
         vm.hasReportedStart = true
         vm.playSessionID = "ps-live"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         vm.canRetryAfterOutage = true
         var zapStarts: [String] = []
         vm.zapStartPlayback = { zapStarts.append(vm.liveChannel?.id ?? "?") }
@@ -316,18 +317,18 @@ struct SessionCloseTests {
         let vm = makeLiveViewModel(service)
         vm.hasReportedStart = true
         vm.playSessionID = "ps-old"
-        vm.activeLiveStreamID = "tuner-old"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-old")
 
         let close = Task { await vm.closeLiveSessionServerSide() }
         await gate.arrival(1)
         vm.playSessionID = "ps-new"
-        vm.activeLiveStreamID = "tuner-new"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-new")
         vm.hasReportedStart = true
         gate.open()
         await close.value
         await waitUntil { service.closedLiveStreams.count >= 1 }
 
-        #expect(vm.activeLiveStreamID == "tuner-new")
+        #expect(vm.activeLiveTuner?.rawValue == "tuner-new")
         #expect(vm.hasReportedStart)
         #expect(service.closedLiveStreams == ["tuner-old"])
     }
@@ -341,7 +342,7 @@ struct SessionCloseTests {
         let vm = makeLiveViewModel(service)
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
 
         let first = Task { await vm.closeLiveSessionServerSide() }
         await gate.arrival(1)
@@ -385,7 +386,7 @@ struct SessionCloseTests {
     }
 }
 
-private final class GatedProgramsService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class GatedProgramsService: LiveTVBackend, @unchecked Sendable {
     let gate: TestGate
     let program: Program
     init(gate: TestGate, program: Program) { self.gate = gate; self.program = program }

@@ -1,22 +1,22 @@
 import Foundation
 
 /// One server's API as the app sees it. It holds the services a session reads through, plus what
-/// the server can do. The service protocols still carry Jellyfin names until the item model is
-/// neutral, and then they are renamed together with the model they return.
+/// the server can do. Each service protocol lives in `Domain/Backend/` and speaks only Domain and
+/// Foundation types.
 @MainActor
 protocol MediaBackend: AnyObject {
     var kind: BackendKind { get }
     var capabilities: BackendCapabilities { get }
-    var library: JellyfinLibraryServiceProtocol { get }
-    var items: JellyfinItemServiceProtocol { get }
-    var playback: JellyfinPlaybackServiceProtocol { get }
+    var library: LibraryBackend { get }
+    var items: ItemsBackend { get }
+    var playback: MediaPlaybackBackend { get }
     /// nil for a backend without Live TV. A reader falls back to what it does when the server has none.
-    var liveTV: JellyfinLiveTvServiceProtocol? { get }
+    var liveTV: LiveTVBackend? { get }
     /// nil for a backend without music. A reader falls back to what it does when the server has none.
-    var music: JellyfinMusicServiceProtocol? { get }
-    var auth: JellyfinAuthServiceProtocol { get }
+    var music: MusicBackend? { get }
+    var auth: AuthBackend { get }
     /// nil for a backend without theme songs; a detail page then plays none.
-    var themeSongs: JellyfinThemeSongServiceProtocol? { get }
+    var themeSongs: ThemeSongBackend? { get }
     var baseURL: URL? { get }
     /// What an image request to this server may carry, nil while the address has not proved
     /// itself or there is no token.
@@ -24,6 +24,10 @@ protocol MediaBackend: AnyObject {
     /// The URL of an image on this server, built from the address and token as they stand now.
     /// nil while the server has no address.
     func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL?
+    /// The player's own artwork, in its quality, without a token, on the playback address as
+    /// written. The player always asked for these strings, so they stay apart from `artworkURL`. nil
+    /// for a reference without a tag, unless `allowsTagless`, which the Now Playing series poster uses.
+    func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL?
 }
 
 /// The credential an image request carries, as a header.

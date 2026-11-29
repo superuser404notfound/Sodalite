@@ -33,7 +33,7 @@ import SwiftUI
         await load(albumID: album.id, service: route.service, userID: route.userID, serverID: album.serverID)
     }
 
-    func load(albumID: String, service: JellyfinMusicServiceProtocol, userID: String?, serverID: String? = nil) async {
+    func load(albumID: String, service: MusicBackend, userID: String?, serverID: String? = nil) async {
         guard let userID else {
             LogTap.shared.note("[music] songs: no active user, nothing requested")
             return

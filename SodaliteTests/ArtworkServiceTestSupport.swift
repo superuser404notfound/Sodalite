@@ -16,19 +16,25 @@ final class ArtworkTestBackend: MediaBackend {
 
     var kind: BackendKind { inner.kind }
     var capabilities: BackendCapabilities { inner.capabilities }
-    var library: JellyfinLibraryServiceProtocol { inner.library }
-    var items: JellyfinItemServiceProtocol { inner.items }
-    var playback: JellyfinPlaybackServiceProtocol { inner.playback }
-    var liveTV: JellyfinLiveTvServiceProtocol? { inner.liveTV }
-    var music: JellyfinMusicServiceProtocol? { inner.music }
-    var auth: JellyfinAuthServiceProtocol { inner.auth }
-    var themeSongs: JellyfinThemeSongServiceProtocol? { inner.themeSongs }
+    var library: LibraryBackend { inner.library }
+    var items: ItemsBackend { inner.items }
+    var playback: MediaPlaybackBackend { inner.playback }
+    var liveTV: LiveTVBackend? { inner.liveTV }
+    var music: MusicBackend? { inner.music }
+    var auth: AuthBackend { inner.auth }
+    var themeSongs: ThemeSongBackend? { inner.themeSongs }
     var baseURL: URL? { base() }
     func imageAuthorization() -> ImageAuthorization? { nil }
 
     func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? {
         guard let base = base() else { return nil }
         return JellyfinArtworkResolver.url(for: ref, base: base, token: token(), maxWidth: maxWidth, maxHeight: maxHeight)
+    }
+
+    func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? {
+        guard let base = base() else { return nil }
+        return JellyfinArtworkResolver.playerURL(for: ref, base: base.absoluteString, maxWidth: maxWidth,
+                                                 quality: quality, allowsTagless: allowsTagless)
     }
 }
 

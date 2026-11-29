@@ -39,7 +39,7 @@ struct DetailViewModelUserStateTests {
         }
     }
 
-    final class Service: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class Service: ItemsBackend, @unchecked Sendable {
         var detail: MediaItem?
         var detailGate: Gate?
         var seasons: [MediaItem] = []
@@ -86,7 +86,7 @@ struct DetailViewModelUserStateTests {
         func deleteItem(itemID: String) async throws {}
     }
 
-    final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Library: LibraryBackend, @unchecked Sendable {
         var nextUp: MediaItem?
         var nextUpGate: Gate?
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
@@ -154,7 +154,7 @@ struct DetailViewModelUserStateTests {
         await vm.setEpisodePlayed(ep, isPlayed: false)
         #expect(!vm.isPlayed(ep))
 
-        vm.applyPlaybackPosition(itemID: "e1", ticks: 990)
+        vm.applyPlaybackPosition(itemID: "e1", position: Duration(jellyfinTicks: 990))
 
         #expect(vm.isPlayed(vm.episodes[0]))
     }
@@ -166,7 +166,7 @@ struct DetailViewModelUserStateTests {
         await vm.setEpisodePlayed(ep, isPlayed: true)
         #expect(vm.wasMarkedPlayedInSession(ep))
 
-        vm.applyPlaybackPosition(itemID: "e1", ticks: 300)
+        vm.applyPlaybackPosition(itemID: "e1", position: Duration(jellyfinTicks: 300))
 
         #expect(!vm.wasMarkedPlayedInSession(vm.episodes[0]))
         #expect(vm.effectiveState(of: vm.episodes[0]).position == Duration(jellyfinTicks: 300))
@@ -184,7 +184,7 @@ struct DetailViewModelUserStateTests {
         }
         #expect(start() == 0)
 
-        await vm.handlePlaybackStop(itemID: "f1", ticks: 990)
+        await vm.handlePlaybackStop(itemID: "f1", position: Duration(jellyfinTicks: 990))
 
         #expect(start() == 1)
     }
@@ -216,7 +216,7 @@ struct DetailViewModelUserStateTests {
     }
 
     @Test func aFailedSeasonMarkRollsBackOnlyItsOwnKeys() async throws {
-        final class Failing: JellyfinItemServiceProtocol, @unchecked Sendable {
+        final class Failing: ItemsBackend, @unchecked Sendable {
             let base = Service()
             func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw Failure() }
             func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw Failure() }
@@ -377,7 +377,7 @@ struct DetailViewModelUserStateTests {
         await vm.togglePlayed()
         #expect(!vm.isPlayed)
 
-        vm.applyPlaybackPosition(itemID: "m1", ticks: 300)
+        vm.applyPlaybackPosition(itemID: "m1", position: Duration(jellyfinTicks: 300))
 
         #expect(!vm.isPlayed)
     }

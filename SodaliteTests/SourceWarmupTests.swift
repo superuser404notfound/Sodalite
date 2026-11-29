@@ -13,54 +13,49 @@ struct PlaybackStreamSelectionTests {
 
     /// Builds the same URLs the real service builds, because the shape of the URL is the subject
     /// here: which id goes in the path, which goes in the query, and whether `Static` is set.
-    final class MockService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
+    final class MockService: MediaPlaybackBackend, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
-        var deviceID: String { "device" }
 
-        func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-            var s = "http://server/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)&api_key=t"
+        func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+            var s = "http://server/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(versionID)&api_key=t"
             if isStatic { s += "&Static=true" }
             return URL(string: s)
         }
-        func buildTranscodeURL(relativePath: String) -> URL? {
+        func route(for source: OfferedSource) -> PlaybackRoute? { JellyfinPlaybackRoute.route(source.recipe, using: self) }
+        func transcodeURL(for source: OfferedSource) -> URL? { source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) } }
+        func awaitRouteProof() async throws {}
+        func transcodeURL(relativePath: String) -> URL? {
             URL(string: "http://server" + relativePath)
         }
 
-        func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse { throw NotUsed() }
-        func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
-        func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
-        func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
-        func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}
-        func closeLiveStream(liveStreamID: String) async throws {}
-        func stopActiveEncodings(playSessionID: String) async throws {}
-        func getSessions() async throws -> [JellyfinSessionInfo] { [] }
+        func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
+        func reportStart(_ event: PlaybackEvent) async throws {}
+        func reportProgress(_ event: PlaybackEvent) async throws {}
+        func reportStop(_ event: PlaybackEvent) async throws {}
+        func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
-        func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
-        func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
-        func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
-        func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+        func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
+        func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
+        func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
         func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}
-        func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
     }
 
     private func source(_ json: String) throws -> PlaybackMediaSource {
         try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8))
     }
 
-    private func response(_ json: String) throws -> PlaybackInfoResponse {
-        try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+    private func response(_ json: String) throws -> PlaybackOffer {
+        JellyfinPlaybackRoute.offer(from: try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8)),
+                                    itemID: "item1")
     }
 
     @Test("a direct-play source resolves to the static file URL")
     func directPlayIsStatic() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src9","Container":"mkv","SupportsDirectPlay":true}"#)), using: MockService()))
 
         #expect(resolved.method == .directPlay)
         #expect(resolved.url.absoluteString.contains("Static=true"))
@@ -73,10 +68,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a direct-stream source resolves to the remuxing URL, not the static one")
     func directStreamIsNotStatic() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":true}"#)), using: MockService()))
 
         #expect(resolved.method == .directStream)
         #expect(!resolved.url.absoluteString.contains("Static=true"))
@@ -89,10 +81,7 @@ struct PlaybackStreamSelectionTests {
     /// later load to adopt.
     @Test("a transcode source resolves, and is not warmable")
     func transcodeIsNotWarmable() throws {
-        let resolved = try #require(PlaybackStreamSelection.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false,"TranscodingUrl":"/videos/item1/master.m3u8?x=1"}"#),
-            using: MockService()))
+        let resolved = try #require(JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false,"TranscodingUrl":"/videos/item1/master.m3u8?x=1"}"#)), using: MockService()))
 
         #expect(resolved.method == .transcode)
         #expect(!resolved.isWarmable, "warming a transcode URL would start a transcode nobody asked for")
@@ -100,10 +89,7 @@ struct PlaybackStreamSelectionTests {
 
     @Test("a source with no route at all resolves to nothing")
     func noRouteResolvesToNil() throws {
-        let resolved = try PlaybackStreamSelection.resolve(
-            itemID: "item1",
-            source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#),
-            using: MockService())
+        let resolved = try JellyfinPlaybackRoute.route(JellyfinPlaybackRoute.recipe(itemID: "item1", source: source(#"{"Id":"src1","Container":"mkv","SupportsDirectPlay":false,"SupportsDirectStream":false}"#)), using: MockService())
 
         #expect(resolved == nil)
     }

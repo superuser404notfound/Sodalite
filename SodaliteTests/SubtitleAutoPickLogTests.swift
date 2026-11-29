@@ -9,11 +9,11 @@ struct SubtitleAutoPickLogTests {
 
     private func stream(index: Int, lang: String? = "eng", codec: String? = "subrip",
                         title: String? = nil, isDefault: Bool? = nil, forced: Bool? = nil,
-                        external: Bool? = nil, sdh: Bool? = nil) -> MediaStream {
-        var stream = MediaStream(index: index, type: .subtitle, codec: codec, language: lang,
+                        external: Bool? = nil, sdh: Bool? = nil) -> MediaTrack {
+        var stream = MediaTrack(index: index, kind: .subtitle, codec: codec, language: lang,
                                  displayTitle: nil, title: title, isDefault: isDefault, isForced: forced,
                                  isExternal: external, height: nil, width: nil, channels: nil,
-                                 videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                                 dynamicRange: nil, averageFrameRate: nil,
                                  realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
         stream.isHearingImpaired = sdh
         return stream

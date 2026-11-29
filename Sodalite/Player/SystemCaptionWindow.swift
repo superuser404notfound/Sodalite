@@ -51,7 +51,7 @@ enum SystemCaptionWindow {
     ///
     /// `preferredLanguage` is the app's effective audio language, which falls back to the device
     /// locale, so "my language" needs nothing configured to work.
-    static func resolveTrack(streams: [MediaStream], requestedLanguage: String?,
+    static func resolveTrack(streams: [MediaTrack], requestedLanguage: String?,
                              preferredSubtitleLanguage: String?, preferredLanguage: String?,
                              audioLanguage: String?, unlabelledCountsAsHeard: Bool = false) -> Int? {
         let candidates = [preferredSubtitleLanguage, preferredLanguage, audioLanguage, requestedLanguage]

@@ -169,7 +169,7 @@ struct GuideGenreFilterTests {
 }
 
 /// Three channels. Program index: c1 airs NFL (also tagged Sports), c2 airs Comedy, c0 has no genres.
-private final class GenreStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class GenreStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var genres: String?
     private var airing: Bool?

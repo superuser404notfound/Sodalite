@@ -16,7 +16,7 @@ extension Notification.Name {
     /// Posted by `TraktService` when the Trakt watchlist or lists changed, so Home rebuilds its
     /// Trakt rows and detail pages refresh their watchlist button.
     static let traktListsDidChange = Notification.Name("traktListsDidChange")
-    /// Posted by PlayerViewModel after a playback-stop report so HomeView/detail refresh Continue Watching / Next Up. Carries PlaybackProgressKey.itemID (the EPISODE for series) + positionTicks; detail views patch that item's in-memory userData directly (authoritative, race-free, vs re-fetch + stale ETag, issue #24).
+    /// Posted by PlayerViewModel after a playback-stop report so HomeView/detail refresh Continue Watching / Next Up. Carries PlaybackProgressKey.itemID (the EPISODE for series) + position; detail views patch that item's in-memory userData directly (authoritative, race-free, vs re-fetch + stale ETag, issue #24).
     static let playbackProgressDidChange = Notification.Name("playbackProgressDidChange")
     /// Posted by detail views after a deletion so HomeView reloads and the item disappears immediately.
     static let homeItemDidDelete = Notification.Name("homeItemDidDelete")
@@ -90,8 +90,8 @@ enum PlayerItemSwitchKey {
 enum PlaybackProgressKey {
     /// `String` item id whose playback position changed.
     static let itemID = "itemID"
-    /// `Int64` position (in Jellyfin ticks) the player stopped at.
-    static let positionTicks = "positionTicks"
+    /// `Duration`, the position the player stopped at.
+    static let position = "position"
     /// `String`, the episode's show, set only by the stop at the end of a session.
     static let seriesID = "seriesID"
     /// `String`, the item's `ServerId` when it carries one.

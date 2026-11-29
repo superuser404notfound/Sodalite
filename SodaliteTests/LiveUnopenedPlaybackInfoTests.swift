@@ -17,7 +17,8 @@ struct LiveUnopenedPlaybackInfoTests {
             userID: "user-unopened",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.unopened.\(UUID())")!),
             isLiveSession: true,
-            liveChannel: channel)
+            liveChannel: channel,
+            livePlayback: playback)
     }
 
     @Test func aChannelWithoutAPlaylistOpensAndIsNotAskedTwice() async {

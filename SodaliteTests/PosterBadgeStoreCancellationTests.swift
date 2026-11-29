@@ -12,7 +12,7 @@ struct PosterBadgeStoreCancellationTests {
 
     /// Only the series-sample shape (`parentID` set) carries behaviour; `enrich` never batches
     /// series items through the plain `ids:` query.
-    final class SlowSeriesService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SlowSeriesService: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var _calls: [String] = []
         var calls: [String] { lock.withLock { _calls } }

@@ -44,13 +44,13 @@ final class DependencyContainer {
     let jellyfinClient: JellyfinClient
     let serverDiscoveryService: ServerDiscoveryServiceProtocol
     let serverDiscovery: JellyfinServerDiscoveryProtocol
-    let jellyfinAuthService: JellyfinAuthServiceProtocol
-    let jellyfinLibraryService: JellyfinLibraryServiceProtocol
-    let jellyfinLiveTvService: JellyfinLiveTvServiceProtocol
-    let jellyfinMusicService: JellyfinMusicServiceProtocol
-    let jellyfinItemService: JellyfinItemServiceProtocol
+    let jellyfinAuthService: AuthBackend
+    let jellyfinLibraryService: LibraryBackend
+    let jellyfinLiveTvService: LiveTVBackend
+    let jellyfinMusicService: MusicBackend
+    let jellyfinItemService: ItemsBackend
     let artworkService: ArtworkService
-    let jellyfinPlaybackService: JellyfinPlaybackServiceProtocol
+    let jellyfinPlaybackService: MediaPlaybackBackend
     /// Every Jellyfin session held at once; the active one wraps `jellyfinClient` (Sodalite#85).
     let sessionRegistry: ServerSessionRegistry
     /// Per-profile playback and appearance settings plus the shared device values. The two
@@ -274,8 +274,8 @@ final class DependencyContainer {
         let playbackService = self.jellyfinPlaybackService
         self.hdr10PlusProbeStore = HDR10PlusProbeStore(
             streamURL: { [weak sessionRegistry] item, sourceID, container in
-                (sessionRegistry?.session(for: item).backend.playback ?? playbackService).buildStreamURL(
-                    itemID: item.id, mediaSourceID: sourceID, container: container, isStatic: true)
+                (sessionRegistry?.session(for: item).backend.playback ?? playbackService).streamURL(
+                    itemID: item.id, versionID: sourceID, container: container, isStatic: true)
             },
             isEnabled: { profileSettings.current.appearance.showDetailBadges }
         )
@@ -1299,7 +1299,7 @@ final class DependencyContainer {
               auth.user.id == userID,
               isActiveProfile(ProfileRef(serverID: serverID, userID: userID))
         else { return false }
-        try? saveSession(server: server, user: auth.user.toProfile(), token: auth.accessToken, password: password)
+        try? saveSession(server: server, user: auth.user, token: auth.accessToken, password: password)
         return true
     }
 

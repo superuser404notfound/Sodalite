@@ -12,7 +12,7 @@ struct HomeLoadContentCancellationTests {
     /// `getLibraries` fails fast (no reconciliation branch to reason about), `getResumeItems`
     /// resolves quickly so the superseded generation's for-loop reaches the stale guard while
     /// `getLatestMedia` is still sleeping, which is the one call this test watches.
-    final class SlowRowService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SlowRowService: LibraryBackend, @unchecked Sendable {
         private let lock = NSLock()
         private var _latestMediaOutcomes: [String] = []
         var latestMediaOutcomes: [String] { lock.withLock { _latestMediaOutcomes } }

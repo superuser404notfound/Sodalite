@@ -6,7 +6,7 @@ import Testing
 /// the card opens.
 @MainActor
 struct HomeShowAllTests {
-    final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class FakeLibrary: LibraryBackend, @unchecked Sendable {
         var latest: [MediaItem] = []
         var page: [MediaItem] = []
         var total: Int?

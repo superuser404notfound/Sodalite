@@ -9,9 +9,9 @@ import Testing
 /// what lets the skip-back window, the forced fallback and the picker work there at all. Bitmap tracks
 /// too since Sodalite#253: Jellyfin 12 hands PGS out as a `.sup` and DVD subtitles as a Matroska file.
 struct SubtitleSidecarOnTranscodeTests {
-    private func stream(_ index: Int, codec: String, external: Bool = false, forced: Bool = false) throws -> MediaStream {
-        try JSONDecoder().decode(MediaStream.self, from: Data(
-            #"{"Index":\#(index),"Type":"Subtitle","Codec":"\#(codec)","Language":"ger","IsExternal":\#(external),"IsForced":\#(forced)}"#.utf8))
+    private func stream(_ index: Int, codec: String, external: Bool = false, forced: Bool = false) throws -> MediaTrack {
+        try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(
+            #"{"Index":\#(index),"Type":"Subtitle","Codec":"\#(codec)","Language":"ger","IsExternal":\#(external),"IsForced":\#(forced)}"#.utf8)).toMediaTrack()
     }
 
     @Test func anExternalTrackIsAlwaysASidecar() throws {
@@ -59,10 +59,10 @@ struct SubtitleSidecarOnTranscodeTests {
     /// The engine names the native rendition from `name`, so Jellyfin's DisplayTitle must not reach
     /// it; the SDH flag rides along for the rendition's CHARACTERISTICS (AE#1050).
     @Test func aSidecarCarriesOnlyTheStreamTitleAndTheSDHFlag() throws {
-        let titled = try JSONDecoder().decode(MediaStream.self, from: Data(
-            #"{"Index":5,"Type":"Subtitle","Codec":"srt","Language":"eng","IsExternal":true,"Title":"CC","DisplayTitle":"CC - English - SRT - External"}"#.utf8))
-        let untitled = try JSONDecoder().decode(MediaStream.self, from: Data(
-            #"{"Index":6,"Type":"Subtitle","Codec":"srt","Language":"eng","IsExternal":true,"IsHearingImpaired":true,"DisplayTitle":"English - SDH - SRT - External"}"#.utf8))
+        let titled = try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(
+            #"{"Index":5,"Type":"Subtitle","Codec":"srt","Language":"eng","IsExternal":true,"Title":"CC","DisplayTitle":"CC - English - SRT - External"}"#.utf8)).toMediaTrack()
+        let untitled = try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(
+            #"{"Index":6,"Type":"Subtitle","Codec":"srt","Language":"eng","IsExternal":true,"IsHearingImpaired":true,"DisplayTitle":"English - SDH - SRT - External"}"#.utf8)).toMediaTrack()
         let result = PlayerViewModel.externalSubtitleDescriptors(streams: [titled, untitled], playMethod: .directPlay) {
             URL(string: "https://jf.example/sub/\($0.index).srt")
         }
@@ -71,8 +71,8 @@ struct SubtitleSidecarOnTranscodeTests {
     }
 
     @Test func aSidecarWithoutLanguageKeepsTheDisplayTitle() throws {
-        let bare = try JSONDecoder().decode(MediaStream.self, from: Data(
-            #"{"Index":7,"Type":"Subtitle","Codec":"srt","IsExternal":true,"DisplayTitle":"Movie.forced - SRT - External"}"#.utf8))
+        let bare = try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(
+            #"{"Index":7,"Type":"Subtitle","Codec":"srt","IsExternal":true,"DisplayTitle":"Movie.forced - SRT - External"}"#.utf8)).toMediaTrack()
         #expect(PlayerViewModel.sidecarName(bare) == "Movie.forced - SRT - External")
     }
 

@@ -18,7 +18,7 @@ struct JellyfinQueryEncodingTests {
             .map { "\($0.name)=\($0.value ?? "<nil>")" }
     }
 
-    final class Recorder: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Recorder: LibraryBackend, @unchecked Sendable {
         var queries: [MediaQuery] = []
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)
@@ -132,7 +132,7 @@ struct JellyfinQueryEncodingTests {
         #expect(LibraryType(jellyfinCollectionType: "livetv") == nil)
         #expect(LibraryType.unknown.jellyfinCollectionType == nil)
         let library = MediaLibrary(id: "l", name: "L", collectionType: "folders")
-        #expect(library.libraryType == .unknown)
+        #expect(library.type == .unknown)
     }
 
     // MARK: - Persisted values

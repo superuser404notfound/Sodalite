@@ -10,7 +10,7 @@ struct DirectPlayProfileQualityTests {
     }
 
     @Test func withoutACapTheCeilingStaysAt200() {
-        let profile = DirectPlayProfile.baseProfile()
+        let profile = DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .stream)
         #expect(profile["MaxStreamingBitrate"] as? Int == 200_000_000)
         #expect(profile["MaxStaticBitrate"] as? Int == 200_000_000)
     }
@@ -18,8 +18,8 @@ struct DirectPlayProfileQualityTests {
     /// Only the streaming ceiling moves. The direct-play lists stay whole, so a file under the cap
     /// still direct-plays: the cap is what bites, not a narrower codec list.
     @Test func aCapLowersOnlyTheStreamingCeiling() {
-        let capped = DirectPlayProfile.baseProfile(maxStreamingBitrate: 4_000_000)
-        let base = DirectPlayProfile.baseProfile()
+        let capped = DirectPlayProfile.deviceProfile(.aetherEngine(maxStreamingBitrate: 4_000_000), purpose: .stream)
+        let base = DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .stream)
         #expect(capped["MaxStreamingBitrate"] as? Int == 4_000_000)
         #expect(capped["MaxStaticBitrate"] as? Int == 200_000_000)
         #expect(NSDictionary(dictionary: ["d": capped["DirectPlayProfiles"] as Any])
@@ -28,7 +28,7 @@ struct DirectPlayProfileQualityTests {
 
     /// AVFoundation plays HEVC over HLS only in fMP4, so the segments must be mp4, not ts.
     @Test func videoTranscodesAreHLSInFragmentedMP4() {
-        let video = videoTranscoding(DirectPlayProfile.baseProfile())
+        let video = videoTranscoding(DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .stream))
         #expect(video["Protocol"] as? String == "hls")
         #expect(video["Container"] as? String == "mp4")
         #expect(video["Context"] as? String == "Streaming")
@@ -40,20 +40,20 @@ struct DirectPlayProfileQualityTests {
     /// the end itself when HEVC encoding is off), so leading with HEVC buys the better picture per bit at
     /// the low rungs wherever the server allows it, and changes nothing where it does not.
     @Test func transcodesAskForHEVCFirst() {
-        let video = videoTranscoding(DirectPlayProfile.baseProfile())
+        let video = videoTranscoding(DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .stream))
         #expect(video["VideoCodec"] as? String == "hevc,h264")
     }
 
     /// Live keeps its own progressive TS profile; a VOD change must not leak into it.
     @Test func liveKeepsItsOwnTranscodingProfile() {
-        let video = videoTranscoding(DirectPlayProfile.liveProfile())
+        let video = videoTranscoding(DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .live))
         #expect(video["Protocol"] as? String == "http")
         #expect(video["Container"] as? String == "ts")
     }
 
     @Test func theBodyMirrorsTheCapForTheServer() {
         let body = JellyfinPlaybackService.playbackInfoBody(
-            profile: DirectPlayProfile.baseProfile(maxStreamingBitrate: 10_000_000),
+            profile: DirectPlayProfile.deviceProfile(.aetherEngine(maxStreamingBitrate: 10_000_000), purpose: .stream),
             maxStreamingBitrate: 10_000_000, enableDirectPlay: true)
         #expect(body["MaxStreamingBitrate"] as? Int == 10_000_000)
         #expect(body["AudioStreamIndex"] == nil)
@@ -64,7 +64,7 @@ struct DirectPlayProfileQualityTests {
     /// Live sends its cap as a query item; a body value could contradict the 12 Mbit/s re-encode pass.
     @Test func theBodyCarriesNoCapWhenNoneIsGiven() {
         let body = JellyfinPlaybackService.playbackInfoBody(
-            profile: DirectPlayProfile.liveProfile(), maxStreamingBitrate: nil, enableDirectPlay: true)
+            profile: DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .live), maxStreamingBitrate: nil, enableDirectPlay: true)
         #expect(body["MaxStreamingBitrate"] == nil)
     }
 
@@ -81,7 +81,7 @@ struct DirectPlayProfileQualityTests {
     /// ever arrives. So a VOD request names no subtitle stream at all.
     @Test func aVODRequestAsksTheServerForNoSubtitle() {
         let body = JellyfinPlaybackService.vodPlaybackInfoBody(
-            profile: DirectPlayProfile.baseProfile(maxStreamingBitrate: 4_000_000),
+            profile: DirectPlayProfile.deviceProfile(.aetherEngine(maxStreamingBitrate: 4_000_000), purpose: .stream),
             mediaSourceID: "src-1", audioStreamIndex: 1)
         #expect(body["SubtitleStreamIndex"] as? Int == -1)
         // Jellyfin applies both indexes only to the source the request names (MediaInfoHelper).
@@ -101,7 +101,7 @@ struct DirectPlayProfileQualityTests {
     /// Live keeps the server's subtitle choice; its path was not part of this change.
     @Test func aLiveBodyNamesNoSubtitleStream() {
         let body = JellyfinPlaybackService.playbackInfoBody(
-            profile: DirectPlayProfile.liveProfile(), maxStreamingBitrate: nil, enableDirectPlay: true)
+            profile: DirectPlayProfile.deviceProfile(.aetherEngine(), purpose: .live), maxStreamingBitrate: nil, enableDirectPlay: true)
         #expect(body["SubtitleStreamIndex"] == nil)
     }
 

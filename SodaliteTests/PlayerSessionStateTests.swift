@@ -24,11 +24,11 @@ struct PlayerSessionStateTests {
             preferredMediaSourceID: preferredMediaSourceID)
     }
 
-    private func stream(_ index: Int, language: String = "eng", external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: "subrip", language: language,
+    private func stream(_ index: Int, language: String = "eng", external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: "subrip", language: language,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
@@ -66,13 +66,15 @@ struct PlayerSessionStateTests {
         vm.didAutoSkipCurrentIntro = true
         vm.hasStartedPlaying = true
         vm.hasReportedStart = true
-        vm.resumePositionTicks = 99
+        vm.resumePosition = Duration(jellyfinTicks: 99)
         vm.playbackTime = 120
         vm.nextEpisodeCountdown = 3
         vm.remainingSeconds = 2100
         vm.remainingSampledAt = Date()
         vm.detectedPictureArea = .fullFrame
         vm.pictureAreaScanState = .finished
+        _ = vm.playbackSession
+        #expect(vm.currentPlaybackSession != nil)
 
         vm.resetSessionState(.itemSwitch(to: try episode("e2")))
 
@@ -96,7 +98,7 @@ struct PlayerSessionStateTests {
         #expect(vm.didAutoSkipCurrentIntro == false)
         #expect(vm.hasStartedPlaying == false)
         #expect(vm.hasReportedStart == false)
-        #expect(vm.resumePositionTicks == 0)
+        #expect(vm.resumePosition == Duration(jellyfinTicks: 0))
         #expect(vm.playbackTime == 0)
         #expect(vm.nextEpisodeCountdown == 10)
         #expect(vm.remainingSeconds == 0)
@@ -106,6 +108,7 @@ struct PlayerSessionStateTests {
         #expect(vm.provisionalPictureArea == .fullFrame)
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.pictureAreaTask == nil)
+        #expect(vm.currentPlaybackSession == nil)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.
@@ -117,7 +120,10 @@ struct PlayerSessionStateTests {
         vm.detectedPictureArea = scope
         vm.pictureAreaScanState = .scanning
         vm.pictureAreaTask = Task {}
+        _ = vm.playbackSession
+        #expect(vm.currentPlaybackSession != nil)
         vm.resetSessionState(.sameItemReload)
+        #expect(vm.currentPlaybackSession == nil)
         #expect(vm.pictureAreaTask == nil)
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.detectedPictureArea == scope)
@@ -166,17 +172,17 @@ struct PlayerSessionStateTests {
 
     @Test func restartingFromTheBeginningReportsZeroNotTheSessionStartPosition() throws {
         let vm = makeViewModel(item: try episode("e1"))
-        vm.resumePositionTicks = 24_000_000_000
+        vm.resumePosition = Duration(jellyfinTicks: 24_000_000_000)
         vm.playbackTime = 3000
         vm.restartFromBeginning()
-        #expect(vm.currentPositionTicks == 0)
+        #expect(vm.currentPosition == Duration(jellyfinTicks: 0))
     }
 
     @Test func aStopBeforeTheFirstFrameStillFallsBackToTheResumePoint() throws {
         let vm = makeViewModel(item: try episode("e1"))
-        vm.resumePositionTicks = 24_000_000_000
+        vm.resumePosition = Duration(jellyfinTicks: 24_000_000_000)
         vm.playbackTime = 0
-        #expect(vm.currentPositionTicks == 24_000_000_000)
+        #expect(vm.currentPosition == Duration(jellyfinTicks: 24_000_000_000))
     }
 
     // MARK: - PCORE-206 / R204

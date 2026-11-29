@@ -17,7 +17,7 @@ import Foundation
 /// route home. Only when no such offer stands is there nothing left to try.
 ///
 /// The codec string costs nothing to read: Jellyfin's `HdHomerunHost` builds the channel's
-/// `MediaStream` list without opening a tuner and copies the audio codec straight out of the
+/// `MediaTrack` list without opening a tuner and copies the audio codec straight out of the
 /// tuner's `lineup.json`, so it is already in the PlaybackInfo answer the live load awaits. That
 /// also means the spelling is the TUNER's, not ffprobe's ("AC3" is what an HDHomeRun reports), so
 /// nothing here may compare raw strings.
@@ -92,15 +92,15 @@ enum LiveAudioSupport {
     }
 
     /// - Parameter serverOffersAudioReencode: whether Jellyfin answered with a TranscodingUrl that
-    ///   rebuilds the AUDIO (`liveServerOffersAudioReencode`). A picture-only re-encode does not
+    ///   rebuilds the AUDIO (`LiveRouteFacts.offersAudioReencode`). A picture-only re-encode does not
     ///   count: it copies the soundtrack through untouched.
-    static func decision(for streams: [MediaStream]?, serverOffersAudioReencode: Bool) -> Decision {
+    static func decision(for streams: [MediaTrack]?, serverOffersAudioReencode: Bool) -> Decision {
         guard case .noDecodableAudio(let codec) = verdict(for: streams) else { return .proceed }
         return serverOffersAudioReencode ? .serverReencodeRequired(codec) : .refuse(codec)
     }
 
-    static func verdict(for streams: [MediaStream]?) -> Verdict {
-        let audio = (streams ?? []).filter { $0.type == .audio }
+    static func verdict(for streams: [MediaTrack]?) -> Verdict {
+        let audio = (streams ?? []).filter { $0.kind == .audio }
         guard !audio.isEmpty else { return .noAudioReported }
 
         var unplayable: [UnplayableCodec] = []
@@ -123,10 +123,10 @@ enum LiveAudioSupport {
     /// `pass` names the second answer apart from the first on a channel that asked twice, so a report
     /// carrying two of these lines reads as one tune rather than two.
     static func logLine(
-        for streams: [MediaStream]?, serverOffersAudioReencode: Bool, pass: String? = nil
+        for streams: [MediaTrack]?, serverOffersAudioReencode: Bool, pass: String? = nil
     ) -> String {
         let suffix = pass.map { " pass=\($0)" } ?? ""
-        let audio = (streams ?? []).filter { $0.type == .audio }
+        let audio = (streams ?? []).filter { $0.kind == .audio }
         guard !audio.isEmpty else { return "[Live] audio streams: none reported" + suffix }
         let listed = audio
             .map { "\($0.index)=\($0.codec.flatMap { $0.isEmpty ? nil : $0 } ?? "?")" }

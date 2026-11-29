@@ -9,11 +9,11 @@ import AetherEngine
 struct SkipBackSubtitleWindowTests {
 
     private func stream(index: Int, codec: String? = "subrip", lang: String? = "en",
-                        title: String? = nil, forced: Bool? = nil) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: codec, language: lang,
+                        title: String? = nil, forced: Bool? = nil) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: forced,
                     isExternal: false, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

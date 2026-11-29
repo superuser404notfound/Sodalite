@@ -64,9 +64,9 @@ enum TrackDisplayFormatter {
             ?? String(localized: "player.track.unknown", defaultValue: "Unknown")
     }
 
-    /// Subtitle MediaStream name: Jellyfin displayTitle if useful, else built
+    /// Subtitle MediaTrack name: Jellyfin displayTitle if useful, else built
     /// from language + flags.
-    static func subtitleStreamDisplayName(for stream: MediaStream) -> String {
+    static func subtitleStreamDisplayName(for stream: MediaTrack) -> String {
         let lang = streamLanguageName(for: stream)
 
         var descriptors: [String] = []
@@ -82,7 +82,7 @@ enum TrackDisplayFormatter {
             ?? String(localized: "player.track.unknown", defaultValue: "Unknown")
     }
 
-    static func subtitleShortName(for stream: MediaStream) -> String {
+    static func subtitleShortName(for stream: MediaTrack) -> String {
         streamLanguageName(for: stream) ?? stream.displayTitle ?? "Sub"
     }
 
@@ -119,7 +119,7 @@ enum TrackDisplayFormatter {
 
     // MARK: - Private
 
-    private static func streamLanguageName(for stream: MediaStream) -> String? {
+    private static func streamLanguageName(for stream: MediaTrack) -> String? {
         languageName(forCode: stream.language)
     }
 

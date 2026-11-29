@@ -204,17 +204,17 @@ struct StreamingQualitySwitchTests {
     }
 
     @Test func aBurnInIsReadOffTheTranscodeURL() {
-        #expect(PlayerViewModel.serverBurnsInSubtitle("/master.m3u8?SubtitleStreamIndex=3&SubtitleMethod=Encode"))
-        #expect(PlayerViewModel.serverBurnsInSubtitle("/master.m3u8?subtitlestreamindex=0&subtitlemethod=encode"))
-        #expect(!PlayerViewModel.serverBurnsInSubtitle("/master.m3u8?SubtitleMethod=External"))
-        #expect(!PlayerViewModel.serverBurnsInSubtitle(nil))
+        #expect(JellyfinPlaybackRoute.serverBurnsInSubtitle("/master.m3u8?SubtitleStreamIndex=3&SubtitleMethod=Encode"))
+        #expect(JellyfinPlaybackRoute.serverBurnsInSubtitle("/master.m3u8?subtitlestreamindex=0&subtitlemethod=encode"))
+        #expect(!JellyfinPlaybackRoute.serverBurnsInSubtitle("/master.m3u8?SubtitleMethod=External"))
+        #expect(!JellyfinPlaybackRoute.serverBurnsInSubtitle(nil))
     }
 
     /// Jellyfin writes `SubtitleMethod=Encode` into every transcode URL, subtitle or not: Encode is its
     /// enum's default (device log 2026-09-28). Only a named subtitle stream is a burn-in.
     @Test func encodeWithoutASubtitleStreamIsNoBurnIn() {
-        #expect(!PlayerViewModel.serverBurnsInSubtitle("/master.m3u8?AudioStreamIndex=1&SubtitleMethod=Encode"))
-        #expect(!PlayerViewModel.serverBurnsInSubtitle("/master.m3u8?SubtitleStreamIndex=-1&SubtitleMethod=Encode"))
+        #expect(!JellyfinPlaybackRoute.serverBurnsInSubtitle("/master.m3u8?AudioStreamIndex=1&SubtitleMethod=Encode"))
+        #expect(!JellyfinPlaybackRoute.serverBurnsInSubtitle("/master.m3u8?SubtitleStreamIndex=-1&SubtitleMethod=Encode"))
     }
 
     /// A capped stream carries one audio track, so the reopen names the one the viewer had.
@@ -233,8 +233,8 @@ struct StreamingQualitySwitchTests {
 
 @Suite("Jellyfin audio stream for an engine track")
 struct JellyfinAudioStreamIndexTests {
-    private func streams(_ json: String) throws -> [MediaStream] {
-        try JSONDecoder().decode([MediaStream].self, from: Data(json.utf8))
+    private func streams(_ json: String) throws -> [MediaTrack] {
+        try JSONDecoder().decode([JellyfinMediaStreamDTO].self, from: Data(json.utf8)).map { $0.toMediaTrack() }
     }
 
     private let twoLanguages = #"""

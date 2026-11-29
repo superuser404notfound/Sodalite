@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct CombinedGridTests {
-    final class GridLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class GridLibrary: LibraryBackend, @unchecked Sendable {
         var all: [MediaItem] = []
         var queries: [MediaQuery] = []
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {

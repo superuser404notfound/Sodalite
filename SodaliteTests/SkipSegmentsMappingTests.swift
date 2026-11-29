@@ -60,7 +60,7 @@ struct SkipSegmentsMappingTests {
     }
 
     @Test func embyChapterMarkersMapToTheSameSegments() throws {
-        let chapters = try JSONDecoder().decode([ChapterInfo].self, from: Data(EmbyDialectTests.markerChapters.utf8))
+        let chapters = try JSONDecoder().decode([JellyfinChapterDTO].self, from: Data(EmbyDialectTests.markerChapters.utf8))
         let mapped = SkipSegments(embyChapters: chapters, runTimeTicks: 900_230_000)
         #expect(mapped.intro == Duration.seconds(5)..<Duration.seconds(20))
         #expect(mapped.credits == Duration.seconds(80)..<Duration(jellyfinTicks: 900_230_000))

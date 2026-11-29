@@ -89,7 +89,8 @@ struct JellyfinItemTests {
     }
 
     @Test func chapterStartSecondsConvertsTicks() {
-        #expect(ChapterInfo(startPositionTicks: 10_000_000, name: nil, imageTag: nil).startSeconds == 1.0)
+        #expect([JellyfinChapterDTO(startPositionTicks: 10_000_000, name: nil, imageTag: nil)]
+            .toChapters(itemID: "x").first?.start.inSeconds == 1.0)
     }
 
     // MARK: - Multi-version source resolution (issue #37)
@@ -106,7 +107,7 @@ struct JellyfinItemTests {
 
     @Test func effectiveSourceResolvesPickedVersionNotFirst() throws {
         let item = try decodeItem(Self.multiVersionJSON)
-        let source = try #require(item.effectiveMediaSource(id: "srcX265"))
+        let source = try #require(item.version(id: "srcX265"))
         #expect(source.id == "srcX265")
         #expect(source.primaryVideoStream?.codec == "hevc")
     }
@@ -114,14 +115,14 @@ struct JellyfinItemTests {
     @Test func effectiveSourceFallsBackToFirstForNilEmptyOrUnmatchedID() throws {
         let item = try decodeItem(Self.multiVersionJSON)
         for id in [nil, "", "does-not-exist"] as [String?] {
-            #expect(item.effectiveMediaSource(id: id)?.id == "srcAV1")
+            #expect(item.version(id: id)?.id == "srcAV1")
         }
     }
 
     @Test func effectiveStreamsReflectPickedVersion() throws {
         let item = try decodeItem(Self.multiVersionJSON)
-        let streams = try #require(item.effectiveMediaStreams(id: "srcX265"))
-        #expect(streams.first(where: { $0.type == .video })?.codec == "hevc")
+        let streams = try #require(item.tracks(versionID: "srcX265"))
+        #expect(streams.first(where: { $0.kind == .video })?.codec == "hevc")
     }
 
     @Test func effectiveStreamsFallBackToItemLevelWhenSourceCarriesNone() throws {
@@ -130,8 +131,8 @@ struct JellyfinItemTests {
          "MediaStreams":[{"Index":0,"Type":"Video","Codec":"av1"}],
          "MediaSources":[{"Id":"only","Name":"Only"}]}
         """#)
-        let streams = try #require(item.effectiveMediaStreams(id: "only"))
-        #expect(streams.first(where: { $0.type == .video })?.codec == "av1")
+        let streams = try #require(item.tracks(versionID: "only"))
+        #expect(streams.first(where: { $0.kind == .video })?.codec == "av1")
     }
 
     @Test func effectiveSourceReturnsLoneSourceRegardlessOfID() throws {
@@ -139,7 +140,7 @@ struct JellyfinItemTests {
         {"Id":"m","Name":"M","Type":"Movie",
          "MediaSources":[{"Id":"only","Name":"Only","MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"}]}]}
         """#)
-        #expect(item.effectiveMediaSource(id: "whatever")?.id == "only")
+        #expect(item.version(id: "whatever")?.id == "only")
     }
 
     @Test func decodesTrickplayManifest() throws {
@@ -148,11 +149,11 @@ struct JellyfinItemTests {
          "Trickplay":{"src1":{"320":{"Width":320,"Height":180,"TileWidth":10,"TileHeight":10,
                       "ThumbnailCount":240,"Interval":10000,"Bandwidth":1000}}}}
         """#)
-        let info = try #require(item.trickplay?["src1"]?["320"])
+        let info = try #require(item.trickplay?["src1"]?.first { $0.width == 320 })
         #expect(info.width == 320)
         #expect(info.tileWidth == 10)
         #expect(info.tileHeight == 10)
         #expect(info.thumbnailCount == 240)
-        #expect(info.interval == 10000)
+        #expect(info.interval == .milliseconds(10000))
     }
 }

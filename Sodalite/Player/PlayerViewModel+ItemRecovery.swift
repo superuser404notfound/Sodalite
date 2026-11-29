@@ -79,9 +79,9 @@ extension PlayerViewModel {
         hostLoadActive = true
 
         let stale = item
-        // A load that ran on prefetched playback info is worth repeating without it: the file behind an
+        // A load that ran on a prefetched offer is worth repeating without it. The file behind an
         // unchanged id can still be a new one.
-        let ranOnPrefetchedInfo = !(cachedPlaybackInfo?.matching(stale.id, quality: effectiveStreamingQuality)?.mediaSources.isEmpty ?? true)
+        let ranOnPrefetchedInfo = !(cachedPlaybackInfo?.matching(stale.id, quality: effectiveStreamingQuality)?.sources.isEmpty ?? true)
         let resumeSeconds = carriedResumeSeconds(from: stale)
 
         Task { @MainActor [weak self] in

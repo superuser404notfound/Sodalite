@@ -20,7 +20,7 @@ struct ServerTwinsTests {
         return try JSONDecoder().decodeJellyfinItem(from: JSONSerialization.data(withJSONObject: json))
     }
 
-    final class Spy: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class Spy: ItemsBackend, @unchecked Sendable {
         /// Search term to the item it finds; the provider-id check is the real service's job.
         var hits: [String: MediaItem] = [:]
         var details: [String: MediaItem] = [:]
@@ -68,7 +68,7 @@ struct ServerTwinsTests {
 
         #expect(twins.map(\.serverID) == ["b"])
         #expect(twins.first?.serverName == "Server b")
-        #expect(twins.first?.item.selectableMediaSources.map(\.id) == ["b1", "b2"])
+        #expect(twins.first?.item.selectableVersions.map(\.id) == ["b1", "b2"])
     }
 
     /// The page's own server is never searched: it would only find the page again.

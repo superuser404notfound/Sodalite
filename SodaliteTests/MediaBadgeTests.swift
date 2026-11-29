@@ -8,20 +8,20 @@ import Foundation
 struct MediaBadgeTests {
 
     private func video(width: Int?, height: Int? = nil, range: String? = nil,
-                       dvProfile: Int? = nil, interlaced: Bool? = nil) -> MediaStream {
-        MediaStream(index: 0, type: .video, codec: "hevc", language: nil,
+                       dvProfile: Int? = nil, interlaced: Bool? = nil) -> MediaTrack {
+        MediaTrack(index: 0, kind: .video, codec: "hevc", language: nil,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: nil, height: height, width: width, channels: nil,
-                    videoRange: nil, videoRangeType: range, averageFrameRate: nil,
+                    dynamicRange: DynamicRange(jellyfinRangeType: range, range: nil), averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: dvProfile,
                     isInterlaced: interlaced)
     }
 
-    private func audio(codec: String, profile: String? = nil, channels: Int? = 6) -> MediaStream {
-        MediaStream(index: 1, type: .audio, codec: codec, language: "eng",
+    private func audio(codec: String, profile: String? = nil, channels: Int? = 6) -> MediaTrack {
+        MediaTrack(index: 1, kind: .audio, codec: codec, language: "eng",
                     displayTitle: nil, title: nil, isDefault: true, isForced: nil,
                     isExternal: nil, height: nil, width: nil, channels: channels,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: profile, bitRate: nil, dvProfile: nil)
     }
 
@@ -278,15 +278,15 @@ struct MediaBadgeTests {
 
     @Test("two tracks that tie on tier and channels fall to bitrate")
     func bitrateBreaksTheChannelTie() {
-        let quiet = MediaStream(index: 1, type: .audio, codec: "eac3", language: "eng",
+        let quiet = MediaTrack(index: 1, kind: .audio, codec: "eac3", language: "eng",
                                 displayTitle: nil, title: nil, isDefault: true, isForced: nil,
                                 isExternal: nil, height: nil, width: nil, channels: 6,
-                                videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                                dynamicRange: nil, averageFrameRate: nil,
                                 realFrameRate: nil, profile: nil, bitRate: 384_000, dvProfile: nil)
-        let loud = MediaStream(index: 2, type: .audio, codec: "ac3", language: "ger",
+        let loud = MediaTrack(index: 2, kind: .audio, codec: "ac3", language: "ger",
                                displayTitle: nil, title: nil, isDefault: false, isForced: nil,
                                isExternal: nil, height: nil, width: nil, channels: 6,
-                               videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                               dynamicRange: nil, averageFrameRate: nil,
                                realFrameRate: nil, profile: nil, bitRate: 640_000, dvProfile: nil)
         #expect(MediaBadgeResolver.badges(width: nil, height: nil, streams: [quiet, loud]).audioCodec == "DD")
     }

@@ -19,7 +19,8 @@ struct LiveZapCommitTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.zapcommit.\(UUID())")!),
             isLiveSession: true,
-            liveChannel: channel)
+            liveChannel: channel,
+            livePlayback: playback)
     }
 
     @Test func aCommitClosesTheOldSessionThenStartsTheNewChannel() async {
@@ -28,7 +29,7 @@ struct LiveZapCommitTests {
         vm.zapLineup = lineupA
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         var startedOn: String?
         vm.zapStartPlayback = { startedOn = vm.liveChannel?.id }
 
@@ -72,7 +73,7 @@ struct LiveZapCommitTests {
         vm.zapLineup = lineupA
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         var started: [String] = []
         vm.zapStartPlayback = { started.append(vm.liveChannel?.id ?? "?") }
         vm.zapPendingOffset = 1
@@ -97,7 +98,7 @@ struct LiveZapCommitTests {
         vm.zapLineup = lineupA
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         var started: [String] = []
         vm.zapStartPlayback = { started.append(vm.liveChannel?.id ?? "?") }
         let retune = Task { await vm.retuneLiveStream() }
@@ -121,7 +122,7 @@ struct LiveZapCommitTests {
         vm.zapLineup = lineupA
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
         var started: [String] = []
         vm.zapStartPlayback = { started.append(vm.liveChannel?.id ?? "?") }
         vm.zapPendingOffset = 1

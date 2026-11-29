@@ -10,7 +10,7 @@ import Foundation
 @MainActor
 struct WatchStatsCancelRecoveryTests {
 
-    final class SlowStatsService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class SlowStatsService: LibraryBackend, @unchecked Sendable {
         var delay: Duration = .milliseconds(200)
 
         struct Unused: Error {}

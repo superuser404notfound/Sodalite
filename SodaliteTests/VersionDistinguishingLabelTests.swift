@@ -7,7 +7,7 @@ import Foundation
 /// truncation cuts. The pill now carries only the words that differ.
 struct VersionDistinguishingLabelTests {
 
-    private func sources(_ entries: [(name: String?, width: Int?, codec: String?, size: Int64?)]) throws -> [MediaSource] {
+    private func sources(_ entries: [(name: String?, width: Int?, codec: String?, size: Int64?)]) throws -> [MediaVersion] {
         let json = entries.enumerated().map { i, e -> String in
             var fields = [#""Id":"s\#(i)""#]
             if let name = e.name {
@@ -19,7 +19,7 @@ struct VersionDistinguishingLabelTests {
             }
             return "{" + fields.joined(separator: ",") + "}"
         }
-        return try JSONDecoder().decode([MediaSource].self, from: Data("[\(json.joined(separator: ","))]".utf8))
+        return try JSONDecoder().decode([JellyfinMediaSourceDTO].self, from: Data("[\(json.joined(separator: ","))]".utf8)).map { $0.toMediaVersion() }
     }
 
     private func labels(_ names: [String?]) throws -> [String] {

@@ -2,7 +2,7 @@ import Testing
 @testable import Sodalite
 
 /// The panel and the Up/Down cursor used to compute "which sections exist" separately, in two files, from
-/// two different sources. They had drifted: the cursor asked `item.mediaSources` while the panel asked the
+/// two different sources. They had drifted. The cursor asked `item.versions` while the panel asked the
 /// resolved source, so on any item whose payload lacked one the cursor stopped at an anchor nobody had
 /// drawn and scrollTo silently did nothing (the "up doesn't work" shape). One function now answers both.
 struct StatsSectionTests {

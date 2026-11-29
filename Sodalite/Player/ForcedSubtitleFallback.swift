@@ -25,9 +25,9 @@ enum ForcedSubtitleFallback {
     /// `enabled` is the user preference (`PlaybackPreferences.autoForcedSubtitles`, default on). It gates
     /// here rather than at the call site so the off state travels through the caller's normal mode switch,
     /// which tears an already-running fallback down instead of leaving it on screen.
-    static func resolve(streams: [MediaStream], audioLanguage: String?, enabled: Bool = true) -> Mode {
+    static func resolve(streams: [MediaTrack], audioLanguage: String?, enabled: Bool = true) -> Mode {
         guard enabled else { return .none }
-        let subs = streams.filter { $0.type == .subtitle }
+        let subs = streams.filter { $0.kind == .subtitle }
 
         let forced = subs.filter { isForcedTrack($0) }
         if let match = forced.first(where: { PlayerViewModel.languagesMatch($0.language, audioLanguage) }) {
@@ -60,14 +60,14 @@ enum ForcedSubtitleFallback {
         return cues.filter(\.isForced)
     }
 
-    private static func isForcedTrack(_ stream: MediaStream) -> Bool {
+    private static func isForcedTrack(_ stream: MediaTrack) -> Bool {
         stream.isForced == true || (stream.title?.lowercased().contains("forced") ?? false)
     }
 
     /// Embedded full/SDH bitmap tracks only: per-cue forced flags exist only on bitmap codecs, the
     /// overlay drainer serves only embedded streams without a second connection, and special-purpose
     /// tracks (signs/songs/commentary) are curated subsets that do not carry the disc's forced set.
-    private static func isCueFilterCandidate(_ stream: MediaStream) -> Bool {
+    private static func isCueFilterCandidate(_ stream: MediaTrack) -> Bool {
         guard stream.isExternal != true, !isForcedTrack(stream) else { return false }
         guard PlayerViewModel.isBitmapSubtitle(stream) else { return false }
         return !TrackDisplayFormatter.title(
@@ -75,7 +75,7 @@ enum ForcedSubtitleFallback {
     }
 
     /// Full beats SDH: the plain track mirrors the disc's authored forced set most closely.
-    private static func cueFilterRank(_ stream: MediaStream) -> Int {
+    private static func cueFilterRank(_ stream: MediaTrack) -> Int {
         return TrackDisplayFormatter.title(stream.title, hasAnyWordOf: ["sdh", "cc", "hearing"]) ? 1 : 0
     }
 

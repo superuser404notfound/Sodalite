@@ -262,6 +262,6 @@ struct ResumeCapsuleTests {
     @Test func anExactHourCarriesNoZeroMinutes() {
         #expect(!TimeInterval(7200).durationDisplay.contains("0"))
         #expect(TimeInterval(-30).durationDisplay == TimeInterval(0).durationDisplay)
-        #expect(Int64(7200 * 10_000_000).ticksToDurationDisplay == TimeInterval(7200).durationDisplay)
+        #expect(Duration.seconds(7200).durationDisplay == TimeInterval(7200).durationDisplay)
     }
 }

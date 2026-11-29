@@ -11,7 +11,7 @@ enum MyMediaLibraries {
     static let browsableTypes: Set<LibraryType> = [.movies, .tvshows, .homevideos, .mixed, .boxsets, .playlists]
 
     static func browsable(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
-        libraries.filter { browsableTypes.contains($0.libraryType) }
+        libraries.filter { browsableTypes.contains($0.type) }
     }
 
     // MARK: All Movies / All Series tiles (Sodalite#240)
@@ -41,7 +41,7 @@ enum MyMediaLibraries {
     /// titles as that library's own tile. Hidden libraries count: hiding both "Movies" copies and
     /// keeping "Kids Movies" is exactly the setup the tile is for.
     static func aggregates(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
-        let types = libraries.map(\.libraryType)
+        let types = libraries.map(\.type)
         var result: [MediaLibrary] = []
         if types.filter({ $0 == .movies || $0 == .mixed }).count >= 2 {
             result.append(aggregate(id: allMoviesID, name: String(localized: "home.allMovies"), type: .movies))
@@ -95,8 +95,8 @@ enum MyMediaLibraries {
     /// those are scoped by their id like a real library. Jellyfin's single Collections view is
     /// the virtual one above.
     static func scopesCollections(_ library: MediaLibrary, among libraries: [MediaLibrary]) -> Bool {
-        guard library.libraryType == .boxsets else { return false }
-        return libraries.filter { $0.libraryType == .boxsets && $0.serverID == library.serverID }.count > 1
+        guard library.type == .boxsets else { return false }
+        return libraries.filter { $0.type == .boxsets && $0.serverID == library.serverID }.count > 1
     }
 
     /// The grid a library opens into, from a My Media tile or its own tab. `scopesCollections`
@@ -105,9 +105,9 @@ enum MyMediaLibraries {
         for library: MediaLibrary, grouping: CollectionGrouping, scopesCollections: Bool = false
     ) -> MediaQuery {
         // parentID scopes the grid, the types match the library.
-        let types = itemTypes(for: library.libraryType)
+        let types = itemTypes(for: library.type)
         // Collapsing box sets inside the box-set view is meaningless, and a virtual view takes no parentID.
-        let isVirtual = isVirtualView(library.libraryType) && !scopesCollections
+        let isVirtual = isVirtualView(library.type) && !scopesCollections
         var query = MediaQuery(
             parent: isVirtual ? nil : library.id,
             kinds: types,
@@ -119,9 +119,9 @@ enum MyMediaLibraries {
             // for every tile and never read (Sodalite#68).
             fields: .row
         )
-        if browsesFolders(library.libraryType) {
+        if browsesFolders(library.type) {
             query = folderQuery(parentID: library.id)
-        } else if !isVirtualView(library.libraryType) {
+        } else if !isVirtualView(library.type) {
             // The only grids that defer to the server's "Group movies into collections" (Sodalite#44).
             // The server itself skips collapsing once the watch-status filter asks for played items.
             query.collapseCollections = grouping.queryValue

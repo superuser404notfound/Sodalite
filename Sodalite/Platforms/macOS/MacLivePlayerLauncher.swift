@@ -5,8 +5,10 @@ import SwiftUI
 struct LivePlayerLauncher: View {
     @Binding var isPresented: Bool
     let context: LivePlaybackContext?
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let liveTvService: JellyfinLiveTvServiceProtocol
+    let playbackService: MediaPlaybackBackend
+    /// The session backend of the channel's server, handed to the player for its artwork.
+    var backend: (any MediaBackend)? = nil
+    let liveTvService: LiveTVBackend
     let userID: String
     /// The server the channel lives on, not necessarily the active one (Sodalite#85).
     let serverName: String
@@ -32,7 +34,7 @@ struct LivePlayerLauncher: View {
     private func makeViewModel(for context: LivePlaybackContext) -> PlayerViewModel {
         let state = appState
         return LiveSessionFactory(
-            playbackService: playbackService, liveTvService: liveTvService, userID: userID,
+            playbackService: playbackService, backend: backend, liveTvService: liveTvService, userID: userID,
             preferences: preferences, directStreamMemory: directStreamMemory,
             canTranscodeAudio: canTranscodeAudio, serverName: serverName,
             serverReachability: { state.serverReachability }

@@ -112,7 +112,7 @@ struct TraktProfileBindingTests {
 
     struct NotUsed: Error {}
 
-    final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class Library: LibraryBackend, @unchecked Sendable {
         var series: [MediaItem] = []
         var episodes: [MediaItem] = []
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
@@ -128,7 +128,7 @@ struct TraktProfileBindingTests {
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    final class Items: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class Items: ItemsBackend, @unchecked Sendable {
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw NotUsed() }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }

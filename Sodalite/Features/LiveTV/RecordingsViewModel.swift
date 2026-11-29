@@ -17,12 +17,12 @@ final class RecordingsViewModel {
         inProgressIDs.contains(item.id)
     }
 
-    private let liveTvService: JellyfinLiveTvServiceProtocol
-    private let itemService: JellyfinItemServiceProtocol
+    private let liveTvService: LiveTVBackend
+    private let itemService: ItemsBackend
     private let userID: String
 
-    init(liveTvService: JellyfinLiveTvServiceProtocol,
-         itemService: JellyfinItemServiceProtocol,
+    init(liveTvService: LiveTVBackend,
+         itemService: ItemsBackend,
          userID: String) {
         self.liveTvService = liveTvService
         self.itemService = itemService

@@ -187,6 +187,73 @@ struct SnapshotDecodeToleranceTests {
         #expect(!logged.contains("st-1"))
     }
 
+    private struct GapHolder: Decodable {
+        let values: [NamedItem?]?
+
+        init(from decoder: Decoder) throws {
+            let key = LossyHolder.Key(stringValue: decoder.userInfo[LossyHolder.field] as! String)
+            values = try decoder.container(keyedBy: LossyHolder.Key.self).lossyListKeepingGaps(NamedItem.self, forKey: key)
+        }
+    }
+
+    @Test func keepingGapsLogsDrops() async throws {
+        let field = "gaps-\(UUID().uuidString)"
+        let decoder = JSONDecoder()
+        decoder.userInfo[LossyHolder.field] = field
+        let json = #"{"\#(field)":[{"id":"st-1"},{"id":"st-2","name":"Sky"}]}"#
+        let held = try decoder.decode(GapHolder.self, from: Data(json.utf8))
+        #expect(held.values == [nil, NamedItem(id: "st-2", name: "Sky")])
+
+        var line: String?
+        for _ in 0 ..< 50 where line == nil {
+            try await Task.sleep(for: .milliseconds(20))
+            line = LogTap.shared.lines.first { $0.contains(field) }
+        }
+        let logged = try #require(line, "the dropped element was not logged")
+        #expect(logged.hasSuffix("[decode] stored \(field) dropped 1 of 2 elements that failed to decode"))
+    }
+
+    /// The placeholder list is read twice and every element fails one of the reads, which is no drop.
+    /// Two markers bracket the decode. Lines reach the buffer in the order they were noted, so once
+    /// the second one is in, any line the decode wrote sits between them. The suite runs on the main
+    /// actor and nothing awaits between the markers, so the test above that does drop placeholders
+    /// cannot land inside the window.
+    @Test func artworkPlaceholdersLogNoDrops() async throws {
+        let marker = "placeholders-probe-\(UUID().uuidString)"
+        let set = ArtworkSet(placeholders: [.primary: ArtworkPlaceholder(kind: .blurHash, hash: "h")])
+        LogTap.shared.note("\(marker) begin")
+        let back = try JSONDecoder().decode(ArtworkSet.self, from: JSONEncoder().encode(set))
+        LogTap.shared.note("\(marker) end")
+        #expect(back == set)
+
+        var window: ArraySlice<String>?
+        for _ in 0 ..< 50 where window == nil {
+            try await Task.sleep(for: .milliseconds(20))
+            let lines = LogTap.shared.lines
+            if let begin = lines.firstIndex(where: { $0.hasSuffix("\(marker) begin") }),
+               let end = lines.firstIndex(where: { $0.hasSuffix("\(marker) end") }) {
+                window = lines[begin ... end]
+            }
+        }
+        let between = try #require(window, "the markers were not logged")
+        #expect(!between.contains { $0.contains("stored placeholders") })
+    }
+
+    /// One rendition this build cannot read drops only itself, not the version's other sizes or
+    /// another version's trickplay.
+    @Test func anUnreadableTrickplayRenditionDropsOnlyItself() throws {
+        var object = try json(baseItem())
+        let kept = TrickplayRendition(width: 320, height: 180, tileWidth: 10, tileHeight: 10, thumbnailCount: 40,
+                                      interval: .seconds(10), bandwidth: nil)
+        var good = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(kept)) as? [String: Any])
+        good["bandwidth"] = "fast"
+        var bad = good
+        bad.removeValue(forKey: "tileWidth")
+        object["trickplay"] = ["ms-a": [bad, good], "ms-b": [good]]
+        let item = try JSONDecoder().decode(MediaItem.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(item.trickplay == ["ms-a": [kept], "ms-b": [kept]])
+    }
+
     @Test func aCleanListLogsNothing() {
         #expect(LossyDecodeReport.line(dropped: 0, of: 3, field: "studios") == nil)
         #expect(LossyDecodeReport.line(dropped: 1, of: 3, field: "people")

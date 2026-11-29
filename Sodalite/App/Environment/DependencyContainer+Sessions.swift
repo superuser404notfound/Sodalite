@@ -173,7 +173,8 @@ extension DependencyContainer {
                 liveTvService: liveTV,
                 playbackService: session.backend.playback,
                 itemService: session.backend.items,
-                isActive: session.isActive
+                isActive: session.isActive,
+                backend: session.backend
             )
         }
     }
@@ -210,7 +211,7 @@ extension DependencyContainer {
 
     /// The service and user an album's or a track's own server answers with; the active profile's
     /// for an item without a server stamp. A server without music gets no user, so nothing is asked.
-    func musicRoute(for item: MediaItem) -> (service: JellyfinMusicServiceProtocol, userID: String?) {
+    func musicRoute(for item: MediaItem) -> (service: MusicBackend, userID: String?) {
         let session = sessionRegistry.session(for: item)
         if session.isActive { return (jellyfinMusicService, activeUserID) }
         guard let music = session.backend.music else { return (jellyfinMusicService, nil) }
@@ -228,7 +229,7 @@ extension DependencyContainer {
     /// token as they are right now. The live client reads both when a request is SENT, so a report
     /// that goes out after a profile or server switch would land in the new account. nil while the
     /// address has not proved itself: such a session gets no token on a snapshot either.
-    func snapshotPlaybackService() -> JellyfinPlaybackServiceProtocol? {
+    func snapshotPlaybackService() -> MediaPlaybackBackend? {
         guard let base = jellyfinClient.verifiedBaseURL, let token = jellyfinClient.verifiedAccessToken else { return nil }
         let client = JellyfinClient(httpClient: httpClient)
         client.onAccessTokenSet = { LogSecrets.register($0) }
@@ -243,7 +244,7 @@ extension DependencyContainer {
     /// the live client after the gate admits it, and drops the report if another profile took over
     /// while it waited. Never the live client, which reads its token when the request is sent
     /// (audit final review FR-NET-1).
-    func boundPlaybackService() -> JellyfinPlaybackServiceProtocol {
+    func boundPlaybackService() -> any PlaybackReporting {
         if let snapshot = snapshotPlaybackService() { return snapshot }
         let live = jellyfinClient
         let profile = activeProfileRef()
@@ -263,7 +264,7 @@ extension DependencyContainer {
     /// the live client. While the profile is still the starting one that is the right session; after
     /// it changed, the service taken at the start answers. Keyed on the profile, not the token: a
     /// re-login of the same profile rotates the token and must keep reporting.
-    func boundPlaybackReporter() -> () -> JellyfinPlaybackServiceProtocol? {
+    func boundPlaybackReporter() -> () -> (any PlaybackReporting)? {
         let profile = activeProfileRef()
         let start = boundPlaybackService()
         return { [weak self] in
@@ -275,8 +276,14 @@ extension DependencyContainer {
     /// `service` itself for a secondary session (its own client never switches), a bound service for
     /// the live one. For a report about to be sent from a task that outlives the screen, such as a
     /// player's stop.
-    func sessionBoundReportService(for service: JellyfinPlaybackServiceProtocol) -> JellyfinPlaybackServiceProtocol {
+    func sessionBoundReportService(for service: MediaPlaybackBackend) -> any PlaybackReporting {
         guard (service as AnyObject) === (jellyfinPlaybackService as AnyObject) else { return service }
         return boundPlaybackService()
+    }
+
+    /// The session backend that owns `playback`, so the player's images come from the address and
+    /// token its stream does. nil for a service no session owns, such as a test double.
+    func backend(serving playback: MediaPlaybackBackend) -> (any MediaBackend)? {
+        sessionRegistry.participants.first { ($0.backend.playback as AnyObject) === (playback as AnyObject) }?.backend
     }
 }

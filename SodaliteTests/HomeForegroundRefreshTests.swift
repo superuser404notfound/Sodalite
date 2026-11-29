@@ -16,7 +16,7 @@ import Foundation
 struct HomeForegroundRefreshTests {
 
     /// Counts what the fan-out asks for, so "did it refetch" is an observation rather than a guess.
-    final class CountingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class CountingService: LibraryBackend, @unchecked Sendable {
         private(set) var resumeCalls = 0
         let resumeItems: [MediaItem]
 

@@ -16,11 +16,13 @@ struct DiscFolderTests {
     @Test("Blu-ray and DVD folders are disc folders", arguments: ["BluRay", "Dvd"])
     func folders(videoType: String) throws {
         #expect(try playbackSource(videoType: videoType).isDiscFolder)
+        #expect(try playbackSource(videoType: videoType).version.isDiscFolder)
     }
 
     @Test("a plain file, an ISO and a server that omits the field are not",
           arguments: ["VideoFile", "Iso", nil] as [String?])
     func notFolders(videoType: String?) throws {
         #expect(try !playbackSource(videoType: videoType).isDiscFolder)
+        #expect(try !playbackSource(videoType: videoType).version.isDiscFolder)
     }
 }

@@ -3,7 +3,7 @@ import Foundation
 /// The guide's channel filters. Only favourites go to the server: Jellyfin drops `Type` on
 /// `/LiveTv/Channels` and answers the category flags from channel tags no channel carries (#201),
 /// so kind is narrowed on the client and a category through the programs airing now.
-struct GuideFilter: Equatable, Sendable {
+nonisolated struct GuideFilter: Equatable, Sendable {
 
     /// Category chips: channels whose CURRENT program carries the flag, which is why activating one
     /// snaps the axis back to "now" (see `GuideViewModel`). Resolved by `GuideCategoryController`.
@@ -11,16 +11,6 @@ struct GuideFilter: Equatable, Sendable {
         case sports, kids, news, movies
 
         var id: String { rawValue }
-
-        /// The program flag. Jellyfin applies these correctly to `/LiveTv/Programs` only.
-        var queryName: String {
-            switch self {
-            case .sports: "IsSports"
-            case .kids: "IsKids"
-            case .news: "IsNews"
-            case .movies: "IsMovie"
-            }
-        }
     }
 
     typealias ChannelKind = LiveChannelKind
@@ -51,4 +41,10 @@ extension GuideFilter {
     var zapLineup: GuideFilter {
         GuideFilter(favoritesOnly: favoritesOnly, category: nil, kind: kind)
     }
+}
+
+/// Which programs a line-up-wide program query covers.
+nonisolated enum GuideProgramWindow: Equatable, Sendable {
+    case airing
+    case range(start: Date, end: Date)
 }

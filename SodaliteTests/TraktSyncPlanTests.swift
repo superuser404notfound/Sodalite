@@ -158,7 +158,7 @@ struct TraktSyncPlanTests {
         ]
         let result = TraktSyncPlan.playback(movies: movies, series: [], episodes: [], trakt: paused)
         #expect(Array(result.keys) == ["older"])
-        #expect(result["older"]?.ticks == hour)
+        #expect(result["older"]?.position.jellyfinTicks == hour)
     }
 
     @Test func ratingScaleMapsToTrakt() {

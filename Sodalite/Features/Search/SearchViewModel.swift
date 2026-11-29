@@ -12,7 +12,7 @@ final class SearchViewModel {
     var isSearching = false
     var errorMessage: String?
 
-    private let itemService: JellyfinItemServiceProtocol
+    private let itemService: ItemsBackend
     /// `var` so SearchView can flip nil→service when Seerr connects after the search tab is already open; otherwise a cold-start tap pins the catalog half at nil for the session.
     var seerrSearchService: SeerrSearchServiceProtocol?
     private let userID: String
@@ -26,7 +26,7 @@ final class SearchViewModel {
     private var currentSearchID: UInt64 = 0
 
     init(
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         seerrSearchService: SeerrSearchServiceProtocol?,
         userID: String,
         sources: [SearchSource]? = nil

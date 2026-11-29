@@ -13,14 +13,14 @@ protocol MediaDeletionServiceProtocol: Sendable {
 
 @MainActor
 final class MediaDeletionService: MediaDeletionServiceProtocol {
-    private let jellyfinItems: any JellyfinItemServiceProtocol
+    private let jellyfinItems: any ItemsBackend
     private let seerrMedia: any SeerrMediaServiceProtocol
     private let seerrRequests: any SeerrRequestServiceProtocol
     /// Active-Seerr-session check; a closure (not a SeerrClient injection) so it stays decoupled and re-reads live each call instead of caching a stale boolean. DependencyContainer wires it to `seerrClient.sessionCookie != nil`.
     private let isSeerrAuthenticated: @MainActor () -> Bool
 
     init(
-        jellyfinItems: any JellyfinItemServiceProtocol,
+        jellyfinItems: any ItemsBackend,
         seerrMedia: any SeerrMediaServiceProtocol,
         seerrRequests: any SeerrRequestServiceProtocol,
         isSeerrAuthenticated: @escaping @MainActor () -> Bool

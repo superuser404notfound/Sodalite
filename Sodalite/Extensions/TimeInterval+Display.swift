@@ -35,15 +35,3 @@ extension Duration {
         inSeconds.durationDisplay
     }
 }
-
-extension Int64 {
-    /// Jellyfin ticks (100ns units) as `durationDisplay`.
-    var ticksToDurationDisplay: String {
-        ticksToSeconds.durationDisplay
-    }
-
-    /// Convert Jellyfin ticks to TimeInterval (seconds)
-    var ticksToSeconds: TimeInterval {
-        TimeInterval(self) / 10_000_000
-    }
-}

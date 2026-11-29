@@ -137,9 +137,9 @@ struct PrerollSessionTests {
     func movieActionsIgnorePreroll() throws {
         let vm = makeVM(item: try movie(), service: RecordingPlaybackService())
         vm.isPlayingPreroll = true
-        vm.resumePositionTicks = 42
+        vm.resumePosition = Duration(jellyfinTicks: 42)
         vm.restartFromBeginning()
-        #expect(vm.resumePositionTicks == 42)
+        #expect(vm.resumePosition == Duration(jellyfinTicks: 42))
     }
 
     @Test("an intro never sends the movie's progress, not even a forced zero")

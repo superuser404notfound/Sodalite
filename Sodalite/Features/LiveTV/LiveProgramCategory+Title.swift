@@ -1,17 +1,6 @@
 import SwiftUI
 
-/// Live TV "Übersicht" category rows (mirrors Jellyfin's "Programme"). Each case is a boolean filter
-/// on `/LiveTv/Programs/Recommended`; declaration order is on-screen row order.
-enum LiveProgramCategory: String, CaseIterable, Identifiable {
-    case airing
-    case series
-    case movies
-    case sports
-    case kids
-    case news
-
-    var id: String { rawValue }
-
+extension LiveProgramCategory {
     var titleKey: LocalizedStringKey {
         switch self {
         case .airing: "livetv.category.airing"

@@ -72,11 +72,9 @@ struct JellyfinItemMappingTests {
                                  playedPercentage: 29, playCount: 3,
                                  lastPlayed: Date(timeIntervalSince1970: 1_790_884_800), rating: 7.5),
             width: 3840, height: 1606,
-            mediaStreams: try part([MediaStream].self, #"[{"Index":0,"Type":"Video","Codec":"hevc","Width":3840,"Height":1606}]"#),
-            mediaSources: try part([MediaSource].self, #"""
-                [{"Id":"src","Path":"/m/br.mkv","Container":"mkv","Size":6012954214,
-                  "MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"}]}]
-                """#),
+            tracks: [MediaTrack(index: 0, kind: .video, codec: "hevc", height: 1606, width: 3840)],
+            versions: [MediaVersion(id: "src", path: "/m/br.mkv", container: "mkv", size: 6_012_954_214,
+                                    tracks: [MediaTrack(index: 0, kind: .video, codec: "hevc")])],
             people: [
                 Person(id: "pp1", name: "Ryan Gosling", role: "K", kind: "Actor", artwork: .person(id: "pp1", tag: "pt1")),
                 Person(id: "pp2", name: "Denis Villeneuve", role: nil, kind: "Director", artwork: nil),
@@ -88,9 +86,9 @@ struct JellyfinItemMappingTests {
             primaryImageAspectRatio: 0.6667, childCount: 2, localTrailerCount: 1, specialFeatureCount: 4,
             remoteTrailers: [RemoteTrailer(url: "https://www.youtube.com/watch?v=gCcx85zbxz4", name: "Trailer")],
             externalIDs: ExternalIDs(tmdb: "335984", imdb: "tt1856101", others: ["Custom": "x"]),
-            chapters: [ChapterInfo(startPositionTicks: 0, name: "Opening", imageTag: "c0")],
-            trickplay: ["src": ["320": TrickplayInfo(width: 320, height: 134, tileWidth: 10, tileHeight: 10,
-                                                     thumbnailCount: 100, interval: 10000, bandwidth: 1000)]]
+            chapters: [Chapter(start: .zero, name: "Opening", image: .chapter(itemID: "movie-1", index: 0, tag: "c0"))],
+            trickplay: ["src": [TrickplayRendition(width: 320, height: 134, tileWidth: 10, tileHeight: 10,
+                                                   thumbnailCount: 100, interval: .seconds(10), bandwidth: 1000)]]
         )
         #expect(movie == expectedMovie)
 
@@ -160,7 +158,7 @@ struct JellyfinItemMappingTests {
     /// that file unchanged.
     @MainActor
     @Test func theSnapshotFallbackKeepsWhatTheAppReads() throws {
-        let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let source = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
         for json in [Self.movieJSON, Self.episodeJSON, Self.trackJSON] {
             let item = try jellyfinItem(json)
             let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
@@ -178,7 +176,7 @@ struct JellyfinItemMappingTests {
          "DateCreated":"2026-11-01T08:09:10.1234567Z","DateLastMediaAdded":"2026-11-02T08:09:10.9999999Z",
          "UserData":{"LastPlayedDate":"2026-10-01T20:00:00.5555555Z"}}
         """#)
-        let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let source = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
         let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
         let back = try JSONDecoder().decode(DownloadSnapshot.self, from: data).item
         #expect(back.premiere == item.premiere)
@@ -188,16 +186,16 @@ struct JellyfinItemMappingTests {
         #expect(back.userState?.lastPlayed == item.userState?.lastPlayed)
     }
 
-    /// New snapshots store the neutral item under version 2; the v1 server shape is pinned by
+    /// New snapshots store the neutral item under version 3; the older shapes are pinned by
     /// `DownloadSnapshotMigrationTests`.
     @MainActor
     @Test func aSnapshotStoresTheNeutralShape() throws {
         let item = try jellyfinItem(Self.episodeJSON)
-        let source = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let source = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
         let data = try JSONEncoder().encode(DownloadSnapshot(item: item, series: nil, season: nil, source: source))
         let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let stored = try #require(object["item"] as? [String: Any])
-        #expect(object["version"] as? Int == 2)
+        #expect(object["version"] as? Int == 3)
         #expect(stored["id"] as? String == "ep-1")
         #expect(object["series"] == nil)
 

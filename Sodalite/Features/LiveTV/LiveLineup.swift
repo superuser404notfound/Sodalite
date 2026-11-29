@@ -31,7 +31,7 @@ final class LiveLineup {
     private(set) var windowStart: Date
     private(set) var windowEnd: Date
 
-    private let service: JellyfinLiveTvServiceProtocol
+    private let service: LiveTVBackend
     private let userID: String
     private var fetchedChannels: [Channel] = []
     /// Where the fetch stands at the server. Kept across a failed page so a retry resumes at the
@@ -44,7 +44,7 @@ final class LiveLineup {
     /// which then finds itself outdated and quits.
     private var fetchingGeneration: Int?
 
-    init(service: JellyfinLiveTvServiceProtocol, userID: String, timers: LiveTimerStore,
+    init(service: LiveTVBackend, userID: String, timers: LiveTimerStore,
          windowStart: Date, windowEnd: Date) {
         self.service = service
         self.userID = userID

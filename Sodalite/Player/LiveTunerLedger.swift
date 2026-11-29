@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Every server-side release the app has hangs off a teardown that only runs while the app is alive:
 /// a stop, a failed load, a retune. A session that ends because the DEVICE went away, an Apple TV
-/// that sleeps and is killed while suspended, runs none of them, and `activeLiveStreamID` is an
+/// that sleeps and is killed while suspended, runs none of them, and `activeLiveTuner` is an
 /// in-memory field that dies with the process. Jellyfin never reaps an open live stream, so the
 /// tuner and its growing `.ts` stay until the server restarts. The handle has to outlive the app for
 /// the next launch to be able to say anything at all.
@@ -18,30 +18,37 @@ struct OpenLiveStreamRecord: Codable, Equatable, Sendable {
     /// The channel. The sweep reads it to ask who is on the air before closing an id that names the
     /// channel rather than this stream (#70).
     let itemID: String
+    /// Stored under these names since 1.0, so a record a killed run left behind is still read.
     let liveStreamID: String
     let mediaSourceID: String?
     let playSessionID: String?
     let openedAt: Date
 }
 
+extension OpenLiveStreamRecord {
+    init(userID: String, itemID: String, tuner: LiveTunerHandle, mediaSourceID: String?,
+         session: PlaybackSessionHandle?, openedAt: Date) {
+        self.init(userID: userID, itemID: itemID, liveStreamID: tuner.rawValue, mediaSourceID: mediaSourceID,
+                  playSessionID: session?.rawValue, openedAt: openedAt)
+    }
+
+    var tuner: LiveTunerHandle { LiveTunerHandle(rawValue: liveStreamID) }
+    var session: PlaybackSessionHandle? { playSessionID.map(PlaybackSessionHandle.init(rawValue:)) }
+}
+
 /// Whether a leftover may be closed by name.
 enum LiveStreamSweep {
-    /// `LiveStreamId` names the CHANNEL, not the stream (`idPrefix + MediaSource.Id`, and a tuner
-    /// host derives that from the profile, the channel and the tuner URL, so it is the same string
-    /// for every tune of that channel). A close aimed at a stale one therefore lands on whatever is
-    /// registered for that channel NOW, which can be another client's stream (#70).
+    /// A tuner handle names the CHANNEL, not the stream (`LiveTunerHandle`), so a close aimed at a
+    /// stale one lands on whatever is registered for that channel NOW, which can be another client's
+    /// stream (#70).
     ///
     /// So the sweep asks the server who is on the air first and stands down when the channel belongs
-    /// to somebody else. A device with no id counts as somebody else: the point of the question is to
-    /// be sure, and a leftover tuner survives one more launch at no cost while a wrong close ends a
-    /// stranger's programme.
-    static func mayClose(
-        _ record: OpenLiveStreamRecord,
-        sessions: [JellyfinSessionInfo],
-        ourDeviceID: String
-    ) -> Bool {
-        !sessions.contains { session in
-            session.nowPlayingItemID == record.itemID && session.deviceID != ourDeviceID
+    /// to somebody else. A device with no id counts as somebody else (`OnAirStream.isThisDevice`). The
+    /// point of the question is to be sure, and a leftover tuner survives one more launch at no cost
+    /// while a wrong close ends a stranger's programme.
+    static func mayClose(_ record: OpenLiveStreamRecord, onAir: [OnAirStream]) -> Bool {
+        !onAir.contains { stream in
+            stream.itemID == record.itemID && !stream.isThisDevice
         }
     }
 }
@@ -70,6 +77,14 @@ final class LiveTunerLedger {
         self.defaults = defaults
     }
 
+    /// One target of the leftover sweep. It names the user a record was opened for, the playback
+    /// service its stop report goes through and the Live TV service that closes it.
+    struct SweepTarget {
+        let userID: String
+        let playback: MediaPlaybackBackend
+        let live: LivePlaybackServing
+    }
+
     func remember(_ record: OpenLiveStreamRecord) {
         liveInThisProcess.insert(record.liveStreamID)
         var kept = stored().filter { $0.liveStreamID != record.liveStreamID }
@@ -85,7 +100,8 @@ final class LiveTunerLedger {
     /// written. A close that never reached the server puts its record back (`restore`), which is the
     /// only case where the ledger should still be carrying it.
     @discardableResult
-    func take(liveStreamID: String) -> OpenLiveStreamRecord? {
+    func take(_ tuner: LiveTunerHandle) -> OpenLiveStreamRecord? {
+        let liveStreamID = tuner.rawValue
         liveInThisProcess.remove(liveStreamID)
         let all = stored()
         write(all.filter { $0.liveStreamID != liveStreamID })
@@ -102,8 +118,8 @@ final class LiveTunerLedger {
     }
 
     /// Drop a handle the sweep has dealt with.
-    func forget(liveStreamID: String) {
-        take(liveStreamID: liveStreamID)
+    func forget(_ tuner: LiveTunerHandle) {
+        take(tuner)
     }
 
     /// What an earlier run left open for this user, newest first.
@@ -116,9 +132,9 @@ final class LiveTunerLedger {
     /// One sweep per signed-in server. A record carries the user id of the server it was opened on, so
     /// a channel played from a secondary Combine server is closed through that server's own session
     /// (audit PHOST-208).
-    func sweep(targets: [(userID: String, service: JellyfinPlaybackServiceProtocol)]) async {
+    func sweep(targets: [SweepTarget]) async {
         for target in targets {
-            await sweep(userID: target.userID, using: target.service)
+            await sweep(userID: target.userID, playback: target.playback, live: target.live)
         }
     }
 
@@ -127,7 +143,7 @@ final class LiveTunerLedger {
     /// Runs on a session that has just been restored, so the requests carry the same identity the
     /// leak was made under. Each close goes through `LiveTunerGate`, so a tune of the same channel
     /// started a moment later waits for it rather than racing it (#70).
-    func sweep(userID: String, using service: JellyfinPlaybackServiceProtocol) async {
+    func sweep(userID: String, playback: MediaPlaybackBackend, live: LivePlaybackServing) async {
         guard !isSweeping else { return }
         let leftovers = orphans(userID: userID)
         guard !leftovers.isEmpty else { return }
@@ -138,9 +154,9 @@ final class LiveTunerLedger {
         // this is not a reason to leave a tuner running: the ranking is deliberate, a leak we can see
         // costs every client on that tuner host until the server restarts, and the hazard it trades
         // against needs a stranger to be on that exact channel at this exact moment.
-        var sessions: [JellyfinSessionInfo] = []
+        var onAir: [OnAirStream] = []
         do {
-            sessions = try await service.getSessions()
+            onAir = try await live.streamsOnAir()
         } catch {
             LogTap.shared.note(
                 "[Live] #147 sweep: the server would not say who is playing (\(error)), "
@@ -152,36 +168,33 @@ final class LiveTunerLedger {
             let age = Int(Date().timeIntervalSince(record.openedAt) / 60)
             // Addressed to (this device, that play session), so it can reach nothing but our own
             // orphan. Sent whichever way the close below goes.
-            if let playSession = record.playSessionID {
-                try? await service.stopActiveEncodings(playSessionID: playSession)
+            if let playSession = record.session {
+                try? await live.stopTranscode(playSession)
             }
-            guard LiveStreamSweep.mayClose(record, sessions: sessions, ourDeviceID: service.deviceID)
-            else {
+            guard LiveStreamSweep.mayClose(record, onAir: onAir) else {
                 LogTap.shared.note(
                     "[Live] #147 sweep: another client is watching that channel, leaving key=\(token) "
                     + "open (opened \(age)m ago)")
                 continue
             }
-            let stop = PlaybackStopReport(
-                itemId: record.itemID,
+            let leftover = PlaybackSession(
+                itemID: record.itemID,
                 // Jellyfin's own shape for a plain item, and what a live answer gives back for a
                 // channel: the source id falls back to the item it belongs to.
-                mediaSourceId: record.mediaSourceID ?? record.itemID,
-                playSessionId: record.playSessionID,
-                positionTicks: 0,
-                liveStreamId: record.liveStreamID
-            )
+                versionID: record.mediaSourceID ?? record.itemID,
+                handle: record.session,
+                reporter: { playback })
             await LiveTunerGate.shared.close {
                 // The stop report closes the stream server-side too, and it is also what clears the
                 // session Jellyfin still lists as playing. The explicit close follows it because a
                 // second close on the same id is a no-op, and a stop report that never arrives is not.
-                try? await service.reportPlaybackStopped(stop)
-                try? await service.closeLiveStream(liveStreamID: record.liveStreamID)
+                try? await leftover.stop(at: .zero, method: nil, liveTuner: record.tuner)
+                try? await live.closeLive(record.tuner)
             }.value
             LogTap.shared.note(
                 "[Live] #147 sweep: closed a tuner an earlier run left open, key=\(token) "
                 + "(opened \(age)m ago)")
-            forget(liveStreamID: record.liveStreamID)
+            forget(record.tuner)
         }
     }
 

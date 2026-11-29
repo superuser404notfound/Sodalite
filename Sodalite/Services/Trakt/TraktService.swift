@@ -48,10 +48,10 @@ final class TraktService {
     @ObservationIgnored private var snapshotEditsProfile: ProfileKey?
     /// A Combine secondary's library and user for a server id, nil for the active server or one that
     /// is not taking part. Set by the container (audit FR-BRW-3).
-    @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: JellyfinLibraryServiceProtocol, userID: String)?)?
+    @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: LibraryBackend, userID: String)?)?
     @ObservationIgnored private weak var store: TraktSessionStoring?
-    @ObservationIgnored private let libraryService: JellyfinLibraryServiceProtocol
-    @ObservationIgnored private let itemService: JellyfinItemServiceProtocol
+    @ObservationIgnored private let libraryService: LibraryBackend
+    @ObservationIgnored private let itemService: ItemsBackend
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// Bumped whenever a sync starts or the profile changes, so a cancelled sync unwinding late does
     /// not clear the state of the one that replaced it.
@@ -66,7 +66,7 @@ final class TraktService {
     static let syncInterval: TimeInterval = 5 * 60
 
     init(clientID: String?, store: TraktSessionStoring,
-         libraryService: JellyfinLibraryServiceProtocol, itemService: JellyfinItemServiceProtocol,
+         libraryService: LibraryBackend, itemService: ItemsBackend,
          makeClient: ((String) -> TraktClient)? = nil) {
         self.clientID = clientID
         // One URLSession for every client: it is cookie-less and cache-less and each request carries
@@ -468,7 +468,7 @@ final class TraktService {
         var moved = 0
         for (itemID, position) in positions {
             guard profile == self.profile else { throw CancellationError() }
-            if (try? await writer.updateUserData(itemID: itemID, userID: profile.userID, positionTicks: position.ticks,
+            if (try? await writer.updateUserData(itemID: itemID, userID: profile.userID, position: position.position,
                                                  played: false, lastPlayed: position.at)) != nil {
                 moved += 1
             }
@@ -616,7 +616,7 @@ final class TraktService {
     }
 
     private func pushSecondarySeries(_ item: MediaItem, seasonNumber: Int?,
-                                     library: (service: JellyfinLibraryServiceProtocol, userID: String),
+                                     library: (service: LibraryBackend, userID: String),
                                      client: TraktClient) {
         guard let ids = TraktIDs(item: item), !ids.isEmpty else { return }
         let profile = self.profile
@@ -735,10 +735,10 @@ final class TraktService {
 
     /// One playback event. Live TV and items Trakt cannot identify are skipped. Failures only log:
     /// a scrobble that did not land must never disturb playback.
-    func scrobble(_ action: TraktEndpoint.ScrobbleAction, item: MediaItem, positionTicks: Int64) {
+    func scrobble(_ action: TraktEndpoint.ScrobbleAction, item: MediaItem, position: Duration) {
         guard let client, session?.options.scrobble == true,
               let runtime = item.runtime, runtime > .zero else { return }
-        let progress = min(100, max(0, Duration(jellyfinTicks: positionTicks).ratio(to: runtime) * 100))
+        let progress = Self.scrobbleProgress(position: position, runtime: runtime)
         Task {
             guard let body = await scrobbleBody(for: item, progress: progress) else { return }
             do {
@@ -749,6 +749,11 @@ final class TraktService {
                 LogTap.shared.note("[Trakt] scrobble \(action.rawValue) failed: \(error)")
             }
         }
+    }
+
+    /// Percent watched, 0 to 100, through whole 100 ns units as `ratio(to:)` counts.
+    nonisolated static func scrobbleProgress(position: Duration, runtime: Duration) -> Double {
+        min(100, max(0, position.ratio(to: runtime) * 100))
     }
 
     private func scrobbleBody(for item: MediaItem, progress: Double) async -> TraktScrobbleBody? {

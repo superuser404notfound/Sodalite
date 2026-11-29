@@ -59,7 +59,7 @@ struct ShuffleQueueFieldsTests {
     }
 
     @MainActor
-    private final class QueryRecorder: JellyfinLibraryServiceProtocol {
+    private final class QueryRecorder: LibraryBackend {
         private(set) var lastQuery: MediaQuery?
 
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {

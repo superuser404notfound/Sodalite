@@ -2,7 +2,7 @@ import Foundation
 
 protocol UserItemDataServing: Sendable {
     func userData(itemID: String, userID: String) async throws -> UserItemData
-    func updateUserData(itemID: String, userID: String, positionTicks: Int64, played: Bool, lastPlayed: Date) async throws
+    func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date) async throws
 }
 
 /// Jellyfin writes seven fractional digits, which `ISO8601DateFormatter` rejects at any setting.
@@ -87,17 +87,17 @@ final class DownloadProgressSync {
             switch Self.decide(local: local, server: server) {
             case .push:
                 guard let lastPlayed = local.lastPlayed,
-                      (try? await service.updateUserData(itemID: id, userID: userID, positionTicks: local.positionTicks,
+                      (try? await service.updateUserData(itemID: id, userID: userID, position: local.position,
                                                          played: local.played, lastPlayed: lastPlayed)) != nil else { continue }
                 stamp(id, profile: profile)
                 // One post per item keeps the detail pages' payload patch (issue #24); Home coalesces
                 // them into one reload (audit BRW-207, review R-BROWSE-2).
                 NotificationCenter.default.post(name: .playbackProgressDidChange, object: nil, userInfo: [
-                    PlaybackProgressKey.itemID: id, PlaybackProgressKey.positionTicks: local.positionTicks,
+                    PlaybackProgressKey.itemID: id, PlaybackProgressKey.position: local.position,
                 ])
             case .adopt:
                 try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: id) {
-                    $0.progress.positionTicks = server.playbackPositionTicks ?? 0
+                    $0.progress.position = server.position
                     $0.progress.played = server.played ?? false
                     $0.progress.lastPlayed = JellyfinDate.parse(server.lastPlayedDate)
                     $0.progress.lastSyncedAt = now()

@@ -51,13 +51,13 @@ struct DownloadRungOption: Identifiable, Equatable {
     /// The same filter as the player picker (#87): a rung that would not transcode this file is the
     /// original under another name. Always best first, so the list reads the same every time. A user
     /// without video transcoding gets the original under every rung, so only Original is offered (Sodalite#202).
-    static func options(sourceBitrate: Int?, sourceSize: Int64?, runtimeTicks: Int64?,
+    static func options(sourceBitrate: Int?, sourceSize: Int64?, runtime: Duration?,
                         canTranscodeVideo: Bool = true) -> [DownloadRungOption] {
         StreamingQuality.allCases.filter {
             $0 == .original || (canTranscodeVideo && $0.bites(sourceBitrate: sourceBitrate))
         }.map {
             DownloadRungOption(quality: $0, estimatedBytes: DownloadPlanner.estimatedBytes(
-                quality: $0, sourceBitrate: sourceBitrate, sourceSize: sourceSize, runtimeTicks: runtimeTicks))
+                quality: $0, sourceBitrate: sourceBitrate, sourceSize: sourceSize, runtime: runtime))
         }
     }
 

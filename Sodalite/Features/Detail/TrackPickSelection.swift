@@ -12,7 +12,7 @@ struct TrackPickSelection: Equatable {
     enum SubtitleChoice: Equatable {
         case automatic
         case off
-        case stream(MediaStream)
+        case stream(MediaTrack)
     }
 
     private struct Picked: Equatable {
@@ -33,32 +33,32 @@ struct TrackPickSelection: Equatable {
     // MARK: - What a source offers
 
     /// The audio the panel lists, the same streams the player can open.
-    static func audioStreams(in source: MediaSource?) -> [MediaStream] {
-        TrackSelectionMatcher.jellyfinAudioStreams(source?.mediaStreams)
+    static func audioStreams(in source: MediaVersion?) -> [MediaTrack] {
+        TrackSelectionMatcher.jellyfinAudioStreams(source?.tracks)
     }
 
     /// The subtitles the panel lists, deduped the way the player's menu dedupes Jellyfin's list.
-    static func subtitleStreams(in source: MediaSource?) -> [MediaStream] {
-        PlayerViewModel.dedupedSubtitleStreams(from: source?.mediaStreams)
+    static func subtitleStreams(in source: MediaVersion?) -> [MediaTrack] {
+        PlayerViewModel.dedupedSubtitleStreams(from: source?.tracks)
     }
 
     /// Something to choose: a second audio track, or any subtitle at all ("Off" is then a choice too).
-    static func isOffered(for source: MediaSource?) -> Bool {
+    static func isOffered(for source: MediaVersion?) -> Bool {
         audioStreams(in: source).count > 1 || !subtitleStreams(in: source).isEmpty
     }
 
     // MARK: - Picking
 
     /// nil goes back to automatic.
-    mutating func chooseAudio(_ stream: MediaStream?, item: MediaItem, source: MediaSource) {
+    mutating func chooseAudio(_ stream: MediaTrack?, item: MediaItem, source: MediaVersion) {
         adopt(item)
         audio = stream.map {
             Picked(sourceID: source.id, streamIndex: $0.index,
-                   signature: TrackSelectionMatcher.audioSignature($0, in: source.mediaStreams ?? []))
+                   signature: TrackSelectionMatcher.audioSignature($0, in: source.tracks ?? []))
         }
     }
 
-    mutating func chooseSubtitle(_ choice: SubtitleChoice, item: MediaItem, source: MediaSource) {
+    mutating func chooseSubtitle(_ choice: SubtitleChoice, item: MediaItem, source: MediaVersion) {
         adopt(item)
         switch choice {
         case .automatic:
@@ -82,7 +82,7 @@ struct TrackPickSelection: Equatable {
     // MARK: - Reading
 
     /// The pick for `item` played from `source`, nil for another item or when nothing applies.
-    func resolved(for item: MediaItem, source: MediaSource?) -> LaunchTrackPick? {
+    func resolved(for item: MediaItem, source: MediaVersion?) -> LaunchTrackPick? {
         guard itemID == item.id, let source else { return nil }
         let pick = LaunchTrackPick(
             itemID: item.id,
@@ -93,8 +93,8 @@ struct TrackPickSelection: Equatable {
         return pick.isEmpty ? nil : pick
     }
 
-    private func resolveAudio(_ picked: Picked, in source: MediaSource) -> LaunchTrackPick.Audio? {
-        let streams = source.mediaStreams ?? []
+    private func resolveAudio(_ picked: Picked, in source: MediaVersion) -> LaunchTrackPick.Audio? {
+        let streams = source.tracks ?? []
         let candidates = Self.audioStreams(in: source)
         if picked.sourceID == source.id {
             guard candidates.contains(where: { $0.index == picked.streamIndex }) else { return nil }
@@ -106,7 +106,7 @@ struct TrackPickSelection: Equatable {
         return LaunchTrackPick.Audio(streamIndex: stream.index, signature: picked.signature)
     }
 
-    private func resolveSubtitle(_ picked: PickedSubtitle, in source: MediaSource) -> LaunchTrackPick.Subtitle? {
+    private func resolveSubtitle(_ picked: PickedSubtitle, in source: MediaVersion) -> LaunchTrackPick.Subtitle? {
         switch picked {
         case .off:
             return .off

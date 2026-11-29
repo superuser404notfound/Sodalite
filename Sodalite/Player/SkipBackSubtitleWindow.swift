@@ -114,7 +114,7 @@ enum SkipBackSubtitleWindow {
     /// takes its place: a text cue carries its real end time, which `lingerEnd` needs, and takes the
     /// user's styling. Coverage still dominates, a forced or signs track reads back almost nothing.
     /// Built on `subtitleAutoPickRank` so both share one classification.
-    static func readBackRank(_ stream: MediaStream) -> Int {
+    static func readBackRank(_ stream: MediaTrack) -> Int {
         let rank = PlayerViewModel.subtitleAutoPickRank(stream)
         let descriptor = rank / 2
         let isBitmap = rank % 2
@@ -127,7 +127,7 @@ enum SkipBackSubtitleWindow {
     /// dialogue that just played. Nothing matching resolves to nil, never to an arbitrary first track.
     ///
     /// `unlabelledCountsAsHeard` is the live exception, see `bestUnlabelledSubtitle`.
-    static func resolveTrack(streams: [MediaStream], preferredSubtitleLanguage: String?,
+    static func resolveTrack(streams: [MediaTrack], preferredSubtitleLanguage: String?,
                              audioLanguage: String?, unlabelledCountsAsHeard: Bool = false) -> Int? {
         if let preferred = preferredSubtitleLanguage,
            let match = bestSubtitle(streams: streams, language: preferred, rank: readBackRank) {
@@ -151,19 +151,19 @@ enum SkipBackSubtitleWindow {
     /// Shared with `SystemCaptionWindow` and with the live automatic pick in `applyPreferredSubtitle`,
     /// which reaches the same dead end from the other side: a configured subtitle language that no
     /// track on the channel states.
-    static func bestUnlabelledSubtitle(streams: [MediaStream],
-                                       rank: @MainActor (MediaStream) -> Int = PlayerViewModel.subtitleAutoPickRank) -> Int? {
+    static func bestUnlabelledSubtitle(streams: [MediaTrack],
+                                       rank: @MainActor (MediaTrack) -> Int = PlayerViewModel.subtitleAutoPickRank) -> Int? {
         streams
-            .filter { $0.type == .subtitle && PlayerViewModel.isLanguageUnknown($0.language) }
+            .filter { $0.kind == .subtitle && PlayerViewModel.isLanguageUnknown($0.language) }
             .min(by: { rank($0) < rank($1) })?
             .index
     }
 
     /// Shared with `SystemCaptionWindow`, which resolves the language the system picked the same way.
-    static func bestSubtitle(streams: [MediaStream], language: String,
-                             rank: @MainActor (MediaStream) -> Int = PlayerViewModel.subtitleAutoPickRank) -> Int? {
+    static func bestSubtitle(streams: [MediaTrack], language: String,
+                             rank: @MainActor (MediaTrack) -> Int = PlayerViewModel.subtitleAutoPickRank) -> Int? {
         streams
-            .filter { $0.type == .subtitle && PlayerViewModel.languagesMatch($0.language, language) }
+            .filter { $0.kind == .subtitle && PlayerViewModel.languagesMatch($0.language, language) }
             .min(by: { rank($0) < rank($1) })?
             .index
     }

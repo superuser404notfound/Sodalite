@@ -1282,7 +1282,7 @@ final class PlayerHostController: AVPlayerViewController {
     /// this moment, so this is the last point where anything can be said about it.
     private func armLiveSuspensionRelease() {
         viewModel.liveTunerReleasedWhileSuspended = false
-        guard viewModel.isLiveSession, viewModel.activeLiveStreamID != nil else { return }
+        guard viewModel.isLiveSession, viewModel.activeLiveTuner != nil else { return }
         liveSuspensionRelease?.cancel()
         // A second trip while the first release is still waiting: its assertion would be overwritten
         // below and never ended (audit PHOST-205).
@@ -1464,11 +1464,11 @@ final class PlayerHostController: AVPlayerViewController {
         // while the session slept. See `SuspendedSessionReturn`.
         let suspendedAt = backgroundedAt ?? Date()
         let awaySeconds = Date().timeIntervalSince(suspendedAt)
-        let positionTicks = viewModel.currentPositionTicks
+        let position = viewModel.currentPosition
         viewModel.beginBackgroundReload()
         Task { @MainActor in
             let movedOn = await viewModel.serverMovedOnWhileSuspended(since: suspendedAt,
-                                                                      positionTicks: positionTicks)
+                                                                      position: position)
             // Back pressed while the server was being asked: that dismissal already ran, held.
             guard !viewModel.didStopPlayback else { return }
             let decision = SuspendedSessionReturn.decide(awaySeconds: awaySeconds, serverMovedOn: movedOn)

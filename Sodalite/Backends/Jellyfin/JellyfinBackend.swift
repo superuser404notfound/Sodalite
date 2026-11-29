@@ -6,24 +6,24 @@ import Foundation
 final class JellyfinBackend: MediaBackend {
     /// Internal so the App's route and session code can reach it through `ServerSession.jellyfinClient`.
     let client: JellyfinClient
-    let library: JellyfinLibraryServiceProtocol
-    let items: JellyfinItemServiceProtocol
-    let playback: JellyfinPlaybackServiceProtocol
-    let liveTV: JellyfinLiveTvServiceProtocol?
-    let music: JellyfinMusicServiceProtocol?
-    let auth: JellyfinAuthServiceProtocol
-    let themeSongs: JellyfinThemeSongServiceProtocol?
+    let library: LibraryBackend
+    let items: ItemsBackend
+    let playback: MediaPlaybackBackend
+    let liveTV: LiveTVBackend?
+    let music: MusicBackend?
+    let auth: AuthBackend
+    let themeSongs: ThemeSongBackend?
 
     /// The active session passes the container's own services, so identity checks such as
     /// `sessionBoundReportService` still recognise them.
     init(
         client: JellyfinClient,
-        library: JellyfinLibraryServiceProtocol? = nil,
-        items: JellyfinItemServiceProtocol? = nil,
-        playback: JellyfinPlaybackServiceProtocol? = nil,
-        liveTV: JellyfinLiveTvServiceProtocol? = nil,
-        music: JellyfinMusicServiceProtocol? = nil,
-        auth: JellyfinAuthServiceProtocol? = nil
+        library: LibraryBackend? = nil,
+        items: ItemsBackend? = nil,
+        playback: MediaPlaybackBackend? = nil,
+        liveTV: LiveTVBackend? = nil,
+        music: MusicBackend? = nil,
+        auth: AuthBackend? = nil
     ) {
         self.client = client
         let library = library ?? JellyfinLibraryService(client: client)
@@ -54,5 +54,12 @@ final class JellyfinBackend: MediaBackend {
         guard let base = client.baseURL else { return nil }
         return JellyfinArtworkResolver.url(for: ref, base: base, token: client.verifiedAccessToken,
                                            maxWidth: maxWidth, maxHeight: maxHeight)
+    }
+
+    /// Off the playback service's address, the one the player read these from before.
+    func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? {
+        guard let base = playback.baseURL else { return nil }
+        return JellyfinArtworkResolver.playerURL(for: ref, base: base.absoluteString, maxWidth: maxWidth,
+                                                 quality: quality, allowsTagless: allowsTagless)
     }
 }

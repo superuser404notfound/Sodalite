@@ -783,7 +783,7 @@ struct CatalogDetailView: View {
                     return
                 }
                 // Present only if the matched item carries a real media source; a shell with no file counts as gone.
-                titlePresence = (item.mediaSources?.isEmpty == false) ? .present : .absent
+                titlePresence = (item.versions?.isEmpty == false) ? .present : .absent
             } catch {
                 titlePresence = .unknown
             }

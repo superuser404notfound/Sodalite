@@ -138,9 +138,9 @@ extension PlayerViewModel {
     }
 
     private func primaryImageURL() -> URL? {
-        guard let baseURL = playbackService.baseURL else { return nil }
+        guard let mediaBackend else { return nil }
         return PlayerArtwork.nowPlayingURL(
-            for: item, baseURL: baseURL,
+            for: item, backend: mediaBackend,
             usesSeriesPoster: DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster)
     }
 }

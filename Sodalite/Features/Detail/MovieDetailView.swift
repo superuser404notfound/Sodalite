@@ -148,6 +148,7 @@ struct MovieDetailView: View {
                     // does not know that (audit review R-DET-2).
                     startFromBeginning: playFromBeginning || (viewModel?.wasMarkedPlayedInSession(viewModel?.item ?? item) ?? false),
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
@@ -169,6 +170,7 @@ struct MovieDetailView: View {
                     item: showExtra ? extraItem : nil,
                     startFromBeginning: true,
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
@@ -275,10 +277,10 @@ struct MovieDetailView: View {
         // Posted once Jellyfin confirms the stop position. Patch in place from the payload (race-free); refreshResumePosition only reconciles played/favorite, then the patch is re-applied so a stale cached re-fetch can't regress the just-played position (issue #24).
         .onReceive(NotificationCenter.default.publisher(for: .playbackProgressDidChange)) { note in
             let itemID = note.userInfo?[PlaybackProgressKey.itemID] as? String
-            let ticks = note.userInfo?[PlaybackProgressKey.positionTicks] as? Int64
+            let position = note.userInfo?[PlaybackProgressKey.position] as? Duration
             let seriesID = note.userInfo?[PlaybackProgressKey.seriesID] as? String
             Task { @MainActor in
-                await viewModel?.handlePlaybackStop(itemID: itemID, ticks: ticks, seriesID: seriesID)
+                await viewModel?.handlePlaybackStop(itemID: itemID, position: position, seriesID: seriesID)
             }
         }
         // AppRouter bumps this on every deep-link arrival so a TopShelf tap on a different item tears down the active player session and surfaces the new detail sheet cleanly.
@@ -646,7 +648,7 @@ struct MovieDetailView: View {
     /// same "4K" can then mean either one.
 
     private func versionButtonSubtitle(vm: DetailViewModel) -> String? {
-        let sources = vm.item.selectableMediaSources
+        let sources = vm.item.selectableVersions
         let source = versionSelection.resolvedSource(for: vm.item)
         let label = sources.count > 1 ? source.map(sources.distinguishingLabel) : source?.resolutionLabel
         guard !twins.isEmpty, let name = session.server?.name else { return label }
@@ -655,7 +657,7 @@ struct MovieDetailView: View {
 
     private var hdr10PlusProbeKey: String {
         guard let item = viewModel?.item else { return "-" }
-        let source = item.effectiveMediaSource(id: versionSelection.preferredSourceID(for: item))
+        let source = item.version(id: versionSelection.preferredSourceID(for: item))
         return [item.id, source?.id ?? "-"].joined(separator: "|")
     }
 
@@ -778,7 +780,7 @@ struct MovieDetailView: View {
             // (Sodalite#139). Its label is the part of the version's name the others do not share,
             // since the shared start is what a truncation keeps (Sodalite#172).
             if VersionSelection.isOffered(for: vm.item) || !twins.isEmpty {
-                let sources = vm.item.selectableMediaSources
+                let sources = vm.item.selectableVersions
                 GlassActionButton(
                     title: "detail.version.button",
                     systemImage: "film.stack",

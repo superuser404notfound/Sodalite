@@ -79,7 +79,7 @@ struct GuideCategoryChipTests {
 
 /// c0 and c1 are TV (c0 without a type, like an M3U channel), r0 is radio. Airing now: c1 a Sports
 /// program. The channel list ignores every filter, as Jellyfin's does.
-private final class CategoryStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class CategoryStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var category: GuideFilter.Category?
     private var airing: Bool?

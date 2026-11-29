@@ -19,7 +19,7 @@ struct LibraryTabsTests {
     func pinIdentity() {
         let pin = PinnedLibraryTab(library: movies)
         #expect(pin.originKey == movies.originKey)
-        #expect(pin.library.libraryType == .movies)
+        #expect(pin.library.type == .movies)
         #expect(pin.library.id == "lib1")
         #expect(ShellTab.library(pin).systemImage == "film")
     }

@@ -13,7 +13,7 @@ struct DetailViewModelFavoriteTests {
     /// throws, since these tests never load detail, seasons or episodes. Returning an empty
     /// `Page<MediaItem>` is not an option: with MainActor default isolation its Decodable
     /// conformance is actor-isolated and unreachable from these nonisolated protocol methods.
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         var shouldThrow = false
         var favoriteCalls: [(itemID: String, isFavorite: Bool)] = []
 

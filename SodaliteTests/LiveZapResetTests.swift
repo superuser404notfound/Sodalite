@@ -21,7 +21,8 @@ struct LiveZapResetTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.zap.\(UUID())")!),
             isLiveSession: true,
-            liveChannel: old)
+            liveChannel: old,
+            livePlayback: service)
     }
 
     @Test func theResetLeavesNothingOfTheOldChannel() throws {
@@ -111,7 +112,7 @@ struct LiveZapResetTests {
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
         vm.mediaSourceID = "src-1"
-        vm.activeLiveStreamID = "tuner-1"
+        vm.activeLiveTuner = LiveTunerHandle(rawValue: "tuner-1")
 
         await vm.closeLiveSessionServerSide()
         for _ in 0..<200 where service.closedLiveStreams.isEmpty || service.killedEncodings.isEmpty {
@@ -126,7 +127,7 @@ struct LiveZapResetTests {
         #expect(stop != nil)
         #expect(stop! < events.firstIndex(of: "close:tuner-1")!)
         #expect(stop! < events.firstIndex(of: "kill:ps-1")!)
-        #expect(vm.activeLiveStreamID == nil)
+        #expect(vm.activeLiveTuner == nil)
         #expect(vm.hasReportedStart == false)
     }
 }

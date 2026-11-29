@@ -17,7 +17,7 @@ struct ServerTwin: Identifiable, Equatable {
 
     static func == (lhs: ServerTwin, rhs: ServerTwin) -> Bool {
         lhs.id == rhs.id && lhs.serverName == rhs.serverName
-            && lhs.item.selectableMediaSources.map(\.id) == rhs.item.selectableMediaSources.map(\.id)
+            && lhs.item.selectableVersions.map(\.id) == rhs.item.selectableVersions.map(\.id)
     }
 }
 
@@ -26,7 +26,7 @@ struct TwinSource: Sendable {
     let serverID: String
     let serverName: String
     let userID: String
-    let itemService: any JellyfinItemServiceProtocol
+    let itemService: any ItemsBackend
 }
 
 enum ServerTwins {
@@ -87,7 +87,7 @@ enum ServerTwins {
             for await (index, detail) in group { found[index] = detail }
         }
         return others.indices.compactMap { index -> ServerTwin? in
-            guard var detail = found[index], !detail.selectableMediaSources.isEmpty else { return nil }
+            guard var detail = found[index], !detail.selectableVersions.isEmpty else { return nil }
             let source = others[index]
             if detail.serverID == nil { detail.serverID = source.serverID }
             return ServerTwin(serverID: source.serverID, serverName: source.serverName, item: detail)

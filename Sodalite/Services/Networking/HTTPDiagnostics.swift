@@ -79,7 +79,7 @@ enum HTTPDiagnostics {
         }
     }
 
-    /// `Items[3].RunTimeTicks`. Array indices arrive as unnamed keys whose `stringValue` is
+    /// `Items[3].MediaSources`. Array indices arrive as unnamed keys whose `stringValue` is
     /// "Index 3", so they are rewritten to the subscript that names them at a glance.
     private static func path(_ context: DecodingError.Context) -> String {
         guard !context.codingPath.isEmpty else { return "<root>" }

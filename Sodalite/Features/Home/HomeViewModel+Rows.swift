@@ -160,7 +160,7 @@ extension HomeViewModel {
                 // newest Limit*2 items across every library before the type filter applies, so a
                 // server whose recent additions are all episodes answers zero movies (Sodalite#231).
                 let libraries = await homeLibraries(source: source)
-                let allMovieLibraries = libraries.filter { $0.libraryType == .movies }
+                let allMovieLibraries = libraries.filter { $0.type == .movies }
                 let movieLibraries = allMovieLibraries.filter {
                     !libraryLayout.isHidden($0, fallbackServerID: source.serverID)
                 }
@@ -195,7 +195,7 @@ extension HomeViewModel {
                 // the newest Limit*2 items across every library and groups them in memory, so one
                 // bulk import fills the window and the row collapses to the few series inside it.
                 let libraries = await homeLibraries(source: source)
-                let allShowLibraries = libraries.filter { $0.libraryType == .tvshows }
+                let allShowLibraries = libraries.filter { $0.type == .tvshows }
                 let showLibraries = allShowLibraries.filter {
                     !libraryLayout.isHidden($0, fallbackServerID: source.serverID)
                 }

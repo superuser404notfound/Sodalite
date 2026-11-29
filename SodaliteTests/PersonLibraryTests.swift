@@ -183,7 +183,7 @@ struct PersonLibraryTests {
         )
     }
 
-    final class ItemsSpy: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class ItemsSpy: ItemsBackend, @unchecked Sendable {
         var persons: [MediaItem] = []
         var throwOnPersonSearch = false
         var personSearches: [String] = []

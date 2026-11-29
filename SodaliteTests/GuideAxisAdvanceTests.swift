@@ -152,7 +152,7 @@ struct GuideAxisAdvanceTests {
 
 /// Answers the guide's three startup questions and counts the programme requests, which is how the
 /// refetch policy is observed.
-final class StubGuideService: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+final class StubGuideService: LiveTVBackend, @unchecked Sendable {
     let guideEnd: Date?
     let programs: [Program]
     /// Handed out instead of `programs` from the second request on.

@@ -97,9 +97,9 @@ final class DetailViewModel {
         selectedSeasonID.flatMap { seasonExtras[$0] } ?? []
     }
 
-    private let itemService: JellyfinItemServiceProtocol
-    private let libraryService: JellyfinLibraryServiceProtocol?
-    private let playbackService: JellyfinPlaybackServiceProtocol?
+    private let itemService: ItemsBackend
+    private let libraryService: LibraryBackend?
+    private let playbackService: MediaPlaybackBackend?
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
@@ -134,11 +134,11 @@ final class DetailViewModel {
 
     init(
         item: MediaItem,
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         imageService: ArtworkService,
         userID: String,
-        libraryService: JellyfinLibraryServiceProtocol? = nil,
-        playbackService: JellyfinPlaybackServiceProtocol? = nil,
+        libraryService: LibraryBackend? = nil,
+        playbackService: MediaPlaybackBackend? = nil,
         seerrMediaService: SeerrMediaServiceProtocol? = nil,
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,
@@ -510,10 +510,10 @@ final class DetailViewModel {
 
     /// Patch in-memory resume position for `itemID` straight from the playback-stop payload (issue #24). Deterministic counterpart to refreshResumePosition(): patches the resume position on every in-memory copy rather than racing the server commit / ETag cache (re-fetch left the movie button stale ~10% and the episode button stale every time). Patches all holders (movie, next-up/current episode, loaded list, cached). @MainActor + synchronous so the @Observable mutation reliably re-renders.
     @MainActor
-    func applyPlaybackPosition(itemID: String, ticks: Int64) {
+    func applyPlaybackPosition(itemID: String, position: Duration) {
         func patch(_ candidate: inout MediaItem) {
             guard candidate.id == itemID else { return }
-            candidate.setResumePosition(ticks)
+            candidate.setResumePosition(position)
         }
         patch(&item)
         if item.id == itemID { isPlayed = item.userState?.played ?? isPlayed }
@@ -540,7 +540,7 @@ final class DetailViewModel {
     /// copies the page holds itself.
     @MainActor
     func handlePlaybackStop<T>(
-        itemID: String?, ticks: Int64?, seriesID: String? = nil,
+        itemID: String?, position: Duration?, seriesID: String? = nil,
         patchView: () -> Void = {},
         beforeRefresh: () async -> T
     ) async -> T {
@@ -549,7 +549,7 @@ final class DetailViewModel {
             return await beforeRefresh()
         }
         func patch() {
-            if let itemID, let ticks { applyPlaybackPosition(itemID: itemID, ticks: ticks) }
+            if let itemID, let position { applyPlaybackPosition(itemID: itemID, position: position) }
             patchView()
         }
         patch()
@@ -560,8 +560,8 @@ final class DetailViewModel {
     }
 
     @MainActor
-    func handlePlaybackStop(itemID: String?, ticks: Int64?, seriesID: String? = nil) async {
-        await handlePlaybackStop(itemID: itemID, ticks: ticks, seriesID: seriesID, beforeRefresh: {})
+    func handlePlaybackStop(itemID: String?, position: Duration?, seriesID: String? = nil) async {
+        await handlePlaybackStop(itemID: itemID, position: position, seriesID: seriesID, beforeRefresh: {})
     }
 
     /// A *arr upgrade rewrote the file behind an episode: Jellyfin ids items by path, so the library holds
@@ -959,21 +959,21 @@ final class DetailViewModel {
         playbackInfoPrefetchTask = Task { [weak self] in
             guard let self else { return }
             let quality = self.streamingQuality()
-            let response = try? await playbackService.getPlaybackInfo(
+            let offer = try? await playbackService.offer(PlaybackRequest(
                 itemID: itemID, userID: self.userID,
-                profile: DirectPlayProfile.current(maxStreamingBitrate: quality.maxStreamingBitrate)
-            )
+                capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), purpose: .stream
+            ))
             if Task.isCancelled { return }
-            self.cachedPlaybackInfo = response.map {
-                PrefetchedPlaybackInfo(itemID: itemID, quality: quality, response: $0)
+            self.cachedPlaybackInfo = offer.map {
+                PrefetchedPlaybackInfo(itemID: itemID, quality: quality, offer: $0)
             }
-            // AetherEngine#551: the response is already in hand and the URL builders are pure, so
+            // AetherEngine#551: the offer is already in hand and the route builders are pure, so
             // warming the source the play button would open costs no further round trip. This is the
             // cheapest warm in the app, and the one with the shortest odds: the viewer is looking at
             // the page whose play button opens exactly this.
-            guard let response, let playbackService = self.playbackService,
-                  let source = PlaybackStreamSelection.defaultSource(in: response) else { return }
-            await PlaybackStreamSelection.warm(itemID: itemID, source: source, using: playbackService)
+            guard let offer, let playbackService = self.playbackService,
+                  let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
+            await PlaybackStreamSelection.warm(source, using: playbackService)
         }
     }
 

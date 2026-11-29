@@ -113,7 +113,7 @@ final class HomeViewModel {
         defer { isRefreshing = false }
         isDirty = false
         await loadContent()
-        for (itemID, ticks) in pendingPositions { applyPlaybackPosition(itemID: itemID, ticks: ticks) }
+        for (itemID, position) in pendingPositions { applyPlaybackPosition(itemID: itemID, position: position) }
         pendingPositions = [:]
     }
 
@@ -170,7 +170,7 @@ final class HomeViewModel {
     private(set) var loadGeneration: Int = 0
 
     // Internal (not private) so +Rows / +Precompute can reach the services + identity.
-    let libraryService: JellyfinLibraryServiceProtocol
+    let libraryService: LibraryBackend
     let imageService: ArtworkService
     let discoverService: SeerrDiscoverServiceProtocol?
     let userID: String
@@ -188,7 +188,7 @@ final class HomeViewModel {
     var myMediaTiles: [MediaLibrary] = []
 
     init(
-        libraryService: JellyfinLibraryServiceProtocol,
+        libraryService: LibraryBackend,
         imageService: ArtworkService,
         discoverService: SeerrDiscoverServiceProtocol? = nil,
         userID: String,
@@ -252,8 +252,8 @@ final class HomeViewModel {
     /// One coalesced reload for every cause that asks for a full load (config toggles, a burst of
     /// progress notifications from the offline sync, audit BRW-207). Positions handed in are
     /// re-applied after the load so a cached re-fetch cannot regress the bar (issue #24).
-    func scheduleReload(applying position: (itemID: String, ticks: Int64)? = nil) {
-        if let position { pendingPositions[position.itemID] = position.ticks }
+    func scheduleReload(applying position: (itemID: String, position: Duration)? = nil) {
+        if let position { pendingPositions[position.itemID] = position.position }
         // A load that already started is not cancelled: a cancelled load still publishes, with
         // rows that came back empty (review R-BROWSE-3). Another reload follows it instead.
         if isScheduledLoadRunning {
@@ -273,7 +273,7 @@ final class HomeViewModel {
             isScheduledLoadRunning = true
             await loadContent()
             isScheduledLoadRunning = false
-            for (itemID, ticks) in pendingPositions { applyPlaybackPosition(itemID: itemID, ticks: ticks) }
+            for (itemID, position) in pendingPositions { applyPlaybackPosition(itemID: itemID, position: position) }
             pendingPositions = [:]
             if reloadAgain {
                 reloadAgain = false
@@ -286,7 +286,7 @@ final class HomeViewModel {
     @ObservationIgnored var isHidden = false
     @ObservationIgnored private var isScheduledLoadRunning = false
     @ObservationIgnored private var reloadAgain = false
-    @ObservationIgnored private(set) var pendingPositions: [String: Int64] = [:]
+    @ObservationIgnored private(set) var pendingPositions: [String: Duration] = [:]
 
     isolated deinit {
         // Fan-outs hold self weakly, also while their network work runs (see +Precompute), so this deinit is reached mid-pass; cancel flips Task.isCancelled so the next checkpoint stops early.
@@ -300,13 +300,13 @@ final class HomeViewModel {
 
     /// Patch a just-watched item's resume progress in place across every row holding it (issue #24). Mirrors the detail-side fix off the authoritative playback-stop payload so the Continue Watching progress bar is right immediately without racing a loadContent() re-fetch. loadContent() still runs for structural changes a patch can't make (re-ordering, dropping out once finished).
     @MainActor
-    func applyPlaybackPosition(itemID: String, ticks: Int64) {
+    func applyPlaybackPosition(itemID: String, position: Duration) {
         // A position still queued for a reload that was skipped must not outlive a newer one (audit FR-BRW-4).
-        if pendingPositions[itemID] != nil { pendingPositions[itemID] = ticks }
+        if pendingPositions[itemID] != nil { pendingPositions[itemID] = position }
         for rowIndex in rows.indices {
             for itemIndex in rows[rowIndex].items.indices
             where rows[rowIndex].items[itemIndex].id == itemID {
-                rows[rowIndex].items[itemIndex].setResumePosition(ticks)
+                rows[rowIndex].items[itemIndex].setResumePosition(position)
             }
         }
     }

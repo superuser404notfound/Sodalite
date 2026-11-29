@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import Sodalite
 
-/// The stats panel used to describe the media from `item.mediaSources`, which is a description the launch
+/// The stats panel used to describe the media from `item.versions`, which is a description the launch
 /// item does not always carry. Episode rows come from a list query whose fields do not include
 /// `MediaSources` or `MediaStreams`; movies come from a detail fetch whose fields do. Same library, same
 /// panel, and one of them rendered without video, subtitle or file sections.
@@ -38,19 +38,16 @@ struct PlaybackSourceFactsTests {
         container: String? = "ts",
         size: Int64? = nil,
         bitrate: Int? = 4_000_000,
-        streams: [MediaStream]? = nil
-    ) -> PlaybackMediaSource {
-        PlaybackMediaSource(
-            id: id, name: nil, path: path, container: container, size: size, bitrate: bitrate,
-            supportsDirectPlay: nil, supportsDirectStream: nil, supportsTranscoding: nil,
-            transcodingUrl: nil, mediaStreams: streams, liveStreamId: nil, transcodeReasons: nil)
+        streams: [MediaTrack]? = nil
+    ) -> MediaVersion {
+        MediaVersion(id: id, path: path, container: container, size: size, bitrate: bitrate, tracks: streams)
     }
 
-    private func videoStream(codec: String, width: Int, height: Int) -> MediaStream {
-        MediaStream(
-            index: 0, type: .video, codec: codec, language: nil, displayTitle: nil, title: nil,
+    private func videoStream(codec: String, width: Int, height: Int) -> MediaTrack {
+        MediaTrack(
+            index: 0, kind: .video, codec: codec, language: nil, displayTitle: nil, title: nil,
             isDefault: nil, isForced: nil, isExternal: nil, height: height, width: width,
-            channels: nil, videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+            channels: nil, dynamicRange: nil, averageFrameRate: nil,
             realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

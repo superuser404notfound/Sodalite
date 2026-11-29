@@ -12,7 +12,7 @@ struct DetailViewModelRefreshSeasonsTests {
 
     /// Only `getSeasons` and `getEpisodes` carry behaviour; refreshSeasons() is the only path under
     /// test.
-    final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
+    final class MockItemService: ItemsBackend, @unchecked Sendable {
         var seasons: [MediaItem] = []
         var episodesBySeason: [String: [MediaItem]] = [:]
 
@@ -80,7 +80,7 @@ struct DetailViewModelRefreshSeasonsTests {
         vm.nextUpEpisode = nextUp
         vm.currentEpisodeID = nextUp.id
         vm.cachedPlaybackInfo = PrefetchedPlaybackInfo(
-            itemID: nextUp.id, quality: .original, response: PlaybackInfoResponse(mediaSources: [], playSessionId: nil)
+            itemID: nextUp.id, quality: .original, offer: PlaybackOffer(sources: [], session: nil)
         )
         vm.selectedSeasonID = "s2"
 
@@ -104,7 +104,7 @@ struct DetailViewModelRefreshSeasonsTests {
         vm.nextUpEpisode = nextUp
         vm.currentEpisodeID = nextUp.id
         vm.cachedPlaybackInfo = PrefetchedPlaybackInfo(
-            itemID: nextUp.id, quality: .original, response: PlaybackInfoResponse(mediaSources: [], playSessionId: nil)
+            itemID: nextUp.id, quality: .original, offer: PlaybackOffer(sources: [], session: nil)
         )
 
         // Season 3 was deleted; Next Up's own season (2) survives.

@@ -45,3 +45,25 @@ nonisolated enum LibrarySeriesStatusFilter: String, CaseIterable, Hashable, Send
         }
     }
 }
+
+/// A language the server lists: `name` is shown, `value` is sent.
+nonisolated struct LanguageFacet: Hashable, Sendable {
+    let name: String
+    let value: String
+}
+
+/// One server's answer for one grid. Genres and studios are picked by name and sent by id, and the
+/// ids belong to this server only, which is why a combined grid keeps one of these per server.
+nonisolated struct ServerFacets: Sendable, Equatable {
+    var genres: [String] = []
+    /// Lowercased name to id, from `/Items/Filters2`. Empty on a server that does not have it.
+    var genreIDs: [String: String] = [:]
+    var officialRatings: [String] = []
+    var tags: [String] = []
+    var years: [Int] = []
+    var studios: [String] = []
+    /// Lowercased name to id, from `/Studios`.
+    var studioIDs: [String: String] = [:]
+    var audioLanguages: [LanguageFacet] = []
+    var subtitleLanguages: [LanguageFacet] = []
+}

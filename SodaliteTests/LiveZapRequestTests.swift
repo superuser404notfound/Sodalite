@@ -5,18 +5,20 @@ import Foundation
 @MainActor
 struct LiveZapRequestTests {
     private func makeViewModel(liveChannelID: String, zapFilter: GuideFilter,
-                               service: JellyfinLiveTvServiceProtocol) -> PlayerViewModel {
+                               service: LiveTVBackend) -> PlayerViewModel {
         let channel = Channel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
                                       currentProgram: nil)
+        let recording = RecordingPlaybackService()
         return PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.zaprequest.\(UUID())")!),
             isLiveSession: true,
             liveChannel: channel,
             liveTvService: service,
+            livePlayback: recording,
             zapFilter: zapFilter)
     }
 
@@ -106,7 +108,7 @@ struct LiveZapRequestTests {
 }
 
 /// Default filter: "a0"..."a4". Favorites: "f0", "f1". Optionally holds the first page until released.
-private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class LineupStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var gateArmed: Bool
     private var gate: CheckedContinuation<Void, Never>?

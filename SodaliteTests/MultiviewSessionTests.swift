@@ -15,13 +15,14 @@ struct MultiviewSessionTests {
     }
 
     private func makeVM(_ channel: Channel, engine: AetherEngine, role: SharedOutputRole) -> PlayerViewModel {
-        PlayerViewModel(
+        let recording = RecordingPlaybackService()
+        return PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.multiview.\(UUID())")!),
-            isLiveSession: true, liveChannel: channel,
+            isLiveSession: true, liveChannel: channel, livePlayback: recording,
             engine: engine, sharedOutputRole: role)
     }
 
@@ -420,13 +421,14 @@ struct LiveRetuneTileRefusalTests {
     @Test("a retune clears what the previous tune left behind")
     func retuneResetsStaleRefusal() async {
         let channel = Channel(id: "c1", name: "c1", channelNumber: nil, currentProgram: nil)
+        let recording = RecordingPlaybackService()
         let vm = PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.multiview.retune.\(UUID())")!),
-            isLiveSession: true, liveChannel: channel,
+            isLiveSession: true, liveChannel: channel, livePlayback: recording,
             engine: try? AetherEngine(), sharedOutputRole: .secondary)
         vm.isMultiviewTile = true
         vm.lastIngestError = .playlistUnreachable(status: 403)

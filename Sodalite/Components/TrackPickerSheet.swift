@@ -7,11 +7,11 @@ extension TrackPickSelection {
     /// What the Audio & Subtitles pill says: the picked audio, the picked subtitle, or "Automatic"
     /// when the player will decide. It never names a track the viewer did not pick, because the page
     /// cannot know what the player's automatic choice will be without the engine's own track list.
-    func pillSubtitle(for item: MediaItem, source: MediaSource?) -> String {
+    func pillSubtitle(for item: MediaItem, source: MediaVersion?) -> String {
         guard let pick = resolved(for: item, source: source) else {
             return String(localized: "detail.tracks.automatic")
         }
-        let streams = source?.mediaStreams ?? []
+        let streams = source?.tracks ?? []
         var parts: [String] = []
         if let audio = pick.audio, let stream = streams.first(where: { $0.index == audio.streamIndex }) {
             parts.append(TrackDisplayFormatter.shortName(for: TrackSelectionMatcher.audioTrackInfo(stream, in: streams)))
@@ -39,7 +39,7 @@ extension TrackPickSelection {
 struct TrackPickerChoice: Identifiable {
     let id = UUID()
     let item: MediaItem
-    let source: MediaSource
+    let source: MediaVersion
     let selection: TrackPickSelection
 }
 
@@ -75,7 +75,7 @@ struct TrackPickerSheet: View {
 
     private var audioRows: [Row] {
         let item = choice.item, source = choice.source
-        let streams = source.mediaStreams ?? []
+        let streams = source.tracks ?? []
         let picked = pick?.audio?.streamIndex
         return [Row(id: "a|auto", title: String(localized: "detail.tracks.automatic"), isSelected: picked == nil) {
             $0.chooseAudio(nil, item: item, source: source)

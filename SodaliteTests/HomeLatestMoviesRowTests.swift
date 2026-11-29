@@ -10,7 +10,7 @@ import Foundation
 @MainActor
 struct HomeLatestMoviesRowTests {
 
-    final class RecordingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class RecordingService: LibraryBackend, @unchecked Sendable {
         struct LatestCall: Sendable, Equatable {
             let parentID: String?
             let kinds: [MediaKind]?

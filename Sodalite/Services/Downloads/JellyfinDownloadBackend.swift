@@ -20,10 +20,10 @@ final class JellyfinDownloadBackend: DownloadBackend {
     }
 
     private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.jellyfinClient }
-    private var playbackService: JellyfinPlaybackServiceProtocol? {
+    private var playbackService: MediaPlaybackBackend? {
         serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
-    private var itemService: JellyfinItemServiceProtocol? {
+    private var itemService: ItemsBackend? {
         serverID == nil ? container?.jellyfinItemService : secondary?.backend.items
     }
 
@@ -55,10 +55,17 @@ final class JellyfinDownloadBackend: DownloadBackend {
         }
     }
 
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
         guard let playbackService else { throw Unavailable() }
-        return try await playbackService.getPlaybackInfo(
-            itemID: itemID, userID: userID, profile: profile, mediaSourceID: mediaSourceID, audioStreamIndex: audioStreamIndex)
+        var request = request
+        request.userID = userID
+        request.purpose = .download
+        return try await playbackService.offer(request)
+    }
+
+    /// The playback service's own transcode route, on the verified address of the same client.
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        playbackService?.transcodeURL(for: source)
     }
 
     func itemDetail(itemID: String) async throws -> MediaItem {
@@ -71,9 +78,8 @@ final class JellyfinDownloadBackend: DownloadBackend {
         return try await playbackService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID)
     }
 
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL? {
-        playbackService?.buildSubtitleURL(itemID: itemID, mediaSourceID: mediaSourceID,
-                                                            streamIndex: stream.index, format: stream.codec ?? "srt")
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL? {
+        playbackService?.subtitleURL(itemID: itemID, versionID: versionID, track: track, format: track.codec ?? "srt")
     }
 
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] {
@@ -109,8 +115,8 @@ final class JellyfinDownloadBackend: DownloadBackend {
         #endif
     }
 
-    func stopEncoding(playSessionID: String) async {
-        try? await playbackService?.stopActiveEncodings(playSessionID: playSessionID)
+    func stopTranscode(_ session: PlaybackSessionHandle) async {
+        try? await playbackService?.stopTranscode(session)
     }
 
     /// A transcode download is a fragmented mp4, which AVFoundation reads the length of.

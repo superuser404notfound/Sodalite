@@ -204,13 +204,21 @@ final class FakeDownloadBackend: DownloadBackend {
     var versionOrder: VersionOrder = .quality
     var canTranscodeVideo = true
 
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
+    /// Anchored the way the Jellyfin backend does, on `baseURL`.
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        baseURL.flatMap { jellyfinTranscodeURL(source, base: $0) }
+    }
+
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let itemID = request.itemID
+        let mediaSourceID = request.versionID
         if yieldsInPlaybackInfo { try await Task.sleep(for: .milliseconds(20)) }
         if failingItemIDs.contains(itemID) { throw Refused() }
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""
         requestedSourceIDs.append(mediaSourceID)
         let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
-        return try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+        let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
+        return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
     }
     /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
     var detailUserData: String?
@@ -223,11 +231,11 @@ final class FakeDownloadBackend: DownloadBackend {
             try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#($0)","Name":"e","Type":"Episode","SeriesId":"s","SeasonId":"se","RunTimeTicks":18000000000}"#.utf8))
         }
     }
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL? { nil }
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL? { nil }
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] { [:] }
     func fetch(_ request: URLRequest) async throws -> Data { Data() }
     func availableCapacity() -> Int64? { available }
-    func stopEncoding(playSessionID: String) async { killedSessions.append(playSessionID) }
+    func stopTranscode(_ session: PlaybackSessionHandle) async { killedSessions.append(session.rawValue) }
     var allowsCellular = false
     var probedDuration: Double?
     var yieldsInPlaybackInfo = false

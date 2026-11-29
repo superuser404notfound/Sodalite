@@ -4,6 +4,6 @@ import Foundation
 struct SearchSource {
     let serverID: String
     let userID: String
-    let itemService: JellyfinItemServiceProtocol
+    let itemService: ItemsBackend
     let isActive: Bool
 }

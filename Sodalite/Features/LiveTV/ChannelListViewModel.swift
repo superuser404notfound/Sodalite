@@ -28,7 +28,7 @@ final class ChannelListViewModel {
 
     private var didLoad = false
 
-    init(service: JellyfinLiveTvServiceProtocol, userID: String, timers: LiveTimerStore, now: Date = Date()) {
+    init(service: LiveTVBackend, userID: String, timers: LiveTimerStore, now: Date = Date()) {
         let window = Self.window(at: now)
         self.lineup = LiveLineup(service: service, userID: userID, timers: timers,
                                  windowStart: window.start, windowEnd: window.end)

@@ -8,11 +8,11 @@ import AetherEngine
 @MainActor
 struct SubtitleMenuLayoutTests {
 
-    private func stream(_ index: Int) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: "subrip", language: "de",
+    private func stream(_ index: Int) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: "subrip", language: "de",
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: false, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

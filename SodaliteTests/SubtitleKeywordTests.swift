@@ -6,11 +6,11 @@ import Foundation
 @MainActor
 struct SubtitleKeywordTests {
 
-    private func stream(codec: String?, title: String? = nil) -> MediaStream {
-        MediaStream(index: 0, type: .subtitle, codec: codec, language: "eng",
+    private func stream(codec: String?, title: String? = nil) -> MediaTrack {
+        MediaTrack(index: 0, kind: .subtitle, codec: codec, language: "eng",
                     displayTitle: nil, title: title, isDefault: nil, isForced: nil,
                     isExternal: false, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

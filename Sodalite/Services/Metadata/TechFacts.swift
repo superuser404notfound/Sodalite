@@ -46,11 +46,11 @@ struct TechFacts: Equatable {
     /// `sourceID` is the version the page is showing. Without it a multi-version item describes its
     /// first source while the viewer is looking at the one they picked, which is Sodalite#139 again.
     static func resolve(item: MediaItem, sourceID: String?) -> TechFacts {
-        let streams = item.effectiveMediaStreams(id: sourceID) ?? []
-        let video = streams.first { $0.type == .video }
-        let audioStreams = streams.filter { $0.type == .audio }
-        let subtitleStreams = streams.filter { $0.type == .subtitle }
-        let source = item.effectiveMediaSource(id: sourceID)
+        let streams = item.tracks(versionID: sourceID) ?? []
+        let video = streams.first { $0.kind == .video }
+        let audioStreams = streams.filter { $0.kind == .audio }
+        let subtitleStreams = streams.filter { $0.kind == .subtitle }
+        let source = item.version(id: sourceID)
 
         var sections: [Section] = []
 
@@ -166,7 +166,7 @@ struct TechFacts: Equatable {
 
     /// filename · size · video codec · audio codec and layout · bitrate. Whatever the server holds,
     /// which in practice is the short form rather than a full release name.
-    private static func captionLine(source: MediaSource?, video: MediaStream?, audio: MediaStream?) -> String? {
+    private static func captionLine(source: MediaVersion?, video: MediaTrack?, audio: MediaTrack?) -> String? {
         guard let source else { return nil }
         var parts: [String] = []
         if let name = filename(of: source) { parts.append(name) }
@@ -207,7 +207,7 @@ struct TechFacts: Equatable {
         return date.formatted(date: .abbreviated, time: .omitted)
     }
 
-    private static func filename(of source: MediaSource) -> String? {
+    private static func filename(of source: MediaVersion) -> String? {
         guard let path = source.path, let name = path.split(separator: "/").last else { return nil }
         return String(name)
     }
@@ -221,7 +221,7 @@ struct TechFacts: Equatable {
     /// blank (Sodalite#139).
     static func versionSubtitle(for item: MediaItem, sourceID: String?) -> String? {
         guard VersionSelection.isOffered(for: item),
-              let source = item.effectiveMediaSource(id: sourceID) else { return nil }
+              let source = item.version(id: sourceID) else { return nil }
         let name = source.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let line = name.isEmpty ? source.versionLabel : name
         return line.isEmpty ? nil : line
@@ -229,23 +229,23 @@ struct TechFacts: Equatable {
 
     // MARK: - Formatters
 
-    /// Matches the player stats overlay: DV P<profile>, then VideoRangeType, falling back to the raw
-    /// VideoRange string. A DV file with an HDR10+ base layer names both (Sodalite#211).
-    static func dynamicRangeLabel(_ video: MediaStream) -> String? {
-        let range = video.videoRangeType?.uppercased()
+    /// Matches the player stats overlay. That is DV P<profile>, then the range, falling back to the
+    /// server's own label for a range nobody tells apart. A DV file with an HDR10+ base layer names both
+    /// (Sodalite#211).
+    static func dynamicRangeLabel(_ video: MediaTrack) -> String? {
         let dolbyVision = video.dvProfile.map { "Dolby Vision P\($0)" } ?? "Dolby Vision"
-        switch range {
-        case "DOVIWITHHDR10PLUS", "DOVIWITHELHDR10PLUS":
+        switch video.dynamicRange {
+        case .dolbyVisionHDR10Plus:
             return "\(dolbyVision) + HDR10+"
         case _ where video.dvProfile != nil:
             return dolbyVision
-        case "HDR10":     return "HDR10"
-        case "HDR10PLUS": return "HDR10+"
-        case "HLG":       return "HLG"
-        case "DOVI", "DOVIWITHHDR10", "DOVIWITHHLG", "DOVIWITHSDR", "DOVIWITHEL":
-            return "Dolby Vision"
-        case "SDR":       return "SDR"
-        default:          return video.videoRange
+        case .hdr10:       return "HDR10"
+        case .hdr10Plus:   return "HDR10+"
+        case .hlg:         return "HLG"
+        case .dolbyVision: return "Dolby Vision"
+        case .sdr:         return "SDR"
+        case .other(let label): return label
+        case nil:          return nil
         }
     }
 

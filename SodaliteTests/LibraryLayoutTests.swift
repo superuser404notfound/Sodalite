@@ -93,7 +93,7 @@ struct LibraryLayoutTests {
         #expect(LibraryLayout.load(scope: scope) == local)
     }
 
-    final class FakeLibraries: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class FakeLibraries: LibraryBackend, @unchecked Sendable {
         var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
         func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }

@@ -90,12 +90,12 @@ enum MediaBadgeResolver {
 
     /// `width`/`height` are the item-level geometry; `streams` is nil until the badge store has
     /// enriched the id.
-    static func badges(width: Int?, height: Int?, streams: [MediaStream]?) -> MediaBadges {
+    static func badges(width: Int?, height: Int?, streams: [MediaTrack]?) -> MediaBadges {
         // Largest frame wins, not the first stream: a multi-version item (or a trailer the server
         // filed as an alternate version) hands back more than one video track, and the pill should
         // describe the best copy on the shelf rather than whichever one came back first.
         let video = streams?
-            .filter { $0.type == .video }
+            .filter { $0.kind == .video }
             .max { area($0) < area($1) }
         let audio = bestAudio(streams)
         return MediaBadges(
@@ -108,7 +108,7 @@ enum MediaBadgeResolver {
         )
     }
 
-    private static func area(_ stream: MediaStream) -> Int {
+    private static func area(_ stream: MediaTrack) -> Int {
         (stream.width ?? 0) * (stream.height ?? 0)
     }
 
@@ -128,18 +128,16 @@ enum MediaBadgeResolver {
         return .sd
     }
 
-    private static func dynamicRange(_ video: MediaStream?) -> MediaBadges.DynamicRange? {
+    private static func dynamicRange(_ video: MediaTrack?) -> MediaBadges.DynamicRange? {
         guard let video else { return nil }
-        let range = video.videoRangeType?.uppercased()
-        switch range {
-        case "DOVIWITHHDR10PLUS", "DOVIWITHELHDR10PLUS":         return .dolbyVisionHDR10Plus
-        case _ where video.dvProfile != nil:                    return .dolbyVision
-        case "HDR10PLUS":                                       return .hdr10Plus
-        case "HDR10":                                           return .hdr10
-        case "HLG":                                             return .hlg
-        case "DOVI", "DOVIWITHHDR10", "DOVIWITHHLG", "DOVIWITHSDR", "DOVIWITHEL":
-            return .dolbyVision
-        default:                                                return nil
+        switch video.dynamicRange {
+        case .dolbyVisionHDR10Plus:             return .dolbyVisionHDR10Plus
+        case _ where video.dvProfile != nil:    return .dolbyVision
+        case .hdr10Plus:                        return .hdr10Plus
+        case .hdr10:                            return .hdr10
+        case .hlg:                              return .hlg
+        case .dolbyVision:                      return .dolbyVision
+        case .sdr, .other, nil:                 return nil
         }
     }
 
@@ -152,20 +150,20 @@ enum MediaBadgeResolver {
     /// (Sodalite#145), then by width, then by bitrate. Format ahead of width on purpose: a 5.1
     /// DTS-HD master outranks a 7.1 lossy track, which is the judgement the pill exists to make.
     /// The first of two equal tracks wins, so the order is stable.
-    private static func bestAudio(_ streams: [MediaStream]?) -> MediaStream? {
+    private static func bestAudio(_ streams: [MediaTrack]?) -> MediaTrack? {
         streams?
-            .filter { $0.type == .audio }
+            .filter { $0.kind == .audio }
             .max { rank($0) < rank($1) }
     }
 
-    private static func rank(_ stream: MediaStream) -> (Int, Int, Int) {
+    private static func rank(_ stream: MediaTrack) -> (Int, Int, Int) {
         let tier = spatial(stream) != nil ? 2 : (isLossless(stream) ? 1 : 0)
         return (tier, stream.channels ?? 0, stream.bitRate ?? 0)
     }
 
     /// Spatial formats only. The server derives its own `AudioSpatialFormat` from exactly this
     /// string, so reading `profile` keeps the pill working on servers too old to send that field.
-    private static func spatial(_ stream: MediaStream?) -> MediaBadges.Audio? {
+    private static func spatial(_ stream: MediaTrack?) -> MediaBadges.Audio? {
         guard let profile = stream?.profile else { return nil }
         if profile.localizedCaseInsensitiveContains("Dolby Atmos") { return .atmos }
         if profile.localizedCaseInsensitiveContains("DTS:X") { return .dtsX }
@@ -175,7 +173,7 @@ enum MediaBadgeResolver {
     /// Whether the track keeps every bit of the master. DTS is the one that cannot be read off the
     /// codec: `dts` covers everything from a 768 kbps core to DTS-HD MA, and only the profile says
     /// which, so a DTS without a Master Audio profile counts as lossy.
-    private static func isLossless(_ stream: MediaStream) -> Bool {
+    private static func isLossless(_ stream: MediaTrack) -> Bool {
         let codec = (stream.codec ?? "").lowercased()
         if codec.hasPrefix("pcm") { return true }
         switch codec {
@@ -191,7 +189,7 @@ enum MediaBadgeResolver {
     /// Brand shorthand rather than the server's codec string: "eac3" names a file, "DD+" names what
     /// is printed on the case the disc came in. Unmapped codecs fall through uppercased, so a format
     /// nobody anticipated still gets a pill instead of a hole.
-    private static func codecLabel(_ stream: MediaStream?) -> String? {
+    private static func codecLabel(_ stream: MediaTrack?) -> String? {
         guard let raw = stream?.codec?.lowercased(), !raw.isEmpty else { return nil }
         if raw.hasPrefix("pcm") { return "PCM" }
         if raw.hasPrefix("wma") { return "WMA" }
@@ -216,7 +214,7 @@ enum MediaBadgeResolver {
     /// is unambiguous get named: 3 channels is 2.1 as often as 3.0 and 10 can be 9.1 or 7.1.2, and
     /// Jellyfin sends a count, not a layout, so those fall back to "\(n)ch" rather than guessing a
     /// speaker arrangement the file may not have.
-    private static func channelLayout(_ stream: MediaStream?) -> String? {
+    private static func channelLayout(_ stream: MediaTrack?) -> String? {
         guard let channels = stream?.channels, channels > 0 else { return nil }
         switch channels {
         case 1: return "1.0"
@@ -229,7 +227,7 @@ enum MediaBadgeResolver {
 
     /// DTS:X is carried inside DTS-HD, so it names the carrier here and takes its own pill next to
     /// it, rather than spelling "DTS" twice across two pills.
-    private static func dtsLabel(_ stream: MediaStream?) -> String {
+    private static func dtsLabel(_ stream: MediaTrack?) -> String {
         let profile = stream?.profile ?? ""
         if profile.localizedCaseInsensitiveContains("DTS-HD")
             || profile.localizedCaseInsensitiveContains("DTS:X") { return "DTS-HD" }

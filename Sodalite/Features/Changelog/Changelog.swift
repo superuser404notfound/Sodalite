@@ -98,6 +98,18 @@ enum Changelog {
                     "changelog.1_2_0.heroFirstPage.body",
                     icon: "photo"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.subPathDownloads.title",
+                    "changelog.1_2_0.subPathDownloads.body",
+                    icon: "arrow.down.circle"
+                ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.transcodeGate.title",
+                    "changelog.1_2_0.transcodeGate.body",
+                    icon: "checkmark.shield"
+                ),
             ]
         ),
         // MARK: 1.1.1

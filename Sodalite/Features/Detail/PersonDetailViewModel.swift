@@ -51,7 +51,7 @@ final class PersonDetailViewModel {
         case unavailable(String)
     }
 
-    private let itemService: JellyfinItemServiceProtocol
+    private let itemService: ItemsBackend
     private let mediaService: SeerrMediaServiceProtocol
     private let searchService: SeerrSearchServiceProtocol
     private let isSeerrConnected: Bool
@@ -60,7 +60,7 @@ final class PersonDetailViewModel {
     private var resolvedTMDBID: Int?
 
     init(
-        itemService: JellyfinItemServiceProtocol,
+        itemService: ItemsBackend,
         mediaService: SeerrMediaServiceProtocol,
         searchService: SeerrSearchServiceProtocol,
         isSeerrConnected: Bool,

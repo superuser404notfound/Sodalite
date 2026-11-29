@@ -23,7 +23,7 @@ import SwiftUI
 
     /// `serverID` stamps items a server returned without one, so their artwork and playback route
     /// to the server they came from (Sodalite#85).
-    func load(service: JellyfinMusicServiceProtocol, userID: String?, serverID: String? = nil) async {
+    func load(service: MusicBackend, userID: String?, serverID: String? = nil) async {
         guard let userID else {
             LogTap.shared.note("[music] albums: no active user, nothing requested")
             return
@@ -55,7 +55,7 @@ import SwiftUI
     ///
     /// A failure here does not become the tab's verdict: the server already answered the first
     /// question, and "no albums" stays what it said.
-    private func loadSongs(service: JellyfinMusicServiceProtocol, userID: String, serverID: String?) async {
+    private func loadSongs(service: MusicBackend, userID: String, serverID: String?) async {
         do {
             songs = Self.stamped(try await service.getAllSongs(userID: userID, limit: Self.songLimit), serverID: serverID)
         } catch is CancellationError {

@@ -20,7 +20,7 @@ final class PosterBadgeStore {
 
     /// The library service and user an item's server answers through. A nil user means the
     /// caller's, which is how the active server keeps reading `AppState.activeUser` (Sodalite#85).
-    private let route: @MainActor (_ serverID: String?) -> (library: JellyfinLibraryServiceProtocol, userID: String?)
+    private let route: @MainActor (_ serverID: String?) -> (library: LibraryBackend, userID: String?)
     private let isEnabled: @MainActor () -> Bool
 
     /// `MediaItem.originKey` -> what its streams said. An entry with empty badges is a negative result and stops
@@ -35,7 +35,7 @@ final class PosterBadgeStore {
     /// `userID` is passed per call rather than resolved here: `DependencyContainer.activeUserID`
     /// reads the keychain, and the callers hold `AppState.activeUser?.id` already (same reason
     /// `spoilerPolicy(userID:)` takes it as a parameter, Sodalite#50).
-    init(route: @escaping @MainActor (String?) -> (library: JellyfinLibraryServiceProtocol, userID: String?),
+    init(route: @escaping @MainActor (String?) -> (library: LibraryBackend, userID: String?),
          isEnabled: @escaping @MainActor () -> Bool) {
         self.route = route
         self.isEnabled = isEnabled
@@ -44,7 +44,7 @@ final class PosterBadgeStore {
     /// What the card should paint right now: the free resolution immediately, anything the
     /// enrichment has since found layered on top.
     func badges(for item: MediaItem) -> MediaBadges {
-        let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.mediaStreams)
+        let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.tracks)
         guard let found = enriched[item.originKey] else { return base }
         return MediaBadges(resolution: found.resolution ?? base.resolution,
                            dynamicRange: found.dynamicRange ?? base.dynamicRange,
@@ -64,7 +64,7 @@ final class PosterBadgeStore {
         // pages (Sodalite#86); asking twice would trap the batch's keyed seed below.
         var seen: Set<String> = []
         for item in items where enriched[item.originKey] == nil && !inFlight.contains(item.originKey)
-                                && item.mediaStreams == nil && seen.insert(item.originKey).inserted {
+                                && item.tracks == nil && seen.insert(item.originKey).inserted {
             switch item.kind {
             case .movie, .episode: direct.append(item)
             case .series:          series.append(item)
@@ -99,7 +99,7 @@ final class PosterBadgeStore {
         }
     }
 
-    private func fetchBatch(_ ids: [String], serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func fetchBatch(_ ids: [String], serverID: String?, library: LibraryBackend, userID: String) async {
         let response: Page<MediaItem>
         do {
             response = try await library.getItems(
@@ -113,12 +113,12 @@ final class PosterBadgeStore {
         let key = { (id: String) in "\(serverID ?? "")|\(id)" }
         var found = Dictionary(uniqueKeysWithValues: ids.map { (key($0), MediaBadges()) })
         for item in response.items {
-            found[key(item.id)] = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.mediaStreams)
+            found[key(item.id)] = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.tracks)
         }
         enriched.merge(found) { _, new in new }
     }
 
-    private func enqueueSample(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func enqueueSample(_ seriesID: String, serverID: String?, library: LibraryBackend, userID: String) async {
         let previous = seriesTail
         let sample = Task { @MainActor [weak self] in
             await previous?.value
@@ -136,7 +136,7 @@ final class PosterBadgeStore {
         }
     }
 
-    private func sampleSeries(_ seriesID: String, serverID: String?, library: JellyfinLibraryServiceProtocol, userID: String) async {
+    private func sampleSeries(_ seriesID: String, serverID: String?, library: LibraryBackend, userID: String) async {
         let query = MediaQuery(parent: seriesID,
                                kinds: [.episode],
                                sort: [.dateAdded],
@@ -145,7 +145,7 @@ final class PosterBadgeStore {
                                fields: ItemFields.minimal.adding(.mediaStreams))
         guard let response = try? await library.getItems(userID: userID, query: query) else { return }
         enriched["\(serverID ?? "")|\(seriesID)"] = response.items.first.map {
-            MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.mediaStreams)
+            MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.tracks)
         } ?? MediaBadges()
     }
 }

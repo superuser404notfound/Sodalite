@@ -63,7 +63,7 @@ struct VersionSelectionTests {
     /// `sorted(by:)` is not stable, so an unranked pair would otherwise swap between renders.
     @Test func equalVersionsKeepTheServersOrder() throws {
         let item = try decode(Self.otherEpisodeJSON)
-        let sources = try #require(item.mediaSources)
+        let sources = try #require(item.versions)
         #expect(sources.rankedByQuality().map(\.id) == ["ep2-a", "ep2-b"])
         #expect(VersionSelection().preferredSourceID(for: item) == "ep2-a")
     }
@@ -88,7 +88,7 @@ struct VersionSelectionTests {
     /// of a 4K English one gets exactly that, in the picker and as the version the page stands on.
     @Test func serverOrderKeepsTheServersFirstEvenAboveALargerFrame() throws {
         let item = try decode(Self.twoVersionJSON)
-        let sources = try #require(item.mediaSources)
+        let sources = try #require(item.versions)
         #expect(sources.ordered(.server).map(\.id) == ["src-original", "src-transcode"])
         #expect(sources.ordered(.quality).map(\.id) == ["src-transcode", "src-original"])
         #expect(VersionSelection(order: .server).preferredSourceID(for: item) == "src-original")
@@ -100,7 +100,7 @@ struct VersionSelectionTests {
         let item = try decode(Self.twoVersionJSON)
         var pick = VersionSelection()
         #expect(pick.ordered(.server).preferredSourceID(for: item) == "src-original")
-        pick.choose(try #require(item.mediaSources?.last), for: item)
+        pick.choose(try #require(item.versions?.last), for: item)
         #expect(pick.ordered(.server).preferredSourceID(for: item) == "src-transcode")
     }
 
@@ -120,7 +120,7 @@ struct VersionSelectionTests {
     @Test func aChoiceSurvivesTheSheetAndDrivesPlayback() throws {
         let item = try decode(Self.twoVersionJSON)
         var selection = VersionSelection()
-        let picked = try #require(item.mediaSources?.first)
+        let picked = try #require(item.versions?.first)
         selection.choose(picked, for: item)
         #expect(selection.preferredSourceID(for: item) == "src-original")
         #expect(selection.resolvedSource(for: item)?.id == "src-original")
@@ -134,7 +134,7 @@ struct VersionSelectionTests {
         let movie = try decode(Self.twoVersionJSON)
         let episode = try decode(Self.otherEpisodeJSON)
         var selection = VersionSelection()
-        selection.choose(try #require(movie.mediaSources?.first), for: movie)
+        selection.choose(try #require(movie.versions?.first), for: movie)
         #expect(selection.preferredSourceID(for: episode) == "ep2-a")
         #expect(selection.resolvedSource(for: episode)?.id == "ep2-a")
     }
@@ -144,7 +144,7 @@ struct VersionSelectionTests {
     @Test func aChoiceThatTheItemNoLongerCarriesFallsBackToTheDefault() throws {
         let item = try decode(Self.twoVersionJSON)
         var selection = VersionSelection()
-        selection.choose(try #require(item.mediaSources?.first), for: item)
+        selection.choose(try #require(item.versions?.first), for: item)
 
         let unmerged = try decode(#"""
         {"Id":"movie-1","Name":"Captain America","Type":"Movie",
@@ -173,7 +173,7 @@ struct VersionSelectionTests {
     @Test func anAbsentItemPrefersNothing() throws {
         let item = try decode(Self.twoVersionJSON)
         var selection = VersionSelection()
-        selection.choose(try #require(item.mediaSources?.first), for: item)
+        selection.choose(try #require(item.versions?.first), for: item)
         #expect(selection.preferredSourceID(for: nil) == nil)
     }
 

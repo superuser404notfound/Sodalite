@@ -5,18 +5,18 @@ import Foundation
 /// tracks exist only as sidecars, exactly as when it was streamed.
 struct LocalPlaybackPlan {
     let url: URL
-    let source: PlaybackMediaSource
+    let source: MediaVersion
     let subtitleMethod: PlayMethod
-    let startTicks: Int64?
+    let startPosition: Duration?
 
     static func make(_ item: DownloadedItem, startFromBeginning: Bool) -> LocalPlaybackPlan? {
         guard let url = item.mediaURL else { return nil }
-        let position = item.manifest.progress.positionTicks
+        let position = item.manifest.progress.position
         return LocalPlaybackPlan(
             url: url,
             source: item.snapshot.source,
             subtitleMethod: item.manifest.route == .transcode ? .transcode : .directPlay,
-            startTicks: startFromBeginning || position <= 0 ? nil : position)
+            startPosition: startFromBeginning || position <= .zero ? nil : position)
     }
 }
 

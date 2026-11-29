@@ -383,6 +383,7 @@ struct FilteredGridView: View {
                     item: showPlayer ? playItem : nil,
                     startFromBeginning: true,
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

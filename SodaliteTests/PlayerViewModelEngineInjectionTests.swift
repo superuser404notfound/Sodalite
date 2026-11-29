@@ -7,13 +7,14 @@ import AetherEngine
 struct PlayerViewModelEngineInjectionTests {
     private func makeVM(engine: AetherEngine? = nil, role: SharedOutputRole = .primary) -> PlayerViewModel {
         let channel = Channel(id: "c1", name: "c1", channelNumber: nil, currentProgram: nil)
+        let recording = RecordingPlaybackService()
         return PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.engineinjection.\(UUID())")!),
-            isLiveSession: true, liveChannel: channel,
+            isLiveSession: true, liveChannel: channel, livePlayback: recording,
             engine: engine, sharedOutputRole: role)
     }
 

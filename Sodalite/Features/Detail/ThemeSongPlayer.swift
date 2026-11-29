@@ -5,12 +5,6 @@ import AetherEngine
 import UIKit
 #endif
 
-/// One theme song, ready to stream.
-struct ThemeSongTarget: Equatable, Sendable {
-    let songID: String
-    let url: URL
-}
-
 /// Where a theme song is heard. `AVThemeSongOutput` in the app, a recorder in tests.
 @MainActor
 protocol ThemeSongOutput: AnyObject {

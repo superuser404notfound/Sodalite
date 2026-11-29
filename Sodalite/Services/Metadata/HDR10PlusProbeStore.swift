@@ -68,7 +68,7 @@ final class HDR10PlusProbeStore {
     /// single-source title: reading the raw id here would have missed every answer the probe wrote
     /// under the resolved source.
     func carriesHDR10Plus(item: MediaItem, sourceID: String?) -> Bool {
-        guard let source = item.effectiveMediaSource(id: sourceID) else { return false }
+        guard let source = item.version(id: sourceID) else { return false }
         return confirmed.contains(Key(serverID: item.serverID, itemID: item.id, sourceID: source.id))
     }
 
@@ -80,11 +80,11 @@ final class HDR10PlusProbeStore {
     static func shouldProbe(item: MediaItem, sourceID: String?) -> Bool {
         guard item.kind == .movie || item.kind == .episode else { return false }
         // A disc folder has no file to open: the server would start an encode for it (Sodalite#185).
-        guard let source = item.effectiveMediaSource(id: sourceID), !source.isDiscFolder else { return false }
+        guard let source = item.version(id: sourceID), !source.isDiscFolder else { return false }
         let badges = MediaBadgeResolver.badges(
             width: item.width,
             height: item.height,
-            streams: item.effectiveMediaStreams(id: sourceID))
+            streams: item.tracks(versionID: sourceID))
         return badges.dynamicRange == .hdr10
     }
 
@@ -92,7 +92,7 @@ final class HDR10PlusProbeStore {
     /// upgrades a badge, so a source that cannot be opened simply keeps the server's answer.
     func probeIfNeeded(item: MediaItem, sourceID: String?) async {
         guard isEnabled(), Self.shouldProbe(item: item, sourceID: sourceID) else { return }
-        guard let source = item.effectiveMediaSource(id: sourceID) else { return }
+        guard let source = item.version(id: sourceID) else { return }
 
         let key = Key(serverID: item.serverID, itemID: item.id, sourceID: source.id)
         guard !answered.contains(key), !inFlight.contains(key) else { return }

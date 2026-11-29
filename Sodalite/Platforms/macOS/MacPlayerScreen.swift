@@ -71,7 +71,7 @@ struct MacPlayerScreen: View {
                     isLiveSession: viewModel.isLiveSession,
                     liveChannel: viewModel.liveChannel,
                     liveRoute: viewModel.liveRoute,
-                    liveStreamID: viewModel.activeLiveStreamID,
+                    liveStreamID: viewModel.activeLiveTuner?.rawValue,
                     playMethod: viewModel.activePlayMethod,
                     onClose: { viewModel.showStatsOverlay = false }
                 )

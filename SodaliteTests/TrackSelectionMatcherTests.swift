@@ -11,11 +11,11 @@ struct TrackSelectionMatcherTests {
 
     private func sub(index: Int, codec: String? = "subrip", lang: String? = "ger",
                      title: String? = nil, forced: Bool? = nil,
-                     external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: codec, language: lang,
+                     external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: forced,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
@@ -239,20 +239,20 @@ struct TrackSelectionMatcherTests {
 
     private func audioStream(index: Int, codec: String, lang: String? = "eng",
                              title: String? = nil, channels: Int,
-                             external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .audio, codec: codec, language: lang,
+                             external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .audio, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: channels,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
     /// BurgerMage27's file: TrueHD Atmos first, AC-3 and DTS-HD MA behind it, all English. The
     /// remembered DTS-HD track used to open as TrueHD and reload about three seconds in.
-    private var discRemux: [MediaStream] {
-        [MediaStream(index: 0, type: .video, codec: "hevc", language: nil, displayTitle: nil,
+    private var discRemux: [MediaTrack] {
+        [MediaTrack(index: 0, kind: .video, codec: "hevc", language: nil, displayTitle: nil,
                      title: nil, isDefault: nil, isForced: nil, isExternal: false, height: 2160,
-                     width: 3840, channels: nil, videoRange: nil, videoRangeType: nil,
+                     width: 3840, channels: nil, dynamicRange: nil,
                      averageFrameRate: nil, realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil),
          audioStream(index: 1, codec: "truehd", channels: 8),
          audioStream(index: 2, codec: "ac3", channels: 6),
@@ -276,10 +276,10 @@ struct TrackSelectionMatcherTests {
                                      updatedAt: Date(timeIntervalSince1970: 1))
         let streams = [sub(index: 0, lang: "eng", external: true)]
             + discRemux.map { stream in
-                MediaStream(index: stream.index + 1, type: stream.type, codec: stream.codec,
+                MediaTrack(index: stream.index + 1, kind: stream.kind, codec: stream.codec,
                             language: stream.language, displayTitle: nil, title: nil, isDefault: nil,
                             isForced: nil, isExternal: false, height: nil, width: nil,
-                            channels: stream.channels, videoRange: nil, videoRangeType: nil,
+                            channels: stream.channels, dynamicRange: nil,
                             averageFrameRate: nil, realFrameRate: nil, profile: nil, bitRate: nil,
                             dvProfile: nil)
             }
@@ -332,10 +332,10 @@ struct TrackSelectionMatcherTests {
     func audioTrackInfoUsesContainerIndex() {
         let streams = [sub(index: 0, lang: "eng", external: true)]
             + discRemux.map { stream in
-                MediaStream(index: stream.index + 1, type: stream.type, codec: stream.codec,
+                MediaTrack(index: stream.index + 1, kind: stream.kind, codec: stream.codec,
                             language: stream.language, displayTitle: nil, title: nil, isDefault: nil,
                             isForced: nil, isExternal: false, height: nil, width: nil,
-                            channels: stream.channels, videoRange: nil, videoRangeType: nil,
+                            channels: stream.channels, dynamicRange: nil,
                             averageFrameRate: nil, realFrameRate: nil, profile: nil, bitRate: nil,
                             dvProfile: nil)
             }

@@ -227,15 +227,15 @@ extension HomeRowConfig {
         isFreshInstall: Bool = false
     ) -> [HomeRowConfig] {
         let latestLibs = libraries.filter {
-            perLibraryLatestTypes.contains($0.libraryType)
+            perLibraryLatestTypes.contains($0.type)
         }
         let liveIDs = Set(latestLibs.map(\.id))
         let splitTypes = Set(
-            Dictionary(grouping: latestLibs) { $0.libraryType }
+            Dictionary(grouping: latestLibs) { $0.type }
                 .filter { $0.value.count > 1 }
                 .keys
         )
-        let splitLibs = latestLibs.filter { splitTypes.contains($0.libraryType) }
+        let splitLibs = latestLibs.filter { splitTypes.contains($0.type) }
         let splitIDs = Set(splitLibs.map(\.id))
         let hadCollectionRows = stored.contains { $0.type == .libraryLatest && $0.libraryType == .boxsets }
 

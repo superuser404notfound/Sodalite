@@ -19,11 +19,11 @@ final class GuideCategoryController {
     /// Called whenever `channelIDs` changes.
     @ObservationIgnored var onChannelsChanged: () -> Void = {}
 
-    private let service: JellyfinLiveTvServiceProtocol
+    private let service: LiveTVBackend
     private let userID: String
     private var generation = 0
 
-    init(service: JellyfinLiveTvServiceProtocol, userID: String) {
+    init(service: LiveTVBackend, userID: String) {
         self.service = service
         self.userID = userID
     }

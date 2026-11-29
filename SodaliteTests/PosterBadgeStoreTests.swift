@@ -63,7 +63,7 @@ struct PosterBadgeStoreTests {
     }
 
     @MainActor
-    private final class LibraryFake: JellyfinLibraryServiceProtocol {
+    private final class LibraryFake: LibraryBackend {
         private(set) var queries: [MediaQuery] = []
         var respond: (@MainActor (MediaQuery) throws -> Page<MediaItem>)?
 

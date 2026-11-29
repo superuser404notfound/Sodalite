@@ -21,20 +21,20 @@ import AetherEngine
 final class MusicPlaybackCoordinator {
     // Non-private because the +NowPlaying extension (separate file) accesses them.
     let engine: AetherEngine
-    private let playbackService: JellyfinPlaybackServiceProtocol
+    private let playbackService: MediaPlaybackBackend
     let imageService: ArtworkService
     private let userIDProvider: () -> String?
     /// A track from another server in a combined setup is streamed from, and reported to, its own
     /// server as that server's user (Sodalite#85). nil means the active server.
-    private let secondaryRoute: (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)?
+    private let secondaryRoute: (MediaItem) -> (service: MediaPlaybackBackend, userID: String)?
     /// Whether an item's server still takes part. A track whose server left a combined setup has no
     /// session to stream or report through, and must not fall back to the active account.
     private let isRoutable: (MediaItem) -> Bool
     /// Pins the active session for one track: the returned resolver answers with the service that
     /// session reports through, even after a profile or server switch (audit LTM-201).
-    var bindActiveReporter: () -> () -> JellyfinPlaybackServiceProtocol?
+    var bindActiveReporter: () -> () -> (any PlaybackReporting)?
     /// The current track's own reporter, bound when its load started.
-    private var reportResolver: (() -> JellyfinPlaybackServiceProtocol?)?
+    private var reportResolver: (() -> (any PlaybackReporting)?)?
 
     private(set) var queue: [MediaItem] = []
     private(set) var currentIndex: Int = 0
@@ -71,6 +71,8 @@ final class MusicPlaybackCoordinator {
 
     private var playSessionId: String?
     private var currentMediaSourceId: String?
+    /// Backs `reportSession`, rebuilt when the track, its version or its server session changes.
+    @ObservationIgnored private var currentReportSession: PlaybackSession?
     private var lastProgressReport: Date = .distantPast
     /// The single in-flight track load; each transport action cancels the previous first.
     /// loadAndPlayCurrent suspends on a network fetch before engine.load, so two rapid Next presses
@@ -105,12 +107,12 @@ final class MusicPlaybackCoordinator {
     private static let progressReportInterval: TimeInterval = 10
 
     init(engine: AetherEngine,
-         playbackService: JellyfinPlaybackServiceProtocol,
+         playbackService: MediaPlaybackBackend,
          imageService: ArtworkService,
          userIDProvider: @escaping () -> String?,
-         secondaryRoute: @escaping (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)? = { _ in nil },
+         secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
          isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
-         bindActiveReporter: (() -> () -> JellyfinPlaybackServiceProtocol?)? = nil) {
+         bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
         self.engine = engine
         self.isRoutable = isRoutable
         self.bindActiveReporter = bindActiveReporter ?? { [playbackService] in { playbackService } }
@@ -303,25 +305,25 @@ final class MusicPlaybackCoordinator {
         configureAudioSessionIfNeeded()
 
         do {
-            let info = try await playbackService.getPlaybackInfo(
+            let offer = try await playbackService.offer(PlaybackRequest(
                 itemID: item.id,
                 userID: userID,
-                profile: nil
-            )
+                capabilities: nil,
+                purpose: .music
+            ))
             // Superseded while fetching (rapid Next, stop, handoff): a newer load owns the engine + bookkeeping.
             guard generation == loadGeneration else { return }
-            guard let source = info.mediaSources.first else {
+            guard let source = offer.sources.first else {
                 LogTap.shared.note("[MusicCoordinator] no media source for \(item.name)")
                 return
             }
             currentMediaSourceId = source.id
-            playSessionId = info.playSessionId
+            playSessionId = offer.session?.rawValue
 
-            guard let url = playbackService.buildAudioStreamURL(
+            guard let url = playbackService.audioStreamURL(
                 itemID: item.id,
-                mediaSourceID: source.id,
-                container: source.container,
-                isStatic: true
+                versionID: source.id,
+                container: source.version.container
             ) else {
                 LogTap.shared.note("[MusicCoordinator] could not build audio URL for \(item.name)")
                 return
@@ -479,55 +481,47 @@ final class MusicPlaybackCoordinator {
 
     }
 
-    // MARK: - Jellyfin session reporting
+    // MARK: - Session reporting
 
-    private var positionTicks: Int64 { Int64(currentTime * 10_000_000) }
+    /// The session of the current track. Its reporter is the track's `reportResolver`, asked when a
+    /// report is made and not when it is sent, so a report already on its way stays with the account
+    /// it was made under.
+    private var reportSession: PlaybackSession? {
+        guard let item = currentItem, let mediaSourceId = currentMediaSourceId else { return nil }
+        let handle = playSessionId.map(PlaybackSessionHandle.init(rawValue:))
+        if let current = currentReportSession,
+           current.describes(itemID: item.id, versionID: mediaSourceId, handle: handle) {
+            return current
+        }
+        let session = PlaybackSession(itemID: item.id, versionID: mediaSourceId, handle: handle) { [weak self] in
+            self?.reportResolver?()
+        }
+        currentReportSession = session
+        return session
+    }
+
+    private var position: Duration { .playhead(seconds: currentTime) }
 
     private func reportStart() {
-        guard let item = currentItem, let mediaSourceId = currentMediaSourceId else { return }
-        let report = PlaybackStartReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceId,
-            playSessionId: playSessionId,
-            positionTicks: positionTicks,
-            canSeek: true,
-            playMethod: PlayMethod.directPlay,
-            audioStreamIndex: nil,
-            subtitleStreamIndex: nil
-        )
-        guard let svc = reportResolver?() else { return }
-        Task { try? await svc.reportPlaybackStart(report) }
+        guard let session = reportSession else { return }
+        let position = position
+        guard let pinned = session.pinned() else { return }
+        Task { try? await pinned.start(at: position, method: .directPlay) }
     }
 
     private func reportProgress() {
-        guard let item = currentItem, let mediaSourceId = currentMediaSourceId else { return }
-        let ticks = positionTicks
-        guard ticks > 0 else { return }
-        let report = PlaybackProgressReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceId,
-            playSessionId: playSessionId,
-            positionTicks: ticks,
-            isPaused: !isPlaying,
-            canSeek: true,
-            playMethod: PlayMethod.directPlay,
-            audioStreamIndex: nil,
-            subtitleStreamIndex: nil
-        )
-        guard let svc = reportResolver?() else { return }
-        Task { try? await svc.reportPlaybackProgress(report) }
+        guard let session = reportSession else { return }
+        let position = position
+        guard position > .zero else { return }
+        let isPaused = !isPlaying
+        guard let pinned = session.pinned() else { return }
+        Task { try? await pinned.progress(at: position, isPaused: isPaused, method: .directPlay) }
     }
 
     private func reportStopped() {
-        guard let item = currentItem, let mediaSourceId = currentMediaSourceId else { return }
-        let report = PlaybackStopReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceId,
-            playSessionId: playSessionId,
-            positionTicks: positionTicks,
-            liveStreamId: nil
-        )
-        guard let svc = reportResolver?() else { return }
-        Task { try? await svc.reportPlaybackStopped(report) }
+        guard let session = reportSession else { return }
+        let position = position
+        guard let pinned = session.pinned() else { return }
+        Task { try? await pinned.stop(at: position, method: .directPlay, liveTuner: nil) }
     }
 }

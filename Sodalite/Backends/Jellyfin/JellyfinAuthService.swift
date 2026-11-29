@@ -1,41 +1,25 @@
 import Foundation
 
-protocol JellyfinAuthServiceProtocol: Sendable {
-    func login(username: String, password: String) async throws -> JellyfinAuthResponse
-    func initiateQuickConnect() async throws -> QuickConnectInitResponse
-    func checkQuickConnect(secret: String) async throws -> Bool
-    func authenticateWithQuickConnect(secret: String) async throws -> JellyfinAuthResponse
-    func getPublicUsers() async throws -> [UserProfile]
-    /// `userID` is the profile the token belongs to. Jellyfin answers from the token alone; Emby has
-    /// no /Users/Me and needs the id.
-    func getCurrentUser(userID: String) async throws -> UserProfile
-    /// The ids of every user the server knows. On Emby, where only an admin may list users, it is
-    /// the subset of `candidateIDs` that still exists.
-    func getAllUserIDs(candidateIDs: [String]) async throws -> [String]
-    /// Ends the session the client's token belongs to, on the server. Sign out on all devices runs
-    /// it on a backend of its own that carries the profile's token.
-    func revokeCurrentSession() async throws
-}
-
-final class JellyfinAuthService: JellyfinAuthServiceProtocol {
+final class JellyfinAuthService: AuthBackend {
     private let client: JellyfinClient
 
     init(client: JellyfinClient) {
         self.client = client
     }
 
-    func login(username: String, password: String) async throws -> JellyfinAuthResponse {
+    func login(username: String, password: String) async throws -> SignedInUser {
         try await client.request(
             endpoint: JellyfinEndpoint.authenticateByName(username: username, password: password),
             responseType: JellyfinAuthResponse.self
-        )
+        ).signedInUser
     }
 
-    func initiateQuickConnect() async throws -> QuickConnectInitResponse {
-        try await client.request(
+    func initiateQuickConnect() async throws -> QuickConnectCode {
+        let response = try await client.request(
             endpoint: JellyfinEndpoint.quickConnectInitiate,
             responseType: QuickConnectInitResponse.self
         )
+        return QuickConnectCode(secret: response.secret, code: response.code)
     }
 
     func checkQuickConnect(secret: String) async throws -> Bool {
@@ -46,11 +30,11 @@ final class JellyfinAuthService: JellyfinAuthServiceProtocol {
         return response.authenticated
     }
 
-    func authenticateWithQuickConnect(secret: String) async throws -> JellyfinAuthResponse {
+    func authenticateWithQuickConnect(secret: String) async throws -> SignedInUser {
         try await client.request(
             endpoint: JellyfinEndpoint.quickConnectAuthenticate(secret: secret),
             responseType: JellyfinAuthResponse.self
-        )
+        ).signedInUser
     }
 
     /// Login-screen user list; empty when "Show users on login screen" is off (or pre-10.x), callers fall back to a manual username field.

@@ -25,9 +25,26 @@ struct FilterCacheFormatTests {
         cache.migrateAndTrim(keeping: nil)
 
         let left = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
-        #expect(left == ["v4.homeItems.serverA.user1.fresh.json"])
+        #expect(left == ["v5.homeItems.serverA.user1.fresh.json"])
         #expect(cache.homeFilterItems(filterKey: "k", identity: Self.identity) == nil)
         #expect(cache.homeFilterItems(filterKey: "fresh", identity: Self.identity)?.map(\.id) == ["fresh"])
+    }
+
+    /// Version 4 held the item's tracks, versions and chapters in Jellyfin's shapes.
+    @Test func oldFilterCacheFormatIsDiscarded() throws {
+        let directory = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("FilterCacheFormat-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = FilterCache(directory: directory)
+        cache.setHomeFilterItems([MediaItemFixture.item(id: "fresh")], filterKey: "fresh", identity: Self.identity)
+        let v4 = #"{"items":[{"id":"m","name":"M","kind":"movie","mediaStreams":[{"Index":0,"Type":"Video"}]}]}"#
+        try Data(v4.utf8).write(to: directory.appendingPathComponent("v4.homeItems.serverA.user1.k.json"))
+
+        cache.migrateAndTrim(keeping: nil)
+
+        let left = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+        #expect(left == ["v5.homeItems.serverA.user1.fresh.json"])
+        #expect(cache.homeFilterItems(filterKey: "k", identity: Self.identity) == nil)
     }
 
     /// An old-shaped body under the current name reads as a miss, never as items with gaps.
@@ -38,7 +55,7 @@ struct FilterCacheFormatTests {
         let cache = FilterCache(directory: directory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try Data(Self.jellyfinShapedEntry.utf8)
-            .write(to: directory.appendingPathComponent("v4.homeItems.serverA.user1.k.json"))
+            .write(to: directory.appendingPathComponent("v5.homeItems.serverA.user1.k.json"))
 
         #expect(cache.homeFilterItems(filterKey: "k", identity: Self.identity) == nil)
     }

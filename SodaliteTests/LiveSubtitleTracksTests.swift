@@ -29,7 +29,7 @@ struct LiveSubtitleTracksTests {
         #expect(mapped.first?.codec == "dvb_subtitle")
         #expect(mapped.first?.isForced == true)
         #expect(mapped.first?.title == "Untertitel")
-        #expect(mapped.first?.type == .subtitle)
+        #expect(mapped.first?.kind == .subtitle)
         #expect(mapped.first?.isExternal == false)
     }
 

@@ -7,10 +7,8 @@ import Testing
 /// cap truncates their continuous probe and crashes the load.
 struct ProbeBudgetTests {
 
-    private static func source(size: Int64?, path: String?) -> PlaybackMediaSource {
-        PlaybackMediaSource(id: "x", name: nil, path: path, container: "mkv", size: size, bitrate: nil,
-                            supportsDirectPlay: true, supportsDirectStream: true, supportsTranscoding: true,
-                            transcodingUrl: nil, mediaStreams: nil, liveStreamId: nil, transcodeReasons: nil)
+    private static func source(size: Int64?, path: String?) -> MediaVersion {
+        MediaVersion(id: "x", path: path, container: "mkv", size: size)
     }
     private static let sizedFile = Self.source(size: 1_000_000_000, path: "/media/movie.mkv")
 

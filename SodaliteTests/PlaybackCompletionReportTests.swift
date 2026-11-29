@@ -15,13 +15,20 @@ struct PlaybackCompletionReportTests {
     /// line, which is the reported case: a nearly full bar that never becomes a checkmark.
     private let runtime = Int64(50 * 60) * 10_000_000
 
+    /// The clamp in the ticks the server receives.
+    private func reported(playhead: Int64, runtimeTicks: Int64?, reachedEndOfContent: Bool) -> Int64 {
+        PlaybackCompletionReport.position(playhead: Duration(jellyfinTicks: playhead),
+                                          runtime: runtimeTicks.map(Duration.init(jellyfinTicks:)),
+                                          reachedEndOfContent: reachedEndOfContent).jellyfinTicks
+    }
+
     private func pct(_ value: Int64) -> Double {
         Double(value) / Double(runtime) * 100
     }
 
     @Test func advancingAtTheOutroMarkerReportsTheEpisodeAsFinished() {
         let atOutro = Int64(44 * 60) * 10_000_000   // 88%, below Jellyfin's line
-        let reported = PlaybackCompletionReport.positionTicks(
+        let reported = reported(
             playhead: atOutro, runtimeTicks: runtime, reachedEndOfContent: true)
         #expect(reported == runtime)
         #expect(pct(reported) > 90)
@@ -30,7 +37,7 @@ struct PlaybackCompletionReportTests {
     /// Without this the same playhead reports 88%, which is exactly what left the episode on the shelf.
     @Test func theSamePlayheadOutsideTheEndWindowIsReportedAsItIs() {
         let midEpisode = Int64(44 * 60) * 10_000_000
-        let reported = PlaybackCompletionReport.positionTicks(
+        let reported = reported(
             playhead: midEpisode, runtimeTicks: runtime, reachedEndOfContent: false)
         #expect(reported == midEpisode)
         #expect(pct(reported) < 90)
@@ -40,16 +47,16 @@ struct PlaybackCompletionReportTests {
     /// the viewer wanted back.
     @Test func leavingEarlyKeepsItsResumePoint() {
         let quarterIn = runtime / 4
-        #expect(PlaybackCompletionReport.positionTicks(
+        #expect(reported(
             playhead: quarterIn, runtimeTicks: runtime, reachedEndOfContent: false) == quarterIn)
     }
 
     /// No runtime means nothing to round up to, and nothing for the server to compare against either.
     @Test func noRuntimeLeavesThePlayheadAlone() {
         let playhead = Int64(42 * 60) * 10_000_000
-        #expect(PlaybackCompletionReport.positionTicks(
+        #expect(reported(
             playhead: playhead, runtimeTicks: nil, reachedEndOfContent: true) == playhead)
-        #expect(PlaybackCompletionReport.positionTicks(
+        #expect(reported(
             playhead: playhead, runtimeTicks: 0, reachedEndOfContent: true) == playhead)
     }
 
@@ -57,7 +64,7 @@ struct PlaybackCompletionReportTests {
     /// report backwards, which is the one direction it may never go.
     @Test func aPlayheadPastTheRuntimeIsNeverPulledBack() {
         let past = runtime + 30 * 10_000_000
-        #expect(PlaybackCompletionReport.positionTicks(
+        #expect(reported(
             playhead: past, runtimeTicks: runtime, reachedEndOfContent: true) == past)
     }
 

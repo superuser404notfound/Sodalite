@@ -5,10 +5,12 @@ struct LiveTVSource {
     let serverID: String
     let serverName: String
     let userID: String
-    let liveTvService: JellyfinLiveTvServiceProtocol
-    let playbackService: JellyfinPlaybackServiceProtocol
-    let itemService: JellyfinItemServiceProtocol
+    let liveTvService: LiveTVBackend
+    let playbackService: MediaPlaybackBackend
+    let itemService: ItemsBackend
     let isActive: Bool
+    /// The participant's session backend, handed to the live player for its artwork.
+    var backend: (any MediaBackend)? = nil
 }
 
 nonisolated enum LiveTVProbe {

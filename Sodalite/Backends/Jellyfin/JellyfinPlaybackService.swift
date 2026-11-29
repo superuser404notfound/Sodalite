@@ -1,89 +1,28 @@
 import Foundation
 
-/// `EpisodeCatalogQuerying` (getSeasons / getEpisodes) is inherited: the replaced-item lookup needs those
-/// two and nothing else, and a narrow face keeps it testable without the twenty methods below.
-protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
-    var baseURL: URL? { get }
-    /// Stable per-install device id, the one the auth header and the stream URLs carry. Exposed
-    /// because the tuner sweep has to tell our own session apart from every other client's (#147).
-    var deviceID: String { get }
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?) async throws -> PlaybackInfoResponse
-    /// Same request pinned to one media source, naming the audio stream a transcode should carry.
-    /// Jellyfin applies a stream index only to the source the request names, and then answers with
-    /// that source alone (Sodalite#87).
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
-    /// Live PlaybackInfo: AutoOpenLiveStream probes the stream (known codecs → DirectStream/copy, real LiveStreamId for tuner release); maxStreamingBitrate caps a transcode.
-    ///
-    /// `enableDirectPlay` is true for every ordinary tune and false only on the second pass a channel
-    /// with undecodable audio takes (#100). Jellyfin answers a DirectPlay verdict with neither a
-    /// TranscodingUrl nor a reason, so taking that verdict off the table is the only way to see what
-    /// else the server would have offered.
-    ///
-    /// `autoOpenLiveStream` false asks without opening anything: no tuner, no probe, no handle to close.
-    /// The answer carries the channel's lineup source as is, which for an M3U channel is the provider
-    /// URL in `Path`, and that is all the direct route needs (#204).
-    func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws
-    func closeLiveStream(liveStreamID: String) async throws
-    func stopActiveEncodings(playSessionID: String) async throws
-    /// Who the server thinks is playing what. The tuner sweep reads it before closing a leftover
-    /// handle, because that handle names the CHANNEL and could belong to another client by now (#147).
-    func getSessions() async throws -> [JellyfinSessionInfo]
-    func getEpisodeSegments(itemID: String) async throws -> SkipSegments
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL?
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL?
-    /// Server-rendered chapter image (from the "Chapter image extraction" task); `chapterIndex` indexes the original `Chapters` array. Nil without server/token, caller decodes a still itself.
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL?
-    /// Server-generated trickplay tile sprite (Jellyfin 10.9+ Trickplay task); a grid of thumbnails at the given rendition `width`. Nil without server/token. Present only when the server generated tiles.
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL?
-    /// Searches server subtitle provider(s); `language` is 3-letter ISO 639-2. Empty = no results, throws on missing provider plugin (404/500).
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate]
-    /// Server downloads `subtitleID` and attaches it to `itemID` as an external stream.
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws
-    /// Deletes external subtitle at `index`; needs subtitle-management rights.
-    func deleteSubtitle(itemID: String, index: Int) async throws
-    func buildTranscodeURL(relativePath: String) -> URL?
-    func buildLiveStreamFileURL(sourcePath: String) -> URL?
-    /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
-    func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
-}
-
-extension JellyfinPlaybackServiceProtocol {
-    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
-
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, profile: profile)
-    }
-}
-
-final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
+final class JellyfinPlaybackService: MediaPlaybackBackend {
     let client: JellyfinClient
 
     var baseURL: URL? { client.baseURL }
-
-    var deviceID: String { client.deviceID }
 
     init(client: JellyfinClient) {
         self.client = client
     }
 
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]? = nil) async throws -> PlaybackInfoResponse {
-        try await getPlaybackInfo(itemID: itemID, userID: userID, profile: profile,
-                                  mediaSourceID: nil, audioStreamIndex: nil)
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let profile = await Self.profile(request.capabilities, purpose: request.purpose)
+        let body = Self.vodPlaybackInfoBody(profile: profile ?? [:], mediaSourceID: request.versionID,
+                                            audioStreamIndex: request.audioTrack)
+        let response = try await postPlaybackInfo(profile: profile, body: body) { payload in
+            JellyfinEndpoint.playbackInfo(itemID: request.itemID, userID: request.userID, payload: payload)
+        }
+        return JellyfinPlaybackRoute.offer(from: response, itemID: request.itemID)
     }
 
-    func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
-                         mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
-        let body = Self.vodPlaybackInfoBody(profile: profile ?? [:], mediaSourceID: mediaSourceID,
-                                            audioStreamIndex: audioStreamIndex)
-        return try await postPlaybackInfo(profile: profile, body: body) { payload in
-            JellyfinEndpoint.playbackInfo(itemID: itemID, userID: userID, payload: payload)
-        }
+    /// No capabilities means no profile in the body, which is how music asks.
+    private static func profile(_ capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose) async -> [String: Any]? {
+        guard let capabilities else { return nil }
+        return await DirectPlayProfile.deviceProfile(capabilities, purpose: purpose)
     }
 
     /// The VOD body: the rung travels as the top-level `MaxStreamingBitrate` too (Sodalite#87), and
@@ -102,7 +41,18 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         return body
     }
 
-    func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]? = nil, maxStreamingBitrate: Int, enableDirectPlay: Bool = true, autoOpenLiveStream: Bool = true) async throws -> PlaybackInfoResponse {
+    /// Live PlaybackInfo, for the Live TV service: AutoOpenLiveStream probes the stream (known codecs → DirectStream/copy, real LiveStreamId for tuner release); maxStreamingBitrate caps a transcode.
+    ///
+    /// `enableDirectPlay` is true for every ordinary tune and false only on the second pass a channel
+    /// with undecodable audio takes (#100). Jellyfin answers a DirectPlay verdict with neither a
+    /// TranscodingUrl nor a reason, so taking that verdict off the table is the only way to see what
+    /// else the server would have offered.
+    ///
+    /// `autoOpenLiveStream` false asks without opening anything: no tuner, no probe, no handle to close.
+    /// The answer carries the channel's lineup source as is, which for an M3U channel is the provider
+    /// URL in `Path`, and that is all the direct route needs (#204).
+    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool = true, autoOpenLiveStream: Bool = true) async throws -> PlaybackInfoResponse {
+        let profile = await Self.profile(capabilities, purpose: purpose)
         let body = Self.playbackInfoBody(profile: profile ?? [:], maxStreamingBitrate: nil,
                                          enableDirectPlay: enableDirectPlay)
         return try await postPlaybackInfo(profile: profile, body: body) { payload in
@@ -141,7 +91,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     ) async throws -> PlaybackInfoResponse {
         let baseURL = try await client.admittedBaseURL()
 
-        // Caller picks the profile (DirectPlayProfile.current() touches UIScreen, must run on the main actor); empty fallback shouldn't happen in practice.
+        // The profile is built on the main actor (it reads the screen); empty fallback shouldn't happen in practice.
         let deviceProfile = profile ?? [:]
 
         #if DEBUG
@@ -189,8 +139,8 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         }
     }
 
-    func reportPlaybackStart(_ report: PlaybackStartReport) async throws {
-        var report = report
+    func reportStart(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackStartDTO(event)
         if report.playSessionId == nil, client.serverKind == .emby {
             Self.embyFallbackSessions[report.itemId] = UUID().uuidString.prefix(8).lowercased()
         }
@@ -200,16 +150,16 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {
-        var report = report
+    func reportProgress(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackProgressDTO(event)
         report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionProgress(report: report)
         )
     }
 
-    func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {
-        var report = report
+    func reportStop(_ event: PlaybackEvent) async throws {
+        var report = JellyfinPlaybackStopDTO(event)
         report.playSessionId = sessionID(report.playSessionId, itemID: report.itemId)
         try await client.request(
             endpoint: JellyfinEndpoint.sessionStopped(report: report)
@@ -235,24 +185,11 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         return start.map { "\(base)-\($0)" } ?? base
     }
 
-    func closeLiveStream(liveStreamID: String) async throws {
-        try await client.request(
-            endpoint: JellyfinEndpoint.closeLiveStream(liveStreamID: liveStreamID)
-        )
-    }
-
-    func getSessions() async throws -> [JellyfinSessionInfo] {
-        try await client.request(
-            endpoint: JellyfinEndpoint.sessions,
-            responseType: [JellyfinSessionInfo].self
-        )
-    }
-
     /// Kill the transcode + its output for this device/play-session. A lost stop report otherwise keeps ffmpeg growing stream.ts until the disk fills, so every teardown fires this.
-    func stopActiveEncodings(playSessionID: String) async throws {
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws {
         try await client.request(
             endpoint: JellyfinEndpoint.stopActiveEncodings(
-                deviceID: client.deviceID, playSessionID: playSessionID)
+                deviceID: client.deviceID, playSessionID: session.rawValue)
         )
     }
 
@@ -321,12 +258,12 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        buildMediaStreamURL(pathPrefix: "Videos", itemID: itemID, mediaSourceID: mediaSourceID, container: container, defaultExt: "mp4", isStatic: isStatic)
+    func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+        buildMediaStreamURL(pathPrefix: "Videos", itemID: itemID, mediaSourceID: versionID, container: container, defaultExt: "mp4", isStatic: isStatic)
     }
 
-    func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
-        buildMediaStreamURL(pathPrefix: "Audio", itemID: itemID, mediaSourceID: mediaSourceID, container: container, defaultExt: "mp3", isStatic: isStatic)
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? {
+        buildMediaStreamURL(pathPrefix: "Audio", itemID: itemID, mediaSourceID: versionID, container: container, defaultExt: "mp3", isStatic: true)
     }
 
     private func buildMediaStreamURL(pathPrefix: String, itemID: String, mediaSourceID: String, container: String?, defaultExt: String, isStatic: Bool) -> URL? {
@@ -352,10 +289,11 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         JellyfinTokenQuery.items(token)
     }
 
-    func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? {
+    /// The track's Jellyfin stream index goes in the path.
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
         guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
         let fmt = Self.subtitleRouteFormat(forCodec: format)
-        let path = "/Videos/\(itemID)/\(mediaSourceID)/Subtitles/\(streamIndex)/0/Stream.\(fmt)"
+        let path = "/Videos/\(itemID)/\(versionID)/Subtitles/\(track.index)/0/Stream.\(fmt)"
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
         components?.queryItems = Self.tokenQueryItems(token)
         return components?.url
@@ -372,20 +310,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         }
     }
 
-    func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? {
-        guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
-        let path = "/Items/\(itemID)/Images/Chapter/\(chapterIndex)"
-        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
-        components?.queryItems = [
-            // `tag` selects the render and doubles as a cache key (task re-run invalidates it).
-            URLQueryItem(name: "tag", value: imageTag),
-            URLQueryItem(name: "maxWidth", value: String(maxWidth)),
-            URLQueryItem(name: "quality", value: "90"),
-        ] + Self.tokenQueryItems(token)
-        return components?.url
-    }
-
-    func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
+    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
         guard let baseURL = client.baseURL, let token = client.verifiedAccessToken else { return nil }
         let path = "/Videos/\(itemID)/Trickplay/\(width)/\(tileIndex).jpg"
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: true)
@@ -393,20 +318,23 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         return components?.url
     }
 
-    func buildTranscodeURL(relativePath: String) -> URL? {
-        guard let baseURL = client.baseURL else { return nil }
-        // TranscodingUrl is a path+query WITHOUT the server base path; URL(string:relativeTo:) would anchor at host root and drop a reverse-proxy subpath like "/jellyfin" (404). Splice onto the base components instead. String-assembled (NOT the percentEncoded setters, which fatalError on invalid chars and TranscodingUrl is server-controlled); URL(string:) returns nil instead.
-        let trimmed = relativePath.hasPrefix("/") ? relativePath : "/\(relativePath)"
-        guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: true) else {
-            return nil
-        }
-        let encodedBasePath = components.percentEncodedPath
-        let basePath = encodedBasePath.hasSuffix("/") ? String(encodedBasePath.dropLast()) : encodedBasePath
-        components.percentEncodedPath = ""
-        components.percentEncodedQuery = nil
-        guard let root = components.url?.absoluteString else { return nil }
-        let rootBase = root.hasSuffix("/") ? String(root.dropLast()) : root
-        return URL(string: rootBase + basePath + trimmed)
+    /// nil until the address proved itself. A TranscodingUrl carries the server's `ApiKey`, and the
+    /// tuner file URL built on top of it carries our token (audit NET-201).
+    func transcodeURL(relativePath: String) -> URL? {
+        guard let baseURL = client.verifiedBaseURL else { return nil }
+        return JellyfinPlaybackRoute.spliced(relativePath: relativePath, onto: baseURL)
+    }
+
+    func route(for source: OfferedSource) -> PlaybackRoute? {
+        JellyfinPlaybackRoute.route(source.recipe, using: self)
+    }
+
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        JellyfinPlaybackRoute.offeredTranscodePath(source.recipe.transcodePath).flatMap { transcodeURL(relativePath: $0) }
+    }
+
+    func awaitRouteProof() async throws {
+        _ = try await client.admittedBaseURL()
     }
 
     /// Direct read of a tuner-backed live channel's own buffered stream (Sodalite#70).
@@ -425,20 +353,22 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     /// server-relative part only and re-anchor it on the URL we are actually connected on, subpath and
     /// all. The token rides along so the request correlates in server logs and survives the route
     /// gaining an authorization policy later; the route ignores it today.
-    func buildLiveStreamFileURL(sourcePath: String) -> URL? {
-        guard var relative = Self.liveStreamFileRelativePath(fromSourcePath: sourcePath) else { return nil }
+    ///
+    /// `relativePath` is the server-relative part `liveStreamFileRelativePath` cut out.
+    func buildLiveStreamFileURL(relativePath: String) -> URL? {
+        var relative = relativePath
         if let token = client.verifiedAccessToken {
             let query = JellyfinTokenQuery.queryString(token)
             relative += (relative.contains("?") ? "&" : "?") + query
         }
-        return buildTranscodeURL(relativePath: relative)
+        return transcodeURL(relativePath: relative)
     }
 
     /// The server-relative `/LiveTv/LiveStreamFiles/{streamId}/stream.{ext}` part of a live
     /// `MediaSource.Path`, or nil when the path is not that route. Other tuner hosts put a provider
     /// URL, a local file path or nothing at all in `Path`, and none of those may be handed to the live
     /// loader as though it were Jellyfin's own. Matching from `/LiveTv/` onward rather than on a prefix
-    /// also drops whatever base path the server's local URL carries, since `buildTranscodeURL` splices
+    /// also drops whatever base path the server's local URL carries, since `transcodeURL(relativePath:)` splices
     /// ours back on.
     static func liveStreamFileRelativePath(fromSourcePath path: String) -> String? {
         guard let components = URLComponents(string: path),

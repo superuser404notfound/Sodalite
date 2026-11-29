@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct CursorPagingTests {
     /// Serves three pages linked by cursor and refuses to answer an offset.
-    final class CursorLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
+    final class CursorLibrary: LibraryBackend, @unchecked Sendable {
         var requests: [PageRequest] = []
         private let pages: [String: (ids: [String], next: String?)] = [
             "": (["a", "b"], "p2"),
@@ -41,16 +41,17 @@ struct CursorPagingTests {
             caps.letterIndex = false
             return caps
         }
-        var library: JellyfinLibraryServiceProtocol { cursorLibrary }
-        var items: JellyfinItemServiceProtocol { inner.items }
-        var playback: JellyfinPlaybackServiceProtocol { inner.playback }
-        var liveTV: JellyfinLiveTvServiceProtocol? { nil }
-        var music: JellyfinMusicServiceProtocol? { nil }
-        var auth: JellyfinAuthServiceProtocol { inner.auth }
-        var themeSongs: JellyfinThemeSongServiceProtocol? { nil }
+        var library: LibraryBackend { cursorLibrary }
+        var items: ItemsBackend { inner.items }
+        var playback: MediaPlaybackBackend { inner.playback }
+        var liveTV: LiveTVBackend? { nil }
+        var music: MusicBackend? { nil }
+        var auth: AuthBackend { inner.auth }
+        var themeSongs: ThemeSongBackend? { nil }
         var baseURL: URL? { nil }
         func imageAuthorization() -> ImageAuthorization? { nil }
         func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? { nil }
+        func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? { nil }
     }
 
     private let gridQuery = MediaQuery(parent: "lib", kinds: [.movie], page: .first(2), fields: .row)

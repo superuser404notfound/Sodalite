@@ -5,7 +5,7 @@ struct MusicSource {
     let serverID: String
     let serverName: String
     let userID: String
-    let musicService: JellyfinMusicServiceProtocol
+    let musicService: MusicBackend
     let isActive: Bool
 }
 

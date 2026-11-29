@@ -32,8 +32,8 @@ extension JellyfinItemDTO {
             userState: userData.map(UserState.init(jellyfin:)),
             width: width,
             height: height,
-            mediaStreams: mediaStreams,
-            mediaSources: mediaSources,
+            tracks: mediaStreams?.map { $0.toMediaTrack() },
+            versions: mediaSources?.map { $0.toMediaVersion() },
             people: people?.map(Person.init(jellyfin:)),
             // Every reader shows the name; a studio Jellyfin sent without an id keeps an empty one.
             studios: studios?.map { NamedItem(id: $0.id ?? "", name: $0.name) },
@@ -51,8 +51,8 @@ extension JellyfinItemDTO {
             specialFeatureCount: specialFeatureCount,
             remoteTrailers: remoteTrailers,
             externalIDs: externalIDs,
-            chapters: chapters,
-            trickplay: trickplay,
+            chapters: chapters?.toChapters(itemID: id),
+            trickplay: jellyfinTrickplayRenditions(trickplay),
             albumArtist: albumArtist,
             artists: artists,
             albumId: albumId,
@@ -162,5 +162,12 @@ nonisolated struct JellyfinItemsResponseDTO: Decodable, Sendable {
 
     var neutral: Page<MediaItem> {
         Page(items: items.map { $0.toMediaItem() }, total: totalRecordCount)
+    }
+}
+
+extension MediaLibrary {
+    /// A user view off `/UserViews`, which answers with items.
+    init(view item: JellyfinItemDTO) {
+        self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
     }
 }

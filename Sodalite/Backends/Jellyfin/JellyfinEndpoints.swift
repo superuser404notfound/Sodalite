@@ -69,12 +69,12 @@ enum JellyfinEndpoint: APIEndpoint {
     /// `StreamType` (Audio or Subtitle).
     case embyFacet(facet: EmbyFacet, userID: String, scope: FacetScope)
 
-    // PlaybackInfo body is the DeviceProfile dict (DirectPlayProfile [String: Any]) bridged through JSONValue for the Encodable body path.
+    // PlaybackInfo body is the DeviceProfile dict (built by DirectPlayProfile from PlaybackCapabilities) bridged through JSONValue for the Encodable body path.
     case playbackInfo(itemID: String, userID: String, payload: JSONValue)
     case livePlaybackInfo(itemID: String, userID: String, maxStreamingBitrate: Int, payload: JSONValue, autoOpen: Bool)
-    case sessionPlaying(report: PlaybackStartReport)
-    case sessionProgress(report: PlaybackProgressReport)
-    case sessionStopped(report: PlaybackStopReport)
+    case sessionPlaying(report: JellyfinPlaybackStartDTO)
+    case sessionProgress(report: JellyfinPlaybackProgressDTO)
+    case sessionStopped(report: JellyfinPlaybackStopDTO)
 
     // Favorites
     case markFavorite(userID: String, itemID: String)

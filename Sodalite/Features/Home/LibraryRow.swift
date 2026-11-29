@@ -99,7 +99,7 @@ private struct LibraryTile: View {
         case .series: return HomeRowType.allSeries.systemImage
         default: break
         }
-        return switch library.libraryType {
+        return switch library.type {
         case .movies: "film"
         case .tvshows: "tv"
         case .homevideos: "video"

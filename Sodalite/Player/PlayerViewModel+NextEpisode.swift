@@ -131,17 +131,17 @@ extension PlayerViewModel {
         // Read once, before the await: a rung picked while this is in flight must not relabel a
         // response fetched at the old cap.
         let quality = effectiveStreamingQuality
-        guard let info = try? await playbackService.getPlaybackInfo(
+        guard let offer = try? await playbackService.offer(PlaybackRequest(
             itemID: next.id, userID: userID,
-            profile: DirectPlayProfile.current(maxStreamingBitrate: quality.maxStreamingBitrate)
-        ) else { return }
+            capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), purpose: .stream
+        )) else { return }
         // Minutes pass at most, but the successor can still move underneath this: an episode picked
         // from the season list replaces it, and a response naming the old one would then put its
         // source id under the new item's path, which the server answers with a 400 (Sodalite#71).
         guard nextEpisode?.id == next.id else { return }
-        cachedPlaybackInfo = PrefetchedPlaybackInfo(itemID: next.id, quality: quality, response: info)
-        guard let source = PlaybackStreamSelection.defaultSource(in: info) else { return }
-        await PlaybackStreamSelection.warm(itemID: next.id, source: source, using: playbackService)
+        cachedPlaybackInfo = PrefetchedPlaybackInfo(itemID: next.id, quality: quality, offer: offer)
+        guard let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
+        await PlaybackStreamSelection.warm(source, using: playbackService)
     }
 
     /// Starts the auto-advance timer. `from` is always clock-derived (`NextEpisodePolicy.countdownStart`),
@@ -238,7 +238,7 @@ extension PlayerViewModel {
         cancellables.removeAll()
 
         // The shared close: Trakt stop, notification, shelf refresh and encode kill, fire-and-forget so a slow server cannot stall the switch (DrHurt #12).
-        makeServerSessionClose(positionTicks: completionAwarePositionTicks, refreshesShelf: false)()
+        makeServerSessionClose(position: completionAwarePosition, refreshesShelf: false)()
 
         // Do NOT call player.stop(): a full stop tears down the native AVPlayer, and AVKit fails to re-register its Now-Playing session against a swapped player, blanking the CC widget (issue #15). engine.load(newURL) reloads in place, preserving the AVPlayer across the seam.
         LogTap.shared.note("[NextEp] reload_in_place (no engine stop)")
@@ -272,6 +272,8 @@ extension PlayerViewModel {
         stopPictureAreaScan()
         if pictureAreaScanState == .scanning { pictureAreaScanState = .idle }
         pictureChoiceCarries = !scope.isItemSwitch
+        // Every scope can bring a new play session id, and the reports must not ride the old one.
+        currentPlaybackSession = nil
         guard case .itemSwitch(let newItem) = scope else { return }
 
         item = newItem
@@ -327,7 +329,7 @@ extension PlayerViewModel {
         remainingSeconds = 0
         remainingSampledAt = nil
         lastDisplayedSecond = -1
-        resumePositionTicks = 0
+        resumePosition = .zero
         resumeOverrideSeconds = nil
         outageResumeSeconds = nil
         serverConfirmedUnreachable = false
@@ -436,7 +438,7 @@ extension PlayerViewModel {
         cancellables.removeAll()
 
         // The shared close: Trakt stop, notification, shelf refresh and encode kill, fire-and-forget so a slow server cannot stall the switch (DrHurt #12).
-        makeServerSessionClose(positionTicks: completionAwarePositionTicks, refreshesShelf: false)()
+        makeServerSessionClose(position: completionAwarePosition, refreshesShelf: false)()
 
         // No player.stop() (mirrors playNextEpisode): engine.load(newURL) reloads in place so AVKit's Now-Playing session survives the seam (issue #15).
         resetSessionState(.itemSwitch(to: target))

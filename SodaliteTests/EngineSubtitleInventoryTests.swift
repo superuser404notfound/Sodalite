@@ -8,13 +8,13 @@ import AetherEngine
 @MainActor
 struct EngineSubtitleInventoryTests {
 
-    private func stream(index: Int, type: MediaStreamType = .subtitle, external: Bool = false,
+    private func stream(index: Int, type: TrackKind = .subtitle, external: Bool = false,
                         codec: String? = "subrip", lang: String? = "eng",
-                        title: String? = nil) -> MediaStream {
-        MediaStream(index: index, type: type, codec: codec, language: lang,
+                        title: String? = nil) -> MediaTrack {
+        MediaTrack(index: index, kind: type, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

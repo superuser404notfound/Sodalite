@@ -3,8 +3,8 @@ import Foundation
 /// Serializes our live-stream opens against our own pending closes, process-wide.
 ///
 /// Jellyfin keys an open live stream by CHANNEL, not by tuner instance. `LiveTvMediaSourceProvider`
-/// sets `LiveStreamId = md5(serviceTypeName) + "_" + MediaSource.Id`, and a tuner host's
-/// `MediaSource.Id` is derived from the profile, the channel and the tuner URL
+/// sets `LiveStreamId = md5(serviceTypeName) + "_" + MediaSourceInfo.Id`, and a tuner host's
+/// `MediaSourceInfo.Id` is derived from the profile, the channel and the tuner URL
 /// (`HdHomerunHost.GetMediaSource`: `native_<md5 channel>_<md5 url>`), so it is the same string for
 /// every tune of that channel. `MediaSourceManager.OpenLiveStreamInternal` then does a plain
 /// `_openStreams[mediaSource.LiveStreamId] = liveStream`, and `CloseLiveStream` looks the id up in
@@ -112,7 +112,7 @@ final class LiveTunerGate {
 
 /// How a tune's wait for its PlaybackInfo ended.
 enum TunerOpenOutcome: Sendable {
-    case answered(Result<PlaybackInfoResponse, Error>)
+    case answered(Result<PlaybackOffer, Error>)
     case superseded
 }
 

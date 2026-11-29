@@ -55,7 +55,7 @@ struct LiveChannelLoadingTests {
 
 /// Default filter: one short page of three "d" channels, optionally held until released. Favorites: two
 /// "f" channels. The one-item radio probe gets nothing.
-private final class ChannelStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class ChannelStub: LiveTVBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var gateArmed: Bool
     private var gate: CheckedContinuation<Void, Never>?
@@ -159,7 +159,7 @@ struct LiveChannelRecoveryTests {
     }
 }
 
-private final class RecoveryStub: JellyfinLiveTvServiceProtocol, @unchecked Sendable {
+private final class RecoveryStub: LiveTVBackend, @unchecked Sendable {
     var failNext = false
     private(set) var pageRequests = 0
 

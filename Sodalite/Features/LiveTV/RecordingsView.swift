@@ -62,6 +62,7 @@ struct RecordingsView: View {
                     item: playerItem,
                     startFromBeginning: false,
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

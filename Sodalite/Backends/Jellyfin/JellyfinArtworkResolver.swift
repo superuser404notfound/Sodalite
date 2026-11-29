@@ -38,17 +38,45 @@ nonisolated enum JellyfinArtworkResolver {
             guard let tag else { return nil }
             return buildURL(base: base, path: "/Users/\(id)/Images/Primary",
                             tag: tag, maxWidth: maxWidth, maxHeight: maxHeight, token: token)
+        case .chapter(let itemID, let index, let tag):
+            return chapterURL(itemID: itemID, index: index, tag: tag, base: base, token: token, maxWidth: maxWidth)
         case .url(let url, _):
             return url
         }
     }
 
+    /// Built the way the player always built it. The path is appended to the address and the query
+    /// goes through `URLComponents`, not the hand-assembled query the other images use. Like that
+    /// builder it answers nil without a token, and it never built one without a width.
+    private static func chapterURL(itemID: String, index: Int, tag: String, base: URL, token: String?,
+                                   maxWidth: Int?) -> URL? {
+        guard let token, let maxWidth else { return nil }
+        var components = URLComponents(url: base.appendingPathComponent("/Items/\(itemID)/Images/Chapter/\(index)"),
+                                       resolvingAgainstBaseURL: true)
+        components?.queryItems = [
+            // `tag` selects the render and doubles as a cache key (task re-run invalidates it).
+            URLQueryItem(name: "tag", value: tag),
+            URLQueryItem(name: "maxWidth", value: String(maxWidth)),
+            URLQueryItem(name: "quality", value: "90"),
+        ] + JellyfinTokenQuery.items(token)
+        return components?.url
+    }
+
     /// The player builds its artwork at its own quality, without a token, and from the address as
-    /// written, so a trailing slash stays. Only item images with a tag, which is all it ever asks for.
-    static func playerURL(for ref: ArtworkRef?, base: String, maxWidth: Int, quality: Int) -> URL? {
-        guard case .item(let id, let slot, let index, let tag?)? = ref else { return nil }
+    /// written, so a trailing slash stays. Only item images. Without `allowsTagless` a tag is
+    /// required, which is all the player asks for. With it the query puts the tag last, the order
+    /// the Now Playing series poster always sent, and drops it when there is none.
+    static func playerURL(for ref: ArtworkRef?, base: String, maxWidth: Int, quality: Int,
+                          allowsTagless: Bool = false) -> URL? {
+        guard case .item(let id, let slot, let index, let tag)? = ref else { return nil }
         let suffix = index.map { $0 > 0 ? "/\($0)" : "" } ?? ""
-        return URL(string: "\(base)/Items/\(id)/Images/\(ImageType(slot).rawValue)\(suffix)?tag=\(tag)&maxWidth=\(maxWidth)&quality=\(quality)")
+        let path = "\(base)/Items/\(id)/Images/\(ImageType(slot).rawValue)\(suffix)"
+        if allowsTagless {
+            let tagParam = tag.map { "&tag=\($0)" } ?? ""
+            return URL(string: "\(path)?maxWidth=\(maxWidth)&quality=\(quality)\(tagParam)")
+        }
+        guard let tag else { return nil }
+        return URL(string: "\(path)?tag=\(tag)&maxWidth=\(maxWidth)&quality=\(quality)")
     }
 
     /// Manual concat (not "\(base)") so a trailing-slash baseURL doesn't double-slash (some proxies reject it); threads the token through both `api_key` (classic) and `ApiKey` (10.9+) for version coverage.
@@ -72,26 +100,5 @@ nonisolated enum JellyfinArtworkResolver {
             queryItems.append(JellyfinTokenQuery.queryString(token))
         }
         return URL(string: baseString + path + "?" + queryItems.joined(separator: "&"))
-    }
-}
-
-extension MediaLibrary {
-    /// A library as a Jellyfin user view describes it.
-    init(id: String, name: String, collectionType: String?, artwork: ArtworkSet = ArtworkSet(), serverID: String? = nil) {
-        self.init(
-            id: id, name: name,
-            type: collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) ?? .unknown,
-            collectionType: collectionType, artwork: artwork, serverID: serverID)
-    }
-
-    /// A library the app makes up itself (the All tiles, a collection shelf's grid).
-    init(id: String, name: String, type: LibraryType, artwork: ArtworkSet = ArtworkSet(), serverID: String? = nil) {
-        self.init(id: id, name: name, type: type, collectionType: type.jellyfinCollectionType,
-                  artwork: artwork, serverID: serverID)
-    }
-
-    /// A user view off `/UserViews`, which answers with items.
-    init(view item: JellyfinItemDTO) {
-        self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
     }
 }

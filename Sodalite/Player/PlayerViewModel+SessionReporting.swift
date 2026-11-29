@@ -4,23 +4,42 @@ import AetherEngine
 extension PlayerViewModel {
 
     /// Sodalite#81: every position the server would get also lands in the manifest, online or not.
-    func recordLocalProgress(positionTicks: Int64, played: Bool) {
-        guard let local = localDownload, let store = downloadStore, positionTicks > 0 || played else { return }
+    func recordLocalProgress(position: Duration, played: Bool) {
+        guard let local = localDownload, let store = downloadStore, position > .zero || played else { return }
         let now = Date()
         try? store.update(itemID: local.id) {
-            $0.progress.positionTicks = played ? 0 : positionTicks
+            $0.progress.position = played ? .zero : position
             $0.progress.played = $0.progress.played || played
             $0.progress.lastPlayed = now
         }
     }
 
-    /// Position in Jellyfin ticks from playbackTime (survives player.stop(),
-    /// unlike player.currentTime). Falls back to resumePositionTicks only when
-    /// playbackTime == 0; NOT max(ticks, resumePositionTicks), which clamped a
+    /// Position from playbackTime (survives player.stop(), unlike player.currentTime). Falls back to
+    /// resumePosition only when playbackTime == 0; NOT max(playhead, resumePosition), which clamped a
     /// rewind past the resume point back up so Jellyfin never recorded it.
-    var currentPositionTicks: Int64 {
-        let ticks = Int64(playbackTime * 10_000_000)
-        return ticks > 0 ? ticks : resumePositionTicks
+    var currentPosition: Duration {
+        Self.reportedPosition(playbackTime: playbackTime, resume: resumePosition)
+    }
+
+    nonisolated static func reportedPosition(playbackTime: Double, resume: Duration) -> Duration {
+        let playhead = Duration.playhead(seconds: playbackTime)
+        return playhead > .zero ? playhead : resume
+    }
+
+    /// The session the reports of what plays now belong to. Kept while item, version and server
+    /// session stay, rebuilt when one of them changes. Start and progress ask `playbackService`
+    /// when they are made, as they always did.
+    var playbackSession: PlaybackSession {
+        let handle = playSessionID.map(PlaybackSessionHandle.init(rawValue:))
+        if let current = currentPlaybackSession,
+           current.describes(itemID: item.id, versionID: mediaSourceID, handle: handle) {
+            return current
+        }
+        let session = PlaybackSession(itemID: item.id, versionID: mediaSourceID, handle: handle) { [weak self] in
+            self?.playbackService
+        }
+        currentPlaybackSession = session
+        return session
     }
 
     /// The playhead sits where the episode is over as far as the viewer is concerned: at or past the
@@ -37,16 +56,16 @@ extension PlayerViewModel {
     /// What a stop report should carry, given where the playhead is. See `PlaybackCompletionReport`:
     /// Jellyfin files an item as played from this number alone, and an outro marker on a show with
     /// minutes of credits sits below the line it compares against.
-    var completionAwarePositionTicks: Int64 {
-        PlaybackCompletionReport.positionTicks(
-            playhead: currentPositionTicks,
-            runtimeTicks: item.runtime?.jellyfinTicks,
+    var completionAwarePosition: Duration {
+        PlaybackCompletionReport.position(
+            playhead: currentPosition,
+            runtime: item.runtime,
             reachedEndOfContent: hasReachedEndOfContent
         )
     }
 
     /// Trakt sees the same session the server does: start, pause and stop, never live TV.
-    func traktScrobble(_ action: TraktEndpoint.ScrobbleAction, positionTicks: Int64) {
+    func traktScrobble(_ action: TraktEndpoint.ScrobbleAction, position: Duration) {
         guard !isLiveSession else { return }
         if action == .stop {
             guard traktScrobbleState?.itemID == item.id else { return }
@@ -55,27 +74,17 @@ extension PlayerViewModel {
             traktScrobbleState = (item.id, action == .start)
         }
         let trakt = DependencyContainer.shared.trakt
-        trakt.scrobble(action, item: item, positionTicks: positionTicks)
+        trakt.scrobble(action, item: item, position: position)
         if action == .stop { trakt.syncAfterPlayback() }
     }
 
     func reportStart() async {
         guard !hasReportedStart else { return }
         hasReportedStart = true
-        let ticks = currentPositionTicks
-        traktScrobble(.start, positionTicks: ticks)
-        let report = PlaybackStartReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceID,
-            playSessionId: playSessionID,
-            positionTicks: ticks,
-            canSeek: true,
-            playMethod: activePlayMethod,
-            audioStreamIndex: nil,
-            subtitleStreamIndex: nil
-        )
+        let position = currentPosition
+        traktScrobble(.start, position: position)
         do {
-            try await playbackService.reportPlaybackStart(report)
+            try await playbackSession.start(at: position, method: activePlayMethod)
         } catch {
             #if DEBUG
             print("[SessionReport] Start FAILED: \(error)")
@@ -90,25 +99,14 @@ extension PlayerViewModel {
         // The item is the movie while a pre-roll plays, and nothing about the movie happened yet.
         guard !isPlayingPreroll else { return }
         guard whileHeld || !progressReportsHeldForSuspension || isPlaying else { return }
-        let ticks = currentPositionTicks
-        guard ticks > 0 || allowsZero else { return } // Don't report position 0
-        recordLocalProgress(positionTicks: ticks, played: false)
+        let position = currentPosition
+        guard position > .zero || allowsZero else { return } // Don't report position 0
+        recordLocalProgress(position: position, played: false)
         if hasReportedStart, let state = traktScrobbleState, state.itemID == item.id, state.playing != isPlaying {
-            traktScrobble(isPlaying ? .start : .pause, positionTicks: ticks)
+            traktScrobble(isPlaying ? .start : .pause, position: position)
         }
-        let report = PlaybackProgressReport(
-            itemId: item.id,
-            mediaSourceId: mediaSourceID,
-            playSessionId: playSessionID,
-            positionTicks: ticks,
-            isPaused: !isPlaying,
-            canSeek: true,
-            playMethod: activePlayMethod,
-            audioStreamIndex: nil,
-            subtitleStreamIndex: nil
-        )
         do {
-            try await playbackService.reportPlaybackProgress(report)
+            try await playbackSession.progress(at: position, isPaused: !isPlaying, method: activePlayMethod)
         } catch {
             #if DEBUG
             print("[SessionReport] Progress FAILED: \(error)")
@@ -118,18 +116,19 @@ extension PlayerViewModel {
 
     /// Sends one stop report and tells the rest of the app about it. Every session close ends here
     /// (audit PCORE-R201), so the notification shape and the shelf refresh cannot drift again.
+    /// `session` is already pinned to the reporter the stop goes through.
     @MainActor static func deliverStop(
-        _ report: PlaybackStopReport, seriesID: String?, serverID: String?,
-        service: JellyfinPlaybackServiceProtocol, refreshesShelf: Bool = true
+        _ session: PlaybackSession, at position: Duration, method: PlayMethod?, liveTuner: LiveTunerHandle?,
+        seriesID: String?, serverID: String?, refreshesShelf: Bool = true
     ) async {
         do {
-            try await service.reportPlaybackStopped(report)
+            try await session.stop(at: position, method: method, liveTuner: liveTuner)
             // Payload lets detail/Home patch this item's resume position in
             // place, race-free, instead of re-fetching (issue #24). The series and server ids let Home
             // bring a hidden show back and name the right server on a combined Home.
             var userInfo: [String: Any] = [
-                PlaybackProgressKey.itemID: report.itemId,
-                PlaybackProgressKey.positionTicks: report.positionTicks
+                PlaybackProgressKey.itemID: session.itemID,
+                PlaybackProgressKey.position: position
             ]
             userInfo[PlaybackProgressKey.seriesID] = seriesID
             userInfo[PlaybackProgressKey.serverID] = serverID
@@ -184,7 +183,7 @@ extension PlayerViewModel {
     /// Sodalite#184: asks the server whether another client played this item while the session was
     /// suspended. nil when there is no answer in time: a television that just woke may not have its
     /// network back yet, and the viewer is looking at the player while this runs.
-    func serverMovedOnWhileSuspended(since suspendedAt: Date, positionTicks: Int64) async -> Bool? {
+    func serverMovedOnWhileSuspended(since suspendedAt: Date, position: Duration) async -> Bool? {
         guard let service = itemService as? UserItemDataServing else { return nil }
         let itemID = item.id
         let userID = userID
@@ -200,6 +199,6 @@ extension PlayerViewModel {
         }
         guard let server else { return nil }
         return SuspendedSessionReturn.serverMovedOn(server: server, suspendedAt: suspendedAt,
-                                                    positionTicks: positionTicks)
+                                                    position: position)
     }
 }

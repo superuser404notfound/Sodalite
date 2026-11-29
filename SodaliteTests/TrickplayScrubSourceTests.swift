@@ -6,9 +6,9 @@ import ImageIO
 
 struct TrickplayScrubSourceTests {
     private func tileSet() -> TrickplayTileSet? {
-        let info = TrickplayInfo(width: 320, height: 180, tileWidth: 10, tileHeight: 10,
+        let info = JellyfinTrickplayDTO(width: 320, height: 180, tileWidth: 10, tileHeight: 10,
                                  thumbnailCount: 100, interval: 10000, bandwidth: nil)
-        return TrickplayTileSet(trickplay: ["s": ["320": info]], mediaSourceID: "s", targetWidth: 320)
+        return TrickplayTileSet(trickplay: jellyfinTrickplayRenditions(["s": ["320": info]]), mediaSourceID: "s", targetWidth: 320)
     }
 
     @Test("server source only when preferred AND tiles exist")
@@ -34,7 +34,7 @@ struct TrickplayScrubSourceTests {
         client.baseURL = URL(string: "https://jf.example/jellyfin")
         client.accessToken = "tok"
         let url = try #require(JellyfinPlaybackService(client: client)
-            .buildTrickplayTileURL(itemID: "abc", width: 320, tileIndex: 4))
+            .trickplayTileURL(itemID: "abc", width: 320, tileIndex: 4))
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(url.path == "/jellyfin/Videos/abc/Trickplay/320/4.jpg")
         #expect(items == [URLQueryItem(name: "api_key", value: "tok"), URLQueryItem(name: "ApiKey", value: "tok")])
@@ -182,7 +182,7 @@ struct ScrubPreviewResolutionTests {
 /// Sodalite#212 round 4: a fast swipe over server trickplay showed nothing until the finger rested.
 @MainActor
 struct TrickplayTileStoreTests {
-    private let info = TrickplayInfo(width: 2, height: 2, tileWidth: 2, tileHeight: 2,
+    private let info = JellyfinTrickplayDTO(width: 2, height: 2, tileWidth: 2, tileHeight: 2,
                                      thumbnailCount: 12, interval: 1000, bandwidth: nil)
 
     /// A 4 x 4 JPEG, the sprite of a 2 x 2 grid of 2 px thumbnails.
@@ -207,7 +207,7 @@ struct TrickplayTileStoreTests {
     }
 
     private func store(fetches: Counter, delay: Duration = .zero, missing: Bool = false, sheetLimit: Int = 3) throws -> TrickplayTileStore {
-        let tiles = try #require(TrickplayTileSet(trickplay: ["s": ["2": info]], mediaSourceID: "s", targetWidth: 2))
+        let tiles = try #require(TrickplayTileSet(trickplay: jellyfinTrickplayRenditions(["s": ["2": info]]), mediaSourceID: "s", targetWidth: 2))
         let run = UUID().uuidString
         let sprite = Self.sprite
         return TrickplayTileStore(tileSet: tiles,

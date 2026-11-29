@@ -43,14 +43,17 @@ protocol DownloadBackend: AnyObject {
     var allowsCellular: Bool { get }
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
-    func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
+    /// The backend asks as its own user, for a download, whatever the request says.
+    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer
+    /// The source's transcode on the verified address as it stands now, nil while there is none.
+    func transcodeURL(for source: OfferedSource) -> URL?
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL?
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
-    func stopEncoding(playSessionID: String) async
+    func stopTranscode(_ session: PlaybackSessionHandle) async
     /// Seconds of media in a finished file, nil when it cannot be read.
     func mediaDuration(of url: URL) async -> Double?
 }
@@ -99,23 +102,24 @@ final class DownloadManager {
         guard let profile = store.activeProfile, backend.hasServer else { throw DownloadEnqueueError.noServer }
 
         let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: item)
-        let probe = try await backend.playbackInfo(itemID: item.id, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: versionID, audioStreamIndex: nil)
-        guard let first = probe.mediaSources.first(where: { $0.id == versionID }) ?? probe.mediaSources.first else { throw DownloadEnqueueError.noSource }
-        let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.mediaStreams ?? [])
+        let probe = try await backend.offer(Self.request(for: backend, itemID: item.id, quality: quality, versionID: versionID, audioTrack: nil))
+        guard let first = probe.sources.first(where: { $0.id == versionID }) ?? probe.sources.first else { throw DownloadEnqueueError.noSource }
+        let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.tracks ?? [])
         // Ask again pinned to the audio track when a transcode is going to happen: Jellyfin only
         // applies AudioStreamIndex when the request names the source (MediaInfoHelper), and the
         // pinned body already carries MediaSourceId and SubtitleStreamIndex -1 (no burn-in).
-        let info = quality.bites(sourceBitrate: first.bitrate)
-            ? try await backend.playbackInfo(itemID: item.id, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: first.id, audioStreamIndex: audio)
+        let info = quality.bites(sourceBitrate: first.version.bitrate)
+            ? try await backend.offer(Self.request(for: backend, itemID: item.id, quality: quality, versionID: first.id, audioTrack: audio))
             : probe
-        guard let source = info.mediaSources.first(where: { $0.id == first.id }) ?? info.mediaSources.first else { throw DownloadEnqueueError.noSource }
+        guard let source = info.sources.first(where: { $0.id == first.id }) ?? info.sources.first else { throw DownloadEnqueueError.noSource }
 
         let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
         // Read after the PlaybackInfo round trip, which waited for a LAN address to prove itself;
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
         guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
-        let plan = DownloadPlanner.plan(itemID: item.id, source: source, quality: quality, runtimeTicks: detail.runtime?.jellyfinTicks,
+        let plan = DownloadPlanner.plan(itemID: item.id, source: source, transcodeURL: backend.transcodeURL(for: source),
+                                        quality: quality, runtime: detail.runtime,
                                         audioStreamIndex: audio, baseURL: baseURL)
         // What is queued or running has not landed yet, but it will: its bytes are spoken for.
         let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
@@ -132,18 +136,18 @@ final class DownloadManager {
         var manifest = DownloadManifest(itemID: item.id, seriesID: detail.seriesId, seasonID: detail.seasonId, quality: quality,
                                         route: plan.route, mediaSourceID: source.id,
                                         audioStreamIndex: plan.route == .transcode ? audio : nil,
-                                        playSessionID: info.playSessionId, state: .queued, createdAt: Date())
+                                        playSessionID: info.session?.rawValue, state: .queued, createdAt: Date())
         manifest.expectedBytes = plan.expectedBytes
         manifest.transcodeURL = plan.route == .transcode ? plan.url.absoluteString : nil
         manifest.versionID = versionID == nil ? nil : source.id
         manifest.originServerID = origin?.serverID
         manifest.originUserID = origin?.backend.userID
-        manifest.progress.positionTicks = detail.userState?.position.jellyfinTicks ?? 0
+        manifest.progress.position = detail.userState?.position ?? .zero
         manifest.progress.played = detail.userState?.played ?? false
         // Whole seconds, as `JellyfinDate` reads the server's stamp, so the next sync compares equal. A
         // zoneless stamp stays nil, as `JellyfinDate` reads it, so the sync adopts the server's state.
         manifest.progress.lastPlayed = detail.userState?.lastPlayedInstant.map(JellyfinDate.wholeSeconds)
-        manifest.runtimeTicks = detail.runtime?.jellyfinTicks
+        manifest.runtime = detail.runtime
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }
@@ -227,6 +231,15 @@ final class DownloadManager {
         }
     }
 
+    /// A download asks with the player's capabilities at the download's rung; the backend adds the
+    /// download profile.
+    private static func request(for backend: DownloadBackend, itemID: String, quality: StreamingQuality,
+                                versionID: String?, audioTrack: Int?) -> PlaybackRequest {
+        PlaybackRequest(itemID: itemID, userID: backend.userID,
+                        capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate),
+                        purpose: .download, versionID: versionID, audioTrack: audioTrack)
+    }
+
     /// Rewrites the stored transcode URL and play session from a new PlaybackInfo answer. A failed
     /// ask leaves the old values, so Retry still tries once.
     func refreshTranscode(itemID: String) async {
@@ -234,15 +247,16 @@ final class DownloadManager {
               let backend = backend(for: item.manifest), let baseURL = backend.baseURL,
               let profile = store.activeProfile else { return }
         let manifest = item.manifest
-        guard let info = try? await backend.playbackInfo(
-                  itemID: itemID, profile: DirectPlayProfile.downloadProfile(maxStreamingBitrate: manifest.quality.maxStreamingBitrate),
-                  mediaSourceID: manifest.mediaSourceID, audioStreamIndex: manifest.audioStreamIndex),
-              let source = info.mediaSources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.mediaSources.first
+        guard let info = try? await backend.offer(Self.request(
+                  for: backend, itemID: itemID, quality: manifest.quality,
+                  versionID: manifest.mediaSourceID, audioTrack: manifest.audioStreamIndex)),
+              let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first
         else { return }
-        let plan = DownloadPlanner.plan(itemID: itemID, source: source, quality: manifest.quality, runtimeTicks: manifest.runtimeTicks,
+        let plan = DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: backend.transcodeURL(for: source),
+                                        quality: manifest.quality, runtime: manifest.runtime,
                                         audioStreamIndex: manifest.audioStreamIndex, baseURL: baseURL)
         guard plan.route == .transcode, store.activeProfile == profile else { return }
-        let session = info.playSessionId
+        let session = info.session?.rawValue
         try? store.update(itemID: itemID) {
             $0.transcodeURL = plan.url.absoluteString
             $0.playSessionID = session ?? $0.playSessionID
@@ -252,8 +266,8 @@ final class DownloadManager {
     func cancel(itemID: String) async {
         guard let item = store.item(itemID) else { return }
         if let tag = tag(for: item) { _ = await transport.cancel(tag: tag, producingResumeData: false) }
-        if item.manifest.route == .transcode, item.manifest.state != .complete, let session = item.manifest.playSessionID {
-            await backend(for: item.manifest)?.stopEncoding(playSessionID: session)
+        if item.manifest.route == .transcode, item.manifest.state != .complete, let session = item.manifest.playSession {
+            await backend(for: item.manifest)?.stopTranscode(session)
         }
         liveProgress[itemID] = nil
         try? store.delete(itemID: itemID)
@@ -369,9 +383,9 @@ final class DownloadManager {
     /// (ffmpeg died) would look whole; its duration is compared with the runtime instead.
     private func finish(_ tag: DownloadTaskTag, file: URL) async {
         guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) else { return }
-        if manifest.route == .transcode, let runtime = manifest.runtimeTicks,
+        if manifest.route == .transcode, let runtime = manifest.runtime,
            let duration = await backend.mediaDuration(of: file),
-           Self.isTruncated(duration: duration, runtimeTicks: runtime) {
+           Self.isTruncated(duration: duration, runtime: runtime) {
             try? FileManager.default.removeItem(at: file)
             try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
                 $0.failure = .server
@@ -389,8 +403,8 @@ final class DownloadManager {
     }
 
     /// More than a minute or five percent short of the runtime, whichever is larger.
-    static func isTruncated(duration: Double, runtimeTicks: Int64) -> Bool {
-        let runtime = Double(runtimeTicks) / 10_000_000
+    static func isTruncated(duration: Double, runtime: Duration) -> Bool {
+        let runtime = runtime.inSeconds
         guard runtime > 0 else { return false }
         return duration < runtime - max(60, runtime * 0.05)
     }
@@ -469,7 +483,7 @@ final class DownloadManager {
     private func fetchSidecars(plan: DownloadPlanner.Plan, item: DownloadedItem, profile: ProfileKey, backend: any DownloadBackend) async {
         var files: [Int: String] = [:]
         for stream in plan.sidecarStreams {
-            guard let url = backend.subtitleURL(itemID: item.id, mediaSourceID: item.manifest.mediaSourceID, stream: stream),
+            guard let url = backend.subtitleURL(itemID: item.id, versionID: item.manifest.mediaSourceID, track: stream),
                   let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             let name = "sub-\(stream.index).\(url.pathExtension.isEmpty ? "srt" : url.pathExtension)"
             guard (try? data.write(to: item.directory.appendingPathComponent(name), options: .atomic)) != nil else { continue }
