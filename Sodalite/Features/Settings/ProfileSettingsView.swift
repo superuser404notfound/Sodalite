@@ -390,7 +390,7 @@ struct ProfileSettingsView: View {
                 name: user.name,
                 serverID: server.id,
                 hasPassword: nil,
-                avatarTag: user.imageTag,
+                avatar: user.avatar,
                 permissions: nil
             )
             // Read the server back rather than reusing AppState's copy: an iCloud record applied

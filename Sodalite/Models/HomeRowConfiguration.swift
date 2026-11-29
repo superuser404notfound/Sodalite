@@ -223,7 +223,7 @@ extension HomeRowConfig {
     /// `applyingSplitDefault`, the same rule Reset applies, so the two still land on one page.
     static func reconciled(
         stored: [HomeRowConfig],
-        libraries: [JellyfinLibrary],
+        libraries: [MediaLibrary],
         isFreshInstall: Bool = false
     ) -> [HomeRowConfig] {
         let latestLibs = libraries.filter {

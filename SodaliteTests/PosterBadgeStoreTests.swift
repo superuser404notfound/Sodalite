@@ -83,7 +83,7 @@ struct PosterBadgeStoreTests {
             return try PosterBadgeStoreTests.emptyResponse()
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
             try PosterBadgeStoreTests.emptyResponse()
         }

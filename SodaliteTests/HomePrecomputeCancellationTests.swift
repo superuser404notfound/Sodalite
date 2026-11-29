@@ -33,7 +33,7 @@ struct HomePrecomputeCancellationTests {
             return JellyfinItemsResponse(items: [], totalRecordCount: 0)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Unused() }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
@@ -49,7 +49,7 @@ struct HomePrecomputeCancellationTests {
         let service = SlowGenreService()
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: "precompute-\(UUID().uuidString)"
         )
@@ -84,7 +84,7 @@ struct HomePrecomputeCancellationTests {
         weak var released: HomeViewModel?
         var vm: HomeViewModel? = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: "precompute-\(UUID().uuidString)"
         )

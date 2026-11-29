@@ -6,7 +6,8 @@ nonisolated struct UserProfile: Sendable, Identifiable, Equatable {
     let name: String
     let serverID: String
     let hasPassword: Bool?
-    let avatarTag: String?
+    /// nil when the profile has no picture of its own, and the UI draws initials.
+    let avatar: ArtworkRef?
     /// Nil while the server has not answered with a full user (`/Users/Public`, the keychain stub).
     var permissions: ProfilePermissions?
 

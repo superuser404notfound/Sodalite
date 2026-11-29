@@ -35,7 +35,7 @@ struct HomeLoadContentCancellationTests {
             return []
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { throw Unused() }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { throw Unused() }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -48,7 +48,7 @@ struct HomeLoadContentCancellationTests {
         )
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

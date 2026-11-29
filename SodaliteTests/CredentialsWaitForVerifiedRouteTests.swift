@@ -131,11 +131,11 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
 
-        let early = try #require(container.jellyfinImageService.imageURL(itemID: "item", tag: "t"))
+        let early = try #require(container.artworkService.imageURL(itemID: "item", tag: "t"))
         #expect(!early.absoluteString.contains("token-a"))
 
         await container.routeResolveTask?.value
-        let later = try #require(container.jellyfinImageService.imageURL(itemID: "item", tag: "t"))
+        let later = try #require(container.artworkService.imageURL(itemID: "item", tag: "t"))
         #expect(later.absoluteString.contains("api_key=token-a-0123456789"))
     }
 

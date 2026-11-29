@@ -161,7 +161,7 @@ struct HomeView: View {
             if viewModel == nil {
                 viewModel = HomeViewModel(
                     libraryService: dependencies.jellyfinLibraryService,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     discoverService: dependencies.seerrDiscoverService,
                     userID: userID,
                     serverID: appState.activeServer?.id ?? userID,
@@ -288,7 +288,7 @@ struct HomeView: View {
             }
             viewModel = HomeViewModel(
                 libraryService: dependencies.jellyfinLibraryService,
-                imageService: dependencies.jellyfinImageService,
+                imageService: dependencies.artworkService,
                 discoverService: dependencies.seerrDiscoverService,
                 userID: userID,
                 serverID: appState.activeServer?.id ?? userID,
@@ -720,9 +720,9 @@ struct HomeView: View {
         let title = viewModel?.customTitle(forRow: row.id) ?? HomeShowAll.title(for: row)
         // A library row belongs to one server; every other row merges all of them.
         if row.type == .libraryLatest, let libraryID = row.libraryID {
-            let library = JellyfinLibrary(
+            let library = MediaLibrary(
                 id: libraryID, name: row.libraryName ?? "", collectionType: row.collectionType,
-                imageTags: nil, serverID: row.serverID
+                serverID: row.serverID
             )
             return FilterDestination(
                 title: title,
@@ -791,7 +791,7 @@ struct HomeView: View {
         guard let libraryID = row.libraryID,
               row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).limit ?? 0
         else { return nil }
-        let library = JellyfinLibrary(
+        let library = MediaLibrary(
             id: libraryID, name: row.libraryName ?? "", type: .boxsets, serverID: row.serverID
         )
         return FilterDestination(
@@ -825,7 +825,7 @@ struct HomeView: View {
         )
     }
 
-    private func makeLibraryFilter(for library: JellyfinLibrary) -> FilterDestination {
+    private func makeLibraryFilter(for library: MediaLibrary) -> FilterDestination {
         if let type = MyMediaLibraries.aggregateType(library) { return allItemsFilter(type) }
         let grouping = HomeRowConfig.collectionGrouping(scope: appState.profileKey?.storageScope ?? "")
         let query = MyMediaLibraries.gridQuery(

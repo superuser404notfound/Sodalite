@@ -355,7 +355,7 @@ struct LaunchProfilePickerView: View {
                 name: user.name,
                 serverID: server.id,
                 hasPassword: nil,
-                avatarTag: user.imageTag,
+                avatar: user.avatar,
                 permissions: nil
             )
             // Read the server back rather than reusing the captured copy: an iCloud record applied
@@ -623,7 +623,7 @@ struct RememberedProfileCard: View {
         // Against the card's own server: switchServer returns before it writes the active address
         // when the target has no token slot on this device, which is exactly when this picker opens,
         // so the active backend can still be pointing at the previous server (Sodalite#119).
-        dependencies.profileAvatarURL(userID: user.id, tag: user.imageTag, baseURL: dependencies.preferredURL(for: server))
+        dependencies.profileAvatarURL(user.avatar, baseURL: dependencies.preferredURL(for: server))
     }
 }
 

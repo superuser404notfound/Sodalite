@@ -13,7 +13,7 @@ struct LibraryTabsTests {
         return defaults
     }
 
-    private let movies = JellyfinLibrary(id: "lib1", name: "Movies", collectionType: "movies", imageTags: nil, serverID: "srv")
+    private let movies = MediaLibrary(id: "lib1", name: "Movies", collectionType: "movies", serverID: "srv")
 
     @Test("a pin carries the library's identity and type")
     func pinIdentity() {
@@ -27,7 +27,7 @@ struct LibraryTabsTests {
     @Test("pins survive a relaunch, in order, per profile")
     func persistence() {
         let defaults = scratch("persist")
-        let shows = JellyfinLibrary(id: "lib2", name: "Shows", collectionType: "tvshows", imageTags: nil, serverID: "srv")
+        let shows = MediaLibrary(id: "lib2", name: "Shows", collectionType: "tvshows", serverID: "srv")
         let pins = [PinnedLibraryTab(library: shows), PinnedLibraryTab(library: movies)]
         AppearancePreferences(store: defaults, scope: "srv:a").setPinnedLibraryTabs(pins)
         #expect(AppearancePreferences(store: defaults, scope: "srv:a").pinnedLibraryTabs == pins)
@@ -58,10 +58,10 @@ struct LibraryTabsTests {
         #expect(movieQuery.parentID == "lib1")
         #expect(movieQuery.includeItemTypes == [.movie])
 
-        let boxSets = JellyfinLibrary(id: "bs", name: "Collections", collectionType: "boxsets", imageTags: nil)
+        let boxSets = MediaLibrary(id: "bs", name: "Collections", collectionType: "boxsets")
         #expect(MyMediaLibraries.gridQuery(for: boxSets, grouping: .system).parentID == nil)
 
-        let home = JellyfinLibrary(id: "hv", name: "Home Videos", collectionType: "homevideos", imageTags: nil)
+        let home = MediaLibrary(id: "hv", name: "Home Videos", collectionType: "homevideos")
         #expect(MyMediaLibraries.gridQuery(for: home, grouping: .system).recursive == false)
     }
 }

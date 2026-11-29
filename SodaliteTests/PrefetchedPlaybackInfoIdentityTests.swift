@@ -89,7 +89,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
             nextUp
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
@@ -126,7 +126,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         DetailViewModel(
             item: try Self.item("series1", type: "Series"),
             itemService: MockItemService(),
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             libraryService: library,
             playbackService: playback

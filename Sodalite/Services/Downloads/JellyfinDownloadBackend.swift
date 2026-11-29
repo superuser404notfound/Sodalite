@@ -77,15 +77,16 @@ final class JellyfinDownloadBackend: DownloadBackend {
     }
 
     func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL] {
-        guard let images = container?.jellyfinImageService else { return [:] }
+        guard let images = container?.artworkService else { return [:] }
         var urls: [DownloadArtwork: URL] = [:]
         urls[.poster] = images.posterURL(for: item)
         urls[.backdrop] = images.backdropURL(for: item)
         if item.seriesId != nil {
             urls[.thumb] = images.episodeThumbnailURL(for: item)
             if let seriesID = item.seriesId {
-                urls[.seriesPoster] = images.imageURL(itemID: seriesID, serverID: item.serverID, imageType: .primary,
-                                                      tag: item.seriesPrimaryImageTag, maxWidth: 600)
+                // Asked for without a tag when the item carries none, as downloads always have.
+                urls[.seriesPoster] = images.imageURL(itemID: seriesID, serverID: item.serverID, slot: .primary,
+                                                      tag: item.artwork.seriesPrimary?.tag, maxWidth: 600)
             }
         }
         return urls

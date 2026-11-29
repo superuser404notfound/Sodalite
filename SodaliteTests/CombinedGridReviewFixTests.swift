@@ -103,7 +103,7 @@ struct CombinedGridReviewFixTests {
             }
             return .init(items: studio, totalRecordCount: studio.count)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }

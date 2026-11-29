@@ -28,7 +28,7 @@ struct SessionBoundReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: parent,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" },
             bindActiveReporter: { let bound = box.current; return { bound } }
         )
@@ -50,7 +50,7 @@ struct SessionBoundReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: active,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" },
             isRoutable: { $0.serverID != "gone" }
         )

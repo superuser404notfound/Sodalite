@@ -15,7 +15,7 @@ struct RecordingsView: View {
     @State private var isPlayerPresented = false
     @State private var recordingToDelete: JellyfinItem?
 
-    private var imageService: JellyfinImageService { dependencies.jellyfinImageService }
+    private var imageService: ArtworkService { dependencies.artworkService }
     /// The server the Live TV tab runs against (Sodalite#85).
     private var session: ServerSession { serverSessionOverride ?? dependencies.sessionRegistry.active }
     private var sessionUserID: String? { session.isActive ? dependencies.activeUserID : session.userID }
@@ -114,8 +114,8 @@ struct RecordingsView: View {
                     RecordingCard(
                         item: item,
                         imageURL: imageService.imageURL(
-                            itemID: item.id, serverID: item.serverID, imageType: .primary,
-                            tag: item.imageTags?.primary, maxWidth: ImageWidth.wideCard),
+                            itemID: item.id, serverID: item.serverID, slot: .primary,
+                            tag: item.artwork.primary?.tag, maxWidth: ImageWidth.wideCard),
                         isInProgress: model.isInProgress(item),
                         tint: tint,
                         onPlay: {

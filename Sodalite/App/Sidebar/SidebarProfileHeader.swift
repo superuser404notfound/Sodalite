@@ -50,7 +50,7 @@ struct SidebarProfileAvatar: View {
     var body: some View {
         ProfileAvatar(
             name: user.name,
-            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.avatarTag),
+            url: dependencies.activeProfileAvatarURL(user.avatar),
             font: .system(size: 16, weight: .semibold, design: .rounded),
             fill: isOnFocusPill ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Color.Theme.restFill),
             textStyle: AnyShapeStyle(state.labelColor)

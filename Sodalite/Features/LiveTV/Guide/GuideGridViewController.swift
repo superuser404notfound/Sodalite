@@ -694,8 +694,8 @@ final class GuideGridViewController: UIViewController,
     private func configure(_ cell: GuideChannelCell, at indexPath: IndexPath) {
         guard indexPath.item < rows.count else { return }
         let channel = rows[indexPath.item].channel
-        let logoURL = dependencies.jellyfinImageService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, imageType: .primary,
+        let logoURL = dependencies.artworkService.imageURL(
+            itemID: channel.id, serverID: channel.serverID, slot: .primary,
             tag: channel.primaryImageTag, maxHeight: Int(metrics.channelLogoSize * 2))
         cell.configure(name: channel.name, number: channel.channelNumber, logoURL: logoURL,
                        isFavorite: model.timers.isFavorite(channel.id), tint: tint,
@@ -740,7 +740,7 @@ final class GuideGridViewController: UIViewController,
         JellyfinProgram(
             id: "live-\(channel.id)-\(Int(range.start.timeIntervalSince1970))", channelId: channel.id,
             channelName: channel.name, name: NSLocalizedString("livetv.noProgramInfo", comment: ""),
-            overview: nil, startDate: range.start, endDate: range.end, genres: nil, imageTags: nil,
+            overview: nil, startDate: range.start, endDate: range.end, genres: nil,
             isLive: nil, isNews: nil, isMovie: nil, isSeries: nil,
             isKids: nil, isSports: nil, seriesName: nil, parentIndexNumber: nil,
             indexNumber: nil, episodeTitle: nil, timerId: nil, seriesTimerId: nil)
@@ -752,7 +752,7 @@ final class GuideGridViewController: UIViewController,
         JellyfinProgram(
             id: "live-\(channel.id)", channelId: channel.id, channelName: channel.name,
             name: channel.name, overview: nil, startDate: Date().addingTimeInterval(-1),
-            endDate: Date().addingTimeInterval(3600), genres: nil, imageTags: nil,
+            endDate: Date().addingTimeInterval(3600), genres: nil,
             isLive: true, isNews: nil, isMovie: nil, isSeries: nil,
             isKids: nil, isSports: nil, seriesName: nil, parentIndexNumber: nil,
             indexNumber: nil, episodeTitle: nil, timerId: nil, seriesTimerId: nil)

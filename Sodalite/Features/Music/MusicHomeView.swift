@@ -225,7 +225,7 @@ struct MusicHomeView: View {
                     } label: {
                         MediaCard(
                             item: album,
-                            imageURL: dependencies.jellyfinImageService.posterURL(for: album),
+                            imageURL: dependencies.artworkService.posterURL(for: album),
                             style: .square,
                             isFocused: focusedAlbumID == album.id
                         )

@@ -5,7 +5,7 @@ struct JellyfinChannel: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let name: String
     let channelNumber: String?
-    let imageTags: [String: String]?
+    var imageTags: [String: String]? = nil
     /// Present when the channel list is fetched with `addCurrentProgram=true`.
     let currentProgram: JellyfinProgram?
     /// Present when the channel list is fetched with `EnableUserData=true`.
@@ -74,7 +74,7 @@ struct JellyfinProgram: Codable, Sendable, Identifiable, Equatable {
     let startDate: Date?
     let endDate: Date?
     let genres: [String]?
-    let imageTags: [String: String]?
+    var imageTags: [String: String]? = nil
     let isLive: Bool?
     let isNews: Bool?
     let isMovie: Bool?

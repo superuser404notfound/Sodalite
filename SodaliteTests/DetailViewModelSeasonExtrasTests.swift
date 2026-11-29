@@ -63,7 +63,7 @@ struct DetailViewModelSeasonExtrasTests {
         DetailViewModel(
             item: try decodeItem(#"{"Id":"series1","Name":"Show","Type":"Series"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
     }

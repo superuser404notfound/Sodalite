@@ -121,7 +121,7 @@ final class AppState {
             name: name,
             serverID: current.serverID,
             hasPassword: current.hasPassword,
-            avatarTag: current.avatarTag,
+            avatar: current.avatar,
             permissions: permissions
         )
     }

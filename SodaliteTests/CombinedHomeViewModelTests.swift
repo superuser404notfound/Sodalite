@@ -12,13 +12,13 @@ struct CombinedHomeViewModelTests {
         ]
         let model = HomeViewModel(
             libraryService: lib,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u", serverID: "a-\(UUID().uuidString)", sources: sources)
         return model
     }
 
-    private func library(_ id: String, _ name: String, server: String) -> JellyfinLibrary {
-        var l = JellyfinLibrary(id: id, name: name, collectionType: "movies", imageTags: nil)
+    private func library(_ id: String, _ name: String, server: String) -> MediaLibrary {
+        var l = MediaLibrary(id: id, name: name, collectionType: "movies")
         l.serverID = server
         return l
     }
@@ -35,7 +35,7 @@ struct CombinedHomeViewModelTests {
         let lib = HomeSourceRowTests.RecordingLibrary()
         let model = HomeViewModel(
             libraryService: lib,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u", serverID: "a-\(UUID().uuidString)")
         model.myMediaLibraries = [library("1", "Movies", server: "a"), library("2", "Movies", server: "a")]
         #expect(model.serverLabel(forLibrary: model.myMediaLibraries[0]) == nil)
@@ -45,7 +45,7 @@ struct CombinedHomeViewModelTests {
         let lib = HomeSourceRowTests.RecordingLibrary()
         let model = HomeViewModel(
             libraryService: lib,
-            imageService: JellyfinImageService(endpoint: { $0 == "b" ? (URL(string: "http://b.lan")!, "t") : (URL(string: "http://a.lan")!, "t") }),
+            imageService: ArtworkService(endpoint: { $0 == "b" ? (URL(string: "http://b.lan")!, "t") : (URL(string: "http://a.lan")!, "t") }),
             userID: "u", serverID: "a")
         let episode = try JSONDecoder().decode(JellyfinItem.self, from: Data(
             #"{"Id":"e","Name":"e","Type":"Episode","SeriesId":"s","ServerId":"b"}"#.utf8))

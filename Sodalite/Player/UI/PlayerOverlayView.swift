@@ -522,22 +522,15 @@ struct PlayerOverlayView: View {
         return token.isEmpty ? name : "\(token) · \(name)"
     }
 
-    /// Build episode thumbnail URL directly from item data
-    /// (avoids needing JellyfinImageService in the player). These land in the episode dropdown,
+    /// Built from the item's own artwork at the player's quality, without going through the
+    /// artwork service. These land in the episode dropdown,
     /// 120x68pt on tvOS and 64x38 on a phone, so they are thumbnails and not cards.
     private func episodeThumbnailURL(for item: JellyfinItem) -> URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
-        let width = ImageWidth.thumbnail
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=80")
-        }
-        return nil
+        let art = item.artwork
+        return JellyfinArtworkResolver.playerURL(
+            for: art.primary ?? art.backdrops.first ?? art.parentBackdrops.first,
+            base: "\(baseURL)", maxWidth: ImageWidth.thumbnail, quality: 80)
     }
 
     /// Poster for the remote view (Sodalite#156), built the same way and for the same reason as the
@@ -547,17 +540,10 @@ struct PlayerOverlayView: View {
     private var remoteViewArtworkURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
         let item = viewModel.item
-        let width = ImageWidth.cover
-        if item.type == .episode, let seriesId = item.seriesId, let tag = item.seriesPrimaryImageTag {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        return nil
+        let art = item.artwork
+        return JellyfinArtworkResolver.playerURL(
+            for: (item.type == .episode ? art.seriesPrimary : nil) ?? art.primary ?? art.backdrops.first,
+            base: "\(baseURL)", maxWidth: ImageWidth.cover, quality: 85)
     }
 
     /// The 16:9 art the landscape remote view fills the screen with. Backdrop first, then the
@@ -567,15 +553,11 @@ struct PlayerOverlayView: View {
     private var remoteViewBackdropURL: URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
         let item = viewModel.item
-        let width = ImageWidth.fullBleed
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(baseURL)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(width)&quality=85")
-        }
-        if item.type == .episode, let tag = item.imageTags?.primary {
-            return URL(string: "\(baseURL)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(width)&quality=85")
+        let art = item.artwork
+        let wide = art.backdrops.first ?? art.parentBackdrops.first ?? (item.type == .episode ? art.primary : nil)
+        if let url = JellyfinArtworkResolver.playerURL(
+            for: wide, base: "\(baseURL)", maxWidth: ImageWidth.fullBleed, quality: 85) {
+            return url
         }
         return remoteViewArtworkURL
     }

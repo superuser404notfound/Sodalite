@@ -24,7 +24,7 @@ struct PersonProfile: Equatable, Sendable {
         name = item.name
         biography = item.overview
         jellyfinPersonID = item.id
-        jellyfinImageTag = item.imageTags?.primary
+        jellyfinImageTag = item.artwork.primary?.tag
     }
 }
 

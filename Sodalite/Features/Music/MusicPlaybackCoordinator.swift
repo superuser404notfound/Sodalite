@@ -22,7 +22,7 @@ final class MusicPlaybackCoordinator {
     // Non-private because the +NowPlaying extension (separate file) accesses them.
     let engine: AetherEngine
     private let playbackService: JellyfinPlaybackServiceProtocol
-    let imageService: JellyfinImageService
+    let imageService: ArtworkService
     private let userIDProvider: () -> String?
     /// A track from another server in a combined setup is streamed from, and reported to, its own
     /// server as that server's user (Sodalite#85). nil means the active server.
@@ -106,7 +106,7 @@ final class MusicPlaybackCoordinator {
 
     init(engine: AetherEngine,
          playbackService: JellyfinPlaybackServiceProtocol,
-         imageService: JellyfinImageService,
+         imageService: ArtworkService,
          userIDProvider: @escaping () -> String?,
          secondaryRoute: @escaping (JellyfinItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)? = { _ in nil },
          isRoutable: @escaping (JellyfinItem) -> Bool = { _ in true },

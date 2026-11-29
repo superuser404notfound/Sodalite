@@ -492,7 +492,7 @@ struct HomeHeroCarousel: View {
         VStack(spacing: 12) {
             ContentLogoTitle(
                 itemID: item.id,
-                logo: .from(imageTags: item.imageTags, hasFullDetail: true)
+                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true)
             ) {
                 Text(item.name)
                     .font(.system(size: titleSize, weight: .bold))
@@ -556,7 +556,7 @@ struct HomeHeroCarousel: View {
             // would make the banner's mark as big as the page's own.
             ContentLogoTitle(
                 itemID: item.id,
-                logo: .from(imageTags: item.imageTags, hasFullDetail: true)
+                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true)
             ) {
                 Text(item.name)
                     .font(.system(size: titleSize, weight: .bold))

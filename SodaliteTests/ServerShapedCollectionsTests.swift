@@ -16,8 +16,8 @@ struct ServerShapedCollectionsTests {
         return try! JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
-    private func library(_ id: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type)
     }
 
     // MARK: Card shape

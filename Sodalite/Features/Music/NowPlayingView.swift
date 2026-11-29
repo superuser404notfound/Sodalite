@@ -379,7 +379,7 @@ private struct NowPlayingContent: View {
 
     private var backgroundArt: some View {
         let coverURL = coordinator.currentItem.flatMap {
-            dependencies.jellyfinImageService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
+            dependencies.artworkService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
         }
 
         return NowPlayingBackdropFill {
@@ -405,7 +405,7 @@ private struct NowPlayingContent: View {
 
     private func albumCover(side: CGFloat) -> some View {
         let coverURL = coordinator.currentItem.flatMap {
-            dependencies.jellyfinImageService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
+            dependencies.artworkService.musicCoverURL(for: $0, maxWidth: ImageWidth.cover)
         }
 
         return AsyncCachedImage(url: coverURL) { image in

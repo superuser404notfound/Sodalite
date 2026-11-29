@@ -151,7 +151,7 @@ struct SearchView: View {
         guard let vm = viewModel else { return }
         var urls: [URL] = []
         for item in vm.jellyfinResults {
-            if let url = dependencies.jellyfinImageService.posterURL(for: item) {
+            if let url = dependencies.artworkService.posterURL(for: item) {
                 urls.append(url)
             }
         }
@@ -320,11 +320,11 @@ struct SearchView: View {
                         } content: { isFocused in
                             MediaCard(
                                 item: item,
-                                imageURL: dependencies.jellyfinImageService.imageURL(
+                                imageURL: dependencies.artworkService.imageURL(
                                     itemID: item.id,
                                     serverID: item.serverID,
-                                    imageType: .primary,
-                                    tag: item.imageTags?.primary,
+                                    slot: .primary,
+                                    tag: item.artwork.primary?.tag,
                                     maxWidth: ImageWidth.card
                                 ),
                                 style: .poster,

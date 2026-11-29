@@ -25,9 +25,11 @@ struct ItemServerOriginTests {
         #expect(again.serverID == "srv-a")
     }
 
-    @Test func libraryDecodesServerId() throws {
-        let json = #"{"Id":"lib1","Name":"Movies","CollectionType":"movies","ServerId":"srv-b"}"#
-        let library = try JSONDecoder().decode(JellyfinLibrary.self, from: Data(json.utf8))
-        #expect(library.serverID == "srv-b")
+    /// The filter cache stores libraries, and a combined My Media needs each one's server back.
+    @Test func libraryKeepsServerIdThroughTheCache() throws {
+        let library = MediaLibrary(id: "lib1", name: "Movies", collectionType: "movies", serverID: "srv-b")
+        let again = try JSONDecoder().decode(MediaLibrary.self, from: JSONEncoder().encode(library))
+        #expect(again.serverID == "srv-b")
+        #expect(again == library)
     }
 }

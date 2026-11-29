@@ -43,7 +43,7 @@ struct CombinedServersReviewFixTests {
     }
 
     @Test func castPortraitsComeFromTheItemsServer() throws {
-        let service = JellyfinImageService(endpoint: { serverID in
+        let service = ArtworkService(endpoint: { serverID in
             serverID == "b" ? (URL(string: "http://b.lan:8096")!, "tok-b") : (URL(string: "http://a.lan:8096")!, "tok-a")
         })
         let person = try JSONDecoder().decode(

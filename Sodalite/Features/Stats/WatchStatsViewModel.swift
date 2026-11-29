@@ -8,7 +8,7 @@ final class WatchStatsViewModel {
     /// Items summed so far during the scan, surfaced as live progress.
     var progressCount = 0
 
-    let imageService: JellyfinImageService
+    let imageService: ArtworkService
 
     private let libraryService: JellyfinLibraryServiceProtocol
     private let userID: String
@@ -18,7 +18,7 @@ final class WatchStatsViewModel {
 
     init(
         libraryService: JellyfinLibraryServiceProtocol,
-        imageService: JellyfinImageService,
+        imageService: ArtworkService,
         userID: String
     ) {
         self.libraryService = libraryService

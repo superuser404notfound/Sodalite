@@ -16,7 +16,7 @@ struct UserRatingTests {
         DetailViewModel(
             item: try decodeItem(#"{"Id":"m1","Name":"Film","Type":"Movie","UserData":"# + userData + "}"),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
     }

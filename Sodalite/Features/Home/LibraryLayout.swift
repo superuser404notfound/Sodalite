@@ -11,16 +11,16 @@ nonisolated struct LibraryLayout: Codable, Equatable {
 
     var entries: [Entry]
 
-    private static func owner(_ library: JellyfinLibrary, _ fallback: String) -> String {
+    private static func owner(_ library: MediaLibrary, _ fallback: String) -> String {
         library.serverID ?? fallback
     }
 
-    private func index(of library: JellyfinLibrary, _ fallback: String) -> Int? {
+    private func index(of library: MediaLibrary, _ fallback: String) -> Int? {
         let server = Self.owner(library, fallback)
         return entries.firstIndex { $0.serverID == server && $0.libraryID == library.id }
     }
 
-    func ordered(_ libraries: [JellyfinLibrary], fallbackServerID: String) -> [JellyfinLibrary] {
+    func ordered(_ libraries: [MediaLibrary], fallbackServerID: String) -> [MediaLibrary] {
         let known = libraries.enumerated().compactMap { offset, library in
             index(of: library, fallbackServerID).map { (position: $0, library: library) }
         }.sorted { $0.position < $1.position }.map(\.library)
@@ -28,17 +28,17 @@ nonisolated struct LibraryLayout: Codable, Equatable {
         return known + unknown
     }
 
-    func isHidden(_ library: JellyfinLibrary, fallbackServerID: String) -> Bool {
+    func isHidden(_ library: MediaLibrary, fallbackServerID: String) -> Bool {
         index(of: library, fallbackServerID).map { entries[$0].isHidden } ?? false
     }
 
-    func visible(_ libraries: [JellyfinLibrary], fallbackServerID: String) -> [JellyfinLibrary] {
+    func visible(_ libraries: [MediaLibrary], fallbackServerID: String) -> [MediaLibrary] {
         ordered(libraries, fallbackServerID: fallbackServerID).filter { !isHidden($0, fallbackServerID: fallbackServerID) }
     }
 
     /// Writes every listed library into the layout in its current order, keeping entries of
     /// libraries that are not listed right now (a server that did not answer in time).
-    private func materialized(_ libraries: [JellyfinLibrary], _ fallback: String) -> LibraryLayout {
+    private func materialized(_ libraries: [MediaLibrary], _ fallback: String) -> LibraryLayout {
         var result = self
         for library in ordered(libraries, fallbackServerID: fallback) where result.index(of: library, fallback) == nil {
             result.entries.append(Entry(serverID: Self.owner(library, fallback), libraryID: library.id, isHidden: false))
@@ -46,14 +46,14 @@ nonisolated struct LibraryLayout: Codable, Equatable {
         return result
     }
 
-    func toggling(_ library: JellyfinLibrary, in libraries: [JellyfinLibrary], fallbackServerID: String) -> LibraryLayout {
+    func toggling(_ library: MediaLibrary, in libraries: [MediaLibrary], fallbackServerID: String) -> LibraryLayout {
         var result = materialized(libraries, fallbackServerID)
         if let i = result.index(of: library, fallbackServerID) { result.entries[i].isHidden.toggle() }
         return result
     }
 
     func moving(
-        _ library: JellyfinLibrary, toIndexAmongVisible target: Int, in libraries: [JellyfinLibrary], fallbackServerID: String
+        _ library: MediaLibrary, toIndexAmongVisible target: Int, in libraries: [MediaLibrary], fallbackServerID: String
     ) -> LibraryLayout {
         var result = materialized(libraries, fallbackServerID)
         guard let from = result.index(of: library, fallbackServerID) else { return result }

@@ -143,8 +143,8 @@ struct FilteredGridView: View {
     /// `style` is read once per body by the caller: `cardStyle` walks 60 items, and calling it per
     /// cell made every focus move cost a few thousand style lookups (BRW-209).
     private func gridImageURL(for item: JellyfinItem, style: MediaCardStyle) -> URL? {
-        if browsesFolders { return dependencies.jellyfinImageService.folderBrowseArtworkURL(for: item) }
-        return dependencies.jellyfinImageService.posterURL(for: item, maxWidth: ArtworkShape.imageWidth(for: style))
+        if browsesFolders { return dependencies.artworkService.folderBrowseArtworkURL(for: item) }
+        return dependencies.artworkService.posterURL(for: item, maxWidth: ArtworkShape.imageWidth(for: style))
     }
 
     init(

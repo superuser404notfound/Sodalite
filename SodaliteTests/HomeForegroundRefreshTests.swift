@@ -31,7 +31,7 @@ struct HomeForegroundRefreshTests {
             return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
             throw Unused()
         }
@@ -52,7 +52,7 @@ struct HomeForegroundRefreshTests {
     private func makeViewModel(service: CountingService, identity: CacheIdentity) -> HomeViewModel {
         HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: identity.userID,
             serverID: identity.serverID
         )

@@ -429,7 +429,7 @@ private struct ServerManagementRow: View {
         // profiles, and the shared image service answers for whichever is active (Sodalite#119).
         ProfileAvatar(
             name: user.name,
-            url: dependencies.profileAvatarURL(userID: user.id, tag: user.imageTag,
+            url: dependencies.profileAvatarURL(user.avatar,
                                                baseURL: dependencies.preferredURL(for: server)),
             diameter: 40,
             font: .caption.bold()

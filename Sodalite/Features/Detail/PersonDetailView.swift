@@ -182,7 +182,7 @@ struct PersonDetailView: View {
             HorizontalMediaRow(
                 title: "person.library.movies",
                 items: library.movies,
-                imageURLProvider: { dependencies.jellyfinImageService.posterURL(for: $0) },
+                imageURLProvider: { dependencies.artworkService.posterURL(for: $0) },
                 onItemSelected: { navigateToJellyfinItem = $0 },
                 inset: contentInset
             )
@@ -191,7 +191,7 @@ struct PersonDetailView: View {
             HorizontalMediaRow(
                 title: "person.library.series",
                 items: library.series,
-                imageURLProvider: { dependencies.jellyfinImageService.posterURL(for: $0) },
+                imageURLProvider: { dependencies.artworkService.posterURL(for: $0) },
                 onItemSelected: { navigateToJellyfinItem = $0 },
                 inset: contentInset
             )
@@ -200,9 +200,9 @@ struct PersonDetailView: View {
             HorizontalMediaRow(
                 title: "person.library.episodes",
                 items: library.episodes,
-                imageURLProvider: { dependencies.jellyfinImageService.episodeThumbnailURL(for: $0) },
+                imageURLProvider: { dependencies.artworkService.episodeThumbnailURL(for: $0) },
                 fallbackURLProvider: {
-                    dependencies.jellyfinImageService.parentBackdropURL(
+                    dependencies.artworkService.parentBackdropURL(
                         for: $0, maxWidth: ImageWidth.wideCard)
                 },
                 onItemSelected: { navigateToJellyfinItem = $0 },
@@ -306,7 +306,7 @@ struct PersonDetailView: View {
             return SeerrImageURL.profile(path: path, size: .h632)
         }
         guard let id = profile?.jellyfinPersonID else { return nil }
-        return dependencies.jellyfinImageService.personImageURL(
+        return dependencies.artworkService.personImageURL(
             personID: id, tag: profile?.jellyfinImageTag, maxWidth: ImageWidth.avatar, serverID: session.server?.id
         )
     }

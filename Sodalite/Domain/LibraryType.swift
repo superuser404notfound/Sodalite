@@ -2,7 +2,7 @@ import Foundation
 
 /// What kind of library a server view is. The Jellyfin `CollectionType` mapping lives in
 /// `JellyfinQueryEncoding.swift`.
-nonisolated enum LibraryType: Hashable, Sendable {
+nonisolated enum LibraryType: Codable, Hashable, Sendable {
     case movies
     case tvshows
     case music

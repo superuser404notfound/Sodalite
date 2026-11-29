@@ -112,7 +112,7 @@ struct CollectionDetailView: View {
                 viewModel = DetailViewModel(
                     item: item,
                     itemService: session.backend.items,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID,
                     playbackService: session.backend.playback,
                     streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
@@ -318,7 +318,7 @@ struct CollectionDetailView: View {
                             Button { selectedItem = member } label: {
                                 MediaCard(
                                     item: member,
-                                    imageURL: dependencies.jellyfinImageService.posterURL(
+                                    imageURL: dependencies.artworkService.posterURL(
                                         for: member, maxWidth: ArtworkShape.imageWidth(for: section.style)),
                                     style: section.style,
                                     isFocused: focusedItemID == member.id
@@ -345,7 +345,7 @@ struct CollectionDetailView: View {
                 ForEach(Array(members.enumerated()), id: \.element.id) { index, movie in
                     CollectionItemRow(
                         item: movie,
-                        imageURL: dependencies.jellyfinImageService.posterURL(for: movie, maxWidth: ImageWidth.thumbnail),
+                        imageURL: dependencies.artworkService.posterURL(for: movie, maxWidth: ImageWidth.thumbnail),
                         onSelect: { selectedItem = movie }
                     )
                     .focused($focusedItemID, equals: movie.id)

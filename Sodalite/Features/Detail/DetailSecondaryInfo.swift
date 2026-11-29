@@ -35,7 +35,7 @@ struct PersonRoute: Identifiable, Hashable {
 /// `imageWidth` comes from the caller's LayoutMetrics tier so the requested pixels track the rendered circle.
 func jellyfinCastMembers(
     from people: [PersonInfo],
-    imageService: JellyfinImageService,
+    imageService: ArtworkService,
     imageWidth: Int,
     serverID: String? = nil
 ) -> [CastMember] {

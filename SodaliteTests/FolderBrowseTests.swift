@@ -6,7 +6,7 @@ import Testing
 /// server types as Movie or Series, so the My Media tile's type query came back empty. It is walked
 /// as a folder tree instead, one non-recursive level per grid, and these pin that query shape.
 struct FolderBrowseTests {
-    private let service = JellyfinImageService(baseURLProvider: { URL(string: "https://jf.test") })
+    private let service = ArtworkService(baseURLProvider: { URL(string: "https://jf.test") })
 
     private func item(_ json: String) throws -> JellyfinItem {
         try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))

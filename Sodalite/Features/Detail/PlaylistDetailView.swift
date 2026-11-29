@@ -96,7 +96,7 @@ struct PlaylistDetailView: View {
                 viewModel = DetailViewModel(
                     item: item,
                     itemService: session.backend.items,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID,
                     playbackService: session.backend.playback
                 )
@@ -278,7 +278,7 @@ struct PlaylistDetailView: View {
                     let (index, media) = indexed
                     CollectionItemRow(
                         item: media,
-                        imageURL: dependencies.jellyfinImageService.posterURL(for: media, maxWidth: ImageWidth.thumbnail),
+                        imageURL: dependencies.artworkService.posterURL(for: media, maxWidth: ImageWidth.thumbnail),
                         onSelect: { play(fromRow: rowID, vm: vm, fromBeginning: false) }
                     )
                     .mediaContextMenu(for: media, open: { selectedItem = $0 })

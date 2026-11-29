@@ -106,16 +106,16 @@ struct GuideHeroView: View {
 
     private var programImageURL: URL? {
         guard let program, !program.isSynthesized else { return nil }
-        return dependencies.jellyfinImageService.imageURL(
-            itemID: program.id, serverID: program.serverID, imageType: .primary,
+        return dependencies.artworkService.imageURL(
+            itemID: program.id, serverID: program.serverID, slot: .primary,
             tag: program.primaryImageTag,
             maxWidth: Int(metrics.heroThumbSize.width * 2))
     }
 
     private var channelLogoURL: URL? {
         guard let channel else { return nil }
-        return dependencies.jellyfinImageService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, imageType: .primary,
+        return dependencies.artworkService.imageURL(
+            itemID: channel.id, serverID: channel.serverID, slot: .primary,
             tag: channel.primaryImageTag,
             maxWidth: Int(metrics.heroThumbSize.width * 2))
     }

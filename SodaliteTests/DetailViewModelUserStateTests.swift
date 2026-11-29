@@ -94,7 +94,7 @@ struct DetailViewModelUserStateTests {
             let items = nextUp.map { [$0] } ?? []
             return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Failure() }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Failure() }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
@@ -122,7 +122,7 @@ struct DetailViewModelUserStateTests {
         DetailViewModel(
             item: try decode(json),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             libraryService: library
         )
@@ -237,7 +237,7 @@ struct DetailViewModelUserStateTests {
         }
         let vm = DetailViewModel(
             item: try decode(seriesJSON), itemService: Failing(),
-            imageService: JellyfinImageService(baseURLProvider: { nil }), userID: "u1")
+            imageService: ArtworkService(baseURLProvider: { nil }), userID: "u1")
         vm.playedOverrides["other"] = true
 
         await vm.setSeasonPlayed(seasonID: "s1", isPlayed: true)

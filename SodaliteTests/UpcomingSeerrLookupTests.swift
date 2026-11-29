@@ -16,7 +16,7 @@ struct UpcomingSeerrLookupTests {
             return .init(items: [], totalRecordCount: 0)
         }
         func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
@@ -35,7 +35,7 @@ struct UpcomingSeerrLookupTests {
         )
         return HomeViewModel(
             libraryService: library,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u", serverID: "srv-\(UUID().uuidString)")
     }
 

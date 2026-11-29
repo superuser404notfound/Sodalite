@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct ImageServerRoutingTests {
-    private let service = JellyfinImageService(endpoint: { serverID in
+    private let service = ArtworkService(endpoint: { serverID in
         switch serverID {
         case "b": (URL(string: "http://b.lan:8096")!, "tok-b")
         default: (URL(string: "http://a.lan:8096")!, "tok-a")
@@ -30,8 +30,8 @@ struct ImageServerRoutingTests {
     }
 
     @Test func libraryArtworkFollowsTheLibrarysServer() throws {
-        var library = JellyfinLibrary(id: "lib", name: "Movies", collectionType: "movies",
-                                      imageTags: ImageTags(primary: "p", backdrop: nil, thumb: nil, logo: nil, banner: nil))
+        var library = MediaLibrary(id: "lib", name: "Movies", collectionType: "movies",
+                                    artwork: ArtworkSet(primary: .item(id: "lib", slot: .primary, index: nil, tag: "p")))
         library.serverID = "b"
         let url = try #require(service.libraryArtworkURL(for: library))
         #expect(url.host == "b.lan")
@@ -43,12 +43,12 @@ struct ImageServerRoutingTests {
     }
 
     @Test func itemIDImageTakesAnExplicitServer() throws {
-        let url = try #require(service.imageURL(itemID: "i1", serverID: "b", imageType: .logo, tag: "l"))
+        let url = try #require(service.imageURL(itemID: "i1", serverID: "b", slot: .logo, tag: "l"))
         #expect(url.host == "b.lan")
     }
 
     @Test func legacyInitStillWorks() throws {
-        let legacy = JellyfinImageService(baseURLProvider: { URL(string: "https://jf.test") })
+        let legacy = ArtworkService(baseURLProvider: { URL(string: "https://jf.test") })
         let url = try #require(legacy.posterURL(for: try item(serverID: "b")))
         #expect(url.host == "jf.test")
     }

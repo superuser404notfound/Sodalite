@@ -99,7 +99,7 @@ extension HomeViewModel {
 
     /// The source's library list, awaited rather than read off `myMediaLibraries`: the fan-out
     /// fills that field from the same task group, so on the first load of a session it is empty.
-    private func homeLibraries(source: HomeSource) async -> [JellyfinLibrary] {
+    private func homeLibraries(source: HomeSource) async -> [MediaLibrary] {
         if let task = librariesTasks[source.serverID] ?? (source.isActive ? librariesTask : nil),
            let fetched = await task.value {
             return fetched

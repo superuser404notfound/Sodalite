@@ -4,7 +4,7 @@ enum HomeSection: Identifiable {
     case media(HomeRowData)
     case tags(HomeTagRowData)
     case discoverProviders
-    case libraries([JellyfinLibrary])
+    case libraries([MediaLibrary])
     case trakt(TraktHomeRowData)
 
     var id: String {

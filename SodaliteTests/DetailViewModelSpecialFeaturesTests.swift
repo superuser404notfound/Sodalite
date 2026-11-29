@@ -57,7 +57,7 @@ struct DetailViewModelSpecialFeaturesTests {
         DetailViewModel(
             item: try decodeItem(#"{"Id":"movie1","Name":"Movie","Type":"Movie"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
     }

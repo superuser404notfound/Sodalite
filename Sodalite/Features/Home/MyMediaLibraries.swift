@@ -10,7 +10,7 @@ enum MyMediaLibraries {
     /// Music and books stay out: neither opens into a grid this app can render.
     static let browsableTypes: Set<LibraryType> = [.movies, .tvshows, .homevideos, .mixed, .boxsets, .playlists]
 
-    static func browsable(_ libraries: [JellyfinLibrary]) -> [JellyfinLibrary] {
+    static func browsable(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
         libraries.filter { browsableTypes.contains($0.libraryType) }
     }
 
@@ -22,12 +22,12 @@ enum MyMediaLibraries {
     static let allMoviesID = "all-movies"
     static let allSeriesID = "all-series"
 
-    nonisolated static func isAggregate(_ library: JellyfinLibrary) -> Bool {
+    nonisolated static func isAggregate(_ library: MediaLibrary) -> Bool {
         library.serverID == aggregateServerID
     }
 
     /// The item type an "All" tile opens, nil for a real library.
-    static func aggregateType(_ library: JellyfinLibrary) -> ItemType? {
+    static func aggregateType(_ library: MediaLibrary) -> ItemType? {
         guard isAggregate(library) else { return nil }
         switch library.id {
         case allMoviesID: return .movie
@@ -40,9 +40,9 @@ enum MyMediaLibraries {
     /// one server or across combined ones. With a single library the tile would open the same
     /// titles as that library's own tile. Hidden libraries count: hiding both "Movies" copies and
     /// keeping "Kids Movies" is exactly the setup the tile is for.
-    static func aggregates(_ libraries: [JellyfinLibrary]) -> [JellyfinLibrary] {
+    static func aggregates(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
         let types = libraries.map(\.libraryType)
-        var result: [JellyfinLibrary] = []
+        var result: [MediaLibrary] = []
         if types.filter({ $0 == .movies || $0 == .mixed }).count >= 2 {
             result.append(aggregate(id: allMoviesID, name: String(localized: "home.allMovies"), type: .movies))
         }
@@ -52,12 +52,12 @@ enum MyMediaLibraries {
         return result
     }
 
-    private static func aggregate(id: String, name: String, type: LibraryType) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: name, type: type, serverID: aggregateServerID)
+    private static func aggregate(id: String, name: String, type: LibraryType) -> MediaLibrary {
+        MediaLibrary(id: id, name: name, type: type, serverID: aggregateServerID)
     }
 
     /// The tiles My Media lays out: the "All" tiles first, then the browsable libraries.
-    static func tiles(_ libraries: [JellyfinLibrary]) -> [JellyfinLibrary] {
+    static func tiles(_ libraries: [MediaLibrary]) -> [MediaLibrary] {
         let browsable = browsable(libraries)
         return aggregates(browsable) + browsable
     }
@@ -94,7 +94,7 @@ enum MyMediaLibraries {
     /// A server that lists several collection libraries means each to hold its own folders, so
     /// those are scoped by their id like a real library. Jellyfin's single Collections view is
     /// the virtual one above.
-    static func scopesCollections(_ library: JellyfinLibrary, among libraries: [JellyfinLibrary]) -> Bool {
+    static func scopesCollections(_ library: MediaLibrary, among libraries: [MediaLibrary]) -> Bool {
         guard library.libraryType == .boxsets else { return false }
         return libraries.filter { $0.libraryType == .boxsets && $0.serverID == library.serverID }.count > 1
     }
@@ -102,7 +102,7 @@ enum MyMediaLibraries {
     /// The grid a library opens into, from a My Media tile or its own tab. `scopesCollections`
     /// comes from `scopesCollections(_:among:)`, where the caller knows the server's library list.
     static func gridQuery(
-        for library: JellyfinLibrary, grouping: CollectionGrouping, scopesCollections: Bool = false
+        for library: MediaLibrary, grouping: CollectionGrouping, scopesCollections: Bool = false
     ) -> ItemQuery {
         // parentID scopes the grid, the types match the library.
         let types = itemTypes(for: library.libraryType)

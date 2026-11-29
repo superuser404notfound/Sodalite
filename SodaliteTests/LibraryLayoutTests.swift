@@ -3,13 +3,13 @@ import Testing
 @testable import Sodalite
 
 struct LibraryLayoutTests {
-    private func lib(_ id: String, _ server: String, _ name: String = "L") -> JellyfinLibrary {
-        var l = JellyfinLibrary(id: id, name: name, collectionType: "movies", imageTags: nil)
+    private func lib(_ id: String, _ server: String, _ name: String = "L") -> MediaLibrary {
+        var l = MediaLibrary(id: id, name: name, collectionType: "movies")
         l.serverID = server
         return l
     }
 
-    private var libs: [JellyfinLibrary] { [lib("1", "a"), lib("2", "a"), lib("3", "b")] }
+    private var libs: [MediaLibrary] { [lib("1", "a"), lib("2", "a"), lib("3", "b")] }
 
     @Test func emptyLayoutKeepsServerOrder() {
         let layout = LibraryLayout(entries: [])
@@ -94,10 +94,10 @@ struct LibraryLayoutTests {
     }
 
     final class FakeLibraries: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if delay > .zero { try? await Task.sleep(for: delay) }
             return libraries
         }
@@ -107,8 +107,8 @@ struct LibraryLayoutTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func bare(_ id: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: "movies", imageTags: nil)
+    private func bare(_ id: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: "movies")
     }
 
     @MainActor

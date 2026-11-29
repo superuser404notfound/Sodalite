@@ -143,7 +143,7 @@ struct DetailViewModelSuccessorTests {
         let vm = DetailViewModel(
             item: try item(#"{"Id":"show","Name":"Show","Type":"Series"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
         vm.seasons = [try season("s1", index: 1), try season("s2", index: 2)]

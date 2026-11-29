@@ -256,8 +256,8 @@ private struct ChannelRow: View {
     }
 
     private var logoURL: URL? {
-        dependencies.jellyfinImageService.imageURL(
-            itemID: channel.id, serverID: channel.serverID, imageType: .primary,
+        dependencies.artworkService.imageURL(
+            itemID: channel.id, serverID: channel.serverID, slot: .primary,
             tag: channel.primaryImageTag, maxHeight: 120)
     }
 }

@@ -157,7 +157,7 @@ struct CollectionGroupingShuffleTests {
             return try CollectionGroupingShuffleTests.emptyResponse()
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
             try CollectionGroupingShuffleTests.emptyResponse()
         }

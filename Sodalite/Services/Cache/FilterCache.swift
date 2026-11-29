@@ -32,7 +32,8 @@ nonisolated final class FilterCache: @unchecked Sendable {
     private var generation = 0
 
     /// Filename layout marker: `<format>.<slice>.<serverID>.<userID>.<encoded key>.json`. Bumping it makes every older file unparseable, which is what `migrateAndTrim` deletes, so a format change needs neither a migration flag nor a version inside the JSON.
-    private static let format = "v2"
+    /// Version 3 stores libraries as `MediaLibrary`, which a v2 home feed does not decode into.
+    private static let format = "v3"
     private static let homeItemsSlice = "homeItems"
     private static let catalogSlice = "catalog"
     private static let homeFeedSlice = "homeFeed"
@@ -52,7 +53,7 @@ nonisolated final class FilterCache: @unchecked Sendable {
         /// Optional because entries written before the library list joined the feed carry no such
         /// key, and a required one would throw the whole shelf away on the first launch after an
         /// update, which is the one launch this cache exists for.
-        let libraries: [JellyfinLibrary]?
+        let libraries: [MediaLibrary]?
     }
 
     struct CatalogEntry: Codable, Sendable {
@@ -173,7 +174,7 @@ nonisolated final class FilterCache: @unchecked Sendable {
     /// no row of its own to carry it.
     nonisolated struct HomeFeed: Sendable {
         let rows: [HomeRowData]
-        let libraries: [JellyfinLibrary]
+        let libraries: [MediaLibrary]
     }
 
     /// What Home last showed this identity, so a launch or a switch onto this server paints its own
@@ -187,7 +188,7 @@ nonisolated final class FilterCache: @unchecked Sendable {
         return HomeFeed(rows: entry.rows, libraries: entry.libraries ?? [])
     }
 
-    func setHomeFeed(_ rows: [HomeRowData], libraries: [JellyfinLibrary], identity: CacheIdentity) {
+    func setHomeFeed(_ rows: [HomeRowData], libraries: [MediaLibrary], identity: CacheIdentity) {
         write(
             HomeFeedEntry(rows: rows, libraries: libraries),
             slice: Self.homeFeedSlice, key: Self.homeFeedKey, identity: identity

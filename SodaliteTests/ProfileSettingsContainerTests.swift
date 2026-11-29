@@ -23,7 +23,7 @@ struct ProfileSettingsContainerTests {
         try container.addServer(jellyfin)
         state.setAuthenticated(
             server: jellyfin,
-            user: UserProfile(id: userID, name: userID, serverID: server, hasPassword: true, avatarTag: nil, permissions: nil)
+            user: UserProfile(id: userID, name: userID, serverID: server, hasPassword: true, avatar: nil, permissions: nil)
         )
         #expect(container.activeProfileKey == ProfileKey(serverID: server, userID: userID))
         return container
@@ -132,7 +132,7 @@ struct ProfileSettingsContainerTests {
 
         state.setAuthenticated(
             server: container.listKnownServers()[0],
-            user: UserProfile(id: "bob", name: "bob", serverID: server, hasPassword: true, avatarTag: nil, permissions: nil)
+            user: UserProfile(id: "bob", name: "bob", serverID: server, hasPassword: true, avatar: nil, permissions: nil)
         )
         #expect(container.activeProfileKey == bob)
         #expect(container.playbackPreferences.subtitleFontSize == .small)

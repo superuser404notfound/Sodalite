@@ -104,7 +104,7 @@ struct UserProfileMappingTests {
         """#)
         #expect(p.id == "u" && p.name == "N" && p.serverID == "s")
         #expect(p.hasPassword == true)
-        #expect(p.avatarTag == "tag")
+        #expect(p.avatar?.tag == "tag")
         #expect(p.permissions == ProfilePermissions(
             isAdministrator: false, canDeleteContent: true, canManageLiveTv: true,
             canTranscodeVideo: false, canTranscodeAudio: false, allFolders: false,

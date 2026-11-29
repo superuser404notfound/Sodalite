@@ -84,7 +84,7 @@ struct SessionRestorer {
             return .picker(server: server, syncSeerr: false)
         }
 
-        // avatarTag is optional (no custom avatar = initials). Re-stamping the canonical key from the remembered blob also covers JellySeeTV migrations predating the activeUserImageTag entry.
+        // The avatar is optional (no custom avatar = initials). Re-stamping the canonical key from the remembered blob also covers JellySeeTV migrations predating the activeUserImageTag entry.
         let imageTag: String? = {
             guard let rememberedForActive else { return env.loadActiveUserImageTag() }
             guard let tag = rememberedForActive.imageTag, !tag.isEmpty else { return nil }
@@ -96,7 +96,7 @@ struct SessionRestorer {
             name: userName,
             serverID: server.id,
             hasPassword: nil,
-            avatarTag: imageTag,
+            avatar: imageTag.map { .user(id: userID, tag: $0) },
             permissions: nil
         )
 
@@ -143,7 +143,7 @@ struct SessionRestorer {
                 name: target.name,
                 serverID: server.id,
                 hasPassword: nil,
-                avatarTag: target.imageTag,
+                avatar: target.avatar,
                 permissions: nil
             )
             return .authenticated(server: server, user: user)

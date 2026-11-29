@@ -115,7 +115,7 @@ struct TraktProfileBindingTests {
     final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         var series: [JellyfinItem] = []
         var episodes: [JellyfinItem] = []
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             let items = query.includeItemTypes?.contains(.series) == true ? series
                 : query.includeItemTypes?.contains(.episode) == true ? episodes : []

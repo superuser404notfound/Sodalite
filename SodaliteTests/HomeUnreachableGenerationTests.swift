@@ -21,7 +21,7 @@ struct HomeUnreachableGenerationTests {
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { await pause(); return empty }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { await pause(); return empty }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { await pause(); return [] }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { await pause(); return [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { await pause(); return [] }
         func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
@@ -36,7 +36,7 @@ struct HomeUnreachableGenerationTests {
         ]
         let vm = HomeViewModel(
             libraryService: active,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u", serverID: "a-\(UUID().uuidString)", sources: sources)
         vm.secondaryDeadline = .milliseconds(300)
 

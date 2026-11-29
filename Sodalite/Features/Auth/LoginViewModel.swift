@@ -21,7 +21,7 @@ final class LoginViewModel {
 
     private let keychainService: KeychainServiceProtocol
     private let dependencies: DependencyContainer
-    /// Kept to backfill `avatarTag` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
+    /// Kept to backfill `avatar` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
     private let preSelectedUser: UserProfile?
     private var quickConnectSecret: String?
     private var quickConnectTask: Task<Void, Never>?
@@ -59,19 +59,19 @@ final class LoginViewModel {
         }
     }
 
-    /// Backfills `avatarTag` from the picker's user, but only when the IDs match so we never mislabel an avatar.
+    /// Backfills `avatar` from the picker's user, but only when the IDs match so we never mislabel an avatar.
     private func enriched(_ user: UserProfile) -> UserProfile {
-        guard user.avatarTag == nil,
+        guard user.avatar == nil,
               let preSelectedUser,
               preSelectedUser.id == user.id,
-              let tag = preSelectedUser.avatarTag
+              let avatar = preSelectedUser.avatar
         else { return user }
         return UserProfile(
             id: user.id,
             name: user.name,
             serverID: user.serverID,
             hasPassword: user.hasPassword,
-            avatarTag: tag,
+            avatar: avatar,
             permissions: user.permissions
         )
     }

@@ -145,7 +145,6 @@ final class LiveProgramsViewModel {
             id: channelID,
             name: program.channelName ?? program.name,
             channelNumber: nil,
-            imageTags: nil,
             currentProgram: nil,
             userData: nil
         )

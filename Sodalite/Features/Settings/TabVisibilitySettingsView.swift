@@ -37,7 +37,7 @@ struct TabVisibilitySettingsView: View {
     #if os(tvOS) || os(iOS)
     @Environment(\.appState) private var appState
     /// The profile's browsable libraries in its My Media order, nil until they arrive.
-    @State private var libraries: [JellyfinLibrary]?
+    @State private var libraries: [MediaLibrary]?
     /// False when a combined secondary did not answer, so its pins are kept rather than dropped.
     @State private var librariesComplete = false
     /// Held back like the tab set: a pin changes the bar, which rebuilds the Settings stack.

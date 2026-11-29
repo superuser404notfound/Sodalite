@@ -1,31 +1,5 @@
 import Foundation
 
-struct JellyfinLibrary: Codable, Sendable, Identifiable, Equatable {
-    let id: String
-    let name: String
-    let collectionType: String?
-    let imageTags: ImageTags?
-    /// Jellyfin `ServerId`, so a combined My Media knows which server a library belongs to (Sodalite#85).
-    var serverID: String? = nil
-
-    enum CodingKeys: String, CodingKey {
-        case id = "Id"
-        case name = "Name"
-        case collectionType = "CollectionType"
-        case imageTags = "ImageTags"
-        case serverID = "ServerId"
-    }
-
-    /// Identity across servers: Jellyfin derives a folder id from its path, so two servers with the
-    /// same layout can mint the same one (Sodalite#85).
-    var originKey: String { "\(serverID ?? "")|\(id)" }
-
-    nonisolated var libraryType: LibraryType {
-        guard let collectionType else { return .unknown }
-        return LibraryType(jellyfinCollectionType: collectionType) ?? .unknown
-    }
-}
-
 /// Decodes one item, yielding nil instead of throwing when the element is malformed (e.g. a Jellyfin
 /// entry with a null Name). Jellyfin's BaseItemDto.Name is nullable, and a standard `[JellyfinItem]`
 /// decode is all-or-nothing: one such item would throw and strand the entire grid or row. Decoding

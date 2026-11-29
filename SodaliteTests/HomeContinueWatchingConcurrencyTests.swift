@@ -59,7 +59,7 @@ struct HomeContinueWatchingConcurrencyTests {
             return JellyfinItemsResponse(items: nextUpItems, totalRecordCount: nextUpItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -92,7 +92,7 @@ struct HomeContinueWatchingConcurrencyTests {
         )
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

@@ -1,7 +1,7 @@
 import Foundation
 
 protocol JellyfinLibraryServiceProtocol: Sendable {
-    func getLibraries(userID: String) async throws -> [JellyfinLibrary]
+    func getLibraries(userID: String) async throws -> [MediaLibrary]
     func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse
@@ -32,19 +32,12 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         self.client = client
     }
 
-    func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+    func getLibraries(userID: String) async throws -> [MediaLibrary] {
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.userViews(userID: userID),
             responseType: JellyfinItemsResponse.self
         )
-        return response.items.map { item in
-            JellyfinLibrary(
-                id: item.id,
-                name: item.name,
-                collectionType: item.collectionType,
-                imageTags: item.imageTags
-            )
-        }
+        return response.items.map(MediaLibrary.init(view:))
     }
 
     func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {

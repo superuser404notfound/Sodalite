@@ -71,7 +71,7 @@ struct ActiveUserBadge: View {
     private func avatar(for user: UserProfile) -> some View {
         ProfileAvatar(
             name: user.name,
-            url: dependencies.activeProfileAvatarURL(userID: user.id, tag: user.avatarTag),
+            url: dependencies.activeProfileAvatarURL(user.avatar),
             diameter: diameter,
             font: .system(size: 18, weight: .semibold, design: .rounded)
         )

@@ -104,10 +104,3 @@ extension LibraryType {
         }
     }
 }
-
-extension JellyfinLibrary {
-    /// A library the app makes up itself (the All tiles, a collection shelf's grid).
-    init(id: String, name: String, type: LibraryType, imageTags: ImageTags? = nil, serverID: String? = nil) {
-        self.init(id: id, name: name, collectionType: type.jellyfinCollectionType, imageTags: imageTags, serverID: serverID)
-    }
-}

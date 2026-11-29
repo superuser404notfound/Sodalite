@@ -56,18 +56,18 @@ struct PinnedLibraryTab: Codable, Hashable, Sendable {
     var name: String
     var collectionType: String?
 
-    init(library: JellyfinLibrary) {
+    init(library: MediaLibrary) {
         serverID = library.serverID
         libraryID = library.id
         name = library.name
         collectionType = library.collectionType
     }
 
-    /// The same identity `JellyfinLibrary.originKey` gives the library.
+    /// The same identity `MediaLibrary.originKey` gives the library.
     var originKey: String { "\(serverID ?? "")|\(libraryID)" }
 
-    var library: JellyfinLibrary {
-        JellyfinLibrary(id: libraryID, name: name, collectionType: collectionType, imageTags: nil, serverID: serverID)
+    var library: MediaLibrary {
+        MediaLibrary(id: libraryID, name: name, collectionType: collectionType, serverID: serverID)
     }
 
     var systemImage: String {

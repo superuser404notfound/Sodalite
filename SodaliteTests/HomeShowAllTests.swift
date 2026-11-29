@@ -19,7 +19,7 @@ struct HomeShowAllTests {
             let items = Array(page.prefix(query.limit ?? page.count))
             return .init(items: items, totalRecordCount: total ?? items.count)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
             .init(items: resume, totalRecordCount: resume.count + 40)
         }
@@ -38,7 +38,7 @@ struct HomeShowAllTests {
     private func model(_ library: FakeLibrary) -> HomeViewModel {
         HomeViewModel(
             libraryService: library,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u", serverID: "srv-\(UUID().uuidString)")
     }
 

@@ -144,18 +144,13 @@ extension PlayerViewModel {
         // Series poster (Primary) for episodes when the Appearance setting prefers it: a portrait poster fills the square CC artwork slot better than the episode's landscape still.
         if DependencyContainer.shared.appearancePreferences.nowPlayingUsesSeriesPoster,
            item.type == .episode, let seriesId = item.seriesId {
-            let tagParam = item.seriesPrimaryImageTag.map { "&tag=\($0)" } ?? ""
+            // Tagless when the episode carries no series tag, so the query keeps its own order here.
+            let tagParam = item.artwork.seriesPrimary?.tag.map { "&tag=\($0)" } ?? ""
             return URL(string: "\(base)/Items/\(seriesId)/Images/Primary?maxWidth=\(ImageWidth.cover)&quality=85\(tagParam)")
         }
-        if let tag = item.imageTags?.primary {
-            return URL(string: "\(base)/Items/\(item.id)/Images/Primary?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        if let tags = item.backdropImageTags, let tag = tags.first {
-            return URL(string: "\(base)/Items/\(item.id)/Images/Backdrop?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        if let tags = item.parentBackdropImageTags, let tag = tags.first, let seriesId = item.seriesId {
-            return URL(string: "\(base)/Items/\(seriesId)/Images/Backdrop?tag=\(tag)&maxWidth=\(ImageWidth.cover)&quality=85")
-        }
-        return nil
+        let art = item.artwork
+        return JellyfinArtworkResolver.playerURL(
+            for: art.primary ?? art.backdrops.first ?? art.parentBackdrops.first,
+            base: base, maxWidth: ImageWidth.cover, quality: 85)
     }
 }

@@ -29,7 +29,7 @@ struct HomeLatestShowsRowTests {
         /// Long enough that a row reading `myMediaLibraries` off the view model could not have seen
         /// it filled, which is the whole reported defect.
         var librariesDelay: Duration = .milliseconds(150)
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         /// What the ParentId-scoped shows query answers.
         var showsLatest: [JellyfinItem] = []
         /// What the batched `Ids=` fold lookup can resolve.
@@ -37,7 +37,7 @@ struct HomeLatestShowsRowTests {
 
         struct Unused: Error {}
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             try? await Task.sleep(for: librariesDelay)
             return libraries
         }
@@ -73,7 +73,7 @@ struct HomeLatestShowsRowTests {
         let serverID = "latestshows-\(UUID().uuidString)"
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )
@@ -84,11 +84,10 @@ struct HomeLatestShowsRowTests {
         UserDefaults.standard.removeObject(forKey: "homeRowConfigs.\(serverID)")
     }
 
-    private static let showLibrary = JellyfinLibrary(
+    private static let showLibrary = MediaLibrary(
         id: "lib-tv",
         name: "Serien",
-        collectionType: "tvshows",
-        imageTags: nil
+        collectionType: "tvshows"
     )
 
     @Test("the shows row asks the library, not the aggregate, on the first load of a session")

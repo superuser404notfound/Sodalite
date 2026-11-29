@@ -19,7 +19,7 @@ enum ArtworkShape {
     static func style(for items: [JellyfinItem], default fallback: MediaCardStyle) -> MediaCardStyle {
         guard fallback == .poster else { return fallback }
         let votes = items.lazy
-            .filter { $0.imageTags?.primary != nil }
+            .filter { $0.artwork.primary != nil }
             .compactMap { style(forAspectRatio: $0.primaryImageAspectRatio) }
         let counts = Dictionary(votes.map { ($0, 1) }, uniquingKeysWith: +)
         let total = counts.values.reduce(0, +)

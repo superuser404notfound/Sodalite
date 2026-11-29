@@ -103,7 +103,7 @@ final class DetailViewModel {
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
-    private let imageService: JellyfinImageService
+    private let imageService: ArtworkService
     /// nil when Seerr is not connected, or when the caller does not want a catalog row (collections, playlists).
     private let seerrMediaService: SeerrMediaServiceProtocol?
     /// Jellyseerr for the named scores; nil without a connection or with both rating switches off. Separate from
@@ -135,7 +135,7 @@ final class DetailViewModel {
     init(
         item: JellyfinItem,
         itemService: JellyfinItemServiceProtocol,
-        imageService: JellyfinImageService,
+        imageService: ArtworkService,
         userID: String,
         libraryService: JellyfinLibraryServiceProtocol? = nil,
         playbackService: JellyfinPlaybackServiceProtocol? = nil,
@@ -993,8 +993,8 @@ final class DetailViewModel {
     /// loaded series produces, so the hero does not swap pictures when the series arrives.
     func seriesHeroPosterURL(for item: JellyfinItem, episode: JellyfinItem?) -> URL? {
         if let url = heroPosterURL(for: item) { return url }
-        guard let episode, let seriesID = episode.seriesId, let tag = episode.seriesPrimaryImageTag else { return nil }
-        return imageService.imageURL(itemID: seriesID, serverID: episode.serverID, imageType: .primary, tag: tag, maxWidth: 1290)
+        guard let episode else { return nil }
+        return imageService.url(episode.artwork.seriesPrimary, serverID: episode.serverID, maxWidth: 1290)
     }
 
     func backdropURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {

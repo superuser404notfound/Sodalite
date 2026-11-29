@@ -21,14 +21,14 @@ struct HomeLibraryFanOutTests {
         /// serialized fan-out could not possibly beat it, short enough to keep the suite fast.
         var librariesDelay: Duration = .milliseconds(300)
         /// nil makes getLibraries fail after its delay, which is the reported case.
-        var libraries: [JellyfinLibrary]?
+        var libraries: [MediaLibrary]?
 
         struct Unused: Error {}
 
         var events: [String] { lock.withLock { log } }
         private func note(_ event: String) { lock.withLock { log.append(event) } }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             note("libraries:start")
             try? await Task.sleep(for: librariesDelay)
             note("libraries:end")
@@ -61,7 +61,7 @@ struct HomeLibraryFanOutTests {
         let serverID = "fanout-\(UUID().uuidString)"
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

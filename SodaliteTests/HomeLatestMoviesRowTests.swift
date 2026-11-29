@@ -22,7 +22,7 @@ struct HomeLatestMoviesRowTests {
 
         var librariesDelay: Duration = .milliseconds(150)
         var latestDelay: Duration = .zero
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         /// What a ParentId-scoped query answers, per library id.
         var latestByLibrary: [String: [JellyfinItem]] = [:]
         /// What the unscoped aggregate answers.
@@ -30,7 +30,7 @@ struct HomeLatestMoviesRowTests {
 
         struct Unused: Error {}
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             try? await Task.sleep(for: librariesDelay)
             return libraries
         }
@@ -62,8 +62,8 @@ struct HomeLatestMoviesRowTests {
         )
     }
 
-    private static func library(_ id: String, _ type: String) -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil)
+    private static func library(_ id: String, _ type: String) -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type)
     }
 
     /// A saved layout, so the aggregated row stays on: a fresh install with two movies libraries
@@ -73,7 +73,7 @@ struct HomeLatestMoviesRowTests {
         HomeRowConfig.saveToStorage(HomeRowConfig.defaultConfig(), scope: Self.scope(serverID))
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: serverID
         )

@@ -25,7 +25,7 @@ struct LogRedactionTests {
         #expect(line.hasSuffix("source-format=mkv"))
     }
 
-    /// JellyfinImageService threads the token through BOTH spellings for server-version coverage, so
+    /// ArtworkService threads the token through BOTH spellings for server-version coverage, so
     /// stripping only the classic one would still ship the credential.
     @Test("both api_key and ApiKey spellings are stripped")
     func bothImageTokenSpellings() {

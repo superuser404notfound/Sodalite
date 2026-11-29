@@ -282,7 +282,7 @@ struct LibraryFilterTests {
                 JellyfinItem.self, from: Data(#"{"Id":"e-\#(query.parentID ?? "")","Name":"x","Type":"Episode"}"#.utf8))
             return JellyfinItemsResponse(items: [episode], totalRecordCount: 1)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }

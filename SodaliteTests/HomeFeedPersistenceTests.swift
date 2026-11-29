@@ -16,7 +16,7 @@ struct HomeFeedPersistenceTests {
     /// must not read as a failure.
     final class FeedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         let resumeItems: [JellyfinItem]
-        let libraries: [JellyfinLibrary]
+        let libraries: [MediaLibrary]
         let failsEverything: Bool
         /// The library list alone failing, with the rows still answering: the case that decides
         /// whether a stored My Media row survives a load it could not refresh.
@@ -24,7 +24,7 @@ struct HomeFeedPersistenceTests {
 
         init(
             resumeItems: [JellyfinItem],
-            libraries: [JellyfinLibrary] = [],
+            libraries: [MediaLibrary] = [],
             failsEverything: Bool = false,
             failsLibraries: Bool = false
         ) {
@@ -41,7 +41,7 @@ struct HomeFeedPersistenceTests {
             return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
         }
 
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if failsEverything || failsLibraries { throw Unused() }
             return libraries
         }
@@ -60,7 +60,7 @@ struct HomeFeedPersistenceTests {
     private func makeViewModel(service: FeedService, identity: CacheIdentity) -> HomeViewModel {
         HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: identity.userID,
             serverID: identity.serverID
         )
@@ -193,8 +193,8 @@ struct HomeFeedPersistenceTests {
     }
 
     /// A library a viewer can browse, so the My Media row has something to paint.
-    static let movies = JellyfinLibrary(
-        id: "lib-movies", name: "Movies", collectionType: "movies", imageTags: nil
+    static let movies = MediaLibrary(
+        id: "lib-movies", name: "Movies", collectionType: "movies"
     )
 
     /// The gap the first retest of the shipped cache found (classicjazz, Sodalite#117): every row
@@ -250,8 +250,8 @@ struct HomeFeedPersistenceTests {
         let destination = makeIdentity()
         defer { forget(destination) }
 
-        let outgoing = JellyfinLibrary(
-            id: "lib-outgoing", name: "Other server", collectionType: "movies", imageTags: nil
+        let outgoing = MediaLibrary(
+            id: "lib-outgoing", name: "Other server", collectionType: "movies"
         )
         let switched = makeViewModel(
             service: FeedService(resumeItems: [], failsEverything: true), identity: destination

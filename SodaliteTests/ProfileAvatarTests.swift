@@ -15,7 +15,7 @@ struct ProfileAvatarTests {
     @Test func aNamedServersAvatarCarriesNoToken() throws {
         let container = DependencyContainer(keychainService: InMemoryKeychain())
         let url = try #require(container.profileAvatarURL(
-            userID: "u1", tag: "t", baseURL: URL(string: "https://jf.example")!))
+            .user(id: "u1", tag: "t"), baseURL: URL(string: "https://jf.example")!))
         #expect(url.absoluteString.hasPrefix("https://jf.example/Users/u1/Images/Primary"))
         #expect(!url.absoluteString.lowercased().contains("api_key"))
         #expect(!url.absoluteString.lowercased().contains("apikey"))
@@ -23,6 +23,6 @@ struct ProfileAvatarTests {
 
     @Test func noTagMeansInitials() {
         let container = DependencyContainer(keychainService: InMemoryKeychain())
-        #expect(container.profileAvatarURL(userID: "u1", tag: nil, baseURL: URL(string: "https://jf.example")!) == nil)
+        #expect(container.profileAvatarURL(nil, baseURL: URL(string: "https://jf.example")!) == nil)
     }
 }

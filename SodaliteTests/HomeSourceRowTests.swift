@@ -13,7 +13,7 @@ struct HomeSourceRowTests {
             if let fail { throw fail }
             return latest
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
@@ -23,7 +23,7 @@ struct HomeSourceRowTests {
     private func model(active: RecordingLibrary) -> HomeViewModel {
         HomeViewModel(
             libraryService: active,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-a", serverID: "srv-a-\(UUID().uuidString)")
     }
 

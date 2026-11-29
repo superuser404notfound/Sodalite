@@ -354,6 +354,6 @@ private struct UserPickerCard: View {
     /// another server, and an avatar needs none.
     private var profileImageURL: URL? {
         guard let baseURL else { return nil }
-        return dependencies.profileAvatarURL(userID: user.id, tag: user.avatarTag, baseURL: baseURL)
+        return dependencies.profileAvatarURL(user.avatar, baseURL: baseURL)
     }
 }

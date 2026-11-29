@@ -504,7 +504,7 @@ struct SeriesDetailView: View {
                 viewModel = DetailViewModel(
                     item: item,
                     itemService: session.backend.items,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID,
                     libraryService: session.backend.library,
                     playbackService: session.backend.playback,
@@ -670,7 +670,7 @@ struct SeriesDetailView: View {
             // Sodalite#50: this fallback would otherwise take the episode's OWN backdrop first and
             // paint it full bleed. While veiled, go straight to the parent series art.
             return SpoilerReveal.isHidden(episode, dependencies: dependencies, appState: appState, surface: .artwork)
-                ? dependencies.jellyfinImageService.parentBackdropURL(for: episode, maxWidth: maxWidth)
+                ? dependencies.artworkService.parentBackdropURL(for: episode, maxWidth: maxWidth)
                 : viewModel.backdropURL(for: episode, maxWidth: maxWidth)
         }
         return nil
@@ -687,7 +687,7 @@ struct SeriesDetailView: View {
             heroTallImageURL: tallBackdropURL,
             portraitHero: true,
             hero: {
-            // Series logo, both modes (episode has none); observes the VM so it appears once an episode deep-link's series stub loads imageTags, no scroll needed.
+            // Series logo, both modes (episode has none); observes the VM so it appears once an episode deep-link's series stub loads its images, no scroll needed.
             DetailHeroLogo(viewModel: vm)
         }, primary: {
             // Glass panel + action buttons as the bottom-aligned first-page block (Sodalite#15 round 6), kept one unit so the id-rebuild and episode crossfade cover both.
@@ -737,7 +737,7 @@ struct SeriesDetailView: View {
                             youTubeTrailers: [],
                             extras: vm.selectedSeasonExtras,
                             title: "detail.seasonExtras \(season.name)",
-                            imageURLProvider: { dependencies.jellyfinImageService.episodeThumbnailURL(for: $0) },
+                            imageURLProvider: { dependencies.artworkService.episodeThumbnailURL(for: $0) },
                             fallbackURLProvider: { _ in vm.backdropURL(for: vm.item) },
                             onItemSelected: { playExtra($0) },
                             onYouTubeSelected: { _ in }
@@ -757,7 +757,7 @@ struct SeriesDetailView: View {
                     if let people = vm.item.people, !people.isEmpty {
                         let cast = jellyfinCastMembers(
                             from: people,
-                            imageService: dependencies.jellyfinImageService,
+                            imageService: dependencies.artworkService,
                             imageWidth: metrics.castImageWidth,
                             serverID: vm.item.serverID
                         )
@@ -780,7 +780,7 @@ struct SeriesDetailView: View {
                             localTrailers: vm.localTrailers,
                             youTubeTrailers: vm.remoteTrailers,
                             extras: vm.specialFeatures,
-                            imageURLProvider: { dependencies.jellyfinImageService.episodeThumbnailURL(for: $0) },
+                            imageURLProvider: { dependencies.artworkService.episodeThumbnailURL(for: $0) },
                             fallbackURLProvider: { _ in vm.backdropURL(for: vm.item) },
                             onItemSelected: { playExtra($0) },
                             onYouTubeSelected: { trailer in
@@ -1670,7 +1670,7 @@ struct SeriesDetailView: View {
     private func episodeCard(_ episode: JellyfinItem, vm: DetailViewModel, playTargetID: String?) -> some View {
         EpisodeLandscapeCard(
             episode: episode,
-            imageURL: dependencies.jellyfinImageService.episodeThumbnailURL(for: episode),
+            imageURL: dependencies.artworkService.episodeThumbnailURL(for: episode),
             isPlayTarget: playTargetID == episode.id,
             isFocused: focusedEpisodeID == episode.id,
             isPlayed: vm.isPlayed(episode),

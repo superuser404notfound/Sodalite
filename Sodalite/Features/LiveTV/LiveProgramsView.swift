@@ -68,8 +68,8 @@ struct LiveProgramsView: View {
                                     programs: programs,
                                     tint: tint,
                                     imageURLProvider: { program in
-                                        dependencies.jellyfinImageService.imageURL(
-                                            itemID: program.id, serverID: program.serverID, imageType: .primary,
+                                        dependencies.artworkService.imageURL(
+                                            itemID: program.id, serverID: program.serverID, slot: .primary,
                                             tag: program.primaryImageTag, maxWidth: ImageWidth.wideCard)
                                     },
                                     onSelect: { program in

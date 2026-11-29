@@ -30,7 +30,7 @@ struct WatchStatsView: View {
             } else {
                 vm = WatchStatsViewModel(
                     libraryService: dependencies.jellyfinLibraryService,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID
                 )
                 viewModel = vm

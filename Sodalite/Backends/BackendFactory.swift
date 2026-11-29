@@ -23,4 +23,10 @@ enum BackendFactory {
         client.accessToken = token
         return JellyfinBackend(client: client)
     }
+
+    /// An image on a server no session talks to yet, asked for without a token. Every backend is
+    /// Jellyfin today.
+    static func anonymousArtworkURL(_ ref: ArtworkRef, baseURL: URL, maxWidth: Int?) -> URL? {
+        JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
+    }
 }

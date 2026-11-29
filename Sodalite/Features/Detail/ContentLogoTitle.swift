@@ -12,11 +12,11 @@ enum ContentLogoAvailability: Equatable {
     /// The snapshot cannot say yet.
     case unknown
 
-    /// A snapshot without `ImageTags` splits on whether the detail fetch has settled: before it the
-    /// item is a stub and knows nothing, after it a server that omitted the key has answered.
-    static func from(imageTags: ImageTags?, hasFullDetail: Bool) -> ContentLogoAvailability {
-        guard let imageTags else { return hasFullDetail ? .absent : .unknown }
-        return imageTags.logo != nil ? .present : .absent
+    /// A snapshot that reports no images at all splits on whether the detail fetch has settled.
+    /// Before it the item is a stub and knows nothing, after it a server that omitted them has answered.
+    static func from(logo: ArtworkRef?, imagesReported: Bool, hasFullDetail: Bool) -> ContentLogoAvailability {
+        guard imagesReported else { return hasFullDetail ? .absent : .unknown }
+        return logo != nil ? .present : .absent
     }
 
     /// Whether the title slot stays empty rather than painting a text title a mark would replace.
@@ -79,7 +79,7 @@ struct ContentLogoTitle<Fallback: View>: View {
         #endif
     }
 
-    /// Logo URL by item ID only: `/Items/{id}/Images/Logo` serves the current logo tagless, so it loads on the first frame from a series stub (episode deep-link) with no imageTags round-trip, and stays stable when the stub is replaced (no reload/flash). No-logo items 404 to the text fallback. nil only when logos are off.
+    /// Logo URL by item ID only: `/Items/{id}/Images/Logo` serves the current logo tagless, so it loads on the first frame from a series stub (episode deep-link) with no image-tag round-trip, and stays stable when the stub is replaced (no reload/flash). No-logo items 404 to the text fallback. nil only when logos are off.
     ///
     /// The pixel box is a constant per device family, never the measured column, the decoded aspect
     /// or the orientation: a URL that moves after the image lands re-fires AsyncCachedImage's
@@ -89,10 +89,10 @@ struct ContentLogoTitle<Fallback: View>: View {
             return nil
         }
         let box = tier.requestPixels(scale: pixelScale)
-        return dependencies.jellyfinImageService.imageURL(
+        return dependencies.artworkService.imageURL(
             itemID: itemID,
             serverID: serverSession?.server?.id,
-            imageType: .logo,
+            slot: .logo,
             maxWidth: box.width,
             maxHeight: box.height
         )
@@ -181,7 +181,8 @@ struct DetailHeroLogo: View {
         ContentLogoTitle(
             itemID: viewModel.item.id,
             logo: .from(
-                imageTags: viewModel.item.imageTags,
+                logo: viewModel.item.artwork.logo,
+                imagesReported: viewModel.item.reportsImages,
                 hasFullDetail: viewModel.hasFullDetail
             )
         ) {

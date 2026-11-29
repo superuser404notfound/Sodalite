@@ -14,8 +14,8 @@ struct TabOrderTests {
     }
 
     private func pin(_ id: String, _ name: String) -> ShellTab {
-        .library(PinnedLibraryTab(library: JellyfinLibrary(
-            id: id, name: name, collectionType: nil, imageTags: nil, serverID: "srv"
+        .library(PinnedLibraryTab(library: MediaLibrary(
+            id: id, name: name, collectionType: nil, serverID: "srv"
         )))
     }
 

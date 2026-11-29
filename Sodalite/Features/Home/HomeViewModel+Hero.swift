@@ -86,7 +86,7 @@ extension HomeViewModel {
             return nil
         }
         guard !Task.isCancelled else { return }
-        let candidates = perSource.joined().filter { !($0.backdropImageTags ?? []).isEmpty }
+        let candidates = perSource.joined().filter { !$0.artwork.backdrops.isEmpty }
         let ordered: [JellyfinItem] = switch mode {
         // ISO 8601 strings sort chronologically as text.
         case .recentlyAdded: candidates.sorted { ($0.dateCreated ?? "") > ($1.dateCreated ?? "") }

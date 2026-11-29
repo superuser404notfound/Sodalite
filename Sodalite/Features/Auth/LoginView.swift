@@ -361,7 +361,7 @@ struct LoginView: View {
         // session's host and token belong to another server.
         let url = viewModel.flatMap { vm in
             vm.signInBackend.baseURL.flatMap { base in
-                dependencies.profileAvatarURL(userID: user.id, tag: user.avatarTag, baseURL: base)
+                dependencies.profileAvatarURL(user.avatar, baseURL: base)
             }
         }
         ProfileAvatar(name: user.name, url: url, diameter: diameter)

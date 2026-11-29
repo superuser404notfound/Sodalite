@@ -48,7 +48,7 @@ struct DetailViewModelPlaylistItemsTests {
         DetailViewModel(
             item: try decodeItem(#"{"Id":"pl1","Name":"Playlist","Type":"Playlist"}"#),
             itemService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1"
         )
     }

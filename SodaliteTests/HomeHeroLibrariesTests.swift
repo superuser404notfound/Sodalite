@@ -5,8 +5,8 @@ import Testing
 @Suite("Home banner libraries", .serialized)
 @MainActor
 struct HomeHeroLibrariesTests {
-    private func library(_ id: String, _ type: String?, server: String? = "s1") -> JellyfinLibrary {
-        JellyfinLibrary(id: id, name: id, collectionType: type, imageTags: nil, serverID: server)
+    private func library(_ id: String, _ type: String?, server: String? = "s1") -> MediaLibrary {
+        MediaLibrary(id: id, name: id, collectionType: type, serverID: server)
     }
 
     @Test("only movie, show and mixed libraries can feed the banner")

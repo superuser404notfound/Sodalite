@@ -30,8 +30,8 @@ struct HomeRowCustomTitleTests {
 
     @Test func reconcileKeepsTitleOfPerLibraryRow() {
         let libraries = [
-            JellyfinLibrary(id: "a", name: "Movies", collectionType: "movies", imageTags: nil),
-            JellyfinLibrary(id: "b", name: "Trending Movies", collectionType: "movies", imageTags: nil),
+            MediaLibrary(id: "a", name: "Movies", collectionType: "movies"),
+            MediaLibrary(id: "b", name: "Trending Movies", collectionType: "movies"),
         ]
         var configs = HomeRowConfig.reconciled(stored: HomeRowConfig.defaultConfig(), libraries: libraries)
         let index = configs.firstIndex { $0.libraryID == "b" }!

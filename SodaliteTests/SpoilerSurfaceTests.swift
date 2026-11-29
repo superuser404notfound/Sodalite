@@ -61,7 +61,7 @@ struct SpoilerSurfaceTests {
 
     @Test("a veiled episode never paints its own backdrop full bleed")
     func backdropFallsBackToSeries() throws {
-        let service = try sourceFile("Sodalite/Backends/Jellyfin/JellyfinImageService.swift")
+        let service = try sourceFile("Sodalite/Services/Artwork/ArtworkService.swift")
         #expect(service.contains("func parentBackdropURL("))
         let series = try sourceFile("Sodalite/Features/Detail/SeriesDetailView.swift")
         #expect(series.contains("parentBackdropURL(for: episode, maxWidth: maxWidth)"))

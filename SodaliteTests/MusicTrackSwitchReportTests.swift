@@ -27,7 +27,7 @@ struct MusicTrackSwitchReportTests {
         let coordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" }
         )
         coordinator.play(queue: [try track("A"), try track("B"), try track("C")], startAt: 0)

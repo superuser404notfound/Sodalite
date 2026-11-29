@@ -49,7 +49,7 @@ final class DependencyContainer {
     let jellyfinLiveTvService: JellyfinLiveTvServiceProtocol
     let jellyfinMusicService: JellyfinMusicServiceProtocol
     let jellyfinItemService: JellyfinItemServiceProtocol
-    let jellyfinImageService: JellyfinImageService
+    let artworkService: ArtworkService
     let jellyfinPlaybackService: JellyfinPlaybackServiceProtocol
     /// Every Jellyfin session held at once; the active one wraps `jellyfinClient` (Sodalite#85).
     let sessionRegistry: ServerSessionRegistry
@@ -251,8 +251,8 @@ final class DependencyContainer {
         )
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
-        self.jellyfinImageService = JellyfinImageService(endpoint: { [weak sessionRegistry] serverID in
-            sessionRegistry?.endpoint(forServerID: serverID)
+        self.artworkService = ArtworkService(backend: { [weak sessionRegistry] serverID in
+            sessionRegistry?.session(forServerID: serverID).backend
         })
         let profileSettings = ProfileSettingsRegistry(defaults: defaults)
         self.profileSettings = profileSettings
@@ -322,7 +322,7 @@ final class DependencyContainer {
         self.musicPlaybackCoordinator = MusicPlaybackCoordinator(
             engine: DependencyContainer.playerEngine,
             playbackService: jellyfinPlaybackService,
-            imageService: jellyfinImageService,
+            imageService: artworkService,
             userIDProvider: {
                 guard let serverID = try? capturedKeychain.loadString(for: KeychainKeys.activeServerID)
                 else { return nil }
@@ -576,7 +576,7 @@ final class DependencyContainer {
         try keychainService.save(user.name, for: KeychainKeys.activeUserName)
 
         // Persist avatar tag for cold-launch rendering; clear a stale tag when the user has none so a removed image doesn't linger and 404.
-        if let tag = user.avatarTag, !tag.isEmpty {
+        if let tag = user.avatar?.tag, !tag.isEmpty {
             try keychainService.save(tag, for: KeychainKeys.activeUserImageTag)
         } else {
             try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
@@ -603,7 +603,7 @@ final class DependencyContainer {
                 id: user.id,
                 serverID: server.id,
                 name: user.name,
-                imageTag: user.avatarTag,
+                imageTag: user.avatar?.tag,
                 token: token
             )
         )
@@ -1205,7 +1205,7 @@ final class DependencyContainer {
         case .noSession, .unreachable:
             me = nil
         }
-        let directTag: String? = (me?.id == userID) ? me?.avatarTag : nil
+        let directTag: String? = (me?.id == userID) ? me?.avatar?.tag : nil
         // /Users/Public fallback when directTag is nil (some Jellyfin versions only populate the tag on the public listing, not the authenticated detail endpoint).
         let fallbackTag: String? = directTag == nil ? await fetchPublicImageTag(for: userID) : nil
 
@@ -1220,12 +1220,12 @@ final class DependencyContainer {
         // a picture the app no longer has an address for. Measured on both platforms, and the tag
         // stayed gone until the app was force-quit.
         let reachedServer = (me?.id == userID)
-        let tag = reachedServer ? (directTag ?? fallbackTag) : current.avatarTag
+        let tag = reachedServer ? (directTag ?? fallbackTag) : current.avatar?.tag
 
         // Apply the fetched policy/name when /Users/Me succeeded; else keep the existing values (no-op, not a regression). The server owns the name, so a stale in-memory one never gets written back into the remembered entry.
         let freshPermissions = reachedServer ? me?.permissions : current.permissions
         let freshName = reachedServer ? (me?.name ?? current.name) : current.name
-        let tagChanged = current.avatarTag != tag
+        let tagChanged = current.avatar?.tag != tag
         let permissionsChanged = current.permissions != freshPermissions
         let nameChanged = current.name != freshName
         guard tagChanged || permissionsChanged || nameChanged else { return .kept(nil) }
@@ -1235,7 +1235,7 @@ final class DependencyContainer {
             name: freshName,
             serverID: current.serverID,
             hasPassword: current.hasPassword,
-            avatarTag: tag,
+            avatar: tag.map { .user(id: current.id, tag: $0) },
             permissions: freshPermissions
         )
         if let tag, !tag.isEmpty {
@@ -1268,7 +1268,7 @@ final class DependencyContainer {
     private func fetchPublicImageTag(for userID: String) async -> String? {
         if let publicUsers = try? await jellyfinAuthService.getPublicUsers(),
            let match = publicUsers.first(where: { $0.id == userID }),
-           let tag = match.avatarTag,
+           let tag = match.avatar?.tag,
            !tag.isEmpty {
             return tag
         }

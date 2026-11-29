@@ -24,4 +24,7 @@ struct RememberedUser: Codable, Sendable, Identifiable, Equatable {
         self.token = token
         self.addedAt = addedAt
     }
+
+    /// The stored tag as a reference; the stored field keeps its name for the keychain and iCloud.
+    var avatar: ArtworkRef? { imageTag.map { .user(id: id, tag: $0) } }
 }

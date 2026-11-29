@@ -24,7 +24,7 @@ struct JellyfinQueryEncodingTests {
             queries.append(query)
             return .init(items: [], totalRecordCount: 0)
         }
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] { [] }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
@@ -131,7 +131,7 @@ struct JellyfinQueryEncodingTests {
         }
         #expect(LibraryType(jellyfinCollectionType: "livetv") == nil)
         #expect(LibraryType.unknown.jellyfinCollectionType == nil)
-        let library = JellyfinLibrary(id: "l", name: "L", collectionType: "folders", imageTags: nil)
+        let library = MediaLibrary(id: "l", name: "L", collectionType: "folders")
         #expect(library.libraryType == .unknown)
     }
 
@@ -208,7 +208,7 @@ struct JellyfinQueryEncodingTests {
 
     @Test func myMediaGridsAsBefore() {
         func grid(_ collectionType: String) -> [String] {
-            let library = JellyfinLibrary(id: "lib", name: "L", collectionType: collectionType, imageTags: nil, serverID: "s")
+            let library = MediaLibrary(id: "lib", name: "L", collectionType: collectionType, serverID: "s")
             return Self.wire(MyMediaLibraries.gridQuery(for: library, grouping: .system))
         }
         let fields = "Fields=\(Self.rowFields)"
@@ -226,7 +226,7 @@ struct JellyfinQueryEncodingTests {
         let recorder = Recorder()
         let vm = HomeViewModel(
             libraryService: recorder,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-shape", serverID: "srv-shape-\(UUID().uuidString)"
         )
         let source = HomeSource(serverID: "srv-c", serverName: "C", userID: "u-c", libraryService: recorder, isActive: false)
@@ -265,7 +265,7 @@ struct JellyfinQueryEncodingTests {
         let recorder = Recorder()
         let vm = WatchStatsViewModel(
             libraryService: recorder,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u"
         )
         await vm.loadStats()

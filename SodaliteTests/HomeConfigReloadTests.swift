@@ -22,7 +22,7 @@ struct HomeConfigReloadTests {
         struct Unused: Error {}
 
         /// Throws so loadContent skips reconciliation and leaves the test's rowConfigs alone.
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             getLibrariesCalls += 1
             if librariesDelay > .zero { try? await Task.sleep(for: librariesDelay) }
             throw Unused()
@@ -47,7 +47,7 @@ struct HomeConfigReloadTests {
     private func makeViewModel(service: MockLibraryService) -> HomeViewModel {
         let vm = HomeViewModel(
             libraryService: service,
-            imageService: JellyfinImageService(baseURLProvider: { nil }),
+            imageService: ArtworkService(baseURLProvider: { nil }),
             userID: "u1",
             serverID: "s1"
         )

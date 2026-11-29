@@ -327,7 +327,7 @@ struct MovieDetailView: View {
                 viewModel = DetailViewModel(
                     item: item,
                     itemService: session.backend.items,
-                    imageService: dependencies.jellyfinImageService,
+                    imageService: dependencies.artworkService,
                     userID: userID,
                     libraryService: session.backend.library,
                     playbackService: session.backend.playback,
@@ -412,7 +412,7 @@ struct MovieDetailView: View {
                 imageURL: vm.backdropURL(for: vm.item),
                 posterFallbackURL: vm.heroPosterURL(for: vm.item)
             )
-                .id(vm.item.backdropImageTags?.first ?? "empty")
+                .id(vm.item.artwork.backdrops.first?.tag ?? "empty")
                 .ignoresSafeArea()
 
             DetailContentOverlay(
@@ -458,7 +458,7 @@ struct MovieDetailView: View {
                 if let people = vm.item.people, !people.isEmpty {
                     let cast = jellyfinCastMembers(
                         from: people,
-                        imageService: dependencies.jellyfinImageService,
+                        imageService: dependencies.artworkService,
                         imageWidth: metrics.castImageWidth,
                         serverID: vm.item.serverID
                     )
@@ -695,7 +695,7 @@ struct MovieDetailView: View {
             localTrailers: vm.localTrailers,
             youTubeTrailers: vm.remoteTrailers,
             extras: vm.specialFeatures,
-            imageURLProvider: { dependencies.jellyfinImageService.episodeThumbnailURL(for: $0) },
+            imageURLProvider: { dependencies.artworkService.episodeThumbnailURL(for: $0) },
             fallbackURLProvider: { _ in vm.backdropURL(for: vm.item) },
             onItemSelected: { extra in
                 extraItem = extra

@@ -73,7 +73,7 @@ extension HomeViewModel {
     /// server's own list failed, which keeps today's "stored config stands" fallback. `complete`
     /// is false when a secondary did not answer in time, and an incomplete list must not be used
     /// to retire that server's per-library rows.
-    func combinedLibraries() async -> (libraries: [JellyfinLibrary], complete: Bool)? {
+    func combinedLibraries() async -> (libraries: [MediaLibrary], complete: Bool)? {
         let generation = loadGeneration
         let tasks = librariesTasks
         let listing = await CustomizeLibraryList.fetch(sources, secondaryDeadline: secondaryDeadline) { source in
@@ -98,7 +98,7 @@ extension HomeViewModel {
 extension HomeViewModel {
     /// The server name a library tile or row carries when another participating server has a
     /// library of the same name; nil otherwise, so a single server never shows one.
-    func serverLabel(forLibrary library: JellyfinLibrary) -> String? {
+    func serverLabel(forLibrary library: MediaLibrary) -> String? {
         CustomizeLibraryList.serverLabel(for: library, in: myMediaLibraries, sources: sources)
     }
 
@@ -129,7 +129,7 @@ extension HomeViewModel {
 
     /// The cache slot of a library grid opened from My Media: the library's own server and the
     /// user who reads it there.
-    func gridIdentity(forLibrary library: JellyfinLibrary) -> CacheIdentity {
+    func gridIdentity(forLibrary library: MediaLibrary) -> CacheIdentity {
         guard let owner = library.serverID,
               let source = sources.first(where: { $0.serverID == owner }), !source.isActive
         else { return cacheIdentity }

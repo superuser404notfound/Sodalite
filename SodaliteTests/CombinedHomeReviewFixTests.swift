@@ -7,12 +7,12 @@ import Testing
 @MainActor
 struct CombinedHomeReviewFixTests {
     final class SlowLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var libraries: [JellyfinLibrary] = []
+        var libraries: [MediaLibrary] = []
         var librariesDelay: Duration = .zero
         var librariesFail = false
         var latest: [JellyfinItem] = []
         var latestCalls = 0
-        func getLibraries(userID: String) async throws -> [JellyfinLibrary] {
+        func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if librariesDelay > .zero { try? await Task.sleep(for: librariesDelay) }
             if librariesFail { throw URLError(.timedOut) }
             return libraries
@@ -27,8 +27,8 @@ struct CombinedHomeReviewFixTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func library(_ id: String, _ name: String, type: String = "movies", server: String? = nil) -> JellyfinLibrary {
-        var l = JellyfinLibrary(id: id, name: name, collectionType: type, imageTags: nil)
+    private func library(_ id: String, _ name: String, type: String = "movies", server: String? = nil) -> MediaLibrary {
+        var l = MediaLibrary(id: id, name: name, collectionType: type)
         l.serverID = server
         return l
     }
@@ -39,7 +39,7 @@ struct CombinedHomeReviewFixTests {
         if let b { sources.append(HomeSource(serverID: "b-\(suffix)", serverName: "B", userID: "u-b", libraryService: b, isActive: false)) }
         let vm = HomeViewModel(
             libraryService: a,
-            imageService: JellyfinImageService(baseURLProvider: { URL(string: "http://a.lan") }),
+            imageService: ArtworkService(baseURLProvider: { URL(string: "http://a.lan") }),
             userID: "u-a", serverID: sources[0].serverID, sources: sources)
         vm.secondaryDeadline = deadline
         return vm

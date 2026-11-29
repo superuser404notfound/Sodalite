@@ -68,7 +68,7 @@ struct JellyfinUserDTO: Codable, Sendable, Identifiable, Equatable {
             name: name,
             serverID: serverID,
             hasPassword: hasPassword,
-            avatarTag: primaryImageTag,
+            avatar: primaryImageTag.map { .user(id: id, tag: $0) },
             permissions: policy?.toPermissions()
         )
     }
