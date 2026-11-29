@@ -18,6 +18,25 @@ nonisolated struct UserState: Codable, Sendable, Hashable {
 }
 
 extension UserState {
+    private enum CodingKeys: String, CodingKey {
+        case played, favorite, position, playedPercentage, playCount, lastPlayed, rating, unplayedCount
+    }
+
+    /// A field a later build dropped reads as what `none` holds.
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            played: container.lenient(Bool.self, forKey: .played) ?? false,
+            favorite: container.lenient(Bool.self, forKey: .favorite) ?? false,
+            position: container.lenient(Duration.self, forKey: .position) ?? .zero,
+            playedPercentage: container.lenient(Double.self, forKey: .playedPercentage),
+            playCount: container.lenient(Int.self, forKey: .playCount) ?? 0,
+            lastPlayed: container.lenient(Date.self, forKey: .lastPlayed),
+            rating: container.lenient(Double.self, forKey: .rating),
+            unplayedCount: container.lenient(Int.self, forKey: .unplayedCount)
+        )
+    }
+
     /// What an item with no user data reads as.
     nonisolated static let none = UserState(
         played: false, favorite: false, position: .zero, playedPercentage: nil, playCount: 0,

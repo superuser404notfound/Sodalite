@@ -23,3 +23,20 @@ nonisolated struct ExternalIDs: Codable, Sendable, Hashable {
         return others.first { $0.key.caseInsensitiveCompare(provider) == .orderedSame }?.value
     }
 }
+
+extension ExternalIDs {
+    private enum CodingKeys: String, CodingKey {
+        case tmdb, tvdb, imdb, others
+    }
+
+    /// Stored ids read back even when a later build left out a field.
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            tmdb: container.lenient(String.self, forKey: .tmdb),
+            tvdb: container.lenient(String.self, forKey: .tvdb),
+            imdb: container.lenient(String.self, forKey: .imdb),
+            others: container.lenient([String: String].self, forKey: .others) ?? [:]
+        )
+    }
+}

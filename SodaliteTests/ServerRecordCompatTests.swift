@@ -91,12 +91,13 @@ struct ServerRecordCompatTests {
         #expect(old.server.internalURL == server.internalURL)
         #expect(old.server.externalURL == server.externalURL)
         #expect(old.rememberedUsers.map(\.id) == ["u1"])
+        #expect(old.rememberedUsers.first?.token == "tok-u1")
+        #expect(old.seerrSessions.first?.seerrServer.internalURL == URL(string: "http://10.0.0.3:5055"))
+        #expect(old.homeRows?.librarySorts == ["library-lib1": "title:ascending"])
         #expect(old.urlsUpdatedAt == payload.urlsUpdatedAt)
     }
 
-    /// The rule from Emby support, now for the backend too: what a device detected stays, whatever
-    /// an iCloud record from an older build says.
-    @Test func aCloudRecordNeverOverridesADetectedKindOrBackend() throws {
+    private func device() throws -> DependencyContainer {
         let device = DependencyContainer(
             keychainService: InMemoryKeychain(),
             defaults: UserDefaults(suiteName: "server-compat-\(UUID().uuidString)")!
@@ -104,18 +105,47 @@ struct ServerRecordCompatTests {
         try device.addServer(JellyfinServer(
             id: "srv-a1", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"),
             externalURL: URL(string: "https://jf.example.org"), kind: .emby, backend: .silo))
+        return device
+    }
+
+    /// The 1.1.1 record with its kind removed (a build from before Emby support) and a moved
+    /// external address, so the test can tell which branch of the apply ran.
+    private func recordFromBeforeEmby() throws -> ServerSyncPayload {
         var record = try #require(try JSONSerialization.jsonObject(with: Data(Self.payloadFromBuild111.utf8)) as? [String: Any])
         var server = try #require(record["server"] as? [String: Any])
         server.removeValue(forKey: "kind")
         server["externalURL"] = "https://moved.example.org"
-        server["url"] = "http://10.0.0.2:8096"
         record["server"] = server
         let payload = try JSONDecoder().decode(ServerSyncPayload.self, from: JSONSerialization.data(withJSONObject: record))
         #expect(payload.server.kind == .jellyfin)
+        #expect(payload.server.backend == .jellyfin)
+        return payload
+    }
 
-        device.applyServerPayload(payload)
+    /// The rule from Emby support, now for the backend too: what a device detected stays, whatever
+    /// an iCloud record from an older build says. This device never edited its URLs, so the
+    /// record's URLs win and only kind and backend are kept.
+    @Test func aCloudRecordNeverOverridesADetectedKindOrBackend() throws {
+        let device = try device()
+        device.applyServerPayload(try recordFromBeforeEmby())
 
         let stored = try #require(device.listKnownServers().first { $0.id == "srv-a1" })
+        #expect(stored.externalURL == URL(string: "https://moved.example.org"))
+        #expect(stored.kind == .emby)
+        #expect(stored.backend == .silo)
+    }
+
+    /// The other branch: a URL edit here is newer than the record, so the local URLs stay, and the
+    /// kind and backend still do.
+    @Test func aCloudRecordKeepsKindAndBackendWhenLocalURLsWin() throws {
+        let device = try device()
+        try device.updateServerURLs(
+            serverID: "srv-a1", internalURL: URL(string: "http://10.0.0.2:8096"),
+            externalURL: URL(string: "https://edited.example.org"))
+        device.applyServerPayload(try recordFromBeforeEmby())
+
+        let stored = try #require(device.listKnownServers().first { $0.id == "srv-a1" })
+        #expect(stored.externalURL == URL(string: "https://edited.example.org"))
         #expect(stored.kind == .emby)
         #expect(stored.backend == .silo)
     }
@@ -150,12 +180,12 @@ private struct OldServerSyncPayload: Decodable {
     var schemaVersion: Int
     var updatedAt: Date
     var server: OldJellyfinServer
-    var rememberedUsers: [RememberedUser]
+    var rememberedUsers: [OldRememberedUser]
     var jellyfinPassword: String?
     var passwordUserID: String?
     var jellyfinPasswords: [String: String]?
-    var seerrSessions: [RememberedSeerrSession]
-    var homeRows: HomeRowsSyncState?
+    var seerrSessions: [OldRememberedSeerrSession]
+    var homeRows: OldHomeRowsSyncState?
     var defaultUserID: String?
     var forgottenUsers: [String: Date]?
     var isDefaultServer: Bool?
@@ -197,4 +227,51 @@ private struct OldJellyfinServer: Decodable {
             self.externalURL = ServerURLClassifier.isInternal(legacy) ? nil : legacy
         }
     }
+}
+
+private struct OldRememberedUser: Decodable {
+    let id: String
+    let serverID: String
+    let name: String
+    let imageTag: String?
+    let token: String
+    let addedAt: Date
+}
+
+private struct OldRememberedSeerrSession: Decodable {
+    let jellyfinUserID: String
+    let jellyfinServerID: String
+    let seerrServer: OldSeerrServer
+    let cookie: String
+}
+
+private struct OldSeerrServer: Decodable {
+    let id: String
+    let internalURL: URL?
+    let externalURL: URL?
+
+    enum CodingKeys: String, CodingKey { case id, url, internalURL, externalURL }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        let internalURL = try container.decodeIfPresent(URL.self, forKey: .internalURL)
+        let externalURL = try container.decodeIfPresent(URL.self, forKey: .externalURL)
+        if internalURL != nil || externalURL != nil {
+            self.internalURL = internalURL
+            self.externalURL = externalURL
+        } else {
+            let legacy = try container.decode(URL.self, forKey: .url)
+            self.internalURL = ServerURLClassifier.isInternal(legacy) ? legacy : nil
+            self.externalURL = ServerURLClassifier.isInternal(legacy) ? nil : legacy
+        }
+    }
+}
+
+private struct OldHomeRowsSyncState: Decodable {
+    var configsJSON: Data?
+    var mergeCWNextUp: Bool
+    var rewatchNextUp: Bool
+    var collectionGrouping: String?
+    var librarySorts: [String: String]?
 }

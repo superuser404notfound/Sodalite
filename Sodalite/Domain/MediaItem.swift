@@ -362,3 +362,96 @@ nonisolated extension MediaItem {
         )
     }
 }
+
+extension Person {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, role, kind, artwork
+    }
+
+    /// A portrait this build cannot read is left out; the credit stays.
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decode(String.self, forKey: .id),
+            name: try container.decode(String.self, forKey: .name),
+            role: container.lenient(String.self, forKey: .role),
+            kind: container.lenient(String.self, forKey: .kind),
+            artwork: container.lenient(ArtworkRef.self, forKey: .artwork)
+        )
+    }
+}
+
+extension MediaItem {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, sortName, originalTitle, overview, kind, seriesName, seriesId, seasonId
+        case parentIndexNumber, indexNumber, productionYear, communityRating, criticRating
+        case officialRating, runtime, premiere, premiereDay, ended, seriesStatus, genres
+        case taglines, artwork, reportsImages, userState, width, height, mediaStreams
+        case mediaSources, people, studios, libraryType, canDelete, recursiveItemCount, isVirtual
+        case isAudioPlaylist, serverID, added, lastEpisodeAdded, primaryImageAspectRatio, childCount
+        case localTrailerCount, specialFeatureCount, remoteTrailers, externalIDs, chapters, trickplay
+        case albumArtist, artists, albumId, normalizationGain, albumNormalizationGain
+    }
+
+    /// Only the id and the name are required. Anything else a later build wrote and this one cannot
+    /// read (a new case, a dropped field) reads as nil or its default, and one bad element of a list
+    /// leaves only itself out, so a stored item never fails as a whole. Keys this build does not know
+    /// are ignored.
+    nonisolated init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(String.self, forKey: .id),
+            name: try c.decode(String.self, forKey: .name),
+            sortName: c.lenient(String.self, forKey: .sortName),
+            originalTitle: c.lenient(String.self, forKey: .originalTitle),
+            overview: c.lenient(String.self, forKey: .overview),
+            kind: c.lenient(MediaKind.self, forKey: .kind) ?? .unknown,
+            seriesName: c.lenient(String.self, forKey: .seriesName),
+            seriesId: c.lenient(String.self, forKey: .seriesId),
+            seasonId: c.lenient(String.self, forKey: .seasonId),
+            parentIndexNumber: c.lenient(Int.self, forKey: .parentIndexNumber),
+            indexNumber: c.lenient(Int.self, forKey: .indexNumber),
+            productionYear: c.lenient(Int.self, forKey: .productionYear),
+            communityRating: c.lenient(Double.self, forKey: .communityRating),
+            criticRating: c.lenient(Double.self, forKey: .criticRating),
+            officialRating: c.lenient(String.self, forKey: .officialRating),
+            runtime: c.lenient(Duration.self, forKey: .runtime),
+            premiere: c.lenient(Date.self, forKey: .premiere),
+            premiereDay: c.lenient(DateComponents.self, forKey: .premiereDay),
+            ended: c.lenient(Date.self, forKey: .ended),
+            seriesStatus: c.lenient(SeriesStatus.self, forKey: .seriesStatus),
+            genres: c.lenient([String].self, forKey: .genres),
+            taglines: c.lenient([String].self, forKey: .taglines),
+            artwork: c.lenient(ArtworkSet.self, forKey: .artwork) ?? ArtworkSet(),
+            reportsImages: c.lenient(Bool.self, forKey: .reportsImages) ?? false,
+            userState: c.lenient(UserState.self, forKey: .userState),
+            width: c.lenient(Int.self, forKey: .width),
+            height: c.lenient(Int.self, forKey: .height),
+            mediaStreams: c.lossyList(MediaStream.self, forKey: .mediaStreams),
+            mediaSources: c.lossyList(MediaSource.self, forKey: .mediaSources),
+            people: c.lossyList(Person.self, forKey: .people),
+            studios: c.lossyList(NamedItem.self, forKey: .studios),
+            libraryType: c.lenient(LibraryType.self, forKey: .libraryType),
+            canDelete: c.lenient(Bool.self, forKey: .canDelete),
+            recursiveItemCount: c.lenient(Int.self, forKey: .recursiveItemCount),
+            isVirtual: c.lenient(Bool.self, forKey: .isVirtual) ?? false,
+            isAudioPlaylist: c.lenient(Bool.self, forKey: .isAudioPlaylist) ?? false,
+            serverID: c.lenient(String.self, forKey: .serverID),
+            added: c.lenient(Date.self, forKey: .added),
+            lastEpisodeAdded: c.lenient(Date.self, forKey: .lastEpisodeAdded),
+            primaryImageAspectRatio: c.lenient(Double.self, forKey: .primaryImageAspectRatio),
+            childCount: c.lenient(Int.self, forKey: .childCount),
+            localTrailerCount: c.lenient(Int.self, forKey: .localTrailerCount),
+            specialFeatureCount: c.lenient(Int.self, forKey: .specialFeatureCount),
+            remoteTrailers: c.lossyList(RemoteTrailer.self, forKey: .remoteTrailers),
+            externalIDs: c.lenient(ExternalIDs.self, forKey: .externalIDs) ?? .none,
+            chapters: c.lossyList(ChapterInfo.self, forKey: .chapters),
+            trickplay: c.lenient([String: [String: TrickplayInfo]].self, forKey: .trickplay),
+            albumArtist: c.lenient(String.self, forKey: .albumArtist),
+            artists: c.lenient([String].self, forKey: .artists),
+            albumId: c.lenient(String.self, forKey: .albumId),
+            normalizationGain: c.lenient(Double.self, forKey: .normalizationGain),
+            albumNormalizationGain: c.lenient(Double.self, forKey: .albumNormalizationGain)
+        )
+    }
+}

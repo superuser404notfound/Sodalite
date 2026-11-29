@@ -65,3 +65,34 @@ nonisolated struct ArtworkSet: Codable, Hashable, Sendable {
         self.placeholders = placeholders
     }
 }
+
+extension ArtworkSet {
+    private enum CodingKeys: String, CodingKey {
+        case primary, backdrops, thumb, logo, banner, parentBackdrops, seriesPrimary, albumPrimary, placeholders
+    }
+
+    /// A reference or placeholder this build cannot read (a new slot, kind or reference case) is
+    /// left out; the rest of the set stays.
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        // The dictionary is stored as a flat key, value list (ArtworkSlot is no CodingKey), so it
+        // is read twice, once per element type, and paired by position.
+        let slots = container.lossyListKeepingGaps(ArtworkSlot.self, forKey: .placeholders) ?? []
+        let previews = container.lossyListKeepingGaps(ArtworkPlaceholder.self, forKey: .placeholders) ?? []
+        var placeholders: [ArtworkSlot: ArtworkPlaceholder] = [:]
+        for pair in stride(from: 0, to: min(slots.count, previews.count) - 1, by: 2) {
+            if let slot = slots[pair], let preview = previews[pair + 1] { placeholders[slot] = preview }
+        }
+        self.init(
+            primary: container.lenient(ArtworkRef.self, forKey: .primary),
+            backdrops: container.lossyList(ArtworkRef.self, forKey: .backdrops) ?? [],
+            thumb: container.lenient(ArtworkRef.self, forKey: .thumb),
+            logo: container.lenient(ArtworkRef.self, forKey: .logo),
+            banner: container.lenient(ArtworkRef.self, forKey: .banner),
+            parentBackdrops: container.lossyList(ArtworkRef.self, forKey: .parentBackdrops) ?? [],
+            seriesPrimary: container.lenient(ArtworkRef.self, forKey: .seriesPrimary),
+            albumPrimary: container.lenient(ArtworkRef.self, forKey: .albumPrimary),
+            placeholders: placeholders
+        )
+    }
+}
