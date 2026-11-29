@@ -43,9 +43,20 @@ struct SkipSegmentsMappingTests {
         #expect(mapped.intro == Duration.seconds(0)..<Duration.seconds(10))
     }
 
-    @Test func aSegmentEndingBeforeItStartsIsDropped() throws {
-        let mapped = SkipSegments(segments: try wire(seg("Intro", 300, 100)))
-        #expect(mapped.intro == nil)
+    @Test func aSegmentEndingBeforeItStartsKeepsItsStart() throws {
+        let mapped = SkipSegments(segments: try wire(
+            seg("Intro", 300, 100, id: "a") + "," + seg("Outro", 8_000_000_000, 100, id: "b")))
+        let intro = try #require(mapped.intro)
+        #expect(intro.isEmpty)
+        #expect(SkipSegmentResolver.active(intro: intro, recap: nil, time: 0.00003) == nil)
+        #expect(mapped.credits?.startSeconds == 800)
+        #expect(mapped.credits?.isEmpty == true)
+    }
+
+    @Test func secondsMatchTheOldTickMath() {
+        for ticks: Int64 in [1, 9_999_999, 36_000_000_001, 72_000_123_457, 0, 123_456_789] {
+            #expect(Duration(jellyfinTicks: ticks).inSeconds == Double(ticks) / 1e7)
+        }
     }
 
     @Test func embyChapterMarkersMapToTheSameSegments() throws {

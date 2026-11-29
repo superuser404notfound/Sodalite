@@ -9,12 +9,13 @@ extension Duration {
 
 extension SkipSegments {
     /// `/MediaSegments` answers. The first segment of a kind wins, commercials all stay, and Preview
-    /// and unknown types are dropped. A segment that ends before it starts is dropped too, since a
-    /// `Range` cannot hold it.
+    /// and unknown types are dropped. A segment that ends before it starts keeps its start and gets
+    /// an empty range (a `Range` cannot hold it otherwise), so what runs off the start, like the
+    /// outro's Up Next window, behaves as it did.
     nonisolated init(segments: [MediaSegment]) {
         func range(_ segment: MediaSegment?) -> Range<Duration>? {
-            guard let segment, segment.endTicks >= segment.startTicks else { return nil }
-            return Duration(jellyfinTicks: segment.startTicks)..<Duration(jellyfinTicks: segment.endTicks)
+            guard let segment else { return nil }
+            return Duration(jellyfinTicks: segment.startTicks)..<Duration(jellyfinTicks: max(segment.startTicks, segment.endTicks))
         }
         self.init(
             intro: range(segments.first { $0.type == .intro }),

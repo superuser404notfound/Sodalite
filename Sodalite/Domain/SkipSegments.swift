@@ -20,7 +20,8 @@ extension Range where Bound == Duration {
 
 extension Duration {
     nonisolated var inSeconds: Double {
+        // Through whole 100 ns ticks, so a Jellyfin position comes back as Double(ticks) / 1e7 exactly.
         let parts = components
-        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+        return Double(parts.seconds * 10_000_000 + parts.attoseconds / 100_000_000_000) / 1e7
     }
 }

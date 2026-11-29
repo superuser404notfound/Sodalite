@@ -40,8 +40,9 @@ nonisolated enum HomeMerger {
 
     /// Same title on two servers: type plus the first provider id it carries.
     static func dedupeKey(_ item: JellyfinItem) -> String? {
+        let ids = item.externalIDs
         for provider in ["Tmdb", "Imdb", "Tvdb"] {
-            if let value = item.externalIDs.value(forProviderIgnoringCase: provider),
+            if let value = ids.value(forProviderIgnoringCase: provider),
                !value.isEmpty {
                 return "\(item.type.rawValue):\(provider.lowercased()):\(value)"
             }
