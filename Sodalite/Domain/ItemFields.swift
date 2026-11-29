@@ -38,7 +38,8 @@ nonisolated struct ItemFields: Hashable, Sendable {
         return copy
     }
 
-    /// Adds `extra` unless the level already brings it (the detail level carries genres and studios).
+    /// Adds `extra` unless it is already there. Only the detail level is known to carry genres and
+    /// studios, so this is meant for GenreTilePick and StudioFilterCheck and nothing else.
     func ensuring(_ extra: Extra) -> ItemFields {
         if level == .detail || extras.contains(extra) { return self }
         return adding(extra)
