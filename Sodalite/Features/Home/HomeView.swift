@@ -5,9 +5,9 @@ struct HomeView: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: HomeViewModel?
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
     /// The hero's Play: the same detail page as a click on it, told to start playing once it is ready.
-    @State private var heroPlayItem: JellyfinItem?
+    @State private var heroPlayItem: MediaItem?
     /// A card menu's Play from Beginning rides the same route, told to start at zero.
     @State private var heroPlayFromBeginning = false
     @Environment(\.shellLeadingSlot) private var shellLeadingSlot
@@ -41,7 +41,7 @@ struct HomeView: View {
     @State private var prefetchTask: Task<Void, Never>?
 
     /// The card whose show a menu asked to wipe; the alert below confirms before anything is sent.
-    @State private var historyRemovalItem: JellyfinItem?
+    @State private var historyRemovalItem: MediaItem?
     /// Set when the server refused the removal: the viewer confirmed a destructive step, so a silent
     /// failure would read as done.
     @State private var historyRemovalError: String?
@@ -361,7 +361,7 @@ struct HomeView: View {
 
     /// Unplayed on the series is the server's own cascade: every episode loses its played mark,
     /// play count, last-played date and resume position, which is all the history Jellyfin keeps.
-    private func removeSeriesHistory(of item: JellyfinItem) {
+    private func removeSeriesHistory(of item: MediaItem) {
         guard let seriesID = item.seriesId else { return }
         let session = dependencies.sessionRegistry.session(for: item)
         Task {
@@ -427,7 +427,7 @@ struct HomeView: View {
     /// (Continue Watching on Backdrop or Thumb). Its chain then stays off the episode's own still,
     /// and the card shows the show art unblurred: a backdrop is marketing art, not a plot point.
     private func needsSpoilerSafeArtwork(
-        _ item: JellyfinItem,
+        _ item: MediaItem,
         cwImage: AppearancePreferences.ContinueWatchingImage
     ) -> Bool {
         guard cwImage != .still else { return false }
@@ -506,7 +506,7 @@ struct HomeView: View {
                                 }
                                 // The episode has no page of its own yet, so the card opens its show.
                                 guard let seriesID = item.seriesId else { return }
-                                var series = JellyfinItem(seriesStub: seriesID, name: item.seriesName ?? "")
+                                var series = MediaItem(seriesStub: seriesID, name: item.seriesName ?? "")
                                 series.serverID = item.serverID
                                 selectedItem = series
                             },

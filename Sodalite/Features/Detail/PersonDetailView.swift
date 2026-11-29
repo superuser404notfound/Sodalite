@@ -32,7 +32,7 @@ struct PersonDetailView: View {
 
     @State private var viewModel: PersonDetailViewModel?
 
-    @State private var navigateToJellyfinItem: JellyfinItem?
+    @State private var navigateToLibraryItem: MediaItem?
     @State private var navigateToSeerrMedia: SeerrMedia?
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
@@ -53,7 +53,7 @@ struct PersonDetailView: View {
         content
             .themedStaticBackground()
             .hidesShellTabBar()
-        .navigationDestination(item: $navigateToJellyfinItem) { item in
+        .navigationDestination(item: $navigateToLibraryItem) { item in
             DetailRouterView(item: item)
                 .detailCoverPush()
         }
@@ -183,7 +183,7 @@ struct PersonDetailView: View {
                 title: "person.library.movies",
                 items: library.movies,
                 imageURLProvider: { dependencies.artworkService.posterURL(for: $0) },
-                onItemSelected: { navigateToJellyfinItem = $0 },
+                onItemSelected: { navigateToLibraryItem = $0 },
                 inset: contentInset
             )
         }
@@ -192,7 +192,7 @@ struct PersonDetailView: View {
                 title: "person.library.series",
                 items: library.series,
                 imageURLProvider: { dependencies.artworkService.posterURL(for: $0) },
-                onItemSelected: { navigateToJellyfinItem = $0 },
+                onItemSelected: { navigateToLibraryItem = $0 },
                 inset: contentInset
             )
         }
@@ -205,7 +205,7 @@ struct PersonDetailView: View {
                     dependencies.artworkService.parentBackdropURL(
                         for: $0, maxWidth: ImageWidth.wideCard)
                 },
-                onItemSelected: { navigateToJellyfinItem = $0 },
+                onItemSelected: { navigateToLibraryItem = $0 },
                 cardStyle: .landscape,
                 inset: contentInset
             )
@@ -347,7 +347,7 @@ struct PersonDetailView: View {
                let item = try? await session.backend.items.findByTmdbID(
                    userID: userID, tmdbID: media.id, searchTerm: media.displayTitle
                ) {
-                navigateToJellyfinItem = item
+                navigateToLibraryItem = item
                 return
             }
             navigateToSeerrMedia = media

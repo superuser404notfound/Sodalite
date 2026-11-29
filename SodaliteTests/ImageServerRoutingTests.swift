@@ -11,10 +11,10 @@ struct ImageServerRoutingTests {
         }
     })
 
-    private func item(serverID: String?) throws -> JellyfinItem {
+    private func item(serverID: String?) throws -> MediaItem {
         let sid = serverID.map { #","ServerId":"\#($0)""# } ?? ""
         let json = #"{"Id":"i1","Name":"n","Type":"Movie","ImageTags":{"Primary":"p"}\#(sid)}"#
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func posterGoesToTheItemsServer() throws {

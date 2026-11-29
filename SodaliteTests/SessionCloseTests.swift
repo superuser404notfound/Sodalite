@@ -8,14 +8,13 @@ import AetherEngine
 @MainActor
 struct SessionCloseTests {
 
-    private func episode() throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func episode() throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"ep-1","Name":"Episode","Type":"Episode","SeriesId":"show-1","RunTimeTicks":36000000000}"#.utf8)
         )
     }
 
-    private func makeViewModel(_ service: RecordingPlaybackService, item: JellyfinItem? = nil) throws -> PlayerViewModel {
+    private func makeViewModel(_ service: RecordingPlaybackService, item: MediaItem? = nil) throws -> PlayerViewModel {
         let suite = "test.sessionClose.\(UUID().uuidString)"
         return PlayerViewModel(
             item: try item ?? episode(),
@@ -32,7 +31,7 @@ struct SessionCloseTests {
     private func makeLiveViewModel(_ service: RecordingPlaybackService,
                                    liveTv: JellyfinLiveTvServiceProtocol? = nil) -> PlayerViewModel {
         PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: service,
             userID: "user",
@@ -189,8 +188,8 @@ struct SessionCloseTests {
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
         vm.traktScrobbleState = ("ep-1", true)
-        vm.nextEpisode = try JSONDecoder().decode(
-            JellyfinItem.self, from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
+        vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
 
         await vm.playNextEpisode()
         await settle(service, kills: 1)
@@ -274,8 +273,8 @@ struct SessionCloseTests {
         let vm = try makeViewModel(service)
         vm.hasReportedStart = true
         vm.playSessionID = "ps-1"
-        vm.nextEpisode = try JSONDecoder().decode(
-            JellyfinItem.self, from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
+        vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
         vm.progressReportsHeldForSuspension = true
 
         await vm.advanceAfterCountdown()
@@ -403,7 +402,7 @@ private final class GatedProgramsService: JellyfinLiveTvServiceProtocol, @unchec
     func getGuideInfo() async throws -> JellyfinGuideInfo { JellyfinGuideInfo(startDate: nil, endDate: nil) }
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
     func getTimers() async throws -> [LiveTvTimer] { [] }
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
     func createTimer(programID: String) async throws {}

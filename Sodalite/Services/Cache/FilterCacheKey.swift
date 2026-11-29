@@ -1,6 +1,6 @@
 import Foundation
 
-/// Single source of truth for `FilterCache` keys: writers and readers share these factories so a key-format change can't make a reader miss a writer's blob (silent "loading flash on every tap"). Two namespaces (Home → JellyfinItem slice, Catalog → SeerrMedia slice). `nonisolated` throughout so precompute fan-out tasks avoid a MainActor hop. The session is NOT in here: `FilterCache` scopes every entry by `CacheIdentity` itself, so these stay pure (`CatalogFilter.cacheKey` doubles as its `Identifiable.id` and must not move when the session does).
+/// Single source of truth for `FilterCache` keys: writers and readers share these factories so a key-format change can't make a reader miss a writer's blob (silent "loading flash on every tap"). Two namespaces (Home → MediaItem slice, Catalog → SeerrMedia slice). `nonisolated` throughout so precompute fan-out tasks avoid a MainActor hop. The session is NOT in here: `FilterCache` scopes every entry by `CacheIdentity` itself, so these stay pure (`CatalogFilter.cacheKey` doubles as its `Identifiable.id` and must not move when the session does).
 enum FilterCacheKey {
     enum Home {
         /// Streaming-provider tile. Region is in the key: TMDB watch-providers are region-specific (Disney+ DE ≠ US lineup).

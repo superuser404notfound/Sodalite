@@ -7,7 +7,7 @@ extension HomeViewModel {
     /// The library's schedule first, then the server's own Upcoming list, then Seerr for the
     /// caught-up shows neither said anything about. Seerr belongs to the active session, so a
     /// combined Home's secondary gets the server passes only.
-    func loadUpcoming(source: HomeSource) async throws -> [JellyfinItem] {
+    func loadUpcoming(source: HomeSource) async throws -> [MediaItem] {
         let now = Date()
         let calendar = Calendar.current
         async let playedResponse = source.libraryService.getItems(
@@ -57,7 +57,7 @@ extension HomeViewModel {
         lookup: @escaping @Sendable (Int) async throws -> SeerrEpisode?,
         now: Date,
         calendar: Calendar
-    ) async -> [JellyfinItem] {
+    ) async -> [MediaItem] {
         let query = ItemQuery(ids: seriesIDs, fields: .row)
         guard let series = try? await source.libraryService.getItems(userID: source.userID, query: query).items
         else { return [] }

@@ -37,7 +37,7 @@ enum HomeReleaseRowQuery {
 
     /// Third net under `MaxPremiereDate` and `IsMissing`: an entry the library lists without holding
     /// a file cannot be opened, and `IsMissing` covers missing but not unaired ones (Sodalite#57).
-    static func airedOnly(_ items: [JellyfinItem]) -> [JellyfinItem] {
+    static func airedOnly(_ items: [MediaItem]) -> [MediaItem] {
         items.filter { !$0.isVirtual }
     }
 }

@@ -49,11 +49,11 @@ protocol JellyfinPlaybackServiceProtocol: EpisodeCatalogQuerying {
     func buildTranscodeURL(relativePath: String) -> URL?
     func buildLiveStreamFileURL(sourcePath: String) -> URL?
     /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem]
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
 }
 
 extension JellyfinPlaybackServiceProtocol {
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem] { [] }
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 
     func getPlaybackInfo(itemID: String, userID: String, profile: [String: Any]?,
                          mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse {
@@ -256,27 +256,27 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         )
     }
 
-    func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] {
+    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] {
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.seasons(seriesID: seriesID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] {
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] {
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.episodes(seriesID: seriesID, seasonID: seasonID, userID: userID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem] {
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] {
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.intros(userID: userID, itemID: itemID),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 
@@ -285,7 +285,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         if client.serverKind == .emby {
             let response = try await client.request(
                 endpoint: JellyfinEndpoint.embyItemChapters(itemID: itemID),
-                responseType: JellyfinItemsResponse.self
+                responseType: JellyfinItemsResponseDTO.self
             )
             guard let item = response.items.first else { return .none }
             return SkipSegments(embyChapters: item.chapters ?? [], runTimeTicks: item.runTimeTicks)

@@ -18,7 +18,7 @@ enum VideoShuffleQueue {
         limit: Int = defaultLimit,
         service: JellyfinLibraryServiceProtocol,
         userID: String
-    ) async -> [JellyfinItem] {
+    ) async -> [MediaItem] {
         var query = baseQuery ?? ItemQuery(fields: .detail)
         if let parentID { query.parentID = parentID }
         query.includeItemTypes = itemTypes
@@ -53,7 +53,7 @@ enum VideoShuffleQueue {
         limit: Int = defaultLimit,
         service: JellyfinLibraryServiceProtocol,
         userID: String
-    ) async -> [JellyfinItem] {
+    ) async -> [MediaItem] {
         var query = seriesQuery
         query.includeItemTypes = [.series]
         query.sort = [.random]
@@ -67,13 +67,13 @@ enum VideoShuffleQueue {
         guard let series = try? await service.getItems(userID: userID, query: query).items,
               !series.isEmpty else { return [] }
         let perSeries = max(1, limit / series.count)
-        let episodes = await withTaskGroup(of: [JellyfinItem].self) { group in
+        let episodes = await withTaskGroup(of: [MediaItem].self) { group in
             for show in series {
                 group.addTask {
                     await build(parentID: show.id, itemTypes: [.episode], limit: perSeries, service: service, userID: userID)
                 }
             }
-            var all: [JellyfinItem] = []
+            var all: [MediaItem] = []
             for await batch in group { all += batch }
             return all
         }

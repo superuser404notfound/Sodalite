@@ -113,27 +113,25 @@ struct TraktProfileBindingTests {
     struct NotUsed: Error {}
 
     final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var series: [JellyfinItem] = []
-        var episodes: [JellyfinItem] = []
+        var series: [MediaItem] = []
+        var episodes: [MediaItem] = []
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             let items = query.includeItemTypes?.contains(.series) == true ? series
                 : query.includeItemTypes?.contains(.episode) == true ? episodes : []
-            let json = try JSONEncoder().encode(items)
-            return try JSONDecoder().decode(JellyfinItemsResponse.self,
-                from: Data(#"{"Items":\#(String(decoding: json, as: UTF8.self)),"TotalRecordCount":\#(items.count)}"#.utf8))
+            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
         }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
 
     final class Items: JellyfinItemServiceProtocol, @unchecked Sendable {
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem { throw NotUsed() }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw NotUsed() }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
@@ -143,9 +141,9 @@ struct TraktProfileBindingTests {
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
         func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
-        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
+        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
     }
 
@@ -167,15 +165,14 @@ struct TraktProfileBindingTests {
                             makeClient: { TraktClient(clientID: $0, http: http) })
     }
 
-    private func item(_ type: String, id: String = "i1") throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func item(_ type: String, id: String = "i1") throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"Title","Type":"\#(type)","ProviderIds":{"Tmdb":"603"}}"#.utf8))
     }
 
-    private func episode(_ id: String, number: Int, playedDaysAgo: Double) throws -> JellyfinItem {
+    private func episode(_ id: String, number: Int, playedDaysAgo: Double) throws -> MediaItem {
         let date = TraktDate.wire(Date().addingTimeInterval(-playedDaysAgo * 86_400))
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        return try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"E\#(number)","Type":"Episode","SeriesId":"s1","ParentIndexNumber":1,"IndexNumber":\#(number),"UserData":{"PlaybackPositionTicks":0,"PlayCount":1,"IsFavorite":false,"Played":true,"LastPlayedDate":"\#(date)"}}"#.utf8))
     }
 
@@ -344,7 +341,7 @@ struct TraktProfileBindingTests {
         let service = makeService(store: store)
         service.secondaryLibrary = { id in id == "other" ? (secondaryLibrary, "u2") : nil }
         service.activate(profile: profile)
-        let series = try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        let series = try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"s9","Name":"S","Type":"Series","ServerId":"other","ProviderIds":{"Tmdb":"603"}}"#.utf8))
 
         service.playedChanged(for: series, played: true)

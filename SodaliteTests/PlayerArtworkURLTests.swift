@@ -9,23 +9,23 @@ struct PlayerArtworkURLTests {
     private let base = URL(string: "http://nas:8096")!
     private let slash = URL(string: "http://nas:8096/jf/")!
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private var episode: JellyfinItem {
+    private var episode: MediaItem {
         get throws { try item(#"{"Id":"e1","Name":"E","Type":"Episode","SeriesId":"s1","ImageTags":{"Primary":"pe"},"SeriesPrimaryImageTag":"ps","ParentBackdropImageTags":["pb0"]}"#) }
     }
-    private var episodeWithParentBackdropOnly: JellyfinItem {
+    private var episodeWithParentBackdropOnly: MediaItem {
         get throws { try item(#"{"Id":"e3","Name":"E","Type":"Episode","SeriesId":"s1","ParentBackdropImageTags":["pb0"]}"#) }
     }
-    private var episodeWithoutSeriesTag: JellyfinItem {
+    private var episodeWithoutSeriesTag: MediaItem {
         get throws { try item(#"{"Id":"e4","Name":"E","Type":"Episode","SeriesId":"s1","ImageTags":{"Primary":"pe4"}}"#) }
     }
-    private var episodeWithSeriesPosterOnly: JellyfinItem {
+    private var episodeWithSeriesPosterOnly: MediaItem {
         get throws { try item(#"{"Id":"e2","Name":"E","Type":"Episode","SeriesId":"s1","SeriesPrimaryImageTag":"ps"}"#) }
     }
-    private var movie: JellyfinItem {
+    private var movie: MediaItem {
         get throws { try item(#"{"Id":"m1","Name":"M","Type":"Movie","ImageTags":{"Primary":"pm"},"BackdropImageTags":["b0","b1"]}"#) }
     }
 

@@ -87,7 +87,7 @@ struct EmbyDialectTests {
 
     @Test("an episode in progress stays out of Next Up and is all Resume keeps")
     func inProgressSplit() {
-        let response = JellyfinItemsResponse(items: [
+        let response = JellyfinItemsResponseDTO(items: [
             episode("started", series: "s", position: 250_000_000),
             episode("fresh", series: "s", position: 0),
             episode("none", series: "s", position: nil),
@@ -206,11 +206,11 @@ struct EmbyDialectTests {
         try JSONDecoder().decode([ChapterInfo].self, from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, series: String?, position: Int64? = nil) -> JellyfinItem {
+    private func episode(_ id: String, series: String?, position: Int64? = nil) -> JellyfinItemDTO {
         var json = #"{"Id":"\#(id)","Name":"E\#(id)","Type":"Episode""#
         if let series { json += #","SeriesId":"\#(series)""# }
         if let position { json += #","UserData":{"PlaybackPositionTicks":\#(position)}"# }
         json += "}"
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(json.utf8))
     }
 }

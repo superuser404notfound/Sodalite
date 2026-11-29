@@ -16,8 +16,8 @@ struct WatchStats: Sendable, Equatable {
     var seriesStarted: Int
     var estimatedSeconds: Int64
     var topGenres: [GenreCount]
-    var mostRewatched: [JellyfinItem]
-    var recentlyWatched: [JellyfinItem]
+    var mostRewatched: [MediaItem]
+    var recentlyWatched: [MediaItem]
     /// How many items the scan actually summed (for the "based on N" note).
     var scannedItemCount: Int
     /// True when the scan hit its hard cap before reaching the end.

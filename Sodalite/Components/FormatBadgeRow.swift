@@ -35,7 +35,7 @@ struct FormatBadgeRow: View {
     /// `sourceID` is the version the page is showing. Without it a multi-version title describes its
     /// first source while the viewer is looking at the one they picked, which is Sodalite#139 again,
     /// one row further up the page.
-    static func extras(for item: JellyfinItem, sourceID: String?, enabled: Bool,
+    static func extras(for item: MediaItem, sourceID: String?, enabled: Bool,
                        carriesHDR10Plus: Bool = false) -> [AnyView] {
         let pills = pills(for: item, sourceID: sourceID, enabled: enabled, carriesHDR10Plus: carriesHDR10Plus)
         guard !pills.isEmpty else { return [] }
@@ -49,7 +49,7 @@ struct FormatBadgeRow: View {
     /// has one: the poster corners read the same resolver without it, so a card says HDR10 where the
     /// page it opens says HDR10+. That is the one direction the disagreement is allowed to run, a
     /// grid cannot open every file it draws.
-    static func pills(for item: JellyfinItem, sourceID: String?, enabled: Bool,
+    static func pills(for item: MediaItem, sourceID: String?, enabled: Bool,
                       carriesHDR10Plus: Bool = false) -> [String] {
         guard enabled else { return [] }
         let badges = MediaBadgeResolver.badges(

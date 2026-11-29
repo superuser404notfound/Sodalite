@@ -8,9 +8,8 @@ import Foundation
 @MainActor
 struct MusicYieldToVideoTests {
 
-    private func track(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func track(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Audio"}"#.utf8))
     }
 

@@ -10,9 +10,9 @@ struct DownloadStoreTests {
         return (DownloadStore(paths: DownloadPaths(root: root)), root)
     }
 
-    private func item(_ id: String, type: String = "Movie") -> JellyfinItem {
+    private func item(_ id: String, type: String = "Movie") -> JellyfinItemDTO {
         let json = #"{"Id":"\#(id)","Name":"Item \#(id)","Type":"\#(type)","RunTimeTicks":36000000000}"#
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(json.utf8))
     }
 
     private func source(_ id: String) -> PlaybackMediaSource {

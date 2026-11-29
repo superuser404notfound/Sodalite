@@ -4,22 +4,22 @@ extension View {
     /// Fills in the badge pills for a row or grid of items once it is on screen (Sodalite#79).
     /// Attach it to the container, never to a card: the point is that one request covers the whole
     /// row rather than one per card.
-    func enrichesPosterBadges(_ items: [JellyfinItem]) -> some View {
+    func enrichesPosterBadges(_ items: [MediaItem]) -> some View {
         modifier(PosterBadgeEnrichment(key: items.map(\.id), items: { items }))
     }
 
     /// For a grid that would have to copy every loaded item on each body just to build the task id:
     /// `key` stands for the content and the items are only read when the task runs (BRW-209).
-    func enrichesPosterBadges(revision: Int, items: @escaping () -> [JellyfinItem]) -> some View {
+    func enrichesPosterBadges(revision: Int, items: @escaping () -> [MediaItem]) -> some View {
         modifier(PosterBadgeEnrichment(key: revision, items: items))
     }
 }
 
 private struct PosterBadgeEnrichment: ViewModifier {
     let key: AnyHashable
-    let items: () -> [JellyfinItem]
+    let items: () -> [MediaItem]
 
-    init(key: some Hashable, items: @escaping () -> [JellyfinItem]) {
+    init(key: some Hashable, items: @escaping () -> [MediaItem]) {
         self.key = AnyHashable(key)
         self.items = items
     }

@@ -15,7 +15,7 @@ final class MergedPager {
 
     private struct Cursor {
         let source: Source
-        var buffer: [JellyfinItem] = []
+        var buffer: [MediaItem] = []
         var nextStart = 0
         var exhausted = false
         /// A page of this cursor has arrived once, so a later failure is a hiccup and not a dead server.
@@ -38,8 +38,8 @@ final class MergedPager {
 
     var hasMore: Bool { cursors.contains { !$0.exhausted || !$0.buffer.isEmpty } }
 
-    func nextPage() async -> [JellyfinItem] {
-        var page: [JellyfinItem] = []
+    func nextPage() async -> [MediaItem] {
+        var page: [MediaItem] = []
         while page.count < pageSize {
             // The active server failing a later page ends this page early instead of letting the
             // grid continue on the secondaries alone and lose the active server for good (BRW-208).

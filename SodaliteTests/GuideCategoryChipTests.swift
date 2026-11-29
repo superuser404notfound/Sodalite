@@ -126,7 +126,7 @@ private final class CategoryStub: JellyfinLiveTvServiceProtocol, @unchecked Send
     func getGuideInfo() async throws -> JellyfinGuideInfo { JellyfinGuideInfo(startDate: nil, endDate: nil) }
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
     func getTimers() async throws -> [LiveTvTimer] { [] }
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
     func createTimer(programID: String) async throws {}

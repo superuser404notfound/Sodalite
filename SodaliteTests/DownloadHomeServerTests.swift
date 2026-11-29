@@ -24,9 +24,9 @@ struct DownloadHomeServerTests {
         init(backends: [String: FakeDownloadBackend]) { self.backends = backends }
     }
 
-    private func movie(_ id: String, server: String?) -> JellyfinItem {
+    private func movie(_ id: String, server: String?) -> MediaItem {
         let serverField = server.map { #","ServerId":"\#($0)""# } ?? ""
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000\#(serverField)}"#.utf8))
+        return try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000\#(serverField)}"#.utf8))
     }
 
     private func secondary() -> FakeDownloadBackend {
@@ -140,7 +140,7 @@ struct DownloadHomeServerTests {
             manifest.progress = DownloadLocalProgress(positionTicks: 5, played: false, lastPlayed: Date(), lastSyncedAt: nil)
             manifest.transition(to: .downloading)
             manifest.transition(to: .complete)
-            let item = movie(id, server: origin)
+            let item = JellyfinItemDTO(snapshotOf: movie(id, server: origin))
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
             try store.create(manifest, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }

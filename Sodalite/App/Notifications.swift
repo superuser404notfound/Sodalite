@@ -76,13 +76,13 @@ enum PlaybackEndKey {
 enum LibraryItemReplacementKey {
     /// `String` id the library no longer has.
     static let staleID = "staleID"
-    /// The `JellyfinItem` that took its place.
+    /// The `MediaItem` that took its place.
     static let item = "item"
 }
 
 /// userInfo keys for `.playerDidSwitchItem`.
 enum PlayerItemSwitchKey {
-    /// The `JellyfinItem` the session switched to.
+    /// The `MediaItem` the session switched to.
     static let item = "item"
 }
 

@@ -3,8 +3,8 @@ import Foundation
 /// The two catalog queries the replacement lookup needs. A narrow face on the playback service so the
 /// resolver is exercised without standing up the twenty-method protocol behind it.
 protocol EpisodeCatalogQuerying: Sendable {
-    func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem]
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem]
+    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem]
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem]
 }
 
 /// Decides, from what the server lists NOW, whether the episode this session was asked to play still
@@ -31,7 +31,7 @@ enum ReplacedEpisodeLookup {
     }
 
     static func outcome(
-        staleID: String, episodeNumber: Int?, seasonNumber: Int? = nil, in episodes: [JellyfinItem]
+        staleID: String, episodeNumber: Int?, seasonNumber: Int? = nil, in episodes: [MediaItem]
     ) -> Outcome {
         guard !episodes.isEmpty else { return .inconclusive }
         guard !episodes.contains(where: { $0.id == staleID }) else { return .stillListed }
@@ -52,7 +52,7 @@ struct ReplacedEpisodeResolver: Sendable {
     let service: EpisodeCatalogQuerying
     let userID: String
 
-    func replacement(for stale: JellyfinItem) async -> JellyfinItem? {
+    func replacement(for stale: MediaItem) async -> MediaItem? {
         guard let seriesID = stale.seriesId else { return nil }
 
         if let seasonID = stale.seasonId {

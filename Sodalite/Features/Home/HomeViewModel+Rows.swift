@@ -5,7 +5,7 @@ import SwiftUI
 extension HomeViewModel {
 
     /// The series an entry below series level belongs to, nil for everything that is already one.
-    private func seriesFoldTarget(_ item: JellyfinItem) -> String? {
+    private func seriesFoldTarget(_ item: MediaItem) -> String? {
         switch item.kind {
         case .episode, .season: item.seriesId
         default: nil
@@ -18,7 +18,7 @@ extension HomeViewModel {
     /// parent series (one batched Ids lookup) and dedupe, so a row titled Latest Shows holds shows
     /// and a tap lands on the series page; on lookup failure fall back to the unfolded items rather
     /// than going empty.
-    private func foldIntoSeries(_ items: [JellyfinItem], source: HomeSource) async -> [JellyfinItem] {
+    private func foldIntoSeries(_ items: [MediaItem], source: HomeSource) async -> [MediaItem] {
         let seriesIDs = items.compactMap(seriesFoldTarget)
         guard !seriesIDs.isEmpty else { return items }
 
@@ -38,9 +38,9 @@ extension HomeViewModel {
         // NOT the row's uniqueness guarantee, which lives in HomeRowData's init, because this whole
         // function returns early when the list carries nothing below series level at all.
         var seen = Set<String>()
-        var folded: [JellyfinItem] = []
+        var folded: [MediaItem] = []
         for item in items {
-            let mapped: JellyfinItem
+            let mapped: MediaItem
             if let seriesID = seriesFoldTarget(item), let series = seriesByID[seriesID] {
                 mapped = series
             } else {
@@ -59,7 +59,7 @@ extension HomeViewModel {
     /// Latest means an empty library, so the second read costs one request there and finds nothing.
     func latestInLibrary(
         source: HomeSource, libraryID: String, includeItemTypes: [ItemType]?, limit: Int
-    ) async throws -> [JellyfinItem] {
+    ) async throws -> [MediaItem] {
         let latest = try await source.libraryService.getLatestMedia(
             userID: source.userID, parentID: libraryID, includeItemTypes: includeItemTypes, limit: limit
         )
@@ -80,7 +80,7 @@ extension HomeViewModel {
     /// contributes an empty list.
     func latestLists(
         source: HomeSource, libraryIDs: [String], includeItemTypes: [ItemType]?, limit: Int
-    ) async -> [[JellyfinItem]] {
+    ) async -> [[MediaItem]] {
         let tasks = libraryIDs.map { id in
             Task { @MainActor in
                 (try? await self.latestInLibrary(
@@ -89,7 +89,7 @@ extension HomeViewModel {
             }
         }
         return await withTaskCancellationHandler {
-            var lists: [[JellyfinItem]] = []
+            var lists: [[MediaItem]] = []
             for task in tasks { lists.append(await task.value) }
             return lists
         } onCancel: {
@@ -117,7 +117,7 @@ extension HomeViewModel {
     func loadRow(config: HomeRowConfig, source: HomeSource) async throws -> HomeRowData? {
         do {
             let type = config.type
-            let items: [JellyfinItem]
+            let items: [MediaItem]
             // Continue Watching, Next Up and Upcoming stay false: they are queues of what to watch
             // next, built by endpoints a grid cannot page.
             var hasMore = false
@@ -217,7 +217,7 @@ extension HomeViewModel {
                     let lists = await latestLists(
                         source: source, libraryIDs: showLibraries.map(\.id), includeItemTypes: nil, limit: 16
                     )
-                    var merged: [JellyfinItem] = []
+                    var merged: [MediaItem] = []
                     let deepest = lists.map(\.count).max() ?? 0
                     for index in 0..<deepest {
                         for list in lists where index < list.count {
@@ -460,9 +460,9 @@ extension HomeViewModel {
 
             let probeLimit = GenreTilePick.candidateCount
             let probeFields = GenreTilePick.fields(.row)
-            let probes: [(String, [JellyfinItem])] = await withTaskGroup(
-                of: (String, [JellyfinItem]).self,
-                returning: [(String, [JellyfinItem])].self
+            let probes: [(String, [MediaItem])] = await withTaskGroup(
+                of: (String, [MediaItem]).self,
+                returning: [(String, [MediaItem])].self
             ) { group in
                 // Bounded fan-out: at most maxConcurrent backdrop queries at a time, not all ~15-20 up front, so a genre-heavy library doesn't burst the HTTPClient limiter on first load.
                 var iter = tags.makeIterator()
@@ -489,7 +489,7 @@ extension HomeViewModel {
                     guard let next = iter.next() else { break }
                     enqueue(next)
                 }
-                var results: [(String, [JellyfinItem])] = []
+                var results: [(String, [MediaItem])] = []
                 for await result in group {
                     results.append(result)
                     if let next = iter.next() { enqueue(next) }

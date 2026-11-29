@@ -66,7 +66,7 @@ struct EmbyLiveServerTests {
         let movies = try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items
         #expect(!movies.isEmpty)
         #expect(movies.contains { $0.productionYear != nil })
-        #expect(movies.allSatisfy { $0.dateCreated != nil })
+        #expect(movies.allSatisfy { $0.added != nil })
     }
 
     @Test("Next Up lists the next episode of a series just watched, Resume what is in progress")
@@ -95,7 +95,7 @@ struct EmbyLiveServerTests {
         try await items.updateUserData(itemID: second.id, userID: userID, positionTicks: 250_000_000, played: false, lastPlayed: .now)
         let resume = try await library.getResumeItems(userID: userID, mediaType: "Video", limit: 20).items
         #expect(resume.contains { $0.id == second.id })
-        #expect(resume.allSatisfy { ($0.userData?.playbackPositionTicks ?? 0) > 0 })
+        #expect(resume.allSatisfy { ($0.userState?.position ?? .zero) > .zero })
         let afterResume = try await library.getNextUp(userID: userID, seriesID: nil, limit: 10, rewatching: false).items
         #expect(!afterResume.contains { $0.id == second.id })
 

@@ -25,7 +25,7 @@ struct JellyfinQueryEncodingTests {
             return .init(items: [], totalRecordCount: 0)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }

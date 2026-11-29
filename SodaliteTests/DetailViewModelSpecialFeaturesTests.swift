@@ -9,19 +9,19 @@ struct DetailViewModelSpecialFeaturesTests {
     struct ServiceFailure: Error {}
 
     final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
-        var detail: JellyfinItem?
-        var extras: [JellyfinItem] = []
+        var detail: MediaItem?
+        var extras: [MediaItem] = []
         var specialFeatureRequests: [String] = []
 
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
             guard let detail else { throw ServiceFailure() }
             return detail
         }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] {
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] {
             specialFeatureRequests.append(itemID)
             return extras
         }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
             JellyfinItemsResponse(items: [], totalRecordCount: 0)
         }
@@ -41,16 +41,16 @@ struct DetailViewModelSpecialFeaturesTests {
         func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             throw ServiceFailure()
         }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
             userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?
-        ) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        ) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
     }
 
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func makeViewModel(service: MockItemService) throws -> DetailViewModel {

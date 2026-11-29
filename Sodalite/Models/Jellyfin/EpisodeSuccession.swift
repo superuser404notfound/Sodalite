@@ -12,7 +12,7 @@ enum EpisodeSuccession {
     /// Whether `episode` has a place in its season at all. One with neither an index nor an air date
     /// (an extra filed in the season, broken metadata) has none, and callers must stop there instead
     /// of reading a nil `next` as "season over" and jumping into the next season.
-    static func canAdvance(from episode: JellyfinItem) -> Bool {
+    static func canAdvance(from episode: MediaItem) -> Bool {
         episode.indexNumber != nil || airDate(episode) != nil
     }
 
@@ -20,7 +20,7 @@ enum EpisodeSuccession {
     /// episode without one, the earliest later air date among the other unnumbered ones. Numbered and
     /// unnumbered episodes are never compared by date with each other; `sortedInDiscOrder` puts the
     /// unnumbered ones after the numbered ones, and this walks that same order.
-    static func next(after episode: JellyfinItem, in seasonEpisodes: [JellyfinItem]) -> JellyfinItem? {
+    static func next(after episode: MediaItem, in seasonEpisodes: [MediaItem]) -> MediaItem? {
         let others = seasonEpisodes.filter { $0.id != episode.id }
         if let index = episode.indexNumber {
             return others
@@ -37,7 +37,7 @@ enum EpisodeSuccession {
 
     /// The season after `seasonID` by index. Strictly greater skips Specials (season 0), so a finale
     /// advances to S2E1 and not into the specials.
-    static func season(after seasonID: String, in seasons: [JellyfinItem]) -> JellyfinItem? {
+    static func season(after seasonID: String, in seasons: [MediaItem]) -> MediaItem? {
         guard let current = seasons.first(where: { $0.id == seasonID })?.indexNumber else { return nil }
         return seasons
             .filter { ($0.indexNumber ?? -1) > current }
@@ -45,7 +45,7 @@ enum EpisodeSuccession {
     }
 
     /// Where a season starts.
-    static func first(in seasonEpisodes: [JellyfinItem]) -> JellyfinItem? {
+    static func first(in seasonEpisodes: [MediaItem]) -> MediaItem? {
         sortedInDiscOrder(seasonEpisodes).first
     }
 
@@ -53,14 +53,14 @@ enum EpisodeSuccession {
     /// dated ones reads oldest first instead of in whatever order an unstable sort left them. Each
     /// date is parsed once up front: a comparator that parsed both sides would run some 6,000 ISO
     /// parses on the main thread for a daily show's 365-episode season.
-    static func sortedInDiscOrder(_ episodes: [JellyfinItem]) -> [JellyfinItem] {
+    static func sortedInDiscOrder(_ episodes: [MediaItem]) -> [MediaItem] {
         episodes
             .map { ($0, ($0.indexNumber ?? .max, airDate($0) ?? .distantFuture, $0.sortName ?? $0.name, $0.id)) }
             .sorted { $0.1 < $1.1 }
             .map(\.0)
     }
 
-    private static func airDate(_ episode: JellyfinItem) -> Date? {
+    private static func airDate(_ episode: MediaItem) -> Date? {
         episode.premiere
     }
 
@@ -71,7 +71,7 @@ enum EpisodeSuccession {
         let name: String
         let id: String
 
-        init?(_ episode: JellyfinItem) {
+        init?(_ episode: MediaItem) {
             guard let date = EpisodeSuccession.airDate(episode) else { return nil }
             self.date = date
             name = episode.sortName ?? episode.name

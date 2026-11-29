@@ -100,9 +100,9 @@ private func entry(
     return try! decodeSeerr(SeerrMedia.self, from: json)
 }
 
-private func libraryItem(name: String, year: Int?, type: String, tmdbID: Int?) throws -> JellyfinItem {
+private func libraryItem(name: String, year: Int?, type: String, tmdbID: Int?) throws -> MediaItem {
     let providers = tmdbID.map { ",\"ProviderIds\":{\"Tmdb\":\"\($0)\"}" } ?? ""
     let production = year.map { ",\"ProductionYear\":\($0)" } ?? ""
     let json = "{\"Id\":\"\(name)\",\"Name\":\"\(name)\",\"Type\":\"\(type)\"\(production)\(providers)}"
-    return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
 }

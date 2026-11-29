@@ -14,7 +14,7 @@ enum EmbyNextUp {
     static let batchSize = 6
 
     /// Distinct series in the order their latest episode was watched.
-    static func seriesOrder(_ episodes: [JellyfinItem], limit: Int) -> [String] {
+    static func seriesOrder(_ episodes: [JellyfinItemDTO], limit: Int) -> [String] {
         var seen = Set<String>()
         var order: [String] = []
         for episode in episodes {
@@ -25,27 +25,27 @@ enum EmbyNextUp {
         return order
     }
 
-    static func assemble(_ perSeries: [(Int, JellyfinItem?)]) -> [JellyfinItem] {
+    static func assemble(_ perSeries: [(Int, JellyfinItemDTO?)]) -> [JellyfinItemDTO] {
         perSeries.sorted { $0.0 < $1.0 }.compactMap(\.1)
     }
 
-    static func dropInProgress(_ response: JellyfinItemsResponse) -> JellyfinItemsResponse {
+    static func dropInProgress(_ response: JellyfinItemsResponseDTO) -> JellyfinItemsResponseDTO {
         let kept = response.items.filter { !isInProgress($0) }
-        return JellyfinItemsResponse(
+        return JellyfinItemsResponseDTO(
             items: kept,
             totalRecordCount: max(0, response.totalRecordCount - (response.items.count - kept.count))
         )
     }
 
-    static func resumableOnly(_ response: JellyfinItemsResponse) -> JellyfinItemsResponse {
+    static func resumableOnly(_ response: JellyfinItemsResponseDTO) -> JellyfinItemsResponseDTO {
         let kept = response.items.filter(isInProgress)
-        return JellyfinItemsResponse(
+        return JellyfinItemsResponseDTO(
             items: kept,
             totalRecordCount: max(0, response.totalRecordCount - (response.items.count - kept.count))
         )
     }
 
-    private static func isInProgress(_ item: JellyfinItem) -> Bool {
+    private static func isInProgress(_ item: JellyfinItemDTO) -> Bool {
         (item.userData?.playbackPositionTicks ?? 0) > 0
     }
 }

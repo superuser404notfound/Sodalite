@@ -9,8 +9,7 @@ struct PlayerEndTimeTests {
 
     private func makeViewModel(runtimeTicks: Int64? = 36_000_000_000, live: Bool = false) throws -> PlayerViewModel {
         let ticks = runtimeTicks.map { #","RunTimeTicks":\#($0)"# } ?? ""
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self,
+        let item = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"m1","Name":"Film","Type":"Movie"\#(ticks)}"#.utf8))
         return PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: RecordingPlaybackService(), userID: "user",

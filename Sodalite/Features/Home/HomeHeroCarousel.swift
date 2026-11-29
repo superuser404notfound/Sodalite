@@ -5,12 +5,12 @@ import SwiftUI
 /// line of facts, the overview (not on tvOS) and Play sit at the bottom leading corner. An upright
 /// iPhone gets its own shape: a tall crop of the backdrop, the text centred over its foot.
 struct HomeHeroCarousel: View {
-    let items: [JellyfinItem]
-    let backdropURL: (JellyfinItem) -> URL?
-    let tallBackdropURL: (JellyfinItem) -> URL?
-    let posterURL: (JellyfinItem) -> URL?
-    let onOpen: (JellyfinItem) -> Void
-    let onPlay: (JellyfinItem) -> Void
+    let items: [MediaItem]
+    let backdropURL: (MediaItem) -> URL?
+    let tallBackdropURL: (MediaItem) -> URL?
+    let posterURL: (MediaItem) -> URL?
+    let onOpen: (MediaItem) -> Void
+    let onPlay: (MediaItem) -> Void
     /// Home has a detail page or a player cover up. On tvOS the banner under a SwiftUI cover gets no
     /// `onDisappear`, so without this it kept paging every 8 s behind an open detail page, and closing
     /// the page came back to another title with focus thrown into the tab bar (measured on the Apple
@@ -26,12 +26,12 @@ struct HomeHeroCarousel: View {
     @State private var index: Int
 
     init(
-        items: [JellyfinItem],
-        backdropURL: @escaping (JellyfinItem) -> URL?,
-        tallBackdropURL: @escaping (JellyfinItem) -> URL?,
-        posterURL: @escaping (JellyfinItem) -> URL?,
-        onOpen: @escaping (JellyfinItem) -> Void,
-        onPlay: @escaping (JellyfinItem) -> Void,
+        items: [MediaItem],
+        backdropURL: @escaping (MediaItem) -> URL?,
+        tallBackdropURL: @escaping (MediaItem) -> URL?,
+        posterURL: @escaping (MediaItem) -> URL?,
+        onOpen: @escaping (MediaItem) -> Void,
+        onPlay: @escaping (MediaItem) -> Void,
         isCovered: Bool = false
     ) {
         self.isCovered = isCovered
@@ -51,7 +51,7 @@ struct HomeHeroCarousel: View {
     private static var rememberedPage: [String: Int] = [:]
     private static var rememberedPalettes: [URL: ArtworkPalette] = [:]
 
-    private static func pageMemoryKey(_ items: [JellyfinItem]) -> String {
+    private static func pageMemoryKey(_ items: [MediaItem]) -> String {
         items.map(\.originKey).joined(separator: ",")
     }
 
@@ -111,7 +111,7 @@ struct HomeHeroCarousel: View {
     /// nothing opaque under them made the dissolves look cut off.
     private struct HeroLayer: Identifiable {
         var id = UUID()
-        let item: JellyfinItem
+        let item: MediaItem
     }
     /// Oldest first, the newest fading in on top. The oldest is always a finished, opaque page, since
     /// layers are only cleared once the latest change has completed. Empty at rest: then the page on
@@ -141,7 +141,7 @@ struct HomeHeroCarousel: View {
         #endif
     }
 
-    private var current: JellyfinItem? {
+    private var current: MediaItem? {
         items.indices.contains(index) ? items[index] : items.first
     }
 
@@ -354,7 +354,7 @@ struct HomeHeroCarousel: View {
         }
     }
 
-    private func artworkURL(for item: JellyfinItem) -> URL? {
+    private func artworkURL(for item: MediaItem) -> URL? {
         guard isPortrait else { return backdropURL(item) }
         // The poster only on request or without a backdrop: most carry the title printed at the
         // foot, right where the logo and the facts go, and the two titles stacked (Blexbi).
@@ -370,7 +370,7 @@ struct HomeHeroCarousel: View {
     private var imageAuth: ImageAuth { ImageAuth.snapshot(dependencies.sessionRegistry) }
 
     /// Holds a page's art and its colour, so both appear in one step.
-    private func prepare(_ item: JellyfinItem) async {
+    private func prepare(_ item: MediaItem) async {
         let key = item.originKey
         guard held[key] == nil, let image = await loadArt(for: item) else { return }
         withAnimation(.easeIn(duration: 0.3)) {
@@ -381,7 +381,7 @@ struct HomeHeroCarousel: View {
     /// The page's art from `ImageCache`, fetched (three tries, the way `AsyncCachedImage` retries)
     /// when the cache does not have it, with its colour read once. Nil only when every try failed;
     /// the next page change or auto-advance asks again.
-    private func loadArt(for item: JellyfinItem) async -> PlatformImage? {
+    private func loadArt(for item: MediaItem) async -> PlatformImage? {
         guard let url = artworkURL(for: item) else { return nil }
         var image = ImageCache.shared.image(for: url)
         for delay in [0, 1, 3] where image == nil {
@@ -416,7 +416,7 @@ struct HomeHeroCarousel: View {
     }
 
     @ViewBuilder
-    private func artworkLayer(for item: JellyfinItem) -> some View {
+    private func artworkLayer(for item: MediaItem) -> some View {
         if isPortrait {
             portraitArtwork(for: item)
         } else {
@@ -424,7 +424,7 @@ struct HomeHeroCarousel: View {
         }
     }
 
-    private func backdrop(for item: JellyfinItem, alignment: Alignment = .center) -> some View {
+    private func backdrop(for item: MediaItem, alignment: Alignment = .center) -> some View {
         // Held first; on a rebuilt banner's first frames, before `prepare` has held anything, the
         // cache's copy, so the page is there at once instead of fading in over its placeholder.
         let image = held[item.originKey] ?? artworkURL(for: item).flatMap { ImageCache.shared.image(for: $0) }
@@ -448,7 +448,7 @@ struct HomeHeroCarousel: View {
     /// The wide banner (iPad, Apple TV, Mac, a landscape iPhone), on the upright iPhone's recipe: the
     /// backdrop dissolves at the bottom into its own colour, which the shared tail hands over to the
     /// page. The text needs no shade on the art, it sits in a glass panel (see `detailsText`).
-    private func wideArtwork(for item: JellyfinItem) -> some View {
+    private func wideArtwork(for item: MediaItem) -> some View {
         let near = palette(for: item).near
         return backdrop(for: item)
             .overlay(alignment: .bottom) {
@@ -488,7 +488,7 @@ struct HomeHeroCarousel: View {
 
     /// The upright iPhone's text: logo, facts and two lines of the overview, centred. No buttons on
     /// touch (Blexbi): the banner itself opens the title, and its hold menu carries Play.
-    private func portraitDetails(for item: JellyfinItem) -> some View {
+    private func portraitDetails(for item: MediaItem) -> some View {
         VStack(spacing: 12) {
             ContentLogoTitle(
                 itemID: item.id,
@@ -525,7 +525,7 @@ struct HomeHeroCarousel: View {
         .environment(\.serverSession, item.serverID.map { dependencies.sessionRegistry.session(forServerID: $0) })
     }
 
-    private func details(for item: JellyfinItem) -> some View {
+    private func details(for item: MediaItem) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             detailsText(for: item)
                 #if os(tvOS)
@@ -548,7 +548,7 @@ struct HomeHeroCarousel: View {
         .environment(\.serverSession, item.serverID.map { dependencies.sessionRegistry.session(forServerID: $0) })
     }
 
-    private func detailsText(for item: JellyfinItem) -> some View {
+    private func detailsText(for item: MediaItem) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             // The component sizes the mark off this column (42% of it on tvOS) and lends it the detail
             // page's glow and drop shadow. On tvOS the column is wider than elsewhere: at 420 pt the
@@ -604,7 +604,7 @@ struct HomeHeroCarousel: View {
     /// Play in the app, and under them the page dots, which take focus: Left and Right on them page
     /// through the banner. They sit under the buttons rather than centred at the bottom, or Down from
     /// Play would aim past them into the rows.
-    private func tvButtons(for item: JellyfinItem) -> some View {
+    private func tvButtons(for item: MediaItem) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(spacing: 20) {
                 GlassActionButton(title: "detail.play", systemImage: "play.fill", isProminent: true) {
@@ -739,7 +739,7 @@ struct HomeHeroCarousel: View {
     /// the device): it dissolves into the artwork's colour, which then lets go into the page below.
     /// Every stop is that colour at some opacity, never `.clear`, which is transparent black and drags
     /// the art through a grey band on the way.
-    private func portraitArtwork(for item: JellyfinItem) -> some View {
+    private func portraitArtwork(for item: MediaItem) -> some View {
         let near = palette(for: item).near
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
@@ -831,7 +831,7 @@ struct HomeHeroCarousel: View {
 
     /// The artwork's colour once it has been read, black until then, so a page that has not been read
     /// yet is a dark banner rather than a seam.
-    private func palette(for item: JellyfinItem) -> ArtworkPalette {
+    private func palette(for item: MediaItem) -> ArtworkPalette {
         palettes[item.originKey]
             ?? artworkURL(for: item).flatMap { Self.rememberedPalettes[$0] }
             ?? .base
@@ -879,7 +879,7 @@ struct HomeHeroCarousel: View {
     }
 
     /// "Movie · 2025 · Drama · Thriller · PG-13", with whatever the server knows.
-    private func facts(for item: JellyfinItem) -> String? {
+    private func facts(for item: MediaItem) -> String? {
         var parts: [String] = []
         if let year = item.productionYear { parts.append(String(year)) }
         parts += (item.genres ?? []).prefix(2)

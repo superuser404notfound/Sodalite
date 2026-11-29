@@ -230,7 +230,7 @@ struct MacPlayerMenus: View {
         return "\(stamp)  \(name)"
     }
 
-    private func episodeTitle(_ episode: JellyfinItem) -> String {
+    private func episodeTitle(_ episode: MediaItem) -> String {
         let label = EpisodeMetadataFormatter.label(season: nil, episode: episode.indexNumber,
                                                    title: viewModel.spoilerPolicy.visibleTitle(of: episode))
         return label.isEmpty ? viewModel.spoilerPolicy.displayName(of: episode) : label
@@ -385,7 +385,7 @@ struct MacPlayerPrompts: View {
         return Double(viewModel.nextEpisodeCountdown) / Double(total)
     }
 
-    private func nextEpisodeCaption(_ next: JellyfinItem) -> String {
+    private func nextEpisodeCaption(_ next: MediaItem) -> String {
         EpisodeMetadataFormatter.label(season: next.parentIndexNumber, episode: next.indexNumber,
                                        title: viewModel.spoilerPolicy.visibleTitle(of: next))
     }

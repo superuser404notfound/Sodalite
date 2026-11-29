@@ -204,7 +204,7 @@ extension LibrarySort {
     /// The client-side order a merged grid needs, matching what the server returns for this sort:
     /// the key in the chosen direction, a missing value as the smallest, SortName as the
     /// tiebreaker. nil only for two items the order cannot tell apart.
-    func orders(_ lhs: JellyfinItem, before rhs: JellyfinItem) -> Bool? {
+    func orders(_ lhs: MediaItem, before rhs: MediaItem) -> Bool? {
         func compare<T: Comparable>(_ l: T?, _ r: T?) -> Bool? {
             switch (l, r) {
             case let (l?, r?): l == r ? nil : (descending ? l > r : l < r)

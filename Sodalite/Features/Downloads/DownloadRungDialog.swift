@@ -6,14 +6,14 @@ struct DownloadFacts: Equatable {
     let size: Int64?
     let runtimeTicks: Int64?
 
-    static func of(_ item: JellyfinItem, sourceID: String?, order: VersionOrder) -> DownloadFacts {
+    static func of(_ item: MediaItem, sourceID: String?, order: VersionOrder) -> DownloadFacts {
         let source = item.effectiveMediaSource(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
         return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtimeTicks: item.runtime?.jellyfinTicks)
     }
 
     /// A season is an estimate over its episodes: the highest bitrate decides which rungs bite, sizes
     /// and runtimes add up, and one unknown size makes the original's total unknown.
-    static func of(season episodes: [JellyfinItem], order: VersionOrder) -> DownloadFacts {
+    static func of(season episodes: [MediaItem], order: VersionOrder) -> DownloadFacts {
         let selection = VersionSelection(order: order)
         let sources = episodes.map { $0.effectiveMediaSource(id: selection.preferredSourceID(for: $0)) }
         let sizes = sources.map { $0?.size }
@@ -27,9 +27,9 @@ struct DownloadFacts: Equatable {
 /// One movie or episode, or a whole season (Sodalite#81). `sourceID` is the version the page has
 /// selected, nil where there is no choice; the dialog downloads exactly that one (Sodalite#200).
 enum DownloadTarget: Identifiable {
-    case item(JellyfinItem, sourceID: String?)
+    case item(MediaItem, sourceID: String?)
     /// `serverID` is the series' server in a combined Home (Sodalite#202).
-    case season(seriesID: String, seasonID: String, episodes: [JellyfinItem], serverID: String?)
+    case season(seriesID: String, seasonID: String, episodes: [MediaItem], serverID: String?)
 
     var id: String {
         switch self {
@@ -182,7 +182,7 @@ extension View {
 
 /// The download control of a detail page: starts, shows progress, and offers pause, retry and removal.
 struct DownloadActionButton: View {
-    let item: JellyfinItem
+    let item: MediaItem
     /// The version the page has selected, carried into the dialog (Sodalite#200).
     var sourceID: String? = nil
     @Binding var target: DownloadTarget?

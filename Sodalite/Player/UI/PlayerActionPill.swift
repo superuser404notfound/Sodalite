@@ -227,7 +227,7 @@ enum NextEpisodeCountdown {
 /// replaces on a long title, and change width every episode. Outside it, the pill stays one size and
 /// the line can be as long as the name it carries.
 ///
-/// Takes plain values, not a `JellyfinItem`, so the whole surface renders on a Mac.
+/// Takes plain values, not a `MediaItem`, so the whole surface renders on a Mac.
 struct NextEpisodePill: View {
     let title: String
     /// `S2, E4 · Plates, plates, plates`, or nil for a movie reached through a shuffle queue.

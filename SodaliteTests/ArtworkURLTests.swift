@@ -30,53 +30,53 @@ struct ArtworkURLTests {
         return ArtworkService(backend: { registry.session(forServerID: $0).backend })
     }
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private var movie: JellyfinItem {
+    private var movie: MediaItem {
         get throws {
             try item(#"{"Id":"m1","Name":"M","Type":"Movie","ImageTags":{"Primary":"pm","Logo":"lg","Thumb":"th"},"BackdropImageTags":["b0","b1"]}"#)
         }
     }
 
-    private var episodeWithImage: JellyfinItem {
+    private var episodeWithImage: MediaItem {
         get throws {
             try item(#"{"Id":"e1","Name":"E","Type":"Episode","SeriesId":"s1","ImageTags":{"Primary":"pe"},"SeriesPrimaryImageTag":"ps","ParentBackdropImageTags":["pb0"]}"#)
         }
     }
 
-    private var episodeWithoutImage: JellyfinItem {
+    private var episodeWithoutImage: MediaItem {
         get throws {
             try item(#"{"Id":"e2","Name":"E","Type":"Episode","SeriesId":"s1","SeriesPrimaryImageTag":"ps"}"#)
         }
     }
 
-    private var episodeWithParentBackdrop: JellyfinItem {
+    private var episodeWithParentBackdrop: MediaItem {
         get throws {
             try item(#"{"Id":"e3","Name":"E","Type":"Episode","SeriesId":"s1","SeriesPrimaryImageTag":"ps","ParentBackdropImageTags":["pb0"]}"#)
         }
     }
 
-    private var track: JellyfinItem {
+    private var track: MediaItem {
         get throws {
             try item(#"{"Id":"t1","Name":"T","Type":"Audio","AlbumId":"al1","AlbumPrimaryImageTag":"pa","ImageTags":{"Primary":"pt"}}"#)
         }
     }
 
-    private var folder: JellyfinItem {
+    private var folder: MediaItem {
         get throws {
             try item(#"{"Id":"f1","Name":"F","Type":"Folder","ImageTags":{"Primary":"pf","Thumb":"tf"},"BackdropImageTags":["bf"]}"#)
         }
     }
 
-    private var secondaryMovie: JellyfinItem {
+    private var secondaryMovie: MediaItem {
         get throws {
             try item(#"{"Id":"m2","Name":"M","Type":"Movie","ServerId":"b","ImageTags":{"Primary":"p2"}}"#)
         }
     }
 
-    private var departedServerMovie: JellyfinItem {
+    private var departedServerMovie: MediaItem {
         get throws {
             try item(#"{"Id":"m3","Name":"M","Type":"Movie","ServerId":"gone","ImageTags":{"Primary":"p3"}}"#)
         }
@@ -202,8 +202,8 @@ struct ArtworkURLTests {
 }
 
 struct ArtworkMappingTests {
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func jellyfinItemBuildsItsArtworkSet() throws {

@@ -6,13 +6,13 @@ import Testing
 @Suite("Spoiler episode titles")
 struct SpoilerEpisodeTitleTests {
 
-    private func episode(index: Int? = 12, series: String? = "Jeopardy!", percentage: Double? = nil) throws -> JellyfinItem {
+    private func episode(index: Int? = 12, series: String? = "Jeopardy!", percentage: Double? = nil) throws -> MediaItem {
         var json = #"{"Id":"e1","Name":"Alice vs. Bob","Type":"Episode","SeriesId":"s1","ParentIndexNumber":3"#
         if let index { json += #","IndexNumber":\#(index)"# }
         if let series { json += #","SeriesName":"\#(series)""# }
         if let percentage { json += #","UserData":{"PlayedPercentage":\#(percentage)}"# }
         json += "}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func policy(titles: Bool = true, overrides: [String: Bool] = [:], enabled: Bool = true) -> SpoilerPolicy {

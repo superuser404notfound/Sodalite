@@ -7,8 +7,8 @@ import Testing
 struct CombinedTagRowTests {
     final class GenreLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         var genres: [NamedItem] = []
-        var sample: JellyfinItem?
-        var genreItems: [JellyfinItem] = []
+        var sample: MediaItem?
+        var genreItems: [MediaItem] = []
         func getGenres(userID: String) async throws -> [NamedItem] { genres }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             if query.sort == [.random] { return .init(items: sample.map { [$0] } ?? [], totalRecordCount: sample == nil ? 0 : 1) }
@@ -17,15 +17,15 @@ struct CombinedTagRowTests {
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
     }
 
     private func named(_ id: String, _ name: String) throws -> NamedItem {
         try JSONDecoder().decode(NamedItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8))
     }
 
-    private func movie(_ id: String, server: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func movie(_ id: String, server: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","ServerId":"\#(server)","ImageTags":{"Primary":"p"},"Genres":["Drama","Horror"]}"#.utf8))
     }
 

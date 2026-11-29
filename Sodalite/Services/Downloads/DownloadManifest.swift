@@ -104,12 +104,51 @@ struct DownloadManifest: Codable, Sendable, Equatable {
 }
 
 /// What the player and the offline pages need to know about an item without a server.
+///
+/// snapshot.json keeps the items as Jellyfin sent them, and they are mapped once when the file is
+/// read, so files written by earlier builds read as before.
 struct DownloadSnapshot: Codable, Sendable {
-    let item: JellyfinItem
-    let series: JellyfinItem?
-    let season: JellyfinItem?
+    let item: MediaItem
+    let series: MediaItem?
+    let season: MediaItem?
     /// The source as the LOCAL file carries it: for a transcode, only the streams that survived it.
     let source: PlaybackMediaSource
+
+    private let storedItem: JellyfinItemDTO
+    private let storedSeries: JellyfinItemDTO?
+    private let storedSeason: JellyfinItemDTO?
+
+    private enum CodingKeys: String, CodingKey {
+        case item, series, season, source
+    }
+
+    init(item: JellyfinItemDTO, series: JellyfinItemDTO?, season: JellyfinItemDTO?, source: PlaybackMediaSource) {
+        storedItem = item
+        storedSeries = series
+        storedSeason = season
+        self.item = item.toMediaItem()
+        self.series = series?.toMediaItem()
+        self.season = season?.toMediaItem()
+        self.source = source
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            item: try container.decode(JellyfinItemDTO.self, forKey: .item),
+            series: try container.decodeIfPresent(JellyfinItemDTO.self, forKey: .series),
+            season: try container.decodeIfPresent(JellyfinItemDTO.self, forKey: .season),
+            source: try container.decode(PlaybackMediaSource.self, forKey: .source)
+        )
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(storedItem, forKey: .item)
+        try container.encodeIfPresent(storedSeries, forKey: .series)
+        try container.encodeIfPresent(storedSeason, forKey: .season)
+        try container.encode(source, forKey: .source)
+    }
 }
 
 enum DownloadArtwork: String, CaseIterable, Sendable {

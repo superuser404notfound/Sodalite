@@ -8,8 +8,8 @@ import Foundation
 struct UserRatingTests {
     typealias MockItemService = DetailViewModelFavoriteTests.MockItemService
 
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func makeViewModel(service: MockItemService, userData: String = "{}") throws -> DetailViewModel {
@@ -23,13 +23,13 @@ struct UserRatingTests {
 
     @Test func decodesTheServersRating() throws {
         let item = try decodeItem(#"{"Id":"m1","Name":"Film","Type":"Movie","UserData":{"Rating":8,"Likes":true,"Played":true}}"#)
-        #expect(item.userData?.rating == 8)
+        #expect(item.userState?.rating == 8)
     }
 
     @Test func resumePatchKeepsTheRating() throws {
         var item = try decodeItem(#"{"Id":"m1","Name":"Film","Type":"Movie","RunTimeTicks":1000,"UserData":{"Rating":7.5}}"#)
         item.setResumePosition(100)
-        #expect(item.userData?.rating == 7.5)
+        #expect(item.userState?.rating == 7.5)
     }
 
     @Test func viewModelStartsFromTheItemsRating() throws {

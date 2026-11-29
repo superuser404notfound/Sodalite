@@ -172,9 +172,8 @@ struct LaunchTrackPickTests {
 
     // MARK: - In the player
 
-    private func episode(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func episode(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"show","RunTimeTicks":36000000000}"#.utf8))
     }
 

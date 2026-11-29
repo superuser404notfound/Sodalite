@@ -10,15 +10,15 @@ struct CombinedGridReviewFixTests {
         func next() -> Int { lock.withLock { defer { value += 1 }; return value } }
     }
 
-    private func item(_ id: String, server: String, sort: String, rating: Double? = nil, tmdb: String? = nil) throws -> JellyfinItem {
+    private func item(_ id: String, server: String, sort: String, rating: Double? = nil, tmdb: String? = nil) throws -> MediaItem {
         var extra = ""
         if let rating { extra += #","CommunityRating":\#(rating)"# }
         if let tmdb { extra += #","ProviderIds":{"Tmdb":"\#(tmdb)"}"# }
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        return try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(sort)","SortName":"\#(sort)","Type":"Movie","ServerId":"\#(server)"\#(extra)}"#.utf8))
     }
 
-    private func source(_ server: String, _ all: [JellyfinItem], active: Bool = false, fail: Bool = false) -> MergedPager.Source {
+    private func source(_ server: String, _ all: [MediaItem], active: Bool = false, fail: Bool = false) -> MergedPager.Source {
         MergedPager.Source(serverID: server, isActive: active) { start, limit in
             if fail { throw URLError(.notConnectedToInternet) }
             return JellyfinItemsResponse(items: Array(all.dropFirst(start).prefix(limit)), totalRecordCount: all.count)
@@ -94,7 +94,7 @@ struct CombinedGridReviewFixTests {
     }
 
     final class SplitLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var studio: [JellyfinItem] = []
+        var studio: [MediaItem] = []
         var scanDelay: Duration = .zero
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             if query.limit == 10000 {
@@ -106,7 +106,7 @@ struct CombinedGridReviewFixTests {
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 

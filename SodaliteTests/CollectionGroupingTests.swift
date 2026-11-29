@@ -142,8 +142,7 @@ struct CollectionGroupingSyncTests {
 struct CollectionGroupingShuffleTests {
     /// JellyfinItemsResponse is decode-only (no memberwise init); build the empty one from JSON.
     private static func emptyResponse() throws -> JellyfinItemsResponse {
-        try JSONDecoder().decode(
-            JellyfinItemsResponse.self,
+        try JSONDecoder().decodeJellyfinItemsResponse(
             from: Data(#"{"Items":[],"TotalRecordCount":0}"#.utf8)
         )
     }
@@ -164,7 +163,7 @@ struct CollectionGroupingShuffleTests {
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
             try CollectionGroupingShuffleTests.emptyResponse()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 

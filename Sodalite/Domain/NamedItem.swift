@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated struct NamedItem: Codable, Sendable, Identifiable, Equatable {
+nonisolated struct NamedItem: Codable, Sendable, Identifiable, Hashable {
     let id: String
     let name: String
 

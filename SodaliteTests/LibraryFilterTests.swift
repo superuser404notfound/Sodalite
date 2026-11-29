@@ -274,18 +274,18 @@ struct LibraryFilterTests {
             queries.append(query)
             if query.includeItemTypes == [.series] {
                 let shows = try ["s1", "s2"].map { id in
-                    try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Series"}"#.utf8))
+                    try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Series"}"#.utf8))
                 }
                 return JellyfinItemsResponse(items: shows, totalRecordCount: 2)
             }
-            let episode = try JSONDecoder().decode(
-                JellyfinItem.self, from: Data(#"{"Id":"e-\#(query.parentID ?? "")","Name":"x","Type":"Episode"}"#.utf8))
+            let episode = try JSONDecoder().decodeJellyfinItem(
+                from: Data(#"{"Id":"e-\#(query.parentID ?? "")","Name":"x","Type":"Episode"}"#.utf8))
             return JellyfinItemsResponse(items: [episode], totalRecordCount: 1)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 

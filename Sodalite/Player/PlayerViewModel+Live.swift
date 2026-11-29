@@ -1576,7 +1576,7 @@ extension PlayerViewModel {
         liveProgram = airing
         // The whole item, not just the name: the description slot carries the programme's overview,
         // and leaving the old one under a new title is the same lie one line down.
-        item = JellyfinItem(liveChannel: channel, program: airing)
+        item = MediaItem(liveChannel: channel, program: airing)
         stageInitialNowPlayingMetadata()
         LogTap.shared.note("[LiveProgram] now \(airing.name)")
         return airing

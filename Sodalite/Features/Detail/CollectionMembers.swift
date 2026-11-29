@@ -15,7 +15,7 @@ enum CollectionMembers {
             }
         }
 
-        func admits(_ item: JellyfinItem) -> Bool {
+        func admits(_ item: MediaItem) -> Bool {
             switch self {
             case .all: true
             case .movies: item.kind == .movie
@@ -29,18 +29,18 @@ enum CollectionMembers {
 
     /// The list reads well for a franchise of a few films. A long collection, one holding further
     /// collections, or one whose covers are not posters is a shelf to browse, so it gets a grid.
-    static func usesGrid(_ items: [JellyfinItem]) -> Bool {
+    static func usesGrid(_ items: [MediaItem]) -> Bool {
         items.count > listLimit
             || items.contains { $0.kind == .boxSet }
             || gridSections(items, filter: .all).contains { $0.style != .poster }
     }
 
     /// The Movies / Shows filter only where there is something to tell apart.
-    static func offersFilter(_ items: [JellyfinItem]) -> Bool {
+    static func offersFilter(_ items: [MediaItem]) -> Bool {
         items.contains { $0.kind == .movie } && items.contains { $0.kind == .series }
     }
 
-    static func visible(_ items: [JellyfinItem], filter: Filter) -> [JellyfinItem] {
+    static func visible(_ items: [MediaItem], filter: Filter) -> [MediaItem] {
         offersFilter(items) ? items.filter(filter.admits) : items
     }
 
@@ -48,7 +48,7 @@ enum CollectionMembers {
     struct GridSection: Identifiable {
         let id: String
         let title: LocalizedStringKey?
-        let items: [JellyfinItem]
+        let items: [MediaItem]
         let style: MediaCardStyle
     }
 
@@ -56,7 +56,7 @@ enum CollectionMembers {
     /// other). One shape for a mixed "All" would crop half of them, and it would flip whenever a
     /// later page shifted the majority, so each kind keeps its own shape and, where the shapes
     /// differ, its own block. Where they agree the grid stays one block in server order.
-    static func gridSections(_ items: [JellyfinItem], filter: Filter) -> [GridSection] {
+    static func gridSections(_ items: [MediaItem], filter: Filter) -> [GridSection] {
         let shown = visible(items, filter: filter)
         let single = [GridSection(id: "all", title: nil, items: shown,
                                   style: ArtworkShape.style(for: shown, default: .poster))]

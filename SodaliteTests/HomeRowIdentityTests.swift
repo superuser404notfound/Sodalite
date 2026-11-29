@@ -8,8 +8,8 @@ import Testing
 /// lives in two libraries arrives twice.
 struct HomeRowIdentityTests {
 
-    private func series(_ id: String, _ name: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: name)
+    private func series(_ id: String, _ name: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: name)
     }
 
     @Test func aRepeatedItemIsCollapsed() {

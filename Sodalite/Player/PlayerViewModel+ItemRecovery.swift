@@ -122,7 +122,7 @@ extension PlayerViewModel {
 
     /// The position a replaced item cannot carry itself: the new file is a new item, so its own user
     /// state starts at zero even though the viewer was in the middle of that episode.
-    private func carriedResumeSeconds(from stale: JellyfinItem) -> Double? {
+    private func carriedResumeSeconds(from stale: MediaItem) -> Double? {
         guard !startFromBeginning,
               let position = stale.userState?.position, position > .zero else { return nil }
         return position.inSeconds

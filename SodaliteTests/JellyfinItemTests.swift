@@ -5,35 +5,35 @@ import Foundation
 /// Small arithmetic/fallback units a refactor breaks silently: resume clamp (issue #24), tmdbID fallback chain, tick conversion.
 @MainActor
 struct JellyfinItemTests {
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     @Test func setResumePositionComputesPercentageFromRuntime() throws {
         var item = try decodeItem(#"{"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":1000}"#)
         item.setResumePosition(500)
-        #expect(item.userData?.playbackPositionTicks == 500)
-        #expect(item.userData?.playedPercentage == 50)
+        #expect(item.userState?.position.jellyfinTicks == 500)
+        #expect(item.userState?.playedPercentage == 50)
     }
 
     @Test func setResumePositionClampsAtHundred() throws {
         var item = try decodeItem(#"{"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":1000}"#)
         item.setResumePosition(5000)
-        #expect(item.userData?.playedPercentage == 100)
+        #expect(item.userState?.playedPercentage == 100)
     }
 
     @Test func setResumePositionWithZeroRuntimeDoesNotDivide() throws {
         var item = try decodeItem(#"{"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":0}"#)
         item.setResumePosition(500)
-        #expect(item.userData?.playbackPositionTicks == 500)
-        #expect(item.userData?.playedPercentage == nil)
+        #expect(item.userState?.position.jellyfinTicks == 500)
+        #expect(item.userState?.playedPercentage == nil)
     }
 
     @Test func setResumePositionWithNilRuntimeKeepsPercentageNil() {
-        var item = JellyfinItem(seriesStub: "s", name: "S")
+        var item = MediaItem(seriesStub: "s", name: "S")
         item.setResumePosition(500)
-        #expect(item.userData?.playbackPositionTicks == 500)
-        #expect(item.userData?.playedPercentage == nil)
+        #expect(item.userState?.position.jellyfinTicks == 500)
+        #expect(item.userState?.playedPercentage == nil)
     }
 
     /// Past Jellyfin's resume threshold the server stores "watched, no resume position". Patching the
@@ -43,17 +43,22 @@ struct JellyfinItemTests {
     @Test func setResumePositionPastTheThresholdMarksPlayed() throws {
         var item = try decodeItem(#"{"Id":"e","Name":"E","Type":"Episode","RunTimeTicks":1000}"#)
         item.setResumePosition(1000)
-        #expect(item.userData?.playbackPositionTicks == 0)
-        #expect(item.userData?.playedPercentage == 100)
-        #expect(item.userData?.played == true)
+        #expect(item.userState?.position.jellyfinTicks == 0)
+        #expect(item.userState?.playedPercentage == 100)
+        #expect(item.userState?.played == true)
     }
 
     @Test func setResumePositionJustUnderTheThresholdStaysResumable() throws {
         var item = try decodeItem(#"{"Id":"e","Name":"E","Type":"Episode","RunTimeTicks":1000}"#)
         item.setResumePosition(899)
-        #expect(item.userData?.playbackPositionTicks == 899)
-        #expect(item.userData?.playedPercentage == 89.9)
-        #expect(item.userData?.played == nil)
+        #expect(item.userState?.position.jellyfinTicks == 899)
+        #expect(item.userState?.playedPercentage == 89.9)
+        #expect(item.userState?.played == false)
+
+        // Short of the threshold the stop leaves the watched flag as stored, also when it was set.
+        var rewatch = try decodeItem(#"{"Id":"e","Name":"E","Type":"Episode","RunTimeTicks":1000,"UserData":{"Played":true}}"#)
+        rewatch.setResumePosition(899)
+        #expect(rewatch.userState?.played == true)
     }
 
     /// The threshold reads the percentage computed from THIS stop, never a stale server one: an item
@@ -64,8 +69,8 @@ struct JellyfinItemTests {
          "UserData":{"PlaybackPositionTicks":0,"PlayedPercentage":95,"Played":false}}
         """#)
         item.setResumePosition(500)
-        #expect(item.userData?.playbackPositionTicks == 500)
-        #expect(item.userData?.played == false)
+        #expect(item.userState?.position.jellyfinTicks == 500)
+        #expect(item.userState?.played == false)
     }
 
     @Test func tmdbIDReadsCaseVariantKeys() throws {
@@ -80,7 +85,7 @@ struct JellyfinItemTests {
     }
 
     @Test func unknownItemTypeDecodesToUnknown() throws {
-        #expect(try decodeItem(#"{"Id":"a","Name":"A","Type":"Hologram"}"#).type == .unknown)
+        #expect(try decodeItem(#"{"Id":"a","Name":"A","Type":"Hologram"}"#).kind == .unknown)
     }
 
     @Test func chapterStartSecondsConvertsTicks() {

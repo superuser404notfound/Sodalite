@@ -151,7 +151,7 @@ struct EpisodeSkeletonCard: View {
 }
 
 struct EpisodeLandscapeCard: View {
-    let episode: JellyfinItem
+    let episode: MediaItem
     let imageURL: URL?
 
     /// The episode the page's Play button acts on, resolved by the page's own playTarget so the ring and the button cannot claim different cards.
@@ -311,7 +311,7 @@ struct EpisodeLandscapeCard: View {
 
 /// Navigable per-card synopsis box (mirrors ExpandableTextBox). Always reserves three lines so columns stay equal height; an overview-less episode renders non-focusable reserved space, no focusable-but-empty dead end.
 struct EpisodeSynopsisBox: View {
-    let episode: JellyfinItem
+    let episode: MediaItem
     let text: String
     @State private var showFullText = false
     @FocusState private var isFocused: Bool

@@ -19,7 +19,7 @@ struct DetailHeroSynopsis: View {
     var isPending: Bool = false
     /// Sodalite#50. The teaser is veiled by exactly the same rule as the box below the fold, or a
     /// hidden episode synopsis would simply be printed one screen higher.
-    var spoilerItem: JellyfinItem?
+    var spoilerItem: MediaItem?
     /// What a tap on the teaser does on touch: the page's More Details action, so the truncated
     /// text is not a dead end. tvOS leaves the panel outside the focus engine and ignores it.
     var onTap: (() -> Void)?

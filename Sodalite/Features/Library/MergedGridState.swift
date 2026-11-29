@@ -15,7 +15,7 @@ final class MergedGridState {
         case failed
     }
 
-    private(set) var items: [JellyfinItem] = []
+    private(set) var items: [MediaItem] = []
     private var pager: MergedPager?
     private var paginated = false
     private var generation = 0
@@ -34,7 +34,7 @@ final class MergedGridState {
         sources: [MergedPager.Source],
         sort: LibrarySort,
         pageSize: Int,
-        filter: ([JellyfinItem]) -> [JellyfinItem] = { $0 }
+        filter: ([MediaItem]) -> [MediaItem] = { $0 }
     ) async -> Outcome {
         if pager != nil, paginated { return .kept }
         generation &+= 1
@@ -52,7 +52,7 @@ final class MergedGridState {
     }
 
     /// Appends the next page; false when there was none or it belonged to a replaced pager.
-    func loadMore(filter: ([JellyfinItem]) -> [JellyfinItem] = { $0 }) async -> Bool {
+    func loadMore(filter: ([MediaItem]) -> [MediaItem] = { $0 }) async -> Bool {
         guard let current = pager else { return false }
         let started = generation
         let page = filter(await current.nextPage())

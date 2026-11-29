@@ -104,7 +104,7 @@ private final class ChannelStub: JellyfinLiveTvServiceProtocol, @unchecked Senda
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
     func getTimers() async throws -> [LiveTvTimer] { [] }
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
     func createTimer(programID: String) async throws {}
@@ -184,7 +184,7 @@ private final class RecoveryStub: JellyfinLiveTvServiceProtocol, @unchecked Send
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
     func getTimers() async throws -> [LiveTvTimer] { [] }
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
     func createTimer(programID: String) async throws {}

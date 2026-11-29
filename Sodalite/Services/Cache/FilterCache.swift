@@ -12,7 +12,7 @@ nonisolated struct FilterCacheScope: Hashable, Sendable {
     let identity: CacheIdentity
 }
 
-/// Persistent stale-while-revalidate cache for home + catalog filter-tile result sets plus Home's own row set (three slices: homeFilterItems, catalogPage, homeFeed), scoped per `CacheIdentity`. Backed by per-key JSON in `Library/Caches/FilterCache/`, NOT UserDefaults: tvOS caps CFPreferences at 1MB/domain and a populated provider tile (50+ JellyfinItem blobs) overflows it, SIGABRT inside `defaults.set` on first write. `nonisolated` + `@unchecked Sendable` (whole-file atomic IO, only the directory pointer is shared) so the trim can run off the main actor and precompute fan-outs can write without a hop; reads are synchronous so views can hydrate `@State` from `init()` in one render pass, while the shared instance queues its writes (see `writesAsynchronously`).
+/// Persistent stale-while-revalidate cache for home + catalog filter-tile result sets plus Home's own row set (three slices: homeFilterItems, catalogPage, homeFeed), scoped per `CacheIdentity`. Backed by per-key JSON in `Library/Caches/FilterCache/`, NOT UserDefaults: tvOS caps CFPreferences at 1MB/domain and a populated provider tile (50+ item blobs) overflows it, SIGABRT inside `defaults.set` on first write. `nonisolated` + `@unchecked Sendable` (whole-file atomic IO, only the directory pointer is shared) so the trim can run off the main actor and precompute fan-outs can write without a hop; reads are synchronous so views can hydrate `@State` from `init()` in one render pass, while the shared instance queues its writes (see `writesAsynchronously`).
 nonisolated final class FilterCache: @unchecked Sendable {
     static let shared = FilterCache()
 
@@ -33,7 +33,8 @@ nonisolated final class FilterCache: @unchecked Sendable {
 
     /// Filename layout marker: `<format>.<slice>.<serverID>.<userID>.<encoded key>.json`. Bumping it makes every older file unparseable, which is what `migrateAndTrim` deletes, so a format change needs neither a migration flag nor a version inside the JSON.
     /// Version 3 stores libraries as `MediaLibrary`, which a v2 home feed does not decode into.
-    private static let format = "v3"
+    /// Version 4 stores items as `MediaItem`, the app's own shape instead of the Jellyfin one.
+    private static let format = "v4"
     private static let homeItemsSlice = "homeItems"
     private static let catalogSlice = "catalog"
     private static let homeFeedSlice = "homeFeed"
@@ -45,7 +46,7 @@ nonisolated final class FilterCache: @unchecked Sendable {
 
     // No timestamps (no expiry policy; refresh replaces wholesale); decode tolerates old files carrying a dropped `lastFetched`.
     private struct HomeItemsEntry: Codable, Sendable {
-        let items: [JellyfinItem]
+        let items: [MediaItem]
     }
 
     private struct HomeFeedEntry: Codable, Sendable {
@@ -159,11 +160,11 @@ nonisolated final class FilterCache: @unchecked Sendable {
 
     // MARK: - Home Smart Filter (resolved JellyfinItems)
 
-    func homeFilterItems(filterKey: String, identity: CacheIdentity) -> [JellyfinItem]? {
+    func homeFilterItems(filterKey: String, identity: CacheIdentity) -> [MediaItem]? {
         read(HomeItemsEntry.self, slice: Self.homeItemsSlice, key: filterKey, identity: identity)?.items
     }
 
-    func setHomeFilterItems(_ items: [JellyfinItem], filterKey: String, identity: CacheIdentity) {
+    func setHomeFilterItems(_ items: [MediaItem], filterKey: String, identity: CacheIdentity) {
         write(HomeItemsEntry(items: items), slice: Self.homeItemsSlice, key: filterKey, identity: identity)
     }
 

@@ -7,14 +7,14 @@ import SwiftUI
 /// Its own row rather than `HorizontalMediaRow` because a YouTube trailer is not a server item: it
 /// has no id the server knows, no user data, and its still comes from YouTube.
 struct TrailersAndExtrasRow: View {
-    let localTrailers: [JellyfinItem]
+    let localTrailers: [MediaItem]
     let youTubeTrailers: [YouTubeTrailer]
-    let extras: [JellyfinItem]
+    let extras: [MediaItem]
     /// Overrides the heading; the season's own row names its season (Sodalite#243).
     var title: LocalizedStringKey?
-    let imageURLProvider: (JellyfinItem) -> URL?
-    let fallbackURLProvider: (JellyfinItem) -> URL?
-    let onItemSelected: (JellyfinItem) -> Void
+    let imageURLProvider: (MediaItem) -> URL?
+    let fallbackURLProvider: (MediaItem) -> URL?
+    let onItemSelected: (MediaItem) -> Void
     let onYouTubeSelected: (YouTubeTrailer) -> Void
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -68,7 +68,7 @@ struct TrailersAndExtrasRow: View {
         }
     }
 
-    private func itemCard(_ item: JellyfinItem) -> some View {
+    private func itemCard(_ item: MediaItem) -> some View {
         FocusableCard(opensMenuOnHold: true) {
             onItemSelected(item)
         } content: { isFocused in

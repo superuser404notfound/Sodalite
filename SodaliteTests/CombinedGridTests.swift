@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct CombinedGridTests {
     final class GridLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var all: [JellyfinItem] = []
+        var all: [MediaItem] = []
         var queries: [ItemQuery] = []
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             queries.append(query)
@@ -15,13 +15,13 @@ struct CombinedGridTests {
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
     @Test func pagerSourcesCarryTheGridQueryToEachServerWithItsUser() async throws {
         let a = GridLibrary(); let b = GridLibrary()
-        b.all = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"b1","Name":"x","Type":"Movie"}"#.utf8))]
+        b.all = [try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"b1","Name":"x","Type":"Movie"}"#.utf8))]
         let sources = [HomeSource(serverID: "a", serverName: "A", userID: "u-a", libraryService: a, isActive: true),
                        HomeSource(serverID: "b", serverName: "B", userID: "u-b", libraryService: b, isActive: false)]
         let query = ItemQuery(includeItemTypes: [.movie], sort: [.title], direction: .ascending, limit: 50,

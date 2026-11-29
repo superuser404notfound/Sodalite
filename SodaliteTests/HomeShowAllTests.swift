@@ -7,12 +7,12 @@ import Testing
 @MainActor
 struct HomeShowAllTests {
     final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var latest: [JellyfinItem] = []
-        var page: [JellyfinItem] = []
+        var latest: [MediaItem] = []
+        var page: [MediaItem] = []
         var total: Int?
-        var resume: [JellyfinItem] = []
+        var resume: [MediaItem] = []
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             Array(latest.prefix(limit))
         }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
@@ -27,11 +27,11 @@ struct HomeShowAllTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func movie(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"Film \#(id)","Type":"Movie"}"#.utf8))
+    private func movie(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"Film \#(id)","Type":"Movie"}"#.utf8))
     }
 
-    private func movies(_ count: Int) throws -> [JellyfinItem] {
+    private func movies(_ count: Int) throws -> [MediaItem] {
         try (0..<count).map { try movie("m\($0)") }
     }
 
@@ -105,8 +105,8 @@ struct HomeShowAllTests {
     /// about whether there are more video playlists.
     @Test func audioPlaylistsDoNotMakeAShowAll() async throws {
         let library = FakeLibrary()
-        let video = try (0..<10).map { try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"v\#($0)","Name":"V","Type":"Playlist","MediaType":"Video"}"#.utf8)) }
-        let audio = try (0..<70).map { try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"a\#($0)","Name":"A","Type":"Playlist","MediaType":"Audio"}"#.utf8)) }
+        let video = try (0..<10).map { try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"v\#($0)","Name":"V","Type":"Playlist","MediaType":"Video"}"#.utf8)) }
+        let audio = try (0..<70).map { try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"a\#($0)","Name":"A","Type":"Playlist","MediaType":"Audio"}"#.utf8)) }
         library.page = video + audio
         library.total = 80
         let row = try await load(.playlists, library)

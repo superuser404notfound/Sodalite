@@ -9,7 +9,7 @@ enum StudioFilterCheck {
         fields.ensuring(.studios)
     }
 
-    static func matches(_ item: JellyfinItem, studioNames: [String]) -> Bool {
+    static func matches(_ item: JellyfinItemDTO, studioNames: [String]) -> Bool {
         guard let studios = item.studios else { return false }
         return studios.contains { studio in
             studioNames.contains { $0.caseInsensitiveCompare(studio.name) == .orderedSame }
@@ -20,12 +20,12 @@ enum StudioFilterCheck {
     /// many that was. The total only changes when something was dropped, and then it is what is
     /// left: an ignored filter says nothing about how many items would have matched.
     static func filter(
-        _ response: JellyfinItemsResponse,
+        _ response: JellyfinItemsResponseDTO,
         studioNames: [String]
-    ) -> (response: JellyfinItemsResponse, dropped: Int) {
+    ) -> (response: JellyfinItemsResponseDTO, dropped: Int) {
         let kept = response.items.filter { matches($0, studioNames: studioNames) }
         let dropped = response.items.count - kept.count
         guard dropped > 0 else { return (response, 0) }
-        return (JellyfinItemsResponse(items: kept, totalRecordCount: kept.count), dropped)
+        return (JellyfinItemsResponseDTO(items: kept, totalRecordCount: kept.count), dropped)
     }
 }

@@ -38,7 +38,7 @@ struct ContentLogoAvailabilityTests {
     /// Ties the enum to the type that produces the defect: DetailRouterView builds the episode ->
     /// series destination from this stub.
     @Test func theSeriesStubReadsAsUnknown() {
-        let stub = JellyfinItem(seriesStub: "series-1", name: "Andor")
+        let stub = MediaItem(seriesStub: "series-1", name: "Andor")
         #expect(ContentLogoAvailability.from(logo: stub.artwork.logo, imagesReported: stub.reportsImages, hasFullDetail: false) == .unknown)
     }
 

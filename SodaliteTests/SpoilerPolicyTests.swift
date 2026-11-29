@@ -12,7 +12,7 @@ struct SpoilerPolicyTests {
         percentage: Double? = nil,
         childCount: Int? = nil,
         unplayed: Int? = nil
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var json = #"{"Id":"\#(id)","Name":"N","Type":"\#(type)""#
         if let seriesID { json += #","SeriesId":"\#(seriesID)""# }
         if let childCount { json += #","ChildCount":\#(childCount)"# }
@@ -24,7 +24,7 @@ struct SpoilerPolicyTests {
             json += #","UserData":{"# + parts.joined(separator: ",") + "}"
         }
         json += "}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func policy(

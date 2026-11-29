@@ -11,9 +11,9 @@ struct RecordingsView: View {
     let model: RecordingsViewModel
     let tint: Color
 
-    @State private var playerItem: JellyfinItem?
+    @State private var playerItem: MediaItem?
     @State private var isPlayerPresented = false
-    @State private var recordingToDelete: JellyfinItem?
+    @State private var recordingToDelete: MediaItem?
 
     private var imageService: ArtworkService { dependencies.artworkService }
     /// The server the Live TV tab runs against (Sodalite#85).
@@ -23,7 +23,7 @@ struct RecordingsView: View {
 
     /// Same rule as the detail pages: the server's own CanDelete (it knows a DVR-only deletion grant),
     /// else the account policy.
-    private func canDelete(_ item: JellyfinItem) -> Bool {
+    private func canDelete(_ item: MediaItem) -> Bool {
         item.canDelete ?? policy.canDeleteContent
     }
 
@@ -178,7 +178,7 @@ struct RecordingsView: View {
 /// 16:9 recording card: backdrop, title, runtime line, in-progress badge. Select plays; delete goes
 /// through a dedicated focusable trash chip.
 private struct RecordingCard: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     /// Server-confirmed via IsInProgress (see RecordingsViewModel.inProgressIDs); item.status stays empty on modern Jellyfin recordings.
     let isInProgress: Bool

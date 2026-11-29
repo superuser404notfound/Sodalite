@@ -11,8 +11,8 @@ struct MovieDetailView: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
     @State private var viewModel: DetailViewModel?
-    @State private var navigateToSeries: JellyfinItem?
-    @State private var navigateToItem: JellyfinItem?
+    @State private var navigateToSeries: MediaItem?
+    @State private var navigateToItem: MediaItem?
     @State private var navigateToPerson: PersonRoute?
     /// Catalog similar row target; the series page has carried the same destination since the Seerr request button.
     @State private var navigateToSeerrRequest: SeerrMedia?
@@ -38,7 +38,7 @@ struct MovieDetailView: View {
     }
     @State private var showExtra = false
     /// The local trailer or an Extras card (Sodalite#179); both are distinct server items played from the start.
-    @State private var extraItem: JellyfinItem?
+    @State private var extraItem: MediaItem?
     #if !os(tvOS)
     /// Sodalite#195: the remote trailer playing in YouTube's embedded player.
     @State private var youTubeTrailer: YouTubeTrailer?
@@ -59,7 +59,7 @@ struct MovieDetailView: View {
     /// Gates the isLoading crossfade so it stays inert during the cover's present transition. The viewModel is built lazily in onAppear, so isLoading flips several times (nil->false->true->false) WHILE the fullScreenCover is dissolving in; animating those flips interpolates the content's not-yet-laid-out frame (origin top-left) and reads as an ugly fly-in. Enabled ~0.35s after appear so the later, deliberate slow-server spinner->content fade still animates.
     @State private var didSettleIn = false
 
-    let item: JellyfinItem
+    let item: MediaItem
     /// TopShelf playAction: fire the primary play action once, as soon as full detail has settled.
     var autoPlay: Bool = false
     var autoPlayFromBeginning: Bool = false
@@ -78,7 +78,7 @@ struct MovieDetailView: View {
     /// in front of it hid the trash can from precisely the setup the field exists for: a non-admin
     /// account granted deletion on one library. The policy remains the fallback for a response
     /// without the field, read from AppState.activeUser so a profile switch updates visibility.
-    private func canDelete(_ item: JellyfinItem) -> Bool {
+    private func canDelete(_ item: MediaItem) -> Bool {
         guard session.allowsDelete else { return false }
         if let serverAnswer = item.canDelete { return serverAnswer }
         return appState.activeUser?.canDeleteContent == true
@@ -269,7 +269,7 @@ struct MovieDetailView: View {
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { note in
             guard let staleID = note.userInfo?[LibraryItemReplacementKey.staleID] as? String,
                   staleID == item.id,
-                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? JellyfinItem else { return }
+                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? MediaItem else { return }
             viewModel?.applyItemReplacement(staleID: staleID, newItem: replacement)
         }
         // Posted once Jellyfin confirms the stop position. Patch in place from the payload (race-free); refreshResumePosition only reconciles played/favorite, then the patch is re-applied so a stale cached re-fetch can't regress the just-played position (issue #24).
@@ -859,7 +859,7 @@ struct MovieDetailView: View {
                     title: "detail.showSeries",
                     systemImage: "tv",
                     action: {
-                        navigateToSeries = JellyfinItem(
+                        navigateToSeries = MediaItem(
                             seriesStub: seriesId,
                             name: vm.item.seriesName ?? ""
                         )

@@ -6,7 +6,7 @@ import SwiftUI
 /// invalidates the overlays and not the two hundred cards around them. The top right belongs to the
 /// watched checkmark and the bottom edge to the resume bar, so the corner is free.
 struct PosterBadgeOverlay: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let fontSize: CGFloat
 
     @Environment(\.dependencies) private var dependencies

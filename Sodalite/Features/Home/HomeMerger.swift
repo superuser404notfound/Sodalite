@@ -39,7 +39,7 @@ nonisolated enum HomeMerger {
     }
 
     /// Same title on two servers: type plus the first provider id it carries.
-    static func dedupeKey(_ item: JellyfinItem) -> String? {
+    static func dedupeKey(_ item: MediaItem) -> String? {
         let ids = item.externalIDs
         for provider in ["Tmdb", "Imdb", "Tvdb"] {
             if let value = ids.value(forProviderIgnoringCase: provider),
@@ -51,7 +51,7 @@ nonisolated enum HomeMerger {
     }
 
     /// `limit` overrides the row's own, for a grid that merges a whole list.
-    static func merge(_ lists: [[JellyfinItem]], type: HomeRowType, mergedContinueWatching: Bool, limit: Int? = nil) -> [JellyfinItem] {
+    static func merge(_ lists: [[MediaItem]], type: HomeRowType, mergedContinueWatching: Bool, limit: Int? = nil) -> [MediaItem] {
         guard lists.count > 1 else { return lists.first ?? [] }
         let limit = limit ?? Self.limit(for: type, mergedContinueWatching: mergedContinueWatching)
         let order = order(for: type, mergedContinueWatching: mergedContinueWatching)
@@ -62,19 +62,19 @@ nonisolated enum HomeMerger {
 
     /// One row from every server's copy of it, and whether titles stay behind it (Sodalite#258): one
     /// server had more than it sent, or the merge cut the joined list to the row's length.
-    static func mergeRows(_ rows: [HomeRowData], type: HomeRowType, mergedContinueWatching: Bool) -> (items: [JellyfinItem], hasMore: Bool) {
+    static func mergeRows(_ rows: [HomeRowData], type: HomeRowType, mergedContinueWatching: Bool) -> (items: [MediaItem], hasMore: Bool) {
         let joined = merge(rows.map(\.items), type: type, mergedContinueWatching: mergedContinueWatching, limit: .max)
         let items = rows.count > 1 ? Array(joined.prefix(limit(for: type, mergedContinueWatching: mergedContinueWatching))) : joined
         return (items, rows.contains(where: \.hasMore) || joined.count > items.count)
     }
 
     private struct Entry {
-        let item: JellyfinItem
+        let item: MediaItem
         let source: Int
         let position: Int
     }
 
-    private static func arrange(_ lists: [[JellyfinItem]], order: Order) -> [Entry] {
+    private static func arrange(_ lists: [[MediaItem]], order: Order) -> [Entry] {
         let entries = lists.enumerated().flatMap { source, list in
             list.enumerated().map { Entry(item: $1, source: source, position: $0) }
         }
@@ -148,8 +148,8 @@ nonisolated enum HomeMerger {
     /// By the written day first, then by the instant within it. A bare day (a Seerr card's air date)
     /// is the start of its day, so it leads that day's timed stamps going up and trails them going
     /// down, the place it had when these compared as text. Undated still last.
-    private static func premiere(_ lhs: JellyfinItem, _ rhs: JellyfinItem, ascending: Bool) -> Bool? {
-        func day(_ item: JellyfinItem) -> [Int]? {
+    private static func premiere(_ lhs: MediaItem, _ rhs: MediaItem, ascending: Bool) -> Bool? {
+        func day(_ item: MediaItem) -> [Int]? {
             item.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] }
         }
         switch (day(lhs), day(rhs)) {

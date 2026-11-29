@@ -15,8 +15,8 @@ struct DownloadReviewMinorsTests {
         return (DownloadManager(store: store, backend: backend, transport: transport), store, transport)
     }
 
-    private func movie(_ id: String) -> JellyfinItem {
-        try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+    private func movie(_ id: String) -> MediaItem {
+        try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
     }
 
     /// #11: iOS cancels background tasks when the viewer force-quits; that is an interruption to

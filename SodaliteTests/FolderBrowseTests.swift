@@ -8,8 +8,8 @@ import Testing
 struct FolderBrowseTests {
     private let service = ArtworkService(baseURLProvider: { URL(string: "https://jf.test") })
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func value(_ name: String, in query: ItemQuery) -> String? {
@@ -40,7 +40,7 @@ struct FolderBrowseTests {
 
     @Test func aVideoDecodesToItsOwnType() throws {
         let video = try item(#"{"Id":"v1","Name":"Clip","Type":"Video"}"#)
-        #expect(video.type == .video)
+        #expect(video.kind == .video)
     }
 
     /// A folder's primary is usually a channel avatar, which a 16:9 card would crop to a sliver.

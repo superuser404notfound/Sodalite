@@ -26,17 +26,17 @@ final class MusicPlaybackCoordinator {
     private let userIDProvider: () -> String?
     /// A track from another server in a combined setup is streamed from, and reported to, its own
     /// server as that server's user (Sodalite#85). nil means the active server.
-    private let secondaryRoute: (JellyfinItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)?
+    private let secondaryRoute: (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)?
     /// Whether an item's server still takes part. A track whose server left a combined setup has no
     /// session to stream or report through, and must not fall back to the active account.
-    private let isRoutable: (JellyfinItem) -> Bool
+    private let isRoutable: (MediaItem) -> Bool
     /// Pins the active session for one track: the returned resolver answers with the service that
     /// session reports through, even after a profile or server switch (audit LTM-201).
     var bindActiveReporter: () -> () -> JellyfinPlaybackServiceProtocol?
     /// The current track's own reporter, bound when its load started.
     private var reportResolver: (() -> JellyfinPlaybackServiceProtocol?)?
 
-    private(set) var queue: [JellyfinItem] = []
+    private(set) var queue: [MediaItem] = []
     private(set) var currentIndex: Int = 0
     private(set) var isPlaying: Bool = false
     private(set) var currentTime: Double = 0
@@ -60,7 +60,7 @@ final class MusicPlaybackCoordinator {
     var continuousSeekTask: Task<Void, Never>?
     var seekScan: SeekScan?
 
-    var currentItem: JellyfinItem? {
+    var currentItem: MediaItem? {
         guard queue.indices.contains(currentIndex) else { return nil }
         return queue[currentIndex]
     }
@@ -108,8 +108,8 @@ final class MusicPlaybackCoordinator {
          playbackService: JellyfinPlaybackServiceProtocol,
          imageService: ArtworkService,
          userIDProvider: @escaping () -> String?,
-         secondaryRoute: @escaping (JellyfinItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)? = { _ in nil },
-         isRoutable: @escaping (JellyfinItem) -> Bool = { _ in true },
+         secondaryRoute: @escaping (MediaItem) -> (service: JellyfinPlaybackServiceProtocol, userID: String)? = { _ in nil },
+         isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
          bindActiveReporter: (() -> () -> JellyfinPlaybackServiceProtocol?)? = nil) {
         self.engine = engine
         self.isRoutable = isRoutable
@@ -128,7 +128,7 @@ final class MusicPlaybackCoordinator {
 
     /// Replace the queue and start at `index` (clamped, so a raw tap position is safe). `contextTitle`
     /// is the player heading. Also requests the fullscreen Now-Playing screen.
-    func play(queue items: [JellyfinItem], startAt index: Int, contextTitle: String? = nil) {
+    func play(queue items: [MediaItem], startAt index: Int, contextTitle: String? = nil) {
         // An empty queue would present a stuck "Nothing Playing" player (dismiss onChange never fires
         // since currentItem never changes). Reachable via album views whose getSongs failed into [].
         guard !items.isEmpty else { return }

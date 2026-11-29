@@ -12,7 +12,7 @@ protocol JellyfinLiveTvServiceProtocol: Sendable {
     /// Channels are BaseItemDto, so favorite reuses the generic FavoriteItems endpoint.
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws
     /// `isInProgress` nil = everything; true/false filters server-side (active-recording detection).
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem]
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem]
     func getTimers() async throws -> [LiveTvTimer]
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer]
     func createTimer(programID: String) async throws
@@ -85,12 +85,12 @@ final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
         try await client.request(endpoint: endpoint)
     }
 
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] {
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] {
         // Recordings are plain BaseItemDtos: standard decoder, not the lenient LiveTv one.
         let response: JellyfinItemsResponse = try await client.request(
             endpoint: JellyfinEndpoint.liveTvRecordings(userID: userID, isInProgress: isInProgress),
-            responseType: JellyfinItemsResponse.self
-        )
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral
         return response.items
     }
 

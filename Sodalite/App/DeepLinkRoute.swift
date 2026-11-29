@@ -51,7 +51,7 @@ struct DeepLinkRoute: Equatable {
 /// playing. One value rather than two parallel `@State`s, so the cover can never be built from the
 /// new item while still reading the previous flag.
 struct DeepLinkPresentation: Identifiable {
-    let item: JellyfinItem
+    let item: MediaItem
     let autoPlay: Bool
 
     /// Includes autoPlay so re-opening the same item with a different intent counts as a new presentation.

@@ -24,7 +24,7 @@ struct HomeLoadContentCancellationTests {
             return JellyfinItemsResponse(items: [], totalRecordCount: 0)
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             do {
                 try await Task.sleep(for: .milliseconds(600))
             } catch {

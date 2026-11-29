@@ -13,7 +13,7 @@ nonisolated struct PlayerTitleLines: Equatable, Sendable {
     let subtitle: String?
 
     /// `spoilerPolicy` is the player's own, read once at launch like the synopsis it already drops.
-    init(item: JellyfinItem, spoilerPolicy: SpoilerPolicy = .disabled) {
+    init(item: MediaItem, spoilerPolicy: SpoilerPolicy = .disabled) {
         header = item.seriesName ?? spoilerPolicy.displayName(of: item)
         guard item.seriesName != nil else {
             // A movie, stored or live (Sodalite#159): its name over its year.

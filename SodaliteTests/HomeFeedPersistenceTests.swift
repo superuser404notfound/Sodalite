@@ -15,7 +15,7 @@ struct HomeFeedPersistenceTests {
     /// throws from every endpoint, because an endpoint that returns an empty array has ANSWERED and
     /// must not read as a failure.
     final class FeedService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        let resumeItems: [JellyfinItem]
+        let resumeItems: [MediaItem]
         let libraries: [MediaLibrary]
         let failsEverything: Bool
         /// The library list alone failing, with the rows still answering: the case that decides
@@ -23,7 +23,7 @@ struct HomeFeedPersistenceTests {
         let failsLibraries: Bool
 
         init(
-            resumeItems: [JellyfinItem],
+            resumeItems: [MediaItem],
             libraries: [MediaLibrary] = [],
             failsEverything: Bool = false,
             failsLibraries: Bool = false
@@ -45,7 +45,7 @@ struct HomeFeedPersistenceTests {
             if failsEverything || failsLibraries { throw Unused() }
             return libraries
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             throw Unused()
         }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
@@ -53,8 +53,8 @@ struct HomeFeedPersistenceTests {
         func getGenres(userID: String) async throws -> [NamedItem] { throw Unused() }
     }
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     private func makeViewModel(service: FeedService, identity: CacheIdentity) -> HomeViewModel {

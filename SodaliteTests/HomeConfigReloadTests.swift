@@ -38,7 +38,7 @@ struct HomeConfigReloadTests {
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
             throw Unused()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             []
         }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -120,7 +120,7 @@ struct HomeConfigReloadTests {
         vm.scheduleReload(applying: ("e1", 12_345))
         await waitForReload()
         let item = try #require(vm.rows.first { $0.type == .favoriteEpisodes }?.items.first)
-        #expect(item.userData?.playbackPositionTicks == 12_345)
+        #expect(item.userState?.position.jellyfinTicks == 12_345)
     }
 
     /// R-BROWSE-3: a request that lands while a scheduled load runs waits for it instead of cancelling it.
@@ -158,7 +158,7 @@ struct HomeConfigReloadTests {
     }
 
     private func decodeResponse(_ json: String) throws -> JellyfinItemsResponse {
-        try JSONDecoder().decode(JellyfinItemsResponse.self, from: Data(json.utf8))
+        try JSONDecoder().decodeJellyfinItemsResponse(from: Data(json.utf8))
     }
 
     private func viewModelShowingOneFavoriteEpisode(

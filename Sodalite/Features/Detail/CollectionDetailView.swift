@@ -10,10 +10,10 @@ struct CollectionDetailView: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
     @State private var viewModel: DetailViewModel?
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
     @State private var showPlayer = false
-    @State private var playItem: JellyfinItem?
-    @State private var playQueue: [JellyfinItem] = []
+    @State private var playItem: MediaItem?
+    @State private var playQueue: [MediaItem] = []
     /// Play resumes a partially watched film; Shuffle always starts its pick from the top.
     @State private var playFromBeginning = true
     /// Value-based focus, keyed by item id: binding a per-row Bool would need a branch inside the
@@ -31,7 +31,7 @@ struct CollectionDetailView: View {
     @State private var didFocusFirstRow = false
     @State private var memberFilter: CollectionMembers.Filter = .all
 
-    let item: JellyfinItem
+    let item: MediaItem
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     private var isPhonePortrait: Bool {
@@ -86,7 +86,7 @@ struct CollectionDetailView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { note in
             guard let staleID = note.userInfo?[LibraryItemReplacementKey.staleID] as? String,
-                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? JellyfinItem else { return }
+                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? MediaItem else { return }
             viewModel?.applyItemReplacement(staleID: staleID, newItem: replacement)
         }
         .navigationDestination(item: $selectedItem) { item in
@@ -237,7 +237,7 @@ struct CollectionDetailView: View {
 
     /// Members already loaded; filtered to playable leaf types so a nested series can't seed an
     /// unplayable queue entry.
-    private func playableItems(vm: DetailViewModel) -> [JellyfinItem] {
+    private func playableItems(vm: DetailViewModel) -> [MediaItem] {
         vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
     }
 
@@ -339,7 +339,7 @@ struct CollectionDetailView: View {
 
     /// `correctsUpMove` sends the first row's up-move back to Play; only set when no overview box
     /// sits between the row and the button row, which would otherwise become unreachable.
-    private func collectionList(_ members: [JellyfinItem], correctsUpMove: Bool) -> some View {
+    private func collectionList(_ members: [MediaItem], correctsUpMove: Bool) -> some View {
         Group {
             VStack(spacing: 12) {
                 ForEach(Array(members.enumerated()), id: \.element.id) { index, movie in
@@ -366,7 +366,7 @@ struct CollectionItemRow: View {
     @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
 
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     let onSelect: () -> Void
 
@@ -387,7 +387,7 @@ struct CollectionItemRow: View {
 
     /// `Friends · S3, E15` above an episode's title: a playlist mixes shows, and the episode title
     /// alone does not say which one it belongs to. Nil for everything that is not an episode.
-    static func seriesLine(for item: JellyfinItem) -> String? {
+    static func seriesLine(for item: MediaItem) -> String? {
         guard item.kind == .episode, let series = item.seriesName, !series.isEmpty else { return nil }
         return EpisodeMetadataFormatter.label(seriesName: series,
                                               season: item.parentIndexNumber,

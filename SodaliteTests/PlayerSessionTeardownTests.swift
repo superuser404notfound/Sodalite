@@ -10,9 +10,8 @@ import Foundation
 @MainActor
 struct PlayerSessionTeardownTests {
 
-    private func item() throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func item() throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"ep-1","Name":"Episode","Type":"Episode","RunTimeTicks":36000000000}"#.utf8)
         )
     }
@@ -231,8 +230,8 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
         }
     }
     func getSessions() async throws -> [JellyfinSessionInfo] { [] }
-    func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] { [] }
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] { [] }
+    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     /// Holds `getEpisodeSegments` at this gate and then answers with an intro, so a test can switch
     /// items while a fetch is in flight. Without a gate the call fails, as before.
     var episodeSegmentsGate: TestGate?
@@ -248,12 +247,12 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
     }
 
     /// Sodalite#244: canned pre-rolls by item id, an error to throw instead, and a gate the request waits at.
-    var introsByItem: [String: [JellyfinItem]] = [:]
+    var introsByItem: [String: [MediaItem]] = [:]
     var introsError: Error?
     var introsGate: TestGate?
     private var _introRequests: [String] = []
     var introRequests: [String] { lock.withLock { _introRequests } }
-    func getIntros(itemID: String, userID: String) async throws -> [JellyfinItem] {
+    func getIntros(itemID: String, userID: String) async throws -> [MediaItem] {
         lock.withLock { _introRequests.append(itemID) }
         if let introsGate { await introsGate.pass() }
         try Task.checkCancellation()

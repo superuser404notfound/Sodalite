@@ -7,8 +7,8 @@ import Foundation
 /// button (measured on the Apple TV, 2026-11-14).
 struct HomeHeroKeepsPageTests {
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     @Test func aReloadKeepsTheShownPicksInTheirOrder() {

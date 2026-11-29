@@ -19,7 +19,7 @@ struct NowPlayingCard: View {
     }
 
     @ViewBuilder
-    private func cardContent(coordinator: MusicPlaybackCoordinator, item: JellyfinItem) -> some View {
+    private func cardContent(coordinator: MusicPlaybackCoordinator, item: MediaItem) -> some View {
         let progress: Double = coordinator.duration > 0
             ? min(max(coordinator.currentTime / coordinator.duration, 0), 1)
             : 0
@@ -78,7 +78,7 @@ struct NowPlayingCard: View {
             .clipShape(Capsule())
     }
 
-    private func coverArt(item: JellyfinItem) -> some View {
+    private func coverArt(item: MediaItem) -> some View {
         let coverURL = dependencies.artworkService.musicCoverURL(for: item, maxWidth: ImageWidth.thumbnail)
 
         return AsyncCachedImage(url: coverURL) { image in

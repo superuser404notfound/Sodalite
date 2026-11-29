@@ -50,7 +50,7 @@ struct TrackPickSelection: Equatable {
     // MARK: - Picking
 
     /// nil goes back to automatic.
-    mutating func chooseAudio(_ stream: MediaStream?, item: JellyfinItem, source: MediaSource) {
+    mutating func chooseAudio(_ stream: MediaStream?, item: MediaItem, source: MediaSource) {
         adopt(item)
         audio = stream.map {
             Picked(sourceID: source.id, streamIndex: $0.index,
@@ -58,7 +58,7 @@ struct TrackPickSelection: Equatable {
         }
     }
 
-    mutating func chooseSubtitle(_ choice: SubtitleChoice, item: JellyfinItem, source: MediaSource) {
+    mutating func chooseSubtitle(_ choice: SubtitleChoice, item: MediaItem, source: MediaSource) {
         adopt(item)
         switch choice {
         case .automatic:
@@ -72,7 +72,7 @@ struct TrackPickSelection: Equatable {
     }
 
     /// A pick for another item starts from nothing; the old item's other axis must not ride along.
-    private mutating func adopt(_ item: JellyfinItem) {
+    private mutating func adopt(_ item: MediaItem) {
         guard itemID != item.id else { return }
         itemID = item.id
         audio = nil
@@ -82,7 +82,7 @@ struct TrackPickSelection: Equatable {
     // MARK: - Reading
 
     /// The pick for `item` played from `source`, nil for another item or when nothing applies.
-    func resolved(for item: JellyfinItem, source: MediaSource?) -> LaunchTrackPick? {
+    func resolved(for item: MediaItem, source: MediaSource?) -> LaunchTrackPick? {
         guard itemID == item.id, let source else { return nil }
         let pick = LaunchTrackPick(
             itemID: item.id,

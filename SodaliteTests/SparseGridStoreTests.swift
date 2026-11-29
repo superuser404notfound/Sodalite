@@ -6,7 +6,7 @@ import Testing
 struct SparseGridStoreTests {
     /// MainActor-isolated so the `@Sendable` fetch closure may capture it under Swift 6.
     @MainActor final class Server {
-        var all: [JellyfinItem]
+        var all: [MediaItem]
         var requests: [Int] = []
         var failing: Set<Int> = []
         var totalOverride: Int?
@@ -16,9 +16,8 @@ struct SparseGridStoreTests {
         /// A cross-library list on that same server: the total is only what this answer reached.
         var reportsOnlyServed = false
         init(count: Int) { all = (0..<count).map { Server.item("i\($0)") } }
-        static func item(_ id: String, type: String = "Movie") -> JellyfinItem {
-            try! JSONDecoder().decode(JellyfinItem.self,
-                from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
+        static func item(_ id: String, type: String = "Movie") -> MediaItem {
+            try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
         }
         func fetch(_ start: Int, _ limit: Int) async throws -> JellyfinItemsResponse {
             requests.append(start)
@@ -39,8 +38,8 @@ struct SparseGridStoreTests {
         }
     }
 
-    private func started(_ server: Server, pageSize: Int = 10, seed: [JellyfinItem] = [],
-                         hidden: @escaping (JellyfinItem) -> Bool = { _ in false }) async -> SparseGridStore {
+    private func started(_ server: Server, pageSize: Int = 10, seed: [MediaItem] = [],
+                         hidden: @escaping (MediaItem) -> Bool = { _ in false }) async -> SparseGridStore {
         let store = SparseGridStore(pageSize: pageSize)
         store.start(fetch: { try await server.fetch($0, $1) }, isHidden: hidden, seed: seed)
         await store.waitForIdle()

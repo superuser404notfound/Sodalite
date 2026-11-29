@@ -21,7 +21,7 @@ enum HomeSection: Identifiable {
 struct HomeRowData: Identifiable, Sendable, Codable {
     let type: HomeRowType
     // `var` so HomeViewModel can patch resume progress in place from the playback-stop payload without a full row re-fetch (issue #24). In-place patching keeps the ids, so it cannot break the uniqueness the init establishes.
-    var items: [JellyfinItem]
+    var items: [MediaItem]
     var libraryID: String? = nil
     var libraryName: String? = nil
     /// The server a per-library row belongs to; nil on a row merged from several (Sodalite#85).
@@ -43,7 +43,7 @@ struct HomeRowData: Identifiable, Sendable, Codable {
     /// row type reaches the same ForEach and only this type is between all of them and the view.
     init(
         type: HomeRowType,
-        items: [JellyfinItem],
+        items: [MediaItem],
         libraryID: String? = nil,
         libraryName: String? = nil,
         serverID: String? = nil,
@@ -67,7 +67,7 @@ struct HomeRowData: Identifiable, Sendable, Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let type = try container.decode(HomeRowType.self, forKey: .type)
-        let items = try container.decode([JellyfinItem].self, forKey: .items)
+        let items = try container.decode([MediaItem].self, forKey: .items)
         self.init(
             type: type,
             items: items,

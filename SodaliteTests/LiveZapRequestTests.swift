@@ -9,7 +9,7 @@ struct LiveZapRequestTests {
         let channel = JellyfinChannel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
                                       imageTags: nil, currentProgram: nil, userData: nil)
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",
@@ -187,7 +187,7 @@ private final class LineupStub: JellyfinLiveTvServiceProtocol, @unchecked Sendab
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [JellyfinProgram] { [] }
     func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?, category: GuideFilter.Category?, cap: Int) async throws -> [JellyfinProgram] { [] }
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {}
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [JellyfinItem] { [] }
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
     func getTimers() async throws -> [LiveTvTimer] { [] }
     func getSeriesTimers() async throws -> [LiveTvSeriesTimer] { [] }
     func createTimer(programID: String) async throws {}

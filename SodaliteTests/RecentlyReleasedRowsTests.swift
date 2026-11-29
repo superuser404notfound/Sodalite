@@ -65,9 +65,9 @@ struct RecentlyReleasedRowsTests {
 
     // MARK: - Virtual item filter
 
-    private func item(_ id: String, locationType: String? = nil) -> JellyfinItem {
-        var item = JellyfinItem(seriesStub: id, name: id)
-        item.locationType = locationType
+    private func item(_ id: String, locationType: String? = nil) -> MediaItem {
+        var item = MediaItem(seriesStub: id, name: id)
+        item.isVirtual = locationType?.caseInsensitiveCompare("Virtual") == .orderedSame
         return item
     }
 

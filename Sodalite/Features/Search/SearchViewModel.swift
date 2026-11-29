@@ -5,7 +5,7 @@ import Observation
 @Observable
 final class SearchViewModel {
     var query: String = ""
-    var jellyfinResults: [JellyfinItem] = []
+    var jellyfinResults: [MediaItem] = []
     var seerrResults: [SeerrMedia] = []
     /// People from the same Seerr search; they route to the person page, not to a request (Sodalite#56).
     var peopleResults: [SeerrPersonSearchResult] = []
@@ -96,7 +96,7 @@ final class SearchViewModel {
         let error: Error?
     }
 
-    private func searchJellyfin(query: String) async -> ServiceResult<JellyfinItem> {
+    private func searchJellyfin(query: String) async -> ServiceResult<MediaItem> {
         let q = ItemQuery(
             includeItemTypes: [.movie, .series],
             sort: [.title],
@@ -116,10 +116,10 @@ final class SearchViewModel {
         // Every server at once; a secondary that fails or misses the deadline is left out quietly,
         // only the active server's failure counts as "couldn't reach your server" (Sodalite#85).
         let deadline = secondaryDeadline
-        var outcomes: [Int: Result<[JellyfinItem], Error>?] = [:]
-        await withTaskGroup(of: (Int, Result<[JellyfinItem], Error>?).self) { group in
+        var outcomes: [Int: Result<[MediaItem], Error>?] = [:]
+        await withTaskGroup(of: (Int, Result<[MediaItem], Error>?).self) { group in
             for (index, source) in sources.enumerated() {
-                let run: @MainActor @Sendable () async -> Result<[JellyfinItem], Error> = {
+                let run: @MainActor @Sendable () async -> Result<[MediaItem], Error> = {
                     do { return .success(try await source.itemService.getCollectionItems(userID: source.userID, query: q).items) }
                     catch { return .failure(error) }
                 }
@@ -130,7 +130,7 @@ final class SearchViewModel {
             }
             for await (index, result) in group { outcomes[index] = result }
         }
-        var answered: [[JellyfinItem]] = []
+        var answered: [[MediaItem]] = []
         var activeError: Error?
         for (index, source) in sources.enumerated() {
             switch outcomes[index] ?? nil {
@@ -170,7 +170,7 @@ final class SearchViewModel {
     }
 
     /// Remove Seerr results the library already answers for. Shared with the detail pages' catalog row, see SeerrLibraryDedupe.
-    private func deduplicate(seerr: [SeerrMedia], against jellyfin: [JellyfinItem]) -> [SeerrMedia] {
+    private func deduplicate(seerr: [SeerrMedia], against jellyfin: [MediaItem]) -> [SeerrMedia] {
         SeerrLibraryDedupe.removing(seerr, matching: jellyfin)
     }
 }

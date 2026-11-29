@@ -96,7 +96,7 @@ struct LibraryLayoutTests {
     final class FakeLibraries: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if delay > .zero { try? await Task.sleep(for: delay) }
             return libraries

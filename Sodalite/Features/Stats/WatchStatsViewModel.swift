@@ -72,7 +72,7 @@ final class WatchStatsViewModel {
 
     // MARK: - Rails
 
-    private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [JellyfinItem] {
+    private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [MediaItem] {
         var q = ItemQuery(fields: .row)
         q.includeItemTypes = [.movie, .episode]
         q.states = [.played]

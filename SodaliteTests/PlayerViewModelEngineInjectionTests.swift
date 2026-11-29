@@ -8,7 +8,7 @@ struct PlayerViewModelEngineInjectionTests {
     private func makeVM(engine: AetherEngine? = nil, role: SharedOutputRole = .primary) -> PlayerViewModel {
         let channel = JellyfinChannel(id: "c1", name: "c1", channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",

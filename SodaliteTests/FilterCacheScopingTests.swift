@@ -18,8 +18,8 @@ struct FilterCacheScopingTests {
         return (FilterCache(directory: directory), directory)
     }
 
-    private func item(_ id: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: id)
+    private func item(_ id: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: id)
     }
 
     private func fileNames(in directory: URL) -> [String] {
@@ -89,7 +89,7 @@ struct FilterCacheScopingTests {
 
         cache.setHomeFilterItems([item("a")], filterKey: FilterCacheKey.Home.genre(name: "Action"), identity: Self.a1)
 
-        #expect(fileNames(in: directory) == ["v3.homeItems.serverA.user1.home-genre-Action.json"])
+        #expect(fileNames(in: directory) == ["v4.homeItems.serverA.user1.home-genre-Action.json"])
     }
 
     /// A genre name may hold a "." ("Marvel Studios 2.0"), and "." separates the filename segments.
@@ -197,13 +197,15 @@ struct FilterCacheScopingTests {
             "catalog.movieGenre-28.json",
             // v2 stored libraries in the Jellyfin shape before they became `MediaLibrary`.
             "v2.homeFeed.serverA.user1.home.json",
+            // v3 stored items in the Jellyfin shape before they became `MediaItem`.
+            "v3.homeFeed.serverA.user1.rows.json",
         ] {
             try? Data("{}".utf8).write(to: directory.appendingPathComponent(legacy))
         }
 
         cache.migrateAndTrim(keeping: nil)
 
-        #expect(fileNames(in: directory) == ["v3.homeItems.serverA.user1.k.json"])
+        #expect(fileNames(in: directory) == ["v4.homeItems.serverA.user1.k.json"])
         #expect(cache.homeFilterItems(filterKey: "k", identity: Self.a1)?.map(\.id) == ["keep"])
     }
 

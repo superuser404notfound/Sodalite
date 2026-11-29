@@ -7,7 +7,7 @@ final class HomeViewModel {
     /// Built from the Trakt snapshot by HomeView, outside the Jellyfin fan-out.
     var traktRows: [TraktHomeRowData] = []
     /// The banner at the top of Home, in the profile's HomeHeroMode (see loadHero).
-    var heroItems: [JellyfinItem] = []
+    var heroItems: [MediaItem] = []
     @ObservationIgnored var heroTask: Task<Void, Never>?
     @ObservationIgnored var heroLoaded: HeroSelection?
     var isLoading = true
@@ -631,7 +631,7 @@ final class HomeViewModel {
     /// options, where the user asked for show art rather than the episode's own frame. Those two
     /// chains then stay on show-level art, which carries no plot, and the card drops the blur.
     func imageURL(
-        for item: JellyfinItem,
+        for item: MediaItem,
         rowType: HomeRowType,
         cwImage: AppearancePreferences.ContinueWatchingImage = .still,
         spoilerSafe: Bool = false
@@ -682,7 +682,7 @@ final class HomeViewModel {
 
     /// Fallback under the Thumb option so a Thumb-less show degrades to backdrop/still. Nil for the other options (their primary URL already chains).
     func fallbackImageURL(
-        for item: JellyfinItem,
+        for item: MediaItem,
         cwImage: AppearancePreferences.ContinueWatchingImage,
         spoilerSafe: Bool = false
     ) -> URL? {

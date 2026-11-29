@@ -6,9 +6,9 @@ import Testing
 struct HomeSourceRowTests {
     final class RecordingLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         var userIDs: [String] = []
-        var latest: [JellyfinItem] = []
+        var latest: [MediaItem] = []
         var fail: Error?
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             userIDs.append(userID)
             if let fail { throw fail }
             return latest

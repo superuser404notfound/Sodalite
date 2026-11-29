@@ -12,17 +12,17 @@ struct SeriesDetailView: View {
     @Environment(\.verticalSizeClass) private var vSizeClass
     @State private var popAfterSheetDismiss = false
     @State private var viewModel: DetailViewModel?
-    @State private var selectedEpisode: JellyfinItem?
+    @State private var selectedEpisode: MediaItem?
     /// Episode IDs whose enrichedEpisode fetch settled; gates the episode-mode synopsis placeholder so an overview-less episode collapses the box instead of reserving it forever.
     @State private var settledEpisodeDetailIDs: Set<String> = []
-    @State private var navigateToItem: JellyfinItem?
+    @State private var navigateToItem: MediaItem?
     @State private var navigateToPerson: PersonRoute?
     @State private var navigateToSeerrRequest: SeerrMedia?
     @State private var backdropURL: URL?
     @State private var tallBackdropURL: URL?
     @State private var showPlayer = false
-    @State private var playQueue: [JellyfinItem] = []
-    @State private var playItem: JellyfinItem?
+    @State private var playQueue: [MediaItem] = []
+    @State private var playItem: MediaItem?
     #if !os(tvOS)
     /// Sodalite#195: the remote trailer playing in YouTube's embedded player.
     @State private var youTubeTrailer: YouTubeTrailer?
@@ -45,7 +45,7 @@ struct SeriesDetailView: View {
     /// The play target's full detail on the show page, where the target comes from the slim episode
     /// list and carries no files. Read for versions and tracks only: its user data is as old as the
     /// fetch, so progress and resume still come from the list entry.
-    @State private var playTargetDetail: JellyfinItem?
+    @State private var playTargetDetail: MediaItem?
     /// Play launched from the glass-panel Play button vs an episode card; player-dismiss restores focus to the right control (else Down jumped past the seasons row to cast).
     @State private var playOriginatedFromPlayButton = false
     @State private var isShuffleLoading = false
@@ -85,7 +85,7 @@ struct SeriesDetailView: View {
 
     /// See `MovieDetailView.canDelete(_:)`: the item's own `CanDelete` decides wherever the server
     /// sent it, the user policy is the fallback for a response without it (Sodalite#146).
-    private func canDelete(_ item: JellyfinItem) -> Bool {
+    private func canDelete(_ item: MediaItem) -> Bool {
         guard session.allowsDelete else { return false }
         if let serverAnswer = item.canDelete { return serverAnswer }
         return appState.activeUser?.canDeleteContent == true
@@ -108,7 +108,7 @@ struct SeriesDetailView: View {
         #endif
     }
 
-    private func deletionSeasonOptions(from seasons: [JellyfinItem]) -> [MediaDeletionSheet.SeasonOption] {
+    private func deletionSeasonOptions(from seasons: [MediaItem]) -> [MediaDeletionSheet.SeasonOption] {
         seasons.map { season in
             MediaDeletionSheet.SeasonOption(
                 id: season.id,
@@ -151,9 +151,9 @@ struct SeriesDetailView: View {
     /// Gates the isLoading crossfade so it stays inert during the cover's present transition (the viewModel is built lazily in onAppear, so isLoading flips while the fullScreenCover dissolves in and animating those flips reads as an ugly top-left fly-in). Same fix as MovieDetailView.
     @State private var didSettleIn = false
 
-    let item: JellyfinItem
+    let item: MediaItem
     /// Seeds the preselected episode for an episode-route open (DetailRouterView .episode) so the panel paints from snapshot and the VM lands on the right season. nil for a normal series open.
-    var initialEpisode: JellyfinItem? = nil
+    var initialEpisode: MediaItem? = nil
     /// TopShelf playAction: fire the primary play action once, as soon as a play target exists.
     var autoPlay: Bool = false
     var autoPlayFromBeginning: Bool = false
@@ -187,7 +187,7 @@ struct SeriesDetailView: View {
 
     /// `fromPlayButton` preserves the focus-restoration origin flag the trigger sites set. Play starts
     /// the version the page shows; the picker is the version button's job now (Sodalite#139).
-    private func requestPlay(_ episode: JellyfinItem, fromBeginning: Bool, fromPlayButton: Bool) {
+    private func requestPlay(_ episode: MediaItem, fromBeginning: Bool, fromPlayButton: Bool) {
         // Ordinary play is never a shuffle queue; drop any queue a prior
         // shuffle launch left behind so the launcher reuses single-item play.
         playQueue = []
@@ -199,7 +199,7 @@ struct SeriesDetailView: View {
         showPlayer = true
     }
 
-    private var displayItem: JellyfinItem {
+    private var displayItem: MediaItem {
         selectedEpisode ?? viewModel?.item ?? item
     }
 
@@ -425,7 +425,7 @@ struct SeriesDetailView: View {
         // it, else leaving the player drops the user back on the episode they STARTED three episodes
         // ago. Foreign series (a shuffle queue crossing shows) are not ours to display.
         .onReceive(NotificationCenter.default.publisher(for: .playerDidSwitchItem)) { note in
-            guard let episode = note.userInfo?[PlayerItemSwitchKey.item] as? JellyfinItem,
+            guard let episode = note.userInfo?[PlayerItemSwitchKey.item] as? MediaItem,
                   episode.seriesId == item.id else { return }
             playItem = episode
             episodeOrigin.playerAdvanced(fromSeriesState: selectedEpisode == nil)
@@ -450,7 +450,7 @@ struct SeriesDetailView: View {
         // the next tap on that episode fails exactly the same way.
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { note in
             guard let staleID = note.userInfo?[LibraryItemReplacementKey.staleID] as? String,
-                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? JellyfinItem,
+                  let replacement = note.userInfo?[LibraryItemReplacementKey.item] as? MediaItem,
                   replacement.seriesId == item.id else { return }
             viewModel?.applyItemReplacement(staleID: staleID, newItem: replacement)
             if playItem?.id == staleID { playItem = replacement }
@@ -835,7 +835,7 @@ struct SeriesDetailView: View {
     }
 
     /// Trailers and extras are their own server items and always play from the start.
-    private func playExtra(_ extra: JellyfinItem) {
+    private func playExtra(_ extra: MediaItem) {
         playItem = extra
         playFromBeginning = true
         playOriginatedFromPlayButton = false
@@ -1378,7 +1378,7 @@ struct SeriesDetailView: View {
         return ratedEpisode(for: prompt, vm: vm).flatMap(vm.rating(of:))
     }
 
-    private func ratedEpisode(for prompt: RatingPrompt, vm: DetailViewModel) -> JellyfinItem? {
+    private func ratedEpisode(for prompt: RatingPrompt, vm: DetailViewModel) -> MediaItem? {
         if let ep = selectedEpisode, ep.id == prompt.itemID { return ep }
         return vm.episodes.first { $0.id == prompt.itemID }
     }
@@ -1392,7 +1392,7 @@ struct SeriesDetailView: View {
 
     /// The episode the page shows, when this stop finished it. A stop on any other item, or one short
     /// of the watched threshold, leaves the page where it is.
-    private func finishedSelectedEpisode(itemID: String?, ticks: Int64?) -> JellyfinItem? {
+    private func finishedSelectedEpisode(itemID: String?, ticks: Int64?) -> MediaItem? {
         guard let itemID, let ticks, let episode = selectedEpisode,
               episode.id == itemID, episode.isFinished(byStopAt: ticks) else { return nil }
         return episode
@@ -1401,7 +1401,7 @@ struct SeriesDetailView: View {
     /// Sodalite#230: the series state already moves on to next up after a finished episode, and the
     /// episode state kept offering Play Again on the one just watched. Move it to the next episode in
     /// disc order; after the last one there is none and Play Again stays.
-    private func advancePastFinishedEpisode(_ finished: JellyfinItem?) async -> JellyfinItem? {
+    private func advancePastFinishedEpisode(_ finished: MediaItem?) async -> MediaItem? {
         guard let finished, let vm = viewModel,
               let next = await vm.successor(of: finished),
               // The player may have moved the page on its own while the lookup ran.
@@ -1417,7 +1417,7 @@ struct SeriesDetailView: View {
     /// page on, so the ring and Play named the successor while focus sat on the old card or, once the
     /// row rebuilt under it, on nothing at all. Re-aim at the successor, after a season rollover has
     /// loaded its row. A return through Play keeps Play, which now starts the successor anyway.
-    private func focusSuccessorCard(finished: JellyfinItem, successor: JellyfinItem) {
+    private func focusSuccessorCard(finished: MediaItem, successor: MediaItem) {
         guard !showPlayer,
               returnFocusEpisodeID == finished.id || returnFocusEpisodeID == successor.id,
               focusedEpisodeID == nil || focusedEpisodeID == finished.id,
@@ -1430,20 +1430,20 @@ struct SeriesDetailView: View {
 
     /// What the launcher reads versions from. The page's pills belong to its Play and Restart buttons,
     /// so an episode card keeps the list entry it always played, even the card of the same episode.
-    private var playItemMedia: JellyfinItem? {
+    private var playItemMedia: MediaItem? {
         guard let playItem else { return nil }
         return playOriginatedFromPlayButton ? mediaDetail(for: playItem) : playItem
     }
 
     /// `episode` with its files: the fetched detail of the show page's play target when that is the
     /// episode asked about, the episode itself otherwise. For versions and tracks only.
-    private func mediaDetail(for episode: JellyfinItem) -> JellyfinItem {
+    private func mediaDetail(for episode: MediaItem) -> MediaItem {
         guard episode.awaitsMediaDetail, let detail = playTargetDetail, detail.id == episode.id else { return episode }
         return detail
     }
 
     /// Single source of truth for which episode the play button acts on (playTitle/subtitle/progress + action all read this). Order: tapped selectedEpisode, currentEpisodeID match, getNextUp (lands before the full list), first loaded episode.
-    private func playTarget(vm: DetailViewModel) -> JellyfinItem? {
+    private func playTarget(vm: DetailViewModel) -> MediaItem? {
         if let selectedEpisode { return selectedEpisode }
         if let id = vm.currentEpisodeID,
            let match = vm.episodes.first(where: { $0.id == id }) {
@@ -1494,7 +1494,7 @@ struct SeriesDetailView: View {
         episodeOrigin.returnedToSeries()
     }
 
-    private func playState(for target: JellyfinItem, vm: DetailViewModel) -> PlayActionState {
+    private func playState(for target: MediaItem, vm: DetailViewModel) -> PlayActionState {
         let state = vm.effectiveState(of: target)
         return PlayActionState.resolve(position: state.position, isPlayed: state.isPlayed)
     }
@@ -1509,13 +1509,13 @@ struct SeriesDetailView: View {
         return min(1.0, max(0.0, position.ratio(to: total)))
     }
 
-    private func episodeShorthand(for episode: JellyfinItem) -> String {
+    private func episodeShorthand(for episode: MediaItem) -> String {
         EpisodeMetadataFormatter.seasonEpisode(season: episode.parentIndexNumber,
                                                episode: episode.indexNumber)
     }
 
     /// "Request in Seerr" only for series that may still grow (status "Continuing" vs "Ended"). Missing status stays permissive and shows the button.
-    private func shouldShowSeerrRequest(for item: JellyfinItem) -> Bool {
+    private func shouldShowSeerrRequest(for item: MediaItem) -> Bool {
         guard let status = item.seriesStatus else { return true }
         return status == .continuing
     }
@@ -1553,7 +1553,7 @@ struct SeriesDetailView: View {
     /// The long-press menu on an episode card. A function because the two platforms attach it
     /// differently: only touch gets a preview, and only because of the ring (see the call site).
     @ViewBuilder
-    private func episodeContextMenu(_ episode: JellyfinItem, vm: DetailViewModel) -> some View {
+    private func episodeContextMenu(_ episode: MediaItem, vm: DetailViewModel) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.3)) {
                 selectedEpisode = episode
@@ -1667,7 +1667,7 @@ struct SeriesDetailView: View {
     }
 
     /// One card, built once, so the row and the long-press preview cannot drift apart.
-    private func episodeCard(_ episode: JellyfinItem, vm: DetailViewModel, playTargetID: String?) -> some View {
+    private func episodeCard(_ episode: MediaItem, vm: DetailViewModel, playTargetID: String?) -> some View {
         EpisodeLandscapeCard(
             episode: episode,
             imageURL: dependencies.artworkService.episodeThumbnailURL(for: episode),
@@ -1992,7 +1992,7 @@ struct SeriesDetailView: View {
     }
 
     @ViewBuilder
-    private func seasonActions(_ season: JellyfinItem, vm: DetailViewModel) -> some View {
+    private func seasonActions(_ season: MediaItem, vm: DetailViewModel) -> some View {
         Button {
             let target = !vm.isPlayed(season)
             Task { await vm.setSeasonPlayed(seasonID: season.id, isPlayed: target) }

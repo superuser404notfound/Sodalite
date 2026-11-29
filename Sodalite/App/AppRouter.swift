@@ -563,7 +563,7 @@ struct AppRouter: View {
     /// longer a secondary is either the active one by now, which then answers, or one Combine left
     /// since the shelf drew it, which the active server knows nothing of: that link opens nothing,
     /// as one to an item deleted since does.
-    private func fetchDeepLinkItem(id: String, serverID: String?, activeUserID: String) async -> JellyfinItem? {
+    private func fetchDeepLinkItem(id: String, serverID: String?, activeUserID: String) async -> MediaItem? {
         let registry = dependencies.sessionRegistry
         guard let serverID, let session = registry.secondary(serverID: serverID) else {
             if let serverID, serverID != registry.active.server?.id {

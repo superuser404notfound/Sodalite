@@ -31,7 +31,7 @@ final class TrackSelectionMemory {
     }
 
     /// Episodes share their series' entry so a pick carries to the next episode. The user
-    /// id keeps two profiles on one server apart. Plain strings, not a JellyfinItem: the
+    /// id keeps two profiles on one server apart. Plain strings, not a MediaItem: the
     /// store has no business knowing the Jellyfin model.
     static func scopeKey(userID: String, itemID: String, seriesID: String?) -> String {
         if let seriesID, !seriesID.isEmpty {

@@ -9,15 +9,14 @@ import AetherEngine
 @MainActor
 struct PlayerSessionStateTests {
 
-    private func episode(_ id: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private func episode(_ id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","RunTimeTicks":36000000000}"#.utf8))
     }
 
     private func makeViewModel(
         _ service: RecordingPlaybackService = RecordingPlaybackService(),
-        item: JellyfinItem, preferredMediaSourceID: String? = nil
+        item: MediaItem, preferredMediaSourceID: String? = nil
     ) -> PlayerViewModel {
         PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: service, userID: "user",

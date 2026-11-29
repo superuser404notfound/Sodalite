@@ -34,7 +34,7 @@ struct PosterBadgeStoreCancellationTests {
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Unused() }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -44,7 +44,7 @@ struct PosterBadgeStoreCancellationTests {
     func cancellingStopsTheSeriesChain() async {
         let service = SlowSeriesService()
         let store = PosterBadgeStore(route: { _ in (service, "u1") }, isEnabled: { true })
-        let seriesItems = (1...4).map { JellyfinItem(seriesStub: "s\($0)", name: "s\($0)") }
+        let seriesItems = (1...4).map { MediaItem(seriesStub: "s\($0)", name: "s\($0)") }
 
         let task = Task { await store.enrich(userID: "u1", seriesItems) }
         // Let the first sample start (and the chain begin) before cancelling mid-flight.

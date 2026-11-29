@@ -720,7 +720,7 @@ private struct ScrubBar: View {
 // MARK: - QueueRow
 
 private struct QueueRow: View {
-    let track: JellyfinItem
+    let track: MediaItem
     let isCurrent: Bool
     let isPlaying: Bool
     @FocusState.Binding var queueFocus: String?

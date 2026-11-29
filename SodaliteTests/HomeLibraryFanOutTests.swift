@@ -40,7 +40,7 @@ struct HomeLibraryFanOutTests {
             note("resume")
             throw Unused()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             note("latest")
             return []
         }

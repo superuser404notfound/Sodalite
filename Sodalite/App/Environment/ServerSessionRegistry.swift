@@ -107,7 +107,7 @@ final class ServerSessionRegistry {
         return secondaries[serverID]?.session
     }
 
-    func session(for item: JellyfinItem) -> ServerSession { session(forServerID: item.serverID) }
+    func session(for item: MediaItem) -> ServerSession { session(forServerID: item.serverID) }
 
     /// The secondary session of a server, nil for the active one and for a server not taking part,
     /// where `session(forServerID:)` would fall back to the active one.

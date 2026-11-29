@@ -5,8 +5,8 @@ import Foundation
 /// The two-phase merge contract is shared by the live grid and the precompute pass that writes FilterCache, so they cannot silently drift.
 @MainActor
 struct ProviderMatchMergingTests {
-    private func item(_ id: String, _ name: String) -> JellyfinItem {
-        JellyfinItem(seriesStub: id, name: name)
+    private func item(_ id: String, _ name: String) -> MediaItem {
+        MediaItem(seriesStub: id, name: name)
     }
 
     @Test func keepsPhase1OrderThenAppendsDedupedSortedExtras() {
@@ -41,10 +41,10 @@ struct ProviderMatchMergingTests {
         )
     }
 
-    private func item(id: String, type: String, tmdbID: String) throws -> JellyfinItem {
+    private func item(id: String, type: String, tmdbID: String) throws -> MediaItem {
         let json = "{\"Id\":\"\(id)\",\"Name\":\"\(id)\",\"Type\":\"\(type)\","
             + "\"ProviderIds\":{\"Tmdb\":\"\(tmdbID)\"}}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     /// The exact collision the finding traced: a movie and a series sharing a TMDB id used to
@@ -55,7 +55,7 @@ struct ProviderMatchMergingTests {
         let movie = try item(id: "m1", type: "Movie", tmdbID: "550")
         let show = try item(id: "s1", type: "Series", tmdbID: "550")
 
-        var tmdbMap: [String: JellyfinItem] = [:]
+        var tmdbMap: [String: MediaItem] = [:]
         for candidate in [movie, show] {
             if let tmdbID = candidate.tmdbID {
                 tmdbMap[ProviderMatchMerging.tmdbKey(type: candidate.kind, tmdbID: tmdbID)] = candidate

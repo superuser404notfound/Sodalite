@@ -41,9 +41,9 @@ enum SourceFanOut {
     }
 }
 
-extension JellyfinItem {
+extension MediaItem {
     /// Tags an item with the server it came from unless it already says so.
-    func stamped(serverID: String) -> JellyfinItem {
+    func stamped(serverID: String) -> MediaItem {
         var copy = self
         if copy.serverID == nil { copy.serverID = serverID }
         return copy

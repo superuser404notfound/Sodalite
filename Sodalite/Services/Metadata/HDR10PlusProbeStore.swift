@@ -42,11 +42,11 @@ final class HDR10PlusProbeStore {
     private var inFlight: Set<Key> = []
 
     /// Takes the item so the URL is built against the server it came from (Sodalite#85).
-    private let streamURL: @MainActor (_ item: JellyfinItem, _ sourceID: String, _ container: String?) -> URL?
+    private let streamURL: @MainActor (_ item: MediaItem, _ sourceID: String, _ container: String?) -> URL?
     private let isEnabled: @MainActor () -> Bool
     private let probe: @Sendable (URL, ProbeCancellation) throws -> Bool
 
-    init(streamURL: @escaping @MainActor (JellyfinItem, String, String?) -> URL?,
+    init(streamURL: @escaping @MainActor (MediaItem, String, String?) -> URL?,
          isEnabled: @escaping @MainActor () -> Bool,
          probe: @escaping @Sendable (URL, ProbeCancellation) throws -> Bool = HDR10PlusProbeStore.engineProbe) {
         self.streamURL = streamURL
@@ -67,7 +67,7 @@ final class HDR10PlusProbeStore {
     /// version it is showing, and `VersionSelection.preferredSourceID` is nil for the ordinary
     /// single-source title: reading the raw id here would have missed every answer the probe wrote
     /// under the resolved source.
-    func carriesHDR10Plus(item: JellyfinItem, sourceID: String?) -> Bool {
+    func carriesHDR10Plus(item: MediaItem, sourceID: String?) -> Bool {
         guard let source = item.effectiveMediaSource(id: sourceID) else { return false }
         return confirmed.contains(Key(serverID: item.serverID, itemID: item.id, sourceID: source.id))
     }
@@ -77,7 +77,7 @@ final class HDR10PlusProbeStore {
     /// Dolby Vision is left alone (its badge already outranks this one and a DV file can carry an
     /// HDR10+ layer without the page having anything better to say), a server that already resolved
     /// HDR10+ is not asked again, and SDR / HLG have no HDR10 base layer to upgrade.
-    static func shouldProbe(item: JellyfinItem, sourceID: String?) -> Bool {
+    static func shouldProbe(item: MediaItem, sourceID: String?) -> Bool {
         guard item.kind == .movie || item.kind == .episode else { return false }
         // A disc folder has no file to open: the server would start an encode for it (Sodalite#185).
         guard let source = item.effectiveMediaSource(id: sourceID), !source.isDiscFolder else { return false }
@@ -90,7 +90,7 @@ final class HDR10PlusProbeStore {
 
     /// Ask once, for the version the page is showing. Silent on every failure path: this only ever
     /// upgrades a badge, so a source that cannot be opened simply keeps the server's answer.
-    func probeIfNeeded(item: JellyfinItem, sourceID: String?) async {
+    func probeIfNeeded(item: MediaItem, sourceID: String?) async {
         guard isEnabled(), Self.shouldProbe(item: item, sourceID: sourceID) else { return }
         guard let source = item.effectiveMediaSource(id: sourceID) else { return }
 

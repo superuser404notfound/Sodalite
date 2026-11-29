@@ -476,7 +476,7 @@ final class PlayerViewModel {
 
     /// Current season's episodes sorted by indexNumber, populated lazily after startPlayback for
     /// the transport-bar episode picker. Empty for movies/single-episode; TransportBar hides button at count <= 1.
-    var seasonEpisodes: [JellyfinItem] = []
+    var seasonEpisodes: [MediaItem] = []
 
     /// Source-container chapters from `item.chapters`, sorted by start position so the scrub-bar
     /// and dropdown iterate in playback order. TransportBar hides the button at count <= 1.
@@ -542,13 +542,13 @@ final class PlayerViewModel {
     /// When non-empty, playback advances through this shuffled list instead of the series
     /// successor; current item is `playQueue[queueIndex]`. Reuses the next-episode reload-in-place
     /// path to keep the engine AVPlayer alive across items (issue #15).
-    var playQueue: [JellyfinItem] = []
+    var playQueue: [MediaItem] = []
     /// Index of the current item in `playQueue` (launch item = 0; `playNextEpisode()` increments).
     var queueIndex: Int = 0
 
     var isQueuePlayback: Bool { !playQueue.isEmpty }
 
-    var nextEpisode: JellyfinItem?
+    var nextEpisode: MediaItem?
     var showNextEpisodeOverlay = false
     var nextEpisodeCountdown = 10
     /// What the countdown started FROM, so the ring can draw a fraction. Not the fixed default: the
@@ -685,7 +685,7 @@ final class PlayerViewModel {
 
     // MARK: - Dependencies
 
-    var item: JellyfinItem {
+    var item: MediaItem {
         didSet { applySubtitleOffsetReach() }
     }
     let player: AetherEngine
@@ -1173,7 +1173,7 @@ final class PlayerViewModel {
     var pendingLiveAudioStreamIndex: Int?
 
     init(
-        item: JellyfinItem,
+        item: MediaItem,
         startFromBeginning: Bool,
         playbackService: JellyfinPlaybackServiceProtocol,
         userID: String,
@@ -1186,7 +1186,7 @@ final class PlayerViewModel {
         cachedPlaybackInfo: PrefetchedPlaybackInfo? = nil,
         preferredMediaSourceID: String? = nil,
         launchTrackPick: LaunchTrackPick? = nil,
-        playQueue: [JellyfinItem] = [],
+        playQueue: [MediaItem] = [],
         isLiveSession: Bool = false,
         liveChannel: JellyfinChannel? = nil,
         liveProgram: JellyfinProgram? = nil,
@@ -1276,7 +1276,7 @@ final class PlayerViewModel {
     ///
     /// `nil` is "never requested" and `[]` is the server answering "this file has none", so keeping
     /// them apart spares a chapterless file a round-trip on every launch (Sodalite#94).
-    static func needsDetailEnrichment(item: JellyfinItem, isLive: Bool) -> Bool {
+    static func needsDetailEnrichment(item: MediaItem, isLive: Bool) -> Bool {
         // A live item is synthesised from the channel plus its EPG program; there is no library item
         // behind it, and the live load path shows no chapter UI at all.
         guard !isLive else { return false }
@@ -1304,7 +1304,7 @@ final class PlayerViewModel {
         }
     }
 
-    private func applyEnrichedDetail(_ detail: JellyfinItem) {
+    private func applyEnrichedDetail(_ detail: MediaItem) {
         let hadTrickplay = item.trickplay != nil
         item.applyDetailFields(from: detail)
         applyChapterOrdering()

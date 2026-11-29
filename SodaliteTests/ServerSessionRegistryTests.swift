@@ -48,7 +48,7 @@ struct ServerSessionRegistryTests {
         registry.apply(active: (server("a", "http://a.lan:8096"), "u-a"), secondaries: [], baseURL: { $0.url })
         #expect(registry.session(forServerID: nil) === registry.active)
         #expect(registry.session(forServerID: "zzz") === registry.active)
-        let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"i","Name":"n","Type":"Movie"}"#.utf8))
+        let item = try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"i","Name":"n","Type":"Movie"}"#.utf8))
         #expect(registry.session(for: item) === registry.active)
     }
 

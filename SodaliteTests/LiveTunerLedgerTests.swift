@@ -267,8 +267,8 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecke
     func getLivePlaybackInfo(itemID: String, userID: String, profile: [String: Any]?, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
-    func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] { [] }
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] { [] }
+    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
     func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
     func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }

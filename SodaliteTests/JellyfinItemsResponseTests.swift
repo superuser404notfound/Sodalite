@@ -8,7 +8,7 @@ import Foundation
 struct JellyfinItemsResponseTests {
 
     private func decode(_ json: String) throws -> JellyfinItemsResponse {
-        try JSONDecoder().decode(JellyfinItemsResponse.self, from: Data(json.utf8))
+        try JSONDecoder().decodeJellyfinItemsResponse(from: Data(json.utf8))
     }
 
     @Test func aResponseWithoutTotalRecordCountKeepsItsItems() throws {

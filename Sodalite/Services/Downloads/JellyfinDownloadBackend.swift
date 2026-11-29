@@ -23,9 +23,6 @@ final class JellyfinDownloadBackend: DownloadBackend {
     private var playbackService: JellyfinPlaybackServiceProtocol? {
         serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
-    private var itemService: JellyfinItemServiceProtocol? {
-        serverID == nil ? container?.jellyfinItemService : secondary?.backend.items
-    }
 
     /// nil until a LAN address has proved it is this server, so a queued download waits for the
     /// route resolve instead of sending its token ahead of it (audit NET-201).
@@ -61,12 +58,12 @@ final class JellyfinDownloadBackend: DownloadBackend {
             itemID: itemID, userID: userID, profile: profile, mediaSourceID: mediaSourceID, audioStreamIndex: audioStreamIndex)
     }
 
-    func itemDetail(itemID: String) async throws -> JellyfinItem {
-        guard let itemService else { throw Unavailable() }
-        return try await itemService.getItemDetail(userID: userID, itemID: itemID)
+    func itemDetail(itemID: String) async throws -> JellyfinItemDTO {
+        guard let client else { throw Unavailable() }
+        return try await JellyfinItemService.itemDetailDTO(client: client, userID: userID, itemID: itemID)
     }
 
-    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [JellyfinItem] {
+    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem] {
         guard let playbackService else { throw Unavailable() }
         return try await playbackService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID)
     }
@@ -76,7 +73,7 @@ final class JellyfinDownloadBackend: DownloadBackend {
                                                             streamIndex: stream.index, format: stream.codec ?? "srt")
     }
 
-    func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL] {
+    func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] {
         guard let images = container?.artworkService else { return [:] }
         var urls: [DownloadArtwork: URL] = [:]
         urls[.poster] = images.posterURL(for: item)

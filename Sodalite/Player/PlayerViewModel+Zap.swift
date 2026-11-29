@@ -202,7 +202,7 @@ extension PlayerViewModel {
     func resetLiveSessionState(switchingTo channel: JellyfinChannel) {
         liveChannel = channel
         liveProgram = channel.currentProgram
-        item = JellyfinItem(liveChannel: channel, program: channel.currentProgram)
+        item = MediaItem(liveChannel: channel, program: channel.currentProgram)
         liveProgramFollow?.cancel()
         liveProgramFollow = nil
         liveProgramWindow = []

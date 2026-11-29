@@ -15,8 +15,8 @@ struct DownloadStateAuditTests {
         return (DownloadManager(store: store, backend: backend, transport: transport), store, transport)
     }
 
-    private func movie(_ id: String) -> JellyfinItem {
-        try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+    private func movie(_ id: String) -> MediaItem {
+        try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
     }
 
     private func manifest(_ id: String, state: DownloadState, expected: Int64, received: Int64 = 0) -> DownloadManifest {

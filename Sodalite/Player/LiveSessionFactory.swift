@@ -27,7 +27,7 @@ struct LiveSessionFactory {
         role: SharedOutputRole = .primary
     ) -> PlayerViewModel {
         PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: program),
+            item: MediaItem(liveChannel: channel, program: program),
             startFromBeginning: true,
             playbackService: playbackService,
             userID: userID,

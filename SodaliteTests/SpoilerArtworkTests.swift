@@ -21,7 +21,7 @@ struct SpoilerArtworkTests {
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
             throw Unused()
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             []
         }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -42,7 +42,7 @@ struct SpoilerArtworkTests {
         ownBackdrop: Bool = false,
         parentBackdrop: Bool = false,
         seriesPoster: Bool = false
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var json = #"{"Id":"ep1","Name":"N","Type":"Episode""#
         if let seriesID { json += #","SeriesId":"\#(seriesID)""# }
         if ownPrimary { json += #","ImageTags":{"Primary":"own"}"# }
@@ -50,7 +50,7 @@ struct SpoilerArtworkTests {
         if parentBackdrop { json += #","ParentBackdropImageTags":["parentbd"]"# }
         if seriesPoster { json += #","SeriesPrimaryImageTag":"seriesposter""# }
         json += "}"
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     // MARK: - Backdrop

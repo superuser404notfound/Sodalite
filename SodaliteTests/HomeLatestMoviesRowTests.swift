@@ -24,9 +24,9 @@ struct HomeLatestMoviesRowTests {
         var latestDelay: Duration = .zero
         var libraries: [MediaLibrary] = []
         /// What a ParentId-scoped query answers, per library id.
-        var latestByLibrary: [String: [JellyfinItem]] = [:]
+        var latestByLibrary: [String: [MediaItem]] = [:]
         /// What the unscoped aggregate answers.
-        var aggregate: [JellyfinItem] = []
+        var aggregate: [MediaItem] = []
 
         struct Unused: Error {}
 
@@ -35,7 +35,7 @@ struct HomeLatestMoviesRowTests {
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             lock.withLock { calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes)) }
             if latestDelay > .zero { try? await Task.sleep(for: latestDelay) }
             guard includeItemTypes == [.movie] else { return [] }
@@ -55,9 +55,8 @@ struct HomeLatestMoviesRowTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private static func movie(_ id: String, added: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private static func movie(_ id: String, added: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","DateCreated":"\#(added)"}"#.utf8)
         )
     }

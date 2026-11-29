@@ -6,26 +6,26 @@ import Testing
 @MainActor
 struct UpcomingSeerrLookupTests {
     final class Library: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        let played: [JellyfinItem]
-        let series: [JellyfinItem]
-        init(played: [JellyfinItem], series: [JellyfinItem]) { self.played = played; self.series = series }
+        let played: [MediaItem]
+        let series: [MediaItem]
+        init(played: [MediaItem], series: [MediaItem]) { self.played = played; self.series = series }
 
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
             if query.states == [.played] { return .init(items: played, totalRecordCount: played.count) }
             if query.ids != nil { return .init(items: series, totalRecordCount: series.count) }
             return .init(items: [], totalRecordCount: 0)
         }
-        func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func model() throws -> HomeViewModel {

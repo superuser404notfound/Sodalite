@@ -1,7 +1,7 @@
 import Foundation
 
 /// What an item is. One case per kind the app tells apart; anything else a server sends is `unknown`.
-nonisolated enum MediaKind: Hashable, Sendable {
+nonisolated enum MediaKind: String, Codable, Hashable, Sendable {
     case movie
     case series
     case season

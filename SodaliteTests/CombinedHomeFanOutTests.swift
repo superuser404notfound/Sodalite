@@ -6,11 +6,11 @@ import Testing
 @MainActor
 struct CombinedHomeFanOutTests {
     final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var latest: [JellyfinItem] = []
+        var latest: [MediaItem] = []
         var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
         var fail: Error?
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             if delay > .zero { try await Task.sleep(for: delay) }
             if let fail { throw fail }
             return latest
@@ -25,8 +25,8 @@ struct CombinedHomeFanOutTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func movie(_ id: String, server: String, created: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func movie(_ id: String, server: String, created: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","ServerId":"\#(server)","DateCreated":"\#(created)"}"#.utf8))
     }
 

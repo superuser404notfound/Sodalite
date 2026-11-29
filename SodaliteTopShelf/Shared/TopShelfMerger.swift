@@ -2,7 +2,7 @@ import Foundation
 
 /// Merges the shelf's two rows across the servers of a combined Home (Sodalite#218), by the rules
 /// `HomeMerger` applies to Home's rows of the same name, so the shelf and Home agree on order and on
-/// which copy of a title they show. Its own type because the extension cannot see `JellyfinItem`;
+/// which copy of a title they show. Its own type because the extension cannot see `MediaItem`;
 /// `TopShelfMergerTests` holds the two to the same answers. `lists` arrive active server first.
 nonisolated enum TopShelfMerger {
     /// Home's Continue Watching: newest played first, and of two copies the newer one.

@@ -3,9 +3,9 @@ import Foundation
 /// What the Jellyfin library itself holds for a person, split into the three rows the person page
 /// shows above the TMDB filmography (Sodalite#57).
 struct PersonLibraryResults: Equatable, Sendable {
-    var movies: [JellyfinItem] = []
-    var series: [JellyfinItem] = []
-    var episodes: [JellyfinItem] = []
+    var movies: [MediaItem] = []
+    var series: [MediaItem] = []
+    var episodes: [MediaItem] = []
 
     var isEmpty: Bool { movies.isEmpty && series.isEmpty && episodes.isEmpty }
 
@@ -28,7 +28,7 @@ enum PersonLibrary {
     /// carry cast with no provider ids at all, but only while the name is unambiguous: two
     /// unidentified people of the same name cannot be told apart, and guessing would attach a
     /// stranger's filmography to the page.
-    static func matchPerson(in candidates: [JellyfinItem], name: String, tmdbID: Int?) -> JellyfinItem? {
+    static func matchPerson(in candidates: [MediaItem], name: String, tmdbID: Int?) -> MediaItem? {
         // The id outranks the name: "Robert Downey Jr." and "Robert Downey, Jr." are the same person,
         // and a proven id must not lose to a punctuation difference.
         if let tmdbID, let identified = candidates.first(where: { $0.carriesProviderID("tmdb.\(tmdbID)") }) {
@@ -93,7 +93,7 @@ enum PersonLibrary {
         type: ItemType,
         sort: [ItemSortKey],
         direction: SortDirection
-    ) async -> [JellyfinItem] {
+    ) async -> [MediaItem] {
         let query = ItemQuery(
             includeItemTypes: [type],
             sort: sort,
@@ -112,7 +112,7 @@ enum PersonLibrary {
     /// "In Your Library" has to mean it. A server with "display missing episodes" on lists episodes
     /// it holds no file for, and Jellyfin's `IsMissing` filter covers the missing ones but not the
     /// unaired ones, so the location decides here rather than the query (Sodalite#57).
-    static func presentable(_ items: [JellyfinItem]) -> [JellyfinItem] {
+    static func presentable(_ items: [MediaItem]) -> [MediaItem] {
         items.filter { !$0.isVirtual }
     }
 

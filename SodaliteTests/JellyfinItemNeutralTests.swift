@@ -4,8 +4,8 @@ import Testing
 
 /// The neutral values readers take off a Jellyfin item, pinned against the JSON a server sends.
 struct JellyfinItemNeutralTests {
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try jellyfinItem(json)
     }
 
     @Test func runtimeTicksBecomeDuration() throws {
@@ -127,32 +127,32 @@ struct JellyfinItemNeutralTests {
         state.favorite = false
         state.rating = nil
         movie.applyUserState(state)
-        let data = try #require(movie.userData)
-        #expect(data.playbackPositionTicks == 290)
+        let data = try #require(movie.userState)
+        #expect(data.position.jellyfinTicks == 290)
         #expect(data.playedPercentage == 29)
         // Never part of a patch: these stay what the server sent.
-        #expect(data.isFavorite == true)
+        #expect(data.favorite == true)
         #expect(data.rating == 6)
         #expect(data.playCount == 2)
-        #expect(data.lastPlayedDate == "2026-10-01T20:00:00.0000000Z")
+        #expect(data.lastPlayed == Date(timeIntervalSince1970: 1_790_884_800))
         #expect(data.played == false)
 
         state.played = true
         movie.applyUserState(state)
-        #expect(movie.userData?.played == true)
+        #expect(movie.userState?.played == true)
     }
 
     @Test func setResumePositionGoesThroughTheSamePatch() throws {
         var bare = try item(#"{"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":1000}"#)
         bare.setResumePosition(290)
-        #expect(bare.userData == UserItemData(
-            playbackPositionTicks: 290, playCount: nil, isFavorite: nil, played: nil,
-            unplayedItemCount: nil, playedPercentage: Double(290) / Double(1000) * 100, lastPlayedDate: nil))
+        #expect(bare.userState == UserState(
+            played: false, favorite: false, position: Duration(jellyfinTicks: 290),
+            playedPercentage: Double(290) / Double(1000) * 100, playCount: 0, lastPlayed: nil, rating: nil))
 
         bare.setResumePosition(950)
-        #expect(bare.userData?.playbackPositionTicks == 0)
-        #expect(bare.userData?.playedPercentage == 100)
-        #expect(bare.userData?.played == true)
+        #expect(bare.userState?.position.jellyfinTicks == 0)
+        #expect(bare.userState?.playedPercentage == 100)
+        #expect(bare.userState?.played == true)
     }
 
     @Test func resumeRemainingNeedsARealPosition() throws {

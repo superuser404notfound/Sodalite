@@ -15,7 +15,7 @@ struct LiveZapResetTests {
 
     private func makeViewModel(_ service: RecordingPlaybackService) -> PlayerViewModel {
         PlayerViewModel(
-            item: JellyfinItem(liveChannel: old, program: nil),
+            item: MediaItem(liveChannel: old, program: nil),
             startFromBeginning: true,
             playbackService: service,
             userID: "user",

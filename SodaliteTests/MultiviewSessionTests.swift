@@ -16,7 +16,7 @@ struct MultiviewSessionTests {
 
     private func makeVM(_ channel: JellyfinChannel, engine: AetherEngine, role: SharedOutputRole) -> PlayerViewModel {
         PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",
@@ -421,7 +421,7 @@ struct LiveRetuneTileRefusalTests {
     func retuneResetsStaleRefusal() async {
         let channel = JellyfinChannel(id: "c1", name: "c1", channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
         let vm = PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",

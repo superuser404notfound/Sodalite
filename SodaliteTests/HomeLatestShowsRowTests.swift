@@ -31,9 +31,9 @@ struct HomeLatestShowsRowTests {
         var librariesDelay: Duration = .milliseconds(150)
         var libraries: [MediaLibrary] = []
         /// What the ParentId-scoped shows query answers.
-        var showsLatest: [JellyfinItem] = []
+        var showsLatest: [MediaItem] = []
         /// What the batched `Ids=` fold lookup can resolve.
-        var itemsByID: [String: JellyfinItem] = [:]
+        var itemsByID: [String: MediaItem] = [:]
 
         struct Unused: Error {}
 
@@ -42,7 +42,7 @@ struct HomeLatestShowsRowTests {
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             lock.withLock {
                 calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes, limit: limit))
             }
@@ -65,8 +65,8 @@ struct HomeLatestShowsRowTests {
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private static func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private static func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private func makeViewModel(service: RecordingService) -> (HomeViewModel, String) {
@@ -141,7 +141,7 @@ struct HomeLatestShowsRowTests {
 
         let row = vm.rows.first { $0.type == .latestShows }
         #expect(row?.items.map(\.id) == ["series-discounter", "series-cat", "series-bluey"],
-                "the row did not fold onto series: \(row?.items.map { "\($0.type):\($0.id)" } ?? [])")
+                "the row did not fold onto series: \(row?.items.map { "\($0.kind):\($0.id)" } ?? [])")
     }
 
     /// Two seasons of one series reach the row when it spans several libraries; the row shows the

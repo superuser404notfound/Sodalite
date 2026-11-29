@@ -6,7 +6,7 @@ struct WatchStatsView: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
 
     @State private var viewModel: WatchStatsViewModel?
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
 
     var body: some View {
         ScrollView {
@@ -164,7 +164,7 @@ struct WatchStatsView: View {
         }
     }
 
-    private func itemRail(title: LocalizedStringKey, items: [JellyfinItem], vm: WatchStatsViewModel) -> some View {
+    private func itemRail(title: LocalizedStringKey, items: [MediaItem], vm: WatchStatsViewModel) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title)
                 .font(.title3).fontWeight(.semibold)

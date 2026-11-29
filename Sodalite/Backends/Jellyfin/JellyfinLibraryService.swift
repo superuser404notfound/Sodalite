@@ -5,16 +5,16 @@ protocol JellyfinLibraryServiceProtocol: Sendable {
     func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse
-    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem]
+    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem]
     func getGenres(userID: String) async throws -> [NamedItem]
-    func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem]
+    func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem]
     /// What a library grid's filter menu lists for that grid's own library (Sodalite#252).
     func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets
 }
 
 extension JellyfinLibraryServiceProtocol {
     /// Test doubles that never exercise the Upcoming row answer with nothing.
-    func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
+    func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
 
     /// Test doubles that never open a filter menu list nothing, so the menu shows its fixed groups.
     func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets { ServerFacets() }
@@ -33,9 +33,9 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     }
 
     func getLibraries(userID: String) async throws -> [MediaLibrary] {
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: JellyfinItemsResponseDTO = try await client.request(
             endpoint: JellyfinEndpoint.userViews(userID: userID),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
         return response.items.map(MediaLibrary.init(view:))
     }
@@ -44,58 +44,58 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         guard let studioNames = query.studioNames, !studioNames.isEmpty else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.items(userID: userID, query: query),
-                responseType: JellyfinItemsResponse.self
-            )
+                responseType: JellyfinItemsResponseDTO.self
+            ).neutral
         }
         var checked = query
         checked.fields = StudioFilterCheck.fields(query.fields)
         let response = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: checked),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
         let result = StudioFilterCheck.filter(response, studioNames: studioNames)
         if result.dropped > 0 {
             LogTap.shared.note("[jellyfin] Studios filter not applied by the server, dropped \(result.dropped) of \(response.items.count) items")
         }
-        return result.response
+        return result.response.neutral
     }
 
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
         let response = try await client.request(
             endpoint: JellyfinEndpoint.resumeItems(userID: userID, mediaType: mediaType, limit: limit),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
-        guard client.serverKind == .emby else { return response }
-        return EmbyNextUp.resumableOnly(response)
+        guard client.serverKind == .emby else { return response.neutral }
+        return EmbyNextUp.resumableOnly(response).neutral
     }
 
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
         guard client.serverKind == .emby else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: rewatching),
-                responseType: JellyfinItemsResponse.self
-            )
+                responseType: JellyfinItemsResponseDTO.self
+            ).neutral
         }
         if let seriesID {
             // A series page asks for its own next episode. Emby answers with the episode in progress
             // first, which is the one its Play button should resume, so the answer goes through as is.
             return try await client.request(
                 endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: false),
-                responseType: JellyfinItemsResponse.self
-            )
+                responseType: JellyfinItemsResponseDTO.self
+            ).neutral
         }
         // Emby's Next Up answers nothing without a series (measured on 4.10.2), so the row is the
         // per-series answer for the series watched most recently. Capped, and asked a few at a time:
         // Upcoming calls this with a limit of 100 on every Home load.
         let played = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: HomeUpcoming.recentlyPlayedQuery()),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
         let seriesIDs = Array(EmbyNextUp.seriesOrder(played.items, limit: min(limit, EmbyNextUp.seriesCap)).enumerated())
-        var found: [(Int, JellyfinItem?)] = []
+        var found: [(Int, JellyfinItemDTO?)] = []
         for batch in stride(from: 0, to: seriesIDs.count, by: EmbyNextUp.batchSize) {
             let ids = seriesIDs[batch..<min(batch + EmbyNextUp.batchSize, seriesIDs.count)]
-            await withTaskGroup(of: (Int, JellyfinItem?).self) { group in
+            await withTaskGroup(of: (Int, JellyfinItemDTO?).self) { group in
                 for (index, id) in ids {
                     group.addTask { (index, await self.embySeriesNext(userID: userID, seriesID: id)) }
                 }
@@ -103,20 +103,20 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             }
         }
         let items = EmbyNextUp.assemble(found)
-        return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+        return JellyfinItemsResponse(items: items.map { $0.toMediaItem() }, totalRecordCount: items.count)
     }
 
     /// One series' next episode for the Home row. In progress means it is in Continue Watching
     /// already, so it is left out, as Jellyfin's row does with `EnableResumable=false`.
-    private func embySeriesNext(userID: String, seriesID: String) async -> JellyfinItem? {
+    private func embySeriesNext(userID: String, seriesID: String) async -> JellyfinItemDTO? {
         let next = try? await client.request(
             endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: 1, rewatching: false),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
         return next.map(EmbyNextUp.dropInProgress)?.items.first
     }
 
-    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
         let response: LossyJellyfinItems = try await client.request(
             endpoint: JellyfinEndpoint.latestMedia(
                 userID: userID,
@@ -126,14 +126,14 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             ),
             responseType: LossyJellyfinItems.self
         )
-        return response.elements
+        return response.items
     }
 
-    func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] {
+    func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] {
         try await client.request(
             endpoint: JellyfinEndpoint.upcoming(userID: userID, limit: limit),
-            responseType: JellyfinItemsResponse.self
-        ).items
+            responseType: JellyfinItemsResponseDTO.self
+        ).neutral.items
     }
 
     /// Three calls, the way Jellyfin web fills its menu: genres, ratings, tags and years from the

@@ -44,10 +44,11 @@ protocol DownloadBackend: AnyObject {
     /// False for a user whose policy forbids video transcoding: every rung downloads the original (Sodalite#202).
     var canTranscodeVideo: Bool { get }
     func playbackInfo(itemID: String, profile: [String: Any], mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
-    func itemDetail(itemID: String) async throws -> JellyfinItem
-    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [JellyfinItem]
+    /// As the server sent it, because that is the shape a download's snapshot keeps.
+    func itemDetail(itemID: String) async throws -> JellyfinItemDTO
+    func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
     func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
-    func artworkURLs(for item: JellyfinItem) -> [DownloadArtwork: URL]
+    func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
     func stopEncoding(playSessionID: String) async
@@ -90,7 +91,7 @@ final class DownloadManager {
 
     /// `mediaSourceID` is the version to download; nil takes the one the detail page shows by
     /// default, not whichever the server lists first (Sodalite#200).
-    func enqueue(item: JellyfinItem, quality requested: StreamingQuality, mediaSourceID: String? = nil) async throws {
+    func enqueue(item: MediaItem, quality requested: StreamingQuality, mediaSourceID: String? = nil) async throws {
         guard store.item(item.id) == nil else { return }
         // An item of another server in a combined Home is fetched from that server, as its user.
         let origin = try homeBackend(serverID: item.serverID)
@@ -110,7 +111,8 @@ final class DownloadManager {
             : probe
         guard let source = info.mediaSources.first(where: { $0.id == first.id }) ?? info.mediaSources.first else { throw DownloadEnqueueError.noSource }
 
-        let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
+        let fetched = try? await backend.itemDetail(itemID: item.id)
+        let detail = fetched?.toMediaItem() ?? item
         // Read after the PlaybackInfo round trip, which waited for a LAN address to prove itself;
         // read before it, a download tapped in the first moments after launch had no server yet
         // (audit review R-ROUTE-6).
@@ -124,8 +126,8 @@ final class DownloadManager {
             throw DownloadEnqueueError.noSpace
         }
 
-        var series: JellyfinItem?
-        var season: JellyfinItem?
+        var series: JellyfinItemDTO?
+        var season: JellyfinItemDTO?
         if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
         if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
 
@@ -146,7 +148,7 @@ final class DownloadManager {
         // Checked again after the awaits above: a second tap, or a season overlapping a single
         // episode, must not create the item twice and start a second task on the same file.
         guard store.item(item.id) == nil, store.activeProfile == profile else { return }
-        let created = try store.create(manifest, snapshot: DownloadSnapshot(item: detail, series: series, season: season, source: plan.localSource))
+        let created = try store.create(manifest, snapshot: DownloadSnapshot(item: fetched ?? JellyfinItemDTO(snapshotOf: item), series: series, season: season, source: plan.localSource))
 
         await fetchSidecars(plan: plan, item: created, profile: profile, backend: backend)
         await fetchArtwork(for: detail, into: created.directory, backend: backend)
@@ -478,7 +480,7 @@ final class DownloadManager {
         try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: item.id) { $0.subtitleFiles = files }
     }
 
-    private func fetchArtwork(for item: JellyfinItem, into directory: URL, backend: any DownloadBackend) async {
+    private func fetchArtwork(for item: MediaItem, into directory: URL, backend: any DownloadBackend) async {
         for (kind, url) in backend.artworkURLs(for: item) {
             guard let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             try? data.write(to: directory.appendingPathComponent(kind.fileName), options: .atomic)

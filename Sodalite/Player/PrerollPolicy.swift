@@ -15,7 +15,7 @@ enum PrerollPolicy {
     }
 
     /// Server order kept; drops the main item's own id and repeats.
-    static func playable(_ intros: [JellyfinItem], mainItemID: String) -> [JellyfinItem] {
+    static func playable(_ intros: [MediaItem], mainItemID: String) -> [MediaItem] {
         var seen: Set<String> = [mainItemID]
         return intros.filter { !$0.id.isEmpty && seen.insert($0.id).inserted }
     }

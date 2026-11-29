@@ -40,7 +40,7 @@ enum MusicNormalization: String, CaseIterable, Sendable, Identifiable {
         return Pick(gainDB: nil, source: .none)
     }
 
-    func pick(for item: JellyfinItem) -> Pick? {
+    func pick(for item: MediaItem) -> Pick? {
         pick(trackGain: item.normalizationGain, albumGain: item.albumNormalizationGain)
     }
 }
@@ -54,7 +54,7 @@ struct MusicNormalizationRecord: Equatable, Sendable {
     var albumGain: Double?
     var pick: MusicNormalization.Pick?
 
-    init(item: JellyfinItem, mode: MusicNormalization) {
+    init(item: MediaItem, mode: MusicNormalization) {
         itemID = item.id
         self.mode = mode
         trackGain = item.normalizationGain

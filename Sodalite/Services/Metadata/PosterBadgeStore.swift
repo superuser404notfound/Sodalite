@@ -23,7 +23,7 @@ final class PosterBadgeStore {
     private let route: @MainActor (_ serverID: String?) -> (library: JellyfinLibraryServiceProtocol, userID: String?)
     private let isEnabled: @MainActor () -> Bool
 
-    /// `JellyfinItem.originKey` -> what its streams said. An entry with empty badges is a negative result and stops
+    /// `MediaItem.originKey` -> what its streams said. An entry with empty badges is a negative result and stops
     /// the id from being asked about again.
     private var enriched: [String: MediaBadges] = [:]
     private var inFlight: Set<String> = []
@@ -43,7 +43,7 @@ final class PosterBadgeStore {
 
     /// What the card should paint right now: the free resolution immediately, anything the
     /// enrichment has since found layered on top.
-    func badges(for item: JellyfinItem) -> MediaBadges {
+    func badges(for item: MediaItem) -> MediaBadges {
         let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.mediaStreams)
         guard let found = enriched[item.originKey] else { return base }
         return MediaBadges(resolution: found.resolution ?? base.resolution,
@@ -53,11 +53,11 @@ final class PosterBadgeStore {
                            channelLayout: found.channelLayout ?? base.channelLayout)
     }
 
-    func enrich(userID: String, _ items: [JellyfinItem]) async {
+    func enrich(userID: String, _ items: [MediaItem]) async {
         guard isEnabled() else { return }
 
-        var direct: [JellyfinItem] = []
-        var series: [JellyfinItem] = []
+        var direct: [MediaItem] = []
+        var series: [MediaItem] = []
         // An item that already carries its streams (anything fetched with detailFields) answers
         // itself; asking the server again would buy nothing.
         // A sparse grid can hold one title in two slots when the server's order shifts between

@@ -7,8 +7,8 @@ import Foundation
 /// version the cards describe. These pin when it appears and what it says.
 struct TechInfoVersionSubtitleTests {
 
-    private func decode(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     /// The reporter's own library: a merged movie whose versions carry the server's names.

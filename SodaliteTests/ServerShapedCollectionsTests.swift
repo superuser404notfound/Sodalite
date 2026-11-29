@@ -9,11 +9,11 @@ import Foundation
 @MainActor
 struct ServerShapedCollectionsTests {
 
-    private func item(_ id: String, type: String = "BoxSet", ratio: Double? = nil, primary: Bool = true) -> JellyfinItem {
+    private func item(_ id: String, type: String = "BoxSet", ratio: Double? = nil, primary: Bool = true) -> MediaItem {
         var fields = ["\"Id\":\"\(id)\"", "\"Name\":\"\(id)\"", "\"Type\":\"\(type)\""]
         if let ratio { fields.append("\"PrimaryImageAspectRatio\":\(ratio)") }
         if primary { fields.append("\"ImageTags\":{\"Primary\":\"t\"}") }
-        return try! JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields.joined(separator: ","))}".utf8))
+        return try! JSONDecoder().decodeJellyfinItem(from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
     private func library(_ id: String, _ type: String) -> MediaLibrary {

@@ -4,17 +4,17 @@ struct HorizontalMediaRow: View {
     let title: LocalizedStringKey
     /// Rendered verbatim instead of `title` for per-library rows whose heading is a runtime string, not a localization key.
     var verbatimTitle: String? = nil
-    let items: [JellyfinItem]
-    let imageURLProvider: (JellyfinItem) -> URL?
+    let items: [MediaItem]
+    let imageURLProvider: (MediaItem) -> URL?
     /// Per-item fallback image tried when the primary fails (e.g. series Thumb to backdrop/still).
-    var fallbackURLProvider: ((JellyfinItem) -> URL?)? = nil
-    var onItemSelected: ((JellyfinItem) -> Void)?
+    var fallbackURLProvider: ((MediaItem) -> URL?)? = nil
+    var onItemSelected: ((MediaItem) -> Void)?
     var cardStyle: MediaCardStyle = .poster
     /// Sodalite#66. The row paints show-level art rather than each item's own still, so the cards
     /// skip the spoiler blur (Continue Watching set to Backdrop or Thumb).
     var showsSeriesArtwork: Bool = false
     /// Per-card server chip (Sodalite#85).
-    var itemLabel: ((JellyfinItem) -> String?)? = nil
+    var itemLabel: ((MediaItem) -> String?)? = nil
     /// Set on a capped row: a trailing card that opens the full list.
     var onShowAll: (() -> Void)? = nil
     /// Overrides the tier's row inset so the row can line up with a host screen that insets differently.

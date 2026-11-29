@@ -9,7 +9,7 @@ struct PlayerTouchControls: View {
     let viewModel: PlayerViewModel
     let onDismiss: () -> Void
     let tintColor: Color
-    var episodeImageURL: (JellyfinItem) -> URL? = { _ in nil }
+    var episodeImageURL: (MediaItem) -> URL? = { _ in nil }
     var chapterThumbnail: (Int) async -> CGImage? = { _ in nil }
     /// Drawn between the top bar and the bottom block. Only the folded iPhone Duo panel fills it (with
     /// the subtitle lines); over the picture that space stays empty so the picture shows through.

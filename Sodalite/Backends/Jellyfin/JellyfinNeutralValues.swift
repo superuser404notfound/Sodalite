@@ -72,90 +72,23 @@ extension UserState {
         guard digits.count > 3 else { return raw }
         return raw[..<dot] + "." + digits.prefix(3) + raw[zone...]
     }
-
-    nonisolated static let none = UserState(
-        played: false, favorite: false, position: .zero, playedPercentage: nil, playCount: 0,
-        lastPlayed: nil, rating: nil
-    )
 }
 
-extension JellyfinItem {
-    nonisolated var kind: MediaKind { MediaKind(type) }
-
-    nonisolated var runtime: Duration? { runTimeTicks.map(Duration.init(jellyfinTicks:)) }
-
-    nonisolated var premiere: Date? { premiereDate.flatMap(ISODateParser.parse) }
-
-    /// The calendar day the premiere is written for (see `DateComponents(calendarDayOf:)`).
-    nonisolated var premiereDay: DateComponents? { DateComponents(calendarDayOf: premiereDate) }
-
-    nonisolated var ended: Date? { endDate.flatMap(ISODateParser.parse) }
-
-    nonisolated var added: Date? { dateCreated.flatMap(ISODateParser.parse) }
-
-    nonisolated var lastEpisodeAdded: Date? { dateLastMediaAdded.flatMap(ISODateParser.parse) }
-
-    /// Jellyfin stores the English word. Only the exact spellings map to a case, the rest passes
-    /// through as sent.
-    nonisolated var seriesStatus: SeriesStatus? {
-        status.map {
-            switch $0 {
-            case "Continuing": .continuing
-            case "Ended": .ended
-            default: .other($0)
-            }
-        }
-    }
-
-    nonisolated var libraryType: LibraryType? { collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) }
-
-    /// nil when the server sent no `UserData` at all, which some readers tell apart from all zeros.
-    nonisolated var userState: UserState? { userData.map(UserState.init(jellyfin:)) }
-
-    /// Time left, for the resume capsule's label (Sodalite#99). nil unless the item carries a real
-    /// resume point: a series or an album has a `playedPercentage` (episodes watched, tracks played)
-    /// but never a position, so subtracting a missing position from the runtime would have
-    /// advertised a whole album as "left to play". Under a minute counts as nothing left, since the
-    /// label would round it to "1m".
-    nonisolated var resumeRemaining: Duration? {
-        guard let total = runtime, let position = userState?.position, position > .zero else { return nil }
-        let remaining = total - position
-        return remaining >= .seconds(60) ? remaining : nil
-    }
-
-    /// Writes the resume point, the percentage and the played flag, the three fields an in-memory
-    /// patch has ever touched (issue #24). Favorite, play count, last played and rating stay the
-    /// server's.
-    mutating func applyUserState(_ state: UserState) {
-        applyUserState(state, writesPlayed: true)
-    }
-
-    /// A stop short of the threshold leaves the watched flag as it was, the way the server's own
-    /// middle branch does, so a flag the server never sent stays unsent.
-    private mutating func applyUserState(_ state: UserState, writesPlayed: Bool) {
-        let base = userData ?? UserItemData(
-            playbackPositionTicks: nil, playCount: nil, isFavorite: nil,
-            played: nil, unplayedItemCount: nil, playedPercentage: nil, lastPlayedDate: nil
-        )
-        userData = UserItemData(
-            playbackPositionTicks: state.position.jellyfinTicks,
-            playCount: base.playCount,
-            isFavorite: base.isFavorite,
-            played: writesPlayed ? state.played : base.played,
-            unplayedItemCount: base.unplayedItemCount,
-            playedPercentage: state.playedPercentage,
-            lastPlayedDate: base.lastPlayedDate,
-            rating: base.rating
-        )
+extension MediaItem {
+    /// Whether a stop at `ticks` is past the point the server counts as watched. Nil runtime says
+    /// nothing, so it is not a finish.
+    func isFinished(byStopAt ticks: Int64) -> Bool {
+        guard let total = runtime?.jellyfinTicks, total > 0 else { return false }
+        return Double(ticks) / Double(total) * 100 >= Self.playedThresholdPercent
     }
 
     /// Patch the resume position after playback stops (issue #24): sets the position and
-    /// recomputes the percentage, no server round trip.
+    /// recomputes the percentage, no server round trip. Takes the stop payload's ticks.
     mutating func setResumePosition(_ ticks: Int64) {
         // Only a percentage computed from THIS stop may decide "watched": with no runtime the fallback
         // is the server's last percentage, and a stale 95% would drop a fresh position on the floor.
         let computed: Double? = {
-            guard let total = runTimeTicks, total > 0 else { return nil }
+            guard let total = runtime?.jellyfinTicks, total > 0 else { return nil }
             return min(100, max(0, Double(ticks) / Double(total) * 100))
         }()
         var state = userState ?? .none

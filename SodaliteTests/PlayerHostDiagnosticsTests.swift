@@ -8,7 +8,7 @@ struct PlayerHostDiagnosticsTests {
     private func makeHost(_ mode: PlayerPresentationMode) throws -> PlayerHostController {
         let channel = JellyfinChannel(id: "c", name: "c", channelNumber: nil, imageTags: nil, currentProgram: nil, userData: nil)
         let vm = PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",

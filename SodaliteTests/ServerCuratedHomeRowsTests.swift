@@ -8,13 +8,13 @@ import Testing
 @MainActor
 struct ServerCuratedHomeRowsTests {
     final class FakeLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var latest: [JellyfinItem] = []
-        var parentPage: [JellyfinItem] = []
-        var recentlyPlayed: [JellyfinItem] = []
-        var upcoming: [JellyfinItem] = []
+        var latest: [MediaItem] = []
+        var parentPage: [MediaItem] = []
+        var recentlyPlayed: [MediaItem] = []
+        var upcoming: [MediaItem] = []
         var itemQueries: [ItemQuery] = []
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             latest
         }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
@@ -23,23 +23,23 @@ struct ServerCuratedHomeRowsTests {
             if query.parentID != nil, query.sort == [.dateAdded] { return .init(items: parentPage, totalRecordCount: parentPage.count) }
             return .init(items: [], totalRecordCount: 0)
         }
-        func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { upcoming }
+        func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { upcoming }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func movie(_ id: String, premiere: String? = nil, played: Bool = false) throws -> JellyfinItem {
+    private func movie(_ id: String, premiere: String? = nil, played: Bool = false) throws -> MediaItem {
         let date = premiere.map { #","PremiereDate":"\#($0)T00:00:00.0000000Z""# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"Film \#(id)","Type":"Movie","UserData":{"Played":\#(played)}\#(date)}"#)
     }
 
-    private func episode(_ id: String, series: String, premiere: String? = nil, played: Bool = false) throws -> JellyfinItem {
+    private func episode(_ id: String, series: String, premiere: String? = nil, played: Bool = false) throws -> MediaItem {
         let date = premiere.map { #","PremiereDate":"\#($0)T00:00:00.0000000Z""# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"\#(series)","SeriesName":"Show \#(series)","UserData":{"Played":\#(played)}\#(date)}"#)
     }

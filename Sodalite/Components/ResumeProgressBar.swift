@@ -9,7 +9,7 @@ enum ResumeIndicator {
     /// A finished item, the case that changed in Sodalite#99: the gate used to be
     /// `playedPercentage > 0` alone, so an item watched to the end wore a full bar under the watched
     /// check, one state drawn twice. What excludes it is the POSITION, not the watched flag: past
-    /// the resume threshold Jellyfin's `UpdatePlayState` and ``JellyfinItem/setResumePosition`` both
+    /// the resume threshold Jellyfin's `UpdatePlayState` and ``MediaItem/setResumePosition`` both
     /// write "watched" and position 0 together.
     ///
     /// The watched flag is deliberately not read here, and that is the fix for a report from
@@ -26,7 +26,7 @@ enum ResumeIndicator {
     /// `playedPercentage` counts CHILDREN watched. Reading it as progress put a capsule under every
     /// favourited series for the share of its episodes seen, which looks like a resume point and is
     /// not one. The resume position is what separates the two, and it is the same gate
-    /// ``JellyfinItem/resumeRemaining`` already applies to the label beside the bar. That the
+    /// ``MediaItem/resumeRemaining`` already applies to the label beside the bar. That the
     /// label was honest while the bar was not is why this survived: a series simply drew the capsule
     /// alone, which reads as deliberate.
     static func fraction(playedPercentage: Double?, position: Duration?) -> Double? {

@@ -2,7 +2,7 @@ import Foundation
 
 /// The ids a title carries in outside catalogs, used to recognise the same title on another server
 /// or in Trakt and Seerr.
-nonisolated struct ExternalIDs: Sendable, Hashable {
+nonisolated struct ExternalIDs: Codable, Sendable, Hashable {
     var tmdb: String?
     var tvdb: String?
     var imdb: String?

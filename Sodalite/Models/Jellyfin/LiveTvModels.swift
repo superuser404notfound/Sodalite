@@ -358,7 +358,7 @@ nonisolated enum ISODateParser {
 }
 
 /// Decodes a list one element at a time, so an entry that fails (an EPG program with no title) is
-/// dropped and the rest of the page survives (audit NET-206). The generic twin of `FailableJellyfinItem`.
+/// dropped and the rest of the page survives (audit NET-206). The generic twin of `FailableJellyfinItemDTO`.
 struct LossyList<Element: Decodable>: Decodable {
     let elements: [Element]
     let dropped: Int

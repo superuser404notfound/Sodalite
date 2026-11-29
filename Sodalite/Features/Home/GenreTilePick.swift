@@ -12,16 +12,16 @@ enum GenreTilePick {
         fields.ensuring(.genres)
     }
 
-    static func carries(_ item: JellyfinItem, genre: String) -> Bool {
+    static func carries(_ item: MediaItem, genre: String) -> Bool {
         item.genres?.contains { $0.caseInsensitiveCompare(genre) == .orderedSame } ?? false
     }
 
     /// One artwork item per tag, in tag order. A tag whose probe came back empty is absent (the
     /// genre has no movies or series); a tag whose probe found items but none carrying the genre maps
     /// to nil, so the tile stays and shows its name on the plain surface.
-    static func pick(tags: [NamedItem], candidates: [String: [JellyfinItem]]) -> [String: JellyfinItem?] {
+    static func pick(tags: [NamedItem], candidates: [String: [MediaItem]]) -> [String: MediaItem?] {
         var used = Set<String>()
-        var picks: [String: JellyfinItem?] = [:]
+        var picks: [String: MediaItem?] = [:]
         for tag in tags {
             guard let probe = candidates[tag.id], !probe.isEmpty else { continue }
             let matching = probe.filter { carries($0, genre: tag.name) }

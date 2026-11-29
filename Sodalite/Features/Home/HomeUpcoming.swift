@@ -57,7 +57,7 @@ nonisolated enum HomeUpcoming {
     /// Shows the profile has watched and has nothing left of: Next Up names an episode for every
     /// show that still has an aired one waiting, so a watched show missing from it is caught up.
     /// Most recently watched first.
-    static func caughtUpSeries(recentlyPlayed: [JellyfinItem], nextUp: [JellyfinItem]) -> [String] {
+    static func caughtUpSeries(recentlyPlayed: [MediaItem], nextUp: [MediaItem]) -> [String] {
         let behind = Set(nextUp.compactMap(\.seriesId))
         var seen = Set<String>()
         let caughtUp = recentlyPlayed
@@ -81,8 +81,8 @@ nonisolated enum HomeUpcoming {
     /// The soonest unwatched, not yet aired episode of each caught-up show. `schedule` arrives
     /// soonest first, so the first hit per show is its next one.
     static func fromLibrary(
-        _ schedule: [JellyfinItem], caughtUp: [String], now: Date, calendar: Calendar
-    ) -> [JellyfinItem] {
+        _ schedule: [MediaItem], caughtUp: [String], now: Date, calendar: Calendar
+    ) -> [MediaItem] {
         let wanted = Set(caughtUp)
         var seen = Set<String>()
         return schedule.filter { item in
@@ -100,8 +100,8 @@ nonisolated enum HomeUpcoming {
     /// not filtered by watch history, there is none for an unreleased one; a stock Jellyfin never
     /// lists films there.
     static func fromServerList(
-        _ list: [JellyfinItem], found: [JellyfinItem], caughtUp: [String], now: Date, calendar: Calendar
-    ) -> [JellyfinItem] {
+        _ list: [MediaItem], found: [MediaItem], caughtUp: [String], now: Date, calendar: Calendar
+    ) -> [MediaItem] {
         let covered = Set(found.compactMap(\.seriesId))
         let episodes = fromLibrary(list, caughtUp: caughtUp.filter { !covered.contains($0) }, now: now, calendar: calendar)
         var seen = Set(found.map(\.id))
@@ -116,14 +116,14 @@ nonisolated enum HomeUpcoming {
     }
 
     /// The caught-up shows the library had nothing for, which are the ones worth a Seerr lookup.
-    static func needingLookup(caughtUp: [String], found: [JellyfinItem]) -> [String] {
+    static func needingLookup(caughtUp: [String], found: [MediaItem]) -> [String] {
         let covered = Set(found.compactMap(\.seriesId))
         return caughtUp.filter { !covered.contains($0) }
     }
 
     /// A show is looked up when TMDB knows it and it has not ended. A missing status still counts:
     /// an ended show simply comes back without a next episode.
-    static func isLookupCandidate(_ series: JellyfinItem) -> Bool {
+    static func isLookupCandidate(_ series: MediaItem) -> Bool {
         guard series.tmdbID != nil else { return false }
         switch series.seriesStatus {
         case .ended: return false
@@ -135,12 +135,12 @@ nonisolated enum HomeUpcoming {
     /// Seerr's next episode as a card, nil when there is none or its date has passed (TMDB keeps
     /// naming an aired episode as next until its data is refreshed).
     static func fromSeerr(
-        series: JellyfinItem, episode: SeerrEpisode?, now: Date, calendar: Calendar
-    ) -> JellyfinItem? {
+        series: MediaItem, episode: SeerrEpisode?, now: Date, calendar: Calendar
+    ) -> MediaItem? {
         guard let episode, let airDate = episode.airDate,
               let days = daysUntil(airDate, now: now, calendar: calendar), days >= 0
         else { return nil }
-        return JellyfinItem(
+        return MediaItem(
             upcomingEpisodeOf: series,
             seasonNumber: episode.seasonNumber,
             episodeNumber: episode.episodeNumber,
@@ -150,7 +150,7 @@ nonisolated enum HomeUpcoming {
     }
 
     /// Soonest first, ties by show name, capped to the row's length.
-    static func ordered(_ items: [JellyfinItem]) -> [JellyfinItem] {
+    static func ordered(_ items: [MediaItem]) -> [MediaItem] {
         let sorted = items.sorted { lhs, rhs in
             let l = lhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []
             let r = rhs.premiereDay.map { [$0.year ?? 0, $0.month ?? 0, $0.day ?? 0] } ?? []

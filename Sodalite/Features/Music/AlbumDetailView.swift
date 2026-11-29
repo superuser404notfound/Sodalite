@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - View Model
 
 @Observable @MainActor final class AlbumDetailViewModel {
-    private(set) var songs: [JellyfinItem] = []
+    private(set) var songs: [MediaItem] = []
     private(set) var isLoading = false
     /// Same rule as the album grid (Sodalite#88): a failed fetch is not an album without tracks.
     /// Swallowed, it rendered a cover and a Play button over an empty list with nothing said.
@@ -28,7 +28,7 @@ import SwiftUI
     var canPlay: Bool { !songs.isEmpty }
 
     /// The album's own server answers, in a combined setup too (Sodalite#85).
-    func load(album: JellyfinItem, using dependencies: DependencyContainer) async {
+    func load(album: MediaItem, using dependencies: DependencyContainer) async {
         let route = dependencies.musicRoute(for: album)
         await load(albumID: album.id, service: route.service, userID: route.userID, serverID: album.serverID)
     }
@@ -60,7 +60,7 @@ import SwiftUI
 // MARK: - View
 
 struct AlbumDetailView: View {
-    let album: JellyfinItem
+    let album: MediaItem
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass

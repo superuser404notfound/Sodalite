@@ -19,7 +19,7 @@ struct HDR10PlusProbeStoreTests {
         container: String? = "mkv",
         videoType: String? = nil,
         sourceIDs: [String] = ["src1"]
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var stream = [#""Index":0"#, #""Type":"Video""#, #""Width":3840"#, #""Height":2160"#]
         if let range { stream.append(#""VideoRangeType":"\#(range)""#) }
         if let dvProfile { stream.append(#""DvProfile":\#(dvProfile)"#) }
@@ -36,7 +36,7 @@ struct HDR10PlusProbeStoreTests {
             }
             fields.append(#""MediaSources":[\#(sources.joined(separator: ","))]"#)
         }
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields.joined(separator: ","))}".utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
 

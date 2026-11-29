@@ -5,11 +5,11 @@ import Testing
 /// Sodalite#198: the Upcoming row's selection rules, its date handling and its two sources.
 @MainActor
 struct UpcomingRowTests {
-    private func item(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func item(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func episode(_ id: String, series: String, date: String? = nil, played: Bool = false) throws -> JellyfinItem {
+    private func episode(_ id: String, series: String, date: String? = nil, played: Bool = false) throws -> MediaItem {
         let premiere = date.map { #","PremiereDate":"\#($0)T00:00:00.0000000Z""# } ?? ""
         return try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"\#(series)","SeriesName":"Show \#(series)","UserData":{"Played":\#(played)}\#(premiere)}"#)
     }
@@ -135,16 +135,18 @@ struct UpcomingRowTests {
         )
         let now = day("2026-10-22", calendar: utc)
         let card = try #require(HomeUpcoming.fromSeerr(series: series, episode: episode, now: now, calendar: utc))
-        #expect(card.type == .episode)
+        #expect(card.kind == .episode)
         #expect(card.isVirtual)
         #expect(card.seriesId == "s1")
         #expect(card.seriesName == "Nobody Wants This")
         #expect(card.parentIndexNumber == 3)
         #expect(card.indexNumber == 1)
-        #expect(card.premiereDate == "2026-10-25")
+        #expect(card.premiereDay == DateComponents(year: 2026, month: 10, day: 25))
+        #expect(card.premiere == nil)
         #expect(card.serverID == "srv")
-        #expect(card.parentBackdropImageTags == ["bd"])
-        #expect(card.seriesPrimaryImageTag == "pr")
+        #expect(card.artwork.parentBackdrops == [.item(id: "s1", slot: .backdrop, index: 0, tag: "bd")])
+        #expect(card.artwork.seriesPrimary == .item(id: "s1", slot: .primary, index: nil, tag: "pr"))
+        #expect(!card.reportsImages)
         #expect(card.id != series.id)
 
         let aired = SeerrEpisode(

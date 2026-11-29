@@ -13,7 +13,7 @@ struct MultiviewCoordinatorPolicyTests {
     private func makeVM() throws -> PlayerViewModel {
         let channel = channel("c1")
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: RecordingPlaybackService(),
             userID: "user",

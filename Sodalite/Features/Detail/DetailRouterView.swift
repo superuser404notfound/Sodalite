@@ -3,7 +3,7 @@ import SwiftUI
 struct DetailRouterView: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.serverSession) private var inheritedSession
-    let item: JellyfinItem
+    let item: MediaItem
     /// TopShelf playAction: start playback as soon as the detail view model is ready. Collections and playlists ignore it; the shelf never emits them and "play a collection" is not a defined action.
     var autoPlay: Bool = false
     /// With `autoPlay`: start at zero instead of the resume position (a card menu's "Play from Beginning").
@@ -15,11 +15,11 @@ struct DetailRouterView: View {
     @State private var twinRoute: TwinRoute?
 
     private struct TwinRoute {
-        let item: JellyfinItem
+        let item: MediaItem
         let sourceID: String
     }
 
-    private var shown: JellyfinItem { twinRoute?.item ?? item }
+    private var shown: MediaItem { twinRoute?.item ?? item }
 
     var body: some View {
         Group {
@@ -39,7 +39,7 @@ struct DetailRouterView: View {
             case .episode:
                 if let seriesId = item.seriesId {
                     SeriesDetailView(
-                        item: JellyfinItem(seriesStub: seriesId, name: item.seriesName ?? ""),
+                        item: MediaItem(seriesStub: seriesId, name: item.seriesName ?? ""),
                         initialEpisode: item,
                         autoPlay: autoPlay,
                         autoPlayFromBeginning: autoPlayFromBeginning

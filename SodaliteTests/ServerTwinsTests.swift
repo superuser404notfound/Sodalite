@@ -10,34 +10,34 @@ struct ServerTwinsTests {
     private func movie(
         _ id: String, _ name: String, server: String, tmdb: String? = "603",
         original: String? = nil, sources: [String] = []
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var json: [String: Any] = ["Id": id, "Name": name, "Type": "Movie", "ServerId": server]
         if let tmdb { json["ProviderIds"] = ["Tmdb": tmdb] }
         if let original { json["OriginalTitle"] = original }
         if !sources.isEmpty {
             json["MediaSources"] = sources.map { ["Id": $0, "Container": "mkv"] }
         }
-        return try JSONDecoder().decode(JellyfinItem.self, from: JSONSerialization.data(withJSONObject: json))
+        return try JSONDecoder().decodeJellyfinItem(from: JSONSerialization.data(withJSONObject: json))
     }
 
     final class Spy: JellyfinItemServiceProtocol, @unchecked Sendable {
         /// Search term to the item it finds; the provider-id check is the real service's job.
-        var hits: [String: JellyfinItem] = [:]
-        var details: [String: JellyfinItem] = [:]
+        var hits: [String: MediaItem] = [:]
+        var details: [String: MediaItem] = [:]
         var stalls = false
         var searches: [String] = []
 
-        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> JellyfinItem? {
+        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> MediaItem? {
             searches.append(searchTerm ?? "")
             if stalls { try await Task.sleep(for: .seconds(30)) }
             return searchTerm.flatMap { hits[$0] }
         }
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem {
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
             guard let item = details[itemID] else { throw Boom() }
             return item
         }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw Boom() }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw Boom() }
         func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw Boom() }
@@ -47,8 +47,8 @@ struct ServerTwinsTests {
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
         func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Boom() }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
 
         private struct Boom: Error {}

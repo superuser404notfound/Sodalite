@@ -20,9 +20,9 @@ struct HomeUnreachableGenerationTests {
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { await pause(); return empty }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { await pause(); return empty }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { await pause(); return empty }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { await pause(); return [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { await pause(); return [] }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { await pause(); return [] }
-        func getUpcoming(userID: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }

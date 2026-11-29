@@ -16,9 +16,8 @@ import Foundation
 struct PrefetchedPlaybackInfoIdentityTests {
     struct NotUsed: Error {}
 
-    private static func item(_ id: String, type: String = "Episode") throws -> JellyfinItem {
-        try JSONDecoder().decode(
-            JellyfinItem.self,
+    private static func item(_ id: String, type: String = "Episode") throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8)
         )
     }
@@ -32,7 +31,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
         )
     }
 
-    private static func response(_ items: [JellyfinItem]) -> JellyfinItemsResponse {
+    private static func response(_ items: [MediaItem]) -> JellyfinItemsResponse {
         JellyfinItemsResponse(items: items, totalRecordCount: items.count)
     }
 
@@ -62,8 +61,8 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func closeLiveStream(liveStreamID: String) async throws {}
         func stopActiveEncodings(playSessionID: String) async throws {}
         func getSessions() async throws -> [JellyfinSessionInfo] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] { [] }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] { [] }
+        func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
         func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
         func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
@@ -92,16 +91,16 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
     /// Every member throws: the scenarios below never load detail, and `refreshResumePosition` treats a
     /// failed episode fetch as "nothing to reconcile", which keeps the Next Up branch isolated.
     final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
-        func getItemDetail(userID: String, itemID: String) async throws -> JellyfinItem { throw NotUsed() }
-        func getLocalTrailers(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
-        func getSpecialFeatures(userID: String, itemID: String) async throws -> [JellyfinItem] { [] }
+        func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw NotUsed() }
+        func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
+        func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
         func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
@@ -111,11 +110,11 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
         func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> JellyfinItem? { nil }
+        func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
             userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?
-        ) async throws -> JellyfinItem? { nil }
-        func searchPersons(userID: String, name: String, limit: Int) async throws -> [JellyfinItem] { [] }
+        ) async throws -> MediaItem? { nil }
+        func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
     }
 

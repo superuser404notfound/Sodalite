@@ -9,8 +9,7 @@ import Testing
 @MainActor
 struct SubtitleLoadingHintTests {
     private func makeViewModel() throws -> PlayerViewModel {
-        let item = try JSONDecoder().decode(
-            JellyfinItem.self,
+        let item = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"m1","Name":"Movie","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
         let vm = PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: RecordingPlaybackService(), userID: "user",

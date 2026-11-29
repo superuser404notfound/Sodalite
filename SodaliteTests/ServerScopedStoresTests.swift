@@ -16,19 +16,18 @@ struct ServerScopedStoresTests {
             let items = (query.ids ?? []).map {
                 #"{"Id":"\#($0)","Name":"\#($0)","Type":"Movie","MediaStreams":[{"Index":0,"Type":"Video","Width":3840,"VideoRangeType":"\#(range)"}]}"#
             }
-            return try JSONDecoder().decode(
-                JellyfinItemsResponse.self,
+            return try JSONDecoder().decodeJellyfinItemsResponse(
                 from: Data(#"{"Items":[\#(items.joined(separator: ","))],"TotalRecordCount":\#(items.count)}"#.utf8))
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
-    private func movie(_ id: String, server: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func movie(_ id: String, server: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(id)","Type":"Movie","ServerId":"\#(server)"}"#.utf8))
     }
 
@@ -57,9 +56,9 @@ struct ServerScopedStoresTests {
             },
             isEnabled: { true },
             probe: { _, _ in true })
-        func hdr(_ server: String) throws -> JellyfinItem {
+        func hdr(_ server: String) throws -> MediaItem {
             let stream = #"{"Index":0,"Type":"Video","Width":3840,"Height":2160,"VideoRangeType":"HDR10"}"#
-            return try JSONDecoder().decode(JellyfinItem.self, from: Data(
+            return try JSONDecoder().decodeJellyfinItem(from: Data(
                 #"{"Id":"m1","Name":"m1","Type":"Movie","ServerId":"\#(server)","Width":3840,"Height":2160,"MediaStreams":[\#(stream)],"MediaSources":[{"Id":"src1","Container":"mkv","MediaStreams":[\#(stream)]}]}"#.utf8))
         }
 

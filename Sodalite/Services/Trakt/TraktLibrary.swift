@@ -8,10 +8,10 @@ struct TraktLibrary {
 
     /// Movies and series by every external key they carry, for the Trakt rows and the detail page.
     struct Index {
-        var movies: [String: JellyfinItem] = [:]
-        var series: [String: JellyfinItem] = [:]
+        var movies: [String: MediaItem] = [:]
+        var series: [String: MediaItem] = [:]
 
-        init(items: [JellyfinItem]) {
+        init(items: [MediaItem]) {
             for item in items {
                 guard let ids = TraktIDs(item: item) else { continue }
                 for key in TraktKey.keys(ids) {
@@ -24,11 +24,11 @@ struct TraktLibrary {
             }
         }
 
-        func movie(_ ids: TraktIDs) -> JellyfinItem? {
+        func movie(_ ids: TraktIDs) -> MediaItem? {
             TraktKey.keys(ids).lazy.compactMap { movies[$0] }.first
         }
 
-        func show(_ ids: TraktIDs) -> JellyfinItem? {
+        func show(_ ids: TraktIDs) -> MediaItem? {
             TraktKey.keys(ids).lazy.compactMap { series[$0] }.first
         }
     }
@@ -83,9 +83,9 @@ struct TraktLibrary {
     }
 
     private static func pages(service: JellyfinLibraryServiceProtocol, userID: String, types: [ItemType],
-                              states: Set<ItemStateFilter>, fields: ItemFields) async throws -> [JellyfinItem] {
+                              states: Set<ItemStateFilter>, fields: ItemFields) async throws -> [MediaItem] {
         let pageSize = 2_000
-        var all: [JellyfinItem] = []
+        var all: [MediaItem] = []
         var start = 0
         while true {
             var query = ItemQuery(includeItemTypes: types, sort: [.title], limit: pageSize, fields: fields)

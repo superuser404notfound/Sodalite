@@ -2,7 +2,7 @@ import Foundation
 
 /// One entry of Jellyfin's `RemoteTrailers` (requires RemoteTrailers in Fields), filled from TMDB and
 /// in practice almost always a YouTube watch URL (Sodalite#195).
-struct RemoteTrailer: Codable, Sendable, Hashable {
+nonisolated struct RemoteTrailer: Codable, Sendable, Hashable {
     let url: String?
     let name: String?
 
@@ -72,7 +72,7 @@ struct YouTubeTrailer: Identifiable, Hashable {
     }
 }
 
-extension JellyfinItem {
+extension MediaItem {
     /// The remote trailers that resolve to a YouTube video, the only kind the embed can play, in the
     /// server's order and without repeats (TMDB lists the same video under several languages).
     var youTubeTrailers: [YouTubeTrailer] {

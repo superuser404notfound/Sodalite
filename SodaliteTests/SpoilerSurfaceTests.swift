@@ -9,7 +9,7 @@ struct SpoilerSurfaceTests {
         let source = try sourceFile("Sodalite/Features/Detail/EpisodeRowComponents.swift")
         #expect(source.contains(".spoilerVeil(for: episode, style: .image)"))
         #expect(source.contains(".spoilerVeil(for: episode, style: .text)"))
-        #expect(source.contains("let episode: JellyfinItem"))
+        #expect(source.contains("let episode: MediaItem"))
     }
 
     @Test("the synopsis box reveals before it expands")
@@ -47,7 +47,7 @@ struct SpoilerSurfaceTests {
     @Test("the expandable text box takes an optional spoiler item and reveals first")
     func expandableTextBoxTwoStep() throws {
         let source = try sourceFile("Sodalite/Components/ExpandableTextBox.swift")
-        #expect(source.contains("var spoilerItem: JellyfinItem?"))
+        #expect(source.contains("var spoilerItem: MediaItem?"))
         #expect(source.contains("SpoilerReveal.reveal("))
     }
 

@@ -5,11 +5,11 @@ import Testing
 @Suite("Dropped series", .serialized)
 @MainActor
 struct DroppedSeriesTests {
-    private func episode(_ id: String, series: String?, server: String? = nil) throws -> JellyfinItem {
+    private func episode(_ id: String, series: String?, server: String? = nil) throws -> MediaItem {
         var fields = #""Id":"\#(id)","Name":"\#(id)","Type":"Episode""#
         if let series { fields += #","SeriesId":"\#(series)","SeriesName":"Show \#(series)""# }
         if let server { fields += #","ServerId":"\#(server)""# }
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields)}".utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data("{\(fields)}".utf8))
     }
 
     private func freshScope() -> String { "dropped-\(UUID().uuidString)" }

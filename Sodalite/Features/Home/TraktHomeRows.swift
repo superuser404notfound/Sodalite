@@ -3,7 +3,7 @@ import SwiftUI
 /// One card of a Trakt row: the library's own item when the server has the title, else the Trakt
 /// entry, which opens the Seerr page so it can be requested.
 enum TraktHomeEntry: Identifiable {
-    case owned(JellyfinItem)
+    case owned(MediaItem)
     case catalog(TraktListItem, SeerrMedia)
 
     var id: String {
@@ -78,8 +78,8 @@ enum TraktHomeRows {
 /// A Trakt row on Home: library cards and catalog cards side by side, in the list's own order.
 struct TraktHomeRow: View {
     let row: TraktHomeRowData
-    let imageURLProvider: (JellyfinItem) -> URL?
-    let onItemSelected: (JellyfinItem) -> Void
+    let imageURLProvider: (MediaItem) -> URL?
+    let onItemSelected: (MediaItem) -> Void
     let onCatalogSelected: (SeerrMedia) -> Void
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -87,7 +87,7 @@ struct TraktHomeRow: View {
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     private var leadingInset: CGFloat { metrics.rowLeading(shellPaysLeading: shellPaysLeading) }
 
-    private var ownedItems: [JellyfinItem] {
+    private var ownedItems: [MediaItem] {
         row.entries.compactMap { if case .owned(let item) = $0 { item } else { nil } }
     }
 

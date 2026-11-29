@@ -771,7 +771,7 @@ struct CatalogDetailView: View {
         switch media.mediaType {
         case .movie:
             do {
-                let item: JellyfinItem
+                let item: MediaItem
                 switch try await resolveLibraryItem(userID: userID, types: [.movie]) {
                 case .found(let found): item = found
                 case .gone:
@@ -789,7 +789,7 @@ struct CatalogDetailView: View {
             }
         case .tv:
             do {
-                let series: JellyfinItem
+                let series: MediaItem
                 switch try await resolveLibraryItem(userID: userID, types: [.series]) {
                 case .found(let found): series = found
                 case .gone:
@@ -817,7 +817,7 @@ struct CatalogDetailView: View {
     }
 
     private enum LibraryLookup {
-        case found(JellyfinItem)
+        case found(MediaItem)
         /// Proven deleted.
         case gone
         /// Not found, which is not the same as gone.

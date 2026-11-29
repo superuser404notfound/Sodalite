@@ -11,7 +11,7 @@ import SwiftUI
 /// (Sodalite#146 round 3 for the format pills, round 4 for the age rating, which is the same kind of
 /// box and kept its dots because the row could not tell the two sorts of segment apart).
 struct ItemMetadataRow: View {
-    let item: JellyfinItem
+    let item: MediaItem
     var showRuntime: Bool = true
     /// Segments appended after the built-in ones. A list rather than a closure so a caller with
     /// nothing to add adds nothing: a closure handing back an EmptyView is still a segment, and the

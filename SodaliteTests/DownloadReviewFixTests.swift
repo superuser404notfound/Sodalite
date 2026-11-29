@@ -15,8 +15,8 @@ struct DownloadReviewFixTests {
         return (DownloadManager(store: store, backend: backend, transport: transport), store, transport, root)
     }
 
-    private func movie(_ id: String) -> JellyfinItem {
-        try! JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
+    private func movie(_ id: String) -> MediaItem {
+        try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"M","Type":"Movie","RunTimeTicks":36000000000}"#.utf8))
     }
 
     private func moveIn(_ store: DownloadStore, _ tag: DownloadTaskTag) throws -> URL {

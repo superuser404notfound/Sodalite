@@ -18,7 +18,7 @@ nonisolated struct TraktIDs: Codable, Sendable, Hashable {
     }
 
     /// The ids a Jellyfin item carries, or nil when it has none Trakt understands.
-    @MainActor init?(item: JellyfinItem) {
+    @MainActor init?(item: MediaItem) {
         self.init(imdb: item.imdbID, tmdb: item.tmdbID, tvdb: item.tvdbID)
         if isEmpty { return nil }
     }

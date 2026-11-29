@@ -13,7 +13,7 @@ struct LiveZapCommitTests {
         let channel = JellyfinChannel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
                                       imageTags: nil, currentProgram: nil, userData: nil)
         return PlayerViewModel(
-            item: JellyfinItem(liveChannel: channel, program: nil),
+            item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
             playbackService: playback,
             userID: "user",

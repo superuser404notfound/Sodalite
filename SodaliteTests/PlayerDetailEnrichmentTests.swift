@@ -8,8 +8,8 @@ import Foundation
 /// trusting the caller to have requested the right fields (Sodalite#94, second cause).
 @MainActor
 struct PlayerDetailEnrichmentTests {
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     private var detailJSON: String {
@@ -71,7 +71,7 @@ struct PlayerDetailEnrichmentTests {
         var item = try decodeItem(#"{"Id":"e1","Name":"E1","Type":"Episode","RunTimeTicks":10000}"#)
         item.setResumePosition(500)
         item.applyDetailFields(from: try decodeItem(detailJSON))
-        #expect(item.userData?.playbackPositionTicks == 500)
+        #expect(item.userState?.position.jellyfinTicks == 500)
         #expect(item.chapters?.count == 2)
     }
 

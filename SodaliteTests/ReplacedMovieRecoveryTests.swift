@@ -16,19 +16,19 @@ struct ReplacedMovieRecoveryTests {
         name: String = "Blade Runner",
         year: Int? = 1982,
         tmdb: Int? = nil
-    ) throws -> JellyfinItem {
+    ) throws -> MediaItem {
         var fields = ["\"Id\":\"\(id)\"", "\"Name\":\"\(name)\"", "\"Type\":\"Movie\""]
         if let year { fields.append("\"ProductionYear\":\(year)") }
         if let tmdb { fields.append("\"ProviderIds\":{\"Tmdb\":\"\(tmdb)\"}") }
-        return try JSONDecoder().decode(JellyfinItem.self, from: Data("{\(fields.joined(separator: ","))}".utf8))
+        return try JSONDecoder().decodeJellyfinItem(from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
     /// `library` answers the `Ids=` existence probe, `searchResults` the title search, `providerMatch`
     /// the verified provider-id lookup.
     private struct Catalog: MovieCatalogQuerying {
-        var library: [JellyfinItem] = []
-        var searchResults: [JellyfinItem] = []
-        var providerMatch: JellyfinItem?
+        var library: [MediaItem] = []
+        var searchResults: [MediaItem] = []
+        var providerMatch: MediaItem?
         var idLookupFails = false
 
         func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
@@ -47,13 +47,13 @@ struct ReplacedMovieRecoveryTests {
             imdbID: String?,
             includeItemTypes: [ItemType],
             searchTerm: String?
-        ) async throws -> JellyfinItem? {
+        ) async throws -> MediaItem? {
             guard tmdbID != nil || tvdbID != nil || imdbID != nil else { return nil }
             return providerMatch
         }
     }
 
-    private func resolve(_ stale: JellyfinItem, _ catalog: Catalog) async -> JellyfinItem? {
+    private func resolve(_ stale: MediaItem, _ catalog: Catalog) async -> MediaItem? {
         await ReplacedMovieResolver(service: catalog, userID: "u").replacement(for: stale)
     }
 
@@ -113,8 +113,8 @@ struct ReplacedMovieRecoveryTests {
     // MARK: - Axis pick
 
     private struct EmptyEpisodes: EpisodeCatalogQuerying {
-        func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] { [] }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] { [] }
+        func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     }
 
     /// Without an item service (live sessions, previews) a movie simply keeps its error.
@@ -145,7 +145,7 @@ struct ReplacedMovieRecoveryTests {
         let json = """
         {"Id":"ep-old","Name":"Pilot","Type":"Episode","SeriesId":"s","SeasonId":"s1","IndexNumber":1}
         """
-        let stale = try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+        let stale = try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
         let resolved = await ReplacedItemResolver.replacement(
             for: stale,
             episodes: EmptyEpisodes(),

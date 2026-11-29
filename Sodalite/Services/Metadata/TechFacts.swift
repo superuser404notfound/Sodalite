@@ -45,7 +45,7 @@ struct TechFacts: Equatable {
 
     /// `sourceID` is the version the page is showing. Without it a multi-version item describes its
     /// first source while the viewer is looking at the one they picked, which is Sodalite#139 again.
-    static func resolve(item: JellyfinItem, sourceID: String?) -> TechFacts {
+    static func resolve(item: MediaItem, sourceID: String?) -> TechFacts {
         let streams = item.effectiveMediaStreams(id: sourceID) ?? []
         let video = streams.first { $0.type == .video }
         let audioStreams = streams.filter { $0.type == .audio }
@@ -219,7 +219,7 @@ struct TechFacts: Equatable {
     /// The server's version name carries the line where there is one. The derived specs do not
     /// repeat here, they are the fallback for a source the server never named, so the line is never
     /// blank (Sodalite#139).
-    static func versionSubtitle(for item: JellyfinItem, sourceID: String?) -> String? {
+    static func versionSubtitle(for item: MediaItem, sourceID: String?) -> String? {
         guard VersionSelection.isOffered(for: item),
               let source = item.effectiveMediaSource(id: sourceID) else { return nil }
         let name = source.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

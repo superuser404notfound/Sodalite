@@ -8,7 +8,7 @@ enum MediaCardStyle: Sendable {
 }
 
 struct MediaCard: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let imageURL: URL?
     /// Tried when `imageURL` is nil or fails (e.g. series Thumb to backdrop/episode still for Continue Watching).
     let fallbackURL: URL?
@@ -46,7 +46,7 @@ struct MediaCard: View {
     private var cardHeight: CGFloat { cardSize.height }
 
     init(
-        item: JellyfinItem,
+        item: MediaItem,
         imageURL: URL?,
         fallbackURL: URL? = nil,
         style: MediaCardStyle = .poster,

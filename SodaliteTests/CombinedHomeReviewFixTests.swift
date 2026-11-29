@@ -10,14 +10,14 @@ struct CombinedHomeReviewFixTests {
         var libraries: [MediaLibrary] = []
         var librariesDelay: Duration = .zero
         var librariesFail = false
-        var latest: [JellyfinItem] = []
+        var latest: [MediaItem] = []
         var latestCalls = 0
         func getLibraries(userID: String) async throws -> [MediaLibrary] {
             if librariesDelay > .zero { try? await Task.sleep(for: librariesDelay) }
             if librariesFail { throw URLError(.timedOut) }
             return libraries
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [JellyfinItem] {
+        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             latestCalls += 1
             return latest
         }
@@ -106,9 +106,9 @@ struct CombinedHomeReviewFixTests {
     /// I5: two servers whose library ids collide (same path, same hash) feed one merged row.
     @Test func collidingLibraryIdsMergeIntoOneRow() async throws {
         let a = SlowLibrary(); a.libraries = [library("same", "Movies")]
-        a.latest = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"a1","Name":"a1","Type":"Movie","ServerId":"x"}"#.utf8))]
+        a.latest = [try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"a1","Name":"a1","Type":"Movie","ServerId":"x"}"#.utf8))]
         let b = SlowLibrary(); b.libraries = [library("same", "Movies")]
-        b.latest = [try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"b1","Name":"b1","Type":"Movie","ServerId":"y"}"#.utf8))]
+        b.latest = [try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"b1","Name":"b1","Type":"Movie","ServerId":"y"}"#.utf8))]
         let vm = model(a, b)
         await vm.loadContent()
         let config = HomeRowConfig(type: .libraryLatest, isEnabled: true, sortOrder: 0, libraryID: "same", libraryName: "Movies", collectionType: "movies")

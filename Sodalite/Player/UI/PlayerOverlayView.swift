@@ -445,7 +445,7 @@ struct PlayerOverlayView: View {
         #endif
     }
 
-    private func nextEpisodeOverlay(_ episode: JellyfinItem) -> some View {
+    private func nextEpisodeOverlay(_ episode: MediaItem) -> some View {
         // Absolute scene-screen `.position(x:,y:)` instead of frame/alignment anchors: at end-of-playback playNextEpisode tears down AVKit chrome, collapsing the SwiftUI parent's frame for ~100 ms, so any alignment-based anchor recomputes against the shrunken parent and drifts the prompt mid-screen. Scene-derived screen (not deprecated UIScreen.main); 1080p fallback is the impossible no-scene case.
         let screen = UIApplication.shared.connectedScenes
             .lazy.compactMap { $0 as? UIWindowScene }
@@ -483,7 +483,7 @@ struct PlayerOverlayView: View {
     }
 
     @ViewBuilder
-    private func nextEpisodePillButton(for episode: JellyfinItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> some View {
+    private func nextEpisodePillButton(for episode: MediaItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> some View {
         let pill = NextEpisodePill(
             title: nextEpisodeLabel(for: episode),
             metadata: nextEpisodeMetadata(for: episode),
@@ -505,7 +505,7 @@ struct PlayerOverlayView: View {
     }
 
     /// Episodes show "Next Episode"; a movie reached via a shuffle queue shows "Up Next".
-    private func nextEpisodeLabel(for episode: JellyfinItem) -> String {
+    private func nextEpisodeLabel(for episode: MediaItem) -> String {
         episode.kind == .episode
             ? String(localized: "player.nextEpisode", defaultValue: "Next Episode")
             : String(localized: "player.upNext", defaultValue: "Up Next")
@@ -514,7 +514,7 @@ struct PlayerOverlayView: View {
     /// The line above the pill. Kept out of the pill so the pill stays one width per tier: in the
     /// label this would be the only part that varies per episode, and a long title runs to twice the
     /// width of the card this replaces. Naturally just the title for a movie, which has no S/E token.
-    private func nextEpisodeMetadata(for episode: JellyfinItem) -> String? {
+    private func nextEpisodeMetadata(for episode: MediaItem) -> String? {
         let token = EpisodeMetadataFormatter.seasonEpisode(
             season: episode.parentIndexNumber, episode: episode.indexNumber)
         let name = viewModel.spoilerPolicy.visibleTitle(of: episode) ?? ""
@@ -522,7 +522,7 @@ struct PlayerOverlayView: View {
         return token.isEmpty ? name : "\(token) · \(name)"
     }
 
-    private func episodeThumbnailURL(for item: JellyfinItem) -> URL? {
+    private func episodeThumbnailURL(for item: MediaItem) -> URL? {
         guard let baseURL = viewModel.playbackService.baseURL else { return nil }
         return PlayerArtwork.episodeThumbnailURL(for: item, baseURL: baseURL)
     }

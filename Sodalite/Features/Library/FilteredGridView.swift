@@ -31,17 +31,17 @@ struct FilteredGridView: View {
     /// The item's own server in a combined Home, the active one otherwise (Sodalite#85).
     private var session: ServerSession { serverSessionOverride ?? dependencies.sessionRegistry.active }
     private var sessionUserID: String? { session.isActive ? appState.activeUser?.id : session.userID }
-    @State private var items: [JellyfinItem]
+    @State private var items: [MediaItem]
     @State private var isLoading: Bool
-    @State private var selectedItem: JellyfinItem?
+    @State private var selectedItem: MediaItem?
     /// How `selectedItem` opens: a card's Play opens its detail page straight into the player.
     @State private var selectedPlays = false
     @State private var selectedPlaysFromBeginning = false
     /// A folder tapped in a folder-browsed library; opens its own grid one level down (Sodalite#180).
-    @State private var selectedFolder: JellyfinItem?
+    @State private var selectedFolder: MediaItem?
     @State private var showPlayer = false
-    @State private var playItem: JellyfinItem?
-    @State private var playQueue: [JellyfinItem] = []
+    @State private var playItem: MediaItem?
+    @State private var playQueue: [MediaItem] = []
     @State private var watchFilter: WatchStatusFilter = .all
     /// Hydrated from LibrarySortStore in init, not .task: the cache hydration below depends on it (a
     /// non-default sort must not paint the cached default order), and .task runs a frame too late.
@@ -142,7 +142,7 @@ struct FilteredGridView: View {
     }
     /// `style` is read once per body by the caller: `cardStyle` walks 60 items, and calling it per
     /// cell made every focus move cost a few thousand style lookups (BRW-209).
-    private func gridImageURL(for item: JellyfinItem, style: MediaCardStyle) -> URL? {
+    private func gridImageURL(for item: MediaItem, style: MediaCardStyle) -> URL? {
         if browsesFolders { return dependencies.artworkService.folderBrowseArtworkURL(for: item) }
         return dependencies.artworkService.posterURL(for: item, maxWidth: ArtworkShape.imageWidth(for: style))
     }
@@ -675,7 +675,7 @@ struct FilteredGridView: View {
         usesSparseGrid ? store.visibleIndices.isEmpty : items.isEmpty
     }
 
-    private func open(_ item: JellyfinItem) {
+    private func open(_ item: MediaItem) {
         if item.kind == .folder {
             selectedFolder = item
         } else {
@@ -719,7 +719,7 @@ struct FilteredGridView: View {
     }
 
     /// Phase-1 (studio match), kept separate from `items` so the augment refresh rebuilds the merged grid without re-running the studio query.
-    @State private var studioItems: [JellyfinItem] = []
+    @State private var studioItems: [MediaItem] = []
 
     /// The resolved TMDB watch-provider augment (phase 2), reused on a reappear instead of
     /// re-running the 10 000-item scan (Sodalite#68, the biggest request the app makes) and the
@@ -727,7 +727,7 @@ struct FilteredGridView: View {
     /// this grid's own navigationDestination re-fires `.task(id: reloadKey)` with an unchanged key
     /// (the same quirk HomeView.swift:24 documents against), and the augment does not change between
     /// two detail visits, or across a sort change: only the watch filter narrows it.
-    @State private var cachedPhase2Items: [JellyfinItem] = []
+    @State private var cachedPhase2Items: [MediaItem] = []
     /// The narrowing `cachedPhase2Items` was resolved under; nil until the first resolve lands.
     @State private var phase2CacheFilter: Phase2Filter?
 
@@ -856,15 +856,15 @@ struct FilteredGridView: View {
 
     /// Narrowing the server cannot express. On the sparse grid the same rule hides a slot instead
     /// (`SparseGridStore` keeps the server's count).
-    private func isHiddenItem(_ item: JellyfinItem) -> Bool {
+    private func isHiddenItem(_ item: MediaItem) -> Bool {
         Self.hides(item, audioPlaylists: hidesAudioPlaylists, virtualItems: hidesVirtualItems)
     }
 
-    private static func hides(_ item: JellyfinItem, audioPlaylists: Bool, virtualItems: Bool) -> Bool {
+    private static func hides(_ item: MediaItem, audioPlaylists: Bool, virtualItems: Bool) -> Bool {
         (audioPlaylists && item.isAudioPlaylist) || (virtualItems && item.isVirtual)
     }
 
-    private func browsable(_ items: [JellyfinItem]) -> [JellyfinItem] {
+    private func browsable(_ items: [MediaItem]) -> [MediaItem] {
         items.filter { !isHiddenItem($0) }
     }
 
@@ -957,8 +957,8 @@ struct FilteredGridView: View {
         }
 
         let phase1Response: JellyfinItemsResponse?
-        let allItems: [JellyfinItem]?
-        var combinedTmdbMap: [String: JellyfinItem]?
+        let allItems: [MediaItem]?
+        var combinedTmdbMap: [String: MediaItem]?
         if isMerged, let sources, smartProviderID != nil {
             // A combined Home's provider tile: both phases from every server (Sodalite#85).
             let libraryQuery = ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.itemState)
@@ -987,7 +987,7 @@ struct FilteredGridView: View {
                 )
             }()
 
-            async let allLibraryTask: [JellyfinItem]? = { [narrowedScan] in
+            async let allLibraryTask: [MediaItem]? = { [narrowedScan] in
                 guard smartProviderID != nil, !reusePhase2 else { return [] }
                 guard let narrowedScan else { return [] }
                 // Fetch the whole library in one shot, not per-id AnyProviderIdEquals lookups: robust against Jellyfin version quirks and amortised across every TMDB id.
@@ -1012,7 +1012,7 @@ struct FilteredGridView: View {
         let phase1 = browsable(phase1Response.items)
         studioItems = phase1
 
-        var tmdbMap: [String: JellyfinItem] = combinedTmdbMap ?? [:]
+        var tmdbMap: [String: MediaItem] = combinedTmdbMap ?? [:]
         if combinedTmdbMap == nil {
             tmdbMap = ProviderMatchMerging.tmdbMap(allItems ?? [])
         }
@@ -1069,7 +1069,7 @@ struct FilteredGridView: View {
         isMerged && smartProviderID == nil && mergedGrid.hasMore
     }
 
-    private func loadMoreIfNeeded(after item: JellyfinItem) {
+    private func loadMoreIfNeeded(after item: MediaItem) {
         guard canLoadMore, !isLoadingMore, !isLoading else { return }
         // Trigger within the last two rows so the next page lands before focus reaches the edge.
         guard let index = items.firstIndex(where: { $0.originKey == item.originKey }),
@@ -1093,7 +1093,7 @@ struct FilteredGridView: View {
     private func refreshWatchProviderAugment(
         providerID: Int,
         region: String,
-        tmdbMap: [String: JellyfinItem],
+        tmdbMap: [String: MediaItem],
         generation: Int,
         isWatchFiltered: Bool
     ) async {
@@ -1151,8 +1151,8 @@ struct GridCardButtonStyle: ButtonStyle {
 private struct GridBadgeEnrichment: ViewModifier {
     let sparse: Bool
     let revision: Int
-    let sparseItems: () -> [JellyfinItem]
-    let items: [JellyfinItem]
+    let sparseItems: () -> [MediaItem]
+    let items: [MediaItem]
 
     func body(content: Content) -> some View {
         if sparse {

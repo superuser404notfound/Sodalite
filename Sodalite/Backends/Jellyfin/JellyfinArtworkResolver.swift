@@ -75,37 +75,6 @@ nonisolated enum JellyfinArtworkResolver {
     }
 }
 
-extension JellyfinItem {
-    /// What `ImageTags` and the borrowed tags describe. Parent backdrops are addressed through the
-    /// series, so without a series id there are none, as before.
-    var artwork: ArtworkSet {
-        let tags = imageTags
-        return ArtworkSet(
-            primary: tags?.primary.map { .item(id: id, slot: .primary, index: nil, tag: $0) },
-            backdrops: (backdropImageTags ?? []).enumerated().map {
-                .item(id: id, slot: .backdrop, index: $0.offset, tag: $0.element)
-            },
-            thumb: tags?.thumb.map { .item(id: id, slot: .thumb, index: nil, tag: $0) },
-            logo: tags?.logo.map { .item(id: id, slot: .logo, index: nil, tag: $0) },
-            banner: tags?.banner.map { .item(id: id, slot: .banner, index: nil, tag: $0) },
-            parentBackdrops: seriesId.map { seriesID in
-                (parentBackdropImageTags ?? []).enumerated().map {
-                    .item(id: seriesID, slot: .backdrop, index: $0.offset, tag: $0.element)
-                }
-            } ?? [],
-            seriesPrimary: seriesId.flatMap { seriesID in
-                seriesPrimaryImageTag.map { .item(id: seriesID, slot: .primary, index: nil, tag: $0) }
-            },
-            albumPrimary: albumId.flatMap { albumID in
-                albumPrimaryImageTag.map { .item(id: albumID, slot: .primary, index: nil, tag: $0) }
-            }
-        )
-    }
-
-    /// False for an item built without `ImageTags` (a series stub), where "no logo" is not known yet.
-    var reportsImages: Bool { imageTags != nil }
-}
-
 extension MediaLibrary {
     /// A library as a Jellyfin user view describes it.
     init(id: String, name: String, collectionType: String?, artwork: ArtworkSet = ArtworkSet(), serverID: String? = nil) {
@@ -122,7 +91,7 @@ extension MediaLibrary {
     }
 
     /// A user view off `/UserViews`, which answers with items.
-    init(view item: JellyfinItem) {
+    init(view item: JellyfinItemDTO) {
         self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
     }
 }

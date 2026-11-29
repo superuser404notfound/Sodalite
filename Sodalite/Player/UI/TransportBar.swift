@@ -57,10 +57,10 @@ struct TransportBar: View {
     /// not stop when the transport opens, so it has to stay visible somewhere.
     let nextEpisodeCountdownProgress: Double?
     /// Current season's episodes; button suppressed when count <= 1.
-    let seasonEpisodes: [JellyfinItem]
+    let seasonEpisodes: [MediaItem]
     let activeEpisodeID: String?
     /// Resolves an episode row thumbnail URL; a closure so the view stays unaware of the service layer.
-    let episodeImageURL: (JellyfinItem) -> URL?
+    let episodeImageURL: (MediaItem) -> URL?
     /// Source-container chapters (sorted by start); button suppressed when count <= 1.
     let chapters: [ChapterInfo]
     /// Total runtime in seconds, used to position chapter ticks on the progress bar.
@@ -448,7 +448,7 @@ struct TransportBar: View {
     }
 
     /// "E5 · Title": the dropdown lists one season, so the season number is implied by the row above it.
-    private func episodeRowTitle(for episode: JellyfinItem) -> String {
+    private func episodeRowTitle(for episode: MediaItem) -> String {
         let label = EpisodeMetadataFormatter.label(season: nil, episode: episode.indexNumber,
                                                    title: viewModel.spoilerPolicy.visibleTitle(of: episode))
         return label.isEmpty ? viewModel.spoilerPolicy.displayName(of: episode) : label
@@ -828,7 +828,7 @@ struct TransportBar: View {
 // MARK: - Title Overlay
 
 struct PlayerTitleOverlay: View {
-    let item: JellyfinItem
+    let item: MediaItem
     let spoilerPolicy: SpoilerPolicy
 
     var body: some View {

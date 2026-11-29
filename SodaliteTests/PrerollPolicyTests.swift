@@ -47,7 +47,7 @@ struct PrerollPolicyTests {
 
     @Test("the server's order stays, the main item and repeats go")
     func playableKeepsOrder() {
-        let intros = ["b", "a", "m1", "a", ""].map { JellyfinItem(seriesStub: $0, name: $0) }
+        let intros = ["b", "a", "m1", "a", ""].map { MediaItem(seriesStub: $0, name: $0) }
         #expect(PrerollPolicy.playable(intros, mainItemID: "m1").map(\.id) == ["b", "a"])
     }
 }

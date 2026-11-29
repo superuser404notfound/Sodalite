@@ -3,15 +3,15 @@ import Foundation
 /// The smart-provider grid of a combined Home: every server's studio match and TMDB map, joined
 /// (Sodalite#85). Complete by construction, like the single-server grid.
 enum CombinedProviderMatch {
-    nonisolated static func unionTmdbMaps(_ maps: [[String: JellyfinItem]]) -> [String: JellyfinItem] {
-        var union: [String: JellyfinItem] = [:]
+    nonisolated static func unionTmdbMaps(_ maps: [[String: MediaItem]]) -> [String: MediaItem] {
+        var union: [String: MediaItem] = [:]
         for map in maps {
             union.merge(map) { first, _ in first }
         }
         return union
     }
 
-    nonisolated static func mergeStudioMatches(_ lists: [[JellyfinItem]]) -> [JellyfinItem] {
+    nonisolated static func mergeStudioMatches(_ lists: [[MediaItem]]) -> [MediaItem] {
         HomeMerger.merge(lists, type: .allMovies, mergedContinueWatching: false, limit: .max)
     }
 
@@ -27,7 +27,7 @@ enum CombinedProviderMatch {
         libraryQuery: ItemQuery?,
         studioDeadline: Duration,
         scanDeadline: Duration
-    ) async -> (phase1: JellyfinItemsResponse?, allItems: [JellyfinItem]?, tmdbMap: [String: JellyfinItem], complete: Bool) {
+    ) async -> (phase1: JellyfinItemsResponse?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
         await fetch(
             sources: sources,
             studioQuery: { _ in studioQuery },
@@ -45,18 +45,18 @@ enum CombinedProviderMatch {
         libraryQuery: ((HomeSource) -> ItemQuery?)?,
         studioDeadline: Duration,
         scanDeadline: Duration
-    ) async -> (phase1: JellyfinItemsResponse?, allItems: [JellyfinItem]?, tmdbMap: [String: JellyfinItem], complete: Bool) {
-        typealias Answer = (studio: [JellyfinItem]?, library: [JellyfinItem]?)
+    ) async -> (phase1: JellyfinItemsResponse?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
+        typealias Answer = (studio: [MediaItem]?, library: [MediaItem]?)
         var answers: [Int: Answer] = [:]
         await withTaskGroup(of: (Int, Answer).self) { group in
             for (index, source) in sources.enumerated() {
                 let studioQuery = studioQuery(source)
                 let libraryQuery = libraryQuery?(source)
-                let studio: @MainActor @Sendable () async -> [JellyfinItem]? = {
+                let studio: @MainActor @Sendable () async -> [MediaItem]? = {
                     guard let studioQuery else { return [] }
                     return try? await source.libraryService.getItems(userID: source.userID, query: studioQuery).items
                 }
-                let library: @MainActor @Sendable () async -> [JellyfinItem]? = {
+                let library: @MainActor @Sendable () async -> [MediaItem]? = {
                     guard let libraryQuery else { return [] }
                     return try? await source.libraryService.getItems(userID: source.userID, query: libraryQuery).items
                 }
@@ -69,15 +69,15 @@ enum CombinedProviderMatch {
             }
             for await (index, answer) in group { answers[index] = answer }
         }
-        var studioLists: [[JellyfinItem]] = []
-        var maps: [[String: JellyfinItem]] = []
-        var allItems: [JellyfinItem] = []
+        var studioLists: [[MediaItem]] = []
+        var maps: [[String: MediaItem]] = []
+        var allItems: [MediaItem] = []
         var phase1Failed = false
         var libraryFailed = false
         var complete = true
         for (index, source) in sources.enumerated() {
             let answer = answers[index] ?? (nil, nil)
-            let stamp = { (item: JellyfinItem) -> JellyfinItem in
+            let stamp = { (item: MediaItem) -> MediaItem in
                 var stamped = item
                 if stamped.serverID == nil { stamped.serverID = source.serverID }
                 return stamped
@@ -113,7 +113,7 @@ extension CombinedProviderMatch {
     /// `ProviderMatchMerging.merge`, plus the cross-server dedupe it cannot do: its id check misses
     /// the same title on two servers, which arrives once from the studio match and once from the
     /// TMDB map.
-    nonisolated static func mergePhases(phase1: [JellyfinItem], phase2: [JellyfinItem]) -> [JellyfinItem] {
+    nonisolated static func mergePhases(phase1: [MediaItem], phase2: [MediaItem]) -> [MediaItem] {
         var seen = Set<String>()
         return ProviderMatchMerging.merge(phase1: phase1, phase2: phase2).filter { item in
             guard let key = HomeMerger.dedupeKey(item) else { return true }

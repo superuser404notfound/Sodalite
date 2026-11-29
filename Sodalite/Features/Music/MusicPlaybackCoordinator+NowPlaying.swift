@@ -36,7 +36,7 @@ extension MusicPlaybackCoordinator {
     }
 
     /// Title/artist/album/mediaType + a GUARANTEED-valid artwork. Elapsed, rate and duration come from the engine.
-    private func baseNowPlayingDict(for item: JellyfinItem) -> [String: Any] {
+    private func baseNowPlayingDict(for item: MediaItem) -> [String: Any] {
         var info: [String: Any] = [:]
         info[MPMediaItemPropertyTitle] = item.name
         info[MPMediaItemPropertyArtist] = item.trackArtistLine ?? ""
@@ -91,7 +91,7 @@ extension MusicPlaybackCoordinator {
 
     /// Resolve album-art URL (album image, track primary fallback), load off the main actor, merge
     /// into the live dictionary guarding against a track change mid-load. Caches so refreshes keep it.
-    private func loadArtwork(for item: JellyfinItem) {
+    private func loadArtwork(for item: MediaItem) {
         let itemID = item.id
         nowPlayingArtworkItemID = itemID
 

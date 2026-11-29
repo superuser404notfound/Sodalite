@@ -13,7 +13,7 @@ import UIKit
 /// child-VC press handlers / .onExitCommand never fire).
 struct PlayerLauncher: UIViewControllerRepresentable {
     @Binding var isPresented: Bool
-    let item: JellyfinItem?
+    let item: MediaItem?
     let startFromBeginning: Bool
     let playbackService: JellyfinPlaybackServiceProtocol
     /// Lets a session whose movie was replaced under it (a Radarr upgrade rewrites the file, so Jellyfin
@@ -33,7 +33,7 @@ struct PlayerLauncher: UIViewControllerRepresentable {
     /// Sodalite#250: the tracks picked on the detail page; nil leaves them to the automatic path.
     var launchTrackPick: LaunchTrackPick?
     /// Shuffle / play queue; empty = single-item playback.
-    var playQueue: [JellyfinItem] = []
+    var playQueue: [MediaItem] = []
     /// Sodalite#81: the downloaded file to play instead of the server's; nil streams.
     var localDownload: DownloadedItem?
     /// Where a local session writes its progress, and where the next downloaded episode is looked up.

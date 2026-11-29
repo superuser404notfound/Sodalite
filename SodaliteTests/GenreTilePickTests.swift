@@ -8,10 +8,10 @@ struct GenreTilePickTests {
         try JSONDecoder().decode(NamedItem.self, from: Data(#"{"Id":"\#(id)","Name":"\#(name)"}"#.utf8))
     }
 
-    private func item(_ id: String, genres: [String]?) throws -> JellyfinItem {
+    private func item(_ id: String, genres: [String]?) throws -> MediaItem {
         var json: [String: Any] = ["Id": id, "Name": id, "Type": "Movie"]
         if let genres { json["Genres"] = genres }
-        return try JSONDecoder().decode(JellyfinItem.self, from: JSONSerialization.data(withJSONObject: json))
+        return try JSONDecoder().decodeJellyfinItem(from: JSONSerialization.data(withJSONObject: json))
     }
 
     @Test func fieldsAddGenresOnce() {

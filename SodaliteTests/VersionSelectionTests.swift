@@ -28,8 +28,8 @@ struct VersionSelectionTests {
      ]}
     """#
 
-    private func decode(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     // MARK: - The default

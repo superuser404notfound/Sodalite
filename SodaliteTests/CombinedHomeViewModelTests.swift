@@ -47,7 +47,7 @@ struct CombinedHomeViewModelTests {
             libraryService: lib,
             imageService: ArtworkService(endpoint: { $0 == "b" ? (URL(string: "http://b.lan")!, "t") : (URL(string: "http://a.lan")!, "t") }),
             userID: "u", serverID: "a")
-        let episode = try JSONDecoder().decode(JellyfinItem.self, from: Data(
+        let episode = try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"e","Name":"e","Type":"Episode","SeriesId":"s","ServerId":"b"}"#.utf8))
         let url = model.imageURL(for: episode, rowType: .continueWatching, cwImage: .thumb)
         #expect(url?.host == "b.lan")

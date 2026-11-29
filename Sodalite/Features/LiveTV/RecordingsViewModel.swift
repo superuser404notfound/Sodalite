@@ -4,7 +4,7 @@ import Observation
 @Observable
 @MainActor
 final class RecordingsViewModel {
-    private(set) var recordings: [JellyfinItem] = []
+    private(set) var recordings: [MediaItem] = []
     private(set) var timers: [LiveTvTimer] = []
     private(set) var seriesTimers: [LiveTvSeriesTimer] = []
     /// Ids the server reports currently being written (IsInProgress=true). Drives the "Läuft" badge;
@@ -13,7 +13,7 @@ final class RecordingsViewModel {
     private(set) var isLoading = false
     var errorMessage: String?
 
-    func isInProgress(_ item: JellyfinItem) -> Bool {
+    func isInProgress(_ item: MediaItem) -> Bool {
         inProgressIDs.contains(item.id)
     }
 
@@ -56,7 +56,7 @@ final class RecordingsViewModel {
         timers.sort { ($0.startDate ?? .distantFuture) < ($1.startDate ?? .distantFuture) }
     }
 
-    func deleteRecording(_ item: JellyfinItem) async {
+    func deleteRecording(_ item: MediaItem) async {
         do {
             try await itemService.deleteItem(itemID: item.id)
             recordings.removeAll { $0.id == item.id }

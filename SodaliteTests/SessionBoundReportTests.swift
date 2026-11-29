@@ -7,10 +7,9 @@ import Testing
 @Suite("Session-bound reports", .serialized)
 @MainActor
 struct SessionBoundReportTests {
-    private func track(_ id: String, serverID: String? = nil) throws -> JellyfinItem {
+    private func track(_ id: String, serverID: String? = nil) throws -> MediaItem {
         let server = serverID.map { #","ServerId":"\#($0)""# } ?? ""
-        return try JSONDecoder().decode(
-            JellyfinItem.self,
+        return try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Audio"\#(server)}"#.utf8)
         )
     }
@@ -213,7 +212,7 @@ struct SessionBoundReportTests {
                                      mediaSourceID: "src", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: t0)
             m.transition(to: .downloading)
             m.transition(to: .complete)
-            let item = try JSONDecoder().decode(JellyfinItem.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8))
+            let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"X","Name":"x","Type":"Movie"}"#.utf8))
             let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src"}"#.utf8))
             try store.create(m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }

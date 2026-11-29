@@ -45,8 +45,8 @@ struct LibraryLayoutHomeTests {
         #expect(model.plannedRows(from: configs).map(\.id) == ["libraryLatest:1"])
     }
 
-    private func item(_ id: String, _ name: String, server: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(
+    private func item(_ id: String, _ name: String, server: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(
             #"{"Id":"\#(id)","Name":"\#(name)","Type":"BoxSet","ServerId":"\#(server)"}"#.utf8))
     }
 

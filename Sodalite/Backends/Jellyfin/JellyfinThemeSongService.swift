@@ -19,7 +19,7 @@ final class JellyfinThemeSongService: JellyfinThemeSongServiceProtocol {
     func themeSong(userID: String, itemID: String) async throws -> ThemeSongTarget? {
         let response = try await client.request(
             endpoint: JellyfinEndpoint.themeSongs(userID: userID, itemID: itemID),
-            responseType: JellyfinItemsResponse.self
+            responseType: JellyfinItemsResponseDTO.self
         )
         guard let song = response.items.first,
               let url = Self.streamURL(songID: song.id, userID: userID, client: client) else { return nil }

@@ -210,7 +210,7 @@ extension DependencyContainer {
 
     /// The service and user an album's or a track's own server answers with; the active profile's
     /// for an item without a server stamp. A server without music gets no user, so nothing is asked.
-    func musicRoute(for item: JellyfinItem) -> (service: JellyfinMusicServiceProtocol, userID: String?) {
+    func musicRoute(for item: MediaItem) -> (service: JellyfinMusicServiceProtocol, userID: String?) {
         let session = sessionRegistry.session(for: item)
         if session.isActive { return (jellyfinMusicService, activeUserID) }
         guard let music = session.backend.music else { return (jellyfinMusicService, nil) }
@@ -218,7 +218,7 @@ extension DependencyContainer {
     }
 
     /// What the server an item came from can do (Sodalite#51).
-    func capabilities(for item: JellyfinItem) -> BackendCapabilities {
+    func capabilities(for item: MediaItem) -> BackendCapabilities {
         sessionRegistry.session(forServerID: item.serverID).capabilities
     }
 

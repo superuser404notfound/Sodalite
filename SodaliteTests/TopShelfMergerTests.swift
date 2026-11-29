@@ -17,8 +17,8 @@ struct TopShelfMergerTests {
                        server: server)
     }
 
-    private func home(_ lists: [[Fixture]]) throws -> [[JellyfinItem]] {
-        try lists.map { try $0.map { try JSONDecoder().decode(JellyfinItem.self, from: Data($0.json.utf8)) } }
+    private func home(_ lists: [[Fixture]]) throws -> [[MediaItem]] {
+        try lists.map { try $0.map { try JSONDecoder().decodeJellyfinItem(from: Data($0.json.utf8)) } }
     }
 
     private func shelf(_ lists: [[Fixture]]) throws -> [[TopShelfItem]] {
@@ -34,7 +34,7 @@ struct TopShelfMergerTests {
         #""UserData":{"LastPlayedDate":"\#(date)","PlaybackPositionTicks":\#(ticks)}"#
     }
 
-    private func origin(_ items: [JellyfinItem]) -> [String] { items.map { "\($0.id)@\($0.serverID ?? "")" } }
+    private func origin(_ items: [MediaItem]) -> [String] { items.map { "\($0.id)@\($0.serverID ?? "")" } }
     private func origin(_ items: [TopShelfItem], active: String) -> [String] {
         items.map { "\($0.id)@\($0.sourceServerID ?? active)" }
     }

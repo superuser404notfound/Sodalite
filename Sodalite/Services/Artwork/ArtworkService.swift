@@ -30,27 +30,27 @@ final class ArtworkService {
         url(.item(id: itemID, slot: slot, index: nil, tag: tag), serverID: serverID, maxWidth: maxWidth, maxHeight: maxHeight)
     }
 
-    func backdropURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
+    func backdropURL(for item: MediaItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
         let art = item.artwork
         return url(art.backdrops.first ?? art.parentBackdrops.first, serverID: item.serverID, maxWidth: maxWidth)
     }
 
     /// Sodalite#50. Skips the item's own backdrop and goes straight to the parent series, so a
     /// veiled episode cannot paint its own art full bleed behind the whole screen.
-    func parentBackdropURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
+    func parentBackdropURL(for item: MediaItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
         url(item.artwork.parentBackdrops.first, serverID: item.serverID, maxWidth: maxWidth)
     }
 
     /// Sodalite#66. Show-level art only: the series backdrop, else the series poster. Never the
     /// item's own still or backdrop, so a veiled episode can be painted unblurred wherever the
     /// user asked for show art (Continue Watching set to Backdrop or Thumb).
-    func seriesArtworkURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
+    func seriesArtworkURL(for item: MediaItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
         let art = item.artwork
         return url(art.parentBackdrops.first ?? art.seriesPrimary, serverID: item.serverID, maxWidth: maxWidth)
     }
 
     /// Episode thumbnail fallback chain: own primary, own thumb, own backdrop, series backdrop, series poster.
-    func episodeThumbnailURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
+    func episodeThumbnailURL(for item: MediaItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
         let art = item.artwork
         let ref = art.primary ?? art.thumb ?? art.backdrops.first ?? art.parentBackdrops.first
             ?? (item.kind == .episode ? art.seriesPrimary : nil)
@@ -60,7 +60,7 @@ final class ArtworkService {
     /// 16:9 card art in a folder-browsed library (Sodalite#180). A video's own primary is already its
     /// still; a folder's primary is usually a portrait or a square channel avatar, so its thumb and
     /// backdrop go first and the primary is the last resort.
-    func folderBrowseArtworkURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
+    func folderBrowseArtworkURL(for item: MediaItem, maxWidth: Int = ImageWidth.wideCard) -> URL? {
         guard item.kind == .folder else { return episodeThumbnailURL(for: item, maxWidth: maxWidth) }
         let art = item.artwork
         if let ref = art.thumb ?? art.backdrops.first {
@@ -69,14 +69,14 @@ final class ArtworkService {
         return posterURL(for: item, maxWidth: maxWidth)
     }
 
-    func posterURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.card) -> URL? {
+    func posterURL(for item: MediaItem, maxWidth: Int = ImageWidth.card) -> URL? {
         let art = item.artwork
         return url(art.primary ?? (item.kind == .episode ? art.seriesPrimary : nil),
                    serverID: item.serverID, maxWidth: maxWidth)
     }
 
     /// Music cover: album primary image else the item's own poster.
-    func musicCoverURL(for item: JellyfinItem, maxWidth: Int = ImageWidth.card) -> URL? {
+    func musicCoverURL(for item: MediaItem, maxWidth: Int = ImageWidth.card) -> URL? {
         if let album = item.artwork.albumPrimary {
             return url(album, serverID: item.serverID, maxWidth: maxWidth)
         }

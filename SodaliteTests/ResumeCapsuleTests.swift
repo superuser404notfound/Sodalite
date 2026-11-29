@@ -17,8 +17,8 @@ struct ResumeCapsuleTests {
     /// The Appearance setting is a switch, not a slider: normal cards or large ones.
     private let scales: [CGFloat] = [1.0, AppearancePreferences.largeCardScale]
 
-    private func decodeItem(_ json: String) throws -> JellyfinItem {
-        try JSONDecoder().decode(JellyfinItem.self, from: Data(json.utf8))
+    private func decodeItem(_ json: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
     // MARK: - Geometry
@@ -121,8 +121,8 @@ struct ResumeCapsuleTests {
     @Test func aFinishedItemDrawsNothing() throws {
         var item = try decodeItem(#"{"Id":"m","Name":"M","Type":"Movie","RunTimeTicks":1000}"#)
         item.setResumePosition(1000)
-        #expect(item.userData?.played == true)
-        #expect(item.userData?.playedPercentage == 100)
+        #expect(item.userState?.played == true)
+        #expect(item.userState?.playedPercentage == 100)
         #expect(ResumeIndicator.fraction(playedPercentage: item.userState?.playedPercentage,
                                          position: item.userState?.position) == nil)
     }
@@ -139,8 +139,8 @@ struct ResumeCapsuleTests {
     /// capsule for the share of its episodes watched (Sodalite#135).
     @Test func aContainerDrawsNothing() throws {
         let series = try decodeItem(#"{"Id":"s","Name":"S","Type":"Series","UserData":{"PlayedPercentage":85,"Played":false}}"#)
-        #expect(series.userData?.playedPercentage == 85)
-        #expect(series.userData?.playbackPositionTicks == nil)
+        #expect(series.userState?.playedPercentage == 85)
+        #expect(series.userState?.position == .zero)
         #expect(ResumeIndicator.fraction(playedPercentage: series.userState?.playedPercentage,
                                          position: series.userState?.position) == nil)
     }
@@ -216,7 +216,7 @@ struct ResumeCapsuleTests {
         {"Id":"a","Name":"A","Type":"MusicAlbum","RunTimeTicks":24000000000,
          "UserData":{"PlayedPercentage":60}}
         """#)
-        #expect(album.userData?.playedPercentage == 60)
+        #expect(album.userState?.playedPercentage == 60)
         #expect(album.resumeRemaining == nil)
     }
 
