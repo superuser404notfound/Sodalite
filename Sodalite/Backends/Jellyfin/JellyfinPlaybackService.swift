@@ -390,8 +390,10 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
         return components?.url
     }
 
+    /// nil until the address proved itself: a TranscodingUrl carries the server's `ApiKey`, and the
+    /// tuner file URL built on top of it our token (audit NET-201).
     func buildTranscodeURL(relativePath: String) -> URL? {
-        guard let baseURL = client.baseURL else { return nil }
+        guard let baseURL = client.verifiedBaseURL else { return nil }
         return JellyfinPlaybackRoute.spliced(relativePath: relativePath, onto: baseURL)
     }
 

@@ -204,6 +204,24 @@ struct PlaybackOfferMappingTests {
 
         gate.reset()
         #expect(service.route(for: direct) == nil)
+
+        // A transcode path carries the server's ApiKey, and the tuner file URL our token, so both
+        // wait for the proof like the direct routes.
+        let transcode = try source(#"{"Id":"src9","TranscodingUrl":"/videos/x/master.m3u8?ApiKey=srv"}"#)
+        let tunerPath = "http://10.0.0.5:8096/LiveTv/LiveStreamFiles/abc/stream.ts"
+        #expect(service.route(for: transcode) == nil)
+        #expect(service.transcodeURL(for: transcode) == nil)
+        #expect(service.buildLiveStreamFileURL(sourcePath: tunerPath) == nil)
+
+        gate.record(lan, identity: .matches, epoch: gate.epoch)
+        #expect(service.route(for: transcode)?.url.absoluteString
+            == "http://192.168.1.20:8096/videos/x/master.m3u8?ApiKey=srv")
+        #expect(service.buildLiveStreamFileURL(sourcePath: tunerPath)?.absoluteString
+            == "http://192.168.1.20:8096/LiveTv/LiveStreamFiles/abc/stream.ts?api_key=tok&ApiKey=tok")
+
+        gate.reset()
+        #expect(service.route(for: transcode) == nil)
+        #expect(service.buildLiveStreamFileURL(sourcePath: tunerPath) == nil)
     }
 
     @Test func transcodeDeliveryTellsAPlaylistFromAProgressiveFile() throws {
