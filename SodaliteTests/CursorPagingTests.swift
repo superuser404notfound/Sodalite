@@ -43,7 +43,7 @@ struct CursorPagingTests {
         }
         var library: LibraryBackend { cursorLibrary }
         var items: ItemsBackend { inner.items }
-        var playback: PlaybackBackend { inner.playback }
+        var playback: MediaPlaybackBackend { inner.playback }
         var liveTV: LiveTVBackend? { nil }
         var music: MusicBackend? { nil }
         var auth: AuthBackend { inner.auth }

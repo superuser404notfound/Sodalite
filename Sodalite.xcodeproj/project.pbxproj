@@ -85,7 +85,6 @@
 		0746DF5BBEBBD14049150E8C /* ProfileHomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE38687F98CAEC29C9E7E0B6 /* ProfileHomeStore.swift */; };
 		075BFA51EE3EF9670505ED09 /* DetailRouterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0BD9A994EB62F1AC2E7558 /* DetailRouterView.swift */; };
 		07660D87B39001F06A104FE2 /* MultiviewHostController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE600317E4CE08B98B64D44 /* MultiviewHostController.swift */; };
-		07790A0B6BD6F2F2F7C19D71 /* PlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F859483F06C4BCCEB80670 /* PlaybackBackend.swift */; };
 		0786DD5810371BEF642DA467 /* MusicPlaybackCoordinator+Scrubbing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FBF5F7692C791B5FFC8AFE /* MusicPlaybackCoordinator+Scrubbing.swift */; };
 		079F3D34FD199B47813E924E /* TranscodeResolutionEstimate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C63B5B17D88C0CDAC53F678 /* TranscodeResolutionEstimate.swift */; };
 		07B029FFCAABCD3840FBA087 /* PlatformImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C682E58699537183033008 /* PlatformImage.swift */; };
@@ -972,6 +971,7 @@
 		57FF673743802E78AB3CBB72 /* ServerURLSlotRetentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B942F0FB15F6423EDCD17B /* ServerURLSlotRetentionTests.swift */; };
 		5812238EB789E282D7AB9400 /* FormatBadgeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A3733E54C8B83503AFBE52 /* FormatBadgeRow.swift */; };
 		584D99657FA9061D3837F252 /* EpisodeStateOrigin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8543AE708CF079C505AC6FD /* EpisodeStateOrigin.swift */; };
+		58547897C8573A791F3AC331 /* MediaPlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0DA3E684671864C22FFD3 /* MediaPlaybackBackend.swift */; };
 		5858F1A7864C36BFC41CA67A /* SystemCaptionWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4882D1BC8E4F94975349FA /* SystemCaptionWindow.swift */; };
 		588843BE91C735C672414477 /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2FBEBB8926214D1253EA10 /* Color+Theme.swift */; };
 		58B0B7C13AE6651071222AE4 /* ExternalIDs+Jellyfin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47E3FFAE90D37B51B595425 /* ExternalIDs+Jellyfin.swift */; };
@@ -1147,6 +1147,7 @@
 		67B7F9F215CC09C1AE2869FF /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 545F0A25E3B7C1295647548F /* HTTPClient.swift */; };
 		67CF1BBCECF48EE40755C1C2 /* ProfileAvatarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6628E2570587F7FDF8E03B6E /* ProfileAvatarTests.swift */; };
 		67D2BBD6D72DC45DD57D9617 /* ServerTwins.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE6C742E02EBBE1CB83F652 /* ServerTwins.swift */; };
+		680277037DAB4E3CFC5CCDDE /* MediaPlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0DA3E684671864C22FFD3 /* MediaPlaybackBackend.swift */; };
 		6812A22EB3301759F0492FD7 /* BackgroundPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E6F943062A404584A9A3AF7 /* BackgroundPickerView.swift */; };
 		683B58BFBEA0A8FC9ABDB489 /* AtkinsonHyperlegible-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 090AC835812B0FE8A1F9BC82 /* AtkinsonHyperlegible-Italic.ttf */; };
 		68403BE3444D121650F15B24 /* LiveRailLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E0D841BD4BA1B55994E038 /* LiveRailLabels.swift */; };
@@ -1251,7 +1252,6 @@
 		7170EDC2AB1D4A2E12C9390C /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 30BAB0577F927E6DE70315F7 /* AppShortcuts.xcstrings */; };
 		7198BD8C7F58C0F81E73BB9A /* MyRequestsHintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF50DA5B7673C669132B532 /* MyRequestsHintView.swift */; };
 		71BA85A67B8B0B3A874B92FA /* PosterBadgePills.swift in Sources */ = {isa = PBXBuildFile; fileRef = C41CC34A5033919CFB58E092 /* PosterBadgePills.swift */; };
-		71BDD7E77983C3895D90BA78 /* PlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F859483F06C4BCCEB80670 /* PlaybackBackend.swift */; };
 		71C604D8DB19A83FB5EF09E0 /* DateComponents+CalendarDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40F3CF4C40C65C23D9654CE /* DateComponents+CalendarDay.swift */; };
 		71C9EEA30D2FFD720A45CB54 /* DependencyContainer+CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF7DDFE86971C0AA32E4085 /* DependencyContainer+CloudSync.swift */; };
 		71D85B1C5CDD5E0F21709E08 /* RememberedSeerrSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E97880F967A329D4C748338 /* RememberedSeerrSession.swift */; };
@@ -1366,7 +1366,6 @@
 		7C79FF6C0C9AAFCB77EED2C6 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEBCF0AA238DAB1924A48D3 /* AppRouter.swift */; };
 		7C9D74A5A6878C3E11638368 /* SodaliteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 241980A7FAAC5D70827F795D /* SodaliteApp.swift */; };
 		7CA4DB544BD95DCFC6EED98F /* MyRequestsWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A3E22EE84717F11054FC2B /* MyRequestsWatcher.swift */; };
-		7CB8C6EC5F49ECFCED013126 /* EnginePlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B9046E5E9DF8E47502AB5C /* EnginePlaybackBackend.swift */; };
 		7CBC41E85D7D366654B873FE /* GuideProgramCellBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004C9DBEB1D1B91A4C2E2D48 /* GuideProgramCellBudgetTests.swift */; };
 		7CCA4F310D16A175FED988DE /* DetailCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B1E8FDE55D8F67C402AE221 /* DetailCover.swift */; };
 		7CD15CB7327911EEF3D87DC2 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A7B7D602013C25E4A2E2DB /* HomeView.swift */; };
@@ -1518,6 +1517,7 @@
 		89A593B526A52D93D6860BCF /* ServerTrustDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF8F061B6ED9EA5E6628AE2 /* ServerTrustDelegateTests.swift */; };
 		89A8315FE3611551ABDC6474 /* FilterChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B31FD8685F83343DC8FFA /* FilterChip.swift */; };
 		89A90FC2FC2381EEA790E1A2 /* JellyfinClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30054886AC1EA2FB89F726E1 /* JellyfinClient.swift */; };
+		89AF87C0B233BD32EDD34E82 /* BackendServingLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6612810052E0074E20AC1E /* BackendServingLookupTests.swift */; };
 		89B9B78C05AD9C2941AD3436 /* PlayerArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6E53AF935BD0E1123975DF2 /* PlayerArtwork.swift */; };
 		89BF1ED8DF4726553DA8F7BB /* GuideGridViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E248152FCA9B2C490E641934 /* GuideGridViewController.swift */; };
 		89C374F2CFCB8C420D67128A /* HomeLibraryFanOutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B3F10C689E0D981BBCB33F /* HomeLibraryFanOutTests.swift */; };
@@ -1889,6 +1889,7 @@
 		AE3581664FF0028C5FA58C1B /* NextEpisodePolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A458B9951731F51899E0F4B /* NextEpisodePolicyTests.swift */; };
 		AE4CFDA4655642AB94E5438B /* PlayerViewModel+SubtitleSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038BBEAE0097DCB4283CD8BD /* PlayerViewModel+SubtitleSearch.swift */; };
 		AE6551C1295081EA124710FF /* SeerrMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D8F02ACD2153F7A0D898E74 /* SeerrMedia.swift */; };
+		AE8D59971944DA24BAB85E89 /* MediaPlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0DA3E684671864C22FFD3 /* MediaPlaybackBackend.swift */; };
 		AE90C481C858A3982B3523EB /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0608D8ACFF463F8E0B6556B8 /* LoginViewModel.swift */; };
 		AEA71AA90A3708DDA006FFBF /* LiveTVTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 973120A7DD065FCEB8706D3D /* LiveTVTabView.swift */; };
 		AEB8A371368F211C25D33840 /* BitmapSubtitleCanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA2CF2E69FD9FD5D5D8E747 /* BitmapSubtitleCanvasTests.swift */; };
@@ -2165,7 +2166,6 @@
 		C5A656882145E79A4D654EE7 /* LibraryBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9FC0D9A82B0310B9E8F8212 /* LibraryBackend.swift */; };
 		C5AC44AEA594828A35F6A7DA /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 30BAB0577F927E6DE70315F7 /* AppShortcuts.xcstrings */; };
 		C5ACCF4A49B0C9A6236DCAA0 /* PlaybackSourceFactsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B6B9B3C8932F84704C644F5 /* PlaybackSourceFactsTests.swift */; };
-		C5E1916AE266122EF6CDC773 /* EnginePlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B9046E5E9DF8E47502AB5C /* EnginePlaybackBackend.swift */; };
 		C5E95A33808D1B34EEF4E1BB /* ActiveUserBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE687783643BAC165016644A /* ActiveUserBadge.swift */; };
 		C628C9EE150187F76C251E45 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 545F0A25E3B7C1295647548F /* HTTPClient.swift */; };
 		C63E7A7D467DC38E8CF04989 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB1B2EE3714BF62263641F4 /* Localizable.xcstrings */; };
@@ -2533,7 +2533,6 @@
 		E6FDCD99F4379457141CAB4D /* EmbyDialect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799C780420B76F78FF39FB8E /* EmbyDialect.swift */; };
 		E7240C694C3F8E4B4E05BC9E /* SeerrDiscoverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 453749D3E8ADA040F6D60D56 /* SeerrDiscoverService.swift */; };
 		E72C4AE68A7795488C17ECFD /* AlphaTrim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 571FA4A266FBFDA2E16899A0 /* AlphaTrim.swift */; };
-		E72D326244506235CF180852 /* EnginePlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B9046E5E9DF8E47502AB5C /* EnginePlaybackBackend.swift */; };
 		E733043AA06407DB6C73341A /* MyRequestsDiffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D2111D55CECAC809D12E7D /* MyRequestsDiffTests.swift */; };
 		E73A95E567506DCDA467C213 /* SwiftAssRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = F779D9B88DAF51BF2441C24D /* SwiftAssRenderer */; };
 		E7427447E93B969237D3CE6B /* HomeLatestMoviesRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC9680C87F653587ECDD543 /* HomeLatestMoviesRowTests.swift */; };
@@ -2579,7 +2578,6 @@
 		EA7EC8FD4802922792689845 /* PlaylistDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB2F471C812F74E010AFA5F /* PlaylistDetailView.swift */; };
 		EA9DFA1242C82F25A5C8EFCE /* PINRecoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F32D566B3DFE9143E274085A /* PINRecoveryView.swift */; };
 		EABD486C41810AF76E61F932 /* ExpandableTextBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484A27C5E575AFDDB1BD1404 /* ExpandableTextBox.swift */; };
-		EAD2AA668EA653CF55641777 /* PlaybackBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F859483F06C4BCCEB80670 /* PlaybackBackend.swift */; };
 		EAE8B943BB09D49866DD75C3 /* SeerrServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52B58D4E42BF82C030A8DA2 /* SeerrServer.swift */; };
 		EB238E25670B5510E5A2922B /* PlayerViewModel+Upscaling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48CC692BEFDBF26E0D5DE7F2 /* PlayerViewModel+Upscaling.swift */; };
 		EB2ED6C9365354CD809174CC /* ExternalRatings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F97864ABB0F3AAF6CA5423E /* ExternalRatings.swift */; };
@@ -2915,6 +2913,7 @@
 		0C7874FA36B5F9963D5EFFD0 /* ReplacedMovieResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplacedMovieResolver.swift; sourceTree = "<group>"; };
 		0CB947C8BD6A86ECA77BE57F /* LiveAudioSwitchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveAudioSwitchTests.swift; sourceTree = "<group>"; };
 		0D0CC801F17F93FD39F61007 /* CollectionMembers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionMembers.swift; sourceTree = "<group>"; };
+		0D6612810052E0074E20AC1E /* BackendServingLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendServingLookupTests.swift; sourceTree = "<group>"; };
 		0D7940D0EDA65B631385D51B /* ServerAddressEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddressEntryViewModel.swift; sourceTree = "<group>"; };
 		0D8F02ACD2153F7A0D898E74 /* SeerrMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrMedia.swift; sourceTree = "<group>"; };
 		0D9D37A674E20E695C3881B5 /* MediaKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKind.swift; sourceTree = "<group>"; };
@@ -2969,7 +2968,6 @@
 		156BEF96DC9EC1E45C59CE8B /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		15A614CBCC0AC695F29FF511 /* DolbyVisionOnHDR10ModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DolbyVisionOnHDR10ModeTests.swift; sourceTree = "<group>"; };
 		15AEDC905956567B1DB3936F /* UserProfileImageURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileImageURLTests.swift; sourceTree = "<group>"; };
-		15B9046E5E9DF8E47502AB5C /* EnginePlaybackBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnginePlaybackBackend.swift; sourceTree = "<group>"; };
 		15D7F74A9A6EF41AB0AAD09C /* CloudSyncPayloadsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncPayloadsTests.swift; sourceTree = "<group>"; };
 		15F5E49366BD3654B8E34AB1 /* JellyfinEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinEndpoints.swift; sourceTree = "<group>"; };
 		160817A76C557D7AED59C0BB /* ASSFontCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASSFontCacheTests.swift; sourceTree = "<group>"; };
@@ -4024,6 +4022,7 @@
 		E9903945CC1B8F03EC2462EE /* ImageAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageAuth.swift; sourceTree = "<group>"; };
 		E9BC18D495A4C0E5055CA6A7 /* LiveProgramsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveProgramsView.swift; sourceTree = "<group>"; };
 		E9E3BF97D18324FFA9D4E64D /* DiscoveryProbeRaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryProbeRaceTests.swift; sourceTree = "<group>"; };
+		E9F0DA3E684671864C22FFD3 /* MediaPlaybackBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlaybackBackend.swift; sourceTree = "<group>"; };
 		EA60D8A55CE7A835EEAB00EF /* GuardianPINRecoveryCandidatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardianPINRecoveryCandidatesTests.swift; sourceTree = "<group>"; };
 		EAA7F304886C8D76515853E9 /* MultiviewOverlayVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiviewOverlayVisibility.swift; sourceTree = "<group>"; };
 		EAB6B1F1E5D901FEE42A9B84 /* ExternalSubtitleWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalSubtitleWindowController.swift; sourceTree = "<group>"; };
@@ -4100,7 +4099,6 @@
 		F5D4B4A047A5346B2E847D91 /* SidebarExitPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarExitPolicy.swift; sourceTree = "<group>"; };
 		F5F1610DE8143950E6EF952F /* PlayerClockSettingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerClockSettingTests.swift; sourceTree = "<group>"; };
 		F5F389487A37A53BCD1F5230 /* ServerAddressResolutionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddressResolutionTests.swift; sourceTree = "<group>"; };
-		F5F859483F06C4BCCEB80670 /* PlaybackBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackBackend.swift; sourceTree = "<group>"; };
 		F6037EDE4ADE5FA3F7342E9D /* ServerSessionRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSessionRegistryTests.swift; sourceTree = "<group>"; };
 		F654D7469B39A63D9642BEC9 /* CombinedLiveTVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombinedLiveTVTests.swift; sourceTree = "<group>"; };
 		F6BDE8AC81E42D549C5C602E /* ServerURLClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerURLClassifier.swift; sourceTree = "<group>"; };
@@ -4355,7 +4353,6 @@
 				D3400379066F42D180BC8D5B /* UI */,
 				E8B264A21D6DD9C2DD489A7E /* AudioDelay.swift */,
 				1E9BBCFA16470DA7E871B9F2 /* AudioDescriptionPreference.swift */,
-				15B9046E5E9DF8E47502AB5C /* EnginePlaybackBackend.swift */,
 				CF9C85C0A3FAF3D545A67CB1 /* EnginePlaybackCapabilities.swift */,
 				836E25FF378BE028DF3127C6 /* EngineSubtitleInventory.swift */,
 				6BE38531137284C3CFBF658C /* ExternalPlaybackPresentation.swift */,
@@ -4517,6 +4514,7 @@
 				5E6E106DC4C480628C5F69DA /* BackendCapabilitiesTests.swift */,
 				7014CC4CD970CDC89A857FA3 /* BackendFactoryTests.swift */,
 				97E3CAAF7F7D2AEAC972431F /* BackendKindTests.swift */,
+				0D6612810052E0074E20AC1E /* BackendServingLookupTests.swift */,
 				77633DFD5621FD5A146A1671 /* BackgroundMotionPolicyTests.swift */,
 				588112BFC0A31A2AA0D4CD08 /* BackgroundPickerLayoutTests.swift */,
 				F0775B7110033A2904C61B15 /* BackgroundRendererGeometryTests.swift */,
@@ -5193,8 +5191,8 @@
 				FABEBCC3292EA29D5B5EEDCB /* ItemsBackend.swift */,
 				B9FC0D9A82B0310B9E8F8212 /* LibraryBackend.swift */,
 				FB215CCC2531C21ED45D5484 /* LiveTVBackend.swift */,
+				E9F0DA3E684671864C22FFD3 /* MediaPlaybackBackend.swift */,
 				11770E5039A5C5EEB220A937 /* MusicBackend.swift */,
-				F5F859483F06C4BCCEB80670 /* PlaybackBackend.swift */,
 				E093BBA08307A80514D1952B /* ThemeSongBackend.swift */,
 			);
 			path = Backend;
@@ -6453,7 +6451,6 @@
 				D063816148C5E4C51DBEB895 /* Duration+Ticks.swift in Sources */,
 				BE29AE0084254621A12F4F53 /* EmbyDialect.swift in Sources */,
 				1F6A04AD0F1364E4396F9A45 /* EmbyNextUp.swift in Sources */,
-				E72D326244506235CF180852 /* EnginePlaybackBackend.swift in Sources */,
 				535043A00FF39933C4537D65 /* EnginePlaybackCapabilities.swift in Sources */,
 				BE35C5DB6CF22E4483C44B02 /* EngineSubtitleInventory.swift in Sources */,
 				E1CD9864B793F97C54D0F465 /* EnvironmentKeys.swift in Sources */,
@@ -6663,6 +6660,7 @@
 				D2E817794D745576F4B98BD1 /* MediaItem.swift in Sources */,
 				5AB0DA273605585728C68ABF /* MediaKind.swift in Sources */,
 				E2677385D29C72DD4482DA64 /* MediaLibrary.swift in Sources */,
+				AE8D59971944DA24BAB85E89 /* MediaPlaybackBackend.swift in Sources */,
 				422FB7109CE5CE9F85823A62 /* MediaQuery.swift in Sources */,
 				EF37A75D3FAF4CEDFF4EBAEF /* MediaTrack.swift in Sources */,
 				A85BE6EF5D3494FD0C0A551C /* MediaVersion.swift in Sources */,
@@ -6733,7 +6731,6 @@
 				8576E5B52E1CE6A0F68F34E1 /* PlaceholderCard.swift in Sources */,
 				07B029FFCAABCD3840FBA087 /* PlatformImage.swift in Sources */,
 				665315BCF9C55C74BF37026B /* PlayActionState.swift in Sources */,
-				EAD2AA668EA653CF55641777 /* PlaybackBackend.swift in Sources */,
 				69803559C5805364984B5106 /* PlaybackCapabilities.swift in Sources */,
 				AC55C134E5265C78FEE2F554 /* PlaybackCompletionReport.swift in Sources */,
 				AA37D85680C2AC4F65D40850 /* PlaybackEndEstimate.swift in Sources */,
@@ -7185,7 +7182,6 @@
 				D1E96F063C72241C1A1885AD /* Duration+Ticks.swift in Sources */,
 				E6FDCD99F4379457141CAB4D /* EmbyDialect.swift in Sources */,
 				F157B0D48835744F2C225B50 /* EmbyNextUp.swift in Sources */,
-				C5E1916AE266122EF6CDC773 /* EnginePlaybackBackend.swift in Sources */,
 				360650BB37366A46FC537110 /* EnginePlaybackCapabilities.swift in Sources */,
 				3457E60D3EC59A1434ED3F43 /* EngineSubtitleInventory.swift in Sources */,
 				D5A4E4643D6902F0B6CCBCB9 /* EnvironmentKeys.swift in Sources */,
@@ -7391,6 +7387,7 @@
 				DA87C10A2EBC2CA86CD51906 /* MediaItem.swift in Sources */,
 				19D415E3F8EED7D1273741AD /* MediaKind.swift in Sources */,
 				BAC4E2829E19288519415F69 /* MediaLibrary.swift in Sources */,
+				58547897C8573A791F3AC331 /* MediaPlaybackBackend.swift in Sources */,
 				BDB9EB9CFF00DFBA7BCFD594 /* MediaQuery.swift in Sources */,
 				ADFC207F5A0201928AA1AF7D /* MediaTrack.swift in Sources */,
 				ACB0F580FB6962C5E3D72BEF /* MediaVersion.swift in Sources */,
@@ -7463,7 +7460,6 @@
 				27AB44471D3B7E58213E887C /* PlaceholderCard.swift in Sources */,
 				DBB6C6CFBA1DBDDC50FA7C78 /* PlatformImage.swift in Sources */,
 				DBB9E66797D6562A3E59C7E1 /* PlayActionState.swift in Sources */,
-				71BDD7E77983C3895D90BA78 /* PlaybackBackend.swift in Sources */,
 				24BFF633304D5A60FE817CF3 /* PlaybackCapabilities.swift in Sources */,
 				8A7F07B760E57FAAC00D14EA /* PlaybackCompletionReport.swift in Sources */,
 				1289918DED8134E8D2FBDC2B /* PlaybackEndEstimate.swift in Sources */,
@@ -7834,6 +7830,7 @@
 				24B8B9C56D47957B0A084E68 /* BackendCapabilitiesTests.swift in Sources */,
 				B53BA39154293E8C6D0A1179 /* BackendFactoryTests.swift in Sources */,
 				309ADC819E3B4F35373E5272 /* BackendKindTests.swift in Sources */,
+				89AF87C0B233BD32EDD34E82 /* BackendServingLookupTests.swift in Sources */,
 				0945B38B940B620593F6D76C /* BackgroundMotionPolicyTests.swift in Sources */,
 				CF4EC28EDB43B31A93892C1A /* BackgroundPickerLayoutTests.swift in Sources */,
 				FD73728C6E7EEFEFB25A6098 /* BackgroundRendererGeometryTests.swift in Sources */,
@@ -8506,7 +8503,6 @@
 				C70704A94CD186C434EF190C /* Duration+Ticks.swift in Sources */,
 				3B25E9D69527D075E9515C46 /* EmbyDialect.swift in Sources */,
 				2B06E547586A1ACC68B16297 /* EmbyNextUp.swift in Sources */,
-				7CB8C6EC5F49ECFCED013126 /* EnginePlaybackBackend.swift in Sources */,
 				AF05CFC59CA04B0967AD125B /* EnginePlaybackCapabilities.swift in Sources */,
 				F3C3CCDEB29C1C4493864DE9 /* EngineSubtitleInventory.swift in Sources */,
 				676AECEBEB7272EA391EEC61 /* EnvironmentKeys.swift in Sources */,
@@ -8706,6 +8702,7 @@
 				F7F340156C4E0364B5111C0B /* MediaItem.swift in Sources */,
 				88DD71ED80B365D48E86D82B /* MediaKind.swift in Sources */,
 				4FD678DE5CF0486AA7246D72 /* MediaLibrary.swift in Sources */,
+				680277037DAB4E3CFC5CCDDE /* MediaPlaybackBackend.swift in Sources */,
 				35819380197BB569C5EB3A31 /* MediaQuery.swift in Sources */,
 				57256C04CF465C6F4968ED15 /* MediaTrack.swift in Sources */,
 				4A6F0C9B95BF9FAD6494A168 /* MediaVersion.swift in Sources */,
@@ -8776,7 +8773,6 @@
 				BDE2D0F9107206496667BFA9 /* PlaceholderCard.swift in Sources */,
 				4DAE6F89458568B3DE3C3020 /* PlatformImage.swift in Sources */,
 				D9FFEF8CC15D59F74724BB8E /* PlayActionState.swift in Sources */,
-				07790A0B6BD6F2F2F7C19D71 /* PlaybackBackend.swift in Sources */,
 				C78A7C0E72444A81F27A0423 /* PlaybackCapabilities.swift in Sources */,
 				E043331469CBDDF8590D3078 /* PlaybackCompletionReport.swift in Sources */,
 				889947BBB1B60286CEBBF6D1 /* PlaybackEndEstimate.swift in Sources */,

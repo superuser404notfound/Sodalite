@@ -228,7 +228,7 @@ extension DependencyContainer {
     /// token as they are right now. The live client reads both when a request is SENT, so a report
     /// that goes out after a profile or server switch would land in the new account. nil while the
     /// address has not proved itself: such a session gets no token on a snapshot either.
-    func snapshotPlaybackService() -> PlaybackBackend? {
+    func snapshotPlaybackService() -> MediaPlaybackBackend? {
         guard let base = jellyfinClient.verifiedBaseURL, let token = jellyfinClient.verifiedAccessToken else { return nil }
         let client = JellyfinClient(httpClient: httpClient)
         client.onAccessTokenSet = { LogSecrets.register($0) }
@@ -275,14 +275,14 @@ extension DependencyContainer {
     /// `service` itself for a secondary session (its own client never switches), a bound service for
     /// the live one. For a report about to be sent from a task that outlives the screen, such as a
     /// player's stop.
-    func sessionBoundReportService(for service: PlaybackBackend) -> any PlaybackReporting {
+    func sessionBoundReportService(for service: MediaPlaybackBackend) -> any PlaybackReporting {
         guard (service as AnyObject) === (jellyfinPlaybackService as AnyObject) else { return service }
         return boundPlaybackService()
     }
 
     /// The session backend that owns `playback`, so the player's images come from the address and
     /// token its stream does. nil for a service no session owns, such as a test double.
-    func backend(serving playback: PlaybackBackend) -> (any MediaBackend)? {
+    func backend(serving playback: MediaPlaybackBackend) -> (any MediaBackend)? {
         sessionRegistry.participants.first { ($0.backend.playback as AnyObject) === (playback as AnyObject) }?.backend
     }
 }

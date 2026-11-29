@@ -13,7 +13,7 @@ struct PlaybackStreamSelectionTests {
 
     /// Builds the same URLs the real service builds, because the shape of the URL is the subject
     /// here: which id goes in the path, which goes in the query, and whether `Static` is set.
-    final class MockService: PlaybackBackend, @unchecked Sendable {
+    final class MockService: MediaPlaybackBackend, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
 
         func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {

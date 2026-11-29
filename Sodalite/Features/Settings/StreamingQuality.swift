@@ -91,7 +91,7 @@ enum TranscodeCodecProbe {
     @MainActor
     @discardableResult
     static func run(itemID: String, userID: String, server: String?, mediaSourceID: String? = nil,
-                    service: PlaybackBackend, memory: TranscodeCodecMemory,
+                    service: MediaPlaybackBackend, memory: TranscodeCodecMemory,
                     fetch: (URL) async -> String?) async -> String? {
         guard let server, memory.knownCodec(server: server) == nil,
               !memory.isUnanswerable(server: server, userID: userID) else { return nil }

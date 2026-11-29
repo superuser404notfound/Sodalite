@@ -5,7 +5,7 @@ import Foundation
 /// The session reports and the transcode kill come from `PlaybackReporting`. The kill there is the
 /// one a VOD session or a download leaves; Live TV ends its own through
 /// `LivePlaybackServing.stopTranscode`.
-protocol PlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
+protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     var baseURL: URL? { get }
     /// One VOD PlaybackInfo request. A request pinned to one version names the audio a transcode
     /// should carry. Jellyfin applies a stream index only to the source the request names, and then
@@ -34,6 +34,6 @@ protocol PlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
 }
 
-extension PlaybackBackend {
+extension MediaPlaybackBackend {
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 }

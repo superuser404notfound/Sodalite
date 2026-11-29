@@ -55,7 +55,7 @@ final class ExternalSoftwareVideoWindowController {
 
     /// A software title on a wired display with no external scene stays mirrored, and without this line
     /// that case logged nothing at all (Sodalite#189 on iPadOS 27). Once per change, not per update.
-    private func noteMissingScene(backend: EnginePlaybackBackend, scenePresent: Bool) {
+    private func noteMissingScene(backend: PlaybackBackend, scenePresent: Bool) {
         let software = ExternalSoftwareVideoDecision.shouldOwnExternalScreen(backend: backend, externalScenePresent: true)
         let wired = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .HDMI }
         let missing = software && wired && !scenePresent

@@ -18,7 +18,7 @@ final class ArtworkTestBackend: MediaBackend {
     var capabilities: BackendCapabilities { inner.capabilities }
     var library: LibraryBackend { inner.library }
     var items: ItemsBackend { inner.items }
-    var playback: PlaybackBackend { inner.playback }
+    var playback: MediaPlaybackBackend { inner.playback }
     var liveTV: LiveTVBackend? { inner.liveTV }
     var music: MusicBackend? { inner.music }
     var auth: AuthBackend { inner.auth }

@@ -21,7 +21,7 @@ enum JellyfinLiveRoute {
 
     /// The three server routes, built now. The transcode and the tuner file wait for the address
     /// proof (`transcodeURL`), the static route for a verified token.
-    static func routes(for source: OfferedSource, using service: PlaybackBackend,
+    static func routes(for source: OfferedSource, using service: MediaPlaybackBackend,
                        tunerFile: (String) -> URL?) -> LiveServerRoutes {
         let recipe = source.recipe
         let offersStatic = recipe.method == .directPlay || recipe.method == .directStream

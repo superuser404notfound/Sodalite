@@ -33,7 +33,7 @@ enum JellyfinPlaybackRoute {
     /// The one place that turns a source into the URL playback opens, because warming a source the
     /// app has not started yet (AetherEngine#551) only pays off if it warms the SAME URL the load
     /// will later open, byte for byte. The engine adopts warmed bytes by exact URL.
-    static func route(_ recipe: PlaybackRouteRecipe, using service: PlaybackBackend) -> PlaybackRoute? {
+    static func route(_ recipe: PlaybackRouteRecipe, using service: MediaPlaybackBackend) -> PlaybackRoute? {
         switch recipe.method {
         case .directPlay, .directStream:
             let isDirectPlay = recipe.method == .directPlay
@@ -103,7 +103,7 @@ enum JellyfinPlaybackRoute {
     }
 }
 
-extension PlaybackBackend {
+extension MediaPlaybackBackend {
     /// The route of an offered source, built now. Load and warm both come through here, so for the
     /// same address and token they open the same string (AetherEngine#551).
     func route(for source: OfferedSource) -> PlaybackRoute? {

@@ -1318,7 +1318,7 @@ final class PlayerHostController: AVPlayerViewController {
     /// AetherEngine #127 host adoption: the engine's paused-background grace window (and PiP keepalive)
     /// can hold the pipeline alive across a real backgrounding; only a torn-down session (backend .none)
     /// pays the reload. Reloading a live pipeline would throw away exactly the rebuild the window avoided.
-    nonisolated static func foregroundReturnNeedsReload(state: PlaybackState, backend: EnginePlaybackBackend) -> Bool {
+    nonisolated static func foregroundReturnNeedsReload(state: PlaybackState, backend: PlaybackBackend) -> Bool {
         state != .playing && backend == .none
     }
 

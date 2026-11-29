@@ -241,8 +241,8 @@ struct SessionBoundReportTests {
 
 @MainActor
 private final class ServiceBox {
-    var current: PlaybackBackend
-    init(_ service: PlaybackBackend) { current = service }
+    var current: MediaPlaybackBackend
+    init(_ service: MediaPlaybackBackend) { current = service }
 }
 
 private final class GatedUserDataService: UserItemDataServing, @unchecked Sendable {

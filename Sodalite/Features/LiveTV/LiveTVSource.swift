@@ -6,7 +6,7 @@ struct LiveTVSource {
     let serverName: String
     let userID: String
     let liveTvService: LiveTVBackend
-    let playbackService: PlaybackBackend
+    let playbackService: MediaPlaybackBackend
     let itemService: ItemsBackend
     let isActive: Bool
 }

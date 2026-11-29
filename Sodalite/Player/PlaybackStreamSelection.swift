@@ -22,7 +22,7 @@ enum PlaybackStreamSelection {
     /// origin, a transcode route, an origin that ignores ranges) is a reason to do nothing rather
     /// than to tell the user something. The engine logs what it did either way, so the diagnostic
     /// log carries it without this having to.
-    static func warm(_ source: OfferedSource, using service: PlaybackBackend) async {
+    static func warm(_ source: OfferedSource, using service: MediaPlaybackBackend) async {
         guard let route = service.route(for: source), route.isWarmable else { return }
         // Already warm: the engine would fetch the same bytes a second time and throw the first set
         // away, which is the one outcome worse than not warming at all.

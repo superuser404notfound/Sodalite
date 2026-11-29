@@ -50,7 +50,7 @@ final class DependencyContainer {
     let jellyfinMusicService: MusicBackend
     let jellyfinItemService: ItemsBackend
     let artworkService: ArtworkService
-    let jellyfinPlaybackService: PlaybackBackend
+    let jellyfinPlaybackService: MediaPlaybackBackend
     /// Every Jellyfin session held at once; the active one wraps `jellyfinClient` (Sodalite#85).
     let sessionRegistry: ServerSessionRegistry
     /// Per-profile playback and appearance settings plus the shared device values. The two

@@ -37,7 +37,7 @@ struct PrefetchedPlaybackInfoIdentityTests {
 
     /// Answers PlaybackInfo with a source whose id equals the requested item id, which is what Jellyfin
     /// does for an ordinary single-version item.
-    final class MockPlaybackService: PlaybackBackend, @unchecked Sendable {
+    final class MockPlaybackService: MediaPlaybackBackend, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
         private(set) var requestedItemIDs: [String] = []
 

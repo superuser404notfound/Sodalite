@@ -9,7 +9,7 @@ protocol MediaBackend: AnyObject {
     var capabilities: BackendCapabilities { get }
     var library: LibraryBackend { get }
     var items: ItemsBackend { get }
-    var playback: PlaybackBackend { get }
+    var playback: MediaPlaybackBackend { get }
     /// nil for a backend without Live TV. A reader falls back to what it does when the server has none.
     var liveTV: LiveTVBackend? { get }
     /// nil for a backend without music. A reader falls back to what it does when the server has none.

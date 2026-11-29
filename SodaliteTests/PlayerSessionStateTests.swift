@@ -74,6 +74,7 @@ struct PlayerSessionStateTests {
         vm.detectedPictureArea = .fullFrame
         vm.pictureAreaScanState = .finished
         _ = vm.playbackSession
+        #expect(vm.currentPlaybackSession != nil)
 
         vm.resetSessionState(.itemSwitch(to: try episode("e2")))
 
@@ -120,6 +121,7 @@ struct PlayerSessionStateTests {
         vm.pictureAreaScanState = .scanning
         vm.pictureAreaTask = Task {}
         _ = vm.playbackSession
+        #expect(vm.currentPlaybackSession != nil)
         vm.resetSessionState(.sameItemReload)
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.pictureAreaTask == nil)

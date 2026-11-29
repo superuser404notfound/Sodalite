@@ -247,7 +247,7 @@ struct LiveTunerLedgerTests {
 }
 
 /// Records what the sweep sent, and answers whatever the test wants the server to say.
-private final class SweepMockService: PlaybackBackend, LivePlaybackServing, @unchecked Sendable {
+private final class SweepMockService: MediaPlaybackBackend, LivePlaybackServing, @unchecked Sendable {
     var sessions: [JellyfinSessionInfo] = []
     var askedForSessions = false
     var closedLiveStreams: [String] = []

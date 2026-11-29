@@ -1,6 +1,6 @@
 import Foundation
 
-final class JellyfinPlaybackService: PlaybackBackend {
+final class JellyfinPlaybackService: MediaPlaybackBackend {
     let client: JellyfinClient
 
     var baseURL: URL? { client.baseURL }

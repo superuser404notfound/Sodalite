@@ -6,7 +6,7 @@ import Foundation
 /// `canTranscodeAudio` and `serverReachability` arrived) is added here and in no other place
 /// (audit PHOST-R204).
 struct LiveSessionFactory {
-    let playbackService: PlaybackBackend
+    let playbackService: MediaPlaybackBackend
     let liveTvService: LiveTVBackend
     let userID: String
     let preferences: PlaybackPreferences

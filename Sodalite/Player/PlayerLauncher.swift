@@ -15,7 +15,7 @@ struct PlayerLauncher: UIViewControllerRepresentable {
     @Binding var isPresented: Bool
     let item: MediaItem?
     let startFromBeginning: Bool
-    let playbackService: PlaybackBackend
+    let playbackService: MediaPlaybackBackend
     /// Lets a session whose movie was replaced under it (a Radarr upgrade rewrites the file, so Jellyfin
     /// mints a new id) resolve the new item instead of dying on the old one. Episodes do not need it.
     var itemService: ItemsBackend?

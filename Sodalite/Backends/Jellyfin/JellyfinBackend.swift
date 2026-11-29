@@ -8,7 +8,7 @@ final class JellyfinBackend: MediaBackend {
     let client: JellyfinClient
     let library: LibraryBackend
     let items: ItemsBackend
-    let playback: PlaybackBackend
+    let playback: MediaPlaybackBackend
     let liveTV: LiveTVBackend?
     let music: MusicBackend?
     let auth: AuthBackend
@@ -20,7 +20,7 @@ final class JellyfinBackend: MediaBackend {
         client: JellyfinClient,
         library: LibraryBackend? = nil,
         items: ItemsBackend? = nil,
-        playback: PlaybackBackend? = nil,
+        playback: MediaPlaybackBackend? = nil,
         liveTV: LiveTVBackend? = nil,
         music: MusicBackend? = nil,
         auth: AuthBackend? = nil

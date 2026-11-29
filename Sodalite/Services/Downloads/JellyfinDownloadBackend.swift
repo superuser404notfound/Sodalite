@@ -20,7 +20,7 @@ final class JellyfinDownloadBackend: DownloadBackend {
     }
 
     private var client: JellyfinClient? { serverID == nil ? container?.jellyfinClient : secondary?.jellyfinClient }
-    private var playbackService: PlaybackBackend? {
+    private var playbackService: MediaPlaybackBackend? {
         serverID == nil ? container?.jellyfinPlaybackService : secondary?.backend.playback
     }
     private var itemService: ItemsBackend? {

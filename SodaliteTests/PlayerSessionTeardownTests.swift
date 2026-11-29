@@ -97,7 +97,7 @@ struct PlayerSessionTeardownTests {
 
 /// Records the playback reports and, as the live player's `LivePlaybackServing`, every tuner open,
 /// close and transcode kill, all in one event list so a test can read their order.
-final class RecordingPlaybackService: PlaybackBackend, LivePlaybackServing, @unchecked Sendable {
+final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing, @unchecked Sendable {
     private let lock = NSLock()
     private var _stoppedReports: [JellyfinPlaybackStopDTO] = []
     private var _killedEncodings: [String] = []

@@ -31,7 +31,7 @@ final class ServerSessionRegistry {
         httpClient: HTTPClientProtocol,
         libraryService: LibraryBackend? = nil,
         itemService: ItemsBackend? = nil,
-        playbackService: PlaybackBackend? = nil,
+        playbackService: MediaPlaybackBackend? = nil,
         liveTvService: LiveTVBackend? = nil,
         musicService: MusicBackend? = nil,
         authService: AuthBackend? = nil

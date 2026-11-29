@@ -713,12 +713,11 @@ final class PlayerViewModel {
         return ratio.isFinite && ratio > 0 ? CGFloat(ratio) : 1
     }
 
-    let playbackService: PlaybackBackend
+    let playbackService: MediaPlaybackBackend
     /// The backend `playbackService` belongs to, for the chapter images and the player's artwork, so
-    /// they come from the same address and token as the stream. Resolved once and then held, so a
-    /// server that leaves Combine mid-session keeps its pictures. nil for a test double.
-    @ObservationIgnored private(set) lazy var mediaBackend: (any MediaBackend)? =
-        DependencyContainer.shared.backend(serving: playbackService)
+    /// they come from the same address and token as the stream. Resolved once in `init` and then
+    /// held, so a server that leaves Combine mid-session keeps its pictures. nil for a test double.
+    let mediaBackend: (any MediaBackend)?
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
     let itemService: ItemsBackend?
@@ -1187,7 +1186,7 @@ final class PlayerViewModel {
     init(
         item: MediaItem,
         startFromBeginning: Bool,
-        playbackService: PlaybackBackend,
+        playbackService: MediaPlaybackBackend,
         userID: String,
         preferences: PlaybackPreferences,
         itemService: ItemsBackend? = nil,
@@ -1211,13 +1210,15 @@ final class PlayerViewModel {
         localDownload: DownloadedItem? = nil,
         downloadStore: DownloadStore? = nil,
         engine: AetherEngine? = nil,
-        sharedOutputRole: SharedOutputRole = .primary
+        sharedOutputRole: SharedOutputRole = .primary,
+        container: DependencyContainer = .shared
     ) {
         self.item = item
         self.player = engine ?? DependencyContainer.playerEngine
         self.sharedOutputRole = sharedOutputRole
         self.startFromBeginning = startFromBeginning
         self.playbackService = playbackService
+        self.mediaBackend = container.backend(serving: playbackService)
         self.userID = userID
         self.preferences = preferences
         self.itemService = itemService
@@ -3934,7 +3935,7 @@ final class PlayerViewModel {
             // AE#88: external streams are engine-registered tracks; the unified select lists them,
             // publishes activeSubtitleTrackIndex, and (load-declared) maps them into the native
             // rendition. Cues land on engine.subtitleCues and the mirror sink picks them up.
-            if let engineID = engineTrackID(forExternalStream: stream, jellyfinIndex: id) {
+            if let stream, let engineID = engineTrackID(forExternalStream: stream, jellyfinIndex: id) {
                 player.selectSubtitleTrack(index: engineID)
                 subtitleCues = []
                 // Styled ASS for external .ass/.ssa: wait for the async engine.sidecarASSHeader, then
@@ -4178,7 +4179,7 @@ final class PlayerViewModel {
         let isExternal = stream.map { Self.servedAsSidecar($0, playMethod: subtitlePlayMethod) } ?? false
 
         if isExternal {
-            if let engineID = engineTrackID(forExternalStream: stream, jellyfinIndex: id) {
+            if let stream, let engineID = engineTrackID(forExternalStream: stream, jellyfinIndex: id) {
                 player.selectSecondarySubtitleTrack(index: engineID)
                 secondarySubtitleCues = []
             } else {
@@ -4200,10 +4201,9 @@ final class PlayerViewModel {
     /// AE#88: engine track id for an external Jellyfin stream: the load-time map, else register now
     /// (post-download tracks from the subtitle search; overlay-only until the next load, matching
     /// the engine's hybrid rule).
-    private func engineTrackID(forExternalStream stream: MediaTrack?, jellyfinIndex id: Int) -> Int? {
+    private func engineTrackID(forExternalStream track: MediaTrack, jellyfinIndex id: Int) -> Int? {
         if let mapped = externalEngineTrackIDs[id] { return mapped }
-        // Every caller found the track in `subtitleStreams`; without one there is no sidecar to add.
-        guard let track = stream, let url = playbackService.subtitleURL(
+        guard let url = playbackService.subtitleURL(
             itemID: item.id, versionID: mediaSourceID,
             track: track, format: track.codec ?? "srt") else { return nil }
         let info = player.addExternalSubtitleTrack(ExternalSubtitleTrack(

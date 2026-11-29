@@ -178,7 +178,7 @@ struct PlaybackNegotiationSequenceTests {
 /// Records every VOD offer request and answers it with what the test hands it, mapped the way the
 /// Jellyfin service maps PlaybackInfo. Stream URLs
 /// point at a closed local port, so a load fails at once instead of playing.
-final class NegotiationRecordingService: PlaybackBackend, @unchecked Sendable {
+final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendable {
     struct Request {
         let itemID: String
         let userID: String

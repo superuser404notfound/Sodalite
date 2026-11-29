@@ -99,7 +99,7 @@ final class DetailViewModel {
 
     private let itemService: ItemsBackend
     private let libraryService: LibraryBackend?
-    private let playbackService: PlaybackBackend?
+    private let playbackService: MediaPlaybackBackend?
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
@@ -138,7 +138,7 @@ final class DetailViewModel {
         imageService: ArtworkService,
         userID: String,
         libraryService: LibraryBackend? = nil,
-        playbackService: PlaybackBackend? = nil,
+        playbackService: MediaPlaybackBackend? = nil,
         seerrMediaService: SeerrMediaServiceProtocol? = nil,
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,

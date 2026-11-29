@@ -81,7 +81,7 @@ final class LiveTunerLedger {
     /// stop report goes through and the Live TV service that closes it.
     struct SweepTarget {
         let userID: String
-        let playback: PlaybackBackend
+        let playback: MediaPlaybackBackend
         let live: LivePlaybackServing
     }
 
@@ -143,7 +143,7 @@ final class LiveTunerLedger {
     /// Runs on a session that has just been restored, so the requests carry the same identity the
     /// leak was made under. Each close goes through `LiveTunerGate`, so a tune of the same channel
     /// started a moment later waits for it rather than racing it (#70).
-    func sweep(userID: String, playback: PlaybackBackend, live: LivePlaybackServing) async {
+    func sweep(userID: String, playback: MediaPlaybackBackend, live: LivePlaybackServing) async {
         guard !isSweeping else { return }
         let leftovers = orphans(userID: userID)
         guard !leftovers.isEmpty else { return }

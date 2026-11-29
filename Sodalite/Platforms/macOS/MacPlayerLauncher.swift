@@ -12,7 +12,7 @@ struct PlayerLauncher: View {
     @Binding var isPresented: Bool
     let item: MediaItem?
     let startFromBeginning: Bool
-    let playbackService: PlaybackBackend
+    let playbackService: MediaPlaybackBackend
     var itemService: ItemsBackend?
     let userID: String
     let preferences: PlaybackPreferences
