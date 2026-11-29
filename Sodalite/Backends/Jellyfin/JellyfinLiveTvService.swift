@@ -1,6 +1,6 @@
 import Foundation
 
-protocol JellyfinLiveTvServiceProtocol: Sendable {
+protocol JellyfinLiveTvServiceProtocol: LivePlaybackServing {
     func getChannels(userID: String, startIndex: Int, limit: Int,
                      filter: GuideFilter) async throws -> ChannelPage
     func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program]
@@ -24,10 +24,61 @@ protocol JellyfinLiveTvServiceProtocol: Sendable {
 
 final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
     private let client: JellyfinClient
+    /// The live PlaybackInfo and the stream URL builders are the playback service's, on the same client.
+    private let playback: JellyfinPlaybackService
 
     init(client: JellyfinClient) {
         self.client = client
+        self.playback = JellyfinPlaybackService(client: client)
     }
+
+    // MARK: - Live playback
+
+    func openLive(_ request: PlaybackRequest, maxStreamingBitrate: Int, enableDirectPlay: Bool) async throws -> PlaybackOffer {
+        let response = try await playback.getLivePlaybackInfo(
+            itemID: request.itemID, userID: request.userID,
+            capabilities: request.capabilities, purpose: request.purpose,
+            maxStreamingBitrate: maxStreamingBitrate,
+            enableDirectPlay: enableDirectPlay,
+            autoOpenLiveStream: true)
+        return JellyfinLiveRoute.offer(from: response, itemID: request.itemID)
+    }
+
+    func peekLive(_ request: PlaybackRequest, maxStreamingBitrate: Int) async throws -> PlaybackOffer {
+        let response = try await playback.getLivePlaybackInfo(
+            itemID: request.itemID, userID: request.userID,
+            capabilities: request.capabilities, purpose: request.purpose,
+            maxStreamingBitrate: maxStreamingBitrate,
+            enableDirectPlay: true,
+            autoOpenLiveStream: false)
+        return JellyfinLiveRoute.offer(from: response, itemID: request.itemID)
+    }
+
+    func closeLive(_ tuner: LiveTunerHandle) async throws {
+        try await client.request(
+            endpoint: JellyfinEndpoint.closeLiveStream(liveStreamID: tuner.rawValue)
+        )
+    }
+
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws {
+        try await playback.stopTranscode(session)
+    }
+
+    func streamsOnAir() async throws -> [OnAirStream] {
+        let sessions = try await client.request(
+            endpoint: JellyfinEndpoint.sessions,
+            responseType: [JellyfinSessionInfo].self
+        )
+        let ourDeviceID = client.deviceID
+        return sessions.map { $0.onAir(ourDeviceID: ourDeviceID) }
+    }
+
+    func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
+        JellyfinLiveRoute.routes(for: source, using: playback,
+                                 tunerFile: { self.playback.buildLiveStreamFileURL(relativePath: $0) })
+    }
+
+    // MARK: - Guide
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
                      filter: GuideFilter) async throws -> ChannelPage {

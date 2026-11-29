@@ -15,7 +15,6 @@ struct PlaybackStreamSelectionTests {
     /// here: which id goes in the path, which goes in the query, and whether `Static` is set.
     final class MockService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
-        var deviceID: String { "device" }
 
         func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? {
             var s = "http://server/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(mediaSourceID)&api_key=t"
@@ -27,13 +26,10 @@ struct PlaybackStreamSelectionTests {
         }
 
         func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
-        func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
         func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
         func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
         func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}
-        func closeLiveStream(liveStreamID: String) async throws {}
-        func stopActiveEncodings(playSessionID: String) async throws {}
-        func getSessions() async throws -> [JellyfinSessionInfo] { [] }
+        func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
@@ -44,7 +40,6 @@ struct PlaybackStreamSelectionTests {
         func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}
-        func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
     }
 
     private func source(_ json: String) throws -> PlaybackMediaSource {

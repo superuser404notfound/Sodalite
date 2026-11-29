@@ -8,15 +8,17 @@ struct LiveZapRequestTests {
                                service: JellyfinLiveTvServiceProtocol) -> PlayerViewModel {
         let channel = Channel(id: liveChannelID, name: liveChannelID, channelNumber: nil,
                                       currentProgram: nil)
+        let recording = RecordingPlaybackService()
         return PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.zaprequest.\(UUID())")!),
             isLiveSession: true,
             liveChannel: channel,
             liveTvService: service,
+            livePlayback: recording,
             zapFilter: zapFilter)
     }
 

@@ -1282,7 +1282,7 @@ final class PlayerHostController: AVPlayerViewController {
     /// this moment, so this is the last point where anything can be said about it.
     private func armLiveSuspensionRelease() {
         viewModel.liveTunerReleasedWhileSuspended = false
-        guard viewModel.isLiveSession, viewModel.activeLiveStreamID != nil else { return }
+        guard viewModel.isLiveSession, viewModel.activeLiveTuner != nil else { return }
         liveSuspensionRelease?.cancel()
         // A second trip while the first release is still waiting: its assertion would be overwritten
         // below and never ended (audit PHOST-205).

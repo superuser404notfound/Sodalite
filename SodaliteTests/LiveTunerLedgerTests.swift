@@ -62,7 +62,7 @@ struct LiveTunerLedgerTests {
         let defaults = scratchDefaults()
         let ledger = LiveTunerLedger(defaults: defaults)
         ledger.remember(record())
-        ledger.forget(liveStreamID: "stream-1")
+        ledger.forget(LiveTunerHandle(rawValue: "stream-1"))
         #expect(LiveTunerLedger(defaults: defaults).orphans(userID: "user-1").isEmpty)
     }
 
@@ -97,7 +97,7 @@ struct LiveTunerLedgerTests {
         let ledger = LiveTunerLedger(defaults: defaults)
         ledger.remember(record())
 
-        let taken = ledger.take(liveStreamID: "stream-1")
+        let taken = ledger.take(LiveTunerHandle(rawValue: "stream-1"))
         #expect(taken?.liveStreamID == "stream-1")
         #expect(LiveTunerLedger(defaults: defaults).orphans(userID: "user-1").isEmpty)
 
@@ -112,7 +112,7 @@ struct LiveTunerLedgerTests {
     @Test func aLateFailureCannotOverwriteTheTuneThatFollowedIt() {
         let ledger = LiveTunerLedger(defaults: scratchDefaults())
         ledger.remember(record(opened: Date(timeIntervalSince1970: 100)))
-        let taken = ledger.take(liveStreamID: "stream-1")!
+        let taken = ledger.take(LiveTunerHandle(rawValue: "stream-1"))!
         ledger.remember(record(opened: Date(timeIntervalSince1970: 200)))
 
         ledger.restore(taken)
@@ -127,14 +127,14 @@ struct LiveTunerLedgerTests {
         let sessions = [
             JellyfinSessionInfo(deviceID: "someone-else", nowPlayingItemID: "channel-1")
         ]
-        #expect(!LiveStreamSweep.mayClose(record(), sessions: sessions, ourDeviceID: "us"))
+        #expect(!LiveStreamSweep.mayClose(record(), onAir: sessions.map { $0.onAir(ourDeviceID: "us") }))
     }
 
     /// Our own session still listed as playing is the reported symptom, not a reason to stand down:
     /// that listing IS the stop report that never arrived.
     @Test func ourOwnStaleSessionIsNoObstacle() {
         let sessions = [JellyfinSessionInfo(deviceID: "us", nowPlayingItemID: "channel-1")]
-        #expect(LiveStreamSweep.mayClose(record(), sessions: sessions, ourDeviceID: "us"))
+        #expect(LiveStreamSweep.mayClose(record(), onAir: sessions.map { $0.onAir(ourDeviceID: "us") }))
     }
 
     @Test func anotherClientOnAnotherChannelIsNoObstacle() {
@@ -142,20 +142,20 @@ struct LiveTunerLedgerTests {
             JellyfinSessionInfo(deviceID: "someone-else", nowPlayingItemID: "channel-9"),
             JellyfinSessionInfo(deviceID: "someone-else", nowPlayingItemID: nil)
         ]
-        #expect(LiveStreamSweep.mayClose(record(), sessions: sessions, ourDeviceID: "us"))
+        #expect(LiveStreamSweep.mayClose(record(), onAir: sessions.map { $0.onAir(ourDeviceID: "us") }))
     }
 
     /// A server that would not answer the question leaves an empty list, and the sweep goes ahead:
     /// a leak costs every client on that tuner host until the server restarts, while the hazard it
     /// trades against needs a stranger to be on that exact channel at this exact moment.
     @Test func noAnswerIsNotAVeto() {
-        #expect(LiveStreamSweep.mayClose(record(), sessions: [], ourDeviceID: "us"))
+        #expect(LiveStreamSweep.mayClose(record(), onAir: []))
     }
 
     /// A session with no device id could be anyone, and the question is asked to be sure.
     @Test func anUnnamedDeviceCountsAsSomebodyElse() {
         let sessions = [JellyfinSessionInfo(deviceID: nil, nowPlayingItemID: "channel-1")]
-        #expect(!LiveStreamSweep.mayClose(record(), sessions: sessions, ourDeviceID: "us"))
+        #expect(!LiveStreamSweep.mayClose(record(), onAir: sessions.map { $0.onAir(ourDeviceID: "us") }))
     }
 
     // MARK: - The sweep
@@ -165,7 +165,7 @@ struct LiveTunerLedgerTests {
         LiveTunerLedger(defaults: defaults).remember(record())
         let service = SweepMockService()
 
-        await LiveTunerLedger(defaults: defaults).sweep(userID: "user-1", using: service)
+        await LiveTunerLedger(defaults: defaults).sweep(userID: "user-1", playback: service, live: service)
 
         #expect(service.closedLiveStreams == ["stream-1"])
         #expect(service.stoppedReports.map(\.liveStreamId) == ["stream-1"])
@@ -184,7 +184,7 @@ struct LiveTunerLedgerTests {
             JellyfinSessionInfo(deviceID: "someone-else", nowPlayingItemID: "channel-1")
         ]
 
-        await LiveTunerLedger(defaults: defaults).sweep(userID: "user-1", using: service)
+        await LiveTunerLedger(defaults: defaults).sweep(userID: "user-1", playback: service, live: service)
 
         #expect(service.closedLiveStreams.isEmpty)
         #expect(service.stoppedReports.isEmpty)
@@ -202,7 +202,10 @@ struct LiveTunerLedgerTests {
         let first = SweepMockService()
         let second = SweepMockService()
 
-        await LiveTunerLedger(defaults: defaults).sweep(targets: [("user-1", first), ("user-2", second)])
+        await LiveTunerLedger(defaults: defaults).sweep(targets: [
+            .init(userID: "user-1", playback: first, live: first),
+            .init(userID: "user-2", playback: second, live: second),
+        ])
 
         #expect(first.closedLiveStreams == ["stream-a"])
         #expect(second.closedLiveStreams == ["stream-b"])
@@ -211,7 +214,7 @@ struct LiveTunerLedgerTests {
 
     @Test func aRunWithNothingStrandedAsksTheServerNothing() async {
         let service = SweepMockService()
-        await LiveTunerLedger(defaults: scratchDefaults()).sweep(userID: "user-1", using: service)
+        await LiveTunerLedger(defaults: scratchDefaults()).sweep(userID: "user-1", playback: service, live: service)
         #expect(!service.askedForSessions)
         #expect(service.closedLiveStreams.isEmpty)
     }
@@ -244,7 +247,7 @@ struct LiveTunerLedgerTests {
 }
 
 /// Records what the sweep sent, and answers whatever the test wants the server to say.
-private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
+private final class SweepMockService: JellyfinPlaybackServiceProtocol, LivePlaybackServing, @unchecked Sendable {
     var sessions: [JellyfinSessionInfo] = []
     var askedForSessions = false
     var closedLiveStreams: [String] = []
@@ -252,19 +255,23 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecke
     var stoppedReports: [PlaybackStopReport] = []
 
     var baseURL: URL? { URL(string: "http://server") }
-    var deviceID: String { "us" }
 
-    func getSessions() async throws -> [JellyfinSessionInfo] {
+    /// Through the backend's own mapping, with "us" as this device.
+    func streamsOnAir() async throws -> [OnAirStream] {
         askedForSessions = true
-        return sessions
+        return sessions.map { $0.onAir(ourDeviceID: "us") }
     }
-    func closeLiveStream(liveStreamID: String) async throws { closedLiveStreams.append(liveStreamID) }
-    func stopActiveEncodings(playSessionID: String) async throws { killedEncodings.append(playSessionID) }
+    func closeLive(_ tuner: LiveTunerHandle) async throws { closedLiveStreams.append(tuner.rawValue) }
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws { killedEncodings.append(session.rawValue) }
+    func openLive(_ request: PlaybackRequest, maxStreamingBitrate: Int, enableDirectPlay: Bool) async throws -> PlaybackOffer { throw NotUsed() }
+    func peekLive(_ request: PlaybackRequest, maxStreamingBitrate: Int) async throws -> PlaybackOffer { throw NotUsed() }
+    func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
+        LiveServerRoutes(transcode: nil, tunerFile: nil, staticStream: nil)
+    }
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws { stoppedReports.append(report) }
 
     private struct NotUsed: Error {}
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw NotUsed() }
-    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse { throw NotUsed() }
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
     func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
@@ -279,5 +286,4 @@ private final class SweepMockService: JellyfinPlaybackServiceProtocol, @unchecke
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     func buildTranscodeURL(relativePath: String) -> URL? { nil }
-    func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
 }

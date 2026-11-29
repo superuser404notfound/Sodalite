@@ -116,7 +116,7 @@ final class JellyfinDownloadBackend: DownloadBackend {
     }
 
     func stopEncoding(playSessionID: String) async {
-        try? await playbackService?.stopActiveEncodings(playSessionID: playSessionID)
+        try? await playbackService?.stopTranscode(PlaybackSessionHandle(rawValue: playSessionID))
     }
 
     /// A transcode download is a fragmented mp4, which AVFoundation reads the length of.

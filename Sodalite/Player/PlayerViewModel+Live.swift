@@ -86,9 +86,9 @@ extension PlayerViewModel {
         }
 
         // Stage-1 PlaybackInfo: copy ceiling + the tuner upstream URL (MediaSourceInfo.Path) for the direct attempt.
-        var info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
-        guard var source = info.mediaSources.first else { throw PlayerEngineError.noSource }
-        var stageOneTuner = source.liveStreamId
+        var offer = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
+        guard var source = offer.sources.first else { throw PlayerEngineError.noSource }
+        var stageOneTuner = source.liveTuner
 
         do {
             // Inside the do block so the catch below releases the stage-1 tuner, same as every other
@@ -120,12 +120,12 @@ extension PlayerViewModel {
                     releaseTuner(stale, reason: "re-asking without direct play")
                     stageOneTuner = nil
                 }
-                info = try await openLiveTuner(
+                offer = try await openLiveTuner(
                     maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
                     enableDirectPlay: false)
-                guard let retried = info.mediaSources.first else { throw PlayerEngineError.noSource }
+                guard let retried = offer.sources.first else { throw PlayerEngineError.noSource }
                 source = retried
-                stageOneTuner = source.liveStreamId
+                stageOneTuner = source.liveTuner
                 audioDecision = noteLiveAudioDecision(for: source, pass: "noDirectPlay")
                 if case .refuse = audioDecision {
                     throw PlayerEngineError.liveAudioUnsupported(codec: codec.displayName)
@@ -136,7 +136,7 @@ extension PlayerViewModel {
             // a real http(s) PROVIDER playlist. Jellyfin's own LiveStreamFiles route is not one, and the
             // guard that used to stand here could not tell them apart (#70).
             let eligibility = Self.liveDirectIngestEligibility(
-                transcodingURL: source.transcodingUrl, sourcePath: source.path,
+                offersTranscode: source.offersTranscode, path: source.liveRoute?.path,
                 audioNeedsServerReencode: audioDecision.requiresServerReencode)
             if !didAttemptLiveFallback, case .eligible(let upstream) = eligibility {
                 // An IPTV provider's path can carry the account password with nothing to name it, and
@@ -145,7 +145,7 @@ extension PlayerViewModel {
                 // Reader created here so its terminalError is reachable in the catch fallback log.
                 let reader = HLSLiveIngestReader(playlistURL: upstream)
                 do {
-                    try await loadLiveDirect(info: info, source: source, upstream: upstream, reader: reader)
+                    try await loadLiveDirect(offer: offer, source: source, upstream: upstream, reader: reader)
                     return
                 } catch is CancellationError {
                     throw CancellationError()
@@ -166,7 +166,7 @@ extension PlayerViewModel {
 
             // Ineligible route (static/server): reuse the stage-1 tuner so it isn't leaked and the server path avoids a duplicate roundtrip.
             try await loadLiveStreamViaServer(
-                reusing: (info: info, source: source), onStageOneReleased: { stageOneTuner = nil })
+                reusing: (offer: offer, source: source), onStageOneReleased: { stageOneTuner = nil })
         } catch {
             // The tuner is open from the moment PlaybackInfo answered. If this tune never got far enough
             // to hand it to the session, nothing else will ever close it: Jellyfin's MediaSourceManager
@@ -175,7 +175,7 @@ extension PlayerViewModel {
             // tuner ingesting into the transcode folder for as long as the server stays up (#70: three
             // temp files still growing after 9 to 17 hours). Identity-checked, so a load that was
             // superseded cannot close the tuner its successor is already using.
-            if let stageOneTuner, activeLiveStreamID != stageOneTuner {
+            if let stageOneTuner, activeLiveTuner != stageOneTuner {
                 releaseTuner(stageOneTuner, reason: "tune abandoned before the session owned it")
             }
             throw error
@@ -192,39 +192,35 @@ extension PlayerViewModel {
     /// position the remembered route is in. Any failure but cancellation falls back to the open.
     private func unopenedDirectUpstream() async throws -> (upstream: URL, playSessionID: String?, mediaSourceID: String)? {
         let itemID = item.id
-        guard !Self.channelsWithoutUnopenedUpstream.contains(itemID) else { return nil }
-        let info: PlaybackInfoResponse
+        guard !Self.channelsWithoutUnopenedUpstream.contains(itemID), let live = livePlayback else { return nil }
+        let offer: PlaybackOffer
         do {
-            info = try await playbackService.getLivePlaybackInfo(
-                itemID: itemID, userID: userID,
-                capabilities: .aetherEngine(), purpose: .live,
-                maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
-                enableDirectPlay: true,
-                autoOpenLiveStream: false)
+            offer = try await live.peekLive(
+                PlaybackRequest(itemID: itemID, userID: userID, capabilities: .aetherEngine(), purpose: .live),
+                maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
         } catch {
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
             LogTap.shared.note("[LiveDirect] unopened PlaybackInfo failed, opening: \(error)")
             return nil
         }
         try Task.checkCancellation()
-        guard let source = info.mediaSources.first,
-              let upstream = Self.liveUnopenedDirectUpstream(sourcePath: source.path) else {
+        guard let source = offer.sources.first,
+              let upstream = Self.liveUnopenedDirectUpstream(path: source.liveRoute?.path) else {
             Self.channelsWithoutUnopenedUpstream.insert(itemID)
             return nil
         }
         // Same reason as on the opened route: the path can carry the account password (audit DIAG-2).
         LogSecrets.registerUpstreamCredentials(in: upstream)
-        return (upstream, info.playSessionId, source.id)
+        return (upstream, offer.session?.rawValue, source.id)
     }
 
     /// The audio verdict plus the one line that carries it into a report, in that order, because a
     /// decision taken without the line is one no retest can confirm (#100).
     private func noteLiveAudioDecision(
-        for source: PlaybackMediaSource, pass: String? = nil
+        for source: OfferedSource, pass: String? = nil
     ) -> LiveAudioSupport.Decision {
         // An offer the user's policy turns into a stream copy is no offer (#100).
-        let serverOffersAudioReencode = canTranscodeAudio && Self.liveServerOffersAudioReencode(
-            transcodeReasons: source.transcodeReasons, transcodingURL: source.transcodingUrl)
+        let serverOffersAudioReencode = canTranscodeAudio && source.liveRoute?.offersAudioReencode == true
         LogTap.shared.note(LiveAudioSupport.logLine(
             for: source.tracks, serverOffersAudioReencode: serverOffersAudioReencode, pass: pass))
         return LiveAudioSupport.decision(
@@ -246,8 +242,8 @@ extension PlayerViewModel {
     /// caller returns at once and hands the request to the gate, which closes its late answer.
     private func openLiveTuner(
         maxStreamingBitrate: Int, enableDirectPlay: Bool = true
-    ) async throws -> PlaybackInfoResponse {
-        let svc = playbackService
+    ) async throws -> PlaybackOffer {
+        guard let svc = livePlayback else { throw PlayerEngineError.noSource }
         let itemID = item.id
         let user = userID
         // Never open while one of our own closes is still unanswered: the id Jellyfin closes by names
@@ -263,53 +259,51 @@ extension PlayerViewModel {
             LogTap.shared.note("[Live] opening with \(unsettled) tuner close(s) or abandoned open(s) still unanswered")
         }
         let request = Task {
-            try await svc.getLivePlaybackInfo(
-                itemID: itemID, userID: user,
-                capabilities: .aetherEngine(), purpose: .live,
+            try await svc.openLive(
+                PlaybackRequest(itemID: itemID, userID: user, capabilities: .aetherEngine(), purpose: .live),
                 maxStreamingBitrate: maxStreamingBitrate,
-                enableDirectPlay: enableDirectPlay,
-                autoOpenLiveStream: true)
+                enableDirectPlay: enableDirectPlay)
         }
         guard case .answered(let outcome) = await Self.outcome(of: request) else {
             LogTap.shared.note("[Live] tune superseded while PlaybackInfo was out, its tuner closes on arrival")
             LiveTunerGate.shared.abandonOpen(itemID: itemID) { [self] in
-                guard let info = try? await request.value else { return }
-                await closeLateTuner(info, itemID: itemID)
+                guard let offer = try? await request.value else { return }
+                await closeLateTuner(offer, itemID: itemID)
             }
             throw CancellationError()
         }
-        let info: PlaybackInfoResponse
+        let offer: PlaybackOffer
         do {
-            info = try outcome.get()
+            offer = try outcome.get()
         } catch {
             lastTunerOpenError = error
             throw error
         }
-        let source = info.mediaSources.first
-        noteTunerOpened(info, itemID: itemID)
+        let source = offer.sources.first
+        noteTunerOpened(offer, itemID: itemID)
         if Task.isCancelled || isTearingDown {
-            if let stranded = source?.liveStreamId {
+            if let stranded = source?.liveTuner {
                 releaseTuner(stranded, reason: "tune cancelled while the tuner was opening")
             }
             throw CancellationError()
         }
-        return info
+        return offer
     }
 
-    private func closeLateTuner(_ info: PlaybackInfoResponse, itemID: String) async {
-        guard let key = info.mediaSources.first?.liveStreamId else { return }
-        noteTunerOpened(info, itemID: itemID)
+    private func closeLateTuner(_ offer: PlaybackOffer, itemID: String) async {
+        guard let key = offer.sources.first?.liveTuner else { return }
+        noteTunerOpened(offer, itemID: itemID)
         await releaseTuner(key, reason: "late answer for a superseded tune").value
     }
 
-    private func noteTunerOpened(_ info: PlaybackInfoResponse, itemID: String) {
-        let source = info.mediaSources.first
+    private func noteTunerOpened(_ offer: PlaybackOffer, itemID: String) {
+        let source = offer.sources.first
         // The open half of the ledger. Without it a capture shows closes with nothing to pair them
         // against, and a tuner we opened and never closed looks exactly like one we never opened (#70).
-        if let key = source?.liveStreamId {
+        if let key = source?.liveTuner {
             LogTap.shared.note(
-                "[Live] tuner opened stream=\(Self.liveLogToken(Self.liveTunerStreamID(fromSourcePath: source?.path)))"
-                + " key=\(Self.liveLogToken(key))"
+                "[Live] tuner opened stream=\(Self.liveLogToken(Self.liveTunerStreamID(source?.liveRoute?.path)))"
+                + " key=\(Self.liveLogToken(key.rawValue))"
             )
             // And the durable half of it (#147). A log line dies with the process; this handle has to
             // outlive it, because a session that ends with the Apple TV rather than with a Back press
@@ -317,9 +311,9 @@ extension PlayerViewModel {
             LiveTunerLedger.shared.remember(OpenLiveStreamRecord(
                 userID: userID,
                 itemID: itemID,
-                liveStreamID: key,
+                tuner: key,
                 mediaSourceID: source?.id,
-                playSessionID: info.playSessionId,
+                session: offer.session,
                 openedAt: Date()
             ))
         } else {
@@ -331,7 +325,7 @@ extension PlayerViewModel {
 
     /// The request's result, or `.superseded` as soon as the caller is cancelled, whichever comes first. Awaiting
     /// `request.value` alone would not observe the caller's cancellation at all.
-    private static func outcome(of request: Task<PlaybackInfoResponse, Error>) async -> TunerOpenOutcome {
+    private static func outcome(of request: Task<PlaybackOffer, Error>) async -> TunerOpenOutcome {
         let race = FirstOutcome()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
@@ -352,20 +346,21 @@ extension PlayerViewModel {
     /// `_openStreams`. The status code says the request was understood, never that a tuner let go.
     /// The key token is what pairs this line with the `tuner opened` line above it.
     @discardableResult
-    func releaseTuner(_ liveStreamID: String, reason: String) -> Task<Void, Never> {
-        LiveTunerGate.shared.close(tunerCloseWork(liveStreamID, reason: reason))
+    func releaseTuner(_ tuner: LiveTunerHandle, reason: String) -> Task<Void, Never> {
+        LiveTunerGate.shared.close(tunerCloseWork(tuner, reason: reason))
     }
 
     /// The request side of a tuner close, ledger bookkeeping included. Taken out of the ledger here, on
     /// the way to the request, and back into it if the request never arrived (#147): a close that THREW
     /// is one no server ever saw, and that handle is one the next launch should still find.
-    func tunerCloseWork(_ liveStreamID: String, reason: String) -> @Sendable () async -> Void {
-        let svc = playbackService
-        let token = Self.liveLogToken(liveStreamID)
-        let stranded = LiveTunerLedger.shared.take(liveStreamID: liveStreamID)
+    func tunerCloseWork(_ tuner: LiveTunerHandle, reason: String) -> @Sendable () async -> Void {
+        let svc = livePlayback
+        let token = Self.liveLogToken(tuner.rawValue)
+        let stranded = LiveTunerLedger.shared.take(tuner)
         return {
             do {
-                try await svc.closeLiveStream(liveStreamID: liveStreamID)
+                guard let svc else { throw PlayerEngineError.noSource }
+                try await svc.closeLive(tuner)
                 LogTap.shared.note("[Live] tuner close accepted key=\(token) (\(reason))")
             } catch {
                 LogTap.shared.note("[Live] tuner close FAILED key=\(token) (\(reason)): \(error)")
@@ -378,15 +373,11 @@ extension PlayerViewModel {
 
     /// The id Jellyfin names its buffered tuner file after (`LiveStream.UniqueId`, the id in the
     /// `route=tunerfile path=` line and the file name in the server's transcode folder). It is the only
-    /// id in a live answer that differs between two opens of the SAME channel; `liveStreamId` does not,
-    /// which is the whole reason LiveTunerGate exists.
-    static func liveTunerStreamID(fromSourcePath path: String?) -> String? {
-        guard let path,
-              let relative = JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: path)
-        else { return nil }
-        let parts = relative.split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.count >= 4, !parts[3].isEmpty else { return nil }
-        return String(parts[3])
+    /// id in a live answer that differs between two opens of the SAME channel; the tuner handle does
+    /// not, which is the whole reason LiveTunerGate exists.
+    static func liveTunerStreamID(_ path: LiveSourcePath?) -> String? {
+        guard case .tunerFile(let streamID) = path else { return nil }
+        return streamID
     }
 
     /// Short, pairable form of a live id for the log. Full ids are two or three MD5s long and the HUD
@@ -398,15 +389,15 @@ extension PlayerViewModel {
 
     /// Direct play: close the Jellyfin tuner first (single-connection providers must never see two concurrent connections), then hand the upstream playlist to the engine's HLS ingest.
     private func loadLiveDirect(
-        info: PlaybackInfoResponse,
-        source: PlaybackMediaSource,
+        offer: PlaybackOffer,
+        source: OfferedSource,
         upstream: URL,
         reader: HLSLiveIngestReader
     ) async throws {
         // Stage-1 negotiated this source before the tuner was handed over, so the direct route describes
         // the channel from the same answer the server path would have used.
-        activePlaybackSource = source.offered(itemID: item.id)
-        if let tuner = source.liveStreamId {
+        activePlaybackSource = source
+        if let tuner = source.liveTuner {
             // Awaited (spec decision 3): single-connection providers must never see the Jellyfin tuner and our direct connection at once, and a straggling close must not race the fallback's freshly opened tuner. Bounded so a hung server can't stall the tune.
             // Started outside the group on purpose: the bound is on how long this tune WAITS, not on the
             // request. Cancelling the close was the same as never sending it, and a tuner nobody closes
@@ -436,7 +427,7 @@ extension PlayerViewModel {
         LogTap.shared.note("[LiveDirect] route=direct upstream=\(LogSecrets.upstreamDescription(upstream))")
         try await startDirectIngest(
             reader: reader,
-            playSessionID: info.playSessionId,
+            playSessionID: offer.session?.rawValue,
             mediaSourceID: source.id
         )
         // Only a URL that actually played is worth remembering; the next tune of this channel skips
@@ -492,7 +483,7 @@ extension PlayerViewModel {
         if isTearingDown { throw CancellationError() }
         self.playSessionID = playSessionID
         self.mediaSourceID = mediaSourceID
-        activeLiveStreamID = nil
+        activeLiveTuner = nil
         usedDirectLivePath = true
 
         observeLiveEdge()
@@ -517,43 +508,41 @@ extension PlayerViewModel {
     /// - Parameter onStageOneReleased: told when the prefetched tuner was closed here, so the caller's
     ///   failure path does not close it a second time.
     private func loadLiveStreamViaServer(
-        reusing prefetched: (info: PlaybackInfoResponse, source: PlaybackMediaSource)? = nil,
+        reusing prefetched: (offer: PlaybackOffer, source: OfferedSource)? = nil,
         onStageOneReleased: () -> Void = {}
     ) async throws {
         // Engine-decode live: request a copy-TS source (liveProfile = Protocol=http, full codec list) and hand to AetherEngine like VOD. The engine demuxes the TS, dispatching h264/hevc to native AVPlayer loopback and MPEG-2/VC-1/MPEG-4 Part 2 to SW, so every codec plays with no re-encode. High copy ceiling (maxStreamingBitrate) keeps the server stream-copying rather than downscaling.
-        var info: PlaybackInfoResponse
-        var source: PlaybackMediaSource
+        var offer: PlaybackOffer
+        var source: OfferedSource
         if let prefetched {
-            info = prefetched.info
+            offer = prefetched.offer
             source = prefetched.source
         } else {
-            info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
-            guard let first = info.mediaSources.first else { throw PlayerEngineError.noSource }
+            offer = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
+            guard let first = offer.sources.first else { throw PlayerEngineError.noSource }
             source = first
         }
 
         // Two-stage bitrate negotiation: MaxStreamingBitrate is both copy threshold AND encoder target. For a codec NOT in liveProfile's copy list (VideoCodecNotSupported) the high ceiling becomes a 200 Mbps real-time encode target Jellyfin answers with HTTP 500 (device repro: "Infomercial"); re-request at a bounded encode cap, releasing the first probe's tuner.
-        if Self.liveNeedsVideoReencode(transcodeReasons: source.transcodeReasons,
-                                       transcodingURL: source.transcodingUrl)
-            || Self.liveSourceVideoCodecUnknown(source) {
+        if source.liveRoute?.needsVideoReencode == true || Self.liveSourceVideoCodecUnknown(source) {
             // Closed BEFORE the second open, not after it. Jellyfin's id names the channel, so the
             // second open would replace this stream's registration and leave it ingesting with a tuner
             // and no handle. The release that used to sit below was guarded on the two ids differing,
             // which only happens when the re-request lands on a different profile of the channel; on a
             // single-profile tuner host the ids match and the guard skipped every release (#70).
-            if let staleTuner = source.liveStreamId {
+            if let staleTuner = source.liveTuner {
                 releaseTuner(staleTuner, reason: "re-negotiating at the re-encode cap")
                 if prefetched != nil { onStageOneReleased() }
             }
-            info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveReencodeCapBitrate)
-            guard let rebounded = info.mediaSources.first else { throw PlayerEngineError.noSource }
+            offer = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveReencodeCapBitrate)
+            guard let rebounded = offer.sources.first else { throw PlayerEngineError.noSource }
             source = rebounded
         }
 
-        playSessionID = info.playSessionId
+        playSessionID = offer.session?.rawValue
         mediaSourceID = source.id
-        activePlaybackSource = source.offered(itemID: item.id)
-        activeLiveStreamID = source.liveStreamId
+        activePlaybackSource = source
+        activeLiveTuner = source.liveTuner
 
         // Resolve the progressive TS URL the engine's AVIOReader consumes. Three shapes, ranked in
         // chooseLiveServerRoute: a real re-encode has to come from the server, so its TranscodingUrl
@@ -562,22 +551,13 @@ extension PlayerViewModel {
         // route is the fallback whose pure-copy path keeps a DirectPlay/DirectStream channel from
         // black-screening (device repro: "ATV HD", directPlay=1). All three are the same kind of
         // resource to the loader: a growing MPEG-TS with no Content-Length from ProgressiveFileStream.
-        let supportsStaticRoute = source.supportsDirectStream == true || source.supportsDirectPlay == true
-        let staticURL = supportsStaticRoute ? playbackService.buildStreamURL(
-            itemID: item.id,
-            mediaSourceID: source.id,
-            container: "ts",
-            isStatic: true
-        ) : nil
-
-        let transcodeURL = source.transcodingUrl.flatMap { playbackService.buildTranscodeURL(relativePath: $0) }
-        let tunerFileURL = didAbandonLiveTunerFile
-            ? nil
-            : source.path.flatMap { playbackService.buildLiveStreamFileURL(sourcePath: $0) }
+        let routes = livePlayback?.liveServerRoutes(for: source)
+        let staticURL = routes?.staticStream
+        let transcodeURL = routes?.transcode
+        let tunerFileURL = didAbandonLiveTunerFile ? nil : routes?.tunerFile
         // Jellyfin re-encodes only for a codec outside liveProfile's copy list. Everything else it
         // offers a TranscodingUrl for is a stream copy, and that copy's input is the tuner file itself.
-        let transcodeIsReencode = Self.liveTranscodeIsRealReencode(
-            transcodeReasons: source.transcodeReasons, transcodingURL: source.transcodingUrl)
+        let transcodeIsReencode = source.liveRoute?.isRealReencode == true
 
         let tsURL: URL
         let isTunerFileRoute: Bool
@@ -591,9 +571,7 @@ extension PlayerViewModel {
             liveRoute = .transcode
             // The reasons, not just the verdict: "reencode=true" alone cannot say whether the server
             // is re-encoding the picture or only the soundtrack, and those are different routes home.
-            let listed = Self.liveTranscodeReasons(transcodeReasons: source.transcodeReasons,
-                                                   transcodingURL: source.transcodingUrl)
-                .sorted().joined(separator: ",")
+            let listed = (source.liveRoute?.diagnosticReasons ?? []).joined(separator: ",")
             LogTap.shared.note("[LiveDirect] route=transcode reencode=\(transcodeIsReencode)"
                                + " reasons=\(listed.isEmpty ? "none" : listed)")
         case .tunerFile(let url):
@@ -1184,19 +1162,20 @@ extension PlayerViewModel {
     @discardableResult
     func beginLiveSessionClose(awaitingEncodingKill: Bool = false) -> LiveSessionClose? {
         stopProgressReporting()
-        let deadTuner = activeLiveStreamID
+        let deadTuner = activeLiveTuner
         let deadSession = playSessionID
         let reportedStart = hasReportedStart
-        activeLiveStreamID = nil
+        activeLiveTuner = nil
         hasReportedStart = false
         guard reportedStart || deadTuner != nil || deadSession != nil else { return nil }
         let svc = playbackService
+        let live = livePlayback
         let report = reportedStart || deadTuner != nil ? PlaybackStopReport(
             itemId: item.id,
             mediaSourceId: mediaSourceID,
             playSessionId: deadSession,
             positionTicks: completionAwarePositionTicks,
-            liveStreamId: deadTuner
+            liveStreamId: deadTuner?.rawValue
         ) : nil
         let seriesID = item.seriesId
         let serverID = item.serverID
@@ -1211,10 +1190,11 @@ extension PlayerViewModel {
             await reported.value
             await closeTuner?()
             guard let deadSession else { return }
+            let session = PlaybackSessionHandle(rawValue: deadSession)
             if awaitingEncodingKill {
-                try? await svc.stopActiveEncodings(playSessionID: deadSession)
+                try? await live?.stopTranscode(session)
             } else {
-                Task.detached { try? await svc.stopActiveEncodings(playSessionID: deadSession) }
+                Task.detached { try? await live?.stopTranscode(session) }
             }
         }
         return LiveSessionClose(reported: reported, finished: finished)
@@ -1263,8 +1243,9 @@ extension PlayerViewModel {
                 player.stop()
                 releaseLiveTunerIfNeeded()
                 if let fresh = playSessionID, fresh != deadSession {
-                    let svc = playbackService
-                    Task.detached { try? await svc.stopActiveEncodings(playSessionID: fresh) }
+                    let live = livePlayback
+                    let session = PlaybackSessionHandle(rawValue: fresh)
+                    Task.detached { try? await live?.stopTranscode(session) }
                 }
                 return
             }
@@ -1282,11 +1263,11 @@ extension PlayerViewModel {
         }
     }
 
-    /// Release the Jellyfin live tuner if open. Idempotent: clears `activeLiveStreamID` then fires a detached close so a slow server can't stall teardown. No-op for VOD. Belt-and-suspenders against a dropped stop report (which also carries liveStreamId).
+    /// Release the live tuner if open. Idempotent: clears `activeLiveTuner` then fires a detached close so a slow server can't stall teardown. No-op for VOD. Belt-and-suspenders against a dropped stop report (which also carries the handle).
     func releaseLiveTunerIfNeeded() {
-        guard let liveStreamID = activeLiveStreamID else { return }
-        activeLiveStreamID = nil
-        releaseTuner(liveStreamID, reason: "session teardown")
+        guard let tuner = activeLiveTuner else { return }
+        activeLiveTuner = nil
+        releaseTuner(tuner, reason: "session teardown")
     }
 
     /// Sodalite#147: the app is on its way out of the foreground, so close the session server-side
@@ -1313,7 +1294,7 @@ extension PlayerViewModel {
     /// True when the tuner really went back. A direct-route tile holds none and a failed one shows an
     /// error, so there is nothing to bring back for them (audit PHOST-203).
     func parkHiddenLiveTile() async -> Bool {
-        guard isLiveSession, activeLiveStreamID != nil, errorMessage == nil, tileRefusal == nil else { return false }
+        guard isLiveSession, activeLiveTuner != nil, errorMessage == nil, tileRefusal == nil else { return false }
         player.stop()
         liveTunerReleasedWhileSuspended = false
         await releaseLiveSessionForSuspension(waitingForTeardownUpTo: 5)
@@ -1321,7 +1302,7 @@ extension PlayerViewModel {
     }
 
     func releaseLiveSessionForSuspension(waitingForTeardownUpTo timeout: TimeInterval) async {
-        guard isLiveSession, let deadTuner = activeLiveStreamID else { return }
+        guard isLiveSession, let deadTuner = activeLiveTuner else { return }
         let deadSession = playSessionID
         let deadline = Date().addingTimeInterval(timeout)
         while player.playbackBackend != .none, Date() < deadline, !Task.isCancelled {
@@ -1338,7 +1319,7 @@ extension PlayerViewModel {
             return
         }
         // A retune or zap that ran during the wait already closed this tuner and opened its own.
-        guard activeLiveStreamID == deadTuner, playSessionID == deadSession else { return }
+        guard activeLiveTuner == deadTuner, playSessionID == deadSession else { return }
 
         liveTunerReleasedWhileSuspended = true
         // Same three as a retune, and in the same order: the stop report carries the handle and is
@@ -1348,54 +1329,14 @@ extension PlayerViewModel {
         await closeLiveSessionServerSide(awaitingEncodingKill: true)
         LogTap.shared.note(
             "[Live] #147 suspension: closed the live session server-side, key="
-            + "\(Self.liveLogToken(deadTuner))")
+            + "\(Self.liveLogToken(deadTuner.rawValue))")
     }
 
     /// Whether the server's probe failed to identify the source's video codec (no streams, or a video stream without a codec). Jellyfin can't stream-copy what it couldn't identify, so the high copy ceiling silently becomes a 200 Mbps ENCODE target (HTTP 500); route through the bounded re-encode cap up front, where ffmpeg's runtime probe may still read it.
-    static func liveSourceVideoCodecUnknown(_ source: PlaybackMediaSource) -> Bool {
+    static func liveSourceVideoCodecUnknown(_ source: OfferedSource) -> Bool {
         guard let video = source.tracks?.first(where: { $0.kind == .video })
         else { return true }
         return (video.codec ?? "").isEmpty
-    }
-
-    /// Every reason Jellyfin gave for not direct-playing this live source, from BOTH places it puts
-    /// them. It populates the source's `TranscodeReasons` unreliably (empty for some channels even when the URL
-    /// carries the reason), so neither source alone can be trusted.
-    static func liveTranscodeReasons(transcodeReasons: [String]?, transcodingURL: String?) -> Set<String> {
-        var reasons = Set(transcodeReasons ?? [])
-        if let t = transcodingURL,
-           let comps = URLComponents(string: t.hasPrefix("http") ? t : "http://x" + t),
-           let query = comps.queryItems?.first(where: { $0.name == "TranscodeReasons" })?.value {
-            reasons.formUnion(query.split(separator: ",").map(String.init))
-        }
-        return reasons
-    }
-
-    /// Whether the live source needs a real VIDEO re-encode (codec not in liveProfile's copy list).
-    ///
-    /// Deliberately video-only, and it must stay that way: its one caller re-negotiates the whole
-    /// source at `liveReencodeCapBitrate`, which is a 12 Mbps 1080p H.264 target. An audio-only
-    /// mismatch does not turn the copy ceiling into an encode target, so re-negotiating for one would
-    /// push a 20 Mbps HEVC broadcast through a 12 Mbps video encode for the sake of its soundtrack.
-    static func liveNeedsVideoReencode(transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        liveTranscodeReasons(transcodeReasons: transcodeReasons, transcodingURL: transcodingURL)
-            .contains("VideoCodecNotSupported")
-    }
-
-    /// Whether the TranscodingUrl is a real re-encode rather than the stream copy the tuner file
-    /// already is, which is the question the route ranking asks (#70).
-    ///
-    /// Audio counts here even though it does not count for the bitrate re-negotiation above. The
-    /// ranking prefers the tuner file because a copy-remux is a second ffmpeg copying the very file
-    /// the tuner route reads, and that argument holds only while the answer really is a copy: when
-    /// the server is re-encoding audio our own profile says we cannot decode, the raw tuner stream is
-    /// the one route that ends in silence. The cost is real and accepted: Jellyfin's remux maps only
-    /// `a:0`, so this trades the extra audio PIDs the raw stream carries (#64) for a track that makes
-    /// sound, and it is only reached when the server was told we cannot play the original.
-    static func liveTranscodeIsRealReencode(transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        let reasons = liveTranscodeReasons(transcodeReasons: transcodeReasons,
-                                           transcodingURL: transcodingURL)
-        return reasons.contains("VideoCodecNotSupported") || reasons.contains("AudioCodecNotSupported")
     }
 
     // MARK: - Route choices, decided in one place so a test can hold them
@@ -1431,45 +1372,26 @@ extension PlayerViewModel {
         }
     }
 
-    /// Whether Jellyfin offered to rebuild this source's AUDIO into something we can play.
-    ///
-    /// Both halves matter. The reason has to name audio, because a picture-only re-encode copies the
-    /// soundtrack through untouched and would leave an AC-4 channel just as silent. And the offer
-    /// needs a TranscodingUrl to consume: with a reason but no URL the route ranking has nothing but
-    /// the tuner file, which is the original stream (#100).
-    static func liveServerOffersAudioReencode(transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        guard transcodingURL != nil else { return false }
-        return liveTranscodeReasons(transcodeReasons: transcodeReasons, transcodingURL: transcodingURL)
-            .contains("AudioCodecNotSupported")
-    }
-
     static func liveDirectIngestEligibility(
-        transcodingURL: String?, sourcePath: String?, audioNeedsServerReencode: Bool = false
+        offersTranscode: Bool, path: LiveSourcePath?, audioNeedsServerReencode: Bool = false
     ) -> LiveDirectEligibility {
-        guard transcodingURL != nil else { return .notARemuxChannel }
+        guard offersTranscode else { return .notARemuxChannel }
         // Ahead of the path checks: this one is a statement about the SOUND, and it is the answer a
         // report on such a channel needs to see in the line.
         guard !audioNeedsServerReencode else { return .audioNeedsServerReencode }
-        guard let sourcePath else { return .pathNotAnUpstreamURL }
-        guard JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: sourcePath) == nil else {
-            return .pathIsJellyfinTunerFile
+        switch path {
+        case .tunerFile: return .pathIsJellyfinTunerFile
+        case .upstream(let upstream): return .eligible(upstream)
+        case .other, nil: return .pathNotAnUpstreamURL
         }
-        guard let upstream = URL(string: sourcePath),
-              let scheme = upstream.scheme?.lowercased(),
-              scheme == "http" || scheme == "https" else { return .pathNotAnUpstreamURL }
-        return .eligible(upstream)
     }
 
     /// Whether an UNOPENED answer's Path is a provider playlist the engine can ingest (#204). Stricter
     /// than the opened check because the answer is: no probed container, and on servers that predate
     /// Jellyfin's manifest check no TranscodingUrl either, so nothing in it tells a playlist from a byte
     /// stream but the extension. HDHomeRun's `/auto/v5.1` and a raw-TS entry fail it and open as before.
-    static func liveUnopenedDirectUpstream(sourcePath: String?) -> URL? {
-        guard let sourcePath,
-              JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: sourcePath) == nil,
-              let upstream = URL(string: sourcePath),
-              let scheme = upstream.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
+    static func liveUnopenedDirectUpstream(path: LiveSourcePath?) -> URL? {
+        guard case .upstream(let upstream) = path,
               ["m3u8", "m3u"].contains(upstream.pathExtension.lowercased()) else { return nil }
         return upstream
     }

@@ -206,7 +206,7 @@ final class PlayerViewModel {
     var statsSectionAvailability: Set<Int> {
         let facts = statsSourceFacts
         let hasEngineAudio = player.audioTracks.contains { $0.id == player.activeAudioTrackIndex }
-        let hasChannelDetail = liveChannel != nil || liveRoute != nil || activeLiveStreamID != nil
+        let hasChannelDetail = liveChannel != nil || liveRoute != nil || activeLiveTuner != nil
         return StatsSection.available(
             hasVideo: player.sourceVideoWidth > 0
                 || player.sourceVideoCodecName != nil
@@ -1093,8 +1093,8 @@ final class PlayerViewModel {
 
     /// True for a live channel (not VOD); gates DVR transport, disables resume / chapters / next-episode.
     private(set) var isLiveSession = false
-    /// Jellyfin tuner handle for the current live stream; captured on load, released on teardown. Nil for VOD.
-    var activeLiveStreamID: String?
+    /// Tuner handle for the current live stream; captured on load, released on teardown. Nil for VOD.
+    var activeLiveTuner: LiveTunerHandle?
     /// Sodalite#147: set when a backgrounding closed this session server-side. A session whose tuner
     /// is gone has nothing left to resume onto, so the foreground return has to be a tune whatever
     /// the engine's own bookkeeping says. Cleared by the host when it arms the next release.
@@ -1139,6 +1139,8 @@ final class PlayerViewModel {
     var liveProgramFollow: Task<Void, Never>?
     /// Live-TV service for tuner lifecycle (PlayerViewModel+Live). Nil for VOD.
     let liveTvService: JellyfinLiveTvServiceProtocol?
+    /// Opens and closes the live streams. It is the Live TV service unless a test hands in its own. Nil for VOD.
+    let livePlayback: LivePlaybackServing?
     /// Latched by `observeLiveEdge()` so a retune (re-runs `loadLiveStream`) can't stack duplicate sinks.
     var hasLiveEdgeObservers = false
     /// Retune guard for `handleLiveSourceReset`: in-flight retune swallows further resets; per-session
@@ -1196,6 +1198,7 @@ final class PlayerViewModel {
         liveChannel: Channel? = nil,
         liveProgram: Program? = nil,
         liveTvService: JellyfinLiveTvServiceProtocol? = nil,
+        livePlayback: LivePlaybackServing? = nil,
         directStreamMemory: LiveDirectStreamMemory? = nil,
         zapFilter: GuideFilter = .default,
         serverName: String = "",
@@ -1228,6 +1231,7 @@ final class PlayerViewModel {
         self.liveChannel = liveChannel
         self.liveProgram = liveProgram
         self.liveTvService = liveTvService
+        self.livePlayback = livePlayback ?? liveTvService
         self.directStreamMemory = directStreamMemory
         self.zapFilter = zapFilter
         self.serverName = serverName
@@ -1984,7 +1988,7 @@ final class PlayerViewModel {
             mediaSourceId: mediaSourceID,
             playSessionId: playSessionID,
             positionTicks: finalTicks,
-            liveStreamId: activeLiveStreamID
+            liveStreamId: activeLiveTuner?.rawValue
         )
         // Fire-and-forget so the caller can start the dismiss animation without waiting on PlaybackStopped.
         // Tracked by LiveTunerGate when it carries a live stream id, because Jellyfin closes that stream
@@ -2005,7 +2009,7 @@ final class PlayerViewModel {
             // Explicit transcode kill independent of the stop report: orphaned live transcodes write an
             // endlessly growing stream.ts and fill the server disk (DELETE /Videos/ActiveEncodings, no-op when idle).
             if let sessionToKill {
-                try? await svc.stopActiveEncodings(playSessionID: sessionToKill)
+                try? await svc.stopTranscode(PlaybackSessionHandle(rawValue: sessionToKill))
             }
         }
         return {

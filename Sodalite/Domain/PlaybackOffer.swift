@@ -83,6 +83,8 @@ nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
     let container: String?
     /// The server's own path for the transcode, relative to its address.
     let transcodePath: String?
+    /// A live source's buffered tuner stream, relative to the server's address.
+    var tunerFilePath: String? = nil
 }
 
 /// One version as the server offers to play it.
@@ -99,13 +101,19 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
     /// nil when the server offers no transcode of this source. A source can offer one next to a
     /// direct-play verdict, which is what a download at a capped rung fetches.
     let transcodeDelivery: TranscodeDelivery?
+    /// The handle that releases the stream a live open started. nil for VOD and for an answer that
+    /// opened nothing.
+    let liveTuner: LiveTunerHandle?
+    /// nil for VOD.
+    let liveRoute: LiveRouteFacts?
 
     var id: String { version.id }
     var tracks: [MediaTrack]? { version.tracks }
     var offersTranscode: Bool { transcodeDelivery != nil }
 
     init(version: MediaVersion, recipe: PlaybackRouteRecipe? = nil, requestedAudioTrack: Int? = nil,
-         burnsInSubtitle: Bool = false, canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil) {
+         burnsInSubtitle: Bool = false, canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil,
+         liveTuner: LiveTunerHandle? = nil, liveRoute: LiveRouteFacts? = nil) {
         self.version = version
         self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, itemID: "", versionID: version.id,
                                                     container: version.container, transcodePath: nil)
@@ -113,6 +121,8 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
         self.burnsInSubtitle = burnsInSubtitle
         self.canTranscode = canTranscode
         self.transcodeDelivery = transcodeDelivery
+        self.liveTuner = liveTuner
+        self.liveRoute = liveRoute
     }
 }
 

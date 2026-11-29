@@ -203,7 +203,6 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     /// Every stream URL built, in order.
     var builtURLs: [String] { lock.withLock { _builtURLs } }
     var baseURL: URL? { URL(string: base) }
-    var deviceID: String { "device" }
 
     func offer(_ playback: PlaybackRequest) async throws -> PlaybackOffer {
         let request = Request(itemID: playback.itemID, userID: playback.userID, cap: playback.capabilities?.maxStreamingBitrate,
@@ -220,15 +219,10 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     }
 
     private struct NotUsed: Error {}
-    func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
-        throw NotUsed()
-    }
     func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
     func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
     func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}
-    func closeLiveStream(liveStreamID: String) async throws {}
-    func stopActiveEncodings(playSessionID: String) async throws {}
-    func getSessions() async throws -> [JellyfinSessionInfo] { [] }
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
     func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
@@ -245,5 +239,4 @@ final class NegotiationRecordingService: JellyfinPlaybackServiceProtocol, @unche
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     func buildTranscodeURL(relativePath: String) -> URL? { URL(string: base + relativePath) }
-    func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
 }

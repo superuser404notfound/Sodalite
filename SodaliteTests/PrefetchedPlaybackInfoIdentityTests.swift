@@ -39,7 +39,6 @@ struct PrefetchedPlaybackInfoIdentityTests {
     /// does for an ordinary single-version item.
     final class MockPlaybackService: JellyfinPlaybackServiceProtocol, @unchecked Sendable {
         var baseURL: URL? { URL(string: "http://server") }
-        var deviceID: String { "device" }
         private(set) var requestedItemIDs: [String] = []
 
         func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
@@ -54,15 +53,10 @@ struct PrefetchedPlaybackInfoIdentityTests {
             return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
         }
 
-        func getLivePlaybackInfo(itemID: String, userID: String, capabilities: PlaybackCapabilities?, purpose: PlaybackPurpose, maxStreamingBitrate: Int, enableDirectPlay: Bool, autoOpenLiveStream: Bool) async throws -> PlaybackInfoResponse {
-            throw NotUsed()
-        }
         func reportPlaybackStart(_ report: PlaybackStartReport) async throws {}
         func reportPlaybackProgress(_ report: PlaybackProgressReport) async throws {}
         func reportPlaybackStopped(_ report: PlaybackStopReport) async throws {}
-        func closeLiveStream(liveStreamID: String) async throws {}
-        func stopActiveEncodings(playSessionID: String) async throws {}
-        func getSessions() async throws -> [JellyfinSessionInfo] { [] }
+        func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
         func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
         func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
@@ -75,7 +69,6 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}
         func buildTranscodeURL(relativePath: String) -> URL? { nil }
-        func buildLiveStreamFileURL(sourcePath: String) -> URL? { nil }
     }
 
     /// Next Up answers with whatever the test staged, standing in for the server rolling forward once

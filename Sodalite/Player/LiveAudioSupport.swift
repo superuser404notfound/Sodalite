@@ -92,7 +92,7 @@ enum LiveAudioSupport {
     }
 
     /// - Parameter serverOffersAudioReencode: whether Jellyfin answered with a TranscodingUrl that
-    ///   rebuilds the AUDIO (`liveServerOffersAudioReencode`). A picture-only re-encode does not
+    ///   rebuilds the AUDIO (`LiveRouteFacts.offersAudioReencode`). A picture-only re-encode does not
     ///   count: it copies the soundtrack through untouched.
     static func decision(for streams: [MediaTrack]?, serverOffersAudioReencode: Bool) -> Decision {
         guard case .noDecodableAudio(let codec) = verdict(for: streams) else { return .proceed }

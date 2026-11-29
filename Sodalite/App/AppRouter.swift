@@ -782,13 +782,16 @@ struct AppRouter: View {
     /// to do: the ledger is a local read, and a run with no leftovers makes no request at all.
     private func sweepOrphanedLiveStreams() async {
         guard appState.isAuthenticated else { return }
-        var targets: [(userID: String, service: JellyfinPlaybackServiceProtocol)] = []
+        var targets: [LiveTunerLedger.SweepTarget] = []
         if let userID = dependencies.activeUserID {
-            targets.append((userID, dependencies.jellyfinPlaybackService))
+            targets.append(.init(userID: userID, playback: dependencies.jellyfinPlaybackService,
+                                 live: dependencies.jellyfinLiveTvService))
         }
-        // A tuner opened on a secondary Combine server sits under that server's user id.
+        // A tuner opened on a secondary Combine server sits under that server's user id. A server
+        // without Live TV opened none.
         for session in dependencies.sessionRegistry.participants where !session.isActive && !session.userID.isEmpty {
-            targets.append((session.userID, session.backend.playback))
+            guard let live = session.backend.liveTV else { continue }
+            targets.append(.init(userID: session.userID, playback: session.backend.playback, live: live))
         }
         await LiveTunerLedger.shared.sweep(targets: targets)
     }

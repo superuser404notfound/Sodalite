@@ -112,7 +112,7 @@ final class LiveTunerGate {
 
 /// How a tune's wait for its PlaybackInfo ended.
 enum TunerOpenOutcome: Sendable {
-    case answered(Result<PlaybackInfoResponse, Error>)
+    case answered(Result<PlaybackOffer, Error>)
     case superseded
 }
 

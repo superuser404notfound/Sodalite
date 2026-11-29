@@ -12,13 +12,14 @@ struct MultiviewCoordinatorPolicyTests {
 
     private func makeVM() throws -> PlayerViewModel {
         let channel = channel("c1")
+        let recording = RecordingPlaybackService()
         return PlayerViewModel(
             item: MediaItem(liveChannel: channel, program: nil),
             startFromBeginning: true,
-            playbackService: RecordingPlaybackService(),
+            playbackService: recording,
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.multiviewpolicy.\(UUID())")!),
-            isLiveSession: true, liveChannel: channel,
+            isLiveSession: true, liveChannel: channel, livePlayback: recording,
             engine: try AetherEngine())
     }
 

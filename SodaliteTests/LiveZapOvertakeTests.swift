@@ -21,7 +21,8 @@ struct LiveZapOvertakeTests {
             userID: "user-overtake",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.zapovertake.\(UUID())")!),
             isLiveSession: true,
-            liveChannel: channel)
+            liveChannel: channel,
+            livePlayback: playback)
     }
 
     private func waitUntil(seconds: Double = 2, _ condition: () -> Bool) async -> Bool {
@@ -88,7 +89,7 @@ struct LiveZapOvertakeTests {
         #expect(closed)
         #expect(service.closedLiveStreams.filter { $0 == "tuner-a2" }.count == 1)
         #expect(service.livePlaybackInfoRequests.filter { $0 == "a2" }.count == 1)
-        #expect(vm.activeLiveStreamID != "tuner-a2")
+        #expect(vm.activeLiveTuner?.rawValue != "tuner-a2")
         #expect(vm.liveChannel?.id == "a3")
 
         await finish(vm, [holdC], [first, second])
