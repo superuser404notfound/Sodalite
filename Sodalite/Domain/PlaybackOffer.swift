@@ -84,7 +84,17 @@ nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
     /// The server's own path for the transcode, relative to its address.
     let transcodePath: String?
     /// A live source's buffered tuner stream, relative to the server's address.
-    var tunerFilePath: String? = nil
+    let tunerFilePath: String?
+
+    init(method: PlayMethod?, itemID: String, versionID: String, container: String?,
+         transcodePath: String?, tunerFilePath: String? = nil) {
+        self.method = method
+        self.itemID = itemID
+        self.versionID = versionID
+        self.container = container
+        self.transcodePath = transcodePath
+        self.tunerFilePath = tunerFilePath
+    }
 }
 
 /// One version as the server offers to play it.

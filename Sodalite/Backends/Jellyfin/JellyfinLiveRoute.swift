@@ -108,8 +108,10 @@ extension PlaybackMediaSource {
     /// route facts and the tuner file's server-relative path for the route built later.
     func offeredLive(itemID: String) -> OfferedSource {
         let vod = offered(itemID: itemID)
-        var recipe = vod.recipe
-        recipe.tunerFilePath = path.flatMap { JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: $0) }
+        let recipe = PlaybackRouteRecipe(
+            method: vod.recipe.method, itemID: vod.recipe.itemID, versionID: vod.recipe.versionID,
+            container: vod.recipe.container, transcodePath: vod.recipe.transcodePath,
+            tunerFilePath: path.flatMap { JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: $0) })
         return OfferedSource(version: vod.version, recipe: recipe,
                              requestedAudioTrack: vod.requestedAudioTrack,
                              burnsInSubtitle: vod.burnsInSubtitle,
