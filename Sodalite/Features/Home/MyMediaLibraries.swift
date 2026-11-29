@@ -27,7 +27,7 @@ enum MyMediaLibraries {
     }
 
     /// The item type an "All" tile opens, nil for a real library.
-    static func aggregateType(_ library: MediaLibrary) -> ItemType? {
+    static func aggregateType(_ library: MediaLibrary) -> MediaKind? {
         guard isAggregate(library) else { return nil }
         switch library.id {
         case allMoviesID: return .movie
@@ -78,13 +78,13 @@ enum MyMediaLibraries {
 
     /// One level of a folder-browsed library: the folder's direct children, folders and videos only
     /// (the photos the library may also hold have nothing to open into).
-    static func folderQuery(parentID: String) -> ItemQuery {
-        var query = ItemQuery(
-            parentID: parentID,
-            includeItemTypes: [.folder, .video],
+    static func folderQuery(parentID: String) -> MediaQuery {
+        var query = MediaQuery(
+            parent: parentID,
+            kinds: [.folder, .video],
             sort: [.title],
             direction: .ascending,
-            limit: 200,
+            page: .first(200),
             fields: .row
         )
         query.recursive = false
@@ -103,17 +103,17 @@ enum MyMediaLibraries {
     /// comes from `scopesCollections(_:among:)`, where the caller knows the server's library list.
     static func gridQuery(
         for library: MediaLibrary, grouping: CollectionGrouping, scopesCollections: Bool = false
-    ) -> ItemQuery {
+    ) -> MediaQuery {
         // parentID scopes the grid, the types match the library.
         let types = itemTypes(for: library.libraryType)
         // Collapsing box sets inside the box-set view is meaningless, and a virtual view takes no parentID.
         let isVirtual = isVirtualView(library.libraryType) && !scopesCollections
-        var query = ItemQuery(
-            parentID: isVirtual ? nil : library.id,
-            includeItemTypes: types,
+        var query = MediaQuery(
+            parent: isVirtual ? nil : library.id,
+            kinds: types,
             sort: [.title],
             direction: .ascending,
-            limit: 200,
+            page: .first(200),
             // A grid cell renders name/year/index/series/watched plus the poster; People,
             // MediaStreams, MediaSources, Chapters and Trickplay were fetched, decoded and cached
             // for every tile and never read (Sodalite#68).
@@ -124,12 +124,12 @@ enum MyMediaLibraries {
         } else if !isVirtualView(library.libraryType) {
             // The only grids that defer to the server's "Group movies into collections" (Sodalite#44).
             // The server itself skips collapsing once the watch-status filter asks for played items.
-            query.collapseBoxSetItems = grouping.queryValue
+            query.collapseCollections = grouping.queryValue
         }
         return query
     }
 
-    static func itemTypes(for type: LibraryType) -> [ItemType] {
+    static func itemTypes(for type: LibraryType) -> [MediaKind] {
         switch type {
         case .movies: [.movie]
         case .tvshows: [.series]

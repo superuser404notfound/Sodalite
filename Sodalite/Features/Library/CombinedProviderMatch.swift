@@ -23,11 +23,11 @@ enum CombinedProviderMatch {
     /// incomplete result must not be cached.
     static func fetch(
         sources: [HomeSource],
-        studioQuery: ItemQuery,
-        libraryQuery: ItemQuery?,
+        studioQuery: MediaQuery,
+        libraryQuery: MediaQuery?,
         studioDeadline: Duration,
         scanDeadline: Duration
-    ) async -> (phase1: JellyfinItemsResponse?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
+    ) async -> (phase1: Page<MediaItem>?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
         await fetch(
             sources: sources,
             studioQuery: { _ in studioQuery },
@@ -41,11 +41,11 @@ enum CombinedProviderMatch {
     /// A nil query means that server cannot match: an empty answer, not a failure.
     static func fetch(
         sources: [HomeSource],
-        studioQuery: (HomeSource) -> ItemQuery?,
-        libraryQuery: ((HomeSource) -> ItemQuery?)?,
+        studioQuery: (HomeSource) -> MediaQuery?,
+        libraryQuery: ((HomeSource) -> MediaQuery?)?,
         studioDeadline: Duration,
         scanDeadline: Duration
-    ) async -> (phase1: JellyfinItemsResponse?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
+    ) async -> (phase1: Page<MediaItem>?, allItems: [MediaItem]?, tmdbMap: [String: MediaItem], complete: Bool) {
         typealias Answer = (studio: [MediaItem]?, library: [MediaItem]?)
         var answers: [Int: Answer] = [:]
         await withTaskGroup(of: (Int, Answer).self) { group in
@@ -101,7 +101,7 @@ enum CombinedProviderMatch {
         }
         let merged = mergeStudioMatches(studioLists)
         return (
-            phase1Failed ? nil : JellyfinItemsResponse(items: merged, totalRecordCount: merged.count),
+            phase1Failed ? nil : Page<MediaItem>(items: merged, total: merged.count),
             libraryFailed ? nil : allItems,
             unionTmdbMaps(maps),
             complete

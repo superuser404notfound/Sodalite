@@ -46,7 +46,7 @@ struct PosterBadgeStoreTests {
     }
 
     /// An /Items envelope whose items carry a video stream and, optionally, a spatial audio track.
-    private static func response(ids: [String], range: String? = "HDR10", atmos: Bool = false) throws -> JellyfinItemsResponse {
+    private static func response(ids: [String], range: String? = "HDR10", atmos: Bool = false) throws -> Page<MediaItem> {
         let items = ids.map { id -> String in
             var streams = [#"{"Index":0,"Type":"Video","Width":3840,"VideoRangeType":"\#(range ?? "SDR")"}"#]
             if atmos {
@@ -58,19 +58,19 @@ struct PosterBadgeStoreTests {
             from: Data(#"{"Items":[\#(items.joined(separator: ","))],"TotalRecordCount":\#(ids.count)}"#.utf8))
     }
 
-    private static func emptyResponse() throws -> JellyfinItemsResponse {
+    private static func emptyResponse() throws -> Page<MediaItem> {
         try JSONDecoder().decodeJellyfinItemsResponse(from: Data(#"{"Items":[],"TotalRecordCount":0}"#.utf8))
     }
 
     @MainActor
     private final class LibraryFake: JellyfinLibraryServiceProtocol {
-        private(set) var queries: [ItemQuery] = []
-        var respond: (@MainActor (ItemQuery) throws -> JellyfinItemsResponse)?
+        private(set) var queries: [MediaQuery] = []
+        var respond: (@MainActor (MediaQuery) throws -> Page<MediaItem>)?
 
         private(set) var maxConcurrent = 0
         private var concurrent = 0
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)
             concurrent += 1
             maxConcurrent = max(maxConcurrent, concurrent)
@@ -81,10 +81,10 @@ struct PosterBadgeStoreTests {
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             try PosterBadgeStoreTests.emptyResponse()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             try PosterBadgeStoreTests.emptyResponse()
         }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
@@ -232,9 +232,9 @@ struct PosterBadgeStoreTests {
 
         let query = try #require(library.queries.first)
         #expect(library.queries.count == 1)
-        #expect(query.parentID == "s1")
-        #expect(query.includeItemTypes == [.episode])
-        #expect(query.limit == 1)
+        #expect(query.parent == "s1")
+        #expect(query.kinds == [.episode])
+        #expect(query.page.limit == 1)
         #expect(query.sort == [.dateAdded])
         #expect(query.direction == .descending)
         #expect(query.fields == ItemFields.minimal.adding(.mediaStreams))
@@ -308,7 +308,7 @@ struct PosterBadgeStoreTests {
 
         #expect(library.queries.count == 2)
         #expect(library.queries.contains { $0.ids == ["m1", "e1"] })
-        #expect(library.queries.contains { $0.parentID == "s1" })
+        #expect(library.queries.contains { $0.parent == "s1" })
     }
 }
 

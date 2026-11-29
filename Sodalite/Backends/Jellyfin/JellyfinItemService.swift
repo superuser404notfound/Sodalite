@@ -8,11 +8,11 @@ protocol JellyfinItemServiceProtocol: MovieCatalogQuerying {
     func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem]
     /// Extras (clips, featurettes, deleted scenes, ...); bare array response, possibly empty.
     func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem]
-    func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse
+    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem>
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem>
+    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem>
     /// One page of a playlist in its stored order.
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse
+    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem>
     func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws
     func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws
     /// The viewer's own rating, 0 to 10; nil clears it.
@@ -62,28 +62,28 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
         return response.items
     }
 
-    func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
+    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.seasons(seriesID: seriesID, userID: userID),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
     }
 
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.episodes(seriesID: seriesID, seasonID: seasonID, userID: userID),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
     }
 
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse {
+    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.similarItems(itemID: itemID, userID: userID, limit: limit),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
     }
 
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse {
+    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
         try await client.request(
             endpoint: JellyfinEndpoint.playlistItems(
                 playlistID: playlistID, userID: userID, startIndex: startIndex, limit: limit),
@@ -91,9 +91,9 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
         ).neutral
     }
 
-    func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
         try await client.request(
-            endpoint: JellyfinEndpoint.items(userID: userID, query: query),
+            endpoint: JellyfinEndpoint.items(userID: userID, query: ItemQuery(query)),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
     }

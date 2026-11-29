@@ -160,8 +160,8 @@ nonisolated struct JellyfinItemsResponseDTO: Decodable, Sendable {
         self.totalRecordCount = totalRecordCount
     }
 
-    var neutral: JellyfinItemsResponse {
-        JellyfinItemsResponse(items: items.map { $0.toMediaItem() }, totalRecordCount: totalRecordCount)
+    var neutral: Page<MediaItem> {
+        Page(items: items.map { $0.toMediaItem() }, total: totalRecordCount)
     }
 }
 

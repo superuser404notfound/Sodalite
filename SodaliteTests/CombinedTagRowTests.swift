@@ -10,13 +10,13 @@ struct CombinedTagRowTests {
         var sample: MediaItem?
         var genreItems: [MediaItem] = []
         func getGenres(userID: String) async throws -> [NamedItem] { genres }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
-            if query.sort == [.random] { return .init(items: sample.map { [$0] } ?? [], totalRecordCount: sample == nil ? 0 : 1) }
-            return .init(items: genreItems, totalRecordCount: genreItems.count)
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
+            if query.sort == [.random] { return .init(items: sample.map { [$0] } ?? [], total: sample == nil ? 0 : 1) }
+            return .init(items: genreItems, total: genreItems.count)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
     }
 

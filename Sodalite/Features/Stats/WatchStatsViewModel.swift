@@ -61,24 +61,24 @@ final class WatchStatsViewModel {
 
     // MARK: - Cheap count
 
-    private func count(types: [ItemType], playedOnly: Bool) async throws -> Int {
-        var q = ItemQuery(fields: .minimal)  // no per-item payload needed for a count
-        q.includeItemTypes = types
-        q.limit = 0
+    private func count(types: [MediaKind], playedOnly: Bool) async throws -> Int {
+        var q = MediaQuery(fields: .minimal)  // no per-item payload needed for a count
+        q.kinds = types
+        q.page = .offset(start: nil, limit: 0)
         if playedOnly { q.states = [.played] }
         let resp = try await libraryService.getItems(userID: userID, query: q)
-        return resp.totalRecordCount
+        return resp.total ?? resp.items.count
     }
 
     // MARK: - Rails
 
     private func fetchRail(sort: [ItemSortKey], rewatchedOnly: Bool) async throws -> [MediaItem] {
-        var q = ItemQuery(fields: .row)
-        q.includeItemTypes = [.movie, .episode]
+        var q = MediaQuery(fields: .row)
+        q.kinds = [.movie, .episode]
         q.states = [.played]
         q.sort = sort
         q.direction = .descending
-        q.limit = 12
+        q.page = .first(12)
         let resp = try await libraryService.getItems(userID: userID, query: q)
         if rewatchedOnly {
             // Genuine rewatches only, so the rail isn't just "everything watched".
@@ -105,13 +105,12 @@ final class WatchStatsViewModel {
         var capped = false
 
         while true {
-            var q = ItemQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
-            q.includeItemTypes = [.movie, .episode]
+            var q = MediaQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
+            q.kinds = [.movie, .episode]
             q.states = [.played]
             q.sort = [.datePlayed]
             q.direction = .descending
-            q.limit = pageSize
-            q.startIndex = start
+            q.page = .offset(start: start, limit: pageSize)
             let resp = try await libraryService.getItems(userID: userID, query: q)
             if resp.items.isEmpty { break }
 
@@ -132,7 +131,7 @@ final class WatchStatsViewModel {
             progressCount = start
 
             if start >= scanCap { capped = true; break }
-            if start >= resp.totalRecordCount { break }
+            if let total = resp.total, start >= total { break }
             if resp.items.count < pageSize { break }
         }
 

@@ -5,17 +5,17 @@ import Testing
 @MainActor
 struct AlphabetJumpResolverTests {
     @MainActor final class Counter {
-        var queries: [ItemQuery] = []
+        var queries: [MediaQuery] = []
         var answer = 42
         var fails = false
-        func count(_ query: ItemQuery) async throws -> Int {
+        func count(_ query: MediaQuery) async throws -> Int {
             queries.append(query)
             if fails { throw URLError(.timedOut) }
             return answer
         }
     }
 
-    private let base = ItemQuery(parentID: "lib", sort: [.title], direction: .ascending, limit: 200, fields: .minimal)
+    private let base = MediaQuery(parent: "lib", sort: [.title], direction: .ascending, page: .first(200), fields: .minimal)
 
     @Test func resolverCachesPerLetter() async {
         let counter = Counter()

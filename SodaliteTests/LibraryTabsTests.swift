@@ -55,11 +55,11 @@ struct LibraryTabsTests {
     @Test("a library tab opens the grid its My Media tile opens")
     func gridQuery() {
         let movieQuery = MyMediaLibraries.gridQuery(for: movies, grouping: .system)
-        #expect(movieQuery.parentID == "lib1")
-        #expect(movieQuery.includeItemTypes == [.movie])
+        #expect(movieQuery.parent == "lib1")
+        #expect(movieQuery.kinds == [.movie])
 
         let boxSets = MediaLibrary(id: "bs", name: "Collections", collectionType: "boxsets")
-        #expect(MyMediaLibraries.gridQuery(for: boxSets, grouping: .system).parentID == nil)
+        #expect(MyMediaLibraries.gridQuery(for: boxSets, grouping: .system).parent == nil)
 
         let home = MediaLibrary(id: "hv", name: "Home Videos", collectionType: "homevideos")
         #expect(MyMediaLibraries.gridQuery(for: home, grouping: .system).recursive == false)

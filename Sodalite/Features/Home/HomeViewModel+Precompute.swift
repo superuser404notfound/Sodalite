@@ -118,11 +118,11 @@ extension HomeViewModel {
             for index in combined.indices {
                 guard !Task.isCancelled else { return }
                 guard let info = providerInfos.first(where: { $0.id == combined[index].0 }) else { continue }
-                let studioQuery = ItemQuery(
-                    includeItemTypes: [.movie, .series],
+                let studioQuery = MediaQuery(
+                    kinds: [.movie, .series],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 200,
+                    page: .first(200),
                     studioNames: info.studioNames,
                     fields: .row
                 )
@@ -195,11 +195,11 @@ extension HomeViewModel {
             var resolved: [(String, [MediaItem])] = []
             for name in genreNames {
                 guard !Task.isCancelled else { return }
-                let query = ItemQuery(
-                    includeItemTypes: [.movie, .series],
+                let query = MediaQuery(
+                    kinds: [.movie, .series],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 50,
+                    page: .first(50),
                     genres: [name],
                     fields: .row
                 )
@@ -224,11 +224,11 @@ extension HomeViewModel {
 
                 func enqueue(_ name: String) {
                     group.addTask {
-                        let query = ItemQuery(
-                            includeItemTypes: [.movie, .series],
+                        let query = MediaQuery(
+                            kinds: [.movie, .series],
                             sort: [.title],
                             direction: .ascending,
-                            limit: 50,
+                            page: .first(50),
                             genres: [name],
                             fields: .row
                         )
@@ -308,11 +308,11 @@ extension HomeViewModel {
         discoverService: SeerrDiscoverServiceProtocol?,
         userID: String
     ) async -> [MediaItem] {
-        let studioQuery = ItemQuery(
-            includeItemTypes: [.movie, .series],
+        let studioQuery = MediaQuery(
+            kinds: [.movie, .series],
             sort: [.title],
             direction: .ascending,
-            limit: 200,
+            page: .first(200),
             studioNames: info.studioNames,
             fields: .row
         )
@@ -350,10 +350,10 @@ extension HomeViewModel {
 
             func enqueue(_ provider: CatalogProvider) {
                 group.addTask {
-                    let query = ItemQuery(
-                        includeItemTypes: [.movie, .series],
+                    let query = MediaQuery(
+                        kinds: [.movie, .series],
                         sort: [.random],
-                        limit: 1,
+                        page: .first(1),
                         studioNames: provider.jellyfinStudioNames,
                         fields: .row
                     )

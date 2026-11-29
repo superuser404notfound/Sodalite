@@ -35,8 +35,8 @@ struct TraktLibrary {
 
     /// Movies and series with their provider ids. One query each, like the provider precompute.
     static func index(service: JellyfinLibraryServiceProtocol, userID: String) async throws -> Index {
-        let query = ItemQuery(includeItemTypes: [.movie, .series], sort: [.title], limit: 10_000,
-                              fields: .row)
+        let query = MediaQuery(kinds: [.movie, .series], sort: [.title], page: .first(10_000),
+                               fields: .row)
         let items = try await service.getItems(userID: userID, query: query).items
         return Index(items: items)
     }
@@ -82,19 +82,18 @@ struct TraktLibrary {
         return (library, index)
     }
 
-    private static func pages(service: JellyfinLibraryServiceProtocol, userID: String, types: [ItemType],
+    private static func pages(service: JellyfinLibraryServiceProtocol, userID: String, types: [MediaKind],
                               states: Set<ItemStateFilter>, fields: ItemFields) async throws -> [MediaItem] {
         let pageSize = 2_000
         var all: [MediaItem] = []
         var start = 0
         while true {
-            var query = ItemQuery(includeItemTypes: types, sort: [.title], limit: pageSize, fields: fields)
-            query.startIndex = start
+            var query = MediaQuery(kinds: types, sort: [.title], page: .offset(start: start, limit: pageSize), fields: fields)
             query.states = states
             let page = try await service.getItems(userID: userID, query: query)
             all += page.items
             start += page.items.count
-            if page.items.isEmpty || start >= page.totalRecordCount { return all }
+            if page.items.isEmpty || page.total.map({ start >= $0 }) == true { return all }
         }
     }
 }

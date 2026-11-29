@@ -67,7 +67,7 @@ struct FilteredGridView: View {
     @State private var storeKey: ReloadKey?
     /// Alphabet rail (Sodalite#86): letter to slot, against the same query the grid pages.
     @State private var resolver: AlphabetJumpResolver?
-    @State private var railBaseQuery: ItemQuery?
+    @State private var railBaseQuery: MediaQuery?
     @State private var jumpTask: Task<Void, Never>?
     @State private var gridLetter: String?
     @State private var rejectedLetter: (letter: String, attempt: Int)?
@@ -91,7 +91,7 @@ struct FilteredGridView: View {
     @State private var didPaginate = false
 
     let title: String
-    let query: ItemQuery
+    let query: MediaQuery
     /// TMDB watch-provider id: after the studio filter resolves, augment with Jellyseerr's "streaming now" list so studio-tag-less titles surface under their service (Modern Family on Disney+).
     let smartProviderID: Int?
     let smartProviderRegion: String?
@@ -123,11 +123,13 @@ struct FilteredGridView: View {
     /// A combined provider grid whose secondary dropped out this round: shown, never cached.
     @State private var combinedIncomplete = false
     private var isMerged: Bool { (sources?.count ?? 0) > 1 }
-    /// Every grid that pages one server's list: fixed slots, a page fetched where it is looked at.
-    private var usesSparseGrid: Bool { Self.usesSparseGrid(sources: sources, smartProviderID: smartProviderID, query: query) }
-    private static func usesSparseGrid(sources: [HomeSource]?, smartProviderID: Int?, query: ItemQuery) -> Bool {
-        (sources?.count ?? 0) <= 1 && smartProviderID == nil && query.limit != nil
+    private var paging: LibraryGridPaging {
+        LibraryGridPaging.mode(sources: sources, smartProviderID: smartProviderID, query: query, capabilities: session.capabilities)
     }
+    /// Every grid that pages one server's list by offset: fixed slots, a page fetched where it is looked at.
+    private var usesSparseGrid: Bool { paging == .sparse }
+    /// Set while a grid pages forward by cursor; nil on every other grid.
+    @State private var cursorPager: CursorGridPager?
     /// One level of a folder tree (Sodalite#180): only `MyMediaLibraries.folderQuery` asks non-recursively.
     private var browsesFolders: Bool { !query.recursive }
     /// Home videos are 16:9 stills, so a folder grid lays out wide cards. Anything else takes the
@@ -149,7 +151,7 @@ struct FilteredGridView: View {
 
     init(
         title: String,
-        query: ItemQuery,
+        query: MediaQuery,
         smartProviderID: Int? = nil,
         smartProviderRegion: String? = nil,
         cacheScope: FilterCacheScope? = nil,
@@ -176,17 +178,19 @@ struct FilteredGridView: View {
         // Hydrate from FilterCache in init so the first render paints the cached grid; doing it in .task means a frame with isLoading=true first (the brief loading flash on every tap).
         // Only the default sort: the cache holds one order per key, so a custom sort would paint the
         // alphabetical list and then reshuffle it once the fetch lands.
-        let sparse = Self.usesSparseGrid(sources: sources, smartProviderID: smartProviderID, query: query)
+        // The session and its capabilities are not in reach yet, so a grid that turns out to page by
+        // cursor takes the seed out of the store when it loads.
+        let sparse = LibraryGridPaging.pagesOneServer(sources: sources, smartProviderID: smartProviderID, query: query)
         if storedSort == defaultSort,
            let scope = cacheScope,
            let cached = FilterCache.shared.homeFilterItems(filterKey: scope.key, identity: scope.identity),
            !cached.isEmpty {
             _items = State(initialValue: sparse ? [] : cached)
-            _store = State(initialValue: SparseGridStore(pageSize: query.limit ?? 50, seed: sparse ? cached : []))
+            _store = State(initialValue: SparseGridStore(pageSize: query.page.limit ?? 50, seed: sparse ? cached : []))
             _isLoading = State(initialValue: false)
         } else {
             _items = State(initialValue: [])
-            _store = State(initialValue: SparseGridStore(pageSize: query.limit ?? 50))
+            _store = State(initialValue: SparseGridStore(pageSize: query.page.limit ?? 50))
             _isLoading = State(initialValue: true)
         }
     }
@@ -528,7 +532,10 @@ struct FilteredGridView: View {
     /// Decided from the cached seed too, so a revisit draws the rail and its clearance from the
     /// first frame (Sodalite#203); `land` is what waits for the server total.
     private var showsRail: Bool {
-        AlphabetIndex.showsRail(sortKey: sort.key, total: usesSparseGrid ? store.slots.count : items.count)
+        LibraryGridPaging.showsRail(
+            mode: paging, capabilities: session.capabilities, sortKey: sort.key,
+            total: usesSparseGrid ? store.slots.count : items.count
+        )
     }
 
     /// Measured against the grid's own width, which already excludes the rail's clearance, so the
@@ -754,7 +761,7 @@ struct FilteredGridView: View {
     private var serverKey: String { session.server?.id ?? "" }
 
     /// `base` narrowed by the menu for one server; nil when that server cannot match at all.
-    private func menuNarrowed(_ base: ItemQuery, serverID: String) -> ItemQuery? {
+    private func menuNarrowed(_ base: MediaQuery, serverID: String) -> MediaQuery? {
         guard !filterSelection.isEmpty else { return base }
         return filterSelection.applied(to: base, facets: facets?.byServer[serverID])
     }
@@ -790,7 +797,7 @@ struct FilteredGridView: View {
         guard let base = menuNarrowed(query, serverID: serverKey) else { return }
         // Shows libraries shuffle episodes across the whole
         // library; everything else keeps its own item types.
-        var types = query.includeItemTypes ?? [.movie]
+        var types = query.kinds ?? [.movie]
         let showsSeries = types.contains(.series)
         if showsSeries { types = [.episode] }
         if browsesFolders { types = [.video] }
@@ -800,7 +807,7 @@ struct FilteredGridView: View {
                 ? await VideoShuffleQueue.buildFromSeries(
                     seriesQuery: base, service: session.backend.library, userID: userID)
                 : await VideoShuffleQueue.build(
-                    parentID: query.parentID,
+                    parentID: query.parent,
                     baseQuery: base,
                     itemTypes: types,
                     service: session.backend.library,
@@ -898,6 +905,11 @@ struct FilteredGridView: View {
             smartProviderID: smartProviderID, cacheFilter: phase2CacheFilter, currentFilter: phase2Filter
         )
 
+        if paging == .cursor {
+            await loadFirstCursorPage(query: watchAndSortQuery, userID: userID, generation: generation)
+            return
+        }
+
         if usesSparseGrid {
             // Same key: a reappear or a retry. Revalidate in place, even after a failure, so the grid
             // and its focus stay; counts may have moved (a title just watched under Unwatched).
@@ -911,20 +923,20 @@ struct FilteredGridView: View {
             storeKey = reloadKey
             guard let effectiveQuery = menuNarrowed(watchAndSortQuery, serverID: serverKey) else {
                 // Nothing in this library can match (a picked genre it does not have).
-                store.start(fetch: { _, _ in JellyfinItemsResponse(items: [], totalRecordCount: 0) }, isHidden: { _ in false }, seed: [])
+                store.start(fetch: { _, _ in Page(items: [], total: 0) }, isHidden: { _ in false }, seed: [])
                 railBaseQuery = nil
                 return
             }
             railBaseQuery = effectiveQuery
             resolver = AlphabetJumpResolver(count: { query in
-                try await service.getItems(userID: userID, query: query).totalRecordCount
+                let page = try await service.getItems(userID: userID, query: query)
+                return page.total ?? page.items.count
             })
             store.start(
                 fetch: { [effectiveQuery] start, limit in
-                    var page = effectiveQuery
-                    page.startIndex = start
-                    page.limit = limit
-                    return try await service.getItems(userID: userID, query: page)
+                    var request = effectiveQuery
+                    request.page = .offset(start: start, limit: limit)
+                    return try await service.getItems(userID: userID, query: request)
                 },
                 isHidden: { [hidesAudioPlaylists, hidesVirtualItems] in
                     Self.hides($0, audioPlaylists: hidesAudioPlaylists, virtualItems: hidesVirtualItems)
@@ -938,7 +950,7 @@ struct FilteredGridView: View {
         if isMerged, smartProviderID == nil, let sources {
             let outcome = await mergedGrid.load(
                 sources: MergedPager.sources(from: sources) { menuNarrowed(watchAndSortQuery, serverID: $0.serverID) },
-                sort: sort, pageSize: query.limit ?? 50, filter: browsable)
+                sort: sort, pageSize: query.page.limit ?? 50, filter: browsable)
             guard !Task.isCancelled, generation == loadGeneration else { return }
             switch outcome {
             case .kept:
@@ -956,7 +968,7 @@ struct FilteredGridView: View {
             return
         }
 
-        let phase1Response: JellyfinItemsResponse?
+        let phase1Response: Page<MediaItem>?
         let allItems: [MediaItem]?
         var combinedTmdbMap: [String: MediaItem]?
         if isMerged, let sources, smartProviderID != nil {
@@ -978,9 +990,9 @@ struct FilteredGridView: View {
                 ProviderMatchMerging.libraryScanQuery(watchFilter: watchFilter.itemState), serverID: serverKey
             )
             // A menu this library cannot match is an empty answer, not a failure.
-            let noMatch = JellyfinItemsResponse(items: [], totalRecordCount: 0)
+            let noMatch = Page<MediaItem>(items: [], total: 0)
             let library = session.backend.library
-            async let studioMatchTask: JellyfinItemsResponse? = { [narrowedQuery, noMatch] in
+            async let studioMatchTask: Page<MediaItem>? = { [narrowedQuery, noMatch] in
                 guard let narrowedQuery else { return noMatch }
                 return try? await library.getItems(
                     userID: userID, query: narrowedQuery
@@ -1064,9 +1076,10 @@ struct FilteredGridView: View {
 
     // MARK: - Pagination
 
-    /// More pages exist server-side. Only the merged grid paginates here: smart-provider grids are complete by construction, single-server grids fill slots.
+    /// More pages exist server-side. Only the merged grid and a cursor grid paginate here: smart-provider grids are complete by construction, single-server grids fill slots.
     private var canLoadMore: Bool {
-        isMerged && smartProviderID == nil && mergedGrid.hasMore
+        if paging == .cursor { return cursorPager?.hasMore == true }
+        return isMerged && smartProviderID == nil && mergedGrid.hasMore
     }
 
     private func loadMoreIfNeeded(after item: MediaItem) {
@@ -1078,14 +1091,53 @@ struct FilteredGridView: View {
         Task { await loadMore() }
     }
 
-    /// Only the merged grid still pages by cursor; the single-server grid fills slots (Sodalite#86).
+    /// Only the merged grid and a cursor grid page here; the single-server grid fills slots (Sodalite#86).
     private func loadMore() async {
         defer { isLoadingMore = false }
+        if paging == .cursor {
+            await loadNextCursorPage()
+            return
+        }
         guard isMerged, smartProviderID == nil else { return }
         let generation = loadGeneration
         guard await mergedGrid.loadMore(filter: browsable),
               !Task.isCancelled, generation == loadGeneration else { return }
         items = mergedGrid.items
+        didPaginate = true
+    }
+
+    /// A server without offsets: the first page now, the rest as the grid scrolls. Nothing is
+    /// cached, and a reappear reads the list again from its start.
+    private func loadFirstCursorPage(query: MediaQuery, userID: String, generation: Int) async {
+        // The seed init put into the store paints until the first page lands.
+        if items.isEmpty, !store.loadedItems.isEmpty { items = store.loadedItems }
+        guard let narrowed = menuNarrowed(query, serverID: serverKey) else {
+            cursorPager = nil
+            items = []
+            isLoading = false
+            return
+        }
+        let pager = CursorGridPager(library: session.backend.library, userID: userID, query: narrowed)
+        cursorPager = pager
+        do {
+            let first = try await pager.nextPage()
+            guard !Task.isCancelled, generation == loadGeneration else { return }
+            loadFailed = false
+            didPaginate = false
+            items = browsable(first)
+        } catch {
+            guard !Task.isCancelled, generation == loadGeneration else { return }
+            loadFailed = items.isEmpty
+        }
+        isLoading = false
+    }
+
+    private func loadNextCursorPage() async {
+        guard let pager = cursorPager else { return }
+        let generation = loadGeneration
+        guard let next = try? await pager.nextPage(),
+              !Task.isCancelled, generation == loadGeneration, pager === cursorPager else { return }
+        items += browsable(next)
         didPaginate = true
     }
 

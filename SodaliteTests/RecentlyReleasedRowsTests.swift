@@ -19,23 +19,23 @@ struct RecentlyReleasedRowsTests {
     // MARK: - Query clamp
 
     @Test func queryEncodesMaxPremiereDateAsISO8601() {
-        let query = ItemQuery(
-            includeItemTypes: [.movie],
-            maxPremiereDate: reference,
+        let query = MediaQuery(
+            kinds: [.movie],
+            premieredBefore: reference,
             fields: .row
         )
-        #expect(value(query.toQueryItems(), "MaxPremiereDate") == "2026-03-20T09:46:40Z")
+        #expect(value(ItemQuery(query).toQueryItems(), "MaxPremiereDate") == "2026-03-20T09:46:40Z")
     }
 
     @Test func queryOmitsMaxPremiereDateWhenUnset() {
-        let query = ItemQuery(includeItemTypes: [.movie], fields: .minimal)
-        #expect(!query.toQueryItems().contains { $0.name == "MaxPremiereDate" })
+        let query = MediaQuery(kinds: [.movie], fields: .minimal)
+        #expect(!ItemQuery(query).toQueryItems().contains { $0.name == "MaxPremiereDate" })
     }
 
     // MARK: - Row queries
 
     @Test func moviesQueryOrdersByReleaseDateAndClampsToNow() {
-        let items = HomeReleaseRowQuery.movies(now: reference, limit: 20).toQueryItems()
+        let items = ItemQuery(HomeReleaseRowQuery.movies(now: reference, limit: 20)).toQueryItems()
         #expect(value(items, "IncludeItemTypes") == "Movie")
         #expect(value(items, "SortBy") == "PremiereDate,ProductionYear,SortName")
         #expect(value(items, "SortOrder") == "Descending")
@@ -48,7 +48,7 @@ struct RecentlyReleasedRowsTests {
     /// long-running show that aired an episode last night. The row asks for episodes and folds them
     /// onto their series instead.
     @Test func showsQueryAsksForAiredEpisodesNotSeries() {
-        let items = HomeReleaseRowQuery.episodes(now: reference, limit: 64).toQueryItems()
+        let items = ItemQuery(HomeReleaseRowQuery.episodes(now: reference, limit: 64)).toQueryItems()
         #expect(value(items, "IncludeItemTypes") == "Episode")
         #expect(value(items, "SortBy") == "PremiereDate")
         #expect(value(items, "SortOrder") == "Descending")
@@ -59,8 +59,8 @@ struct RecentlyReleasedRowsTests {
     /// Folding several episodes of one series into a single tile shrinks the list, so the query has
     /// to ask for more than the row shows (same rationale as the Latest Shows row).
     @Test func showsQueryOverFetchesToSurviveFolding() {
-        #expect(HomeReleaseRowQuery.episodes(now: reference, limit: 64).limit == 64)
-        #expect(HomeReleaseRowQuery.movies(now: reference, limit: 20).limit == 20)
+        #expect(HomeReleaseRowQuery.episodes(now: reference, limit: 64).page.limit == 64)
+        #expect(HomeReleaseRowQuery.movies(now: reference, limit: 20).page.limit == 20)
     }
 
     // MARK: - Virtual item filter

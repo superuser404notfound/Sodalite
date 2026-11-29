@@ -19,22 +19,22 @@ struct SparseGridStoreTests {
         static func item(_ id: String, type: String = "Movie") -> MediaItem {
             try! JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
         }
-        func fetch(_ start: Int, _ limit: Int) async throws -> JellyfinItemsResponse {
+        func fetch(_ start: Int, _ limit: Int) async throws -> Page<MediaItem> {
             requests.append(start)
             if failing.contains(start) { throw URLError(.timedOut) }
             if emulatesAIOMetadata {
                 let served = limit > 100 ? 50 : limit
                 let items = Array(all.dropFirst(start).prefix(served))
                 let more = start + items.count < all.count
-                return JellyfinItemsResponse(items: items,
-                    totalRecordCount: start + items.count + (more && !items.isEmpty ? served : 0))
+                return Page<MediaItem>(items: items,
+                    total: start + items.count + (more && !items.isEmpty ? served : 0))
             }
             if reportsOnlyServed {
                 let items = Array(all.dropFirst(start).prefix(limit))
-                return JellyfinItemsResponse(items: items, totalRecordCount: start + items.count)
+                return Page<MediaItem>(items: items, total: start + items.count)
             }
-            return JellyfinItemsResponse(items: Array(all.dropFirst(start).prefix(limit)),
-                                         totalRecordCount: totalOverride ?? all.count)
+            return Page<MediaItem>(items: Array(all.dropFirst(start).prefix(limit)),
+                                         total: totalOverride ?? all.count)
         }
     }
 

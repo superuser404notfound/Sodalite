@@ -883,8 +883,8 @@ struct FacetScope: Sendable, Hashable {
         self.recursive = recursive
     }
 
-    init(query: ItemQuery) {
-        self.init(parentID: query.parentID, includeItemTypes: query.includeItemTypes, recursive: query.recursive)
+    init(query: MediaQuery) {
+        self.init(parentID: query.parent, includeItemTypes: query.kinds?.map(ItemType.init), recursive: query.recursive)
     }
 
     func queryItems(sendsRecursive: Bool) -> [URLQueryItem] {

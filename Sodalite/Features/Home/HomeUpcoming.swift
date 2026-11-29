@@ -31,25 +31,25 @@ nonisolated enum HomeUpcoming {
     }
 
     /// Watched episodes, newest first. Only `SeriesId` is read, which every item carries.
-    static func recentlyPlayedQuery() -> ItemQuery {
-        ItemQuery(
-            includeItemTypes: [.episode],
+    static func recentlyPlayedQuery() -> MediaQuery {
+        MediaQuery(
+            kinds: [.episode],
             sort: [.datePlayed],
             direction: .descending,
-            limit: 200,
+            page: .first(200),
             states: [.played],
             fields: .minimal
         )
     }
 
     /// What `/Shows/Upcoming` asks the server for: episodes from yesterday on, soonest first.
-    static func scheduleQuery(now: Date, limit: Int) -> ItemQuery {
-        ItemQuery(
-            includeItemTypes: [.episode],
+    static func scheduleQuery(now: Date, limit: Int) -> MediaQuery {
+        MediaQuery(
+            kinds: [.episode],
             sort: [.premiereDate, .title],
             direction: .ascending,
-            limit: limit,
-            minPremiereDate: now.addingTimeInterval(-24 * 60 * 60),
+            page: .first(limit),
+            premieredAfter: now.addingTimeInterval(-24 * 60 * 60),
             fields: .minimal
         )
     }

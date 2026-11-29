@@ -359,7 +359,7 @@ final class DetailViewModel {
             return
         }
 
-        let nextUpTask: Task<JellyfinItemsResponse?, Never>? = libraryService.map { libService in
+        let nextUpTask: Task<Page<MediaItem>?, Never>? = libraryService.map { libService in
             Task { try? await libService.getNextUp(userID: userID, seriesID: item.id, limit: 1) }
         }
 
@@ -681,11 +681,11 @@ final class DetailViewModel {
 
         do {
             // Chronological oldest-first: franchise box-sets read in release order; SortName would put "Avengers" before "Iron Man". PremiereDate is Jellyfin's original theatrical/first-air date.
-            var query = ItemQuery(
-                parentID: item.id,
+            var query = MediaQuery(
+                parent: item.id,
                 sort: [.premiereDate, .productionYear, .title],
                 direction: .ascending,
-                limit: CollectionMembers.pageSize,
+                page: .first(CollectionMembers.pageSize),
                 // Full set on purpose: Play/Shuffle enqueue these members verbatim and the player
                 // reads chapters, trickplay, mediaStreams and mediaSources off the queue entry
                 // with no re-fetch (Sodalite#68).
@@ -695,7 +695,7 @@ final class DetailViewModel {
             var members: [MediaItem] = []
             var seen = Set<String>()
             while true {
-                query.startIndex = members.count
+                query.page = .offset(start: members.count, limit: CollectionMembers.pageSize)
                 let page = try await itemService.getCollectionItems(userID: userID, query: query).items
                 let fresh = page.filter { seen.insert($0.id).inserted }
                 members += fresh
@@ -717,7 +717,7 @@ final class DetailViewModel {
                 let page = try await itemService.getPlaylistItems(
                     playlistID: item.id, userID: userID, startIndex: items.count, limit: pageSize)
                 items += page.items
-                if page.items.count < pageSize || items.count >= page.totalRecordCount { break }
+                if page.items.count < pageSize || page.total.map({ items.count >= $0 }) == true { break }
             }
             collectionItems = items
         } catch {

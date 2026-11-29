@@ -7,7 +7,7 @@ import Foundation
 /// over a number only paging reads (Sodalite#88).
 struct JellyfinItemsResponseTests {
 
-    private func decode(_ json: String) throws -> JellyfinItemsResponse {
+    private func decode(_ json: String) throws -> Page<MediaItem> {
         try JSONDecoder().decodeJellyfinItemsResponse(from: Data(json.utf8))
     }
 
@@ -15,7 +15,7 @@ struct JellyfinItemsResponseTests {
         let response = try decode(#"{"Items":[{"Id":"a","Name":"A","Type":"MusicAlbum"}]}"#)
 
         #expect(response.items.map(\.id) == ["a"])
-        #expect(response.totalRecordCount == 1)
+        #expect(response.total == 1)
     }
 
     @Test func aNullTotalRecordCountFallsBackToWhatArrived() throws {
@@ -23,7 +23,7 @@ struct JellyfinItemsResponseTests {
             #"{"Items":[{"Id":"a","Name":"A","Type":"MusicAlbum"},{"Id":"b","Name":"B","Type":"MusicAlbum"}],"TotalRecordCount":null}"#
         )
 
-        #expect(response.totalRecordCount == 2)
+        #expect(response.total == 2)
     }
 
     /// The count keeps reporting what the server has even when the client could not read the items,
@@ -34,13 +34,13 @@ struct JellyfinItemsResponseTests {
         )
 
         #expect(response.items.map(\.id) == ["a"])
-        #expect(response.totalRecordCount == 2)
+        #expect(response.total == 2)
     }
 
     @Test func anAbsentItemsArrayIsAnEmptyResponse() throws {
         let response = try decode(#"{"TotalRecordCount":0}"#)
 
         #expect(response.items.isEmpty)
-        #expect(response.totalRecordCount == 0)
+        #expect(response.total == 0)
     }
 }

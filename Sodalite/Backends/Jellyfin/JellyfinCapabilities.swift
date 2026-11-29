@@ -22,7 +22,9 @@ nonisolated enum JellyfinCapabilities {
         mediaDeletion: true,
         prerolls: true,
         serverTrickplay: true,
-        skipSegments: [.intro, .recap, .commercial]
+        skipSegments: [.intro, .recap, .commercial],
+        offsetPaging: true,
+        letterIndex: true
     )
 
     // Emby never returns a Rating, has no Quick Connect and no trickplay, and its skip markers

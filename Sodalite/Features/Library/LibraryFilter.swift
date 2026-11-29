@@ -231,7 +231,7 @@ struct LibraryFilterSelection: Hashable, Sendable {
     /// `facets` nil (the server did not answer the facet calls) falls back to names, which only
     /// works where the grid does not constrain that axis itself: `Genres` names OR with a genre
     /// tile's own genre, and `Studios` names replace a studio tile's.
-    func applied(to query: ItemQuery, facets: ServerFacets?) -> ItemQuery? {
+    func applied(to query: MediaQuery, facets: ServerFacets?) -> MediaQuery? {
         var narrowed = query
         narrowed.states = query.states.union(itemStates)
 
@@ -287,7 +287,7 @@ struct LibraryFilterSelection: Hashable, Sendable {
 
 /// Which groups a grid's menu shows. A group the server answered empty stays hidden.
 enum LibraryFilterGroups {
-    static func visible(for query: ItemQuery, facets: LibraryFacets?) -> [LibraryFilterGroup] {
+    static func visible(for query: MediaQuery, facets: LibraryFacets?) -> [LibraryFilterGroup] {
         LibraryFilterGroup.allCases.filter { group in
             switch group {
             case .filters, .features:
@@ -295,10 +295,10 @@ enum LibraryFilterGroups {
             case .videoType:
                 // Resolution and disc type describe a file, which a series row does not have.
                 // Jellyfin web hides this group on shows as well.
-                guard let types = query.includeItemTypes, !types.isEmpty else { return true }
+                guard let types = query.kinds, !types.isEmpty else { return true }
                 return !types.allSatisfy { $0 == .series }
             case .seriesStatus:
-                return query.includeItemTypes?.contains(.series) ?? false
+                return query.kinds?.contains(.series) ?? false
             case .genres:
                 guard let facets, !facets.genres.isEmpty else { return false }
                 // A genre tile can only narrow by more genres through ids (see `applied`).

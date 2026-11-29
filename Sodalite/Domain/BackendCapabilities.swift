@@ -16,6 +16,10 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     var prerolls: Bool
     var serverTrickplay: Bool
     var skipSegments: Set<SkipSegmentKind>
+    /// Lists page by position. Without it a grid pages forward by cursor, with no jumps.
+    var offsetPaging: Bool
+    /// Counts the titles before a letter, which is what the alphabet rail jumps by.
+    var letterIndex: Bool
 }
 
 /// Which detail-page filters a backend applies when asked.

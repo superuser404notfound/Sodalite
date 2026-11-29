@@ -15,17 +15,17 @@ struct WatchStatsCancelRecoveryTests {
 
         struct Unused: Error {}
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             if delay > .zero {
                 try await Task.sleep(for: delay)
             }
-            return JellyfinItemsResponse(items: [], totalRecordCount: 0)
+            return Page<MediaItem>(items: [], total: 0)
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw Unused() }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 

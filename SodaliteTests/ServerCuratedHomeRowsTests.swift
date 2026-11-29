@@ -12,21 +12,21 @@ struct ServerCuratedHomeRowsTests {
         var parentPage: [MediaItem] = []
         var recentlyPlayed: [MediaItem] = []
         var upcoming: [MediaItem] = []
-        var itemQueries: [ItemQuery] = []
+        var itemQueries: [MediaQuery] = []
 
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             latest
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             itemQueries.append(query)
-            if query.states == [.played] { return .init(items: recentlyPlayed, totalRecordCount: recentlyPlayed.count) }
-            if query.parentID != nil, query.sort == [.dateAdded] { return .init(items: parentPage, totalRecordCount: parentPage.count) }
-            return .init(items: [], totalRecordCount: 0)
+            if query.states == [.played] { return .init(items: recentlyPlayed, total: recentlyPlayed.count) }
+            if query.parent != nil, query.sort == [.dateAdded] { return .init(items: parentPage, total: parentPage.count) }
+            return .init(items: [], total: 0)
         }
         func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { upcoming }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
@@ -67,7 +67,7 @@ struct ServerCuratedHomeRowsTests {
         let row = try await vm.loadRow(config: config, source: vm.sources[0])
         #expect(row?.items.map(\.id) == ["a", "b"])
         let query = try #require(library.itemQueries.first { $0.sort == [.dateAdded] })
-        #expect(query.parentID == "lib")
+        #expect(query.parent == "lib")
         #expect(query.direction == .descending)
         #expect(query.fields == .row)
     }

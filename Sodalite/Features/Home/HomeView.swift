@@ -690,11 +690,11 @@ struct HomeView: View {
         let region = Locale.current.region?.identifier ?? "US"
         return FilterDestination(
             title: provider.name,
-            query: ItemQuery(
-                includeItemTypes: [.movie, .series],
+            query: MediaQuery(
+                kinds: [.movie, .series],
                 sort: [.title],
                 direction: .ascending,
-                limit: 200,
+                page: .first(200),
                 studioNames: provider.jellyfinStudioNames,
                 // Card fields only, and the same set the provider precompute writes into this
                 // tile's FilterCache entry: the grid and its pre-warmed cache must hold the same
@@ -768,15 +768,15 @@ struct HomeView: View {
     /// Every movie or every series on every combined server, alphabetical. The grid behind both the
     /// rows' Show All and My Media's "All" tiles (Sodalite#240), so the two share one cache slot and
     /// one remembered sort.
-    private func allItemsFilter(_ type: ItemType) -> FilterDestination {
+    private func allItemsFilter(_ type: MediaKind) -> FilterDestination {
         let rowType: HomeRowType = type == .movie ? .allMovies : .allSeries
         return FilterDestination(
             title: String(localized: type == .movie ? "home.allMovies" : "home.allSeries"),
-            query: ItemQuery(
-                includeItemTypes: [type],
+            query: MediaQuery(
+                kinds: [type],
                 sort: [.title],
                 direction: .ascending,
-                limit: 50,
+                page: .first(50),
                 fields: .row
             ),
             cacheScope: homeTileScope(FilterCacheKey.Home.row(rowType.rawValue)),
@@ -789,7 +789,7 @@ struct HomeView: View {
     /// one-level, server-ordered shape the row asked for.
     private func collectionShelfFilter(for row: HomeRowData) -> FilterDestination? {
         guard let libraryID = row.libraryID,
-              row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).limit ?? 0
+              row.items.count >= HomeViewModel.collectionShelfQuery(libraryID: libraryID).page.limit ?? 0
         else { return nil }
         let library = MediaLibrary(
             id: libraryID, name: row.libraryName ?? "", type: .boxsets, serverID: row.serverID
@@ -809,11 +809,11 @@ struct HomeView: View {
     private func makeFilter(for tag: TagCardData, type: HomeRowType) -> FilterDestination {
         FilterDestination(
             title: tag.name,
-            query: ItemQuery(
-                includeItemTypes: [.movie, .series],
+            query: MediaQuery(
+                kinds: [.movie, .series],
                 sort: [.title],
                 direction: .ascending,
-                limit: 50,
+                page: .first(50),
                 genres: [tag.name],
                 // Mirrors precomputeGenreCaches, which pre-warms this exact cache key.
                 fields: .row
@@ -856,7 +856,7 @@ struct HomeView: View {
 struct FilterDestination: Identifiable, Hashable {
     let id = UUID()
     let title: String
-    let query: ItemQuery
+    let query: MediaQuery
     /// TMDB watch-provider id augmenting the studio filter with Jellyseerr's live "streaming now" list, picking up studio-tag-less titles (Modern Family on Disney+, Suits on Netflix). nil runs only the studio match.
     var smartProviderID: Int?
     /// ISO 3166-1 alpha-2 region for smartProviderID; TMDB watch-provider data is region-specific (Disney+ DE != US), defaults to Locale.current.

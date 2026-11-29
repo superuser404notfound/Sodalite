@@ -622,8 +622,8 @@ final class TraktService {
         let profile = self.profile
         Task {
             do {
-                var query = ItemQuery(includeItemTypes: [.episode], sort: [.title], limit: 10_000, fields: .minimal)
-                query.parentID = item.id
+                var query = MediaQuery(kinds: [.episode], sort: [.title], page: .first(10_000), fields: .minimal)
+                query.parent = item.id
                 query.states = [.played]
                 let episodes = try await library.service.getItems(userID: library.userID, query: query).items
                 var bySeason: [Int: [TraktSyncBody.Show.Season.Episode]] = [:]

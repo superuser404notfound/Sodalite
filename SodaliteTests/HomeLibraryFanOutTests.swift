@@ -36,7 +36,7 @@ struct HomeLibraryFanOutTests {
             return libraries
         }
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             note("resume")
             throw Unused()
         }
@@ -44,11 +44,11 @@ struct HomeLibraryFanOutTests {
             note("latest")
             return []
         }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             note("items")
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             note("nextUp")
             throw Unused()
         }

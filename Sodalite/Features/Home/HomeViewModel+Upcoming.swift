@@ -30,7 +30,7 @@ extension HomeViewModel {
         let schedule = (try? await scheduleResponse)?.items ?? []
         var found = HomeUpcoming.fromLibrary(schedule, caughtUp: caughtUp, now: now, calendar: calendar)
         if !found.isEmpty {
-            let query = ItemQuery(ids: found.map(\.id), fields: .row)
+            let query = MediaQuery(ids: found.map(\.id), fields: .row)
             if let detailed = try? await source.libraryService.getItems(userID: source.userID, query: query).items {
                 let byID = Dictionary(detailed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                 found = found.map { byID[$0.id] ?? $0 }
@@ -58,7 +58,7 @@ extension HomeViewModel {
         now: Date,
         calendar: Calendar
     ) async -> [MediaItem] {
-        let query = ItemQuery(ids: seriesIDs, fields: .row)
+        let query = MediaQuery(ids: seriesIDs, fields: .row)
         guard let series = try? await source.libraryService.getItems(userID: source.userID, query: query).items
         else { return [] }
         let candidates = series.filter(HomeUpcoming.isLookupCandidate)

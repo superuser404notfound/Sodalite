@@ -12,22 +12,22 @@ struct JellyfinQueryEncodingTests {
     private static let heroFields = rowFields + ",Overview,Genres,OfficialRating,ProductionYear"
     private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private static func wire(_ query: ItemQuery, dropping: Set<String> = []) -> [String] {
-        (JellyfinEndpoint.items(userID: "u", query: query).queryItems ?? [])
+    private static func wire(_ query: MediaQuery, dropping: Set<String> = []) -> [String] {
+        (JellyfinEndpoint.items(userID: "u", query: ItemQuery(query)).queryItems ?? [])
             .filter { !dropping.contains($0.name) }
             .map { "\($0.name)=\($0.value ?? "<nil>")" }
     }
 
     final class Recorder: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var queries: [ItemQuery] = []
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        var queries: [MediaQuery] = []
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             queries.append(query)
-            return .init(items: [], totalRecordCount: 0)
+            return .init(items: [], total: 0)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
 
@@ -62,7 +62,7 @@ struct JellyfinQueryEncodingTests {
     }
 
     @Test func datePlayedDescending() {
-        var query = ItemQuery(fields: .minimal)
+        var query = MediaQuery(fields: .minimal)
         query.sort = [.datePlayed]
         query.direction = .descending
         #expect(Self.wire(query) == ["SortBy=DatePlayed", "SortOrder=Descending", "Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
@@ -70,14 +70,14 @@ struct JellyfinQueryEncodingTests {
     }
 
     @Test func randomHasNoOrder() {
-        var query = ItemQuery(fields: .minimal)
+        var query = MediaQuery(fields: .minimal)
         query.sort = [.random]
         #expect(JellyfinQueryEncoding.sortOrder(nil) == nil)
         #expect(Self.wire(query) == ["SortBy=Random", "Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
     @Test func noSortSendsNoSortParameters() {
-        #expect(Self.wire(ItemQuery(fields: .minimal)) == ["Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
+        #expect(Self.wire(MediaQuery(fields: .minimal)) == ["Fields=", "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
     @Test func stateFiltersKeepTodaysOrder() {
@@ -111,7 +111,7 @@ struct JellyfinQueryEncodingTests {
         #expect(Set(expected.keys) == Set(LibrarySortKey.allCases))
         for key in LibrarySortKey.allCases {
             for descending in [false, true] {
-                let query = LibrarySort(key: key, descending: descending).applied(to: ItemQuery(fields: .minimal))
+                let query = LibrarySort(key: key, descending: descending).applied(to: MediaQuery(fields: .minimal))
                 #expect(Self.wire(query) == [
                     "SortBy=\(expected[key] ?? "?")", "SortOrder=\(descending ? "Descending" : "Ascending")",
                     "Fields=", "Recursive=true", "CollapseBoxSetItems=false"
@@ -293,7 +293,7 @@ struct JellyfinQueryEncodingTests {
     }
 
     @Test func shuffleQueriesAsBefore() async {
-        var base = ItemQuery(parentID: "lib", includeItemTypes: [.movie], fields: .row)
+        var base = MediaQuery(parent: "lib", kinds: [.movie], fields: .row)
         base.states = [.unplayed, .favorite]
         let recorder = Recorder()
         _ = await VideoShuffleQueue.build(parentID: nil, baseQuery: base, itemTypes: [.movie], service: recorder, userID: "u")
@@ -306,7 +306,7 @@ struct JellyfinQueryEncodingTests {
 
     /// Captured from the old build like the others (`filterMenu` in captured-queries.txt).
     @Test func filterMenuQueryAsBefore() throws {
-        var grid = ItemQuery(parentID: "lib", includeItemTypes: [.series], fields: .row)
+        var grid = MediaQuery(parent: "lib", kinds: [.series], fields: .row)
         grid.states = [.played]
         var selection = LibraryFilterSelection()
         selection.states = [.continueWatching, .favorites]

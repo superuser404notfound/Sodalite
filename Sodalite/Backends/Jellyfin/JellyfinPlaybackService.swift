@@ -257,7 +257,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     }
 
     func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.seasons(seriesID: seriesID, userID: userID),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
@@ -265,7 +265,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     }
 
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.episodes(seriesID: seriesID, seasonID: seasonID, userID: userID),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
@@ -273,7 +273,7 @@ final class JellyfinPlaybackService: JellyfinPlaybackServiceProtocol {
     }
 
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] {
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.intros(userID: userID, itemID: itemID),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral

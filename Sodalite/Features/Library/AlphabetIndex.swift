@@ -16,18 +16,17 @@ enum AlphabetIndex {
         return String(first).uppercased()
     }
 
-    /// The query whose `TotalRecordCount` is the first slot of `letter`; nil when that slot is 0.
+    /// The query whose total is the first slot of `letter`; nil when that slot is 0.
     /// Jellyfin 12 compares against the lowercased, diacritic-folded SortName, case-insensitively.
-    static func countQuery(for letter: String, base: ItemQuery, descending: Bool) -> ItemQuery? {
+    static func countQuery(for letter: String, base: MediaQuery, descending: Bool) -> MediaQuery? {
         var query = base
-        query.limit = 0
-        query.startIndex = nil
+        query.page = .offset(start: nil, limit: 0)
         query.fields = .minimal
         if descending {
-            query.nameStartsWithOrGreater = queryValue(after: letter)
+            query.nameFromOrAfter = queryValue(after: letter)
         } else {
             guard letter != "#" else { return nil }
-            query.nameLessThan = letter.lowercased()
+            query.nameBefore = letter.lowercased()
         }
         return query
     }
@@ -64,7 +63,7 @@ enum AlphabetIndex {
 /// Runs and remembers the count queries; the cache lives until the grid's filter or sort changes.
 @MainActor
 final class AlphabetJumpResolver {
-    typealias Count = @MainActor @Sendable (ItemQuery) async throws -> Int
+    typealias Count = @MainActor @Sendable (MediaQuery) async throws -> Int
 
     private let count: Count
     private var cache: [String: Int] = [:]
@@ -87,7 +86,7 @@ final class AlphabetJumpResolver {
         return cache[Self.key(letter, descending)]
     }
 
-    func slot(for letter: String, base: ItemQuery, descending: Bool) async -> Int? {
+    func slot(for letter: String, base: MediaQuery, descending: Bool) async -> Int? {
         let key = Self.key(letter, descending)
         if let cached = cache[key] { return cached }
         guard let query = AlphabetIndex.countQuery(for: letter, base: base, descending: descending) else {

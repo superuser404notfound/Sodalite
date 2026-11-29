@@ -32,15 +32,15 @@ struct FavoriteEpisodesRowTests {
     /// Query contract of the row: episodes only, server-side favorite filter, grouped by series then
     /// season then episode so several favorites of one show stay adjacent.
     @Test func rowQueryAsksForFavoritedEpisodes() {
-        let query = ItemQuery(
-            includeItemTypes: [.episode],
+        let query = MediaQuery(
+            kinds: [.episode],
             sort: [.seriesTitle, .parentIndex, .index],
             direction: .ascending,
-            limit: 30,
-            isFavorite: true,
+            page: .first(30),
+            favoriteOnly: true,
             fields: .row
         )
-        let items = query.toQueryItems()
+        let items = ItemQuery(query).toQueryItems()
         #expect(value(items, "IncludeItemTypes") == "Episode")
         #expect(value(items, "IsFavorite") == "true")
         #expect(value(items, "SortBy") == "SeriesSortName,ParentIndexNumber,IndexNumber")

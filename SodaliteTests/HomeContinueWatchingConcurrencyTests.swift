@@ -45,22 +45,22 @@ struct HomeContinueWatchingConcurrencyTests {
         var events: [String] { lock.withLock { log } }
         private func note(_ event: String) { lock.withLock { log.append(event) } }
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             note("resume:start")
             try? await Task.sleep(for: resumeDelay)
             note("resume:end")
             if resumeFails { throw Unused() }
-            return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
+            return Page<MediaItem>(items: resumeItems, total: resumeItems.count)
         }
 
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             note("nextUp:start")
             if nextUpFails { throw Unused() }
-            return JellyfinItemsResponse(items: nextUpItems, totalRecordCount: nextUpItems.count)
+            return Page<MediaItem>(items: nextUpItems, total: nextUpItems.count)
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Unused() }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }

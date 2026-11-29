@@ -11,7 +11,7 @@ struct DetailViewModelFavoriteTests {
 
     /// Only `setFavorite` carries behaviour; every other member exists to satisfy the protocol and
     /// throws, since these tests never load detail, seasons or episodes. Returning an empty
-    /// `JellyfinItemsResponse` is not an option: with MainActor default isolation its Decodable
+    /// `Page<MediaItem>` is not an option: with MainActor default isolation its Decodable
     /// conformance is actor-isolated and unreachable from these nonisolated protocol methods.
     final class MockItemService: JellyfinItemServiceProtocol, @unchecked Sendable {
         var shouldThrow = false
@@ -27,16 +27,16 @@ struct DetailViewModelFavoriteTests {
         }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse {
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
         func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {}
@@ -46,7 +46,7 @@ struct DetailViewModelFavoriteTests {
             ratingCalls.append((itemID, rating))
         }
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
         func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }

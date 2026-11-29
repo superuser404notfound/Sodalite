@@ -36,9 +36,9 @@ struct HomeFeedPersistenceTests {
 
         struct Unused: Error {}
 
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             if failsEverything { throw Unused() }
-            return JellyfinItemsResponse(items: resumeItems, totalRecordCount: resumeItems.count)
+            return Page<MediaItem>(items: resumeItems, total: resumeItems.count)
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] {
@@ -48,8 +48,8 @@ struct HomeFeedPersistenceTests {
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { throw Unused() }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw Unused() }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw Unused() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Unused() }
         func getGenres(userID: String) async throws -> [NamedItem] { throw Unused() }
     }
 

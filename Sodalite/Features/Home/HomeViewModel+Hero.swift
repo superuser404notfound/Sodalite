@@ -126,7 +126,7 @@ extension HomeViewModel {
 
     /// One server's candidates. When its library list does not arrive, the server contributes
     /// nothing rather than an unscoped answer that would bring the left-out libraries back.
-    nonisolated private static func heroItems(source: HomeSource, query: ItemQuery, excluded: Set<String>) async -> [MediaItem] {
+    nonisolated private static func heroItems(source: HomeSource, query: MediaQuery, excluded: Set<String>) async -> [MediaItem] {
         let service = source.libraryService
         let user = source.userID
         guard excluded.contains(where: { HomeHeroLibraries.key($0, belongsTo: source.serverID) }) else {
@@ -137,7 +137,7 @@ extension HomeViewModel {
         return await withTaskGroup(of: [MediaItem].self) { group in
             for library in included {
                 var scoped = query
-                scoped.parentID = library.id
+                scoped.parent = library.id
                 group.addTask { (try? await service.getItems(userID: user, query: scoped))?.items ?? [] }
             }
             var all: [MediaItem] = []
@@ -146,10 +146,10 @@ extension HomeViewModel {
         }
     }
 
-    static func heroQuery(_ mode: HomeHeroMode) -> ItemQuery {
-        var query = ItemQuery(
-            includeItemTypes: [.movie, .series],
-            limit: heroLimit * 2,
+    static func heroQuery(_ mode: HomeHeroMode) -> MediaQuery {
+        var query = MediaQuery(
+            kinds: [.movie, .series],
+            page: .first(heroLimit * 2),
             fields: .row.adding(.overview, .genres, .officialRating, .productionYear)
         )
         switch mode {
@@ -165,7 +165,7 @@ extension HomeViewModel {
             query.states = [.unplayed]
         case .favorites:
             query.sort = [.random]
-            query.isFavorite = true
+            query.favoriteOnly = true
         case .off:
             break
         }

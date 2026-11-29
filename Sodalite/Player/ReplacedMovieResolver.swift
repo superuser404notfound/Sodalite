@@ -4,7 +4,7 @@ import Foundation
 /// and a provider-id search to find what took its place. A narrow face on the item service so the
 /// resolver is exercised without the rest of it.
 protocol MovieCatalogQuerying: Sendable {
-    func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse
+    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem>
     /// Resolves a library item across several external ids (tmdb, then tvdb/imdb fallbacks). Jellyfin
     /// cannot filter by provider id, so `searchTerm` narrows the candidates and each one is verified
     /// against the ids; nil means no candidate carried them, which is NOT proof of absence when the title
@@ -49,7 +49,7 @@ struct ReplacedMovieResolver: Sendable {
         let response = try await service.getCollectionItems(
             userID: userID,
             // Presence check only: the response is scanned for the id and thrown away.
-            query: ItemQuery(ids: [id], limit: 1, fields: .minimal)
+            query: MediaQuery(ids: [id], page: .first(1), fields: .minimal)
         )
         return response.items.contains { $0.id == id }
     }
@@ -72,10 +72,10 @@ struct ReplacedMovieResolver: Sendable {
         guard let year = stale.productionYear else { return nil }
         let response = try await service.getCollectionItems(
             userID: userID,
-            query: ItemQuery(
-                includeItemTypes: [.movie],
-                limit: Self.candidateLimit,
-                searchTerm: stale.name,
+            query: MediaQuery(
+                kinds: [.movie],
+                page: .first(Self.candidateLimit),
+                search: stale.name,
                 // The match is returned to a live player session, so it needs the playback fields.
                 fields: .detail
             )

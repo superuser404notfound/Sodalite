@@ -46,7 +46,7 @@ struct UpcomingRowTests {
 
     @Test func scheduleQueryAsksForEpisodesFromYesterdaySoonestFirst() {
         let now = day("2026-10-22", calendar: utc)
-        let items = HomeUpcoming.scheduleQuery(now: now, limit: 200).toQueryItems()
+        let items = ItemQuery(HomeUpcoming.scheduleQuery(now: now, limit: 200)).toQueryItems()
         let value = { (name: String) in items.first { $0.name == name }?.value }
         #expect(value("IncludeItemTypes") == "Episode")
         #expect(value("SortOrder") == "Ascending")
@@ -58,7 +58,7 @@ struct UpcomingRowTests {
     }
 
     @Test func recentlyPlayedQueryReadsWatchedEpisodesNewestFirst() {
-        let items = HomeUpcoming.recentlyPlayedQuery().toQueryItems()
+        let items = ItemQuery(HomeUpcoming.recentlyPlayedQuery()).toQueryItems()
         let value = { (name: String) in items.first { $0.name == name }?.value }
         #expect(value("Filters") == "IsPlayed")
         #expect(value("SortBy") == "DatePlayed")

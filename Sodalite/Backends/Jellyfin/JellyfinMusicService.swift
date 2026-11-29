@@ -30,7 +30,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         query.includeItemTypes = [.musicAlbum]
         query.sort = [.title]
         query.direction = .ascending
-        let response: JellyfinItemsResponse = try await client.request(
+        let response = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral
@@ -40,7 +40,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         // is what was asked, so the query shape rides along.
         if response.items.isEmpty {
             LogTap.shared.note(
-                "[music] getAlbums empty: total=\(response.totalRecordCount) query=\(Self.rendered(query))"
+                "[music] getAlbums empty: total=\(response.total ?? 0) query=\(Self.rendered(query))"
             )
         }
         return response.items
@@ -68,7 +68,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         var collected: [MediaItem] = []
         var available = 0
         for libraryID in libraryIDs {
-            let response: JellyfinItemsResponse = try await client.request(
+            let response: Page<MediaItem> = try await client.request(
                 endpoint: JellyfinEndpoint.items(
                     userID: userID,
                     query: Self.allSongsQuery(libraryID: libraryID, limit: limit)
@@ -76,7 +76,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
                 responseType: JellyfinItemsResponseDTO.self
             ).neutral
             collected.append(contentsOf: response.items)
-            available += response.totalRecordCount
+            available += response.total ?? response.items.count
         }
         // Server SortBy orders each library on its own; the merge across libraries is ours, and
         // getSongs already found the server's ordering not worth trusting on its own.
@@ -109,7 +109,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         query.includeItemTypes = [.audio]
         query.sort = [.parentIndex, .index]
         query.direction = .ascending
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.items(userID: userID, query: query),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral

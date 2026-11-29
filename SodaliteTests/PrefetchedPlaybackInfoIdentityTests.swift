@@ -31,8 +31,8 @@ struct PrefetchedPlaybackInfoIdentityTests {
         )
     }
 
-    private static func response(_ items: [MediaItem]) -> JellyfinItemsResponse {
-        JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+    private static func response(_ items: [MediaItem]) -> Page<MediaItem> {
+        Page<MediaItem>(items: items, total: items.count)
     }
 
     /// Answers PlaybackInfo with a source whose id equals the requested item id, which is what Jellyfin
@@ -79,18 +79,18 @@ struct PrefetchedPlaybackInfoIdentityTests {
     /// Next Up answers with whatever the test staged, standing in for the server rolling forward once
     /// the watched episode crosses the played threshold.
     final class MockLibraryService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
-        var nextUp: JellyfinItemsResponse
+        var nextUp: Page<MediaItem>
 
-        init(nextUp: JellyfinItemsResponse) {
+        init(nextUp: Page<MediaItem>) {
             self.nextUp = nextUp
         }
 
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             nextUp
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw NotUsed() }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw NotUsed() }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
@@ -101,15 +101,15 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw NotUsed() }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse { throw NotUsed() }
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw NotUsed() }
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw NotUsed() }
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw NotUsed() }
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw NotUsed() }
         func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {}
         func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {}
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse { throw NotUsed() }
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw NotUsed() }
         func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
             userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?

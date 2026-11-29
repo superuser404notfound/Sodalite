@@ -118,7 +118,7 @@ struct LibrarySort: Equatable, Sendable {
     }
 
     /// Applies the choice to a grid query.
-    func applied(to query: ItemQuery) -> ItemQuery {
+    func applied(to query: MediaQuery) -> MediaQuery {
         var copy = query
         copy.sort = itemSort
         copy.direction = direction

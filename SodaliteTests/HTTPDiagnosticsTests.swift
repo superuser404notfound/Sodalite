@@ -56,9 +56,9 @@ struct HTTPDiagnosticsTests {
             .init(codingPath: [Key("Items"), Key(index: 3)], debugDescription: "")
         )
 
-        let line = HTTPDiagnostics.decode(method: "GET", url: url, type: JellyfinItemsResponse.self, error: error)
+        let line = HTTPDiagnostics.decode(method: "GET", url: url, type: Page<MediaItem>.self, error: error)
 
-        #expect(line.contains("decode JellyfinItemsResponse: missing key Name at Items[3]"))
+        #expect(line.contains("decode Page<MediaItem>: missing key Name at Items[3]"))
     }
 
     @Test func aFailureOnTheEnvelopeItselfReportsTheRoot() {

@@ -17,7 +17,7 @@ struct HomeConfigReloadTests {
 
         /// Decoded on the MainActor by the test and handed over, because the model's Decodable
         /// conformance is actor-isolated and these protocol methods are not. nil makes getItems throw.
-        var itemsResponse: JellyfinItemsResponse?
+        var itemsResponse: Page<MediaItem>?
 
         struct Unused: Error {}
 
@@ -28,14 +28,14 @@ struct HomeConfigReloadTests {
             throw Unused()
         }
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             guard let itemsResponse else { throw Unused() }
             return itemsResponse
         }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             throw Unused()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             throw Unused()
         }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
@@ -157,7 +157,7 @@ struct HomeConfigReloadTests {
         #expect(vm.pendingPositions["a"] == 400)
     }
 
-    private func decodeResponse(_ json: String) throws -> JellyfinItemsResponse {
+    private func decodeResponse(_ json: String) throws -> Page<MediaItem> {
         try JSONDecoder().decodeJellyfinItemsResponse(from: Data(json.utf8))
     }
 

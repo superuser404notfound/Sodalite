@@ -87,7 +87,7 @@ final class JellyfinLiveTvService: JellyfinLiveTvServiceProtocol {
 
     func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] {
         // Recordings are plain BaseItemDtos: standard decoder, not the lenient LiveTv one.
-        let response: JellyfinItemsResponse = try await client.request(
+        let response: Page<MediaItem> = try await client.request(
             endpoint: JellyfinEndpoint.liveTvRecordings(userID: userID, isInProgress: isInProgress),
             responseType: JellyfinItemsResponseDTO.self
         ).neutral

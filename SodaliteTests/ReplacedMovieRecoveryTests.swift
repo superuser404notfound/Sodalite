@@ -31,13 +31,13 @@ struct ReplacedMovieRecoveryTests {
         var providerMatch: MediaItem?
         var idLookupFails = false
 
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             if let ids = query.ids {
                 if idLookupFails { throw APIError.timeout }
                 let hits = library.filter { ids.contains($0.id) }
-                return JellyfinItemsResponse(items: hits, totalRecordCount: hits.count)
+                return Page<MediaItem>(items: hits, total: hits.count)
             }
-            return JellyfinItemsResponse(items: searchResults, totalRecordCount: searchResults.count)
+            return Page<MediaItem>(items: searchResults, total: searchResults.count)
         }
 
         func findByProviderIDs(

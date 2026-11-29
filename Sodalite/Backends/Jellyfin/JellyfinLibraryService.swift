@@ -2,9 +2,9 @@ import Foundation
 
 protocol JellyfinLibraryServiceProtocol: Sendable {
     func getLibraries(userID: String) async throws -> [MediaLibrary]
-    func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse
-    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse
-    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse
+    func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem>
+    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem>
+    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem>
     func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem]
     func getGenres(userID: String) async throws -> [NamedItem]
     func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem]
@@ -20,7 +20,7 @@ extension JellyfinLibraryServiceProtocol {
     func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets { ServerFacets() }
 
     /// Ordinary Next Up (non-Home callers); rewatching is a Home-row-only opt-in, defaulted off here.
-    func getNextUp(userID: String, seriesID: String?, limit: Int) async throws -> JellyfinItemsResponse {
+    func getNextUp(userID: String, seriesID: String?, limit: Int) async throws -> Page<MediaItem> {
         try await getNextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: false)
     }
 }
@@ -40,7 +40,8 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         return response.items.map(MediaLibrary.init(view:))
     }
 
-    func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+    func getItems(userID: String, query mediaQuery: MediaQuery) async throws -> Page<MediaItem> {
+        let query = ItemQuery(mediaQuery)
         guard let studioNames = query.studioNames, !studioNames.isEmpty else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.items(userID: userID, query: query),
@@ -60,7 +61,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         return result.response.neutral
     }
 
-    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
         let response = try await client.request(
             endpoint: JellyfinEndpoint.resumeItems(userID: userID, mediaType: mediaType, limit: limit),
             responseType: JellyfinItemsResponseDTO.self
@@ -69,7 +70,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         return EmbyNextUp.resumableOnly(response).neutral
     }
 
-    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
         guard client.serverKind == .emby else {
             return try await client.request(
                 endpoint: JellyfinEndpoint.nextUp(userID: userID, seriesID: seriesID, limit: limit, rewatching: rewatching),
@@ -88,7 +89,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         // per-series answer for the series watched most recently. Capped, and asked a few at a time:
         // Upcoming calls this with a limit of 100 on every Home load.
         let played = try await client.request(
-            endpoint: JellyfinEndpoint.items(userID: userID, query: HomeUpcoming.recentlyPlayedQuery()),
+            endpoint: JellyfinEndpoint.items(userID: userID, query: ItemQuery(HomeUpcoming.recentlyPlayedQuery())),
             responseType: JellyfinItemsResponseDTO.self
         )
         let seriesIDs = Array(EmbyNextUp.seriesOrder(played.items, limit: min(limit, EmbyNextUp.seriesCap)).enumerated())
@@ -103,7 +104,7 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
             }
         }
         let items = EmbyNextUp.assemble(found)
-        return JellyfinItemsResponse(items: items.map { $0.toMediaItem() }, totalRecordCount: items.count)
+        return Page(items: items.map { $0.toMediaItem() }, total: items.count)
     }
 
     /// One series' next episode for the Home row. In progress means it is in Continue Watching

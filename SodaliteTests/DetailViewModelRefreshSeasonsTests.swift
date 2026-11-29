@@ -16,27 +16,27 @@ struct DetailViewModelRefreshSeasonsTests {
         var seasons: [MediaItem] = []
         var episodesBySeason: [String: [MediaItem]] = [:]
 
-        func getSeasons(seriesID: String, userID: String) async throws -> JellyfinItemsResponse {
-            JellyfinItemsResponse(items: seasons, totalRecordCount: seasons.count)
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
+            Page<MediaItem>(items: seasons, total: seasons.count)
         }
-        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> JellyfinItemsResponse {
+        func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
             let items = episodesBySeason[seasonID] ?? []
-            return JellyfinItemsResponse(items: items, totalRecordCount: items.count)
+            return Page<MediaItem>(items: items, total: items.count)
         }
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw ServiceFailure() }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
-        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
-        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> JellyfinItemsResponse {
+        func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
         func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {}
         func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {}
         func setRating(userID: String, itemID: String, rating: Double?) async throws {}
         func clearPlaybackPosition(userID: String, itemID: String) async throws {}
-        func getCollectionItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             throw ServiceFailure()
         }
         func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }

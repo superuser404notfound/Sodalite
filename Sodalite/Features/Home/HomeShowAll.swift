@@ -9,7 +9,7 @@ import Foundation
 /// that a paged grid cannot ask for.
 enum HomeShowAll {
     struct Grid {
-        let query: ItemQuery
+        let query: MediaQuery
         let defaultSort: LibrarySort
         /// The row is a list rather than an order (favorites, collections, playlists), so the grid
         /// offers the sort picker. A Latest or Top Rated row's order is the point of the row, and a
@@ -30,10 +30,10 @@ enum HomeShowAll {
     static func grid(for row: HomeRowData, latestLibraryID: String? = nil, now: Date = Date()) -> Grid? {
         guard row.hasMore else { return nil }
         let fields = ItemFields.row
-        func list(_ types: [ItemType], sort: LibrarySort, offersSort: Bool = false, isFavorite: Bool? = nil, parentID: String? = nil) -> Grid {
+        func list(_ types: [MediaKind], sort: LibrarySort, offersSort: Bool = false, isFavorite: Bool? = nil, parentID: String? = nil) -> Grid {
             Grid(
-                query: ItemQuery(
-                    parentID: parentID, includeItemTypes: types, limit: pageSize, isFavorite: isFavorite, fields: fields
+                query: MediaQuery(
+                    parent: parentID, kinds: types, page: .first(pageSize), favoriteOnly: isFavorite, fields: fields
                 ),
                 defaultSort: sort,
                 offersSort: offersSort
@@ -44,8 +44,8 @@ enum HomeShowAll {
             return list([.movie], sort: .newestAdded, parentID: latestLibraryID)
         case .latestShows:
             return Grid(
-                query: ItemQuery(
-                    parentID: latestLibraryID, includeItemTypes: [.series], limit: pageSize,
+                query: MediaQuery(
+                    parent: latestLibraryID, kinds: [.series], page: .first(pageSize),
                     fields: fields.adding(.dateLastMediaAdded)
                 ),
                 defaultSort: .newestEpisode,
@@ -115,7 +115,7 @@ enum HomeShowAll {
     /// A library's newest titles. Flat like the row, never grouped into collections: a freshly added
     /// movie would hide behind its box set.
     private static func libraryLatest(libraryID: String, libraryType: LibraryType) -> Grid {
-        let types: [ItemType]
+        let types: [MediaKind]
         switch libraryType {
         case .movies: types = [.movie]
         case .tvshows: types = [.series]
@@ -124,10 +124,10 @@ enum HomeShowAll {
         }
         let isShows = libraryType == .tvshows
         return Grid(
-            query: ItemQuery(
-                parentID: libraryID,
-                includeItemTypes: types,
-                limit: pageSize,
+            query: MediaQuery(
+                parent: libraryID,
+                kinds: types,
+                page: .first(pageSize),
                 fields: isShows ? .row.adding(.dateLastMediaAdded) : .row
             ),
             defaultSort: isShows ? .newestEpisode : .newestAdded,

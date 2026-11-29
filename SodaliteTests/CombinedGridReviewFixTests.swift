@@ -21,7 +21,7 @@ struct CombinedGridReviewFixTests {
     private func source(_ server: String, _ all: [MediaItem], active: Bool = false, fail: Bool = false) -> MergedPager.Source {
         MergedPager.Source(serverID: server, isActive: active) { start, limit in
             if fail { throw URLError(.notConnectedToInternet) }
-            return JellyfinItemsResponse(items: Array(all.dropFirst(start).prefix(limit)), totalRecordCount: all.count)
+            return Page<MediaItem>(items: Array(all.dropFirst(start).prefix(limit)), total: all.count)
         }
     }
 
@@ -96,16 +96,16 @@ struct CombinedGridReviewFixTests {
     final class SplitLibrary: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         var studio: [MediaItem] = []
         var scanDelay: Duration = .zero
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
-            if query.limit == 10000 {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
+            if query.page.limit == 10000 {
                 try? await Task.sleep(for: scanDelay)
-                return .init(items: [], totalRecordCount: 0)
+                return .init(items: [], total: 0)
             }
-            return .init(items: studio, totalRecordCount: studio.count)
+            return .init(items: studio, total: studio.count)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse { .init(items: [], totalRecordCount: 0) }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { .init(items: [], total: 0) }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
     }
@@ -117,8 +117,8 @@ struct CombinedGridReviewFixTests {
         let b = SplitLibrary(); b.studio = [try item("b1", server: "b", sort: "Heat")]; b.scanDelay = .seconds(3)
         let sources = [HomeSource(serverID: "a", serverName: "A", userID: "u", libraryService: a, isActive: true),
                        HomeSource(serverID: "b", serverName: "B", userID: "u", libraryService: b, isActive: false)]
-        let studioQuery = ItemQuery(includeItemTypes: [.movie], limit: 200, fields: .row)
-        let libraryQuery = ItemQuery(includeItemTypes: [.movie], limit: 10000, fields: .row)
+        let studioQuery = MediaQuery(kinds: [.movie], page: .first(200), fields: .row)
+        let libraryQuery = MediaQuery(kinds: [.movie], page: .first(10000), fields: .row)
         let result = await CombinedProviderMatch.fetch(
             sources: sources, studioQuery: studioQuery, libraryQuery: libraryQuery,
             studioDeadline: .milliseconds(500), scanDeadline: .milliseconds(800))

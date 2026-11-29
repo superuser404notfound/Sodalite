@@ -19,7 +19,7 @@ struct MergedPagerTests {
             let n = calls.next()
             if let failAfter, n >= failAfter { throw URLError(.networkConnectionLost) }
             let page = Array(all.dropFirst(start).prefix(limit))
-            return JellyfinItemsResponse(items: page, totalRecordCount: all.count)
+            return Page<MediaItem>(items: page, total: all.count)
         }
     }
 
@@ -78,7 +78,7 @@ struct MergedPagerTests {
         let calls = Counter()
         let flaky = MergedPager.Source(serverID: "a", isActive: true) { start, limit in
             if calls.next() == 1 { throw URLError(.timedOut) }
-            return JellyfinItemsResponse(items: Array(a.dropFirst(start).prefix(limit)), totalRecordCount: a.count)
+            return Page<MediaItem>(items: Array(a.dropFirst(start).prefix(limit)), total: a.count)
         }
         let pager = MergedPager(sources: [flaky, source("b", b)], sort: .default, pageSize: 30)
         var all: [MediaItem] = []

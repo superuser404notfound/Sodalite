@@ -16,7 +16,7 @@ extension JSONDecoder {
         try decode([JellyfinItemDTO].self, from: data).map { $0.toMediaItem() }
     }
 
-    func decodeJellyfinItemsResponse(from data: Data) throws -> JellyfinItemsResponse {
+    func decodeJellyfinItemsResponse(from data: Data) throws -> Page<MediaItem> {
         try decode(JellyfinItemsResponseDTO.self, from: data).neutral
     }
 }

@@ -21,6 +21,6 @@ nonisolated enum ItemSortKey: Hashable, Sendable {
 }
 
 /// One direction for every key of a sort. Older servers apply a single order to all of them.
-nonisolated enum SortDirection: Sendable {
+nonisolated enum SortDirection: Hashable, Sendable {
     case ascending, descending
 }

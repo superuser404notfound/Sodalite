@@ -27,12 +27,12 @@ enum ProviderMatchMerging {
     /// tags read off it (Sodalite#68: the detail field level over a whole library was the biggest request the
     /// app could issue). One definition for the grid, the provider precompute and the combined fetch
     /// (BRW-R203). `watchFilter` is the grid's watch filter, nil for none.
-    nonisolated static func libraryScanQuery(watchFilter: ItemStateFilter? = nil) -> ItemQuery {
-        var query = ItemQuery(
-            includeItemTypes: [.movie, .series],
+    nonisolated static func libraryScanQuery(watchFilter: ItemStateFilter? = nil) -> MediaQuery {
+        var query = MediaQuery(
+            kinds: [.movie, .series],
             sort: [.title],
             direction: .ascending,
-            limit: 10000,
+            page: .first(10000),
             fields: .row.adding(.providerIDs)
         )
         if let watchFilter { query.states = [watchFilter] }

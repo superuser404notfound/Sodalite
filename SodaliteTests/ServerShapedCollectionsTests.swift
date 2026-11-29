@@ -94,9 +94,9 @@ struct ServerShapedCollectionsTests {
 
     @Test func shelfQueryKeepsServerOrderAndScope() {
         let query = HomeViewModel.collectionShelfQuery(libraryID: "c1")
-        #expect(query.parentID == "c1")
+        #expect(query.parent == "c1")
         #expect(query.sort.isEmpty)
-        #expect(query.includeItemTypes == nil)
+        #expect(query.kinds == nil)
         #expect(query.recursive)
     }
 
@@ -105,8 +105,8 @@ struct ServerShapedCollectionsTests {
         #expect(MyMediaLibraries.scopesCollections(a, among: [a, b]))
         #expect(!MyMediaLibraries.scopesCollections(a, among: [a]))
         let scoped = MyMediaLibraries.gridQuery(for: a, grouping: .system, scopesCollections: true)
-        #expect(scoped.parentID == "c1")
-        #expect(MyMediaLibraries.gridQuery(for: a, grouping: .system).parentID == nil)
+        #expect(scoped.parent == "c1")
+        #expect(MyMediaLibraries.gridQuery(for: a, grouping: .system).parent == nil)
     }
 
     // MARK: Collection page

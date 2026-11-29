@@ -22,7 +22,7 @@ extension HomeViewModel {
         let seriesIDs = items.compactMap(seriesFoldTarget)
         guard !seriesIDs.isEmpty else { return items }
 
-        let query = ItemQuery(
+        let query = MediaQuery(
             ids: Array(Set(seriesIDs)),
             fields: .row
         )
@@ -64,12 +64,12 @@ extension HomeViewModel {
             userID: source.userID, parentID: libraryID, includeItemTypes: includeItemTypes, limit: limit
         )
         guard latest.isEmpty else { return latest }
-        let query = ItemQuery(
-            parentID: libraryID,
-            includeItemTypes: includeItemTypes,
+        let query = MediaQuery(
+            parent: libraryID,
+            kinds: includeItemTypes?.map(MediaKind.init),
             sort: [.dateAdded],
             direction: .descending,
-            limit: limit,
+            page: .first(limit),
             fields: .row
         )
         return (try? await source.libraryService.getItems(userID: source.userID, query: query).items) ?? []
@@ -230,92 +230,92 @@ extension HomeViewModel {
                 }
 
             case .allMovies:
-                let query = ItemQuery(
-                    includeItemTypes: [.movie],
+                let query = MediaQuery(
+                    kinds: [.movie],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 30,
+                    page: .first(30),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .allSeries:
-                let query = ItemQuery(
-                    includeItemTypes: [.series],
+                let query = MediaQuery(
+                    kinds: [.series],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 30,
+                    page: .first(30),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .favorites:
-                let query = ItemQuery(
-                    includeItemTypes: [.movie, .series, .boxSet],
+                let query = MediaQuery(
+                    kinds: [.movie, .series, .boxSet],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 30,
-                    isFavorite: true,
+                    page: .first(30),
+                    favoriteOnly: true,
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .favoriteEpisodes:
                 // Series/season/episode sort keeps several favorites of one show adjacent; no
                 // foldIntoSeries here, the individual episode is the point of the row.
-                let query = ItemQuery(
-                    includeItemTypes: [.episode],
+                let query = MediaQuery(
+                    kinds: [.episode],
                     sort: [.seriesTitle, .parentIndex, .index],
                     direction: .ascending,
-                    limit: 30,
-                    isFavorite: true,
+                    page: .first(30),
+                    favoriteOnly: true,
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .topRatedMovies:
-                let query = ItemQuery(
-                    includeItemTypes: [.movie],
+                let query = MediaQuery(
+                    kinds: [.movie],
                     sort: [.communityRating],
                     direction: .descending,
-                    limit: 20,
+                    page: .first(20),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .topRatedShows:
-                let query = ItemQuery(
-                    includeItemTypes: [.series],
+                let query = MediaQuery(
+                    kinds: [.series],
                     sort: [.communityRating],
                     direction: .descending,
-                    limit: 20,
+                    page: .first(20),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .recentlyAdded:
-                let query = ItemQuery(
-                    includeItemTypes: [.movie, .series],
+                let query = MediaQuery(
+                    kinds: [.movie, .series],
                     sort: [.dateAdded],
                     direction: .descending,
-                    limit: 20,
+                    page: .first(20),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .recentlyReleasedMovies:
                 let response = try await source.libraryService.getItems(
@@ -338,26 +338,26 @@ extension HomeViewModel {
                 hasMore = Self.leftMore(response, requested: 64) || folded.count > items.count
 
             case .collections:
-                let query = ItemQuery(
-                    includeItemTypes: [.boxSet],
+                let query = MediaQuery(
+                    kinds: [.boxSet],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 30,
+                    page: .first(30),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                 items = response.items
-                hasMore = Self.leftMore(response, requested: query.limit)
+                hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .playlists:
                 // Over-fetch: audio playlists are dropped below, and Jellyfin has no server-side
                 // filter for them that is reliable across versions (MediaType on a Playlist is a
                 // computed property, so `MediaTypes=` cannot be counted on).
-                let query = ItemQuery(
-                    includeItemTypes: [.playlist],
+                let query = MediaQuery(
+                    kinds: [.playlist],
                     sort: [.title],
                     direction: .ascending,
-                    limit: 60,
+                    page: .first(60),
                     fields: .row
                 )
                 let response = try await source.libraryService.getItems(userID: source.userID, query: query)
@@ -365,7 +365,7 @@ extension HomeViewModel {
                 items = Array(video.prefix(30))
                 // The page and the total count audio playlists too, which the grid hides, so a full
                 // page says more only once the row itself is full.
-                hasMore = video.count > items.count || (items.count == 30 && Self.leftMore(response, requested: query.limit))
+                hasMore = video.count > items.count || (items.count == 30 && Self.leftMore(response, requested: query.page.limit))
 
             case .libraryLatest:
                 // Per-library Latest scoped by parentID alone. Deliberately NO IncludeItemTypes: it would filter before GroupItems grouping, collapsing an episodes-only library to one tile (Sodalite#12, DrHurt "latest in Series - French only loads 1 item"). ParentId already constrains the library, so the type hint the aggregate rows need (they drop ParentId) is the bug here.
@@ -374,7 +374,7 @@ extension HomeViewModel {
                     let query = Self.collectionShelfQuery(libraryID: libraryID)
                     let response = try await source.libraryService.getItems(userID: source.userID, query: query)
                     items = response.items
-                    hasMore = Self.leftMore(response, requested: query.limit)
+                    hasMore = Self.leftMore(response, requested: query.page.limit)
                     break
                 }
                 // Over-fetch + post-fold cap (latestShows rationale): the fold can dedupe a series against its own episodes, shrinking the row below 16.
@@ -404,17 +404,18 @@ extension HomeViewModel {
     /// A full page, or a total past what came back. The page test is the one that holds everywhere:
     /// a server that builds its lists from remote catalogs reports a total that ends at the page it
     /// just sent.
-    nonisolated static func leftMore(_ response: JellyfinItemsResponse, requested: Int?) -> Bool {
+    nonisolated static func leftMore(_ response: Page<MediaItem>, requested: Int?) -> Bool {
         if let requested, response.items.count >= requested { return true }
-        return response.totalRecordCount > response.items.count
+        // No total from the server leaves the page test alone.
+        return (response.total ?? 0) > response.items.count
     }
 
     /// A collection shelf: the library's own folders in the order the server gives them. No SortBy,
     /// because a server that builds shelves curates that order. Recursive stays on: a box set's
     /// members are linked, not nested, so the scope still answers with the folders alone, and a
     /// non-recursive query is what marks a home-video folder walk to the grid.
-    static func collectionShelfQuery(libraryID: String, limit: Int = 30) -> ItemQuery {
-        ItemQuery(parentID: libraryID, limit: limit, fields: .row)
+    static func collectionShelfQuery(libraryID: String, limit: Int = 30) -> MediaQuery {
+        MediaQuery(parent: libraryID, page: .first(limit), fields: .row)
     }
 
     func loadTagRow(type: HomeRowType) async -> HomeTagRowData? {
@@ -471,10 +472,10 @@ extension HomeViewModel {
                 func enqueue(_ tag: NamedItem) {
                     let owner = owners[tag.id]
                     group.addTask {
-                        let query = ItemQuery(
-                            includeItemTypes: [.movie, .series],
+                        let query = MediaQuery(
+                            kinds: [.movie, .series],
                             sort: [.random],
-                            limit: probeLimit,
+                            page: .first(probeLimit),
                             genres: [tag.name],
                             fields: probeFields
                         )

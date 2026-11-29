@@ -1,18 +1,6 @@
 import Foundation
 
-/// One page of items and the total the server counts, as the screens read it. The backend decodes
-/// `JellyfinItemsResponseDTO` and maps it into this.
-nonisolated struct JellyfinItemsResponse: Sendable {
-    let items: [MediaItem]
-    let totalRecordCount: Int
-
-    init(items: [MediaItem], totalRecordCount: Int) {
-        self.items = items
-        self.totalRecordCount = totalRecordCount
-    }
-}
-
-/// Says out loud when the lenient decode above threw elements away.
+/// Says out loud when the lenient decode threw elements away.
 ///
 /// The leniency exists so one malformed item cannot strand a whole grid, and it works, which is
 /// exactly why it is invisible: a response whose every element is malformed decodes to an empty

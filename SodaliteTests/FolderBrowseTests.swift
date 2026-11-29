@@ -12,8 +12,8 @@ struct FolderBrowseTests {
         try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func value(_ name: String, in query: ItemQuery) -> String? {
-        query.toQueryItems().first { $0.name == name }?.value
+    private func value(_ name: String, in query: MediaQuery) -> String? {
+        ItemQuery(query).toQueryItems().first { $0.name == name }?.value
     }
 
     @Test func onlyHomeVideoLibrariesBrowseByFolder() {
@@ -34,7 +34,7 @@ struct FolderBrowseTests {
     }
 
     @Test func everyOtherQueryStaysRecursive() {
-        let query = ItemQuery(parentID: "lib1", includeItemTypes: [.movie], fields: .minimal)
+        let query = MediaQuery(parent: "lib1", kinds: [.movie], fields: .minimal)
         #expect(value("Recursive", in: query) == "true")
     }
 

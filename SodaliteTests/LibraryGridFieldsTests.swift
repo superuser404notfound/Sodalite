@@ -14,14 +14,14 @@ struct ItemQueryFieldSetTests {
 
     /// No fallback left: what the caller passes is what goes on the wire.
     @Test func queryEmitsExactlyTheFieldSetItWasGiven() {
-        let query = ItemQuery(includeItemTypes: [.movie], fields: .row)
-        #expect(value(query.toQueryItems(), "Fields") == JellyfinEndpoint.homeRowFields)
+        let query = MediaQuery(kinds: [.movie], fields: .row)
+        #expect(value(ItemQuery(query).toQueryItems(), "Fields") == JellyfinEndpoint.homeRowFields)
     }
 
     /// The counting path (`WatchStatsViewModel`) wants no per-item payload at all. An empty set must
     /// still emit the parameter, so the server cannot fall back to a default of its own.
     @Test func emptyFieldSetStillEmitsTheParameter() {
-        let items = ItemQuery(includeItemTypes: [.movie], limit: 0, fields: .minimal).toQueryItems()
+        let items = ItemQuery(MediaQuery(kinds: [.movie], page: .first(0), fields: .minimal)).toQueryItems()
         #expect(value(items, "Fields") == "")
     }
 
@@ -51,8 +51,8 @@ struct ItemQueryFieldSetTests {
 /// scrubbing without any visible failure (trickplay falls back to local frame extraction).
 @MainActor
 struct ShuffleQueueFieldsTests {
-    /// JellyfinItemsResponse is decode-only (no memberwise init); build the empty one from JSON.
-    private static func emptyResponse() throws -> JellyfinItemsResponse {
+    /// Page<MediaItem> is decode-only (no memberwise init); build the empty one from JSON.
+    private static func emptyResponse() throws -> Page<MediaItem> {
         try JSONDecoder().decodeJellyfinItemsResponse(
             from: Data(#"{"Items":[],"TotalRecordCount":0}"#.utf8)
         )
@@ -60,18 +60,18 @@ struct ShuffleQueueFieldsTests {
 
     @MainActor
     private final class QueryRecorder: JellyfinLibraryServiceProtocol {
-        private(set) var lastQuery: ItemQuery?
+        private(set) var lastQuery: MediaQuery?
 
-        func getItems(userID: String, query: ItemQuery) async throws -> JellyfinItemsResponse {
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             lastQuery = query
             return try ShuffleQueueFieldsTests.emptyResponse()
         }
 
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> JellyfinItemsResponse {
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
             try ShuffleQueueFieldsTests.emptyResponse()
         }
-        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> JellyfinItemsResponse {
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
             try ShuffleQueueFieldsTests.emptyResponse()
         }
         func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
@@ -80,10 +80,10 @@ struct ShuffleQueueFieldsTests {
 
     @Test func shuffleOverridesASlimGridFieldSet() async {
         let recorder = QueryRecorder()
-        let gridQuery = ItemQuery(
-            parentID: "lib1",
-            includeItemTypes: [.movie],
-            limit: 200,
+        let gridQuery = MediaQuery(
+            parent: "lib1",
+            kinds: [.movie],
+            page: .first(200),
             fields: .row
         )
 

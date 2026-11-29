@@ -21,7 +21,7 @@ enum SparseGridSlot: Equatable {
 /// which is what makes the alphabet rail usable on a slow server.
 @Observable @MainActor
 final class SparseGridStore {
-    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> JellyfinItemsResponse
+    typealias Fetch = @MainActor @Sendable (_ startIndex: Int, _ limit: Int) async throws -> Page<MediaItem>
 
     enum FirstPageState: Equatable {
         case loading
@@ -164,7 +164,8 @@ final class SparseGridStore {
                 guard let response else { failed = true; break }
                 self.apply(response, at: start + filled, requested: pageSize - filled, page: page, isFirstChunk: filled == 0)
                 filled += response.items.count
-                if response.items.isEmpty || start + filled >= response.totalRecordCount { break }
+                // No total says nothing about what is behind the page, so the chunk ends here.
+                if response.items.isEmpty || start + filled >= (response.total ?? start + filled) { break }
             }
             self.inFlight[page] = nil
             if failed {
@@ -175,13 +176,15 @@ final class SparseGridStore {
         }
     }
 
-    private func apply(_ response: JellyfinItemsResponse, at start: Int, requested: Int, page: Int, isFirstChunk: Bool) {
+    private func apply(_ response: Page<MediaItem>, at start: Int, requested: Int, page: Int, isFirstChunk: Bool) {
         let end = start + response.items.count
         // A full answer whose total stops exactly at its last item may be a server that reports only
         // what it served (AIOMetadata does this for a cross-library list). One pending slot past it
         // asks for the next page once it scrolls into view; an empty answer there ends the grid.
-        let endsAtFullAnswer = end >= response.totalRecordCount && response.items.count >= requested
-        let total = endsAtFullAnswer ? end + 1 : response.totalRecordCount
+        // A server that sends no total is read like one that counts only what it served.
+        let reported = response.total ?? end
+        let endsAtFullAnswer = end >= reported && response.items.count >= requested
+        let total = endsAtFullAnswer ? end + 1 : reported
         if slots.count < total {
             slots += Array(repeating: .pending, count: total - slots.count)
         } else if slots.count > total, end >= total, !endsAtFullAnswer {

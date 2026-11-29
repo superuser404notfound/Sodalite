@@ -41,7 +41,7 @@ struct LibrarySortTests {
 
     @Test("the sort replaces whatever the tile query was built with")
     func appliedOverridesQuery() {
-        let query = ItemQuery(sort: [.title], direction: .ascending, fields: .minimal)
+        let query = MediaQuery(sort: [.title], direction: .ascending, fields: .minimal)
         let applied = LibrarySort(key: .rating, descending: true).applied(to: query)
         #expect(JellyfinQueryEncoding.sortBy(applied.sort) == "CommunityRating,SortName")
         #expect(applied.direction == .descending)

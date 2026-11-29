@@ -90,15 +90,15 @@ enum PersonLibrary {
         itemService: JellyfinItemServiceProtocol,
         userID: String,
         personID: String,
-        type: ItemType,
+        type: MediaKind,
         sort: [ItemSortKey],
         direction: SortDirection
     ) async -> [MediaItem] {
-        let query = ItemQuery(
-            includeItemTypes: [type],
+        let query = MediaQuery(
+            kinds: [type],
             sort: sort,
             direction: direction,
-            limit: rowLimit,
+            page: .first(rowLimit),
             personIDs: [personID],
             // Asked for on the wire so the row limit is spent on titles the library actually holds.
             isMissing: type == .episode ? false : nil,

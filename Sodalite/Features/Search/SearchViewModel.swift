@@ -97,12 +97,12 @@ final class SearchViewModel {
     }
 
     private func searchJellyfin(query: String) async -> ServiceResult<MediaItem> {
-        let q = ItemQuery(
-            includeItemTypes: [.movie, .series],
+        let q = MediaQuery(
+            kinds: [.movie, .series],
             sort: [.title],
             direction: .ascending,
-            limit: 30,
-            searchTerm: query,
+            page: .first(30),
+            search: query,
             fields: .row
         )
         guard sources.count > 1 else {
