@@ -147,8 +147,8 @@ struct MovieDetailView: View {
                     // A session mark means the server dropped the position; a download's own progress
                     // does not know that (audit review R-DET-2).
                     startFromBeginning: playFromBeginning || (viewModel?.wasMarkedPlayedInSession(viewModel?.item ?? item) ?? false),
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -168,8 +168,8 @@ struct MovieDetailView: View {
                     isPresented: $showExtra,
                     item: showExtra ? extraItem : nil,
                     startFromBeginning: true,
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -326,11 +326,11 @@ struct MovieDetailView: View {
             if viewModel == nil, let userID = sessionUserID {
                 viewModel = DetailViewModel(
                     item: item,
-                    itemService: session.itemService,
+                    itemService: session.backend.items,
                     imageService: dependencies.jellyfinImageService,
                     userID: userID,
-                    libraryService: session.libraryService,
-                    playbackService: session.playbackService,
+                    libraryService: session.backend.library,
+                    playbackService: session.backend.playback,
                     seerrMediaService: catalogSimilarService,
                     ratingsService: ratingsService,
                     streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
@@ -632,7 +632,7 @@ struct MovieDetailView: View {
             guard let server = participant.server,
                   let userID = participant.isActive ? appState.activeUser?.id : participant.userID
             else { return nil }
-            return TwinSource(serverID: server.id, serverName: server.name, userID: userID, itemService: participant.itemService)
+            return TwinSource(serverID: server.id, serverName: server.name, userID: userID, itemService: participant.backend.items)
         }
     }
 

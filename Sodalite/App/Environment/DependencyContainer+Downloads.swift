@@ -58,7 +58,7 @@ extension DependencyContainer {
         let sync = DownloadProgressSync(store: downloadStore) { [weak self] originServerID in
             guard let originServerID else { return (service, profile.userID) }
             guard let session = self?.sessionRegistry.secondary(serverID: originServerID),
-                  let secondary = session.itemService as? UserItemDataServing else { return nil }
+                  let secondary = session.backend.items as? UserItemDataServing else { return nil }
             return (secondary, session.userID)
         }
         let runID = UUID()

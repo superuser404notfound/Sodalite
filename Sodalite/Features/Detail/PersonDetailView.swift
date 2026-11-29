@@ -318,7 +318,7 @@ struct PersonDetailView: View {
     private func bootstrap() async {
         guard viewModel == nil else { return }
         let vm = PersonDetailViewModel(
-            itemService: session.itemService,
+            itemService: session.backend.items,
             mediaService: dependencies.seerrMediaService,
             searchService: dependencies.seerrSearchService,
             // Deliberately not tied to the Catalog tab: hiding it silently dropped the filmography, which read as a missing feature (Sodalite#143).
@@ -344,7 +344,7 @@ struct PersonDetailView: View {
             let status = media.mediaInfo?.status
             if status == .available || status == .partiallyAvailable,
                let userID = sessionUserID,
-               let item = try? await session.itemService.findByTmdbID(
+               let item = try? await session.backend.items.findByTmdbID(
                    userID: userID, tmdbID: media.id, searchTerm: media.displayTitle
                ) {
                 navigateToJellyfinItem = item

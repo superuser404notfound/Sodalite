@@ -81,7 +81,7 @@ private struct MediaContextMenuHost: ViewModifier {
         let card = item
         let session = dependencies.sessionRegistry.session(for: card)
         Task {
-            var detail = (try? await session.itemService.getItemDetail(userID: session.userID, itemID: card.id)) ?? card
+            var detail = (try? await session.backend.items.getItemDetail(userID: session.userID, itemID: card.id)) ?? card
             detail.serverID = card.serverID
             downloadTarget = .item(detail, sourceID: nil)
         }
@@ -210,7 +210,7 @@ private struct MediaContextMenu: View {
         let session = dependencies.sessionRegistry.session(for: item)
         let itemID = item.id
         Task {
-            try? await session.itemService.setPlayed(userID: session.userID, itemID: itemID, isPlayed: played)
+            try? await session.backend.items.setPlayed(userID: session.userID, itemID: itemID, isPlayed: played)
             NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
         }
     }
@@ -219,7 +219,7 @@ private struct MediaContextMenu: View {
         let session = dependencies.sessionRegistry.session(for: item)
         let itemID = item.id
         Task {
-            try? await session.itemService.setFavorite(userID: session.userID, itemID: itemID, isFavorite: favorite)
+            try? await session.backend.items.setFavorite(userID: session.userID, itemID: itemID, isFavorite: favorite)
             NotificationCenter.default.post(name: .homeFavoritesDidChange, object: nil)
         }
     }
@@ -228,7 +228,7 @@ private struct MediaContextMenu: View {
         let session = dependencies.sessionRegistry.session(for: item)
         let itemID = item.id
         Task {
-            try? await session.itemService.clearPlaybackPosition(userID: session.userID, itemID: itemID)
+            try? await session.backend.items.clearPlaybackPosition(userID: session.userID, itemID: itemID)
             NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
         }
     }

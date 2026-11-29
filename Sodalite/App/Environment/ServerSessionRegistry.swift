@@ -33,17 +33,20 @@ final class ServerSessionRegistry {
         itemService: JellyfinItemServiceProtocol? = nil,
         playbackService: JellyfinPlaybackServiceProtocol? = nil,
         liveTvService: JellyfinLiveTvServiceProtocol? = nil,
-        musicService: JellyfinMusicServiceProtocol? = nil
+        musicService: JellyfinMusicServiceProtocol? = nil,
+        authService: JellyfinAuthServiceProtocol? = nil
     ) {
         self.httpClient = httpClient
-        let activeLibraryService = libraryService ?? JellyfinLibraryService(client: activeClient)
         let active = ServerSession(
-            client: activeClient,
-            libraryService: activeLibraryService,
-            itemService: itemService ?? JellyfinItemService(client: activeClient),
-            playbackService: playbackService ?? JellyfinPlaybackService(client: activeClient),
-            liveTvService: liveTvService ?? JellyfinLiveTvService(client: activeClient),
-            musicService: musicService ?? JellyfinMusicService(client: activeClient, libraryService: activeLibraryService),
+            backend: JellyfinBackend(
+                client: activeClient,
+                library: libraryService,
+                items: itemService,
+                playback: playbackService,
+                liveTV: liveTvService,
+                music: musicService,
+                auth: authService
+            ),
             isActive: true,
             server: nil,
             userID: ""
@@ -111,14 +114,13 @@ final class ServerSessionRegistry {
     func secondary(serverID: String) -> ServerSession? { secondaries[serverID]?.session }
 
     func endpoint(forServerID serverID: String?) -> (baseURL: URL, token: String?)? {
-        let client = session(forServerID: serverID).client
-        guard let base = client.baseURL else { return nil }
+        guard let client = session(forServerID: serverID).jellyfinClient, let base = client.baseURL else { return nil }
         return (base, client.verifiedAccessToken)
     }
 
     func updateRoute(_ url: URL, for session: ServerSession) {
-        guard session.client.baseURL != url else { return }
-        session.client.baseURL = url
+        guard let client = session.jellyfinClient, client.baseURL != url else { return }
+        client.baseURL = url
         routesRevision &+= 1
         onSessionsChanged?()
     }
@@ -128,18 +130,19 @@ final class ServerSessionRegistry {
         guard !active.userID.isEmpty else { return nil }
         let members = participants.filter { !$0.isActive }.compactMap { session -> ShelfParticipants.Member? in
             guard let serverID = session.server?.id,
-                  let url = session.client.verifiedBaseURL,
-                  let token = session.client.accessToken
+                  let client = session.jellyfinClient,
+                  let url = client.verifiedBaseURL,
+                  let token = client.accessToken
             else { return nil }
             return ShelfParticipants.Member(serverID: serverID, serverURL: url.absoluteString,
                                             userID: session.userID, accessToken: token,
-                                            isEmby: session.client.serverKind == .emby ? true : nil)
+                                            isEmby: client.serverKind == .emby ? true : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }
 
     private func noteParticipantsChanged() {
-        let signature = participants.map { "\($0.server?.id ?? "")|\($0.userID)|\($0.client.accessToken ?? "")" }
+        let signature = participants.map { "\($0.server?.id ?? "")|\($0.userID)|\($0.jellyfinClient?.accessToken ?? "")" }
         guard signature != lastSignature else { return }
         lastSignature = signature
         participantsRevision &+= 1

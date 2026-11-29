@@ -378,8 +378,8 @@ struct FilteredGridView: View {
                     isPresented: $showPlayer,
                     item: showPlayer ? playItem : nil,
                     startFromBeginning: true,
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -798,12 +798,12 @@ struct FilteredGridView: View {
         Task {
             let queue = throughSeries
                 ? await VideoShuffleQueue.buildFromSeries(
-                    seriesQuery: base, service: session.libraryService, userID: userID)
+                    seriesQuery: base, service: session.backend.library, userID: userID)
                 : await VideoShuffleQueue.build(
                     parentID: query.parentID,
                     baseQuery: base,
                     itemTypes: types,
-                    service: session.libraryService,
+                    service: session.backend.library,
                     userID: userID
                 )
             guard let first = queue.first else { return }
@@ -849,7 +849,7 @@ struct FilteredGridView: View {
             return
         }
         guard let userID = sessionUserID,
-              let answer = try? await session.libraryService.getFilterFacets(userID: userID, scope: scope)
+              let answer = try? await session.backend.library.getFilterFacets(userID: userID, scope: scope)
         else { return }
         facets = LibraryFacets.merge([(serverKey, answer)])
     }
@@ -906,7 +906,7 @@ struct FilteredGridView: View {
                 resolver?.reset()
                 return
             }
-            let service = session.libraryService
+            let service = session.backend.library
             let seed = storeKey == nil ? store.loadedItems : []
             storeKey = reloadKey
             guard let effectiveQuery = menuNarrowed(watchAndSortQuery, serverID: serverKey) else {
@@ -979,9 +979,10 @@ struct FilteredGridView: View {
             )
             // A menu this library cannot match is an empty answer, not a failure.
             let noMatch = JellyfinItemsResponse(items: [], totalRecordCount: 0)
+            let library = session.backend.library
             async let studioMatchTask: JellyfinItemsResponse? = { [narrowedQuery, noMatch] in
                 guard let narrowedQuery else { return noMatch }
-                return try? await session.libraryService.getItems(
+                return try? await library.getItems(
                     userID: userID, query: narrowedQuery
                 )
             }()
@@ -990,7 +991,7 @@ struct FilteredGridView: View {
                 guard smartProviderID != nil, !reusePhase2 else { return [] }
                 guard let narrowedScan else { return [] }
                 // Fetch the whole library in one shot, not per-id AnyProviderIdEquals lookups: robust against Jellyfin version quirks and amortised across every TMDB id.
-                return try? await session.libraryService.getItems(
+                return try? await library.getItems(
                     userID: userID, query: narrowedScan
                 ).items
             }()

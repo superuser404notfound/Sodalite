@@ -91,7 +91,7 @@ extension DependencyContainer {
         jellyfinClient.routeGate?.reset()
         if includingSecondaries {
             for session in sessionRegistry.participants where !session.isActive {
-                session.client.routeGate?.reset()
+                session.jellyfinClient?.routeGate?.reset()
             }
             // A login screen left open across the change must not keep the old network's proof
             // (audit review R-ROUTE-24).

@@ -571,7 +571,7 @@ struct AppRouter: View {
             }
             return try? await dependencies.jellyfinItemService.getItemDetail(userID: activeUserID, itemID: id)
         }
-        var item = try? await session.itemService.getItemDetail(userID: session.userID, itemID: id)
+        var item = try? await session.backend.items.getItemDetail(userID: session.userID, itemID: id)
         if item != nil, item?.serverID == nil { item?.serverID = serverID }
         return item
     }
@@ -788,7 +788,7 @@ struct AppRouter: View {
         }
         // A tuner opened on a secondary Combine server sits under that server's user id.
         for session in dependencies.sessionRegistry.participants where !session.isActive && !session.userID.isEmpty {
-            targets.append((session.userID, session.playbackService))
+            targets.append((session.userID, session.backend.playback))
         }
         await LiveTunerLedger.shared.sweep(targets: targets)
     }

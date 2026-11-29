@@ -366,7 +366,7 @@ struct HomeView: View {
         let session = dependencies.sessionRegistry.session(for: item)
         Task {
             do {
-                try await session.itemService.setPlayed(userID: session.userID, itemID: seriesID, isPlayed: false)
+                try await session.backend.items.setPlayed(userID: session.userID, itemID: seriesID, isPlayed: false)
                 NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
                 TopShelfRefresher.invalidate()
             } catch {

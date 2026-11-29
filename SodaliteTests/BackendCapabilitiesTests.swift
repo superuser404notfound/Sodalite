@@ -44,7 +44,7 @@ struct BackendCapabilitiesTests {
             credential: SessionCredential(userID: "u", token: "t"))
         let session = ServerSession.secondary(candidate, baseURL: URL(string: "http://e.lan:8096")!, httpClient: HTTPClient())
         #expect(session.capabilities.userRating == false)
-        session.client.serverKind = .jellyfin
+        session.jellyfinClient?.serverKind = .jellyfin
         #expect(session.capabilities.userRating)
     }
 }

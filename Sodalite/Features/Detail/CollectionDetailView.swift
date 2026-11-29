@@ -59,8 +59,8 @@ struct CollectionDetailView: View {
                     isPresented: $showPlayer,
                     item: showPlayer ? playItem : nil,
                     startFromBeginning: playFromBeginning,
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -111,10 +111,10 @@ struct CollectionDetailView: View {
             if viewModel == nil, let userID = sessionUserID {
                 viewModel = DetailViewModel(
                     item: item,
-                    itemService: session.itemService,
+                    itemService: session.backend.items,
                     imageService: dependencies.jellyfinImageService,
                     userID: userID,
-                    playbackService: session.playbackService,
+                    playbackService: session.backend.playback,
                     streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
                 )
                 Task {

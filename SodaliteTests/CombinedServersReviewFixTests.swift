@@ -39,7 +39,7 @@ struct CombinedServersReviewFixTests {
                        baseURL: { $0.url })
         let session = registry.session(forServerID: "b")
         #expect(session.server?.internalURL == URL(string: "http://new.lan:8096"))
-        #expect(session.client.baseURL == URL(string: "http://new.lan:8096"))
+        #expect(session.jellyfinClient?.baseURL == URL(string: "http://new.lan:8096"))
     }
 
     @Test func castPortraitsComeFromTheItemsServer() throws {

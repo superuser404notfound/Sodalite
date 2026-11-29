@@ -72,7 +72,7 @@ struct CombinedLiveTVReviewFixTests {
         #expect(registry.routesRevision == before)
         registry.updateRoute(URL(string: "https://b.example.com")!, for: session)
         #expect(registry.routesRevision == before &+ 1)
-        #expect(session.client.baseURL == URL(string: "https://b.example.com"))
+        #expect(session.jellyfinClient?.baseURL == URL(string: "https://b.example.com"))
     }
 
     // Finding 7: rights on a secondary are that server's user's, unknown means no.

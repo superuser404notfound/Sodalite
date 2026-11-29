@@ -294,8 +294,8 @@ struct SeriesDetailView: View {
                     isPresented: $showPlayer,
                     item: playItem,
                     startFromBeginning: playFromBeginning || (playItem.flatMap { viewModel?.wasMarkedPlayedInSession($0) } ?? false),
-                    playbackService: session.playbackService,
-                    itemService: session.itemService,
+                    playbackService: session.backend.playback,
+                    itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
                     trackMemory: dependencies.trackSelectionMemory,
@@ -503,11 +503,11 @@ struct SeriesDetailView: View {
                 selectedEpisode = initialEpisode
                 viewModel = DetailViewModel(
                     item: item,
-                    itemService: session.itemService,
+                    itemService: session.backend.items,
                     imageService: dependencies.jellyfinImageService,
                     userID: userID,
-                    libraryService: session.libraryService,
-                    playbackService: session.playbackService,
+                    libraryService: session.backend.library,
+                    playbackService: session.backend.playback,
                     seerrMediaService: catalogSimilarService,
                     ratingsService: ratingsService,
                     initialEpisode: initialEpisode,
@@ -1163,7 +1163,7 @@ struct SeriesDetailView: View {
                             let queue = await VideoShuffleQueue.build(
                                 parentID: seriesID,
                                 itemTypes: [.episode],
-                                service: session.libraryService,
+                                service: session.backend.library,
                                 userID: userID
                             )
                             isShuffleLoading = false

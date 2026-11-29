@@ -30,8 +30,8 @@ nonisolated struct ImageAuth: Sendable {
     @MainActor
     static func snapshot(_ registry: ServerSessionRegistry) -> ImageAuth {
         ImageAuth(bases: registry.participants.compactMap { session in
-            guard let base = session.client.baseURL,
-                  let token = session.client.verifiedAccessToken, !token.isEmpty else { return nil }
+            guard let base = session.jellyfinClient?.baseURL,
+                  let token = session.jellyfinClient?.verifiedAccessToken, !token.isEmpty else { return nil }
             return (base, token)
         })
     }
