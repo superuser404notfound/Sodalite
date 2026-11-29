@@ -15,6 +15,9 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// as Jellyfin, which every stored server was until then.
     let kind: ServerKind
 
+    /// Derived from `kind`, never stored, so the persisted record keeps its shape.
+    var backend: BackendKind { kind.backend }
+
     /// Primary URL for display and single-URL call sites; live routing goes
     /// through ServerRouteResolver instead.
     var url: URL { internalURL ?? externalURL! }
