@@ -10,11 +10,14 @@ import Testing
 @MainActor
 struct LiveTunerStreamURLTests {
 
-    private func service(baseURL: String, token: String? = "tok") -> JellyfinPlaybackService {
+    /// The tuner file route as the live player gets it, through `liveServerRoutes(for:)`.
+    private func tunerFileURL(baseURL: String?, token: String? = "tok", sourcePath: String) -> URL? {
         let client = JellyfinClient()
-        client.baseURL = URL(string: baseURL)
+        client.baseURL = baseURL.flatMap { URL(string: $0) }
         client.accessToken = token
-        return JellyfinPlaybackService(client: client)
+        let json = #"{"Id":"src","Path":"\#(sourcePath)"}"#
+        let source = try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(json.utf8)).offeredLive(itemID: "ch")
+        return JellyfinLiveTvService(client: client).liveServerRoutes(for: source).tunerFile
     }
 
     // MARK: - What counts as the route
@@ -76,55 +79,43 @@ struct LiveTunerStreamURLTests {
 
     @Test("the server's LAN host is discarded for the URL the client is actually connected on")
     func reanchorsOnClientBaseURL() {
-        let url = service(baseURL: "https://jf.example.com")
-            .buildLiveStreamFileURL(
-                sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        let url = tunerFileURL(baseURL: "https://jf.example.com", sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
         #expect(url?.absoluteString
             == "https://jf.example.com/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?api_key=tok&ApiKey=tok")
     }
 
     @Test("a reverse-proxy subpath on our base URL survives")
     func keepsReverseProxySubpath() {
-        let url = service(baseURL: "https://jf.example.com/jellyfin")
-            .buildLiveStreamFileURL(
-                sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        let url = tunerFileURL(baseURL: "https://jf.example.com/jellyfin", sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
         #expect(url?.absoluteString
             == "https://jf.example.com/jellyfin/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?api_key=tok&ApiKey=tok")
     }
 
     @Test("a non-standard port on our base URL survives")
     func keepsPort() {
-        let url = service(baseURL: "http://10.0.0.2:8920")
-            .buildLiveStreamFileURL(
-                sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        let url = tunerFileURL(baseURL: "http://10.0.0.2:8920", sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
         #expect(url?.absoluteString
             == "http://10.0.0.2:8920/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?api_key=tok&ApiKey=tok")
     }
 
     @Test("an existing query gets the token appended, not replaced")
     func appendsTokenToExistingQuery() {
-        let url = service(baseURL: "https://jf.example.com")
-            .buildLiveStreamFileURL(
-                sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?x=1")
+        let url = tunerFileURL(baseURL: "https://jf.example.com", sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?x=1")
         #expect(url?.absoluteString
             == "https://jf.example.com/LiveTv/LiveStreamFiles/8a26baf2/stream.ts?x=1&api_key=tok&ApiKey=tok")
     }
 
     @Test("no session token still yields the URL: the route carries no authorization policy")
     func worksWithoutToken() {
-        let url = service(baseURL: "https://jf.example.com", token: nil)
-            .buildLiveStreamFileURL(
-                sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        let url = tunerFileURL(baseURL: "https://jf.example.com", token: nil, sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
         #expect(url?.absoluteString
             == "https://jf.example.com/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
     }
 
     @Test("no base URL means no URL")
     func requiresBaseURL() {
-        let client = JellyfinClient()
-        client.accessToken = "tok"
-        let url = JellyfinPlaybackService(client: client).buildLiveStreamFileURL(
-            sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        let url = tunerFileURL(
+            baseURL: nil, sourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
         #expect(url == nil)
     }
 }

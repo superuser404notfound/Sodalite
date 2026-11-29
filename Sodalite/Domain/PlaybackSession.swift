@@ -1,7 +1,7 @@
 import Foundation
 
 /// One report about a playback session, in the app's own terms. The backend turns it into its own
-/// request body. Stream indices are not part of it: no report has ever sent one.
+/// request body. Stream indices are not part of it, because no report has ever sent one.
 nonisolated struct PlaybackEvent: Sendable, Equatable {
     let itemID: String
     let versionID: String?
@@ -25,8 +25,8 @@ protocol PlaybackReporting: Sendable {
     func stopTranscode(_ session: PlaybackSessionHandle) async throws
 }
 
-/// One playback session as the server knows it: the item, the version, the handle the server gave
-/// out, and how to reach the reporter its reports belong to.
+/// One playback session as the server knows it. It holds the item, the version, the handle the
+/// server gave out, and how to reach the reporter its reports belong to.
 ///
 /// `reporter` is asked at the moment a report is made, never later, because which account a report
 /// lands in is decided then. A path that sends from a task that outlives the screen pins the

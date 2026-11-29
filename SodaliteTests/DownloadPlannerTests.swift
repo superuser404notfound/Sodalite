@@ -2,6 +2,16 @@ import Foundation
 import Testing
 @testable import Sodalite
 
+/// A source's transcode as `JellyfinDownloadBackend` hands it to the planner, which is the playback
+/// service's route on a client at `base`.
+@MainActor
+func jellyfinTranscodeURL(_ source: OfferedSource, base: URL) -> URL? {
+    let client = JellyfinClient()
+    client.baseURL = base
+    client.accessToken = "tok"
+    return JellyfinPlaybackService(client: client).transcodeURL(for: source)
+}
+
 @MainActor
 struct DownloadPlannerTests {
     private let base = URL(string: "https://jf.example")!
@@ -16,7 +26,7 @@ struct DownloadPlannerTests {
     /// The transcode anchored on the verified base, as `JellyfinDownloadBackend` hands it in.
     private func planned(itemID: String, source: OfferedSource, quality: StreamingQuality, runtime: Duration?,
                       audioStreamIndex: Int?, baseURL: URL) -> DownloadPlanner.Plan {
-        DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: JellyfinPlaybackRoute.transcodeURL(source, base: baseURL),
+        DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: jellyfinTranscodeURL(source, base: baseURL),
                              quality: quality, runtime: runtime, audioStreamIndex: audioStreamIndex, baseURL: baseURL)
     }
 

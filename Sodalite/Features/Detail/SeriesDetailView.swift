@@ -295,6 +295,7 @@ struct SeriesDetailView: View {
                     item: playItem,
                     startFromBeginning: playFromBeginning || (playItem.flatMap { viewModel?.wasMarkedPlayedInSession($0) } ?? false),
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

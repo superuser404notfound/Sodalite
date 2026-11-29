@@ -168,6 +168,85 @@ struct PlaybackNegotiationSequenceTests {
         #expect(vm.mediaSourceID == "src-1")
     }
 
+    // MARK: - A prefetched offer and the address proof
+
+    /// What the error overlay shows, to compare two failures.
+    private func errorFace(_ vm: PlayerViewModel) -> [String?] { [vm.errorIcon, vm.errorTitle, vm.errorMessage] }
+
+    /// The detail page prefetched a transcode, the app went to the background and back, and the LAN
+    /// proof was reset. Play sends no PlaybackInfo, so the launch waits for the proof itself and then
+    /// builds the route. It threw noURL before.
+    @Test func aPrefetchedTranscodeWaitsForTheProofAndPlays() async throws {
+        let service = NegotiationRecordingService { _ in Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")]) }
+        service.isProved = false
+        let prefetch = try Self.prefetch(itemID: "ep-1", quality: .mbps4,
+                                         Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")]))
+        let vm = try makeViewModel(service, quality: .mbps4, preferredAudioLanguage: "deu", prefetch: prefetch)
+        await vm.startPlayback()
+        #expect(service.requests.isEmpty, "the prefetch stands in for PlaybackInfo")
+        #expect(service.proofWaits == 1)
+        #expect(vm.activePlayMethod == .transcode)
+        #expect(vm.mediaSourceID == "src-1")
+        #expect(vm.errorTitle != String(localized: "player.error.noVideo.title", defaultValue: "Couldn't open this video"))
+        vm.stopPlayback()
+    }
+
+    /// An address that never proves itself fails a prefetched launch exactly as it fails a launch
+    /// that asks PlaybackInfo, with the gate's refusal and not a silent noURL.
+    @Test func aPrefetchedLaunchOnAnAddressThatNeverProvesFailsLikeAFreshOne() async throws {
+        func failedStart(prefetched: Bool) async throws -> (face: [String?], requests: [String]) {
+            let service = NegotiationRecordingService { _ in Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")]) }
+            service.isProved = false
+            service.provesWhenAsked = false
+            let prefetch = prefetched ? try Self.prefetch(itemID: "ep-1", quality: .mbps4,
+                                                          Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")])) : nil
+            let vm = try makeViewModel(service, quality: .mbps4, preferredAudioLanguage: "deu", prefetch: prefetch)
+            await vm.startPlayback()
+            defer { vm.stopPlayback() }
+            return (errorFace(vm), service.requests)
+        }
+        let kept = try await failedStart(prefetched: true)
+        let fresh = try await failedStart(prefetched: false)
+        #expect(kept.face == fresh.face)
+        #expect(kept.face[1] != nil)
+        #expect(kept.face[1] != String(localized: "player.error.noVideo.title", defaultValue: "Couldn't open this video"))
+        #expect(kept.requests.isEmpty && fresh.requests.isEmpty, "a refused address gets no request")
+    }
+
+    /// A kept offer that builds no route even after the proof is asked for once more, as a launch
+    /// without a prefetch would have been.
+    @Test func aKeptOfferThatStillBuildsNoRouteAsksAFreshOneOnce() async throws {
+        let service = NegotiationRecordingService { _ in Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")]) }
+        service.isProved = false
+        service.keptOffersBuildNoRoute = true
+        let prefetch = try Self.prefetch(itemID: "ep-1", quality: .mbps4,
+                                         Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1")]))
+        let vm = try makeViewModel(service, quality: .mbps4, preferredAudioLanguage: "deu", prefetch: prefetch)
+        await vm.startPlayback()
+        #expect(service.requests == [
+            "item=ep-1 user=user cap=4000000 purpose=stream source=nil audio=nil",
+        ])
+        #expect(vm.activePlayMethod == .transcode)
+        vm.stopPlayback()
+    }
+
+    /// Sodalite#253's start-audio re-ask decides "transcode" from the offer, so an address still
+    /// waiting for its proof does not skip it.
+    @Test func theStartAudioReAskIsSentWhileTheAddressIsUnproved() async throws {
+        let service = NegotiationRecordingService { request in
+            Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=\(request.audioStreamIndex ?? 1)&SubtitleStreamIndex=-1")])
+        }
+        service.isProved = false
+        let prefetch = try Self.prefetch(itemID: "ep-1", quality: .mbps4,
+                                         Self.answer([Self.transcodeSource("src-1", query: "AudioStreamIndex=1&SubtitleStreamIndex=-1")]))
+        let vm = try makeViewModel(service, quality: .mbps4, preferredAudioLanguage: "eng", prefetch: prefetch)
+        await vm.startPlayback()
+        #expect(service.requests == [
+            "item=ep-1 user=user cap=4000000 purpose=stream source=src-1 audio=2",
+        ])
+        vm.stopPlayback()
+    }
+
     private static func prefetch(itemID: String, quality: StreamingQuality, _ json: String) throws -> PrefetchedPlaybackInfo {
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
         return PrefetchedPlaybackInfo(itemID: itemID, quality: quality,
@@ -204,7 +283,45 @@ final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendab
     var builtURLs: [String] { lock.withLock { _builtURLs } }
     var baseURL: URL? { URL(string: base) }
 
+    /// False stands in for a LAN address whose proof a return from the background reset. It builds
+    /// no route and no URL until something waits for the proof (`JellyfinClient.verifiedBaseURL`).
+    var isProved = true
+    /// Whether the address answers as this server once something waits. False is an address that
+    /// never proves itself, refused the way `RouteGate.admit` refuses it once the resolve settled.
+    var provesWhenAsked = true
+    /// Routes stay nil until an offer was asked, after the proof too. Stands in for a kept offer
+    /// whose recipe no longer builds, which only a fresh answer repairs.
+    var keptOffersBuildNoRoute = false
+    private var offersAsked = 0
+    private var _proofWaits = 0
+    /// How often the launch waited for the proof itself, outside a request.
+    var proofWaits: Int { lock.withLock { _proofWaits } }
+
+    /// The wait every request makes first, as `JellyfinClient.admittedBaseURL` does.
+    private func admit() throws {
+        guard !isProved else { return }
+        guard provesWhenAsked else { throw APIError.serverUnreachable }
+        isProved = true
+    }
+
+    private var buildsRoutes: Bool { isProved && (!keptOffersBuildNoRoute || offersAsked > 0) }
+
+    func awaitRouteProof() async throws {
+        lock.withLock { _proofWaits += 1 }
+        try admit()
+    }
+
+    func route(for source: OfferedSource) -> PlaybackRoute? {
+        buildsRoutes ? JellyfinPlaybackRoute.route(source.recipe, using: self) : nil
+    }
+
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) }
+    }
+
     func offer(_ playback: PlaybackRequest) async throws -> PlaybackOffer {
+        try admit()
+        offersAsked += 1
         let request = Request(itemID: playback.itemID, userID: playback.userID, cap: playback.capabilities?.maxStreamingBitrate,
                               purpose: playback.purpose, mediaSourceID: playback.versionID, audioStreamIndex: playback.audioTrack)
         record(request)
@@ -227,6 +344,7 @@ final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendab
     func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { [] }
     func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
     func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
+        guard isProved else { return nil }
         let url = "\(base)/Videos/\(itemID)/stream.\(container ?? "mp4")?MediaSourceId=\(versionID)"
         lock.withLock { _builtURLs.append(url) }
         return URL(string: url)
@@ -237,5 +355,5 @@ final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendab
     func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
     func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
-    func transcodeURL(relativePath: String) -> URL? { URL(string: base + relativePath) }
+    func transcodeURL(relativePath: String) -> URL? { isProved ? URL(string: base + relativePath) : nil }
 }

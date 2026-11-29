@@ -193,7 +193,7 @@ struct LivePlaybackMappingTests {
     }
 
     /// Every case of the transcode-reason tests, with the answers the player's own heuristics gave
-    /// for it before they moved: (video re-encode, real re-encode, audio offer, reasons).
+    /// for it before they moved. Each row reads (video re-encode, real re-encode, audio offer, reasons).
     @Test func liveRouteFactsMatchTheOldHeuristics() throws {
         typealias Case = (reasons: [String]?, url: String?, video: Bool, real: Bool, audio: Bool, listed: [String])
         let cases: [Case] = [

@@ -159,7 +159,7 @@ struct LiveAudioSupportTests {
     /// 2024-07-16, which is also why #128 was closed the same day), so a server can make this
     /// channel audible even though nothing on this device decodes the original. Refusing on the
     /// codec alone cut off the one route home, and the route ranking next door was already built to
-    /// take it: `LiveRouteFacts.isRealReencode` counts an audio reason.
+    /// take it. `LiveRouteFacts.isRealReencode` counts an audio reason.
     @Test("an AC-4 channel the server re-encodes is played, not refused")
     func serverReencodeIsPlayed() {
         #expect(LiveAudioSupport.decision(for: [audio("AC4")], serverOffersAudioReencode: true)

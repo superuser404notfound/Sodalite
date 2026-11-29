@@ -63,8 +63,9 @@ final class JellyfinDownloadBackend: DownloadBackend {
         return try await playbackService.offer(request)
     }
 
+    /// The playback service's own transcode route, on the verified address of the same client.
     func transcodeURL(for source: OfferedSource) -> URL? {
-        baseURL.flatMap { JellyfinPlaybackRoute.transcodeURL(source, base: $0) }
+        playbackService?.transcodeURL(for: source)
     }
 
     func itemDetail(itemID: String) async throws -> MediaItem {

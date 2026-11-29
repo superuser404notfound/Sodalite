@@ -13,6 +13,9 @@ struct PlayerLauncher: View {
     let item: MediaItem?
     let startFromBeginning: Bool
     let playbackService: MediaPlaybackBackend
+    /// The session backend `playbackService` belongs to, for the player's artwork. nil makes the
+    /// player look it up, which a rebuilt Combine secondary no longer answers.
+    var backend: (any MediaBackend)?
     var itemService: ItemsBackend?
     let userID: String
     let preferences: PlaybackPreferences
@@ -52,6 +55,7 @@ struct PlayerLauncher: View {
             item: item,
             startFromBeginning: startFromBeginning,
             playbackService: playbackService,
+            mediaBackend: backend,
             userID: userID,
             preferences: preferences,
             itemService: itemService,

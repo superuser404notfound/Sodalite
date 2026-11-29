@@ -173,7 +173,8 @@ extension DependencyContainer {
                 liveTvService: liveTV,
                 playbackService: session.backend.playback,
                 itemService: session.backend.items,
-                isActive: session.isActive
+                isActive: session.isActive,
+                backend: session.backend
             )
         }
     }

@@ -43,7 +43,7 @@ enum LiveStreamSweep {
     /// stream (#70).
     ///
     /// So the sweep asks the server who is on the air first and stands down when the channel belongs
-    /// to somebody else. A device with no id counts as somebody else (`OnAirStream.isThisDevice`): the
+    /// to somebody else. A device with no id counts as somebody else (`OnAirStream.isThisDevice`). The
     /// point of the question is to be sure, and a leftover tuner survives one more launch at no cost
     /// while a wrong close ends a stranger's programme.
     static func mayClose(_ record: OpenLiveStreamRecord, onAir: [OnAirStream]) -> Bool {
@@ -77,8 +77,8 @@ final class LiveTunerLedger {
         self.defaults = defaults
     }
 
-    /// One target of the leftover sweep: the user a record was opened for, the playback service its
-    /// stop report goes through and the Live TV service that closes it.
+    /// One target of the leftover sweep. It names the user a record was opened for, the playback
+    /// service its stop report goes through and the Live TV service that closes it.
     struct SweepTarget {
         let userID: String
         let playback: MediaPlaybackBackend

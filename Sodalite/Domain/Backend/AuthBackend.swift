@@ -17,14 +17,14 @@ protocol AuthBackend: Sendable {
     func revokeCurrentSession() async throws
 }
 
-/// What a sign-in answers with: the profile that signed in and the token its requests carry.
+/// What a sign-in answers with. That is the profile that signed in and the token its requests carry.
 nonisolated struct SignedInUser: Sendable {
     let user: UserProfile
     let accessToken: String
 }
 
-/// A Quick Connect start: the code the person types on another device, and the secret this device
-/// polls with until that device approves it.
+/// A Quick Connect start. It holds the code the person types on another device, and the secret this
+/// device polls with until that device approves it.
 nonisolated struct QuickConnectCode: Sendable {
     let secret: String
     let code: String

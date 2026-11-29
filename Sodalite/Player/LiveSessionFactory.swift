@@ -7,6 +7,8 @@ import Foundation
 /// (audit PHOST-R204).
 struct LiveSessionFactory {
     let playbackService: MediaPlaybackBackend
+    /// The session backend the channel's server answers through, for the player's artwork.
+    var backend: (any MediaBackend)? = nil
     let liveTvService: LiveTVBackend
     let userID: String
     let preferences: PlaybackPreferences
@@ -30,6 +32,7 @@ struct LiveSessionFactory {
             item: MediaItem(liveChannel: channel, program: program),
             startFromBeginning: true,
             playbackService: playbackService,
+            mediaBackend: backend,
             userID: userID,
             preferences: preferences,
             canTranscodeAudio: canTranscodeAudio,

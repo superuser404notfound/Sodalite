@@ -715,8 +715,10 @@ final class PlayerViewModel {
 
     let playbackService: MediaPlaybackBackend
     /// The backend `playbackService` belongs to, for the chapter images and the player's artwork, so
-    /// they come from the same address and token as the stream. Resolved once in `init` and then
-    /// held, so a server that leaves Combine mid-session keeps its pictures. nil for a test double.
+    /// they come from the same address and token as the stream. The launcher hands in its session's
+    /// backend. Only without one is it looked up by the playback service, which finds nothing once
+    /// a Combine secondary was rebuilt. Held for the session, so a server that leaves Combine
+    /// mid-session keeps its pictures. nil for a test double.
     let mediaBackend: (any MediaBackend)?
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
@@ -731,7 +733,7 @@ final class PlayerViewModel {
     let serverReachability: () -> ServerReachability
     var startFromBeginning: Bool
     /// Detail-screen prefetch, saving the first round trip. Bound to the id it was fetched for and
-    /// consumed only through `matching(item.id)`: the offer supplies `MediaSourceId` while the
+    /// consumed only through `matching(item.id)`. The offer supplies `MediaSourceId` while the
     /// path carries `item.id`, and Jellyfin answers a crossed pair HTTP 400 (Sodalite#71).
     var cachedPlaybackInfo: PrefetchedPlaybackInfo?
     let preferences: PlaybackPreferences
@@ -1187,6 +1189,7 @@ final class PlayerViewModel {
         item: MediaItem,
         startFromBeginning: Bool,
         playbackService: MediaPlaybackBackend,
+        mediaBackend: (any MediaBackend)? = nil,
         userID: String,
         preferences: PlaybackPreferences,
         itemService: ItemsBackend? = nil,
@@ -1218,7 +1221,7 @@ final class PlayerViewModel {
         self.sharedOutputRole = sharedOutputRole
         self.startFromBeginning = startFromBeginning
         self.playbackService = playbackService
-        self.mediaBackend = container.backend(serving: playbackService)
+        self.mediaBackend = mediaBackend ?? container.backend(serving: playbackService)
         self.userID = userID
         self.preferences = preferences
         self.itemService = itemService
@@ -1771,7 +1774,7 @@ final class PlayerViewModel {
         if isTearingDown { throw CancellationError() }
     }
 
-    private func resolveServerSource() async throws -> (source: OfferedSource, url: URL) {
+    private func resolveServerSource(allowingPrefetch: Bool = true) async throws -> (source: OfferedSource, url: URL) {
         var offer: PlaybackOffer
         // Only a source id the server gave out is pinned: a guessed one that matches no source makes
         // Jellyfin answer with none.
@@ -1794,9 +1797,12 @@ final class PlayerViewModel {
         // the launch (Next Up rolling forward as the player exits, an auto-advance, a replaced item),
         // and an offer for the previous target would put its source id in MediaSourceId under this
         // item's path, which Jellyfin refuses with HTTP 400.
-        if let cached = cachedPlaybackInfo?.matching(item.id, quality: effectiveStreamingQuality),
+        var offerIsKept = false
+        if allowingPrefetch,
+           let cached = cachedPlaybackInfo?.matching(item.id, quality: effectiveStreamingQuality),
            !cached.sources.isEmpty, switchSourceID == nil, pickedAudioIndex == nil {
             offer = cached
+            offerIsKept = true
         } else {
             offer = try await playbackService.offer(request(versionID: pinnedSourceID, audioTrack: audioStreamIndex))
             try throwIfSuperseded()
@@ -1809,7 +1815,9 @@ final class PlayerViewModel {
         // Sodalite#253: nobody named an audio, so a transcode carries the server's pick, and no later
         // switch can reach another track of it. The one the engine would have opened on direct play
         // goes into the request below.
-        let startAudioIndex: Int? = audioStreamIndex == nil && playbackService.route(for: source)?.method == .transcode
+        // Read off the offer, not the route. A route is nil while the address waits for its proof,
+        // and that wait must not skip the re-ask.
+        let startAudioIndex: Int? = audioStreamIndex == nil && source.recipe.method == .transcode
             ? Self.transcodeStartAudioIndex(entry: initialTrackEntry(),
                                             preferredLanguage: effectivePreferredAudioLanguage(), source: source)
             : nil
@@ -1824,6 +1832,7 @@ final class PlayerViewModel {
             try throwIfSuperseded()
             guard let pinned = offer.sources.first else { throw PlayerEngineError.noSource }
             source = pinned
+            offerIsKept = false
         } else if let startAudioIndex {
             // Optional: an answer that fails or names no source keeps the first one, which plays.
             LogTap.shared.note("[Audio] transcode starts with audio \(startAudioIndex), asking again pinned to \(source.id)")
@@ -1833,6 +1842,7 @@ final class PlayerViewModel {
                 if let pinned = reasked.sources.first {
                     offer = reasked
                     source = pinned
+                    offerIsKept = false
                 }
             } catch {
                 try throwIfSuperseded()
@@ -1844,7 +1854,7 @@ final class PlayerViewModel {
         activePlaybackSource = source
 
         #if DEBUG
-        print("[PlayerViewModel] Source: container=\(source.version.container ?? "nil"), route=\(source.recipe.method?.label ?? "none"), transcoding=\(source.canTranscode)")
+        print("[PlayerViewModel] Source: container=\(source.version.container ?? "nil"), route=\(source.recipe.method?.label ?? "none")")
         #endif
 
         // Keep all subtitle tracks: bitmap codecs (PGS/HDMV/DVB/DVD) now render as CGImage so they
@@ -1854,10 +1864,17 @@ final class PlayerViewModel {
         sourceMediaStreams = source.tracks ?? []
 
         // Built here, from the address and token of this moment, never kept from when the offer
-        // arrived: a prefetched offer can outlive the address it was asked on (audit NET-201). The
+        // arrived. A prefetched offer can outlive the address it was asked on (audit NET-201). The
         // warm builds it the same way, so the URL this loads and the URL that was warmed for it are
         // the same string (AetherEngine#551 adopts by exact URL).
-        guard let route = playbackService.route(for: source) else {
+        guard let route = try await routeOnceProved(for: source) else {
+            // A kept offer that still builds no route after the proof gets one fresh answer, which
+            // is what a launch without a prefetch would have started from.
+            if offerIsKept, source.recipe.method != nil {
+                LogTap.shared.note("[Quality] prefetched offer builds no route, asking the server again")
+                pendingAudioStreamIndex = audioStreamIndex
+                return try await resolveServerSource(allowingPrefetch: false)
+            }
             throw PlayerEngineError.noURL
         }
         activePlayMethod = route.method
@@ -1865,6 +1882,20 @@ final class PlayerViewModel {
         print("[PlayerViewModel] Using \(route.method.label)")
         #endif
         return (source, route.url)
+    }
+
+    /// The route of `source`, waiting for the address proof when it is not there yet. A launch from
+    /// a prefetched offer sends no request, so nothing else would wait for it. A return from the
+    /// background resets the proof, and the route was nil until the next resolve (transcodes and
+    /// tuner files are built from the verified address only). The wait throws what a request to
+    /// the address would throw, so an address that never proves itself fails the way a fresh
+    /// launch does.
+    private func routeOnceProved(for source: OfferedSource) async throws -> PlaybackRoute? {
+        if let route = playbackService.route(for: source) { return route }
+        guard source.recipe.method != nil else { return nil }
+        try await playbackService.awaitRouteProof()
+        try throwIfSuperseded()
+        return playbackService.route(for: source)
     }
 
     /// tvOS's single "Match Content" flag. It covers Match Dynamic Range AND Match Frame Rate with no
@@ -3093,8 +3124,8 @@ final class PlayerViewModel {
         return streams?.first { $0.kind == .audio && $0.index == index }?.language
     }
 
-    /// The Jellyfin audio stream a transcode carries: the one the server named, else the one Jellyfin
-    /// encodes without an index, its default-flagged stream or the first. The menu, the language being
+    /// The Jellyfin audio stream a transcode carries. That is the one the server named, else the one
+    /// Jellyfin encodes without an index, its default-flagged stream or the first. The menu, the language being
     /// heard and the start pick all read this one rule (Sodalite#253).
     static func servedAudioStreamIndex(requestedAudioTrack: Int?, streams: [MediaTrack]?) -> Int? {
         if let requestedAudioTrack { return requestedAudioTrack }
@@ -3223,7 +3254,7 @@ final class PlayerViewModel {
     func restartFromBeginning() {
         // A pre-roll is not the movie: its restart would reset the movie's resume point (Sodalite#244).
         guard !isLiveSession, !isPlayingPreroll else { return }
-        // The session's resume point is 0 from here on: `currentPosition` falls back to it while the
+        // The session's resume point is 0 from here on. `currentPosition` falls back to it while the
         // clock reads 0, and a Back during the restart's rebuffer must not store the old one (audit PCORE-205).
         resumePosition = .zero
         playbackTime = 0

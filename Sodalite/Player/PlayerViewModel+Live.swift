@@ -1169,8 +1169,8 @@ extension PlayerViewModel {
         hasReportedStart = false
         guard reportedStart || deadTuner != nil || deadSession != nil else { return nil }
         let live = livePlayback
-        // Through the player's own service, not a session-bound one: that is the client this stop
-        // has always gone through.
+        // Through the player's own service, not a session-bound one, because that is the client
+        // this stop has always gone through.
         let session = reportedStart || deadTuner != nil ? playbackSession.pinned(to: playbackService) : nil
         let position = completionAwarePosition
         let method = activePlayMethod

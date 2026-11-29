@@ -304,7 +304,7 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         versions?.filter { !$0.isPlaceholder } ?? []
     }
 
-    /// Whether the item still lacks its per-file detail: a slim list entry carries neither tracks
+    /// Whether the item still lacks its per-file detail. A slim list entry carries neither tracks
     /// nor versions, and one that carries only placeholders has not been resolved yet.
     var awaitsMediaDetail: Bool {
         guard let versions else { return tracks == nil }

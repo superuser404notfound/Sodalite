@@ -24,9 +24,9 @@ protocol MediaBackend: AnyObject {
     /// The URL of an image on this server, built from the address and token as they stand now.
     /// nil while the server has no address.
     func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL?
-    /// The player's own artwork: its quality, no token, the playback address as written. The player
-    /// always asked for these strings, so they stay apart from `artworkURL`. nil for a reference
-    /// without a tag, unless `allowsTagless`, which the Now Playing series poster uses.
+    /// The player's own artwork, in its quality, without a token, on the playback address as
+    /// written. The player always asked for these strings, so they stay apart from `artworkURL`. nil
+    /// for a reference without a tag, unless `allowsTagless`, which the Now Playing series poster uses.
     func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL?
 }
 

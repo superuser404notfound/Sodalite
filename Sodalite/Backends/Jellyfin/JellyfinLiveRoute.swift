@@ -12,9 +12,9 @@ enum JellyfinLiveRoute {
     static func facts(_ source: PlaybackMediaSource) -> LiveRouteFacts {
         let reasons = transcodeReasons(source.transcodeReasons, transcodingURL: source.transcodingUrl)
         return LiveRouteFacts(
-            needsVideoReencode: needsVideoReencode(source.transcodeReasons, transcodingURL: source.transcodingUrl),
-            isRealReencode: isRealReencode(source.transcodeReasons, transcodingURL: source.transcodingUrl),
-            offersAudioReencode: offersAudioReencode(source.transcodeReasons, transcodingURL: source.transcodingUrl),
+            needsVideoReencode: needsVideoReencode(reasons),
+            isRealReencode: isRealReencode(reasons),
+            offersAudioReencode: offersAudioReencode(reasons, hasTranscodingURL: source.transcodingUrl != nil),
             diagnosticReasons: reasons.sorted(),
             path: sourcePath(source.path))
     }
@@ -71,8 +71,11 @@ enum JellyfinLiveRoute {
     /// mismatch does not turn the copy ceiling into an encode target, so re-negotiating for one would
     /// push a 20 Mbps HEVC broadcast through a 12 Mbps video encode for the sake of its soundtrack.
     static func needsVideoReencode(_ transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL)
-            .contains("VideoCodecNotSupported")
+        needsVideoReencode(self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL))
+    }
+
+    static func needsVideoReencode(_ reasons: Set<String>) -> Bool {
+        reasons.contains("VideoCodecNotSupported")
     }
 
     /// Whether the TranscodingUrl is a real re-encode rather than the stream copy the tuner file
@@ -86,8 +89,11 @@ enum JellyfinLiveRoute {
     /// `a:0`, so this trades the extra audio PIDs the raw stream carries (#64) for a track that makes
     /// sound, and it is only reached when the server was told we cannot play the original.
     static func isRealReencode(_ transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        let reasons = self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL)
-        return reasons.contains("VideoCodecNotSupported") || reasons.contains("AudioCodecNotSupported")
+        isRealReencode(self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL))
+    }
+
+    static func isRealReencode(_ reasons: Set<String>) -> Bool {
+        reasons.contains("VideoCodecNotSupported") || reasons.contains("AudioCodecNotSupported")
     }
 
     /// Whether Jellyfin offered to rebuild this source's AUDIO into something we can play.
@@ -97,9 +103,12 @@ enum JellyfinLiveRoute {
     /// needs a TranscodingUrl to consume: with a reason but no URL the route ranking has nothing but
     /// the tuner file, which is the original stream (#100).
     static func offersAudioReencode(_ transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
-        guard transcodingURL != nil else { return false }
-        return self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL)
-            .contains("AudioCodecNotSupported")
+        offersAudioReencode(self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL),
+                            hasTranscodingURL: transcodingURL != nil)
+    }
+
+    static func offersAudioReencode(_ reasons: Set<String>, hasTranscodingURL: Bool) -> Bool {
+        hasTranscodingURL && reasons.contains("AudioCodecNotSupported")
     }
 }
 
@@ -115,7 +124,6 @@ extension PlaybackMediaSource {
         return OfferedSource(version: vod.version, recipe: recipe,
                              requestedAudioTrack: vod.requestedAudioTrack,
                              burnsInSubtitle: vod.burnsInSubtitle,
-                             canTranscode: vod.canTranscode,
                              transcodeDelivery: vod.transcodeDelivery,
                              liveTuner: liveStreamId.map(LiveTunerHandle.init(rawValue:)),
                              liveRoute: JellyfinLiveRoute.facts(self))

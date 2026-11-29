@@ -18,13 +18,20 @@ enum JellyfinPlaybackRoute {
             method = .directPlay
         } else if source.supportsDirectStream == true {
             method = .directStream
-        } else if let path = source.transcodingUrl, !path.isEmpty {
+        } else if offeredTranscodePath(source.transcodingUrl) != nil {
             method = .transcode
         } else {
             method = nil
         }
         return PlaybackRouteRecipe(method: method, itemID: itemID, versionID: source.id,
                                    container: source.container, transcodePath: source.transcodingUrl)
+    }
+
+    /// The transcode path a source really offers. An empty `TranscodingUrl` offers none. Spliced onto
+    /// the address it would name the server root.
+    static func offeredTranscodePath(_ transcodingURL: String?) -> String? {
+        guard let transcodingURL, !transcodingURL.isEmpty else { return nil }
+        return transcodingURL
     }
 
     /// The route as `service` builds it now, from its address and token as they stand. nil means the
@@ -52,12 +59,6 @@ enum JellyfinPlaybackRoute {
         }
     }
 
-    /// The transcode a source offers, anchored on `base`, whatever its play verdict. Downloads pass
-    /// the verified address, read when the plan is made.
-    static func transcodeURL(_ source: OfferedSource, base: URL) -> URL? {
-        source.recipe.transcodePath.flatMap { spliced(relativePath: $0, onto: base) }
-    }
-
     /// TranscodingUrl is a path+query WITHOUT the server base path; URL(string:relativeTo:) would anchor at host root and drop a reverse-proxy subpath like "/jellyfin" (404). Splice onto the base components instead. String-assembled (NOT the percentEncoded setters, which fatalError on invalid chars and TranscodingUrl is server-controlled); URL(string:) returns nil instead.
     static func spliced(relativePath: String, onto baseURL: URL) -> URL? {
         let trimmed = relativePath.hasPrefix("/") ? relativePath : "/\(relativePath)"
@@ -77,7 +78,12 @@ enum JellyfinPlaybackRoute {
     /// says nothing: Jellyfin writes it into every transcode URL, Encode being its enum's default. Only a
     /// subtitle stream named next to it is burned in.
     static func serverBurnsInSubtitle(_ transcodingURL: String?) -> Bool {
-        guard let transcodingURL, let items = URLComponents(string: transcodingURL)?.queryItems else { return false }
+        serverBurnsInSubtitle(parsed: transcodingURL.flatMap { URLComponents(string: $0) })
+    }
+
+    /// The same, from a TranscodingUrl parsed once for every question asked of it.
+    static func serverBurnsInSubtitle(parsed transcode: URLComponents?) -> Bool {
+        guard let items = transcode?.queryItems else { return false }
         func value(_ name: String) -> String? {
             items.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.value
         }
@@ -88,8 +94,11 @@ enum JellyfinPlaybackRoute {
 
     /// The `AudioStreamIndex` a Jellyfin transcode URL names.
     static func transcodeAudioStreamIndex(transcodingURL: String?) -> Int? {
-        guard let transcodingURL,
-              let value = URLComponents(string: transcodingURL)?.queryItems?
+        transcodeAudioStreamIndex(parsed: transcodingURL.flatMap { URLComponents(string: $0) })
+    }
+
+    static func transcodeAudioStreamIndex(parsed transcode: URLComponents?) -> Int? {
+        guard let value = transcode?.queryItems?
                 .first(where: { $0.name.caseInsensitiveCompare("AudioStreamIndex") == .orderedSame })?.value
         else { return nil }
         return Int(value)
@@ -98,35 +107,26 @@ enum JellyfinPlaybackRoute {
     /// Only an HLS playlist is cheap to fetch. Under a policy without video transcoding Jellyfin answers
     /// with a progressive stream (`stream.mkv`), whose fetch starts ffmpeg and never ends (Sodalite#191).
     static func isPlaylist(transcodingPath: String) -> Bool {
-        let path = URLComponents(string: transcodingPath)?.path ?? transcodingPath
+        isPlaylist(transcodingPath: transcodingPath, parsed: URLComponents(string: transcodingPath))
+    }
+
+    static func isPlaylist(transcodingPath: String, parsed transcode: URLComponents?) -> Bool {
+        let path = transcode?.path ?? transcodingPath
         return path.lowercased().hasSuffix(".m3u8")
-    }
-}
-
-extension MediaPlaybackBackend {
-    /// The route of an offered source, built now. Load and warm both come through here, so for the
-    /// same address and token they open the same string (AetherEngine#551).
-    func route(for source: OfferedSource) -> PlaybackRoute? {
-        JellyfinPlaybackRoute.route(source.recipe, using: self)
-    }
-
-    /// The transcode a source offers, built now, for the codec probe.
-    func transcodeURL(for source: OfferedSource) -> URL? {
-        source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) }
     }
 }
 
 extension PlaybackMediaSource {
     /// This source as an offer carries it.
     func offered(itemID: String) -> OfferedSource {
-        OfferedSource(version: version,
-                      recipe: JellyfinPlaybackRoute.recipe(itemID: itemID, source: self),
-                      requestedAudioTrack: JellyfinPlaybackRoute.transcodeAudioStreamIndex(transcodingURL: transcodingUrl),
-                      burnsInSubtitle: JellyfinPlaybackRoute.serverBurnsInSubtitle(transcodingUrl),
-                      canTranscode: supportsTranscoding == true,
-                      transcodeDelivery: transcodingUrl.map {
-                          JellyfinPlaybackRoute.isPlaylist(transcodingPath: $0) ? .playlist : .progressive
-                      })
+        let transcode = transcodingUrl.flatMap { URLComponents(string: $0) }
+        return OfferedSource(version: version,
+                             recipe: JellyfinPlaybackRoute.recipe(itemID: itemID, source: self),
+                             requestedAudioTrack: JellyfinPlaybackRoute.transcodeAudioStreamIndex(parsed: transcode),
+                             burnsInSubtitle: JellyfinPlaybackRoute.serverBurnsInSubtitle(parsed: transcode),
+                             transcodeDelivery: JellyfinPlaybackRoute.offeredTranscodePath(transcodingUrl).map {
+                                 JellyfinPlaybackRoute.isPlaylist(transcodingPath: $0, parsed: transcode) ? .playlist : .progressive
+                             })
     }
 }
 

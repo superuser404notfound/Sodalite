@@ -49,6 +49,7 @@ struct OfflineDetailView: View {
                     item: showPlayer ? snapshot : nil,
                     startFromBeginning: false,
                     playbackService: home?.backend.playback ?? dependencies.jellyfinPlaybackService,
+                    backend: home?.backend,
                     itemService: home?.backend.items ?? dependencies.jellyfinItemService,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

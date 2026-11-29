@@ -9,6 +9,8 @@ struct LiveTVSource {
     let playbackService: MediaPlaybackBackend
     let itemService: ItemsBackend
     let isActive: Bool
+    /// The participant's session backend, handed to the live player for its artwork.
+    var backend: (any MediaBackend)? = nil
 }
 
 nonisolated enum LiveTVProbe {

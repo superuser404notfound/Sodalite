@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which value stands for a provider when a server sends its key in more than one casing ("Tvdb"
-/// next to "tvdb"). Dictionary order changes between launches, so the pick goes by the key: TMDB by
+/// next to "tvdb"). Dictionary order changes between launches, so the pick goes by the key. TMDB goes by
 /// the fixed order Tmdb, tmdb, TMDB, any other provider by its canonical spelling, then the first key
 /// in sorted order that holds a value, else the first key at all. An empty value never hides a filled
 /// one. Home's merge, the Top Shelf's merge and an item's typed ids all read through here, so they

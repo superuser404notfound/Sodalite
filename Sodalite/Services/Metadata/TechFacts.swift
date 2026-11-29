@@ -229,8 +229,8 @@ struct TechFacts: Equatable {
 
     // MARK: - Formatters
 
-    /// Matches the player stats overlay: DV P<profile>, then the range, falling back to the server's
-    /// own label for a range nobody tells apart. A DV file with an HDR10+ base layer names both
+    /// Matches the player stats overlay. That is DV P<profile>, then the range, falling back to the
+    /// server's own label for a range nobody tells apart. A DV file with an HDR10+ base layer names both
     /// (Sodalite#211).
     static func dynamicRangeLabel(_ video: MediaTrack) -> String? {
         let dolbyVision = video.dvProfile.map { "Dolby Vision P\($0)" } ?? "Dolby Vision"

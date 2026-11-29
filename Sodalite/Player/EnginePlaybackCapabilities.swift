@@ -4,7 +4,7 @@ extension PlaybackCapabilities {
 
     /// What AetherEngine plays on Apple TV. The engine demuxes MKV/MP4/AVI/TS/VOB/3GP/M2TS/ASF
     /// via FFmpeg and dispatches to native AVPlayer HLS (HEVC, H.264, AV1+HW) or its software
-    /// pipeline (AV1 no-HW, VP9, MPEG-4 Part 2, MPEG-2, VC-1). HDR/SDR is not part of this: that
+    /// pipeline (AV1 no-HW, VP9, MPEG-4 Part 2, MPEG-2, VC-1). HDR/SDR is not part of this. That
     /// split lives at the engine's `displayCapabilities`, and HDR direct-plays on SDR panels.
     ///
     /// `maxStreamingBitrate` is the viewer's rung (Sodalite#87); nil keeps the direct-play ceiling.

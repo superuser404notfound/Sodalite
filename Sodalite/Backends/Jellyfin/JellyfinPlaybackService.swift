@@ -318,11 +318,23 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         return components?.url
     }
 
-    /// nil until the address proved itself: a TranscodingUrl carries the server's `ApiKey`, and the
-    /// tuner file URL built on top of it our token (audit NET-201).
+    /// nil until the address proved itself. A TranscodingUrl carries the server's `ApiKey`, and the
+    /// tuner file URL built on top of it carries our token (audit NET-201).
     func transcodeURL(relativePath: String) -> URL? {
         guard let baseURL = client.verifiedBaseURL else { return nil }
         return JellyfinPlaybackRoute.spliced(relativePath: relativePath, onto: baseURL)
+    }
+
+    func route(for source: OfferedSource) -> PlaybackRoute? {
+        JellyfinPlaybackRoute.route(source.recipe, using: self)
+    }
+
+    func transcodeURL(for source: OfferedSource) -> URL? {
+        JellyfinPlaybackRoute.offeredTranscodePath(source.recipe.transcodePath).flatMap { transcodeURL(relativePath: $0) }
+    }
+
+    func awaitRouteProof() async throws {
+        _ = try await client.admittedBaseURL()
     }
 
     /// Direct read of a tuner-backed live channel's own buffered stream (Sodalite#70).
@@ -341,12 +353,8 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
     /// server-relative part only and re-anchor it on the URL we are actually connected on, subpath and
     /// all. The token rides along so the request correlates in server logs and survives the route
     /// gaining an authorization policy later; the route ignores it today.
-    func buildLiveStreamFileURL(sourcePath: String) -> URL? {
-        guard let relative = Self.liveStreamFileRelativePath(fromSourcePath: sourcePath) else { return nil }
-        return buildLiveStreamFileURL(relativePath: relative)
-    }
-
-    /// The same URL from the server-relative part `liveStreamFileRelativePath` cut out.
+    ///
+    /// `relativePath` is the server-relative part `liveStreamFileRelativePath` cut out.
     func buildLiveStreamFileURL(relativePath: String) -> URL? {
         var relative = relativePath
         if let token = client.verifiedAccessToken {

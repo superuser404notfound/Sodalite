@@ -188,8 +188,8 @@ struct PlaybackSessionTests {
 
     // MARK: - Positions
 
-    /// The five stop positions captured from the old tick code: the playhead fallback, then the end
-    /// window, then the clamp.
+    /// The five stop positions captured from the old tick code. They cover the playhead fallback,
+    /// then the end window, then the clamp.
     @Test func completionClampUnchanged() {
         func reported(playbackTime: Double, resumeTicks: Int64, runtimeTicks: Int64?, outro: Double?,
                       sourceTime: Double, duration: Double) -> Int64 {

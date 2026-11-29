@@ -16,6 +16,9 @@ struct PlayerLauncher: UIViewControllerRepresentable {
     let item: MediaItem?
     let startFromBeginning: Bool
     let playbackService: MediaPlaybackBackend
+    /// The session backend `playbackService` belongs to, for the player's artwork. nil makes the
+    /// player look it up, which a rebuilt Combine secondary no longer answers.
+    var backend: (any MediaBackend)?
     /// Lets a session whose movie was replaced under it (a Radarr upgrade rewrites the file, so Jellyfin
     /// mints a new id) resolve the new item instead of dying on the old one. Episodes do not need it.
     var itemService: ItemsBackend?
@@ -75,6 +78,7 @@ struct PlayerLauncher: UIViewControllerRepresentable {
                     item: item,
                     startFromBeginning: startFromBeginning,
                     playbackService: playbackService,
+                    mediaBackend: backend,
                     userID: userID,
                     preferences: preferences,
                     itemService: itemService,

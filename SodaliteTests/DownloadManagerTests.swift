@@ -206,7 +206,7 @@ final class FakeDownloadBackend: DownloadBackend {
 
     /// Anchored the way the Jellyfin backend does, on `baseURL`.
     func transcodeURL(for source: OfferedSource) -> URL? {
-        baseURL.flatMap { JellyfinPlaybackRoute.transcodeURL(source, base: $0) }
+        baseURL.flatMap { jellyfinTranscodeURL(source, base: $0) }
     }
 
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {

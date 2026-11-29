@@ -148,6 +148,7 @@ struct MovieDetailView: View {
                     // does not know that (audit review R-DET-2).
                     startFromBeginning: playFromBeginning || (viewModel?.wasMarkedPlayedInSession(viewModel?.item ?? item) ?? false),
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,
@@ -169,6 +170,7 @@ struct MovieDetailView: View {
                     item: showExtra ? extraItem : nil,
                     startFromBeginning: true,
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

@@ -60,6 +60,7 @@ struct CollectionDetailView: View {
                     item: showPlayer ? playItem : nil,
                     startFromBeginning: playFromBeginning,
                     playbackService: session.backend.playback,
+                    backend: session.backend,
                     itemService: session.backend.items,
                     userID: userID,
                     preferences: dependencies.playbackPreferences,

@@ -74,7 +74,11 @@ nonisolated enum TranscodeDelivery: Sendable, Hashable {
 /// What the backend needs to build a source's route later. It carries no address and no token. The
 /// route is built when it is opened, from the address and credentials that hold at that moment, so
 /// an offer kept across a network change never hands out a URL for an address that is no longer
-/// proved (audit NET-201). Only the backend that made it reads the fields.
+/// proved (audit NET-201).
+///
+/// The fields are the backend's own, and callers do not interpret them. The one exception is
+/// `method`, which says how the server offered to deliver the source. A caller may read it, but only
+/// the backend that made the recipe turns it into a route.
 nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
     /// The method the server offered, nil when it offered none this app can open.
     let method: PlayMethod?
@@ -107,7 +111,6 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
     let requestedAudioTrack: Int?
     /// The server picked a subtitle of its own and burns it into the transcode.
     let burnsInSubtitle: Bool
-    let canTranscode: Bool
     /// nil when the server offers no transcode of this source. A source can offer one next to a
     /// direct-play verdict, which is what a download at a capped rung fetches.
     let transcodeDelivery: TranscodeDelivery?
@@ -122,14 +125,13 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
     var offersTranscode: Bool { transcodeDelivery != nil }
 
     init(version: MediaVersion, recipe: PlaybackRouteRecipe? = nil, requestedAudioTrack: Int? = nil,
-         burnsInSubtitle: Bool = false, canTranscode: Bool = false, transcodeDelivery: TranscodeDelivery? = nil,
+         burnsInSubtitle: Bool = false, transcodeDelivery: TranscodeDelivery? = nil,
          liveTuner: LiveTunerHandle? = nil, liveRoute: LiveRouteFacts? = nil) {
         self.version = version
         self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, itemID: "", versionID: version.id,
                                                     container: version.container, transcodePath: nil)
         self.requestedAudioTrack = requestedAudioTrack
         self.burnsInSubtitle = burnsInSubtitle
-        self.canTranscode = canTranscode
         self.transcodeDelivery = transcodeDelivery
         self.liveTuner = liveTuner
         self.liveRoute = liveRoute

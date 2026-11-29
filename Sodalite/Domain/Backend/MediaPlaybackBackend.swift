@@ -30,6 +30,18 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// A transcode the server offered as a path, anchored on this server's address. nil until that
     /// address proved itself. `route(for:)` builds every transcode through it.
     func transcodeURL(relativePath: String) -> URL?
+    /// The route of an offered source, built now from the address and token as they stand. nil when
+    /// the source offers nothing this app can open, or the address may not get credentials yet. Load
+    /// and warm both come through here, so for the same address and token they open the same string
+    /// (AetherEngine#551).
+    func route(for source: OfferedSource) -> PlaybackRoute?
+    /// The transcode a source offers, built now, whatever its play verdict. The codec probe and a
+    /// download at a capped rung read it. nil without a transcode or before the address proof.
+    func transcodeURL(for source: OfferedSource) -> URL?
+    /// Returns once a route built now may carry credentials, the same wait a request makes. Throws
+    /// what such a request would throw when the address never proves itself. A launch from a kept
+    /// offer sends no request of its own, so it waits here before it gives up on a nil route.
+    func awaitRouteProof() async throws
     /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
 }

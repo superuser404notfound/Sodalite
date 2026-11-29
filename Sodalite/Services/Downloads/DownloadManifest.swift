@@ -119,7 +119,7 @@ struct DownloadManifest: Codable, Sendable, Equatable {
 /// Version 1 (no `version` key, every build up to 1.1.1) holds the Jellyfin item JSON as the server
 /// sent it. Version 2 holds `MediaItem` with its playback fields still in Jellyfin's shape. Both are
 /// read by `JellyfinLegacySnapshot`. Version 3 holds `MediaItem` and `MediaVersion` in their own
-/// `Codable` shapes, which makes those shapes a format on disk: `DownloadSnapshotMigrationTests`
+/// `Codable` shapes, which makes those shapes a format on disk. `DownloadSnapshotMigrationTests`
 /// pins their fields.
 struct DownloadSnapshot: Codable, Sendable {
     static let currentVersion = 3
