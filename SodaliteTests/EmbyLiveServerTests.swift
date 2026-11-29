@@ -167,6 +167,6 @@ struct EmbyLiveServerTests {
         query.includeItemTypes = [.episode]
         let episode = try #require(try await JellyfinLibraryService(client: client).getItems(userID: userID, query: query).items.first)
         let segments = try await JellyfinPlaybackService(client: client).getEpisodeSegments(itemID: episode.id)
-        if let intro = segments.intro { #expect(intro.endTicks > intro.startTicks) }
+        if let intro = segments.intro { #expect(intro.upperBound > intro.lowerBound) }
     }
 }

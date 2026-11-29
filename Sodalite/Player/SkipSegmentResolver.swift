@@ -19,7 +19,7 @@ nonisolated enum SkipSegmentKind: Sendable, Hashable {
     }
 }
 
-/// The segment the player currently offers to skip, flattened off `MediaSegment` so the player state
+/// The segment the player currently offers to skip, flattened off a skip range so the player state
 /// carries only what the pill and the seek need.
 struct ActiveSkipSegment: Equatable, Sendable {
     let kind: SkipSegmentKind
@@ -40,9 +40,9 @@ enum SkipSegmentResolver {
     /// and the next tick re-resolves to the intro, relabelling the same pill. Commercial breaks come
     /// last, each one its own segment, so back-to-back breaks chain the same way.
     static func active(
-        intro: MediaSegment?,
-        recap: MediaSegment?,
-        commercials: [MediaSegment] = [],
+        intro: Range<Duration>?,
+        recap: Range<Duration>?,
+        commercials: [Range<Duration>] = [],
         time: Double
     ) -> ActiveSkipSegment? {
         let candidates = [

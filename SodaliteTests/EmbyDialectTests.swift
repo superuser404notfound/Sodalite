@@ -120,20 +120,19 @@ struct EmbyDialectTests {
     @Test("intro and credits markers become skip segments")
     func markers() throws {
         let chapters = try decodeChapters(Self.markerChapters)
-        let segments = EpisodeSegments(embyChapters: chapters, runTimeTicks: 900_230_000)
-        #expect(segments.intro?.startTicks == 50_000_000)
-        #expect(segments.intro?.endTicks == 200_000_000)
-        #expect(segments.outro?.startTicks == 800_000_000)
-        #expect(segments.outro?.endTicks == 900_230_000)
+        let segments = SkipSegments(embyChapters: chapters, runTimeTicks: 900_230_000)
+        #expect(segments.intro == Duration.seconds(5)..<Duration.seconds(20))
+        #expect(segments.credits?.lowerBound == .seconds(80))
+        #expect(segments.credits?.upperBound == Duration(jellyfinTicks: 900_230_000))
         #expect(segments.recap == nil)
     }
 
     @Test("no intro without both ends, no credits without a runtime")
     func incompleteMarkers() throws {
         let chapters = try decodeChapters(#"[{"StartPositionTicks":50000000,"MarkerType":"IntroStart","ChapterIndex":0},{"StartPositionTicks":800000000,"MarkerType":"CreditsStart","ChapterIndex":1}]"#)
-        let segments = EpisodeSegments(embyChapters: chapters, runTimeTicks: nil)
+        let segments = SkipSegments(embyChapters: chapters, runTimeTicks: nil)
         #expect(segments.intro == nil)
-        #expect(segments.outro == nil)
+        #expect(segments.credits == nil)
     }
 
     @Test("markers stay out of the chapter menu and images keep Emby's index")

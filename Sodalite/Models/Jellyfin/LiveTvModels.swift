@@ -255,7 +255,7 @@ struct LiveTvProgramsResponse: Codable, Sendable {
     }
 }
 
-/// Recording timer status from `/LiveTv/Timers`. Unknown server values decode to `.unknown` rather than failing the whole timer (mirrors `SegmentType`).
+/// Recording timer status from `/LiveTv/Timers`. Unknown server values decode to `.unknown` rather than failing the whole timer (same tolerance as a media segment type).
 enum LiveTimerStatus: String, Codable, Sendable, Equatable {
     case new = "New"
     case inProgress = "InProgress"

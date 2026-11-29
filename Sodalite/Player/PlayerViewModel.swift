@@ -114,14 +114,14 @@ final class PlayerViewModel {
     enum SubtitleSearchState: Equatable {
         case idle
         case loading
-        case results([RemoteSubtitleInfo])
+        case results([RemoteSubtitleCandidate])
         case empty
         case downloading(id: String)
         case error(String)
         /// Download POST accepted but track not attached by the time polling stopped (slow CDN).
         /// Carries the requested subtitle + the external streams that existed before the download so
         /// "Try again" re-checks without re-downloading. `message` is the localized pending copy.
-        case downloadTimedOut(info: RemoteSubtitleInfo, before: [ExternalSubtitleSignature], message: String)
+        case downloadTimedOut(info: RemoteSubtitleCandidate, before: [ExternalSubtitleSignature], message: String)
     }
 
     var subtitleSearchVisible = false
@@ -653,10 +653,10 @@ final class PlayerViewModel {
     @ObservationIgnored var lastDisplayedSecond: Int = -1
 
     // Intro + outro + recap markers and commercial breaks, all from Jellyfin Media Segments / intro-skipper plugin in one call.
-    var introSegment: MediaSegment?
-    var outroSegment: MediaSegment?
-    var recapSegment: MediaSegment?
-    var commercialSegments: [MediaSegment] = []
+    var introSegment: Range<Duration>?
+    var outroSegment: Range<Duration>?
+    var recapSegment: Range<Duration>?
+    var commercialSegments: [Range<Duration>] = []
     /// The segment the player currently offers to skip (intro, recap or a break), nil when there is nothing to
     /// skip. Shows the skip pill even when controls are closed, and carries the seek target.
     var activeSkipSegment: ActiveSkipSegment?
@@ -3859,7 +3859,7 @@ final class PlayerViewModel {
             // A late answer for the episode the player just left (audit PCORE-206).
             guard generation == sessionGeneration else { return }
             introSegment = segments.intro
-            outroSegment = segments.outro
+            outroSegment = segments.credits
             recapSegment = segments.recap
             commercialSegments = segments.commercials
         } catch {

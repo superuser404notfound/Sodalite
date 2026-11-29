@@ -179,11 +179,11 @@ struct SubtitleSearchView: View {
         inner().frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func resultRow(_ info: RemoteSubtitleInfo, focused: Bool) -> some View {
+    private func resultRow(_ info: RemoteSubtitleCandidate, focused: Bool) -> some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    if info.isHashMatch == true {
+                    if info.isHashMatch {
                         Label(
                             String(localized: "player.subtitle.search.exactMatch",
                                    defaultValue: "Exact match"),
@@ -193,20 +193,20 @@ struct SubtitleSearchView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(focused ? .black : Color.Theme.success)
                     }
-                    Text(info.name ?? info.providerName ?? "Subtitle")
+                    Text(info.name ?? info.provider ?? "Subtitle")
                         .lineLimit(1)
                         .foregroundStyle(focused ? .black : .primary)
                 }
                 HStack(spacing: 12) {
-                    if let provider = info.providerName { Text(provider) }
-                    if let lang = info.threeLetterISOLanguageName { Text(lang.uppercased()) }
+                    if let provider = info.provider { Text(provider) }
+                    if let lang = info.language { Text(lang.uppercased()) }
                     if let fmt = info.format { Text(fmt.uppercased()) }
                 }
                 .font(.caption)
                 .foregroundStyle(focused ? .black.opacity(0.7) : .secondary)
             }
             Spacer()
-            if let count = info.downloadCount {
+            if let count = info.downloads {
                 Label("\(count)", systemImage: "arrow.down.circle")
                     .font(.caption)
                     .foregroundStyle(focused ? .black.opacity(0.7) : .secondary)

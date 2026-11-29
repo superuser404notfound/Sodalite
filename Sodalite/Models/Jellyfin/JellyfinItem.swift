@@ -102,23 +102,16 @@ struct JellyfinItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         return albumArtist
     }
 
-    /// TMDB id (correlates with Seerr). Key is case-sensitive ("Tmdb"); older scanners wrote "tmdb", so check both.
-    nonisolated var tmdbID: Int? {
-        guard let ids = providerIds else { return nil }
-        let raw = ids["Tmdb"] ?? ids["tmdb"] ?? ids["TMDB"]
-        return raw.flatMap(Int.init)
-    }
+    /// The ids this title carries in outside catalogs. The key rules are in `ExternalIDs.init(jellyfinProviderIDs:)`.
+    nonisolated var externalIDs: ExternalIDs { ExternalIDs(jellyfinProviderIDs: providerIds) }
 
-    /// IMDb id ("tt0133093"). Case-insensitive for the same reason `tmdbID` checks three spellings:
-    /// scanners disagree on the key.
-    var imdbID: String? { providerID(named: "Imdb") }
+    /// TMDB id (correlates with Seerr).
+    nonisolated var tmdbID: Int? { externalIDs.tmdb.flatMap(Int.init) }
+
+    var imdbID: String? { externalIDs.imdb }
 
     /// TVDB id, which some libraries carry where TMDB is missing.
-    var tvdbID: Int? { providerID(named: "Tvdb").flatMap(Int.init) }
-
-    private func providerID(named key: String) -> String? {
-        providerIds?.first { $0.key.caseInsensitiveCompare(key) == .orderedSame }?.value
-    }
+    var tvdbID: Int? { externalIDs.tvdb.flatMap(Int.init) }
 
     /// An entry the library lists but holds no file for: a missing or an unaired episode. Jellyfin
     /// returns those alongside real ones whenever the user has "display missing episodes" on, and

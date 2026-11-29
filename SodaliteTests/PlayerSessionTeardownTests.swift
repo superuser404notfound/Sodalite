@@ -236,12 +236,10 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
     /// Holds `getEpisodeSegments` at this gate and then answers with an intro, so a test can switch
     /// items while a fetch is in flight. Without a gate the call fails, as before.
     var episodeSegmentsGate: TestGate?
-    func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments {
+    func getEpisodeSegments(itemID: String) async throws -> SkipSegments {
         guard let gate = episodeSegmentsGate else { throw NotUsed() }
         await gate.pass()
-        let intro = try JSONDecoder().decode(MediaSegment.self, from: Data(
-            #"{"Id":"s","ItemId":"\#(itemID)","Type":"Intro","StartTicks":0,"EndTicks":300000000}"#.utf8))
-        return EpisodeSegments(items: [intro])
+        return SkipSegments(intro: .zero..<Duration.seconds(30))
     }
     /// Stream URLs by item id, for tests that need the engine to really open something; nil for the rest.
     var streamURLs: [String: URL] = [:]
@@ -268,7 +266,7 @@ final class RecordingPlaybackService: JellyfinPlaybackServiceProtocol, @unchecke
     func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     /// Holds `searchRemoteSubtitles` at this gate (each call passes it once) before answering `[]`.
     var searchGate: TestGate?
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleInfo] {
+    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         await searchGate?.pass()
         return []
     }

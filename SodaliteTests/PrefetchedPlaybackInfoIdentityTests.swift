@@ -64,13 +64,13 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func getSessions() async throws -> [JellyfinSessionInfo] { [] }
         func getSeasons(seriesID: String, userID: String) async throws -> [JellyfinItem] { [] }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [JellyfinItem] { [] }
-        func getEpisodeSegments(itemID: String) async throws -> EpisodeSegments { throw NotUsed() }
+        func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw NotUsed() }
         func buildStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
         func buildAudioStreamURL(itemID: String, mediaSourceID: String, container: String?, isStatic: Bool) -> URL? { nil }
         func buildSubtitleURL(itemID: String, mediaSourceID: String, streamIndex: Int, format: String) -> URL? { nil }
         func buildChapterImageURL(itemID: String, chapterIndex: Int, imageTag: String, maxWidth: Int) -> URL? { nil }
         func buildTrickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
-        func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleInfo] { [] }
+        func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
         func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
         func deleteSubtitle(itemID: String, index: Int) async throws {}
         func buildTranscodeURL(relativePath: String) -> URL? { nil }
