@@ -12,6 +12,9 @@ protocol JellyfinAuthServiceProtocol: Sendable {
     /// The ids of every user the server knows. On Emby, where only an admin may list users, it is
     /// the subset of `candidateIDs` that still exists.
     func getAllUserIDs(candidateIDs: [String]) async throws -> [String]
+    /// Ends the session the client's token belongs to, on the server. Sign out on all devices runs
+    /// it on a backend of its own that carries the profile's token.
+    func revokeCurrentSession() async throws
 }
 
 final class JellyfinAuthService: JellyfinAuthServiceProtocol {
@@ -64,6 +67,10 @@ final class JellyfinAuthService: JellyfinAuthServiceProtocol {
             endpoint: client.serverKind == .emby ? JellyfinEndpoint.userByID(userID: userID) : JellyfinEndpoint.currentUser,
             responseType: JellyfinUser.self
         )
+    }
+
+    func revokeCurrentSession() async throws {
+        try await client.request(endpoint: JellyfinEndpoint.sessionLogout)
     }
 
     /// The server's full user table, the ground truth remembered profiles are reconciled against.

@@ -77,5 +77,7 @@ struct BackendFactoryTests {
         // `sessionBoundReportService` tells the live session apart by this identity.
         #expect((backend.playback as AnyObject) === (container.jellyfinPlaybackService as AnyObject))
         #expect((backend.library as AnyObject) === (container.jellyfinLibraryService as AnyObject))
+        // One auth service for the active session, not a second one built inside the backend.
+        #expect((backend.auth as AnyObject) === (container.jellyfinAuthService as AnyObject))
     }
 }

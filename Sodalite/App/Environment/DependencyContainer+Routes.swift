@@ -158,8 +158,8 @@ extension DependencyContainer {
         !Task.isCancelled && generation == routeGeneration
     }
 
-    /// A client of its own for signing in to `server`: no token, and an address the live session
-    /// never sees.
+    /// A backend of its own for signing in to `server`: no token unless one is passed (sign out on
+    /// all devices revokes with the profile's), and an address the live session never sees.
     ///
     /// The sign-in flow used to borrow the live `jellyfinClient` and repoint it, while it still held
     /// the active session's token. Adding a second server therefore sent that token to it with every
@@ -171,7 +171,10 @@ extension DependencyContainer {
     /// It carries a gate of its own that the route probe started here settles, so nothing it sends
     /// (a typed password, a token to revoke, a PIN-recovery login) reaches a LAN address before
     /// that address proved it is this server (audit review R-ROUTE-4).
-    func makeSignInClient(for server: JellyfinServer) -> JellyfinClient {
+    ///
+    /// The container holds the client only weakly, so it lives exactly as long as the screen keeps
+    /// the backend.
+    func makeSignInBackend(for server: JellyfinServer, token: String? = nil) -> any MediaBackend {
         let client = JellyfinClient(httpClient: httpClient)
         client.baseURL = preferredURL(for: server)
         client.serverKind = server.kind
@@ -181,7 +184,8 @@ extension DependencyContainer {
         signInClients.removeAll { $0.client == nil }
         signInClients.append(SignInClientEntry(client: client, server: server))
         startSignInResolve(for: server, client: client)
-        return client
+        if let token { client.accessToken = token }
+        return JellyfinBackend(client: client)
     }
 
     /// One probe per sign-in client at a time; the screens await it instead of starting another.
@@ -205,7 +209,12 @@ extension DependencyContainer {
     /// URL is set first regardless, so a screen that draws before this lands is not left pointing
     /// at nothing, and an unreachable server still gets an address to fail against and report.
     @discardableResult
-    func resolveSignInRoute(for server: JellyfinServer, client: JellyfinClient) async -> URL {
+    func resolveSignInRoute(for server: JellyfinServer, backend: any MediaBackend) async -> URL {
+        guard let client = (backend as? JellyfinBackend)?.client else { return preferredURL(for: server) }
+        return await resolveSignInRoute(for: server, client: client)
+    }
+
+    private func resolveSignInRoute(for server: JellyfinServer, client: JellyfinClient) async -> URL {
         // A retry after the probe settled on an address that never proved itself asks again;
         // otherwise every caller shares the probe already running (audit review R-ROUTE-24).
         let settledUnproved = client.routeGate.map { gate in

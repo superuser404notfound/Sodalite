@@ -16,10 +16,9 @@ final class LoginViewModel {
     var authResult: (server: JellyfinServer, user: JellyfinUser, token: String, savedPassword: String?)?
 
     let server: JellyfinServer
-    /// This sign-in's own client (see `DependencyContainer.makeSignInClient`); never the live one.
-    let signInClient: JellyfinClient
+    /// This sign-in's own backend (see `DependencyContainer.makeSignInBackend`); never the live one.
+    let signInBackend: any MediaBackend
 
-    private let authService: JellyfinAuthServiceProtocol
     private let keychainService: KeychainServiceProtocol
     private let dependencies: DependencyContainer
     /// Kept to backfill `primaryImageTag` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
@@ -33,9 +32,7 @@ final class LoginViewModel {
         dependencies: DependencyContainer
     ) {
         self.server = server
-        let signInClient = dependencies.makeSignInClient(for: server)
-        self.signInClient = signInClient
-        self.authService = JellyfinAuthService(client: signInClient)
+        self.signInBackend = dependencies.makeSignInBackend(for: server)
         self.keychainService = dependencies.keychainService
         self.dependencies = dependencies
         self.preSelectedUser = preSelectedUser
@@ -52,7 +49,7 @@ final class LoginViewModel {
         errorMessage = nil
 
         do {
-            let response = try await authService.login(username: username, password: password)
+            let response = try await signInBackend.auth.login(username: username, password: password)
             authResult = (server, enriched(response.user), response.accessToken, password)
             isLoading = false
             loginSucceeded = true
@@ -83,7 +80,7 @@ final class LoginViewModel {
         errorMessage = nil
 
         do {
-            let response = try await authService.initiateQuickConnect()
+            let response = try await signInBackend.auth.initiateQuickConnect()
             quickConnectCode = response.code
             quickConnectSecret = response.secret
             isPollingQuickConnect = true
@@ -118,7 +115,7 @@ final class LoginViewModel {
                 guard !Task.isCancelled else { return }
 
                 do {
-                    let isAuthorized = try await self.authService.checkQuickConnect(secret: secret)
+                    let isAuthorized = try await self.signInBackend.auth.checkQuickConnect(secret: secret)
                     if isAuthorized {
                         self.isPollingQuickConnect = false
                         await self.authenticateQuickConnect()
@@ -150,7 +147,7 @@ final class LoginViewModel {
         errorMessage = nil
 
         do {
-            let response = try await authService.authenticateWithQuickConnect(secret: secret)
+            let response = try await signInBackend.auth.authenticateWithQuickConnect(secret: secret)
             authResult = (server, enriched(response.user), response.accessToken, String?.none)
             isLoading = false
             loginSucceeded = true

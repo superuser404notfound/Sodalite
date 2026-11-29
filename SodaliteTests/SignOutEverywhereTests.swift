@@ -49,8 +49,9 @@ struct SignOutEverywhereTests {
         let liveURL = container.jellyfinClient.baseURL
         var revokedWith: (token: String?, isLive: Bool)?
 
-        let outcome = try await container.signOutEverywhere(other, server: server) { client in
-            revokedWith = (client.accessToken, client === container.jellyfinClient)
+        let outcome = try await container.signOutEverywhere(other, server: server) { backend in
+            let client = (backend as? JellyfinBackend)?.client
+            revokedWith = (client?.accessToken, client === container.jellyfinClient)
         }
 
         #expect(outcome == .forgotten)
@@ -64,6 +65,63 @@ struct SignOutEverywhereTests {
             for: KeychainKeys.jellyfinPassword(serverID: server.id, userID: "user-b")
         )
         #expect(password == nil)
+    }
+
+    private func signedIn(over http: RecordingHTTPClient) throws -> DependencyContainer {
+        let container = DependencyContainer(
+            keychainService: InMemoryKeychain(),
+            httpClient: http,
+            defaults: UserDefaults(suiteName: "sign-out-everywhere-\(UUID().uuidString)")!
+        )
+        container.jellyfinProbe = { _, _ in true }
+        let active = try JSONDecoder().decode(
+            JellyfinUser.self,
+            from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
+        )
+        try container.saveSession(server: server, user: active, token: "token-user-a", password: "hunter2")
+        try container.rememberUser(other)
+        return container
+    }
+
+    /// Review focus (Plan 1, Task 7): the revoke runs on a backend of its own that carries the
+    /// profile's token, never on the active session's backend or the live client.
+    @Test func signOutEverywhereRevokesOnItsOwnBackend() async throws {
+        let http = RecordingHTTPClient()
+        let container = try signedIn(over: http)
+        var revokedOn: (token: String?, isActiveBackend: Bool, isLiveClient: Bool)?
+
+        let outcome = try await container.signOutEverywhere(other, server: server) { backend in
+            let client = (backend as? JellyfinBackend)?.client
+            revokedOn = (
+                client?.accessToken,
+                backend === container.sessionRegistry.active.backend,
+                client === container.jellyfinClient
+            )
+            try await backend.auth.revokeCurrentSession()
+        }
+
+        #expect(outcome == .forgotten)
+        #expect(revokedOn?.token == "token-user-b")
+        #expect(revokedOn?.isActiveBackend == false)
+        #expect(revokedOn?.isLiveClient == false)
+        let logouts = http.sent.filter { $0.path == "/Sessions/Logout" }
+        #expect(logouts.count == 1)
+        #expect(logouts.first?.headers["Authorization"]?.contains(#"Token="token-user-b""#) == true)
+        #expect(logouts.first?.headers["Authorization"]?.contains("token-user-a") == false)
+        #expect(container.jellyfinClient.accessToken == "token-user-a")
+    }
+
+    /// Without an injected revoke it is the auth service's `revokeCurrentSession`, today's logout.
+    @Test func theDefaultRevokeSendsTheSessionLogout() async throws {
+        let http = RecordingHTTPClient()
+        let container = try signedIn(over: http)
+
+        let outcome = try await container.signOutEverywhere(other, server: server)
+
+        #expect(outcome == .forgotten)
+        let logouts = http.sent.filter { $0.path == "/Sessions/Logout" }
+        #expect(logouts.count == 1)
+        #expect(logouts.first?.headers["Authorization"]?.contains(#"Token="token-user-b""#) == true)
     }
 
     /// A token the server already refuses is as revoked as it gets.

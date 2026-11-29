@@ -246,7 +246,8 @@ final class DependencyContainer {
             itemService: jellyfinItemService,
             playbackService: jellyfinPlaybackService,
             liveTvService: jellyfinLiveTvService,
-            musicService: jellyfinMusicService
+            musicService: jellyfinMusicService,
+            authService: jellyfinAuthService
         )
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry

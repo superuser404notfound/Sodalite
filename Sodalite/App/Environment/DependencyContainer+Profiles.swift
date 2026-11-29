@@ -161,24 +161,23 @@ extension DependencyContainer {
     ///
     /// The revocation is the point, so only a 2xx or a 401 (the token is already dead) goes on to
     /// remove anything; every other failure throws with this device unchanged and can be retried.
-    /// `revoke` runs on a client of its own carrying this profile's token, never on the live one.
+    /// `revoke` runs on a backend of its own carrying this profile's token, never on the live one.
     func signOutEverywhere(
         _ user: RememberedUser,
         server: JellyfinServer,
-        revoke: (JellyfinClient) async throws -> Void = {
-            try await $0.request(endpoint: JellyfinEndpoint.sessionLogout)
+        revoke: @MainActor (any MediaBackend) async throws -> Void = {
+            try await $0.auth.revokeCurrentSession()
         }
     ) async throws -> SignOutEverywhereOutcome {
-        let client = makeSignInClient(for: server)
-        client.accessToken = user.token
+        let backend = makeSignInBackend(for: server, token: user.token)
         do {
-            try await revoke(client)
+            try await revoke(backend)
         } catch APIError.unauthorized {
             // Only this server's 401 means the token is already gone; from anybody else it means
             // nothing was revoked, and removing the profile would leave a live token behind
             // (audit review R-ROUTE-4).
             if verifiesServerIdentity {
-                guard let url = client.baseURL, await jellyfinIdentity(url, server.id) == .matches else {
+                guard let url = backend.baseURL, await jellyfinIdentity(url, server.id) == .matches else {
                     sessionNote("a refusal of \(user.name)'s token came from an address that did not answer as \(server.name); nothing removed.")
                     throw APIError.serverUnreachable
                 }
