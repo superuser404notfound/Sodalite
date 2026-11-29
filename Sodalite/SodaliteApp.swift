@@ -28,7 +28,6 @@ final class OrientationAppDelegate: NSObject, UIApplicationDelegate {
 }
 #endif
 
-@main
 struct SodaliteApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(OrientationAppDelegate.self) private var orientationDelegate
