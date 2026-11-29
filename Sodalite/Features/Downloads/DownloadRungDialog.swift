@@ -7,7 +7,7 @@ struct DownloadFacts: Equatable {
     let runtimeTicks: Int64?
 
     static func of(_ item: MediaItem, sourceID: String?, order: VersionOrder) -> DownloadFacts {
-        let source = item.effectiveMediaSource(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
+        let source = item.version(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
         return DownloadFacts(bitrate: source?.bitrate, size: source?.size, runtimeTicks: item.runtime?.jellyfinTicks)
     }
 
@@ -15,7 +15,7 @@ struct DownloadFacts: Equatable {
     /// and runtimes add up, and one unknown size makes the original's total unknown.
     static func of(season episodes: [MediaItem], order: VersionOrder) -> DownloadFacts {
         let selection = VersionSelection(order: order)
-        let sources = episodes.map { $0.effectiveMediaSource(id: selection.preferredSourceID(for: $0)) }
+        let sources = episodes.map { $0.version(id: selection.preferredSourceID(for: $0)) }
         let sizes = sources.map { $0?.size }
         return DownloadFacts(
             bitrate: sources.compactMap { $0?.bitrate }.max(),
@@ -120,15 +120,15 @@ private struct DownloadRungDialog: ViewModifier {
 
     /// The version the page has selected, the one Play would start. Listing every version here as
     /// well left the smaller rungs without a version to read (Sodalite#200 follow-up, AJPerez).
-    private func selectedVersion(for target: DownloadTarget) -> MediaSource? {
+    private func selectedVersion(for target: DownloadTarget) -> MediaVersion? {
         guard case .item(let item, let sourceID) = target else { return nil }
         let order = dependencies.playbackPreferences.versionOrder
-        return item.effectiveMediaSource(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
+        return item.version(id: sourceID ?? VersionSelection(order: order).preferredSourceID(for: item))
     }
 
     private func message(for target: DownloadTarget) -> String {
         var lines: [String] = []
-        if case .item(let item, _) = target, item.selectableMediaSources.count > 1,
+        if case .item(let item, _) = target, item.selectableVersions.count > 1,
            let version = selectedVersion(for: target)?.versionLabel(includingSize: false), !version.isEmpty {
             lines.append(String(localized: "downloads.dialog.version \(version)"))
         }

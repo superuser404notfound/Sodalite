@@ -47,7 +47,7 @@ protocol DownloadBackend: AnyObject {
     func playbackInfo(itemID: String, capabilities: PlaybackCapabilities, mediaSourceID: String?, audioStreamIndex: Int?) async throws -> PlaybackInfoResponse
     func itemDetail(itemID: String) async throws -> MediaItem
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem]
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL?
+    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL?
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
     func availableCapacity() -> Int64?
@@ -102,7 +102,7 @@ final class DownloadManager {
         let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: item)
         let probe = try await backend.playbackInfo(itemID: item.id, capabilities: .aetherEngine(maxStreamingBitrate: quality.maxStreamingBitrate), mediaSourceID: versionID, audioStreamIndex: nil)
         guard let first = probe.mediaSources.first(where: { $0.id == versionID }) ?? probe.mediaSources.first else { throw DownloadEnqueueError.noSource }
-        let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.mediaStreams ?? [])
+        let audio = DownloadPlanner.audioStreamIndex(preferredLanguage: backend.preferredAudioLanguage, streams: first.tracks ?? [])
         // Ask again pinned to the audio track when a transcode is going to happen: Jellyfin only
         // applies AudioStreamIndex when the request names the source (MediaInfoHelper), and the
         // pinned body already carries MediaSourceId and SubtitleStreamIndex -1 (no burn-in).

@@ -24,11 +24,11 @@ struct PlayerSessionStateTests {
             preferredMediaSourceID: preferredMediaSourceID)
     }
 
-    private func stream(_ index: Int, language: String = "eng", external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: "subrip", language: language,
+    private func stream(_ index: Int, language: String = "eng", external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: "subrip", language: language,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

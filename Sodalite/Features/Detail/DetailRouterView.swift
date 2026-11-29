@@ -88,5 +88,5 @@ struct DetailRouterView: View {
 extension EnvironmentValues {
     /// Moves the detail page onto another server's copy of its film, standing on `source`
     /// (Sodalite#240). nil outside a `DetailRouterView`.
-    @Entry var switchToServerTwin: ((ServerTwin, MediaSource) -> Void)? = nil
+    @Entry var switchToServerTwin: ((ServerTwin, MediaVersion) -> Void)? = nil
 }

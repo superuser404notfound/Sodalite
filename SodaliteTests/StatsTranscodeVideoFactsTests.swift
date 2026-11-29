@@ -6,10 +6,11 @@ import Testing
 /// describes the file, so it may stand in for the engine only when the file is what arrives; a capped
 /// session showed "H264 Main 10, 3840×2160, 17.4 Mbps" for a 1280×720 H.264 transcode.
 struct StatsTranscodeVideoFactsTests {
-    private func fileStream() throws -> MediaStream {
+    private func fileStream() throws -> MediaTrack {
         try JSONDecoder().decode(
-            MediaStream.self,
+            JellyfinMediaStreamDTO.self,
             from: Data(#"{"Index":0,"Type":"Video","Codec":"hevc","Profile":"Main 10","Width":3840,"Height":2160}"#.utf8))
+            .toMediaTrack()
     }
 
     @Test func theFileStandsInOnlyWhenTheFileIsWhatPlays() {

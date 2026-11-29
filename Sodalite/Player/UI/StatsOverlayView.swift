@@ -19,7 +19,7 @@ struct StatsOverlayView: View {
     @ObservedObject var diagnostics: EngineDiagnostics
     /// Container metadata for the version actually playing, session source first, launch item second.
     let facts: PlaybackSourceFacts
-    /// Active subtitle stream's container index (matches `MediaStream.index`), or `nil` when off.
+    /// Active subtitle stream's container index (matches `MediaTrack.index`), or `nil` when off.
     let activeSubtitleIndex: Int?
     /// Cursor into `PlayerViewModel.statsSectionAnchors`, written by PlayerView's press handlers to drive the ScrollViewReader to the Up/Down-navigated section.
     let scrollSectionIndex: Int
@@ -46,12 +46,12 @@ struct StatsOverlayView: View {
         #endif
     }
 
-    private var videoStream: MediaStream? {
+    private var videoStream: MediaTrack? {
         facts.stream(ofType: .video)
     }
 
     /// Jellyfin's video stream where it describes what plays, nil under a transcode (Sodalite#87).
-    private var fileVideoStream: MediaStream? {
+    private var fileVideoStream: MediaTrack? {
         Self.fileFactsDescribePlayback(playMethod: playMethod) ? videoStream : nil
     }
 
@@ -61,11 +61,11 @@ struct StatsOverlayView: View {
         playMethod != .transcode
     }
 
-    private var activeAudioStream: MediaStream? {
+    private var activeAudioStream: MediaTrack? {
         facts.stream(ofType: .audio, index: player.activeAudioTrackIndex)
     }
 
-    private var activeSubtitleStream: MediaStream? {
+    private var activeSubtitleStream: MediaTrack? {
         facts.stream(ofType: .subtitle, index: activeSubtitleIndex)
     }
 
@@ -361,7 +361,7 @@ struct StatsOverlayView: View {
         player.decodedVideoFormat?.frame ?? player.sourceVideoStreamFormat
     }
 
-    /// Prefer the engine's TrackInfo (live Atmos flag + channel count); the Jellyfin MediaStream fills the
+    /// Prefer the engine's TrackInfo (live Atmos flag + channel count); the Jellyfin MediaTrack fills the
     /// bitrate and the friendlier language title, and stands in during the session-start window before the
     /// engine has resolved a track.
     private var audioSection: some View {
@@ -565,7 +565,7 @@ struct StatsOverlayView: View {
 
     /// Engine spelling ("HEVC") with the profile appended when one is known, the engine's first. The file's
     /// codec and profile stand in only until the engine has probed, and never under a transcode.
-    static func videoCodecLabel(engineName: String?, engineProfile: String?, file: MediaStream?) -> String? {
+    static func videoCodecLabel(engineName: String?, engineProfile: String?, file: MediaTrack?) -> String? {
         guard let name = engineName?.uppercased() ?? file?.codec?.uppercased() else { return nil }
         let profile = engineProfile ?? file?.profile ?? ""
         return profile.isEmpty ? name : "\(name) \(profile)"
@@ -614,7 +614,7 @@ struct StatsOverlayView: View {
 
     /// AE#983: the engine's scan verdict rides on the height ("1920×1080i · TFF"), nothing when it is unknown.
     static func resolutionLabel(
-        engineWidth: Int, engineHeight: Int, file: MediaStream?, scan: VideoScan = .unknown
+        engineWidth: Int, engineHeight: Int, file: MediaTrack?, scan: VideoScan = .unknown
     ) -> String? {
         let size: String
         if engineWidth > 0, engineHeight > 0 {

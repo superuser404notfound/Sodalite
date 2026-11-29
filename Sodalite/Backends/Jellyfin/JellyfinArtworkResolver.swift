@@ -38,9 +38,26 @@ nonisolated enum JellyfinArtworkResolver {
             guard let tag else { return nil }
             return buildURL(base: base, path: "/Users/\(id)/Images/Primary",
                             tag: tag, maxWidth: maxWidth, maxHeight: maxHeight, token: token)
+        case .chapter(let itemID, let index, let tag):
+            return chapterURL(itemID: itemID, index: index, tag: tag, base: base, token: token, maxWidth: maxWidth)
         case .url(let url, _):
             return url
         }
+    }
+
+    /// Built the way the player always built it: the path appended to the address and the query
+    /// through `URLComponents`, not the hand-assembled query the other images use.
+    private static func chapterURL(itemID: String, index: Int, tag: String, base: URL, token: String?,
+                                   maxWidth: Int?) -> URL? {
+        var components = URLComponents(url: base.appendingPathComponent("/Items/\(itemID)/Images/Chapter/\(index)"),
+                                       resolvingAgainstBaseURL: true)
+        // `tag` selects the render and doubles as a cache key (task re-run invalidates it).
+        var items = [URLQueryItem(name: "tag", value: tag)]
+        if let maxWidth { items.append(URLQueryItem(name: "maxWidth", value: String(maxWidth))) }
+        items.append(URLQueryItem(name: "quality", value: "90"))
+        if let token { items += JellyfinTokenQuery.items(token) }
+        components?.queryItems = items
+        return components?.url
     }
 
     /// The player builds its artwork at its own quality, without a token, and from the address as

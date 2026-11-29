@@ -12,6 +12,8 @@ nonisolated enum ArtworkRef: Codable, Hashable, Sendable {
     case item(id: String, slot: ArtworkSlot, index: Int?, tag: String?)
     case person(id: String, tag: String?)
     case user(id: String, tag: String?)
+    /// A chapter thumbnail the server rendered. `index` is the server's number for the chapter.
+    case chapter(itemID: String, index: Int, tag: String)
     /// A finished URL, for backends that hand out presigned links.
     case url(URL, expires: Date?)
 
@@ -19,6 +21,7 @@ nonisolated enum ArtworkRef: Codable, Hashable, Sendable {
     var tag: String? {
         switch self {
         case .item(_, _, _, let tag), .person(_, let tag), .user(_, let tag): tag
+        case .chapter(_, _, let tag): tag
         case .url: nil
         }
     }
@@ -76,13 +79,18 @@ extension ArtworkSet {
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         // The dictionary is stored as a flat key, value list (ArtworkSlot is no CodingKey), so it
-        // is read twice, once per element type, and paired by position.
-        let slots = container.lossyListKeepingGaps(ArtworkSlot.self, forKey: .placeholders) ?? []
-        let previews = container.lossyListKeepingGaps(ArtworkPlaceholder.self, forKey: .placeholders) ?? []
+        // is read twice, once per element type, and paired by position. Every element fails one of
+        // the two reads by design, so only a pair that fails both ways counts as a drop.
+        let slots = container.unreportedLossyList(ArtworkSlot.self, forKey: .placeholders) ?? []
+        let previews = container.unreportedLossyList(ArtworkPlaceholder.self, forKey: .placeholders) ?? []
         var placeholders: [ArtworkSlot: ArtworkPlaceholder] = [:]
+        var pairs = 0
         for pair in stride(from: 0, to: min(slots.count, previews.count) - 1, by: 2) {
+            pairs += 1
             if let slot = slots[pair], let preview = previews[pair + 1] { placeholders[slot] = preview }
         }
+        LossyDecodeReport.droppedElements(pairs - placeholders.count, of: pairs,
+                                          field: CodingKeys.placeholders.stringValue)
         self.init(
             primary: container.lenient(ArtworkRef.self, forKey: .primary),
             backdrops: container.lossyList(ArtworkRef.self, forKey: .backdrops) ?? [],

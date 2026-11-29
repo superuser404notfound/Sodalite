@@ -967,7 +967,7 @@ struct SeriesDetailView: View {
     private var hdr10PlusProbeKey: String {
         guard isShowingEpisode else { return "-" }
         let item = displayItem
-        let source = item.effectiveMediaSource(id: versionSelection.preferredSourceID(for: item))
+        let source = item.version(id: versionSelection.preferredSourceID(for: item))
         return [item.id, source?.id ?? "-"].joined(separator: "|")
     }
 
@@ -1115,7 +1115,7 @@ struct SeriesDetailView: View {
             // page it appears once the target's detail lands (Sodalite#250).
             if let target = playTarget(vm: vm).map(mediaDetail(for:)),
                VersionSelection.isOffered(for: target) {
-                let sources = target.selectableMediaSources
+                let sources = target.selectableVersions
                 GlassActionButton(
                     title: "detail.version.button",
                     systemImage: "film.stack",

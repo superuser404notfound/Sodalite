@@ -233,8 +233,8 @@ struct StreamingQualitySwitchTests {
 
 @Suite("Jellyfin audio stream for an engine track")
 struct JellyfinAudioStreamIndexTests {
-    private func streams(_ json: String) throws -> [MediaStream] {
-        try JSONDecoder().decode([MediaStream].self, from: Data(json.utf8))
+    private func streams(_ json: String) throws -> [MediaTrack] {
+        try JSONDecoder().decode([JellyfinMediaStreamDTO].self, from: Data(json.utf8)).map { $0.toMediaTrack() }
     }
 
     private let twoLanguages = #"""

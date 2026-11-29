@@ -142,10 +142,10 @@ struct TranscodeAudioMenuTests {
     }
 
     @Test func withoutAnIndexTheServedAudioIsTheDefaultOrTheFirst() throws {
-        let streams = try JSONDecoder().decode([MediaStream].self, from: Data(#"""
+        let streams = try JSONDecoder().decode([JellyfinMediaStreamDTO].self, from: Data(#"""
         [{"Index":1,"Type":"Audio","Codec":"aac","Language":"jpn"},
          {"Index":2,"Type":"Audio","Codec":"aac","Language":"eng","IsDefault":true}]
-        """#.utf8))
+        """#.utf8)).map { $0.toMediaTrack() }
         #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8", streams: streams) == 2)
         #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8", streams: Array(streams.prefix(1))) == 1)
         #expect(PlayerViewModel.servedAudioStreamIndex(transcodingURL: "/m.m3u8?AudioStreamIndex=1", streams: streams) == 1)

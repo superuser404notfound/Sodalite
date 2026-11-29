@@ -12,7 +12,7 @@ extension PlayerViewModel {
         case direct
         /// Jellyfin remuxes or re-encodes, the engine reads its TranscodingUrl.
         case transcode
-        /// A tuner-backed channel read from the buffered stream Jellyfin named in MediaSource.Path,
+        /// A tuner-backed channel read from the buffered stream Jellyfin named in MediaSourceInfo.Path,
         /// which skips the second ffmpeg it would otherwise spawn to copy it (#70).
         case tunerFile = "tunerfile"
         /// The static stream route, the pure-copy path a DirectPlay/DirectStream channel needs.
@@ -85,7 +85,7 @@ extension PlayerViewModel {
             }
         }
 
-        // Stage-1 PlaybackInfo: copy ceiling + the tuner upstream URL (MediaSource.Path) for the direct attempt.
+        // Stage-1 PlaybackInfo: copy ceiling + the tuner upstream URL (MediaSourceInfo.Path) for the direct attempt.
         var info = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
         guard var source = info.mediaSources.first else { throw PlayerEngineError.noSource }
         var stageOneTuner = source.liveStreamId
@@ -226,9 +226,9 @@ extension PlayerViewModel {
         let serverOffersAudioReencode = canTranscodeAudio && Self.liveServerOffersAudioReencode(
             transcodeReasons: source.transcodeReasons, transcodingURL: source.transcodingUrl)
         LogTap.shared.note(LiveAudioSupport.logLine(
-            for: source.mediaStreams, serverOffersAudioReencode: serverOffersAudioReencode, pass: pass))
+            for: source.tracks, serverOffersAudioReencode: serverOffersAudioReencode, pass: pass))
         return LiveAudioSupport.decision(
-            for: source.mediaStreams, serverOffersAudioReencode: serverOffersAudioReencode)
+            for: source.tracks, serverOffersAudioReencode: serverOffersAudioReencode)
     }
 
     /// Open the tuner via PlaybackInfo without letting cancellation strand it.
@@ -511,7 +511,7 @@ extension PlayerViewModel {
         }
     }
 
-    /// Jellyfin-mediated live load: open the tuner via PlaybackInfo, pick the infinite live MediaSource, prefer its HLS TranscodingUrl, hand it to the engine with isLive + a DVR window, and set the tuner handle for teardown.
+    /// Jellyfin-mediated live load: open the tuner via PlaybackInfo, pick the infinite live media source, prefer its HLS TranscodingUrl, hand it to the engine with isLive + a DVR window, and set the tuner handle for teardown.
     ///
     /// - Parameter prefetched: reuses a stage-1 PlaybackInfo from the router (avoids a second tuner + duplicate roundtrip); nil triggers a fresh negotiation.
     /// - Parameter onStageOneReleased: told when the prefetched tuner was closed here, so the caller's
@@ -627,7 +627,7 @@ extension PlayerViewModel {
             throw CancellationError()
         } catch {
             // Only the tuner-file route can fail for a reason the server routes survive: a proxy that
-            // does not forward /LiveTv, or a server whose tuner host fills MediaSource.Path with a
+            // does not forward /LiveTv, or a server whose tuner host fills MediaSourceInfo.Path with a
             // route it does not serve. Retreat once per session instead of surfacing, onto the server's
             // own copy of the same stream where there is one and the static route otherwise; the
             // stage-1 tuner is still open, so the retreat reuses it rather than opening a second one.
@@ -1353,13 +1353,13 @@ extension PlayerViewModel {
 
     /// Whether the server's probe failed to identify the source's video codec (no streams, or a video stream without a codec). Jellyfin can't stream-copy what it couldn't identify, so the high copy ceiling silently becomes a 200 Mbps ENCODE target (HTTP 500); route through the bounded re-encode cap up front, where ffmpeg's runtime probe may still read it.
     static func liveSourceVideoCodecUnknown(_ source: PlaybackMediaSource) -> Bool {
-        guard let video = source.mediaStreams?.first(where: { $0.type == .video })
+        guard let video = source.tracks?.first(where: { $0.kind == .video })
         else { return true }
         return (video.codec ?? "").isEmpty
     }
 
     /// Every reason Jellyfin gave for not direct-playing this live source, from BOTH places it puts
-    /// them. It populates the MediaSource field unreliably (empty for some channels even when the URL
+    /// them. It populates the source's `TranscodeReasons` unreliably (empty for some channels even when the URL
     /// carries the reason), so neither source alone can be trusted.
     static func liveTranscodeReasons(transcodeReasons: [String]?, transcodingURL: String?) -> Set<String> {
         var reasons = Set(transcodeReasons ?? [])

@@ -4,7 +4,7 @@ import Testing
 
 /// Sodalite#70: a tuner-backed live channel is read from Jellyfin's own buffered tuner stream instead
 /// of the static route that makes the server spawn a redundant copy-remux. The URL for that read comes
-/// out of `MediaSource.Path`, which the server builds from its LOCAL bind address, so the host in it is
+/// out of `MediaSourceInfo.Path`, which the server builds from its LOCAL bind address, so the host in it is
 /// unusable for anyone not on that LAN. Only the server-relative part may survive.
 @Suite("Live tuner-file stream URL")
 @MainActor
@@ -19,7 +19,7 @@ struct LiveTunerStreamURLTests {
 
     // MARK: - What counts as the route
 
-    @Test("a tuner MediaSource.Path yields its server-relative part")
+    @Test("a tuner MediaSourceInfo.Path yields its server-relative part")
     func acceptsTunerPath() {
         let relative = JellyfinPlaybackService.liveStreamFileRelativePath(
             fromSourcePath: "http://192.168.1.50:8096/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")

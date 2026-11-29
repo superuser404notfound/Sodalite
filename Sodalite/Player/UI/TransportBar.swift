@@ -34,13 +34,13 @@ struct TransportBar: View {
     private var bufferedProgress: Float { viewModel.bufferedProgress }
     private var isPaused: Bool { !viewModel.isPlaying }
     let audioTracks: [TrackInfo]
-    let subtitleStreams: [MediaStream]
+    let subtitleStreams: [MediaTrack]
     let activeAudioIndex: Int?
     let activeSubtitleIndex: Int?
     /// Currently-applied SECONDARY subtitle stream index, or nil when no companion line shows.
     let activeSecondarySubtitleIndex: Int?
     /// Streams eligible as the secondary line (text codecs, excluding the primary).
-    let secondarySubtitleCandidates: [MediaStream]
+    let secondarySubtitleCandidates: [MediaTrack]
     /// Show the subtitle button even with zero streams so "Search online..." stays reachable.
     let supportsSubtitleSearch: Bool
     let activeSpeedIndex: Int
@@ -62,7 +62,7 @@ struct TransportBar: View {
     /// Resolves an episode row thumbnail URL; a closure so the view stays unaware of the service layer.
     let episodeImageURL: (MediaItem) -> URL?
     /// Source-container chapters (sorted by start); button suppressed when count <= 1.
-    let chapters: [ChapterInfo]
+    let chapters: [Chapter]
     /// Total runtime in seconds, used to position chapter ticks on the progress bar.
     let durationSeconds: Double
     /// Resolves a chapter thumbnail via the session FrameExtractor; closure keeps the view
@@ -380,7 +380,7 @@ struct TransportBar: View {
         let nowSeconds = Double(progress) * max(durationSeconds, 0)
         var idx = 0
         for (i, chapter) in chapters.enumerated() {
-            if chapter.startSeconds <= nowSeconds + 0.001 {
+            if chapter.start.inSeconds <= nowSeconds + 0.001 {
                 idx = i
             } else {
                 break
@@ -436,8 +436,8 @@ struct TransportBar: View {
     }
 
     /// "12:34  Name" (timestamp first so dropdown rows stay aligned), falling back to "Chapter N".
-    private func chapterRowTitle(for chapter: ChapterInfo, index: Int) -> String {
-        let stamp = TransportBar.formatChapterTime(chapter.startSeconds)
+    private func chapterRowTitle(for chapter: Chapter, index: Int) -> String {
+        let stamp = TransportBar.formatChapterTime(chapter.start.inSeconds)
         let name = chapter.name.flatMap { $0.isEmpty ? nil : $0 }
             ?? String(localized: "player.chapter.fallback", defaultValue: "Chapter \(index + 1)")
         return "\(stamp)  \(name)"
@@ -788,7 +788,7 @@ struct TransportBar: View {
                 // they melt into the tint behind the playhead. Skip the first (at 0:00, edge collision).
                 if chapters.count > 1, durationSeconds > 0 {
                     ForEach(chapters.dropFirst().indices, id: \.self) { i in
-                        let frac = chapters[i].startSeconds / durationSeconds
+                        let frac = chapters[i].start.inSeconds / durationSeconds
                         if frac > 0, frac < 1 {
                             Capsule()
                                 .fill(.white.opacity(0.55))

@@ -1,0 +1,404 @@
+{
+  "item" : {
+    "added" : 762508800,
+    "artwork" : {
+      "backdrops" : [
+
+      ],
+      "parentBackdrops" : [
+        {
+          "item" : {
+            "id" : "ser-bb",
+            "index" : 0,
+            "slot" : "backdrop",
+            "tag" : "bbbd"
+          }
+        }
+      ],
+      "placeholders" : [
+
+      ],
+      "primary" : {
+        "item" : {
+          "id" : "ep-0101",
+          "slot" : "primary",
+          "tag" : "bbep"
+        }
+      },
+      "seriesPrimary" : {
+        "item" : {
+          "id" : "ser-bb",
+          "slot" : "primary",
+          "tag" : "bbsp"
+        }
+      }
+    },
+    "canDelete" : true,
+    "chapters" : [
+      {
+        "Name" : "Opening",
+        "StartPositionTicks" : 0
+      },
+      {
+        "ImageTag" : "chtag1",
+        "Name" : "The Lab",
+        "StartPositionTicks" : 3000000000
+      },
+      {
+        "ImageTag" : "chtag2",
+        "Name" : "Out of order",
+        "StartPositionTicks" : 1500000000
+      }
+    ],
+    "communityRating" : 8.2,
+    "externalIDs" : {
+      "imdb" : "tt0959621",
+      "others" : {
+
+      },
+      "tmdb" : "62085",
+      "tvdb" : "349232"
+    },
+    "genres" : [
+      "Drama"
+    ],
+    "height" : 2160,
+    "id" : "ep-0101",
+    "indexNumber" : 1,
+    "isAudioPlaylist" : false,
+    "isVirtual" : false,
+    "kind" : "episode",
+    "mediaSources" : [
+      {
+        "Bitrate" : 21000000,
+        "Container" : "mkv",
+        "Id" : "ms-0101",
+        "MediaStreams" : [
+          {
+            "AverageFrameRate" : 23.976,
+            "BitRate" : 18000000,
+            "Codec" : "hevc",
+            "DisplayTitle" : "4K HEVC Dolby Vision",
+            "DvProfile" : 8,
+            "Height" : 2160,
+            "Index" : 0,
+            "IsDefault" : true,
+            "IsInterlaced" : false,
+            "Profile" : "Main 10",
+            "RealFrameRate" : 23.976,
+            "Type" : "Video",
+            "VideoRange" : "HDR",
+            "VideoRangeType" : "DOVIWithHDR10",
+            "Width" : 3840
+          },
+          {
+            "BitRate" : 4000000,
+            "Channels" : 8,
+            "Codec" : "truehd",
+            "DisplayTitle" : "English - TrueHD - 7.1 - Default",
+            "Index" : 1,
+            "IsDefault" : true,
+            "Language" : "eng",
+            "Title" : "Atmos",
+            "Type" : "Audio"
+          },
+          {
+            "Channels" : 6,
+            "Codec" : "ac3",
+            "DisplayTitle" : "Spanish - Dolby Digital - 5.1",
+            "Index" : 2,
+            "IsDefault" : false,
+            "Language" : "spa",
+            "Type" : "Audio"
+          },
+          {
+            "Codec" : "subrip",
+            "DisplayTitle" : "English - SDH - SUBRIP",
+            "Index" : 3,
+            "IsDefault" : false,
+            "IsForced" : false,
+            "IsHearingImpaired" : true,
+            "Language" : "eng",
+            "Type" : "Subtitle"
+          },
+          {
+            "Codec" : "srt",
+            "DisplayTitle" : "Spanish - Forced - SRT - External",
+            "Index" : 4,
+            "IsExternal" : true,
+            "IsForced" : true,
+            "Language" : "spa",
+            "Type" : "Subtitle"
+          }
+        ],
+        "Name" : "Breaking Bad S01E01",
+        "Path" : "\/media\/tv\/Breaking Bad\/S01E01.mkv",
+        "Size" : 7800000000,
+        "SupportsDirectPlay" : true,
+        "SupportsDirectStream" : true,
+        "SupportsTranscoding" : true,
+        "Type" : "Default",
+        "VideoType" : "VideoFile"
+      }
+    ],
+    "mediaStreams" : [
+      {
+        "AverageFrameRate" : 23.976,
+        "BitRate" : 18000000,
+        "Codec" : "hevc",
+        "DisplayTitle" : "4K HEVC Dolby Vision",
+        "DvProfile" : 8,
+        "Height" : 2160,
+        "Index" : 0,
+        "IsDefault" : true,
+        "IsInterlaced" : false,
+        "Profile" : "Main 10",
+        "RealFrameRate" : 23.976,
+        "Type" : "Video",
+        "VideoRange" : "HDR",
+        "VideoRangeType" : "DOVIWithHDR10",
+        "Width" : 3840
+      },
+      {
+        "BitRate" : 4000000,
+        "Channels" : 8,
+        "Codec" : "truehd",
+        "DisplayTitle" : "English - TrueHD - 7.1 - Default",
+        "Index" : 1,
+        "IsDefault" : true,
+        "Language" : "eng",
+        "Title" : "Atmos",
+        "Type" : "Audio"
+      },
+      {
+        "Channels" : 6,
+        "Codec" : "ac3",
+        "DisplayTitle" : "Spanish - Dolby Digital - 5.1",
+        "Index" : 2,
+        "IsDefault" : false,
+        "Language" : "spa",
+        "Type" : "Audio"
+      },
+      {
+        "Codec" : "subrip",
+        "DisplayTitle" : "English - SDH - SUBRIP",
+        "Index" : 3,
+        "IsDefault" : false,
+        "IsForced" : false,
+        "IsHearingImpaired" : true,
+        "Language" : "eng",
+        "Type" : "Subtitle"
+      },
+      {
+        "Codec" : "srt",
+        "DisplayTitle" : "Spanish - Forced - SRT - External",
+        "Index" : 4,
+        "IsExternal" : true,
+        "IsForced" : true,
+        "Language" : "spa",
+        "Type" : "Subtitle"
+      }
+    ],
+    "name" : "Pilot",
+    "officialRating" : "TV-14",
+    "overview" : "A teacher turns.",
+    "parentIndexNumber" : 1,
+    "premiere" : 222480000,
+    "premiereDay" : {
+      "day" : 20,
+      "month" : 1,
+      "year" : 2008
+    },
+    "productionYear" : 2008,
+    "reportsImages" : true,
+    "runtime" : [
+      188,
+      12012114142604296192
+    ],
+    "seasonId" : "sea-bb-1",
+    "seriesId" : "ser-bb",
+    "seriesName" : "Breaking Bad",
+    "serverID" : "srv-b2",
+    "sortName" : "0001 - 0001 - Pilot",
+    "trickplay" : {
+      "ms-0101" : {
+        "320" : {
+          "Bandwidth" : 152000,
+          "Height" : 180,
+          "Interval" : 10000,
+          "ThumbnailCount" : 348,
+          "TileHeight" : 10,
+          "TileWidth" : 10,
+          "Width" : 320
+        },
+        "480" : {
+          "Bandwidth" : 301000,
+          "Height" : 270,
+          "Interval" : 10000,
+          "ThumbnailCount" : 348,
+          "TileHeight" : 10,
+          "TileWidth" : 10,
+          "Width" : 480
+        }
+      }
+    },
+    "userState" : {
+      "favorite" : false,
+      "lastPlayedWithoutZone" : false,
+      "playCount" : 1,
+      "played" : false,
+      "position" : [
+        66,
+        17082781235169593344
+      ]
+    },
+    "width" : 3840
+  },
+  "season" : {
+    "artwork" : {
+      "backdrops" : [
+
+      ],
+      "parentBackdrops" : [
+
+      ],
+      "placeholders" : [
+
+      ],
+      "primary" : {
+        "item" : {
+          "id" : "sea-bb-1",
+          "slot" : "primary",
+          "tag" : "bbsea"
+        }
+      }
+    },
+    "externalIDs" : {
+      "others" : {
+
+      }
+    },
+    "id" : "sea-bb-1",
+    "indexNumber" : 1,
+    "isAudioPlaylist" : false,
+    "isVirtual" : false,
+    "kind" : "season",
+    "name" : "Season 1",
+    "reportsImages" : true,
+    "seriesId" : "ser-bb",
+    "seriesName" : "Breaking Bad",
+    "serverID" : "srv-b2"
+  },
+  "series" : {
+    "artwork" : {
+      "backdrops" : [
+        {
+          "item" : {
+            "id" : "ser-bb",
+            "index" : 0,
+            "slot" : "backdrop",
+            "tag" : "bbbd"
+          }
+        }
+      ],
+      "logo" : {
+        "item" : {
+          "id" : "ser-bb",
+          "slot" : "logo",
+          "tag" : "bblogo"
+        }
+      },
+      "parentBackdrops" : [
+
+      ],
+      "placeholders" : [
+
+      ],
+      "primary" : {
+        "item" : {
+          "id" : "ser-bb",
+          "slot" : "primary",
+          "tag" : "bbsp"
+        }
+      }
+    },
+    "childCount" : 5,
+    "externalIDs" : {
+      "others" : {
+
+      }
+    },
+    "id" : "ser-bb",
+    "isAudioPlaylist" : false,
+    "isVirtual" : false,
+    "kind" : "series",
+    "name" : "Breaking Bad",
+    "productionYear" : 2008,
+    "reportsImages" : true,
+    "seriesStatus" : {
+      "ended" : {
+
+      }
+    },
+    "serverID" : "srv-b2"
+  },
+  "source" : {
+    "Bitrate" : 21000000,
+    "Container" : "mkv",
+    "Id" : "ms-0101",
+    "MediaStreams" : [
+      {
+        "AverageFrameRate" : 23.976,
+        "BitRate" : 18000000,
+        "Codec" : "hevc",
+        "DisplayTitle" : "4K HEVC Dolby Vision",
+        "DvProfile" : 8,
+        "Height" : 2160,
+        "Index" : 0,
+        "IsDefault" : true,
+        "IsInterlaced" : false,
+        "Profile" : "Main 10",
+        "RealFrameRate" : 23.976,
+        "Type" : "Video",
+        "VideoRange" : "HDR",
+        "VideoRangeType" : "DOVIWithHDR10",
+        "Width" : 3840
+      },
+      {
+        "Channels" : 6,
+        "Codec" : "ac3",
+        "DisplayTitle" : "Spanish - Dolby Digital - 5.1",
+        "Index" : 2,
+        "IsDefault" : false,
+        "Language" : "spa",
+        "Type" : "Audio"
+      },
+      {
+        "Codec" : "subrip",
+        "DisplayTitle" : "English - SDH - SUBRIP",
+        "Index" : 3,
+        "IsDefault" : false,
+        "IsForced" : false,
+        "IsHearingImpaired" : true,
+        "Language" : "eng",
+        "Type" : "Subtitle"
+      },
+      {
+        "Codec" : "srt",
+        "DisplayTitle" : "Spanish - Forced - SRT - External",
+        "Index" : 4,
+        "IsExternal" : true,
+        "IsForced" : true,
+        "Language" : "spa",
+        "Type" : "Subtitle"
+      }
+    ],
+    "Name" : "Breaking Bad S01E01",
+    "Path" : "\/media\/tv\/Breaking Bad\/S01E01.mkv",
+    "Size" : 7800000000,
+    "SupportsDirectPlay" : false,
+    "SupportsDirectStream" : false,
+    "SupportsTranscoding" : true
+  },
+  "version" : 2
+}

@@ -2,7 +2,7 @@ import Foundation
 
 /// An item as Jellyfin (and Emby) send it. Only the backend sees this shape; `toMediaItem()` in
 /// `JellyfinItemMapping.swift` turns it into the item every screen reads. It is also what a
-/// download's snapshot.json holds.
+/// version 1 download snapshot holds.
 nonisolated struct JellyfinItemDTO: Codable, Sendable, Identifiable, Equatable {
     let id: String
     let name: String
@@ -35,8 +35,8 @@ nonisolated struct JellyfinItemDTO: Codable, Sendable, Identifiable, Equatable {
     /// (Sodalite#79).
     var width: Int?
     var height: Int?
-    let mediaStreams: [MediaStream]?
-    let mediaSources: [MediaSource]?
+    let mediaStreams: [JellyfinMediaStreamDTO]?
+    let mediaSources: [JellyfinMediaSourceDTO]?
     let people: [PersonInfo]?
     let studios: [StudioInfo]?
     let collectionType: String?
@@ -80,10 +80,10 @@ nonisolated struct JellyfinItemDTO: Codable, Sendable, Identifiable, Equatable {
     let providerIds: [String: String]?
     /// nil unless the fetch requested `Fields=Chapters`; `[]` is the server answering "none". `var`
     /// so the player can fill it from its own detail fetch when a slim list item reaches it (Sodalite#94).
-    var chapters: [ChapterInfo]?
+    var chapters: [JellyfinChapterDTO]?
     /// Trickplay manifest: mediaSourceId -> width-string -> rendition. nil unless the server
     /// generated tiles and the fetch requested `Fields=Trickplay`. `var` for the same reason as `chapters`.
-    var trickplay: [String: [String: TrickplayInfo]]?
+    var trickplay: [String: [String: JellyfinTrickplayDTO]]?
     let albumArtist: String?
     let artists: [String]?
     let albumId: String?
@@ -245,5 +245,28 @@ nonisolated struct StudioInfo: Codable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey {
         case id = "Id"
         case name = "Name"
+    }
+}
+
+nonisolated enum ItemType: String, Codable, Sendable {
+    case movie = "Movie"
+    case series = "Series"
+    case season = "Season"
+    case episode = "Episode"
+    case musicAlbum = "MusicAlbum"
+    case audio = "Audio"
+    case boxSet = "BoxSet"
+    case collectionFolder = "CollectionFolder"
+    case folder = "Folder"
+    case playlist = "Playlist"
+    case tvChannel = "TvChannel"
+    /// A file in a home-video library (and an extra); Jellyfin gives it no richer type (Sodalite#180).
+    case video = "Video"
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawValue = try container.decode(String.self)
+        self = ItemType(rawValue: rawValue) ?? .unknown
     }
 }

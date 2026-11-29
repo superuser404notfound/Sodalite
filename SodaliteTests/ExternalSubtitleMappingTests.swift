@@ -11,21 +11,21 @@ struct ExternalSubtitleMappingTests {
 
     private func stream(index: Int, external: Bool, codec: String? = "srt",
                         lang: String? = "de", title: String? = nil,
-                        forced: Bool? = nil) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: codec, language: lang,
+                        forced: Bool? = nil) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: forced,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
     @Test("an embedded track's engine id skips the external files Jellyfin numbers ahead of it")
     func embeddedEngineTrackIDSkipsExternals() {
         // The Red Shoes: one external .srt at 0, then the file's own video, audio, English, German.
-        let video = MediaStream(index: 1, type: .video, codec: "h264", language: nil,
+        let video = MediaTrack(index: 1, kind: .video, codec: "h264", language: nil,
                                 displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                                 isExternal: false, height: nil, width: nil, channels: nil,
-                                videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                                dynamicRange: nil, averageFrameRate: nil,
                                 realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
         let streams = [stream(index: 0, external: true, lang: "en"), video,
                        stream(index: 3, external: false, lang: "en"),

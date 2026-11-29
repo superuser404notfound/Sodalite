@@ -11,24 +11,24 @@ struct LaunchTrackPickTests {
     private let stamp = Date(timeIntervalSince1970: 1)
 
     private func audio(_ index: Int, codec: String, lang: String = "eng", channels: Int,
-                       external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .audio, codec: codec, language: lang,
+                       external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .audio, codec: codec, language: lang,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: channels,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
-    private func sub(_ index: Int, lang: String = "eng", external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: "subrip", language: lang,
+    private func sub(_ index: Int, lang: String = "eng", external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: "subrip", language: lang,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
     /// One external subtitle numbered first, so Jellyfin's index and the container's differ by one.
-    private var streams: [MediaStream] {
+    private var streams: [MediaTrack] {
         [sub(0, external: true), audio(1, codec: "truehd", channels: 8),
          audio(2, codec: "ac3", channels: 6), sub(3), sub(4, lang: "ger")]
     }

@@ -13,15 +13,15 @@ import Testing
 @Suite("Live audio support")
 struct LiveAudioSupportTests {
 
-    private func stream(_ type: MediaStreamType, codec: String?, index: Int = -1) -> MediaStream {
-        MediaStream(index: index, type: type, codec: codec, language: nil,
+    private func stream(_ type: TrackKind, codec: String?, index: Int = -1) -> MediaTrack {
+        MediaTrack(index: index, kind: type, codec: codec, language: nil,
                     displayTitle: nil, title: nil, isDefault: nil, isForced: nil,
                     isExternal: nil, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 
-    private func audio(_ codec: String?, index: Int = -1) -> MediaStream {
+    private func audio(_ codec: String?, index: Int = -1) -> MediaTrack {
         stream(.audio, codec: codec, index: index)
     }
 

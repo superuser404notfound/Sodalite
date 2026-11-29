@@ -34,7 +34,8 @@ nonisolated final class FilterCache: @unchecked Sendable {
     /// Filename layout marker: `<format>.<slice>.<serverID>.<userID>.<encoded key>.json`. Bumping it makes every older file unparseable, which is what `migrateAndTrim` deletes, so a format change needs neither a migration flag nor a version inside the JSON.
     /// Version 3 stores libraries as `MediaLibrary`, which a v2 home feed does not decode into.
     /// Version 4 stores items as `MediaItem`, the app's own shape instead of the Jellyfin one.
-    private static let format = "v4"
+    /// Version 5 stores the item's tracks, versions, chapters and trickplay in their own shapes too.
+    private static let format = "v5"
     private static let homeItemsSlice = "homeItems"
     private static let catalogSlice = "catalog"
     private static let homeFeedSlice = "homeFeed"

@@ -29,7 +29,7 @@ extension SkipSegments {
 
     /// Emby's markers (Sodalite#51). An intro runs from `IntroStart` to `IntroEnd`; credits have
     /// only a start and run to the end of the item. Emby has no recap or commercial markers.
-    nonisolated init(embyChapters chapters: [ChapterInfo], runTimeTicks: Int64?) {
+    nonisolated init(embyChapters chapters: [JellyfinChapterDTO], runTimeTicks: Int64?) {
         func start(_ type: String) -> Int64? {
             chapters.first { $0.markerType == type }?.startPositionTicks
         }

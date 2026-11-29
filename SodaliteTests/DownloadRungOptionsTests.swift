@@ -48,11 +48,11 @@ struct DownloadRungOptionsTests {
         #expect(DownloadPreferences(store: defaults).defaultQuality == nil)
     }
 
-    private func source(_ id: String, name: String, height: Int, bitrate: Int, size: Int64) throws -> MediaSource {
-        try JSONDecoder().decode(MediaSource.self, from: Data(#"""
+    private func source(_ id: String, name: String, height: Int, bitrate: Int, size: Int64) throws -> MediaVersion {
+        try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"""
             {"Id":"\#(id)","Name":"\#(name)","Size":\#(size),"Bitrate":\#(bitrate),
              "MediaStreams":[{"Index":0,"Type":"Video","Codec":"h264","Width":\#(height * 16 / 9),"Height":\#(height)}]}
-            """#.utf8))
+            """#.utf8)).toMediaVersion()
     }
 
     /// Sodalite#200 follow-up (AJPerez): the dialog offers the rungs of the version the page has

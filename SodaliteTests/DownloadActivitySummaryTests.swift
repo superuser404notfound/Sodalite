@@ -6,7 +6,7 @@ import Testing
 struct DownloadActivitySummaryTests {
     private func d(_ id: String, _ state: DownloadState, expected: Int64?, received: Int64 = 0) -> DownloadedItem {
         let item = try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
-        let src = try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let src = try! JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
         var m = DownloadManifest(itemID: id, seriesID: nil, seasonID: nil, quality: .original, route: .original,
                                  mediaSourceID: "s", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: Date())
         m.expectedBytes = expected

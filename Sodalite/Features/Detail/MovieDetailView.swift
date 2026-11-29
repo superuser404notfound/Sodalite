@@ -646,7 +646,7 @@ struct MovieDetailView: View {
     /// same "4K" can then mean either one.
 
     private func versionButtonSubtitle(vm: DetailViewModel) -> String? {
-        let sources = vm.item.selectableMediaSources
+        let sources = vm.item.selectableVersions
         let source = versionSelection.resolvedSource(for: vm.item)
         let label = sources.count > 1 ? source.map(sources.distinguishingLabel) : source?.resolutionLabel
         guard !twins.isEmpty, let name = session.server?.name else { return label }
@@ -655,7 +655,7 @@ struct MovieDetailView: View {
 
     private var hdr10PlusProbeKey: String {
         guard let item = viewModel?.item else { return "-" }
-        let source = item.effectiveMediaSource(id: versionSelection.preferredSourceID(for: item))
+        let source = item.version(id: versionSelection.preferredSourceID(for: item))
         return [item.id, source?.id ?? "-"].joined(separator: "|")
     }
 
@@ -778,7 +778,7 @@ struct MovieDetailView: View {
             // (Sodalite#139). Its label is the part of the version's name the others do not share,
             // since the shared start is what a truncation keeps (Sodalite#172).
             if VersionSelection.isOffered(for: vm.item) || !twins.isEmpty {
-                let sources = vm.item.selectableMediaSources
+                let sources = vm.item.selectableVersions
                 GlassActionButton(
                     title: "detail.version.button",
                     systemImage: "film.stack",

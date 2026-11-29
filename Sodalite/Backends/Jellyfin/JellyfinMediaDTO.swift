@@ -1,30 +1,11 @@
 import Foundation
 
-nonisolated enum ItemType: String, Codable, Sendable {
-    case movie = "Movie"
-    case series = "Series"
-    case season = "Season"
-    case episode = "Episode"
-    case musicAlbum = "MusicAlbum"
-    case audio = "Audio"
-    case boxSet = "BoxSet"
-    case collectionFolder = "CollectionFolder"
-    case folder = "Folder"
-    case playlist = "Playlist"
-    case tvChannel = "TvChannel"
-    /// A file in a home-video library (and an extra); Jellyfin gives it no richer type (Sodalite#180).
-    case video = "Video"
-    case unknown
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let rawValue = try container.decode(String.self)
-        self = ItemType(rawValue: rawValue) ?? .unknown
-    }
-}
+// The media fields of an item and of a PlaybackInfo source as Jellyfin (and Emby) send them. Only the
+// backend sees these; `JellyfinMediaMapping.swift` turns them into `MediaTrack`, `MediaVersion`,
+// `Chapter` and `TrickplayRendition`.
 
 /// Chapter marker (from MKV/MP4 container or a tagger). `imageTag` is set only when the server generated a chapter thumbnail.
-nonisolated struct ChapterInfo: Codable, Sendable, Equatable, Hashable {
+nonisolated struct JellyfinChapterDTO: Codable, Sendable, Equatable, Hashable {
     let startPositionTicks: Int64
     let name: String?
     let imageTag: String?
@@ -49,16 +30,12 @@ nonisolated struct ChapterInfo: Codable, Sendable, Equatable, Hashable {
         return markerType != "Chapter"
     }
 
-    /// Start in seconds (10⁷ ticks/sec).
-    var startSeconds: Double {
-        Double(startPositionTicks) / 10_000_000
-    }
 }
 
 /// One trickplay rendition (Jellyfin 10.9+ Trickplay API). A tile image is a sprite of
 /// `tileWidth` x `tileHeight` thumbnails, each `width` x `height`; `interval` is the ms between
 /// thumbnails. Present only when the server admin enabled Trickplay generation and the task ran.
-nonisolated struct TrickplayInfo: Codable, Sendable, Equatable, Hashable {
+nonisolated struct JellyfinTrickplayDTO: Codable, Sendable, Equatable, Hashable {
     let width: Int
     let height: Int
     let tileWidth: Int
@@ -78,7 +55,7 @@ nonisolated struct TrickplayInfo: Codable, Sendable, Equatable, Hashable {
     }
 }
 
-nonisolated struct MediaStream: Codable, Sendable, Equatable, Identifiable {
+nonisolated struct JellyfinMediaStreamDTO: Codable, Sendable, Equatable, Identifiable {
     let index: Int
     let type: MediaStreamType
     let codec: String?
@@ -132,7 +109,7 @@ nonisolated struct MediaStream: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-nonisolated extension MediaStream {
+nonisolated extension JellyfinMediaStreamDTO {
     private enum EmbyKeys: String, CodingKey {
         case extendedVideoType = "ExtendedVideoType"
         case extendedVideoSubType = "ExtendedVideoSubType"
@@ -221,7 +198,7 @@ nonisolated enum MediaStreamType: String, Codable, Sendable {
     }
 }
 
-nonisolated struct MediaSource: Codable, Sendable, Equatable, Identifiable {
+nonisolated struct JellyfinMediaSourceDTO: Codable, Sendable, Equatable, Identifiable {
     let id: String
     let name: String?
     let path: String?
@@ -231,7 +208,7 @@ nonisolated struct MediaSource: Codable, Sendable, Equatable, Identifiable {
     let supportsDirectPlay: Bool?
     let supportsDirectStream: Bool?
     let supportsTranscoding: Bool?
-    let mediaStreams: [MediaStream]?
+    let mediaStreams: [JellyfinMediaStreamDTO]?
     /// `MediaSourceType`: Default, Grouping or Placeholder.
     let type: String?
     /// Jellyfin's `VideoType`, see `DiscFolder`.

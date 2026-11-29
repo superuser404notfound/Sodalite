@@ -38,7 +38,7 @@ struct VersionSelection: Equatable {
     /// before any of this existed.
     func preferredSourceID(for item: MediaItem?) -> String? {
         guard let item else { return nil }
-        let sources = item.selectableMediaSources
+        let sources = item.selectableVersions
         guard sources.count > 1 else { return nil }
         if targetID == item.id, let chosenID, sources.contains(where: { $0.id == chosenID }) {
             return chosenID
@@ -47,11 +47,11 @@ struct VersionSelection: Equatable {
     }
 
     /// The source the page describes, which is by construction the one Play starts.
-    func resolvedSource(for item: MediaItem) -> MediaSource? {
-        item.effectiveMediaSource(id: preferredSourceID(for: item))
+    func resolvedSource(for item: MediaItem) -> MediaVersion? {
+        item.version(id: preferredSourceID(for: item))
     }
 
-    mutating func choose(_ source: MediaSource, for item: MediaItem) {
+    mutating func choose(_ source: MediaVersion, for item: MediaItem) {
         choose(sourceID: source.id, forItemID: item.id)
     }
 
@@ -75,6 +75,6 @@ struct VersionSelection: Equatable {
     /// Two sources are what makes a choice; one, a slim item whose query never asked for
     /// `MediaSources`, or one still carrying placeholders, gets no button.
     static func isOffered(for item: MediaItem) -> Bool {
-        item.selectableMediaSources.count > 1
+        item.selectableVersions.count > 1
     }
 }

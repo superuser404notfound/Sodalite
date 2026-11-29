@@ -14,8 +14,6 @@ nonisolated struct Person: Codable, Sendable, Hashable {
 /// server it came from. The backend maps its own wire shape into this; this type's `Codable` is only
 /// for the app's own caches and never reads server JSON.
 ///
-/// The playback fields (`mediaStreams`, `mediaSources`, `chapters`, `trickplay`) are still the
-/// Jellyfin shapes; they get neutral ones of their own with the player.
 nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     let id: String
     let name: String
@@ -53,8 +51,10 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     /// 200-item grid (Sodalite#79).
     var width: Int?
     var height: Int?
-    let mediaStreams: [MediaStream]?
-    let mediaSources: [MediaSource]?
+    /// The tracks of the item's primary file, as list queries carry them. `var`, like `chapters`, so
+    /// a reader of an older stored shape can fill them from what that shape kept.
+    var tracks: [MediaTrack]?
+    var versions: [MediaVersion]?
     let people: [Person]?
     let studios: [NamedItem]?
     let libraryType: LibraryType?
@@ -88,9 +88,9 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     let externalIDs: ExternalIDs
     /// nil unless the fetch asked for chapters; `[]` is the server answering "none". `var` so the
     /// player can fill it from its own detail fetch when a slim list item reaches it (Sodalite#94).
-    var chapters: [ChapterInfo]?
-    /// mediaSourceId -> width-string -> rendition. `var` for the same reason as `chapters`.
-    var trickplay: [String: [String: TrickplayInfo]]?
+    var chapters: [Chapter]?
+    /// Version id -> the renditions generated for it. `var` for the same reason as `chapters`.
+    var trickplay: [String: [TrickplayRendition]]?
     let albumArtist: String?
     let artists: [String]?
     let albumId: String?
@@ -127,8 +127,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         userState: UserState? = nil,
         width: Int? = nil,
         height: Int? = nil,
-        mediaStreams: [MediaStream]? = nil,
-        mediaSources: [MediaSource]? = nil,
+        tracks: [MediaTrack]? = nil,
+        versions: [MediaVersion]? = nil,
         people: [Person]? = nil,
         studios: [NamedItem]? = nil,
         libraryType: LibraryType? = nil,
@@ -145,8 +145,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         specialFeatureCount: Int? = nil,
         remoteTrailers: [RemoteTrailer]? = nil,
         externalIDs: ExternalIDs = .none,
-        chapters: [ChapterInfo]? = nil,
-        trickplay: [String: [String: TrickplayInfo]]? = nil,
+        chapters: [Chapter]? = nil,
+        trickplay: [String: [TrickplayRendition]]? = nil,
         albumArtist: String? = nil,
         artists: [String]? = nil,
         albumId: String? = nil,
@@ -180,8 +180,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         self.userState = userState
         self.width = width
         self.height = height
-        self.mediaStreams = mediaStreams
-        self.mediaSources = mediaSources
+        self.tracks = tracks
+        self.versions = versions
         self.people = people
         self.studios = studios
         self.libraryType = libraryType
@@ -301,34 +301,34 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     }
 
     /// The versions a viewer can choose between. Placeholders are no version.
-    var selectableMediaSources: [MediaSource] {
-        mediaSources?.filter { !$0.isPlaceholder } ?? []
+    var selectableVersions: [MediaVersion] {
+        versions?.filter { !$0.isPlaceholder } ?? []
     }
 
-    /// Whether the item still lacks its per-file detail: a slim list entry carries neither streams
-    /// nor sources, and one that carries only placeholders has not been resolved yet.
+    /// Whether the item still lacks its per-file detail: a slim list entry carries neither tracks
+    /// nor versions, and one that carries only placeholders has not been resolved yet.
     var awaitsMediaDetail: Bool {
-        guard let sources = mediaSources else { return mediaStreams == nil }
-        return !sources.isEmpty && sources.allSatisfy(\.isPlaceholder)
+        guard let versions else { return tracks == nil }
+        return !versions.isEmpty && versions.allSatisfy(\.isPlaceholder)
     }
 
-    /// The `MediaSource` actually playing, resolved from the engine-picked id (`PlayerViewModel.mediaSourceID`).
-    /// Multi-version items carry several `mediaSources`; consumers that show per-version detail (Stats overlay,
-    /// issue #37) must reflect the picked version, not the primary/first one. Falls back to the first source when
-    /// the id is nil, empty, or unmatched.
-    func effectiveMediaSource(id sourceID: String?) -> MediaSource? {
-        guard let sources = mediaSources, !sources.isEmpty else { return nil }
-        if let sourceID, !sourceID.isEmpty,
-           let match = sources.first(where: { $0.id == sourceID }) {
+    /// The version actually playing, resolved from the engine-picked id (`PlayerViewModel.mediaSourceID`).
+    /// Multi-version items carry several; consumers that show per-version detail (Stats overlay,
+    /// issue #37) must reflect the picked version, not the primary/first one. Falls back to the first
+    /// version when the id is nil, empty, or unmatched.
+    func version(id versionID: String?) -> MediaVersion? {
+        guard let versions, !versions.isEmpty else { return nil }
+        if let versionID, !versionID.isEmpty,
+           let match = versions.first(where: { $0.id == versionID }) {
             return match
         }
-        return sources.first
+        return versions.first
     }
 
-    /// Container `MediaStream`s for the playing version. Falls back to the item-level `mediaStreams` (which mirror
-    /// the primary source) when the matched source carries none.
-    func effectiveMediaStreams(id sourceID: String?) -> [MediaStream]? {
-        effectiveMediaSource(id: sourceID)?.mediaStreams ?? mediaStreams
+    /// The tracks of the playing version. Falls back to the item-level `tracks` (which mirror the
+    /// primary version) when the matched version lists none.
+    func tracks(versionID: String?) -> [MediaTrack]? {
+        version(id: versionID)?.tracks ?? tracks
     }
 }
 
@@ -386,8 +386,8 @@ extension MediaItem {
         case id, name, sortName, originalTitle, overview, kind, seriesName, seriesId, seasonId
         case parentIndexNumber, indexNumber, productionYear, communityRating, criticRating
         case officialRating, runtime, premiere, premiereDay, ended, seriesStatus, genres
-        case taglines, artwork, reportsImages, userState, width, height, mediaStreams
-        case mediaSources, people, studios, libraryType, canDelete, recursiveItemCount, isVirtual
+        case taglines, artwork, reportsImages, userState, width, height, tracks
+        case versions, people, studios, libraryType, canDelete, recursiveItemCount, isVirtual
         case isAudioPlaylist, serverID, added, lastEpisodeAdded, primaryImageAspectRatio, childCount
         case localTrailerCount, specialFeatureCount, remoteTrailers, externalIDs, chapters, trickplay
         case albumArtist, artists, albumId, normalizationGain, albumNormalizationGain
@@ -398,6 +398,12 @@ extension MediaItem {
     /// leaves only itself out, so a stored item never fails as a whole. Keys this build does not know
     /// are ignored.
     nonisolated init(from decoder: Decoder) throws {
+        try self.init(from: decoder, readsPlaybackFields: true)
+    }
+
+    /// `readsPlaybackFields` false leaves `tracks`, `versions`, `chapters` and `trickplay` nil
+    /// without looking at them, for a stored shape that kept them under other types.
+    nonisolated init(from decoder: Decoder, readsPlaybackFields: Bool) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
             id: try c.decode(String.self, forKey: .id),
@@ -427,8 +433,8 @@ extension MediaItem {
             userState: c.lenient(UserState.self, forKey: .userState),
             width: c.lenient(Int.self, forKey: .width),
             height: c.lenient(Int.self, forKey: .height),
-            mediaStreams: c.lossyList(MediaStream.self, forKey: .mediaStreams),
-            mediaSources: c.lossyList(MediaSource.self, forKey: .mediaSources),
+            tracks: readsPlaybackFields ? c.lossyList(MediaTrack.self, forKey: .tracks) : nil,
+            versions: readsPlaybackFields ? c.lossyList(MediaVersion.self, forKey: .versions) : nil,
             people: c.lossyList(Person.self, forKey: .people),
             studios: c.lossyList(NamedItem.self, forKey: .studios),
             libraryType: c.lenient(LibraryType.self, forKey: .libraryType),
@@ -445,8 +451,8 @@ extension MediaItem {
             specialFeatureCount: c.lenient(Int.self, forKey: .specialFeatureCount),
             remoteTrailers: c.lossyList(RemoteTrailer.self, forKey: .remoteTrailers),
             externalIDs: c.lenient(ExternalIDs.self, forKey: .externalIDs) ?? .none,
-            chapters: c.lossyList(ChapterInfo.self, forKey: .chapters),
-            trickplay: c.lenient([String: [String: TrickplayInfo]].self, forKey: .trickplay),
+            chapters: readsPlaybackFields ? c.lossyList(Chapter.self, forKey: .chapters) : nil,
+            trickplay: readsPlaybackFields ? c.lenient([String: [TrickplayRendition]].self, forKey: .trickplay) : nil,
             albumArtist: c.lenient(String.self, forKey: .albumArtist),
             artists: c.lenient([String].self, forKey: .artists),
             albumId: c.lenient(String.self, forKey: .albumId),

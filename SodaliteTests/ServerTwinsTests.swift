@@ -68,7 +68,7 @@ struct ServerTwinsTests {
 
         #expect(twins.map(\.serverID) == ["b"])
         #expect(twins.first?.serverName == "Server b")
-        #expect(twins.first?.item.selectableMediaSources.map(\.id) == ["b1", "b2"])
+        #expect(twins.first?.item.selectableVersions.map(\.id) == ["b1", "b2"])
     }
 
     /// The page's own server is never searched: it would only find the page again.

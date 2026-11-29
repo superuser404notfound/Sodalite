@@ -5,7 +5,7 @@ import Foundation
 /// tracks exist only as sidecars, exactly as when it was streamed.
 struct LocalPlaybackPlan {
     let url: URL
-    let source: PlaybackMediaSource
+    let source: MediaVersion
     let subtitleMethod: PlayMethod
     let startTicks: Int64?
 

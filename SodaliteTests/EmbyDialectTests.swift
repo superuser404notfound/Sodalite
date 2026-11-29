@@ -138,12 +138,13 @@ struct EmbyDialectTests {
     @Test("markers stay out of the chapter menu and images keep Emby's index")
     func chapterMenu() throws {
         let chapters = try decodeChapters(Self.markerChapters)
-        let ordered = PlayerViewModel.orderedChapters(from: chapters)
+        let ordered = PlayerViewModel.orderedChapters(from: chapters.toChapters(itemID: "x"))
         #expect(ordered.chapters.map(\.name) == ["Intro", "Main"])
         #expect(ordered.imageIndices == [0, 1])
 
         // Jellyfin sends neither field: positions as before.
-        let jellyfin = [ChapterInfo(startPositionTicks: 20, name: "B", imageTag: nil), ChapterInfo(startPositionTicks: 10, name: "A", imageTag: nil)]
+        let jellyfin = [JellyfinChapterDTO(startPositionTicks: 20, name: "B", imageTag: nil),
+                        JellyfinChapterDTO(startPositionTicks: 10, name: "A", imageTag: nil)].toChapters(itemID: "x")
         #expect(PlayerViewModel.orderedChapters(from: jellyfin).imageIndices == [1, 0])
     }
 
@@ -167,12 +168,12 @@ struct EmbyDialectTests {
     @Test("a stream decodes Emby's fields, and Jellyfin's win when both are there")
     func streamDecoding() throws {
         let emby = #"{"Index":0,"Type":"Video","Codec":"hevc","VideoRange":"HDR","ExtendedVideoType":"DolbyVision","ExtendedVideoSubType":"DoviProfile81"}"#
-        let stream = try JSONDecoder().decode(MediaStream.self, from: Data(emby.utf8))
+        let stream = try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(emby.utf8))
         #expect(stream.videoRangeType == "DOVIWithHDR10")
         #expect(stream.dvProfile == 8)
 
         let jellyfin = #"{"Index":0,"Type":"Video","VideoRangeType":"HDR10Plus","DvProfile":5,"ExtendedVideoType":"Hdr10"}"#
-        let both = try JSONDecoder().decode(MediaStream.self, from: Data(jellyfin.utf8))
+        let both = try JSONDecoder().decode(JellyfinMediaStreamDTO.self, from: Data(jellyfin.utf8))
         #expect(both.videoRangeType == "HDR10Plus")
         #expect(both.dvProfile == 5)
     }
@@ -202,8 +203,8 @@ struct EmbyDialectTests {
 
     static let markerChapters = #"[{"StartPositionTicks":0,"Name":"Intro","MarkerType":"Chapter","ChapterIndex":0},{"StartPositionTicks":200000000,"Name":"Main","MarkerType":"Chapter","ChapterIndex":1},{"StartPositionTicks":50000000,"Name":"Intro","MarkerType":"IntroStart","ChapterIndex":2},{"StartPositionTicks":200000000,"Name":"Intro End","MarkerType":"IntroEnd","ChapterIndex":3},{"StartPositionTicks":800000000,"Name":"Credits","MarkerType":"CreditsStart","ChapterIndex":4}]"#
 
-    private func decodeChapters(_ json: String) throws -> [ChapterInfo] {
-        try JSONDecoder().decode([ChapterInfo].self, from: Data(json.utf8))
+    private func decodeChapters(_ json: String) throws -> [JellyfinChapterDTO] {
+        try JSONDecoder().decode([JellyfinChapterDTO].self, from: Data(json.utf8))
     }
 
     private func episode(_ id: String, series: String?, position: Int64? = nil) -> JellyfinItemDTO {

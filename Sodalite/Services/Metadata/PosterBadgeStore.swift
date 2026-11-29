@@ -44,7 +44,7 @@ final class PosterBadgeStore {
     /// What the card should paint right now: the free resolution immediately, anything the
     /// enrichment has since found layered on top.
     func badges(for item: MediaItem) -> MediaBadges {
-        let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.mediaStreams)
+        let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.tracks)
         guard let found = enriched[item.originKey] else { return base }
         return MediaBadges(resolution: found.resolution ?? base.resolution,
                            dynamicRange: found.dynamicRange ?? base.dynamicRange,
@@ -64,7 +64,7 @@ final class PosterBadgeStore {
         // pages (Sodalite#86); asking twice would trap the batch's keyed seed below.
         var seen: Set<String> = []
         for item in items where enriched[item.originKey] == nil && !inFlight.contains(item.originKey)
-                                && item.mediaStreams == nil && seen.insert(item.originKey).inserted {
+                                && item.tracks == nil && seen.insert(item.originKey).inserted {
             switch item.kind {
             case .movie, .episode: direct.append(item)
             case .series:          series.append(item)
@@ -113,7 +113,7 @@ final class PosterBadgeStore {
         let key = { (id: String) in "\(serverID ?? "")|\(id)" }
         var found = Dictionary(uniqueKeysWithValues: ids.map { (key($0), MediaBadges()) })
         for item in response.items {
-            found[key(item.id)] = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.mediaStreams)
+            found[key(item.id)] = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.tracks)
         }
         enriched.merge(found) { _, new in new }
     }
@@ -145,7 +145,7 @@ final class PosterBadgeStore {
                                fields: ItemFields.minimal.adding(.mediaStreams))
         guard let response = try? await library.getItems(userID: userID, query: query) else { return }
         enriched["\(serverID ?? "")|\(seriesID)"] = response.items.first.map {
-            MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.mediaStreams)
+            MediaBadgeResolver.badges(width: $0.width, height: $0.height, streams: $0.tracks)
         } ?? MediaBadges()
     }
 }

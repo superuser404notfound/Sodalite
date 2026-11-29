@@ -197,7 +197,7 @@ final class PlayerViewModel {
     /// the launch item behind it. Computed in one place so the panel and the section cursor cannot disagree.
     var statsSourceFacts: PlaybackSourceFacts {
         PlaybackSourceFacts.resolve(
-            session: activePlaybackSource, item: item, selectedMediaSourceID: mediaSourceID)
+            session: activeVersion, item: item, selectedMediaSourceID: mediaSourceID)
     }
 
     /// Which stats sections have content, for both the panel and the Up/Down cursor. Engine first on the
@@ -318,7 +318,7 @@ final class PlayerViewModel {
     /// with that index. nil everywhere else.
     var transcodeAudioTracks: [TrackInfo]? {
         guard servesOneAudioPerTranscode else { return nil }
-        let streams = TrackSelectionMatcher.jellyfinAudioStreams(activePlaybackSource?.mediaStreams)
+        let streams = TrackSelectionMatcher.jellyfinAudioStreams(activeVersion?.tracks)
         guard !streams.isEmpty else { return nil }
         return streams.map { TrackSelectionMatcher.audioTrackInfo($0, id: $0.index) }
     }
@@ -331,11 +331,11 @@ final class PlayerViewModel {
     /// The Jellyfin index of the audio the transcode carries (`servedAudioStreamIndex`).
     var transcodedAudioStreamIndex: Int? {
         Self.servedAudioStreamIndex(transcodingURL: activePlaybackSource?.transcodingUrl,
-                                    streams: activePlaybackSource?.mediaStreams)
+                                    streams: activeVersion?.tracks)
     }
 
     /// Subtitle streams in picker order (Jellyfin-default first); picker UI indexes here with "Off" at 0, not `subtitleStreams`.
-    var displaySubtitleStreams: [MediaStream] {
+    var displaySubtitleStreams: [MediaTrack] {
         let streams = subtitleStreams
         return streams.filter { $0.isDefault == true } + streams.filter { $0.isDefault != true }
     }
@@ -396,7 +396,7 @@ final class PlayerViewModel {
 
     /// Streams eligible as SECONDARY track: text codecs only (bitmap can't stack as a companion line),
     /// never the active primary. Picker order matches `displaySubtitleStreams`.
-    var secondarySubtitleCandidates: [MediaStream] {
+    var secondarySubtitleCandidates: [MediaTrack] {
         displaySubtitleStreams.filter { stream in
             stream.index != activeSubtitleIndex && !Self.isBitmapSubtitle(stream)
         }
@@ -409,7 +409,7 @@ final class PlayerViewModel {
         "dvdsub", "dvd_sub", "dvd_subtitle", "vobsub", "xsub",
     ]
 
-    static func isBitmapSubtitle(_ stream: MediaStream) -> Bool {
+    static func isBitmapSubtitle(_ stream: MediaTrack) -> Bool {
         bitmapSubtitleCodecs.contains(stream.codec?.lowercased() ?? "")
     }
 
@@ -419,14 +419,14 @@ final class PlayerViewModel {
     /// its own file. Bitmap tracks included (Sodalite#253): PGS comes back as a raw `.sup`, DVD and DVB
     /// subtitles as a one-track Matroska file, both measured on Jellyfin 12. Left out, a picked PGS
     /// track went to the SRT loader, got HTTP 400 and showed nothing.
-    static func servedAsSidecar(_ stream: MediaStream, playMethod: PlayMethod?) -> Bool {
+    static func servedAsSidecar(_ stream: MediaTrack, playMethod: PlayMethod?) -> Bool {
         stream.isExternal == true || playMethod == .transcode
     }
 
     /// The format the engine is told a sidecar has. Jellyfin names PGS `PGSSUB`, which the engine does
     /// not read as a bitmap format, so it would label the track SubRip; `sup` is the name it knows
     /// (AE#921). The rest pass through, and the engine sniffs the file anyway.
-    static func sidecarFormatHint(_ stream: MediaStream) -> String? {
+    static func sidecarFormatHint(_ stream: MediaTrack) -> String? {
         switch stream.codec?.lowercased() {
         case "pgssub", "pgs", "hdmv_pgs_subtitle": return "sup"
         default: return stream.codec
@@ -437,7 +437,7 @@ final class PlayerViewModel {
     /// that starts with the source's external files, so every external stream numbered below an
     /// embedded one pushes its Jellyfin index one place past the container's. A track Jellyfin does
     /// not list carries its engine id in its index already (Sodalite#247).
-    static func embeddedEngineTrackID(forJellyfinIndex index: Int, in streams: [MediaStream]) -> Int {
+    static func embeddedEngineTrackID(forJellyfinIndex index: Int, in streams: [MediaTrack]) -> Int {
         if let engineID = EngineSubtitleInventory.engineTrackID(forMenuIndex: index) { return engineID }
         return index - streams.filter { $0.isExternal == true && $0.index < index }.count
     }
@@ -446,7 +446,7 @@ final class PlayerViewModel {
     /// opened (VOD outside a transcode), the tracks the engine found and Jellyfin does not list join
     /// it (Sodalite#247). A transcode renumbers the streams and serves text tracks as files, so the
     /// engine's table says nothing about Jellyfin's there.
-    func subtitleMenuStreams(from sourceStreams: [MediaStream]) -> [MediaStream] {
+    func subtitleMenuStreams(from sourceStreams: [MediaTrack]) -> [MediaTrack] {
         guard !isLiveSession, !isPlayingPreroll, subtitlePlayMethod != .transcode else {
             return Self.dedupedSubtitleStreams(from: sourceStreams)
         }
@@ -480,7 +480,7 @@ final class PlayerViewModel {
 
     /// Source-container chapters from `item.chapters`, sorted by start position so the scrub-bar
     /// and dropdown iterate in playback order. TransportBar hides the button at count <= 1.
-    var chapters: [ChapterInfo] = []
+    var chapters: [Chapter] = []
 
     /// Original unsorted `item.chapters` index per sorted `chapters` entry (parallel array). The
     /// server's chapter-image endpoint keys on the unsorted container position, so the sort above
@@ -827,7 +827,7 @@ final class PlayerViewModel {
     func chapterThumbnail(forIndex index: Int) async -> CGImage? {
         guard chapters.indices.contains(index) else { return nil }
         let chapter = chapters[index]
-        if let tag = chapter.imageTag, !tag.isEmpty,
+        if let tag = chapter.image?.tag, !tag.isEmpty,
            let url = playbackService.buildChapterImageURL(
                itemID: item.id,
                chapterIndex: chapterImageIndices[index],
@@ -838,7 +838,7 @@ final class PlayerViewModel {
             return image
         }
         guard let frameExtractor else { return nil }
-        let seconds = chapter.startSeconds
+        let seconds = chapter.start.inSeconds
         return await chapterStillQueue.run {
             await frameExtractor.thumbnail(at: seconds, maxWidth: 320)
         }
@@ -877,7 +877,7 @@ final class PlayerViewModel {
     /// picker is built from Jellyfin `MediaStreams`, and bitmap tracks select through the engine's own
     /// full-budget side-demuxer by absolute container index, so a routing probe that skips a PGS track loses
     /// nothing. Transcode sessions get a clean HLS stream with no sparse-track tail, so they keep the default.
-    nonisolated static func remoteDirectPlayProbeBudget(method: PlayMethod, source: PlaybackMediaSource) -> (probesize: Int64?, maxAnalyzeDuration: Int64?) {
+    nonisolated static func remoteDirectPlayProbeBudget(method: PlayMethod, source: MediaVersion) -> (probesize: Int64?, maxAnalyzeDuration: Int64?) {
         switch method {
         case .transcode:
             return (nil, nil)
@@ -975,13 +975,18 @@ final class PlayerViewModel {
     /// Resume position, used as minimum for progress reports so Jellyfin doesn't reset progress on early stop.
     var resumePositionTicks: Int64 = 0
     var mediaSourceID: String = ""
-    /// The `MediaSource` this session is actually playing, exactly as PlaybackInfo returned it. The launch
+    /// The media source this session is actually playing, exactly as PlaybackInfo returned it. The launch
     /// item is not a reliable description of it: episode rows arrive from a slim list query that carries no
     /// `MediaSources` and no `MediaStreams` at all (movies come from a detail fetch that does), so anything
     /// reading container metadata off `item` shows a full readout for a film and a half-empty one for an
     /// episode of the same library. Nil only on the remembered-URL live shortcut, which reaches the tuner
     /// without asking Jellyfin anything, and where the engine's own published source identity answers instead.
-    var activePlaybackSource: PlaybackMediaSource?
+    var activePlaybackSource: PlaybackMediaSource? {
+        didSet { activeVersion = activePlaybackSource?.version }
+    }
+    /// The file this session plays: the version of `activePlaybackSource`, or for a download, which
+    /// asks the server nothing, the version its snapshot stored.
+    private(set) var activeVersion: MediaVersion?
     var playSessionID: String?
     var activePlayMethod: PlayMethod = .directPlay
     /// Sodalite#81: the route that decides which subtitle tracks are sidecars. The play method for a
@@ -1000,10 +1005,10 @@ final class PlayerViewModel {
     @ObservationIgnored var pendingAudioStreamIndex: Int?
     /// The source a rung switch reopens, so the stream indexes above apply to it (Sodalite#87).
     @ObservationIgnored var pendingMediaSourceID: String?
-    var subtitleStreams: [MediaStream] = []
+    var subtitleStreams: [MediaTrack] = []
     /// Every stream of the played source, external ones included: what an embedded subtitle's
     /// Jellyfin index is converted against (`embeddedEngineTrackID`).
-    @ObservationIgnored var sourceMediaStreams: [MediaStream] = []
+    @ObservationIgnored var sourceMediaStreams: [MediaTrack] = []
     /// Lowercased Jellyfin codec of the active subtitle ("ass"/"ssa"/"subrip"/...), nil when off.
     /// The overlay reads it to gate the raw-ASS-event-line stripper.
     var activeSubtitleCodec: String?
@@ -1251,12 +1256,12 @@ final class PlayerViewModel {
     /// Chapters sorted by start position, each entry paired with its index in the server's original
     /// array (chapter image URLs address that array, not the sorted one). The API documents
     /// start-position order but some legacy taggers emit out of sequence.
-    static func orderedChapters(from chapters: [ChapterInfo]?) -> (chapters: [ChapterInfo], imageIndices: [Int]) {
+    static func orderedChapters(from chapters: [Chapter]?) -> (chapters: [Chapter], imageIndices: [Int]) {
         let ordered = (chapters ?? [])
             .enumerated()
             .filter { !$0.element.isMarker }
-            .sorted { $0.element.startPositionTicks < $1.element.startPositionTicks }
-        return (ordered.map(\.element), ordered.map { $0.element.chapterIndex ?? $0.offset })
+            .sorted { $0.element.start < $1.element.start }
+        return (ordered.map(\.element), ordered.map { $0.element.index ?? $0.offset })
     }
 
     /// Single owner for the chapter arrays: the load reads them off the launch item, a late detail
@@ -1310,14 +1315,14 @@ final class PlayerViewModel {
         applyChapterOrdering()
         // The preview was wired to the local extractor because the launch item carried no manifest;
         // rewire it now the tiles are known instead of leaving the session on the expensive path.
-        if !hadTrickplay, item.trickplay != nil, let source = activePlaybackSource {
+        if !hadTrickplay, item.trickplay != nil, let source = activeVersion {
             configureScrubPreview(source: source)
         }
     }
 
     /// Server trickplay tiles when the item carries a manifest, the local extractor / cache stills
     /// otherwise. One owner, because a late detail fetch has to be able to re-run the same decision.
-    private func configureScrubPreview(source: PlaybackMediaSource) {
+    private func configureScrubPreview(source: MediaVersion) {
         let trickplayTileSet = TrickplayTileSet(
             trickplay: item.trickplay, mediaSourceID: source.id, targetWidth: 320)
         if !isLocalSession, Self.shouldUseServerTrickplay(
@@ -1429,7 +1434,7 @@ final class PlayerViewModel {
         // + an assigned AVPlayer, reads AVPlayerItem.externalMetadata).
 
         do {
-            // Live channels take a dedicated load path (open tuner, infinite live MediaSource, isLive
+            // Live channels take a dedicated load path (open tuner, infinite live media source, isLive
             // + DVR window). VOD wiring below (resume, chapters, intro markers, episode picker) doesn't
             // apply; the shared post-load steps are duplicated here on purpose to keep the VOD path untouched.
             if isLiveSession {
@@ -1477,7 +1482,7 @@ final class PlayerViewModel {
                 return
             }
 
-            let source: PlaybackMediaSource
+            let source: MediaVersion
             let url: URL
             // Sodalite#81: a downloaded file needs no PlaybackInfo. Its subtitles map by the route the
             // FILE came from: a transcode's text tracks exist only as sidecars, as when it streamed.
@@ -1492,14 +1497,15 @@ final class PlayerViewModel {
                 localSubtitleMethod = plan.subtitleMethod
                 playSessionID = nil
                 mediaSourceID = source.id
-                activePlaybackSource = source
-                subtitleStreams = Self.dedupedSubtitleStreams(from: source.mediaStreams)
-                sourceMediaStreams = source.mediaStreams ?? []
+                activePlaybackSource = nil
+                activeVersion = source
+                subtitleStreams = Self.dedupedSubtitleStreams(from: source.tracks)
+                sourceMediaStreams = source.tracks ?? []
                 activePlayMethod = .directPlay
                 LogTap.shared.note("[Downloads] playing \(item.id) from the device (\(local.manifest.route.rawValue))")
             } else {
                 let resolved = try await resolveServerSource()
-                source = resolved.source
+                source = resolved.source.version
                 url = resolved.url
                 localSubtitleMethod = nil
             }
@@ -1839,8 +1845,8 @@ final class PlayerViewModel {
         // Keep all subtitle tracks: bitmap codecs (PGS/HDMV/DVB/DVD) now render as CGImage so they
         // belong in the picker, and forced tracks stay (many releases mark every track forced). Dedupe
         // keys on forced/signs/sdh descriptors so distinct same-language tracks don't collapse.
-        subtitleStreams = Self.dedupedSubtitleStreams(from: source.mediaStreams)
-        sourceMediaStreams = source.mediaStreams ?? []
+        subtitleStreams = Self.dedupedSubtitleStreams(from: source.tracks)
+        sourceMediaStreams = source.tracks ?? []
 
         // The same resolution the successor warm uses, so the URL this opens and the URL that
         // was warmed for it are the same string (AetherEngine#551 adopts by exact URL).
@@ -2962,7 +2968,7 @@ final class PlayerViewModel {
     /// actually transcode it. A rung the file fits under plays the original, so choosing it changes
     /// nothing (Sodalite#87).
     var pickerQualities: [StreamingQuality] {
-        Self.pickerQualities(sourceBitrate: activePlaybackSource?.bitrate, canTranscodeVideo: canTranscodeVideo)
+        Self.pickerQualities(sourceBitrate: activeVersion?.bitrate, canTranscodeVideo: canTranscodeVideo)
     }
 
     static func pickerQualities(sourceBitrate: Int?, canTranscodeVideo: Bool = true) -> [StreamingQuality] {
@@ -2973,7 +2979,7 @@ final class PlayerViewModel {
 
     /// The row the picker marks: a rung that does not bite plays the original, so Original is what runs.
     var displayedStreamingQuality: StreamingQuality {
-        Self.displayedQuality(effective: effectiveStreamingQuality, sourceBitrate: activePlaybackSource?.bitrate)
+        Self.displayedQuality(effective: effectiveStreamingQuality, sourceBitrate: activeVersion?.bitrate)
     }
 
     static func displayedQuality(effective: StreamingQuality, sourceBitrate: Int?) -> StreamingQuality {
@@ -2986,7 +2992,7 @@ final class PlayerViewModel {
     func selectStreamingQuality(_ quality: StreamingQuality) {
         guard supportsQualityChoice, quality != effectiveStreamingQuality else { return }
         // Neither rung transcodes this file: both play the original, so there is nothing to reopen.
-        if activePlayMethod != .transcode, let bitrate = activePlaybackSource?.bitrate,
+        if activePlayMethod != .transcode, let bitrate = activeVersion?.bitrate,
            !effectiveStreamingQuality.bites(sourceBitrate: bitrate), !quality.bites(sourceBitrate: bitrate) {
             streamingQuality = quality
             return
@@ -3003,7 +3009,7 @@ final class PlayerViewModel {
         let activeAudio = player.audioTracks.first { $0.id == activeAudioIndex }
         return Self.jellyfinAudioStreamIndex(
             language: activeAudio?.language, channels: activeAudio?.channels, codec: activeAudio?.codec,
-            in: activePlaybackSource?.mediaStreams)
+            in: activeVersion?.tracks)
     }
 
     /// A new stream of the same item from the same second: a rung pick (Sodalite#87) or an audio pick
@@ -3052,8 +3058,8 @@ final class PlayerViewModel {
     /// The library file's facts the quality picker estimates from (Sodalite#87). Under a transcode
     /// Jellyfin's source still describes the file, which is what an estimate needs.
     var transcodeSourceFacts: TranscodeSourceFacts {
-        let video = activePlaybackSource?.mediaStreams?.first { $0.type == .video }
-        return TranscodeSourceFacts(bitrate: activePlaybackSource?.bitrate, width: video?.width,
+        let video = activeVersion?.tracks?.first { $0.kind == .video }
+        return TranscodeSourceFacts(bitrate: activeVersion?.bitrate, width: video?.width,
                                     frameRate: video?.realFrameRate ?? video?.averageFrameRate)
     }
 
@@ -3082,19 +3088,19 @@ final class PlayerViewModel {
         }
         guard activePlayMethod == .transcode else { return nil }
         return Self.transcodeAudioLanguage(transcodingURL: activePlaybackSource?.transcodingUrl,
-                                           streams: activePlaybackSource?.mediaStreams)
+                                           streams: activeVersion?.tracks)
     }
 
     /// The language of the audio stream a Jellyfin transcode URL names in `AudioStreamIndex`.
-    static func transcodeAudioLanguage(transcodingURL: String?, streams: [MediaStream]?) -> String? {
+    static func transcodeAudioLanguage(transcodingURL: String?, streams: [MediaTrack]?) -> String? {
         guard let index = servedAudioStreamIndex(transcodingURL: transcodingURL, streams: streams) else { return nil }
-        return streams?.first { $0.type == .audio && $0.index == index }?.language
+        return streams?.first { $0.kind == .audio && $0.index == index }?.language
     }
 
     /// The Jellyfin audio stream a transcode carries: the one its URL names, else the one Jellyfin
     /// encodes without an index, its default-flagged stream or the first. The menu, the language being
     /// heard and the start pick all read this one rule (Sodalite#253).
-    static func servedAudioStreamIndex(transcodingURL: String?, streams: [MediaStream]?) -> Int? {
+    static func servedAudioStreamIndex(transcodingURL: String?, streams: [MediaTrack]?) -> Int? {
         if let named = transcodeAudioStreamIndex(transcodingURL: transcodingURL) { return named }
         let audio = TrackSelectionMatcher.jellyfinAudioStreams(streams)
         return (audio.first { $0.isDefault == true } ?? audio.first)?.index
@@ -3115,7 +3121,7 @@ final class PlayerViewModel {
     /// keeps the server's pick: nothing to apply, or the server already plays that language.
     static func transcodeStartAudioIndex(entry: TrackMemoryEntry?, preferredLanguage: String?,
                                          source: PlaybackMediaSource) -> Int? {
-        let streams = source.mediaStreams ?? []
+        let streams = source.tracks ?? []
         let audio = TrackSelectionMatcher.jellyfinAudioStreams(streams)
         guard audio.count > 1 else { return nil }
         let served = servedAudioStreamIndex(transcodingURL: source.transcodingUrl, streams: streams)
@@ -3123,7 +3129,7 @@ final class PlayerViewModel {
         if let remembered = TrackSelectionMatcher.rememberedJellyfinAudioIndex(entry: entry, mediaStreams: streams) {
             wanted = remembered
         } else if let preferredLanguage {
-            let speaks = { (stream: MediaStream) in languagesMatch(stream.language, preferredLanguage) }
+            let speaks = { (stream: MediaTrack) in languagesMatch(stream.language, preferredLanguage) }
             if let served, audio.first(where: { $0.index == served }).map(speaks) == true { return nil }
             wanted = (audio.first { $0.isDefault == true && speaks($0) } ?? audio.first(where: speaks))?.index
         } else {
@@ -3149,10 +3155,10 @@ final class PlayerViewModel {
     /// then codec. Engine ids are not Jellyfin indexes (on an HLS transcode they are renumbered), so
     /// the match goes by what the stream is. nil when the language is unknown or not in the source.
     static func jellyfinAudioStreamIndex(language: String?, channels: Int?, codec: String?,
-                                         in streams: [MediaStream]?) -> Int? {
+                                         in streams: [MediaTrack]?) -> Int? {
         guard let language = language?.lowercased(), let streams else { return nil }
         let candidates = streams.filter {
-            $0.type == .audio && $0.isExternal != true && $0.language?.lowercased() == language
+            $0.kind == .audio && $0.isExternal != true && $0.language?.lowercased() == language
         }
         guard candidates.count > 1 else { return candidates.first?.index }
         let byChannels = candidates.filter { $0.channels == channels }
@@ -3234,7 +3240,7 @@ final class PlayerViewModel {
     /// Seek to a chapter start. Index is into the sorted `chapters`; out-of-range no-ops.
     func selectChapter(at index: Int) {
         guard chapters.indices.contains(index) else { return }
-        let target = chapters[index].startSeconds
+        let target = chapters[index].start.inSeconds
         Task { [weak self] in await self?.player.seek(to: target, exact: true) }
     }
 
@@ -3297,7 +3303,7 @@ final class PlayerViewModel {
     /// reopens the transcode at the same rung and second with that Jellyfin index.
     private func selectTranscodeAudio(streamIndex: Int, userInitiated: Bool) {
         guard streamIndex != activeAudioIndex,
-              let stream = TrackSelectionMatcher.jellyfinAudioStreams(activePlaybackSource?.mediaStreams)
+              let stream = TrackSelectionMatcher.jellyfinAudioStreams(activeVersion?.tracks)
                 .first(where: { $0.index == streamIndex }) else { return }
         if userInitiated, let key = memoryScopeKey {
             trackMemory?.recordAudio(TrackSelectionMatcher.audioSignature(stream, in: sourceMediaStreams), for: key)
@@ -3313,8 +3319,8 @@ final class PlayerViewModel {
     /// Dedupes subtitle streams: one EMBEDDED track per (language, codec), but descriptor variants
     /// (SDH/Forced/commentary) keep their own slot. EXTERNAL subs (sidecars, downloads) are never
     /// collapsed (each is a distinct user-curated file). Shared by initial load + post-download refetch.
-    static func dedupedSubtitleStreams(from mediaStreams: [MediaStream]?) -> [MediaStream] {
-        let allSubStreams = mediaStreams?.filter { $0.type == .subtitle } ?? []
+    static func dedupedSubtitleStreams(from mediaStreams: [MediaTrack]?) -> [MediaTrack] {
+        let allSubStreams = mediaStreams?.filter { $0.kind == .subtitle } ?? []
         var seen = Set<String>()
         return allSubStreams.filter { stream in
             if stream.isExternal == true { return true }
@@ -3335,7 +3341,7 @@ final class PlayerViewModel {
     /// the stream's own title: the engine falls back to the language, and Jellyfin's DisplayTitle
     /// ("English - SRT - External") would land in that menu verbatim. Without a language the
     /// DisplayTitle still says more than the engine's "Subtitle 2".
-    static func sidecarName(_ stream: MediaStream) -> String? {
+    static func sidecarName(_ stream: MediaTrack) -> String? {
         stream.title ?? (stream.language == nil ? stream.displayTitle : nil)
     }
 
@@ -3343,9 +3349,9 @@ final class PlayerViewModel {
     /// streamIndex -> engine-track-id map. Engine guarantee: LoadOptions.externalSubtitles[i]
     /// gets id externalSubtitleTrackIDBase + i.
     static func externalSubtitleDescriptors(
-        streams: [MediaStream],
+        streams: [MediaTrack],
         playMethod: PlayMethod?,
-        urlBuilder: (MediaStream) -> URL?
+        urlBuilder: (MediaTrack) -> URL?
     ) -> (descriptors: [ExternalSubtitleTrack], mapping: [Int: Int]) {
         var descriptors: [ExternalSubtitleTrack] = []
         var mapping: [Int: Int] = [:]
@@ -3659,7 +3665,7 @@ final class PlayerViewModel {
 
     /// Picks the most useful subtitle in a language for following dialog: full > SDH/CC > forced;
     /// signs/songs/commentary excluded. `min(by:)` is stable so ties keep source order.
-    private func bestSubtitleMatch(forLanguage language: String) -> MediaStream? {
+    private func bestSubtitleMatch(forLanguage language: String) -> MediaTrack? {
         let candidates = subtitleStreams.filter {
             Self.languagesMatch($0.language, language)
         }
@@ -3673,7 +3679,7 @@ final class PlayerViewModel {
     /// descriptor axis (full > SDH > forced > signs/songs) dominant, codec (text < bitmap) a tiebreaker:
     /// full bitmap beats forced text (coverage > styling), full text beats full bitmap (user styling
     /// only applies to text cues).
-    static func subtitleAutoPickRank(_ stream: MediaStream) -> Int {
+    static func subtitleAutoPickRank(_ stream: MediaTrack) -> Int {
         let title = stream.title?.lowercased() ?? ""
         let descriptorRank: Int = {
             let isSpecialPurpose = TrackDisplayFormatter.title(
@@ -4221,7 +4227,7 @@ final class PlayerViewModel {
     /// AE#88: engine track id for an external Jellyfin stream: the load-time map, else register now
     /// (post-download tracks from the subtitle search; overlay-only until the next load, matching
     /// the engine's hybrid rule).
-    private func engineTrackID(forExternalStream stream: MediaStream?, jellyfinIndex id: Int) -> Int? {
+    private func engineTrackID(forExternalStream stream: MediaTrack?, jellyfinIndex id: Int) -> Int? {
         if let mapped = externalEngineTrackIDs[id] { return mapped }
         guard let url = playbackService.buildSubtitleURL(
             itemID: item.id, mediaSourceID: mediaSourceID,
@@ -4568,7 +4574,7 @@ final class PlayerViewModel {
         let nowSeconds = player.sourceTime
         var idx = 0
         for (i, chapter) in chapters.enumerated() {
-            if chapter.startSeconds <= nowSeconds + 0.001 { idx = i } else { break }
+            if chapter.start.inSeconds <= nowSeconds + 0.001 { idx = i } else { break }
         }
         return idx
     }

@@ -33,9 +33,9 @@ enum EngineSubtitleInventory {
     /// The menu list: Jellyfin's subtitle streams, then the container tracks it does not name, through
     /// the one dedupe the menu always used. Jellyfin's entries come first, so with nothing missing the
     /// result is exactly `PlayerViewModel.dedupedSubtitleStreams(from:)`.
-    static func mergedStreams(sourceStreams: [MediaStream], engineTracks: [TrackInfo]) -> [MediaStream] {
+    static func mergedStreams(sourceStreams: [MediaTrack], engineTracks: [TrackInfo]) -> [MediaTrack] {
         let named = Set(sourceStreams
-            .filter { $0.type == .subtitle && $0.isExternal != true }
+            .filter { $0.kind == .subtitle && $0.isExternal != true }
             .map { PlayerViewModel.embeddedEngineTrackID(forJellyfinIndex: $0.index, in: sourceStreams) })
         let added = engineTracks
             .filter { isContainerTrack($0) && !named.contains($0.id) }
@@ -46,13 +46,13 @@ enum EngineSubtitleInventory {
     /// An engine track in the shape the menu speaks. `displayTitle` is what the menu falls back to
     /// when the track has no language: the engine's own name ("Closed Captions", "Track 3 (subrip)")
     /// says more than "Unknown".
-    static func mediaStream(from track: TrackInfo, index: Int, displayTitle: String?) -> MediaStream {
-        var stream = MediaStream(index: index, type: .subtitle, codec: track.codec,
+    static func mediaStream(from track: TrackInfo, index: Int, displayTitle: String?) -> MediaTrack {
+        var stream = MediaTrack(index: index, kind: .subtitle, codec: track.codec,
                                  language: track.language, displayTitle: displayTitle,
                                  title: track.name.isEmpty ? nil : track.name,
                                  isDefault: track.isDefault, isForced: track.isForced,
                                  isExternal: false, height: nil, width: nil, channels: nil,
-                                 videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                                 dynamicRange: nil, averageFrameRate: nil,
                                  realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
         stream.isHearingImpaired = track.isHearingImpaired
         return stream

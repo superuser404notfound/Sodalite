@@ -18,9 +18,9 @@ enum SubtitleAutoPickLog {
 
     enum RuleOutcome: Equatable {
         /// Preferred Subtitle Language is set; `picked` is nil when the title has no such track.
-        case preferredLanguage(String, picked: MediaStream?)
+        case preferredLanguage(String, picked: MediaTrack?)
         /// The audio is not the preferred audio language; `picked` is nil without a matching track.
-        case foreignAudio(audio: String, preferred: String, picked: MediaStream?)
+        case foreignAudio(audio: String, preferred: String, picked: MediaTrack?)
         /// The audio is the preferred language or carries no language tag, so the rule stays out.
         case audioNotForeign(audio: String?, preferred: String)
         case foreignRuleOff
@@ -30,7 +30,7 @@ enum SubtitleAutoPickLog {
 
     /// The track as the rules see it. The flags matter most here: a full track the file tags as
     /// forced looks like any other track in the menu.
-    static func describe(_ stream: MediaStream) -> String {
+    static func describe(_ stream: MediaTrack) -> String {
         var parts = ["#\(stream.index)", stream.language ?? "und", stream.codec ?? "?"]
         if let title = stream.title, !title.isEmpty { parts.append("\"\(title)\"") }
         let flags = [
@@ -44,7 +44,7 @@ enum SubtitleAutoPickLog {
     }
 
     /// `streamIndex` nil means the remembered choice is Off.
-    static func rememberedLine(streamIndex: Int?, streams: [MediaStream], source: RememberedSource) -> String {
+    static func rememberedLine(streamIndex: Int?, streams: [MediaTrack], source: RememberedSource) -> String {
         let reason = source == .trackMemory ? "remembered for this title" : "picked on the detail page"
         guard let streamIndex else { return "\(prefix) off, \(reason)" }
         return "\(prefix) \(label(streamIndex, in: streams)), \(reason)"
@@ -71,7 +71,7 @@ enum SubtitleAutoPickLog {
         }
     }
 
-    static func forcedFallbackLine(_ mode: ForcedSubtitleFallback.Mode, streams: [MediaStream],
+    static func forcedFallbackLine(_ mode: ForcedSubtitleFallback.Mode, streams: [MediaTrack],
                                    audioLanguage: String?) -> String {
         let audio = "audio \(audioLanguage ?? "unknown")"
         switch mode {
@@ -84,7 +84,7 @@ enum SubtitleAutoPickLog {
         }
     }
 
-    private static func label(_ index: Int, in streams: [MediaStream]) -> String {
+    private static func label(_ index: Int, in streams: [MediaTrack]) -> String {
         streams.first { $0.index == index }.map(describe) ?? "#\(index)"
     }
 }

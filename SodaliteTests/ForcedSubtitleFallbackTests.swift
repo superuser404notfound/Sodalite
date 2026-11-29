@@ -14,11 +14,11 @@ struct ForcedSubtitleFallbackTests {
 
     private func stream(index: Int, codec: String? = "subrip", lang: String? = "en",
                         title: String? = nil, forced: Bool? = nil,
-                        external: Bool = false) -> MediaStream {
-        MediaStream(index: index, type: .subtitle, codec: codec, language: lang,
+                        external: Bool = false) -> MediaTrack {
+        MediaTrack(index: index, kind: .subtitle, codec: codec, language: lang,
                     displayTitle: nil, title: title, isDefault: nil, isForced: forced,
                     isExternal: external, height: nil, width: nil, channels: nil,
-                    videoRange: nil, videoRangeType: nil, averageFrameRate: nil,
+                    dynamicRange: nil, averageFrameRate: nil,
                     realFrameRate: nil, profile: nil, bitRate: nil, dvProfile: nil)
     }
 

@@ -89,7 +89,7 @@ struct FilterCacheScopingTests {
 
         cache.setHomeFilterItems([item("a")], filterKey: FilterCacheKey.Home.genre(name: "Action"), identity: Self.a1)
 
-        #expect(fileNames(in: directory) == ["v4.homeItems.serverA.user1.home-genre-Action.json"])
+        #expect(fileNames(in: directory) == ["v5.homeItems.serverA.user1.home-genre-Action.json"])
     }
 
     /// A genre name may hold a "." ("Marvel Studios 2.0"), and "." separates the filename segments.
@@ -205,7 +205,7 @@ struct FilterCacheScopingTests {
 
         cache.migrateAndTrim(keeping: nil)
 
-        #expect(fileNames(in: directory) == ["v4.homeItems.serverA.user1.k.json"])
+        #expect(fileNames(in: directory) == ["v5.homeItems.serverA.user1.k.json"])
         #expect(cache.homeFilterItems(filterKey: "k", identity: Self.a1)?.map(\.id) == ["keep"])
     }
 

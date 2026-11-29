@@ -7,13 +7,13 @@ import Testing
 /// skip-back window, the forced fallback, the subtitle auto-pick) then found nothing. The transcode URL
 /// names the Jellyfin audio stream it carries, and the source knows that stream's language.
 struct TranscodeAudioLanguageTests {
-    private func streams() throws -> [MediaStream] {
-        try JSONDecoder().decode([MediaStream].self, from: Data(#"""
+    private func streams() throws -> [MediaTrack] {
+        try JSONDecoder().decode([JellyfinMediaStreamDTO].self, from: Data(#"""
         [{"Index":0,"Type":"Video","Codec":"hevc"},
          {"Index":1,"Type":"Audio","Codec":"eac3","Language":"ger"},
          {"Index":2,"Type":"Audio","Codec":"eac3","Language":"eng"},
          {"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"ger"}]
-        """#.utf8))
+        """#.utf8)).map { $0.toMediaTrack() }
     }
 
     @Test func theTranscodeURLNamesTheStreamBeingHeard() throws {

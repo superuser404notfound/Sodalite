@@ -60,14 +60,14 @@ struct DownloadPlannerTests {
         let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: nil),
                                         quality: .original, runtimeTicks: nil, audioStreamIndex: nil, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [5])
-        #expect(plan.localSource.mediaStreams?.count == 6)
+        #expect(plan.localSource.tracks?.count == 6)
     }
 
     @Test func transcodeKeepsOneAudioAndOnlyTextSubtitles() {
         let plan = DownloadPlanner.plan(itemID: "it", source: source(bitrate: 30_000_000, transcodingUrl: "/videos/it/stream.mp4"),
                                         quality: .mbps4, runtimeTicks: nil, audioStreamIndex: 2, baseURL: base)
         #expect(plan.sidecarStreams.map(\.index) == [3, 5])
-        #expect(plan.localSource.mediaStreams?.map(\.index) == [0, 2, 3, 5])
+        #expect(plan.localSource.tracks?.map(\.index) == [0, 2, 3, 5])
     }
 
     @Test func estimates() {
@@ -96,7 +96,7 @@ struct DownloadPlannerTests {
     }
 
     @Test func audioChoice() {
-        let streams = source(bitrate: nil, transcodingUrl: nil).mediaStreams!
+        let streams = source(bitrate: nil, transcodingUrl: nil).tracks!
         #expect(DownloadPlanner.audioStreamIndex(preferredLanguage: "ger", streams: streams) == 2)
         #expect(DownloadPlanner.audioStreamIndex(preferredLanguage: "deu", streams: streams) == 2)
         #expect(DownloadPlanner.audioStreamIndex(preferredLanguage: nil, streams: streams) == 1)

@@ -8,20 +8,20 @@ struct ExternalSubtitleSignature: Hashable, Sendable {
     let title: String?
     let displayTitle: String?
 
-    init(_ stream: MediaStream) {
+    init(_ stream: MediaTrack) {
         language = stream.language?.lowercased()
         codec = stream.codec?.lowercased()
         title = stream.title
         displayTitle = stream.displayTitle
     }
 
-    static func externals(in streams: [MediaStream]) -> [ExternalSubtitleSignature] {
+    static func externals(in streams: [MediaTrack]) -> [ExternalSubtitleSignature] {
         streams.filter { $0.isExternal == true }.map(ExternalSubtitleSignature.init)
     }
 
     /// The external stream that is new in `after`: the first one whose signature occurs more often
     /// than in `before`. Works whichever way Jellyfin orders the externals.
-    static func newlyAttached(before: [ExternalSubtitleSignature], after: [MediaStream]) -> MediaStream? {
+    static func newlyAttached(before: [ExternalSubtitleSignature], after: [MediaTrack]) -> MediaTrack? {
         var remaining = before.reduce(into: [ExternalSubtitleSignature: Int]()) { $0[$1, default: 0] += 1 }
         for stream in after where stream.isExternal == true {
             let signature = ExternalSubtitleSignature(stream)
@@ -201,7 +201,7 @@ extension PlayerViewModel {
     private func applyNewlyAttachedSubtitle(
         info: RemoteSubtitleCandidate, before: [ExternalSubtitleSignature], itemID: String, sourceID: String
     ) async {
-        var newStream: MediaStream?
+        var newStream: MediaTrack?
         for attempt in 0..<5 {
             if attempt > 0 { try? await Task.sleep(for: .milliseconds(600)) }
             guard item.id == itemID else { return }
@@ -212,9 +212,9 @@ extension PlayerViewModel {
             guard let response else { continue }
             guard let source = response.mediaSources.first(where: { $0.id == sourceID })
                 ?? response.mediaSources.first else { continue }
-            let refreshed = Self.dedupedSubtitleStreams(from: source.mediaStreams)
+            let refreshed = Self.dedupedSubtitleStreams(from: source.tracks)
             if let added = ExternalSubtitleSignature.newlyAttached(before: before, after: refreshed) {
-                adoptRefreshedMediaStreams(source.mediaStreams)
+                adoptRefreshedMediaStreams(source.tracks)
                 newStream = added
                 break
             }
@@ -363,7 +363,7 @@ extension PlayerViewModel {
             guard item.id == itemID else { return }
             if let source = response.mediaSources.first(where: { $0.id == mediaSourceID })
                 ?? response.mediaSources.first {
-                adoptRefreshedMediaStreams(source.mediaStreams, removing: streamIndex)
+                adoptRefreshedMediaStreams(source.tracks, removing: streamIndex)
             }
             subtitleDeleteState = .hidden
             scheduleControlsHide()
@@ -383,7 +383,7 @@ extension PlayerViewModel {
     /// Takes a fresh PlaybackInfo stream list after a subtitle was added or removed. Jellyfin renumbers
     /// the streams, so the active picks and the engine track map are re-keyed to the streams they named,
     /// and both stream lists change together (audit PUI-202, PUI-203).
-    func adoptRefreshedMediaStreams(_ mediaStreams: [MediaStream]?, removing removedIndex: Int? = nil) {
+    func adoptRefreshedMediaStreams(_ mediaStreams: [MediaTrack]?, removing removedIndex: Int? = nil) {
         let old = subtitleStreams.filter { $0.index != removedIndex }
         let new = subtitleMenuStreams(from: mediaStreams ?? [])
         activeSubtitleIndex = Self.remappedSubtitleIndex(activeSubtitleIndex, old: old, new: new)
@@ -400,9 +400,9 @@ extension PlayerViewModel {
     /// Where the stream that carried `index` in `old` sits in `new`: the same kind of stream (language,
     /// codec, titles, external flag), counted by occurrence so two identical files keep their order.
     /// nil when it is gone.
-    static func remappedSubtitleIndex(_ index: Int?, old: [MediaStream], new: [MediaStream]) -> Int? {
+    static func remappedSubtitleIndex(_ index: Int?, old: [MediaTrack], new: [MediaTrack]) -> Int? {
         guard let index, let target = old.first(where: { $0.index == index }) else { return nil }
-        func key(_ stream: MediaStream) -> [String?] {
+        func key(_ stream: MediaTrack) -> [String?] {
             [stream.language?.lowercased(), stream.codec?.lowercased(), stream.title, stream.displayTitle,
              stream.isExternal == true ? "external" : "embedded", stream.isForced == true ? "forced" : nil]
         }

@@ -1,6 +1,6 @@
 import Foundation
 
-extension Array where Element == MediaSource {
+extension Array where Element == MediaVersion {
     /// The part of `source`'s name that tells it apart from the other versions (Sodalite#172).
     ///
     /// Jellyfin names merged versions after their files, and files of one film share their start
@@ -10,7 +10,7 @@ extension Array where Element == MediaSource {
     ///
     /// Falls back to the specs that differ between the versions when the names say nothing (missing
     /// or identical), and to the full `versionLabel` when those do not differ either.
-    func distinguishingLabel(for source: MediaSource) -> String {
+    func distinguishingLabel(for source: MediaVersion) -> String {
         let named = map { VersionNameWords($0.name) }
         let own = VersionNameWords(source.name)
         let sharesItsName = zip(self, named).contains { other, words in
@@ -23,7 +23,7 @@ extension Array where Element == MediaSource {
             return tail
         }
 
-        let specs: [(MediaSource) -> String?] = [\.resolutionLabel, \.codecLabel, \.sizeLabel]
+        let specs: [(MediaVersion) -> String?] = [\.resolutionLabel, \.codecLabel, \.sizeLabel]
         let differing = specs.compactMap { spec -> String? in
             guard Set(map(spec)).count > 1 else { return nil }
             return spec(source)

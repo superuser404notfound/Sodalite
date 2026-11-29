@@ -22,7 +22,7 @@ enum SubtitleMenuRow: Equatable {
 /// active highlighted the row above it. Live TV then needs a different row set entirely, which is
 /// what forced the question: a layout described in five places cannot grow a second shape.
 enum SubtitleMenuLayout {
-    static func rows(streams: [MediaStream],
+    static func rows(streams: [MediaTrack],
                      supportsSecondary: Bool,
                      supportsSearch: Bool,
                      supportsOffset: Bool = false) -> [SubtitleMenuRow] {

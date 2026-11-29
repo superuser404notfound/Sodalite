@@ -51,7 +51,7 @@ enum TrackSelectionMatcher {
 
     // MARK: - Signatures
 
-    static func subtitleSignature(_ stream: MediaStream) -> TrackSignature {
+    static func subtitleSignature(_ stream: MediaTrack) -> TrackSignature {
         TrackSignature(
             language: stream.language?.lowercased(),
             isForced: stream.isForced == true || (stream.title?.lowercased().contains("forced") ?? false),
@@ -95,7 +95,7 @@ enum TrackSelectionMatcher {
 
     /// Language is a hard filter, and so is a remembered FORCED pick: forced lines only and every
     /// line are different choices, not a close match, so a forced memory never adopts a full track.
-    static func matchSubtitle(_ signature: TrackSignature, in streams: [MediaStream]) -> MediaStream? {
+    static func matchSubtitle(_ signature: TrackSignature, in streams: [MediaTrack]) -> MediaTrack? {
         best(in: streams.filter {
                  languageMatches(signature.language, $0.language)
                      && (!signature.isForced || subtitleSignature($0).isForced)
@@ -149,18 +149,18 @@ enum TrackSelectionMatcher {
     /// Only valid where Jellyfin's indices describe the file the engine opens (direct play of the
     /// original), and nil hands the pick back to the post-load `plan`: nothing remembered, no match,
     /// or a remembered audio description, which Jellyfin's stream list does not mark.
-    static func preloadAudioStreamIndex(entry: TrackMemoryEntry?, mediaStreams: [MediaStream]) -> Int? {
+    static func preloadAudioStreamIndex(entry: TrackMemoryEntry?, mediaStreams: [MediaTrack]) -> Int? {
         rememberedAudio(entry: entry, mediaStreams: mediaStreams) { audioTrackInfo($0, in: mediaStreams) }
     }
 
     /// The same match, answered as the Jellyfin index PlaybackInfo takes. A transcode carries only the
     /// audio PlaybackInfo named, so that is where a remembered track has to go (Sodalite#253).
-    static func rememberedJellyfinAudioIndex(entry: TrackMemoryEntry?, mediaStreams: [MediaStream]) -> Int? {
+    static func rememberedJellyfinAudioIndex(entry: TrackMemoryEntry?, mediaStreams: [MediaTrack]) -> Int? {
         rememberedAudio(entry: entry, mediaStreams: mediaStreams) { audioTrackInfo($0, id: $0.index) }
     }
 
-    private static func rememberedAudio(entry: TrackMemoryEntry?, mediaStreams: [MediaStream],
-                                        track: (MediaStream) -> TrackInfo) -> Int? {
+    private static func rememberedAudio(entry: TrackMemoryEntry?, mediaStreams: [MediaTrack],
+                                        track: (MediaTrack) -> TrackInfo) -> Int? {
         guard let signature = entry?.audio, signature.descriptor != describedDescriptor else { return nil }
         return matchAudio(signature, in: jellyfinAudioStreams(mediaStreams).map(track))?.id
     }
@@ -169,20 +169,20 @@ enum TrackSelectionMatcher {
 
     /// The file's own audio streams as Jellyfin lists them. External audio files are left out, the
     /// engine never opens them.
-    static func jellyfinAudioStreams(_ mediaStreams: [MediaStream]?) -> [MediaStream] {
-        mediaStreams?.filter { $0.type == .audio && $0.isExternal != true } ?? []
+    static func jellyfinAudioStreams(_ mediaStreams: [MediaTrack]?) -> [MediaTrack] {
+        mediaStreams?.filter { $0.kind == .audio && $0.isExternal != true } ?? []
     }
 
     /// A Jellyfin audio stream as the engine would list it, so a pick made before the engine has
     /// opened anything (the detail page, the preload) signs and labels the way the player does.
     /// Jellyfin marks no audio description, so this never claims one.
-    static func audioTrackInfo(_ stream: MediaStream, in mediaStreams: [MediaStream]) -> TrackInfo {
+    static func audioTrackInfo(_ stream: MediaTrack, in mediaStreams: [MediaTrack]) -> TrackInfo {
         audioTrackInfo(stream, id: PlayerViewModel.embeddedEngineTrackID(forJellyfinIndex: stream.index, in: mediaStreams))
     }
 
     /// The same track under an id of the caller's choosing: the transcode audio menu keys its rows by
     /// Jellyfin index, because the engine never sees those tracks (Sodalite#253).
-    static func audioTrackInfo(_ stream: MediaStream, id: Int) -> TrackInfo {
+    static func audioTrackInfo(_ stream: MediaTrack, id: Int) -> TrackInfo {
         let codec = stream.codec ?? ""
         return TrackInfo(
             id: id,
@@ -197,7 +197,7 @@ enum TrackSelectionMatcher {
         )
     }
 
-    static func audioSignature(_ stream: MediaStream, in mediaStreams: [MediaStream]) -> TrackSignature {
+    static func audioSignature(_ stream: MediaTrack, in mediaStreams: [MediaTrack]) -> TrackSignature {
         audioSignature(audioTrackInfo(stream, in: mediaStreams))
     }
 
@@ -205,7 +205,7 @@ enum TrackSelectionMatcher {
 
     static func plan(
         entry: TrackMemoryEntry?,
-        subtitleStreams: [MediaStream],
+        subtitleStreams: [MediaTrack],
         audioTracks: [TrackInfo]
     ) -> TrackSelectionPlan {
         guard let entry else { return TrackSelectionPlan(subtitle: .fallThrough, audioTrackID: nil) }

@@ -10,7 +10,7 @@ struct LocalPlaybackTests {
         let indexField = index.map { #""IndexNumber":\#($0),"# } ?? ""
         let airedField = aired.map { #""PremiereDate":"\#($0)","# } ?? ""
         let item = try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"E","Type":"Episode","SeriesId":"s","SeasonId":"se\#(season)","ParentIndexNumber":\#(season),\#(indexField)\#(airedField)"RunTimeTicks":36000000000}"#.utf8)).toMediaItem()
-        let source = try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"src","Container":"mkv","Bitrate":30000000,"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac","Language":"ger"},{"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"ger"}]}"#.utf8))
+        let source = try! JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"src","Container":"mkv","Bitrate":30000000,"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac","Language":"ger"},{"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"ger"}]}"#.utf8)).toMediaVersion()
         var manifest = DownloadManifest(itemID: id, seriesID: "s", seasonID: "se\(season)", quality: route == .original ? .original : .mbps4,
                                         route: route, mediaSourceID: "src", audioStreamIndex: nil, playSessionID: nil,
                                         state: .complete, createdAt: Date())
@@ -25,7 +25,7 @@ struct LocalPlaybackTests {
         let plan = LocalPlaybackPlan.make(downloaded(route: .transcode), startFromBeginning: false)!
         #expect(plan.url == URL(fileURLWithPath: "/dl/ep-1/media.mkv"))
         #expect(plan.subtitleMethod == .transcode)
-        let subs = PlayerViewModel.externalSubtitleDescriptors(streams: plan.source.mediaStreams!.filter { $0.type == .subtitle },
+        let subs = PlayerViewModel.externalSubtitleDescriptors(streams: plan.source.tracks!.filter { $0.kind == .subtitle },
                                                                playMethod: plan.subtitleMethod) { _ in URL(fileURLWithPath: "/dl/ep-1/sub-3.srt") }
         #expect(subs.descriptors.map(\.url) == [URL(fileURLWithPath: "/dl/ep-1/sub-3.srt")])
     }

@@ -110,28 +110,30 @@ struct DownloadManifest: Codable, Sendable, Equatable {
 /// older build stays as that build wrote it.
 ///
 /// Version 1 (no `version` key, every build up to 1.1.1) holds the Jellyfin item JSON as the server
-/// sent it. Version 2 holds `MediaItem` in its own `Codable` shape, which makes that shape a format
-/// on disk: `DownloadSnapshotMigrationTests` pins its fields.
+/// sent it. Version 2 holds `MediaItem` with its playback fields still in Jellyfin's shape. Both are
+/// read by `JellyfinLegacySnapshot`. Version 3 holds `MediaItem` and `MediaVersion` in their own
+/// `Codable` shapes, which makes those shapes a format on disk: `DownloadSnapshotMigrationTests`
+/// pins their fields.
 struct DownloadSnapshot: Codable, Sendable {
-    static let currentVersion = 2
+    static let currentVersion = 3
 
     /// The format the file was read in; a snapshot built in memory is the current one.
     let version: Int
     let item: MediaItem
     let series: MediaItem?
     let season: MediaItem?
-    /// The source as the LOCAL file carries it: for a transcode, only the streams that survived it.
-    let source: PlaybackMediaSource
+    /// The version as the LOCAL file carries it: for a transcode, only the tracks that survived it.
+    let source: MediaVersion
 
     private enum CodingKeys: String, CodingKey {
         case version, item, series, season, source
     }
 
-    init(item: MediaItem, series: MediaItem?, season: MediaItem?, source: PlaybackMediaSource) {
+    init(item: MediaItem, series: MediaItem?, season: MediaItem?, source: MediaVersion) {
         self.init(version: Self.currentVersion, item: item, series: series, season: season, source: source)
     }
 
-    private init(version: Int, item: MediaItem, series: MediaItem?, season: MediaItem?, source: PlaybackMediaSource) {
+    private init(version: Int, item: MediaItem, series: MediaItem?, season: MediaItem?, source: MediaVersion) {
         self.version = version
         self.item = item
         self.series = series
@@ -142,17 +144,17 @@ struct DownloadSnapshot: Codable, Sendable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        let source = try container.decode(PlaybackMediaSource.self, forKey: .source)
-        if version == 1 {
-            let items = try JellyfinSnapshotItems(from: decoder)
-            self.init(version: 1, item: items.item, series: items.series, season: items.season, source: source)
+        if version < 3 {
+            let legacy = try JellyfinLegacySnapshot(from: decoder, version: version)
+            self.init(version: version, item: legacy.item, series: legacy.series, season: legacy.season,
+                      source: legacy.source)
         } else {
             self.init(
                 version: version,
                 item: try container.decode(MediaItem.self, forKey: .item),
                 series: try container.decodeIfPresent(MediaItem.self, forKey: .series),
                 season: try container.decodeIfPresent(MediaItem.self, forKey: .season),
-                source: source
+                source: try container.decode(MediaVersion.self, forKey: .source)
             )
         }
     }

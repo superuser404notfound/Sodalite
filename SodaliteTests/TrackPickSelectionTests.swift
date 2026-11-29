@@ -33,12 +33,12 @@ struct TrackPickSelectionTests {
         try JSONDecoder().decodeJellyfinItem(from: Data(json.utf8))
     }
 
-    private func source(_ id: String, in item: MediaItem) -> MediaSource {
-        item.mediaSources!.first { $0.id == id }!
+    private func source(_ id: String, in item: MediaItem) -> MediaVersion {
+        item.versions!.first { $0.id == id }!
     }
 
-    private func stream(_ index: Int, in source: MediaSource) -> MediaStream {
-        source.mediaStreams!.first { $0.index == index }!
+    private func stream(_ index: Int, in source: MediaVersion) -> MediaTrack {
+        source.tracks!.first { $0.index == index }!
     }
 
     @Test func nothingPickedResolvesToNil() throws {
@@ -117,8 +117,8 @@ struct TrackPickSelectionTests {
     }
 
     @Test func isOfferedRules() throws {
-        func source(_ streams: String) throws -> MediaSource {
-            try JSONDecoder().decode(MediaSource.self, from: Data(#"{"Id":"s","MediaStreams":[\#(streams)]}"#.utf8))
+        func source(_ streams: String) throws -> MediaVersion {
+            try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s","MediaStreams":[\#(streams)]}"#.utf8)).toMediaVersion()
         }
         let video = #"{"Index":0,"Type":"Video","Codec":"h264"}"#
         let audio1 = #"{"Index":1,"Type":"Audio","Codec":"aac","Language":"eng"}"#

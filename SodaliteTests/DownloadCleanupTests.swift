@@ -10,7 +10,7 @@ struct DownloadCleanupTests {
         for (server, user, id) in [("a", "u1", "i1"), ("a", "u2", "i2"), ("b", "u1", "i3")] {
             store.activate(ProfileKey(serverID: server, userID: user))
             let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"\#(id)","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
-            let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+            let src = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
             try store.create(DownloadManifest(itemID: id, seriesID: nil, seasonID: nil, quality: .original, route: .original,
                                               mediaSourceID: "s", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: Date()),
                              snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))

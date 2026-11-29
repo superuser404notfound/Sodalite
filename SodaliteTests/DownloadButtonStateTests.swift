@@ -6,7 +6,7 @@ import Testing
 struct DownloadButtonStateTests {
     private func item(_ state: DownloadState) -> DownloadedItem {
         let json = #"{"Id":"a","Name":"x","Type":"Movie"}"#
-        let src = try! JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+        let src = try! JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
         var m = DownloadManifest(itemID: "a", seriesID: nil, seasonID: nil, quality: .original, route: .original,
                                  mediaSourceID: "s", audioStreamIndex: nil, playSessionID: nil, state: .queued, createdAt: Date())
         switch state {

@@ -24,7 +24,7 @@ enum MediaItemFixture {
         premiere: Date? = nil,
         added: Date? = nil,
         lastEpisodeAdded: Date? = nil,
-        mediaSources: [MediaSource]? = nil
+        versions: [MediaVersion]? = nil
     ) -> MediaItem {
         MediaItem(
             id: id, name: name, kind: kind,
@@ -36,7 +36,7 @@ enum MediaItemFixture {
             artwork: artwork,
             reportsImages: [artwork.primary, artwork.thumb, artwork.logo, artwork.banner].contains { $0 != nil },
             userState: userState,
-            mediaSources: mediaSources,
+            versions: versions,
             studios: studios?.map { NamedItem(id: "", name: $0) },
             serverID: serverID, added: added, lastEpisodeAdded: lastEpisodeAdded,
             externalIDs: externalIDs,

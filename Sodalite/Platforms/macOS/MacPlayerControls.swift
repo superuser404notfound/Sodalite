@@ -223,8 +223,8 @@ struct MacPlayerMenus: View {
         rate == rate.rounded() ? "\(Int(rate))×" : "\(rate.formatted(.number.precision(.fractionLength(0...2))))×"
     }
 
-    static func chapterTitle(_ chapter: ChapterInfo, index: Int) -> String {
-        let stamp = chapter.startSeconds.clockDisplay()
+    static func chapterTitle(_ chapter: Chapter, index: Int) -> String {
+        let stamp = chapter.start.inSeconds.clockDisplay()
         let name = chapter.name.flatMap { $0.isEmpty ? nil : $0 }
             ?? String(localized: "player.chapter.fallback", defaultValue: "Chapter \(index + 1)")
         return "\(stamp)  \(name)"

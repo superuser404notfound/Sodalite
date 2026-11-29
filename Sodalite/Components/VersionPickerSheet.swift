@@ -1,10 +1,10 @@
 import SwiftUI
 
-// MARK: - MediaSource display helpers
+// MARK: - MediaVersion display helpers
 
-extension MediaSource {
-    var primaryVideoStream: MediaStream? {
-        mediaStreams?.first { $0.type == .video }
+extension MediaVersion {
+    var primaryVideoStream: MediaTrack? {
+        tracks?.first { $0.kind == .video }
     }
 
     /// "4K"/"1080p" etc. Normalizes height to a 16:9-equivalent width so a 2.39:1 scope master still reads as the right tier.
@@ -31,7 +31,7 @@ extension MediaSource {
         return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
     }
 
-    /// Version-row label: prefers the server's version name (Jellyfin's `MediaSource.Name`, e.g. "Directors Cut"), appends derived specs the name doesn't convey, falls back to container so a row is never blank.
+    /// Version-row label: prefers the server's version name (Jellyfin's `MediaSourceInfo.Name`, e.g. "Directors Cut"), appends derived specs the name doesn't convey, falls back to container so a row is never blank.
     var versionLabel: String { versionLabel(includingSize: true) }
 
     /// The same label without the size, for a row that states the size itself (the download dialog).
@@ -73,12 +73,12 @@ enum VersionOrder: String, CaseIterable, Sendable, Identifiable {
     var titleKey: String { "settings.playback.versionOrder.\(rawValue)" }
 }
 
-extension Array where Element == MediaSource {
+extension Array where Element == MediaVersion {
     /// Best first, ties settled by the server's own order rather than by chance: Jellyfin sorts the
     /// item's own file first, "so it is the default the client plays" (`BaseItem.GetMediaSources`),
     /// and `sorted(by:)` is not stable, so two equal-ranking versions would otherwise swap places
     /// between renders.
-    func rankedByQuality() -> [MediaSource] {
+    func rankedByQuality() -> [MediaVersion] {
         enumerated()
             .sorted { a, b in
                 a.element.qualityRank == b.element.qualityRank
@@ -88,7 +88,7 @@ extension Array where Element == MediaSource {
             .map(\.element)
     }
 
-    func ordered(_ order: VersionOrder) -> [MediaSource] {
+    func ordered(_ order: VersionOrder) -> [MediaVersion] {
         switch order {
         case .quality: rankedByQuality()
         case .server: self
@@ -102,7 +102,7 @@ extension Array where Element == MediaSource {
 struct VersionPickerChoice: Identifiable {
     let id = UUID()
     let item: MediaItem
-    let sources: [MediaSource]
+    let sources: [MediaVersion]
     /// The version the page currently describes, so the sheet opens on it rather than on its own top row.
     let selectedID: String?
     /// The page's own server, heading its versions once other servers' copies are listed below.
@@ -118,15 +118,15 @@ struct VersionPickerChoice: Identifiable {
 /// With combined servers it also lists the copies other servers hold of the same title, one group
 /// per server, and a pick there goes to `onSelectTwin` instead (Sodalite#240).
 struct VersionPickerSheet: View {
-    let sources: [MediaSource]
+    let sources: [MediaVersion]
     let tintColor: Color
     /// The version in force, checked and focused on open. A picker that only offers is half an answer: it has to say where the page stands (Sodalite#139).
     var selectedID: String?
     var order: VersionOrder = .quality
     var serverName: String? = nil
     var twins: [ServerTwin] = []
-    var onSelectTwin: ((ServerTwin, MediaSource) -> Void)? = nil
-    let onSelect: (MediaSource) -> Void
+    var onSelectTwin: ((ServerTwin, MediaVersion) -> Void)? = nil
+    let onSelect: (MediaVersion) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedID: String?
@@ -138,7 +138,7 @@ struct VersionPickerSheet: View {
     /// item and source ids (Sodalite#85), and focus has to tell those rows apart.
     struct Row: Identifiable {
         let id: String
-        let source: MediaSource
+        let source: MediaVersion
         let twin: ServerTwin?
     }
 
@@ -157,7 +157,7 @@ struct VersionPickerSheet: View {
             Group(
                 id: twin.id,
                 title: twin.serverName,
-                rows: twin.item.selectableMediaSources.ordered(order).map {
+                rows: twin.item.selectableVersions.ordered(order).map {
                     Row(id: "\(twin.id)|\($0.id)", source: $0, twin: twin)
                 }
             )

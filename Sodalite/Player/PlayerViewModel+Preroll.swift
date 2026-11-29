@@ -31,7 +31,7 @@ extension PlayerViewModel {
 
         defer { endPrerollSession() }
         for intro in intros {
-            let source = intro.mediaSources?.first
+            let source = intro.versions?.first
             // Static: the file as it is, so no PlaybackInfo, no play session and no encode to kill.
             guard let url = playbackService.buildStreamURL(
                 itemID: intro.id, mediaSourceID: source?.id ?? intro.id,

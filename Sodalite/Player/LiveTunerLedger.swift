@@ -26,7 +26,7 @@ struct OpenLiveStreamRecord: Codable, Equatable, Sendable {
 
 /// Whether a leftover may be closed by name.
 enum LiveStreamSweep {
-    /// `LiveStreamId` names the CHANNEL, not the stream (`idPrefix + MediaSource.Id`, and a tuner
+    /// `LiveStreamId` names the CHANNEL, not the stream (`idPrefix + MediaSourceInfo.Id`, and a tuner
     /// host derives that from the profile, the channel and the tuner URL, so it is the same string
     /// for every tune of that channel). A close aimed at a stale one therefore lands on whatever is
     /// registered for that channel NOW, which can be another client's stream (#70).

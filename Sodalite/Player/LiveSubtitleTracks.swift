@@ -10,7 +10,7 @@ import AetherEngine
 /// `AetherEngine.selectSubtitleTrack(index:)` expects back. Nothing is invented: a name the broadcast
 /// does not carry stays nil instead of being synthesised into a display string.
 enum LiveSubtitleTracks {
-    static func mediaStreams(from tracks: [TrackInfo]) -> [MediaStream] {
+    static func mediaStreams(from tracks: [TrackInfo]) -> [MediaTrack] {
         tracks
             // External tracks carry a synthetic id (AE#88), not an AVStream index, and reach the
             // engine through the external select path. They cannot occur on live, and mapping one

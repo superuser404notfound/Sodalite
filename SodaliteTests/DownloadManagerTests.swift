@@ -223,7 +223,7 @@ final class FakeDownloadBackend: DownloadBackend {
             try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#($0)","Name":"e","Type":"Episode","SeriesId":"s","SeasonId":"se","RunTimeTicks":18000000000}"#.utf8))
         }
     }
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL? { nil }
+    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL? { nil }
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] { [:] }
     func fetch(_ request: URLRequest) async throws -> Data { Data() }
     func availableCapacity() -> Int64? { available }

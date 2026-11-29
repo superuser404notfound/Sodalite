@@ -141,7 +141,7 @@ struct DownloadHomeServerTests {
             manifest.transition(to: .downloading)
             manifest.transition(to: .complete)
             let item = movie(id, server: origin)
-            let src = try JSONDecoder().decode(PlaybackMediaSource.self, from: Data(#"{"Id":"s"}"#.utf8))
+            let src = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
             try store.create(manifest, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }
         let stale = try JSONDecoder().decode(UserItemData.self, from: Data(#"{"PlaybackPositionTicks":1,"Played":false,"LastPlayedDate":"2020-01-01T00:00:00Z"}"#.utf8))

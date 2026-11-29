@@ -55,7 +55,7 @@ struct FormatBadgeRow: View {
         let badges = MediaBadgeResolver.badges(
             width: item.width,
             height: item.height,
-            streams: item.effectiveMediaStreams(id: sourceID))
+            streams: item.tracks(versionID: sourceID))
         return (carriesHDR10Plus ? badges.upgradedToHDR10Plus() : badges).detailPills
     }
 }

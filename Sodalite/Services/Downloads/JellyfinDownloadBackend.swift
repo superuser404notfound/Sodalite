@@ -71,7 +71,7 @@ final class JellyfinDownloadBackend: DownloadBackend {
         return try await playbackService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID)
     }
 
-    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaStream) -> URL? {
+    func subtitleURL(itemID: String, mediaSourceID: String, stream: MediaTrack) -> URL? {
         playbackService?.buildSubtitleURL(itemID: itemID, mediaSourceID: mediaSourceID,
                                                             streamIndex: stream.index, format: stream.codec ?? "srt")
     }

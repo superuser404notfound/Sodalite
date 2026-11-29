@@ -39,7 +39,7 @@ struct LaunchTrackPick: Equatable, Sendable {
 
     /// The container index to open the picked audio with. Only under direct play of the picked
     /// source, where Jellyfin's numbering is the file's own; nil hands it to the signature path.
-    func preloadAudioIndex(playedSourceID: String?, isDirectPlay: Bool, mediaStreams: [MediaStream]) -> Int? {
+    func preloadAudioIndex(playedSourceID: String?, isDirectPlay: Bool, mediaStreams: [MediaTrack]) -> Int? {
         guard let audio, isDirectPlay, playsPickedSource(playedSourceID) else { return nil }
         return PlayerViewModel.embeddedEngineTrackID(forJellyfinIndex: audio.streamIndex, in: mediaStreams)
     }
@@ -51,7 +51,7 @@ struct LaunchTrackPick: Equatable, Sendable {
     /// play shares, and only an id the engine actually lists is pinned: Jellyfin can name a stream the
     /// probe skipped. "Off" needs no index and holds everywhere.
     func pinning(_ plan: TrackSelectionPlan, playedSourceID: String?, isDirectPlay: Bool,
-                 mediaStreams: [MediaStream], subtitleStreams: [MediaStream],
+                 mediaStreams: [MediaTrack], subtitleStreams: [MediaTrack],
                  engineAudioIDs: Set<Int>) -> TrackSelectionPlan {
         var pinned = plan
         let sameSource = playsPickedSource(playedSourceID)
@@ -84,7 +84,7 @@ struct LaunchTrackPick: Equatable, Sendable {
     /// What applying the plan put on screen of the PICKED subtitle, for track memory. Nil when the pick
     /// did not land: an unmatched forced pick turns into "off" in the plan, and remembering that would
     /// store the opposite of what the viewer chose.
-    func appliedSubtitle(_ plan: TrackSelectionPlan, subtitleStreams: [MediaStream]) -> RememberedSubtitle? {
+    func appliedSubtitle(_ plan: TrackSelectionPlan, subtitleStreams: [MediaTrack]) -> RememberedSubtitle? {
         switch (subtitle, plan.subtitle) {
         case (.off, .off):
             return .off

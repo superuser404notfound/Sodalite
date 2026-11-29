@@ -34,6 +34,8 @@ struct PrefetchedPlaybackInfo: Sendable {
     }
 }
 
+/// One source of a PlaybackInfo answer as the server sends it. Readers outside the backend take
+/// `version` and `tracks` (`JellyfinMediaMapping.swift`), never `mediaStreams`.
 struct PlaybackMediaSource: Codable, Sendable, Identifiable {
     let id: String
     let name: String?
@@ -45,7 +47,7 @@ struct PlaybackMediaSource: Codable, Sendable, Identifiable {
     let supportsDirectStream: Bool?
     let supportsTranscoding: Bool?
     let transcodingUrl: String?
-    let mediaStreams: [MediaStream]?
+    let mediaStreams: [JellyfinMediaStreamDTO]?
     /// Set when PlaybackInfo opened a live tuner; echoed on stop + LiveStreams/Close to release it. Nil for VOD.
     let liveStreamId: String?
     /// Transcode reason(s) (e.g. `ContainerNotSupported`, `VideoCodecNotSupported`, `VideoBitrateNotSupported`); decisive signal for full video re-encode vs cheap remux, drives live copy-vs-encode tuning.

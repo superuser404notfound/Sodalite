@@ -187,6 +187,42 @@ struct SnapshotDecodeToleranceTests {
         #expect(!logged.contains("st-1"))
     }
 
+    private struct GapHolder: Decodable {
+        let values: [NamedItem?]?
+
+        init(from decoder: Decoder) throws {
+            let key = LossyHolder.Key(stringValue: decoder.userInfo[LossyHolder.field] as! String)
+            values = try decoder.container(keyedBy: LossyHolder.Key.self).lossyListKeepingGaps(NamedItem.self, forKey: key)
+        }
+    }
+
+    @Test func keepingGapsLogsDrops() async throws {
+        let field = "gaps-\(UUID().uuidString)"
+        let decoder = JSONDecoder()
+        decoder.userInfo[LossyHolder.field] = field
+        let json = #"{"\#(field)":[{"id":"st-1"},{"id":"st-2","name":"Sky"}]}"#
+        let held = try decoder.decode(GapHolder.self, from: Data(json.utf8))
+        #expect(held.values == [nil, NamedItem(id: "st-2", name: "Sky")])
+
+        var line: String?
+        for _ in 0 ..< 50 where line == nil {
+            try await Task.sleep(for: .milliseconds(20))
+            line = LogTap.shared.lines.first { $0.contains(field) }
+        }
+        let logged = try #require(line, "the dropped element was not logged")
+        #expect(logged.hasSuffix("[decode] stored \(field) dropped 1 of 2 elements that failed to decode"))
+    }
+
+    /// The placeholder list is read twice and every element fails one of the reads, which is no drop.
+    @Test func artworkPlaceholdersLogNoDrops() async throws {
+        let set = ArtworkSet(placeholders: [.primary: ArtworkPlaceholder(kind: .blurHash, hash: "h")])
+        let before = LogTap.shared.lines.filter { $0.contains("stored placeholders") }.count
+        let back = try JSONDecoder().decode(ArtworkSet.self, from: JSONEncoder().encode(set))
+        #expect(back == set)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(LogTap.shared.lines.filter { $0.contains("stored placeholders") }.count == before)
+    }
+
     @Test func aCleanListLogsNothing() {
         #expect(LossyDecodeReport.line(dropped: 0, of: 3, field: "studios") == nil)
         #expect(LossyDecodeReport.line(dropped: 1, of: 3, field: "people")
