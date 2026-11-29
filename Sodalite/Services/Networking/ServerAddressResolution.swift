@@ -106,7 +106,7 @@ extension ServerAddressResolution {
     static func jellyfin(_ service: any ServerDiscoveryServiceProtocol, expectedServerID: String) -> Discover {
         { input in
             guard case .success(let url, let info) = await service.discoverServer(input: input) else { return nil }
-            if !expectedServerID.isEmpty, !info.id.isEmpty, !ServerProbe.isSameServer(info.id, expectedServerID) {
+            if !expectedServerID.isEmpty, !info.id.isEmpty, !ServerProbe.isSameServer(info.id, expectedServerID, backend: info.backend) {
                 return .otherServer(url)
             }
             return .found(url)

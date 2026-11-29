@@ -67,7 +67,7 @@ extension DependencyContainer {
             // another network the home LAN address may be a stranger's Jellyfin, and it would get
             // the stored password next, then the profile would be dropped on every device (audit
             // NET-202).
-            guard await jellyfinRefusalCounts(at: askedURL, server: server) else {
+            guard await refusalCounts(at: askedURL, server: server) else {
                 guard isActiveProfile(profile) else { return superseded }
                 sessionNote("a refusal for \(server.name) came from \(askedURL?.host() ?? "?"), which did not answer as that server; keeping the profile.")
                 return .unreachable(APIError.serverUnreachable)
@@ -177,7 +177,7 @@ extension DependencyContainer {
             // nothing was revoked, and removing the profile would leave a live token behind
             // (audit review R-ROUTE-4).
             if verifiesServerIdentity {
-                guard let url = backend.baseURL, await jellyfinIdentity(url, server.id) == .matches else {
+                guard let url = backend.baseURL, await serverIdentity(url, server.backend, server.id) == .matches else {
                     sessionNote("a refusal of \(user.name)'s token came from an address that did not answer as \(server.name); nothing removed.")
                     throw APIError.serverUnreachable
                 }

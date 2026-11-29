@@ -47,7 +47,7 @@ struct RoutePassAcrossSwitchTests {
         )
         let appState = AppState()
         container.appState = appState
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
 
         try container.addServer(serverB)
         try container.keychainService.save("token-b", for: KeychainKeys.accessToken(serverID: serverB.id))
@@ -58,7 +58,7 @@ struct RoutePassAcrossSwitchTests {
         // From here A's address hangs, the way a dead or foreign one does for two seconds.
         let latch = ProbeLatch()
         let urlA = try #require(serverA.internalURL), urlB = try #require(serverB.internalURL)
-        container.jellyfinProbe = { url, _ in
+        container.serverProbe = { url, _, _ in
             if url == urlA {
                 await latch.pass()
                 return false
@@ -91,7 +91,7 @@ struct RoutePassAcrossSwitchTests {
         )
         let appState = AppState()
         container.appState = appState
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         try container.saveSession(server: serverA, user: try user("user-a", server: serverA.id), token: "token-a")
 
         await container.retryAfterFailure()
@@ -110,7 +110,7 @@ struct RoutePassAcrossSwitchTests {
         // The container holds AppState weakly.
         let appState = AppState()
         container.appState = appState
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         try container.saveSession(server: serverA, user: try user("user-a", server: serverA.id), token: "token-a")
         await container.routeResolveTask?.value
 

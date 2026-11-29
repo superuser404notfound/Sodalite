@@ -133,9 +133,9 @@ struct SessionBoundReportTests {
         )
         container.verifiesServerIdentity = true
         container.currentPathReading = { nil }
-        container.jellyfinProbe = { _, _ in false }
+        container.serverProbe = { _, _, _ in false }
         let proven = RouteTestFlag()
-        container.jellyfinIdentity = { _, _ in
+        container.serverIdentity = { _, _, _ in
             while await !(MainActor.run { proven.value }) { try? await Task.sleep(for: .milliseconds(10)) }
             return .matches
         }

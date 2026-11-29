@@ -15,7 +15,7 @@ struct SignOutEverywhereTests {
     private func signedIn() throws -> DependencyContainer {
         let container = DependencyContainer(keychainService: InMemoryKeychain())
         // The genuine server answers at its address; the stranger case stubs its own.
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         let active = try JSONDecoder().decode(
             UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
@@ -73,7 +73,7 @@ struct SignOutEverywhereTests {
             httpClient: http,
             defaults: UserDefaults(suiteName: "sign-out-everywhere-\(UUID().uuidString)")!
         )
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         let active = try JSONDecoder().decode(
             UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
@@ -140,7 +140,7 @@ struct SignOutEverywhereTests {
     /// nothing about the token, so it must not be logged as revoked and the profile stays.
     @Test func aRefusalFromAStrangerRevokesNothing() async throws {
         let container = try signedIn()
-        container.jellyfinIdentity = { _, _ in .otherServer }
+        container.serverIdentity = { _, _, _ in .otherServer }
 
         await #expect(throws: APIError.self) {
             try await container.signOutEverywhere(other, server: server) { _ in

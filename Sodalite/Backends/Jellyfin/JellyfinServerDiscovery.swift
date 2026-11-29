@@ -5,6 +5,7 @@ struct DiscoveredServer: Sendable, Identifiable, Equatable {
     let id: String
     let name: String
     let address: URL
+    var backend: BackendKind = .jellyfin
 }
 
 protocol JellyfinServerDiscoveryProtocol: Sendable {

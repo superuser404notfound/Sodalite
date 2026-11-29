@@ -2862,8 +2862,9 @@ final class PlayerViewModel {
     private func outageWatchdogIfNeeded() -> SourceOutageWatchdog? {
         if let outageWatchdog { return outageWatchdog }
         guard let base = playbackService.baseURL else { return nil }
+        let backend = mediaBackend?.kind ?? .jellyfin
         let watchdog = SourceOutageWatchdog(
-            probe: { await ServerProbe.jellyfin(base) },
+            probe: { await ServerProbe.ready(base, backend: backend) },
             onOutage: { [weak self] in self?.handleSourceOutage() }
         )
         outageWatchdog = watchdog

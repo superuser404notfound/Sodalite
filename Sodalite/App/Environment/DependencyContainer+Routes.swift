@@ -142,10 +142,10 @@ extension DependencyContainer {
     /// The identity probe, reporting each answer to `gate` as it lands, so a request held for one
     /// address goes the moment that address proves itself rather than after the slower slot.
     func verifyingProbe(
-        serverID: String, gate: RouteGate?, epoch: UInt64
+        serverID: String, backend: BackendKind, gate: RouteGate?, epoch: UInt64
     ) -> @Sendable (URL) async -> Bool {
-        { [jellyfinAnswer, weak gate] url in
-            let answer = await jellyfinAnswer(url, serverID)
+        { [serverAnswer, weak gate] url in
+            let answer = await serverAnswer(url, backend, serverID)
             // Cancelled because the other slot won: that says nothing about this one.
             if !Task.isCancelled { await gate?.record(url, identity: answer.identity, epoch: epoch) }
             return answer.isReady
@@ -242,14 +242,14 @@ extension DependencyContainer {
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: server.id),
-            probe: verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+            probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
             return optimistic
         }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
         connection.baseURL = resolved.url
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         gate?.settle(epoch: epoch)
         return resolved.url
     }
@@ -262,12 +262,14 @@ extension DependencyContainer {
     /// slowly gets its LAN back (audit review R-ROUTE-22). Never where the device evidently is not
     /// on the server's network: there the eight seconds only held every request before the same
     /// refusal (audit review R-ROUTE-21).
-    func proveIfStillUnproved(_ url: URL, serverID: String, gate: RouteGate?, epoch: UInt64) async {
+    func proveIfStillUnproved(
+        _ url: URL, serverID: String, backend: BackendKind, gate: RouteGate?, epoch: UInt64
+    ) async {
         guard let gate, gate.isEnforced, gate.epoch == epoch,
               RouteGate.needsProof(url), !gate.hasVerified(url),
               mayBeOnNetwork(of: url, knownSubnets: ServerHomeNetworks.known(serverID: serverID))
         else { return }
-        let identity = await jellyfinIdentity(url, serverID)
+        let identity = await serverIdentity(url, backend, serverID)
         gate.record(url, identity: identity, epoch: epoch)
     }
 
@@ -292,7 +294,7 @@ extension DependencyContainer {
             gate?.settle(epoch: epoch)
             return
         }
-        let probe = verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+        let probe = verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard let resolved = await ServerRouteResolver.resolve(
             internalURL: server.internalURL,
             externalURL: server.externalURL,
@@ -320,7 +322,7 @@ extension DependencyContainer {
         activeJellyfinRoute = resolved.route
         let moved = liveConnection.baseURL != resolved.url
         liveConnection.baseURL = resolved.url
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }
         // After the move, so a held request reads the address it is released to.
         gate?.settle(epoch: epoch)
@@ -558,25 +560,25 @@ extension DependencyContainer {
     }
 
     /// Whether a 401 from `url` speaks for `server` (audit NET-202): the address still the one the
-    /// session uses, and it answers `System/Info/Public` with this server's id right now. Asked only
-    /// on a refusal, so it costs nothing on the normal path, and it also catches a proxy in front
-    /// that answers 401 for everything.
-    func jellyfinRefusalCounts(at url: URL?, server: JellyfinServer) async -> Bool {
+    /// session uses, and it answers its backend's identity route with this server's id right now.
+    /// Asked only on a refusal, so it costs nothing on the normal path, and it also catches a proxy
+    /// in front that answers 401 for everything.
+    func refusalCounts(at url: URL?, server: JellyfinServer) async -> Bool {
         guard verifiesServerIdentity else { return true }
         guard let url, url == liveConnection.baseURL else { return false }
-        return await jellyfinIdentity(url, server.id) == .matches
+        return await serverIdentity(url, server.backend, server.id) == .matches
     }
 
     /// Readiness and identity as one yes/no, the shape the route resolver and older tests use.
     /// Setting it stubs both halves: a yes is this server and ready, a no is silence.
-    var jellyfinProbe: @Sendable (URL, String) async -> Bool {
+    var serverProbe: @Sendable (URL, BackendKind, String) async -> Bool {
         get {
-            let answer = jellyfinAnswer
-            return { await answer($0, $1).isReady }
+            let answer = serverAnswer
+            return { await answer($0, $1, $2).isReady }
         }
         set {
-            jellyfinAnswer = { await newValue($0, $1) ? .ready : .silent }
-            jellyfinIdentity = { await newValue($0, $1) ? .matches : .noAnswer }
+            serverAnswer = { await newValue($0, $1, $2) ? .ready : .silent }
+            serverIdentity = { await newValue($0, $1, $2) ? .matches : .noAnswer }
         }
     }
 

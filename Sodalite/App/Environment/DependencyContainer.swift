@@ -170,14 +170,15 @@ final class DependencyContainer {
     /// When each server was last made active here, which orders a combined Home's secondaries.
     let serverActivation: ServerActivationStore
     let combinedServers: CombinedServersPreferences
-    /// How a Jellyfin address is asked whether it answers AS the server with this id, and whether
-    /// it is ready. Stored closures so routes can be tested without a network; the app never
-    /// replaces them. `jellyfinIdentity` is the patient identity half alone (audit review R-ROUTE-1).
-    var jellyfinAnswer: @Sendable (URL, String) async -> ServerProbe.Answer = {
-        await ServerProbe.jellyfinAnswer($0, expectedServerID: $1)
+    /// How an address is asked whether it answers AS the server with this id, in that server's own
+    /// backend, and whether it is ready. Stored closures so routes can be tested without a network;
+    /// the app never replaces them. `serverIdentity` is the patient identity half alone (audit
+    /// review R-ROUTE-1).
+    var serverAnswer: @Sendable (URL, BackendKind, String) async -> ServerProbe.Answer = {
+        await ServerProbe.answer($0, backend: $1, expectedServerID: $2)
     }
-    var jellyfinIdentity: @Sendable (URL, String) async -> ServerProbe.Identity = {
-        await ServerProbe.identity($0, expectedServerID: $1)
+    var serverIdentity: @Sendable (URL, BackendKind, String) async -> ServerProbe.Identity = {
+        await ServerProbe.identity($0, backend: $1, expectedServerID: $2)
     }
     /// Where the device stands, a seam so the "is this the server's network" questions are testable.
     var currentPathReading: @Sendable () -> NetworkPathSnapshot.Reading? = { NetworkPathSnapshot.shared.current }
@@ -247,7 +248,7 @@ final class DependencyContainer {
         // timing that says which phase ate a capped probe belongs on discovery only (Sodalite#82).
         let discoveryClient: HTTPClientProtocol = discoveryHTTPClient ?? HTTPClient.discovery()
         self.serverDiscoveryService = ServerDiscoveryService(httpClient: discoveryClient)
-        self.serverDiscovery = JellyfinServerDiscovery()
+        self.serverDiscovery = MergedServerDiscovery([JellyfinServerDiscovery(), SiloDiscovery()])
         let sessionRegistry = ServerSessionRegistry(activeBackend: liveBackend, httpClient: httpClient)
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry

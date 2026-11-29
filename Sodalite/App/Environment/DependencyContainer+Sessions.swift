@@ -55,7 +55,7 @@ extension DependencyContainer {
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: server.id),
-            probe: verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+            probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
             return
@@ -63,7 +63,7 @@ extension DependencyContainer {
         guard isCurrentRoutePass(generation) else { return }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
         sessionRegistry.updateRoute(resolved.url, for: session)
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }
         gate?.settle(epoch: epoch)
         await session.loadUserIfNeeded()

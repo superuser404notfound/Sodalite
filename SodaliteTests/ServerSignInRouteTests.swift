@@ -22,7 +22,7 @@ struct ServerSignInRouteTests {
         try container.addServer(JellyfinServer(
             id: serverID, name: "Home", internalURL: internalURL, externalURL: externalURL
         ))
-        container.jellyfinProbe = { url, _ in reachable.contains(url) }
+        container.serverProbe = { url, _, _ in reachable.contains(url) }
         return container
     }
 
@@ -109,7 +109,7 @@ struct ServerSignInRouteTests {
         let container = try container(answering: [])
         let expectedID = serverID
         let internalURL = internalURL, externalURL = externalURL
-        container.jellyfinProbe = { url, id in
+        container.serverProbe = { url, _, id in
             url == externalURL || (url == internalURL && id != expectedID)
         }
         let server = try #require(container.listKnownServers().first)

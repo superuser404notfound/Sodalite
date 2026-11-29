@@ -119,8 +119,28 @@ enum ServerProbe {
     /// what that endpoint is for, and it is a different question from whether the host is ready.
     static let jellyfinReadinessPath = "Users/Public"
 
-    static func jellyfin(_ base: URL) async -> Bool {
-        await responds(at: base.appending(path: jellyfinReadinessPath))
+    /// Where a backend says who it is. Jellyfin's is the one discovery reads too; Silo's is the
+    /// native deployment id, NOT `/api/v1/health`, which echoes the compat layer's id and differs
+    /// from it (measured on the local server, Silo `f87aae6a`).
+    static func identityPath(for backend: BackendKind) -> String {
+        switch backend {
+        case .jellyfin: "System/Info/Public"
+        case .silo: "api/v2/system/identity"
+        }
+    }
+
+    /// Where a backend says it can serve. Silo's `system/info` answers only once the API is up, and
+    /// its `api_major` must be 2 (an older alpha answers 404 there).
+    static func readinessPath(for backend: BackendKind) -> String {
+        switch backend {
+        case .jellyfin: jellyfinReadinessPath
+        case .silo: "api/v2/system/info"
+        }
+    }
+
+    /// Readiness alone, for a caller that already knows who is there (the player's outage watch).
+    static func ready(_ base: URL, backend: BackendKind) async -> Bool {
+        readinessFailure(await liveFetch(base.appending(path: readinessPath(for: backend)), timeout), backend: backend) == nil
     }
 
     /// What one address said about itself, in two halves that answer different questions.
@@ -137,7 +157,7 @@ enum ServerProbe {
 
     enum Identity: Sendable, Equatable {
         case matches
-        /// Answered `System/Info/Public` as some other server: whoever is there now is not ours.
+        /// Answered its identity route as some other server: whoever is there now is not ours.
         case otherServer
         /// No usable answer in time. Says nothing about who is there, so it takes no proof back.
         case noAnswer
@@ -148,58 +168,78 @@ enum ServerProbe {
     /// that is there to pick between two slots quickly.
     static let identityPatience: TimeInterval = 8
 
+    /// One GET with a cap. A seam so the requests each backend sends can be pinned without a network.
+    typealias Fetch = @Sendable (URL, TimeInterval) async -> ProbeOutcome
+
+    static let liveFetch: Fetch = { await outcome(at: $0, timeout: $1) }
+
     /// Readiness plus identity, for a probe whose winner becomes the session's address.
     ///
     /// Readiness alone crowned any host that answered, 401 and 404 included, so on another network
     /// whatever sat at the LAN address (a router page, someone else's Jellyfin) won the route and
     /// was sent the access token, the `api_key` URLs and the Top Shelf mirror (audit NETWORK-2). A
-    /// slot now only counts when `System/Info/Public` names the server this session belongs to.
-    /// A server stored without an id (discovery tolerates one) has nothing to compare against.
-    static func jellyfin(_ base: URL, expectedServerID: String) async -> Bool {
-        await jellyfinAnswer(base, expectedServerID: expectedServerID).isReady
-    }
-
-    static func jellyfinAnswer(_ base: URL, expectedServerID: String) async -> Answer {
-        async let ready = outcome(at: base.appending(path: jellyfinReadinessPath))
+    /// slot now only counts when the backend's identity route names the server this session
+    /// belongs to. A server stored without an id (discovery tolerates one) has nothing to compare
+    /// against.
+    static func answer(
+        _ base: URL, backend: BackendKind, expectedServerID: String, fetch: Fetch = liveFetch
+    ) async -> Answer {
+        let readinessPath = readinessPath(for: backend)
+        async let ready = fetch(base.appending(path: readinessPath), timeout)
         var identity = Identity.matches
         var failure: String?
         if !expectedServerID.isEmpty {
-            let judged = judge(await outcome(at: base.appending(path: "System/Info/Public")),
-                               expectedServerID: expectedServerID)
+            let judged = judge(await fetch(base.appending(path: identityPath(for: backend)), timeout),
+                               backend: backend, expectedServerID: expectedServerID)
             identity = judged.0
             failure = judged.1
         }
-        if failure == nil, identity == .matches {
-            switch await ready {
-            case .failed(let reason): failure = "\(jellyfinReadinessPath) \(reason)"
-            case .answered(_, let response) where !answers(statusCode: response.statusCode):
-                failure = "\(jellyfinReadinessPath) HTTP \(response.statusCode)"
-            case .answered: break
-            }
+        if failure == nil, identity == .matches, let reason = readinessFailure(await ready, backend: backend) {
+            failure = "\(readinessPath) \(reason)"
         }
         noteProbeFailure(failure, host: base.host() ?? "?")
         return Answer(identity: identity, isReady: identity == .matches && failure == nil)
     }
 
     /// The identity half alone, with `timeout` instead of the route probe's two second cap.
-    static func identity(_ base: URL, expectedServerID: String, timeout: TimeInterval = identityPatience) async -> Identity {
+    static func identity(
+        _ base: URL, backend: BackendKind, expectedServerID: String,
+        timeout: TimeInterval = identityPatience, fetch: Fetch = liveFetch
+    ) async -> Identity {
         guard !expectedServerID.isEmpty else { return .matches }
         let judged = judge(
-            await outcome(at: base.appending(path: "System/Info/Public"), timeout: timeout),
-            expectedServerID: expectedServerID)
+            await fetch(base.appending(path: identityPath(for: backend)), timeout),
+            backend: backend, expectedServerID: expectedServerID)
         let identity = judged.0
         if let failure = judged.1 { LogTap.shared.note("[network] identity check of \(base.host() ?? "?") failed: \(failure)") }
         return identity
     }
 
-    private static func judge(_ outcome: ProbeOutcome, expectedServerID: String) -> (Identity, String?) {
+    /// Nil when the readiness answer means a session can run, else why not.
+    private static func readinessFailure(_ outcome: ProbeOutcome, backend: BackendKind) -> String? {
         switch outcome {
         case .failed(let reason):
-            return (.noAnswer, "System/Info/Public \(reason)")
+            return reason
+        case .answered(_, let response) where !answers(statusCode: response.statusCode):
+            return "HTTP \(response.statusCode)"
+        case .answered(let data, let response):
+            guard backend == .silo else { return nil }
+            guard (200...299).contains(response.statusCode) else { return "HTTP \(response.statusCode)" }
+            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            guard let major = object?["api_major"] as? Int else { return "no api_major" }
+            return major == 2 ? nil : "api_major \(major)"
+        }
+    }
+
+    private static func judge(_ outcome: ProbeOutcome, backend: BackendKind, expectedServerID: String) -> (Identity, String?) {
+        let path = identityPath(for: backend)
+        switch outcome {
+        case .failed(let reason):
+            return (.noAnswer, "\(path) \(reason)")
         case .answered(_, let response) where !(200...299).contains(response.statusCode):
-            return (.noAnswer, "System/Info/Public HTTP \(response.statusCode)")
-        case .answered(let data, _) where !identifies(data, as: expectedServerID):
-            return (.otherServer, "answers as server \(answeredID(data)), session expects \(expectedServerID.prefix(8))")
+            return (.noAnswer, "\(path) HTTP \(response.statusCode)")
+        case .answered(let data, _) where !identifies(data, as: expectedServerID, backend: backend):
+            return (.otherServer, "answers as server \(answeredID(data, backend: backend)), session expects \(expectedServerID.prefix(8))")
         case .answered:
             return (.matches, nil)
         }
@@ -221,22 +261,33 @@ enum ServerProbe {
         }
     }
 
-    private static func answeredID(_ body: Data) -> String {
+    private static func idKey(for backend: BackendKind) -> String {
+        switch backend {
+        case .jellyfin: "Id"
+        case .silo: "server_id"
+        }
+    }
+
+    private static func answeredID(_ body: Data, backend: BackendKind) -> String {
         let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
-        return (object?["Id"] as? String).map { String($0.prefix(8)) } ?? "(no Id)"
+        return (object?[idKey(for: backend)] as? String).map { String($0.prefix(8)) } ?? "(no \(idKey(for: backend)))"
     }
 
-    /// Whether a `System/Info/Public` body names this server. Jellyfin writes the id as 32 hex
-    /// digits; compared without case or dashes so a server that formats it as a UUID still matches.
-    static func identifies(_ body: Data, as expectedServerID: String) -> Bool {
+    /// Whether an identity body names this server. Jellyfin writes the id as 32 hex digits;
+    /// compared without case or dashes so a server that formats it as a UUID still matches. Silo's
+    /// `server_id` is a UUID, compared without case.
+    static func identifies(_ body: Data, as expectedServerID: String, backend: BackendKind = .jellyfin) -> Bool {
         guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
-              let id = object["Id"] as? String
+              let id = object[idKey(for: backend)] as? String
         else { return false }
-        return normalizedServerID(id) == normalizedServerID(expectedServerID)
+        return isSameServer(id, expectedServerID, backend: backend)
     }
 
-    nonisolated static func isSameServer(_ id: String, _ other: String) -> Bool {
-        normalizedServerID(id) == normalizedServerID(other)
+    nonisolated static func isSameServer(_ id: String, _ other: String, backend: BackendKind = .jellyfin) -> Bool {
+        switch backend {
+        case .jellyfin: normalizedServerID(id) == normalizedServerID(other)
+        case .silo: id.lowercased() == other.lowercased()
+        }
     }
 
     nonisolated private static func normalizedServerID(_ id: String) -> String {
@@ -258,7 +309,7 @@ enum ServerProbe {
     }
 
     /// Not an `Error`: the reason is a log line, never a viewer's.
-    private enum ProbeOutcome {
+    enum ProbeOutcome: Sendable {
         case answered(Data, HTTPURLResponse)
         case failed(String)
     }
