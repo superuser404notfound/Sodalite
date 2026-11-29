@@ -20,7 +20,7 @@ struct HomeUnreachableGenerationTests {
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { await pause(); return empty }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { await pause(); return empty }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { await pause(); return empty }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { await pause(); return [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { await pause(); return [] }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { await pause(); return [] }
         func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }

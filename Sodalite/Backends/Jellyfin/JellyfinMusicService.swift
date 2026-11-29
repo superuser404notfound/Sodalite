@@ -40,7 +40,7 @@ final class JellyfinMusicService: JellyfinMusicServiceProtocol {
         // is what was asked, so the query shape rides along.
         if response.items.isEmpty {
             LogTap.shared.note(
-                "[music] getAlbums empty: total=\(response.total ?? 0) query=\(Self.rendered(query))"
+                "[music] getAlbums empty: total=\(response.total.map(String.init) ?? "nil") query=\(Self.rendered(query))"
             )
         }
         return response.items

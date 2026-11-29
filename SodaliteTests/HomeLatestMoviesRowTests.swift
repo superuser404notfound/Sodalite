@@ -13,7 +13,7 @@ struct HomeLatestMoviesRowTests {
     final class RecordingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         struct LatestCall: Sendable, Equatable {
             let parentID: String?
-            let includeItemTypes: [ItemType]?
+            let kinds: [MediaKind]?
         }
 
         private let lock = NSLock()
@@ -35,10 +35,10 @@ struct HomeLatestMoviesRowTests {
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
-            lock.withLock { calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes)) }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
+            lock.withLock { calls.append(LatestCall(parentID: parentID, kinds: kinds)) }
             if latestDelay > .zero { try? await Task.sleep(for: latestDelay) }
-            guard includeItemTypes == [.movie] else { return [] }
+            guard kinds == [.movie] else { return [] }
             guard let parentID else { return aggregate }
             return latestByLibrary[parentID] ?? []
         }
@@ -100,7 +100,7 @@ struct HomeLatestMoviesRowTests {
 
         let row = vm.rows.first { $0.type == .latestMovies }
         #expect(row?.items.map(\.id) == ["m1"], "the row did not show the library's movies: \(service.latestCalls)")
-        #expect(!service.latestCalls.contains { $0.parentID == nil && $0.includeItemTypes == [.movie] },
+        #expect(!service.latestCalls.contains { $0.parentID == nil && $0.kinds == [.movie] },
                 "the row still asked the unscoped aggregate: \(service.latestCalls)")
     }
 
@@ -147,7 +147,7 @@ struct HomeLatestMoviesRowTests {
 
         let clock = ContinuousClock()
         let start = clock.now
-        let lists = await vm.latestLists(source: vm.sources[0], libraryIDs: ["a", "b", "c", "d"], includeItemTypes: [.movie], limit: 16)
+        let lists = await vm.latestLists(source: vm.sources[0], libraryIDs: ["a", "b", "c", "d"], kinds: [.movie], limit: 16)
         #expect(lists.map { $0.map(\.id) } == [["a"], ["b"], ["c"], ["d"]])
         #expect(clock.now - start < .milliseconds(700))
     }

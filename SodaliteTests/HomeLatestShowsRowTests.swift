@@ -18,7 +18,7 @@ struct HomeLatestShowsRowTests {
     final class RecordingService: JellyfinLibraryServiceProtocol, @unchecked Sendable {
         struct LatestCall: Sendable, Equatable {
             let parentID: String?
-            let includeItemTypes: [ItemType]?
+            let kinds: [MediaKind]?
             let limit: Int
         }
 
@@ -42,11 +42,11 @@ struct HomeLatestShowsRowTests {
             return libraries
         }
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             lock.withLock {
-                calls.append(LatestCall(parentID: parentID, includeItemTypes: includeItemTypes, limit: limit))
+                calls.append(LatestCall(parentID: parentID, kinds: kinds, limit: limit))
             }
-            guard parentID != nil, includeItemTypes == nil else { return [] }
+            guard parentID != nil, kinds == nil else { return [] }
             return showsLatest
         }
 
@@ -100,9 +100,9 @@ struct HomeLatestShowsRowTests {
         await vm.loadContent()
 
         let calls = service.latestCalls
-        #expect(calls.contains { $0.parentID == "lib-tv" && $0.includeItemTypes == nil },
+        #expect(calls.contains { $0.parentID == "lib-tv" && $0.kinds == nil },
                 "the row never scoped its Latest query to the shows library: \(calls)")
-        #expect(!calls.contains { $0.parentID == nil && $0.includeItemTypes == [.series, .episode] },
+        #expect(!calls.contains { $0.parentID == nil && $0.kinds == [.series, .episode] },
                 "the row fell back to the untyped aggregate while the library list was reachable: \(calls)")
     }
 
@@ -117,7 +117,7 @@ struct HomeLatestShowsRowTests {
 
         await vm.loadContent()
 
-        #expect(service.latestCalls.contains { $0.parentID == nil && $0.includeItemTypes == [.series, .episode] },
+        #expect(service.latestCalls.contains { $0.parentID == nil && $0.kinds == [.series, .episode] },
                 "no aggregate query went out for a server with no shows library: \(service.latestCalls)")
     }
 

@@ -104,7 +104,7 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
             tmdbID: tmdbID,
             tvdbID: nil,
             imdbID: nil,
-            includeItemTypes: [.movie, .series],
+            kinds: [.movie, .series],
             searchTerm: searchTerm
         )
     }
@@ -114,7 +114,7 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
         tmdbID: Int?,
         tvdbID: Int?,
         imdbID: String?,
-        includeItemTypes: [ItemType],
+        kinds: [MediaKind],
         searchTerm: String?
     ) async throws -> MediaItem? {
         var values: [String] = []
@@ -125,7 +125,7 @@ final class JellyfinItemService: JellyfinItemServiceProtocol {
 
         // Jellyfin has NO server-side provider-id filter (AnyProviderIdEquals is an Emby parameter; Jellyfin drops unknown query items silently). A narrow title search is the only way to get the right item into the candidate set, and every candidate is verified against the ids below, so a miss returns nil instead of an arbitrary item.
         let query = ItemQuery(
-            includeItemTypes: includeItemTypes,
+            includeItemTypes: kinds.map(ItemType.init),
             limit: searchTerm == nil ? nil : candidateLimit,
             searchTerm: searchTerm,
             fields: ItemFields.minimal.adding(.providerIDs)

@@ -61,4 +61,15 @@ final class CursorGridPager {
         hasMore = page.nextCursor != nil && !page.items.isEmpty
         return page.items
     }
+
+    /// The next page that still shows something after `filter`. A page the filter empties
+    /// completely would otherwise end the grid, because nothing new reaches the bottom row that
+    /// asks for the next one.
+    func nextVisiblePage(filter: ([MediaItem]) -> [MediaItem]) async throws -> [MediaItem] {
+        var visible = filter(try await nextPage())
+        while visible.isEmpty, hasMore {
+            visible = filter(try await nextPage())
+        }
+        return visible
+    }
 }

@@ -45,7 +45,7 @@ struct ReplacedMovieRecoveryTests {
             tmdbID: Int?,
             tvdbID: Int?,
             imdbID: String?,
-            includeItemTypes: [ItemType],
+            kinds: [MediaKind],
             searchTerm: String?
         ) async throws -> MediaItem? {
             guard tmdbID != nil || tvdbID != nil || imdbID != nil else { return nil }

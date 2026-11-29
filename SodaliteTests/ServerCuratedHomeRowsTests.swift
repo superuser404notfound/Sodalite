@@ -14,7 +14,7 @@ struct ServerCuratedHomeRowsTests {
         var upcoming: [MediaItem] = []
         var itemQueries: [MediaQuery] = []
 
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             latest
         }
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {

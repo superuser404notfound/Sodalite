@@ -10,7 +10,7 @@ struct CombinedHomeFanOutTests {
         var libraries: [MediaLibrary] = []
         var delay: Duration = .zero
         var fail: Error?
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             if delay > .zero { try await Task.sleep(for: delay) }
             if let fail { throw fail }
             return latest

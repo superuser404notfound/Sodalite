@@ -80,7 +80,7 @@ struct DetailViewModelUserStateTests {
         func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
         func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
         func findByProviderIDs(
-            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?
+            userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?
         ) async throws -> MediaItem? { nil }
         func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
         func deleteItem(itemID: String) async throws {}
@@ -97,7 +97,7 @@ struct DetailViewModelUserStateTests {
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
         func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw Failure() }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
         func getStudios(userID: String) async throws -> [NamedItem] { [] }
     }
@@ -231,7 +231,7 @@ struct DetailViewModelUserStateTests {
             func clearPlaybackPosition(userID: String, itemID: String) async throws {}
             func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw Failure() }
             func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
-            func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> MediaItem? { nil }
+            func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { nil }
             func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
             func deleteItem(itemID: String) async throws {}
         }

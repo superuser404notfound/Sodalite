@@ -24,7 +24,7 @@ struct CursorPagingTests {
             return Page(items: items, total: nil, nextCursor: page.next)
         }
         func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
         func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
         func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
         func getGenres(userID: String) async throws -> [NamedItem] { [] }
@@ -72,6 +72,25 @@ struct CursorPagingTests {
         #expect(backend.cursorLibrary.requests == [.cursor(nil, limit: 2), .cursor("p2", limit: 2), .cursor("p3", limit: 2)])
         #expect(!pager.hasMore)
         #expect(!LibraryGridPaging.showsRail(mode: mode, capabilities: backend.capabilities, sortKey: .title, total: loaded.count))
+    }
+
+    @Test func aPageTheFilterEmptiesDoesNotEndTheGrid() async throws {
+        let backend = CursorBackend()
+        let pager = CursorGridPager(library: backend.library, userID: "u", query: gridQuery)
+        let hidesFirstTwoPages: ([MediaItem]) -> [MediaItem] = { $0.filter { $0.id == "e" } }
+        let visible = try await pager.nextVisiblePage(filter: hidesFirstTwoPages)
+        #expect(visible.map(\.id) == ["e"])
+        #expect(backend.cursorLibrary.requests.count == 3)
+        #expect(!pager.hasMore)
+    }
+
+    @Test func aFilteredPagerStopsAtTheEndOfTheList() async throws {
+        let backend = CursorBackend()
+        let pager = CursorGridPager(library: backend.library, userID: "u", query: gridQuery)
+        let visible = try await pager.nextVisiblePage(filter: { _ in [] })
+        #expect(visible.isEmpty)
+        #expect(backend.cursorLibrary.requests.count == 3)
+        #expect(!pager.hasMore)
     }
 
     @Test func jellyfinGridStillUsesSparseMode() {

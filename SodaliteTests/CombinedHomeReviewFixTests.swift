@@ -17,7 +17,7 @@ struct CombinedHomeReviewFixTests {
             if librariesFail { throw URLError(.timedOut) }
             return libraries
         }
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             latestCalls += 1
             return latest
         }

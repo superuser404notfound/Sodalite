@@ -214,7 +214,7 @@ struct PersonLibraryTests {
             return Page<MediaItem>(items: items, total: items.count)
         }
         func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { nil }
-        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> MediaItem? { nil }
+        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { nil }
         func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] {
             personSearches.append(name)
             if throwOnPersonSearch { throw Boom() }

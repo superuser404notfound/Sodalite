@@ -833,13 +833,13 @@ struct FilteredGridView: View {
     private func loadFacets() async {
         facetsLoading = true
         defer { facetsLoading = false }
-        let scope = FacetScope(query: query)
+        let facetQuery = query
         if isMerged, let sources {
             var answers: [(serverID: String, facets: ServerFacets)] = []
             await withTaskGroup(of: (Int, ServerFacets?).self) { group in
                 for (index, source) in sources.enumerated() {
                     let run: @MainActor @Sendable () async -> ServerFacets? = {
-                        try? await source.libraryService.getFilterFacets(userID: source.userID, scope: scope)
+                        try? await source.libraryService.getFilterFacets(userID: source.userID, query: facetQuery)
                     }
                     let isActive = source.isActive
                     group.addTask {
@@ -856,7 +856,7 @@ struct FilteredGridView: View {
             return
         }
         guard let userID = sessionUserID,
-              let answer = try? await session.backend.library.getFilterFacets(userID: userID, scope: scope)
+              let answer = try? await session.backend.library.getFilterFacets(userID: userID, query: facetQuery)
         else { return }
         facets = LibraryFacets.merge([(serverKey, answer)])
     }
@@ -1120,11 +1120,11 @@ struct FilteredGridView: View {
         let pager = CursorGridPager(library: session.backend.library, userID: userID, query: narrowed)
         cursorPager = pager
         do {
-            let first = try await pager.nextPage()
+            let first = try await pager.nextVisiblePage(filter: browsable)
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = false
             didPaginate = false
-            items = browsable(first)
+            items = first
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = items.isEmpty
@@ -1135,9 +1135,9 @@ struct FilteredGridView: View {
     private func loadNextCursorPage() async {
         guard let pager = cursorPager else { return }
         let generation = loadGeneration
-        guard let next = try? await pager.nextPage(),
+        guard let next = try? await pager.nextVisiblePage(filter: browsable),
               !Task.isCancelled, generation == loadGeneration, pager === cursorPager else { return }
-        items += browsable(next)
+        items += next
         didPaginate = true
     }
 

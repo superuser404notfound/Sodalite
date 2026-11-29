@@ -8,7 +8,7 @@ struct HomeSourceRowTests {
         var userIDs: [String] = []
         var latest: [MediaItem] = []
         var fail: Error?
-        func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
             userIDs.append(userID)
             if let fail { throw fail }
             return latest

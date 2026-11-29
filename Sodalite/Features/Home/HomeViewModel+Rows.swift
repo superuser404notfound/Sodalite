@@ -58,15 +58,15 @@ extension HomeViewModel {
     /// off and answer `[]` for every library while `/Items` still lists them. On Jellyfin an empty
     /// Latest means an empty library, so the second read costs one request there and finds nothing.
     func latestInLibrary(
-        source: HomeSource, libraryID: String, includeItemTypes: [ItemType]?, limit: Int
+        source: HomeSource, libraryID: String, kinds: [MediaKind]?, limit: Int
     ) async throws -> [MediaItem] {
         let latest = try await source.libraryService.getLatestMedia(
-            userID: source.userID, parentID: libraryID, includeItemTypes: includeItemTypes, limit: limit
+            userID: source.userID, parentID: libraryID, kinds: kinds, limit: limit
         )
         guard latest.isEmpty else { return latest }
         let query = MediaQuery(
             parent: libraryID,
-            kinds: includeItemTypes?.map(MediaKind.init),
+            kinds: kinds,
             sort: [.dateAdded],
             direction: .descending,
             page: .first(limit),
@@ -79,12 +79,12 @@ extension HomeViewModel {
     /// round trip per library, or two for a library whose Latest answers empty). A failed library
     /// contributes an empty list.
     func latestLists(
-        source: HomeSource, libraryIDs: [String], includeItemTypes: [ItemType]?, limit: Int
+        source: HomeSource, libraryIDs: [String], kinds: [MediaKind]?, limit: Int
     ) async -> [[MediaItem]] {
         let tasks = libraryIDs.map { id in
             Task { @MainActor in
                 (try? await self.latestInLibrary(
-                    source: source, libraryID: id, includeItemTypes: includeItemTypes, limit: limit
+                    source: source, libraryID: id, kinds: kinds, limit: limit
                 )) ?? []
             }
         }
@@ -170,13 +170,13 @@ extension HomeViewModel {
                     items = try await source.libraryService.getLatestMedia(
                         userID: source.userID,
                         parentID: nil,
-                        includeItemTypes: [.movie],
+                        kinds: [.movie],
                         limit: 16
                     )
                     hasMore = items.count >= 16
                 } else {
                     let lists = await latestLists(
-                        source: source, libraryIDs: movieLibraries.map(\.id), includeItemTypes: [.movie], limit: 16
+                        source: source, libraryIDs: movieLibraries.map(\.id), kinds: [.movie], limit: 16
                     )
                     let merged = HomeMerger.merge(lists, type: .latestMovies, mergedContinueWatching: false, limit: .max)
                     items = Array(merged.prefix(16))
@@ -207,7 +207,7 @@ extension HomeViewModel {
                     let latest = try await source.libraryService.getLatestMedia(
                         userID: source.userID,
                         parentID: nil,
-                        includeItemTypes: [.series, .episode],
+                        kinds: [.series, .episode],
                         limit: 64
                     )
                     let folded = await foldIntoSeries(latest, source: source)
@@ -215,7 +215,7 @@ extension HomeViewModel {
                     hasMore = latest.count >= 64 || folded.count > items.count
                 } else {
                     let lists = await latestLists(
-                        source: source, libraryIDs: showLibraries.map(\.id), includeItemTypes: nil, limit: 16
+                        source: source, libraryIDs: showLibraries.map(\.id), kinds: nil, limit: 16
                     )
                     var merged: [MediaItem] = []
                     let deepest = lists.map(\.count).max() ?? 0
@@ -379,7 +379,7 @@ extension HomeViewModel {
                 }
                 // Over-fetch + post-fold cap (latestShows rationale): the fold can dedupe a series against its own episodes, shrinking the row below 16.
                 let latest = try await latestInLibrary(
-                    source: source, libraryID: libraryID, includeItemTypes: nil, limit: 24
+                    source: source, libraryID: libraryID, kinds: nil, limit: 24
                 )
                 let folded = await foldIntoSeries(latest, source: source)
                 items = Array(folded.prefix(16))

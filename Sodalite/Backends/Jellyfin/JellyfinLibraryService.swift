@@ -5,11 +5,12 @@ protocol JellyfinLibraryServiceProtocol: Sendable {
     func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem>
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem>
     func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem>
-    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem]
+    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem]
     func getGenres(userID: String) async throws -> [NamedItem]
     func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem]
-    /// What a library grid's filter menu lists for that grid's own library (Sodalite#252).
-    func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets
+    /// What a library grid's filter menu lists for that grid's own library (Sodalite#252). Only the
+    /// query's parent, kinds and recursion count.
+    func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets
 }
 
 extension JellyfinLibraryServiceProtocol {
@@ -17,7 +18,7 @@ extension JellyfinLibraryServiceProtocol {
     func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
 
     /// Test doubles that never open a filter menu list nothing, so the menu shows its fixed groups.
-    func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets { ServerFacets() }
+    func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets { ServerFacets() }
 
     /// Ordinary Next Up (non-Home callers); rewatching is a Home-row-only opt-in, defaulted off here.
     func getNextUp(userID: String, seriesID: String?, limit: Int) async throws -> Page<MediaItem> {
@@ -117,12 +118,12 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
         return next.map(EmbyNextUp.dropInProgress)?.items.first
     }
 
-    func getLatestMedia(userID: String, parentID: String?, includeItemTypes: [ItemType]?, limit: Int) async throws -> [MediaItem] {
+    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
         let response: LossyJellyfinItems = try await client.request(
             endpoint: JellyfinEndpoint.latestMedia(
                 userID: userID,
                 parentID: parentID,
-                includeItemTypes: includeItemTypes,
+                includeItemTypes: kinds?.map(ItemType.init),
                 limit: limit
             ),
             responseType: LossyJellyfinItems.self
@@ -141,7 +142,8 @@ final class JellyfinLibraryService: JellyfinLibraryServiceProtocol {
     /// legacy `/Items/Filters`, genre ids and the languages from `/Items/Filters2`, studios from
     /// `/Studios`. Only the first one has to answer; without `Filters2` the language groups stay
     /// hidden and genres go out by name.
-    func getFilterFacets(userID: String, scope: FacetScope) async throws -> ServerFacets {
+    func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets {
+        let scope = FacetScope(query: query)
         if client.serverKind == .emby { return try await embyFilterFacets(userID: userID, scope: scope) }
         async let legacy = client.request(
             endpoint: JellyfinEndpoint.itemFilters(userID: userID, scope: scope),

@@ -14,7 +14,7 @@ protocol MovieCatalogQuerying: Sendable {
         tmdbID: Int?,
         tvdbID: Int?,
         imdbID: String?,
-        includeItemTypes: [ItemType],
+        kinds: [MediaKind],
         searchTerm: String?
     ) async throws -> MediaItem?
 }
@@ -60,7 +60,7 @@ struct ReplacedMovieResolver: Sendable {
             tmdbID: stale.tmdbID,
             tvdbID: stale.tvdbID,
             imdbID: stale.imdbID,
-            includeItemTypes: [.movie],
+            kinds: [.movie],
             searchTerm: stale.name
         )
     }

@@ -63,7 +63,7 @@ enum ServerTwins {
         let others = sources.filter { $0.serverID != own }
         guard !others.isEmpty else { return [] }
         let tmdb = item.tmdbID, tvdb = item.tvdbID, imdb = item.imdbID
-        let type = ItemType(item.kind)
+        let kind = item.kind
         let terms = searchTerms(for: item)
 
         var found: [Int: MediaItem] = [:]
@@ -75,7 +75,7 @@ enum ServerTwins {
                         for term in terms where hit == nil {
                             hit = try? await source.itemService.findByProviderIDs(
                                 userID: source.userID, tmdbID: tmdb, tvdbID: tvdb, imdbID: imdb,
-                                includeItemTypes: [type], searchTerm: term
+                                kinds: [kind], searchTerm: term
                             )
                         }
                         guard let hit else { return nil }

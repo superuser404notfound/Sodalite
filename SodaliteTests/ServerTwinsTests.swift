@@ -27,7 +27,7 @@ struct ServerTwinsTests {
         var stalls = false
         var searches: [String] = []
 
-        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, includeItemTypes: [ItemType], searchTerm: String?) async throws -> MediaItem? {
+        func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? {
             searches.append(searchTerm ?? "")
             if stalls { try await Task.sleep(for: .seconds(30)) }
             return searchTerm.flatMap { hits[$0] }

@@ -125,7 +125,7 @@ struct EmbyLiveServerTests {
         let libraries = try await JellyfinLibraryService(client: client).getLibraries(userID: userID)
         let movies = try #require(libraries.first { $0.collectionType == "movies" })
         let facets = try await JellyfinLibraryService(client: client).getFilterFacets(
-            userID: userID, scope: FacetScope(parentID: movies.id, includeItemTypes: [.movie]))
+            userID: userID, query: MediaQuery(parent: movies.id, kinds: [.movie], fields: .minimal))
         #expect(!facets.audioLanguages.isEmpty)
         #expect(!facets.years.isEmpty)
     }
