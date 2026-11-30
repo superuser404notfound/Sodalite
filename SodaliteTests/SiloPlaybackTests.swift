@@ -434,7 +434,7 @@ struct SiloPlaybackTests {
     @Test func endedSessionAnswersReadAsDomainErrors() async throws {
         for (status, code, expected) in [
             (410, "playback_session_paused_timeout", PlaybackSessionEnded.expired),
-            (404, "not_found", .ended(message: nil)),
+            (404, "not_found", .lost),
             (410, "playback_session_ended", .ended(message: "An administrator ended this session.")),
         ] {
             let (_, playback, _) = backend { method, path, attempt in
@@ -772,6 +772,116 @@ struct SessionOpeningPlayerTests {
         vm.stopPlayback()
     }
 
+    /// A 404 is a session the server lost (a restart, an idle expiry while the reports were held).
+    /// Silo's protocol recovers it with one new attempt at the saved position, without a notice.
+    @Test func expiredSessionReopensAtPosition() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        var closed = false
+        vm.onServerEndedPlayback = { _ in closed = true }
+        backend.progressError = .lost
+
+        await vm.reportProgress()
+        await waitFor { backend.opens.count == 2 }
+        #expect(backend.opens.count == 2)
+        #expect(backend.opens.last?.startPosition == .seconds(1234))
+        #expect(!closed)
+        #expect(vm.serverEndedNotice == nil)
+        #expect(!vm.didStopPlayback)
+        vm.stopPlayback()
+    }
+
+    /// A paused viewer stays paused on the recovered session.
+    @Test func lostSessionWhilePausedReopensPaused() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        vm.isPlaying = false
+        backend.progressError = .lost
+        await vm.reportProgress()
+        #expect(vm.pausesAfterReopen)
+        await waitFor { backend.opens.count == 2 }
+        #expect(backend.opens.last?.startPosition == .seconds(1234))
+        vm.stopPlayback()
+    }
+
+    /// One attempt: a recovery whose new session cannot open leaves with the notice.
+    @Test func lostSessionReopenThatCannotOpenLeaves() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        var closedWith: String?
+        vm.onServerEndedPlayback = { closedWith = $0 }
+        backend.progressError = .lost
+        backend.refusesOpensAfter = 1
+
+        await vm.reportProgress()
+        await waitFor { closedWith != nil }
+        #expect(closedWith == PlayerViewModel.serverEndedDefaultNotice)
+        #expect(backend.opens.count == 2, "one new attempt, not a loop")
+        #expect(vm.didStopPlayback)
+    }
+
+    @Test func staleSession404IsIgnored() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        backend.progressError = .lost
+        backend.holdsProgress = true
+        let report = Task { await vm.reportProgress() }
+        await waitFor { backend.progressCalls == 1 }
+        vm.resetSessionState(.sameItemReload)
+        vm.playSessionID = "session-9"
+        backend.holdsProgress = false
+        await report.value
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(backend.opens.count == 1, "no reopen for a session that was already replaced")
+        #expect(!vm.recoversLostSession)
+        vm.stopPlayback()
+    }
+
+    /// N-2: under a remux that starts 1800 s in, the bar, the labels, the next-episode window and a
+    /// scrub all read item time.
+    @Test func remuxClockFeedsEveryConsumerInItemTime() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        vm.isPlaying = true
+        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
+
+        vm.applyClockTick(streamTime: 900)
+        #expect(vm.playbackTime == 2700)
+        #expect(abs(vm.progress - 0.5) < 0.001)
+        #expect(vm.currentTime == vm.formatSeconds(2700))
+        #expect(vm.remainingTime == "-" + vm.formatSeconds(2700))
+        #expect(vm.remainingSeconds == 2700)
+        #expect(vm.currentPosition == .seconds(2700), "reports carry the origin")
+
+        // A small nudge forward starts from item time, so it lands past the origin, not before it.
+        vm.seekJump(seconds: 10)
+        vm.commitScrub()
+        await waitFor { backend.opens.count == 2 }
+        let target = try #require(backend.opens.last?.startPosition).inSeconds
+        #expect(abs(target - 2710) < 1)
+        vm.stopPlayback()
+    }
+
+    @Test func remuxNextEpisodeWindowReadsItemTime() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        vm.isPlaying = true
+        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
+        vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
+
+        vm.applyClockTick(streamTime: 3000)
+        #expect(!vm.showNextEpisodeOverlay, "item 4800 s of 5400: outside the end window")
+        vm.applyClockTick(streamTime: 5400 - 1800 - 20)
+        #expect(vm.remainingSeconds == 20)
+        #expect(vm.showNextEpisodeOverlay, "20 s before the item's end")
+        vm.stopPlayback()
+    }
+
     /// I-4: a copy remux started at the resume point. The engine starts at the plan's player start,
     /// and a seek before the stream's start, or past what it has produced, opens a new stream there.
     @Test func remuxStartedMidFileSeeksThroughItsTimeline() async throws {
@@ -818,6 +928,8 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     private var _released: [String] = []
     var holdsOpen = false
     var holdsProgress = false
+    /// Opens past this many throw, the way a server that cannot plan answers.
+    var refusesOpensAfter: Int?
     var subtitlesAsSidecars = false
     var progressError: PlaybackSessionEnded?
     private var _progressCalls = 0
@@ -838,6 +950,7 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
 
     func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute {
         let number = lock.withLock { _opens.append(options); return _opens.count }
+        if let refusesOpensAfter, number > refusesOpensAfter { throw RouteOpenError.noRoute }
         while holdsOpen { try? await Task.sleep(for: .milliseconds(10)) }
         return PlaybackRoute(url: URL(string: "http://127.0.0.1:9/stream/\(number)")!,
                              method: subtitlesAsSidecars ? .directStream : .directPlay,

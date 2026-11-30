@@ -276,6 +276,8 @@ extension PlayerViewModel {
         currentPlaybackSession = nil
         streamTimeline = nil
         routeSubtitleMethod = nil
+        recoversLostSession = false
+        pausesAfterReopen = false
         guard case .itemSwitch(let newItem) = scope else { return }
 
         item = newItem

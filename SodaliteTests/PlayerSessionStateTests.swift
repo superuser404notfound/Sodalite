@@ -75,6 +75,8 @@ struct PlayerSessionStateTests {
         vm.pictureAreaScanState = .finished
         vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
         vm.routeSubtitleMethod = .transcode
+        vm.recoversLostSession = true
+        vm.pausesAfterReopen = true
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
 
@@ -113,6 +115,8 @@ struct PlayerSessionStateTests {
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.streamTimeline == nil)
         #expect(vm.routeSubtitleMethod == nil)
+        #expect(!vm.recoversLostSession)
+        #expect(!vm.pausesAfterReopen)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.

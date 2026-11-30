@@ -119,29 +119,50 @@ extension PlayerViewModel {
         }
     }
 
-    /// The server answered a report with "this session is over". Silo ends a session paused longer
-    /// than its limit (15 minutes by default). Its protocol has a client that lists
-    /// `paused_timeout_v1` leave playback with its own notice and never start a fresh session at the
-    /// same position, so the player stops at once (which also leaves PiP, the lock screen and Control
-    /// Center nothing dead to resume) and the host closes with the notice. The server kept the resume
-    /// point, so Resume continues there. An administrator's end says the server's own words.
+    /// The server answered a report with "this session is over".
+    ///
+    /// A session the server lost (a restart, an idle expiry after the reports were held in the
+    /// background) is recovered the way Silo's protocol has a client do it: one new attempt at the
+    /// current position, through the reopen a rung switch takes, paused again if the viewer was
+    /// paused. If that reopen fails, the player leaves with the notice below.
+    ///
+    /// The two ends are left. Silo ends a session paused longer than its limit (15 minutes by
+    /// default), and its protocol has a client that lists `paused_timeout_v1` leave playback with its
+    /// own notice and never start a fresh session at the same position; the player stops at once (so
+    /// PiP, the lock screen and Control Center have nothing dead to resume) and the host closes with
+    /// the notice. The server kept the resume point, so Resume continues there. An administrator's end
+    /// says the server's own words.
     func serverEndedSession(_ ended: PlaybackSessionEnded, session: PlaybackSession) {
         guard !isTearingDown, !isLiveSession, serverEndedNotice == nil else { return }
         guard session === currentPlaybackSession else {
             LogTap.shared.note("[Session] a replaced session was gone on the server; the current one plays on")
             return
         }
-        let notice: String
         switch ended {
+        case .lost:
+            LogTap.shared.note("[Session] the server lost the session at \(String(format: "%.1f", playbackTime))s, "
+                               + "starting a new one there")
+            let wasPlaying = isPlaying
+            reopenServerSession(log: "[Session] reopen after the server lost the session", quality: nil,
+                                audioStreamIndex: playingJellyfinAudioStreamIndex)
+            // Set after the reopen: its session reset would clear them. The load runs in a task.
+            recoversLostSession = true
+            pausesAfterReopen = !wasPlaying
         case .expired:
-            notice = String(localized: "player.notice.pausedTooLong",
-                            defaultValue: "Paused too long, so the server ended playback.")
+            leavePlayback(notice: String(localized: "player.notice.pausedTooLong",
+                                         defaultValue: "Paused too long, so the server ended playback."))
         case .ended(let message):
             let trimmed = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            notice = trimmed.isEmpty
-                ? String(localized: "player.notice.serverEnded", defaultValue: "The server ended playback.")
-                : trimmed
+            leavePlayback(notice: trimmed.isEmpty ? Self.serverEndedDefaultNotice : trimmed)
         }
+    }
+
+    static var serverEndedDefaultNotice: String {
+        String(localized: "player.notice.serverEnded", defaultValue: "The server ended playback.")
+    }
+
+    /// Stops the player and hands the host its notice to close with.
+    func leavePlayback(notice: String) {
         LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
         serverEndedNotice = notice
         stopPlayback()

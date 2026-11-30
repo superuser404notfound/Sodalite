@@ -979,6 +979,10 @@ final class PlayerViewModel {
     /// The host's close for a session the server ended, with the notice to show where the player was
     /// opened from. The Mac player watches `serverEndedNotice` instead.
     @ObservationIgnored var onServerEndedPlayback: ((String) -> Void)?
+    /// A reopen after the server lost the session is under way; if it fails, the player leaves.
+    @ObservationIgnored var recoversLostSession = false
+    /// The viewer was paused when the server lost the session: the reopened one pauses on its first frame.
+    @ObservationIgnored var pausesAfterReopen = false
     /// The route's stream when its zero is not the item's (a copy remux started at a resume point).
     /// The clock, the reports and every seek go through it, so the rest of the player stays in item time.
     @ObservationIgnored var streamTimeline: StreamTimeline?
@@ -1722,6 +1726,11 @@ final class PlayerViewModel {
 
             hostLoadActive = false
             isPlaying = true
+            if pausesAfterReopen {
+                pausesAfterReopen = false
+                player.pause()
+                isPlaying = false
+            }
 
             startObserving()
             // Cover fetch is async post-load; engine writes externalMetadata to the live item and the session republishes.
@@ -1748,6 +1757,14 @@ final class PlayerViewModel {
             // here would clobber it. Still release any tuner THIS load opened.
             releaseLiveTunerIfNeeded()
         } catch {
+            // The one new attempt after the server lost the session could not open: leave, as for an end.
+            if recoversLostSession, !isLiveSession {
+                recoversLostSession = false
+                pausesAfterReopen = false
+                hostLoadActive = false
+                leavePlayback(notice: Self.serverEndedDefaultNotice)
+                return
+            }
             // Release the tuner if a live load opened one before failing. No-op for VOD.
             releaseLiveTunerIfNeeded()
             // The engine classifies its own failures and assigns `errorInfo` before the state that carries
@@ -1899,6 +1916,8 @@ final class PlayerViewModel {
         if let session = route.session { playSessionID = session.rawValue }
         activePlayMethod = route.method
         streamTimeline = route.timeline
+        // The recovery's new session is open; a load that fails from here is an ordinary failure.
+        recoversLostSession = false
         routeSubtitleMethod = route.subtitlesAsSidecars && route.method != .transcode ? .transcode : nil
         #if DEBUG
         print("[PlayerViewModel] Using \(route.method.label)")
@@ -2364,107 +2383,16 @@ final class PlayerViewModel {
 
         player.clock.$currentTime
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] time in
-                guard let self else { return }
-                self.playbackTime = Self.itemSeconds(streamSeconds: time, timeline: self.streamTimeline)
-                self.closeSkipBackSubtitlesIfReached(time: self.playbackTime)
-                // Backstop for the volume KVO, which needs an active audio session to fire and the
-                // native path deliberately does not activate one. A float read per tick, and only
-                // while the window is open.
-                if self.systemCaptionWindow != nil, let volume = Self.systemOutputVolume {
-                    self.closeSystemCaptionWindowIfAudible(volume: volume)
-                }
-                // Intro/outro/recap markers are absolute source-timeline values; currentTime is the AVPlayer
-                // clock (source - playlistShiftSeconds on native HLS), so compare against sourceTime.
-                self.updateSkipSegmentVisibility(time: self.itemSourceTime)
-                self.updateOutroAutoSkip(time: self.itemSourceTime)
-                let dur = self.effectiveDuration
-                let remaining = dur - time
-
-                // Detect backward movement (scrub-back) and reset the next-episode overlay; > 1s tolerates
-                // AVPlayer jitter. The forward-trigger below re-fires naturally on the next tick.
-                let movedBackward = time + 1.0 < self.lastPlaybackTimeForNextEpisode
-                self.lastPlaybackTimeForNextEpisode = time
-                if movedBackward, self.showNextEpisodeOverlay {
-                    self.resetNextEpisodeOverlayState()
-                }
-
-                // outro.startSeconds is an absolute source-timeline marker, so the window reads
-                // sourceTime; `remaining` is on the AVPlayer clock.
-                let insideEndWindow = NextEpisodePolicy.isInsideTriggerWindow(
-                    outroStartSeconds: self.outroSegment?.startSeconds,
-                    sourceTime: self.player.sourceTime,
-                    remainingSeconds: remaining
-                )
-                // A dismissed overlay is cancelled for THIS pass through the end window, not for the
-                // session: scrubbing back out of the window releases the latch, so playing forward
-                // again re-shows the overlay and re-arms auto-advance. Without this the latch survived
-                // until the next episode switch, i.e. never within the current one.
-                if self.nextEpisodeCancelled, !insideEndWindow {
-                    self.nextEpisodeCancelled = false
-                }
-                // Same scope for the softer latch: the card comes back on the next pass through the
-                // window, it just stays gone for this one.
-                if self.nextEpisodeOverlayDismissed, !insideEndWindow {
-                    self.nextEpisodeOverlayDismissed = false
-                }
-
-                // AetherEngine#551: armed outside the overlay's own conditions on purpose. A viewer
-                // who dismissed the card, or cancelled the countdown, can still press Play next, and
-                // the warm is what makes that cheap.
-                if dur > 0, remaining > 0 {
-                    self.warmSuccessorIfDue(remainingSeconds: remaining)
-                }
-                if self.nextEpisode != nil && !self.nextEpisodeCancelled && self.preferences.showNextEpisodeCard
-                    && !self.nextEpisodeOverlayDismissed && dur > 0 && remaining > 0 {
-                    // The card opens at the outro marker, or 30s from the end without one. WHERE the
-                    // countdown then sits is the user's call (Sodalite#133): anchored to the credits it
-                    // arms with the card and cuts whatever is left of them, anchored to the end it stays
-                    // unarmed, so the card sits ringless until the ring can reach zero on the last frame.
-                    if insideEndWindow, !self.showNextEpisodeOverlay {
-                        self.showNextEpisodeOverlay = true
-                    }
-                    if insideEndWindow, self.nextEpisodeTimer == nil, self.showNextEpisodeOverlay,
-                       let start = NextEpisodePolicy.countdownStart(
-                        anchor: NextEpisodePolicy.effectiveAnchor(
-                            preferred: self.preferences.nextEpisodeCountdownAnchor,
-                            hasOutroMarker: self.outroSegment != nil),
-                        lengthSeconds: self.preferences.nextEpisodeCountdownLength,
-                        remainingSeconds: remaining
-                       ) {
-                        self.startNextEpisodeCountdown(from: start)
-                    }
-                }
-                // Time labels track the live playhead even while scrubbing (playback keeps running); the
-                // scrub target previews separately in the scrub bubble (`scrubTime`). Labels are second-
-                // resolution, so only re-format/re-publish when the whole second changes (clock is 10 Hz).
-                let whole = Int(max(0, time))
-                if whole != self.lastDisplayedSecond {
-                    self.lastDisplayedSecond = whole
-                    self.currentTime = self.formatSeconds(time)
-                    let rem = dur - time
-                    self.remainingTime = rem > 0 ? "-\(self.formatSeconds(rem))" : "-00:00"
-                    self.remainingSampledAt = Date()
-                    self.remainingSeconds = max(0, rem)
-                }
-                // The progress bar must NOT follow the live clock during a scrub (would fight scrubProgress).
-                guard !self.isScrubbing else { return }
-                // Live owns `progress` via the DVR baseline in observeLiveEdge (live duration is 0). Leave VOD untouched.
-                if !self.isLiveSession {
-                    self.progress = dur > 0 ? Float(time / dur) : 0
-                }
-                // No preview frame is warmed at the playhead during playback: without server trickplay
-                // every warm is a second decode beside the player, and on an A10X that decoder failed
-                // the player's own frames (VT -12909, frozen picture, a 4K title ending early). The
-                // first scrub frame comes from scrub-start prewarm() and update(fraction:).
-            }
+            .sink { [weak self] time in self?.applyClockTick(streamTime: time) }
             .store(in: &cancellables)
 
         player.$duration
             .receive(on: DispatchQueue.main)
             .sink { [weak self] dur in
                 guard let self else { return }
-                self.totalTime = dur > 0 ? self.formatSeconds(dur) : "00:00"
+                // A growing remux reports only its produced part; the item's length is the total.
+                let total = self.streamTimeline == nil ? dur : self.effectiveDuration
+                self.totalTime = total > 0 ? self.formatSeconds(total) : "00:00"
                 // remainingTime is gated on the whole-second change in the clock sink; force a refresh
                 // on the next tick so a late-resolving duration updates the label without a ~1s lag.
                 self.lastDisplayedSecond = -1
@@ -3300,6 +3228,106 @@ final class PlayerViewModel {
             if isPictureChoiceEnabled(rows[next]) { return next }
             i = next
         }
+    }
+
+    /// One tick of the engine clock, in stream seconds.
+    func applyClockTick(streamTime: Double) {
+        // The one place engine time becomes item time. A copy remux started mid-file shows the item
+        // from `streamTimeline.origin` on, so everything below (bar, labels, next-episode window,
+        // the reports through `playbackTime`) reads origin + stream time. The sidecar cues the engine
+        // draws still run on its own stream clock; that origin belongs in the engine (follow-up).
+        let time = Self.itemSeconds(streamSeconds: streamTime, timeline: self.streamTimeline)
+        self.playbackTime = time
+        self.closeSkipBackSubtitlesIfReached(time: time)
+        // Backstop for the volume KVO, which needs an active audio session to fire and the
+        // native path deliberately does not activate one. A float read per tick, and only
+        // while the window is open.
+        if self.systemCaptionWindow != nil, let volume = Self.systemOutputVolume {
+            self.closeSystemCaptionWindowIfAudible(volume: volume)
+        }
+        // Intro/outro/recap markers are absolute source-timeline values; currentTime is the AVPlayer
+        // clock (source - playlistShiftSeconds on native HLS), so compare against sourceTime.
+        self.updateSkipSegmentVisibility(time: self.itemSourceTime)
+        self.updateOutroAutoSkip(time: self.itemSourceTime)
+        let dur = self.effectiveDuration
+        let remaining = dur - time
+
+        // Detect backward movement (scrub-back) and reset the next-episode overlay; > 1s tolerates
+        // AVPlayer jitter. The forward-trigger below re-fires naturally on the next tick.
+        let movedBackward = time + 1.0 < self.lastPlaybackTimeForNextEpisode
+        self.lastPlaybackTimeForNextEpisode = time
+        if movedBackward, self.showNextEpisodeOverlay {
+            self.resetNextEpisodeOverlayState()
+        }
+
+        // outro.startSeconds is an absolute source-timeline marker, so the window reads
+        // sourceTime; `remaining` is on the AVPlayer clock.
+        let insideEndWindow = NextEpisodePolicy.isInsideTriggerWindow(
+            outroStartSeconds: self.outroSegment?.startSeconds,
+            sourceTime: self.itemSourceTime,
+            remainingSeconds: remaining
+        )
+        // A dismissed overlay is cancelled for THIS pass through the end window, not for the
+        // session: scrubbing back out of the window releases the latch, so playing forward
+        // again re-shows the overlay and re-arms auto-advance. Without this the latch survived
+        // until the next episode switch, i.e. never within the current one.
+        if self.nextEpisodeCancelled, !insideEndWindow {
+            self.nextEpisodeCancelled = false
+        }
+        // Same scope for the softer latch: the card comes back on the next pass through the
+        // window, it just stays gone for this one.
+        if self.nextEpisodeOverlayDismissed, !insideEndWindow {
+            self.nextEpisodeOverlayDismissed = false
+        }
+
+        // AetherEngine#551: armed outside the overlay's own conditions on purpose. A viewer
+        // who dismissed the card, or cancelled the countdown, can still press Play next, and
+        // the warm is what makes that cheap.
+        if dur > 0, remaining > 0 {
+            self.warmSuccessorIfDue(remainingSeconds: remaining)
+        }
+        if self.nextEpisode != nil && !self.nextEpisodeCancelled && self.preferences.showNextEpisodeCard
+            && !self.nextEpisodeOverlayDismissed && dur > 0 && remaining > 0 {
+            // The card opens at the outro marker, or 30s from the end without one. WHERE the
+            // countdown then sits is the user's call (Sodalite#133): anchored to the credits it
+            // arms with the card and cuts whatever is left of them, anchored to the end it stays
+            // unarmed, so the card sits ringless until the ring can reach zero on the last frame.
+            if insideEndWindow, !self.showNextEpisodeOverlay {
+                self.showNextEpisodeOverlay = true
+            }
+            if insideEndWindow, self.nextEpisodeTimer == nil, self.showNextEpisodeOverlay,
+               let start = NextEpisodePolicy.countdownStart(
+                anchor: NextEpisodePolicy.effectiveAnchor(
+                    preferred: self.preferences.nextEpisodeCountdownAnchor,
+                    hasOutroMarker: self.outroSegment != nil),
+                lengthSeconds: self.preferences.nextEpisodeCountdownLength,
+                remainingSeconds: remaining
+               ) {
+                self.startNextEpisodeCountdown(from: start)
+            }
+        }
+        // Time labels track the live playhead even while scrubbing (playback keeps running); the
+        // scrub target previews separately in the scrub bubble (`scrubTime`). Labels are second-
+        // resolution, so only re-format/re-publish when the whole second changes (clock is 10 Hz).
+        let whole = Int(max(0, time))
+        if whole != self.lastDisplayedSecond {
+            self.lastDisplayedSecond = whole
+            self.currentTime = self.formatSeconds(time)
+            let rem = dur - time
+            self.remainingTime = rem > 0 ? "-\(self.formatSeconds(rem))" : "-00:00"
+            self.remainingSampledAt = Date()
+            self.remainingSeconds = max(0, rem)
+        }
+        // The progress bar must NOT follow the live clock during a scrub (would fight scrubProgress).
+        guard !self.isScrubbing else { return }
+        // Live owns `progress` via the DVR baseline in observeLiveEdge (live duration is 0). Leave VOD untouched.
+        if !self.isLiveSession {
+            self.progress = dur > 0 ? Float(time / dur) : 0
+        }
+        // No preview frame is warmed at the playhead during playback: without server trickplay
+        // every warm is a second decode beside the player, and on an A10X that decoder failed
+        // the player's own frames (VT -12909, frozen picture, a 4K title ending early). The
+        // first scrub frame comes from scrub-start prewarm() and update(fraction:).
     }
 
     /// The engine's source clock in item time: a stream that starts mid-file reads its own zero.
