@@ -17,6 +17,10 @@ protocol APIEndpoint: Sendable {
     /// document itself (Silo's Problem Details: a 401 says whether a refresh will help). Logging
     /// and the not-served signal stay the same.
     var returnsErrorResponses: Bool { get }
+    /// Neither read from nor left in the shared response cache. That cache keys by URL alone, and a
+    /// server that scopes an answer by header (Silo's `X-Profile-Id`) would hand one profile's
+    /// cached answer and `ETag` to another.
+    var bypassesResponseCache: Bool { get }
 }
 
 extension APIEndpoint {
@@ -27,4 +31,5 @@ extension APIEndpoint {
     var timeoutInterval: TimeInterval? { nil }
     var encodedBody: Data? { nil }
     var returnsErrorResponses: Bool { false }
+    var bypassesResponseCache: Bool { false }
 }

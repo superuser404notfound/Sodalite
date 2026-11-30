@@ -188,6 +188,12 @@ final class HTTPClient: HTTPClientProtocol, @unchecked Sendable {
             throw await Self.transportFailure(error, url: urlRequest.url)
         }
 
+        // The policy keeps a stored answer from being read; URLSession still stores the new one,
+        // which must not sit on disk for the next profile either.
+        if endpoint.bypassesResponseCache {
+            session.configuration.urlCache?.removeCachedResponse(for: urlRequest)
+        }
+
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
@@ -273,6 +279,7 @@ final class HTTPClient: HTTPClientProtocol, @unchecked Sendable {
 
         var request = URLRequest(url: url)
         request.httpMethod = endpoint.method.rawValue
+        if endpoint.bypassesResponseCache { request.cachePolicy = .reloadIgnoringLocalCacheData }
         // Endpoints may override the 30s default (e.g. fire-and-forget session-progress writes surviving a slow CDN hiccup, Sodalite#12).
         request.timeoutInterval = endpoint.timeoutInterval ?? 30
 

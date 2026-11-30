@@ -80,6 +80,9 @@ private nonisolated struct SiloEndpoint: APIEndpoint {
     let encodedBody: Data?
     let timeoutInterval: TimeInterval?
     var returnsErrorResponses: Bool { true }
+    /// One account token serves every profile and the profile rides in a header, so a cached
+    /// answer of one profile would answer for the next (final review F5).
+    var bypassesResponseCache: Bool { true }
 }
 
 /// Sends every Silo request: the device headers, the credentials its scope asks for, the route
