@@ -309,18 +309,18 @@ private struct UnboundReporter: PlaybackReporting {
 }
 
 extension DependencyContainer {
-    /// Tells the show's own server about a drop or its undo, for a server that keeps such a list
-    /// (Silo); Jellyfin's backend sends nothing. Resolved now, so a profile switch afterwards cannot
-    /// redirect it. A server that left the combined Home gets nothing: its session is gone, and
-    /// the active account must not stand in for it (audit LTM-201).
+    /// Tells the show's own server about a drop or its undo (`SeriesDropSync`). Resolved now, so a
+    /// profile switch afterwards cannot redirect it. A server that left the combined Home gets
+    /// nothing: its session is gone, and the active account must not stand in for it (audit LTM-201).
     func sendSeriesDrop(_ entry: DroppedSeries, dropped: Bool) {
-        guard let library = sessionRegistry.resolve(serverID: entry.serverID)?.backend.library else { return }
-        Task {
-            do {
-                try await library.setSeriesDropped(seriesID: entry.seriesID, dropped: dropped)
-            } catch {
-                LogTap.shared.note("[Home] \(dropped ? "drop" : "undrop") of \(entry.seriesID) did not reach its server: \(error)")
-            }
+        let library = sessionRegistry.resolve(serverID: entry.serverID)?.backend.library
+        Task { await SeriesDropSync.send(entry, dropped: dropped, to: library) }
+    }
+
+    /// A show was played: off the dropped list, and undropped on its server when it was on it.
+    func seriesWatchedAgain(seriesID: String, serverID: String, scope: String) {
+        SeriesDropSync.watchedAgain(seriesID: seriesID, serverID: serverID, scope: scope) {
+            sessionRegistry.resolve(serverID: $0)?.backend.library
         }
     }
 }

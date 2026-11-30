@@ -78,4 +78,32 @@ struct SiloUserStateTests {
         try await active.setSeriesDropped(seriesID: "series:severance", dropped: true)
         #expect(http.sent.map(\.path) == ["/api/v2/home/dismissals/next_up/series:severance"])
     }
+
+    /// Silo undrops on a watch only with its PostgreSQL store (`dropped-shows.md`), so playing a
+    /// dropped show again sends the undo too. Once, and only for a show that was dropped.
+    @Test func rewatchingADroppedShowUndropsOnSilo() async throws {
+        let (backend, http) = backend()
+        let scope = "test-drop-\(UUID().uuidString)"
+        let episode = MediaItem(id: "ep-1", name: "Episode 1", kind: .episode, seriesName: "Severance",
+                                seriesId: "series:severance", serverID: "silo-1")
+        DroppedSeriesStore.drop(episode, fallbackServerID: "silo-1", scope: scope)
+
+        await SeriesDropSync.watchedAgain(seriesID: "series:severance", serverID: "silo-1", scope: scope) { _ in backend.library }?.value
+        #expect(http.sent.map { "\($0.method) \($0.path)" } == ["DELETE /api/v2/home/dismissals/next_up/series:severance"])
+        #expect(DroppedSeriesStore.load(scope: scope).isEmpty)
+
+        // The next episode of the same session finds nothing to restore and sends nothing.
+        await SeriesDropSync.watchedAgain(seriesID: "series:severance", serverID: "silo-1", scope: scope) { _ in backend.library }?.value
+        #expect(http.sent.count == 1)
+
+        // Jellyfin keeps its list on the device only.
+        let recorder = ReportBodyRecorder()
+        let client = JellyfinClient(httpClient: recorder)
+        client.baseURL = URL(string: "https://jf.example.com")!
+        let jellyfin = JellyfinBackend(client: client)
+        DroppedSeriesStore.drop(episode, fallbackServerID: "silo-1", scope: scope)
+        await SeriesDropSync.watchedAgain(seriesID: "series:severance", serverID: "silo-1", scope: scope) { _ in jellyfin.library }?.value
+        #expect(recorder.sent.isEmpty)
+        #expect(DroppedSeriesStore.load(scope: scope).isEmpty)
+    }
 }

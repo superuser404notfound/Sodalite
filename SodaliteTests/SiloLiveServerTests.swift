@@ -180,12 +180,21 @@ struct SiloLiveServerTests {
             #expect(!nextUp.items.contains { $0.id == episodeID })
         } catch {
             try? await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: episodeID)
+            try? await client.send(Self.historyRemoval(episodeID))
             throw error
         }
 
         try await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: episodeID)
+        // The stop wrote a history row; clearing the position keeps it, so it goes too.
+        try await client.send(Self.historyRemoval(episodeID))
         let after = try await library.getResumeItems(userID: signedIn.user.id, mediaType: "Video", limit: 16).items
         #expect(!after.contains { $0.id == episodeID })
+        let history = try await client.send(SiloRequest("history", scope: .profile), as: LiveHistory.self)
+        #expect(!history.items.contains { $0.watch?.mediaItemId == episodeID })
+    }
+
+    private static func historyRemoval(_ contentID: String) -> SiloRequest {
+        SiloRequest(.post, "history/remove", body: LiveHistoryRemoval(targets: [.init(contentId: contentID)]), scope: .profile)
     }
 }
 
@@ -204,6 +213,17 @@ private nonisolated struct LiveStarted: Decodable, Sendable {
 }
 
 private nonisolated struct LiveOutcome: Decodable, Sendable { let outcome: String }
+
+private nonisolated struct LiveHistoryRemoval: Encodable, Sendable {
+    nonisolated struct Target: Encodable, Sendable { let contentId: String }
+    let targets: [Target]
+}
+
+private nonisolated struct LiveHistory: Decodable, Sendable {
+    nonisolated struct Watch: Decodable, Sendable { let mediaItemId: String? }
+    nonisolated struct Entry: Decodable, Sendable { let watch: Watch? }
+    let items: [Entry]
+}
 
 private nonisolated struct LiveProgress: Encodable, Sendable {
     let installationId: String

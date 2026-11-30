@@ -181,6 +181,7 @@ struct SiloQueryEncodingTests {
             ("listHomeSections", SiloHomeEncoding.sectionsRequest()),
             ("listCatalogItems", SiloHomeEncoding.latestRequest(parentID: "1", kinds: [.movie], limit: 500)!),
             ("listCatalogItems", SiloHomeEncoding.latestRequest(parentID: nil, kinds: nil, limit: 16)!),
+            ("listCatalogItems", SiloHomeEncoding.latestRequest(parentID: "2", kinds: nil, limit: 24, libraryType: .tvshows)!),
             ("getCalendar", SiloHomeEncoding.calendarRequest(now: .now, timeZone: .current)),
             ("addFavorite", SiloUserStateEncoding.favoriteRequest(itemID: "movie:heat-1995", isFavorite: true)),
             ("deleteFavorite", SiloUserStateEncoding.favoriteRequest(itemID: "movie:heat-1995", isFavorite: false)),

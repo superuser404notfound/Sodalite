@@ -92,8 +92,11 @@ nonisolated enum SiloHomeEncoding {
     }
 
     /// The newest titles of one library or of all, nil when the kinds asked are ones Silo does not
-    /// have (an unscoped browse would answer the whole catalog instead).
-    static func latestRequest(parentID: String?, kinds: [MediaKind]?, limit: Int) -> SiloRequest? {
+    /// have (an unscoped browse would answer the whole catalog instead). `libraryType` is the
+    /// parent's, for a request without kinds.
+    static func latestRequest(
+        parentID: String?, kinds: [MediaKind]?, limit: Int, libraryType: LibraryType? = nil
+    ) -> SiloRequest? {
         var query: [URLQueryItem] = []
         if let parentID { query.append(URLQueryItem(name: "library_id", value: parentID)) }
         if let kinds, !kinds.isEmpty {
@@ -103,9 +106,21 @@ nonisolated enum SiloHomeEncoding {
             case .unscoped, .titlesWithoutEpisodes: break
             }
         }
-        query.append(URLQueryItem(name: "sort", value: "-added_at"))
+        query.append(URLQueryItem(name: "sort", value: latestSort(kinds: kinds, libraryType: libraryType)))
         query.append(URLQueryItem(name: "limit", value: String(min(max(limit, 1), maxLatest))))
         return SiloRequest("catalog", query: query + SiloQueryEncoding.imageQuery("medium"), scope: .profile)
+    }
+
+    /// Shows order by their newest episode, like Jellyfin's Latest Shows: a show's own `added_at`
+    /// is when it first arrived, so a new episode of an old show would never come up. Movies and
+    /// episodes never carry `latest_episode_added` (`docs/catalog-api.md`), so they keep `added_at`.
+    static func latestSort(kinds: [MediaKind]?, libraryType: LibraryType?) -> String {
+        let shows = if let kinds, !kinds.isEmpty {
+            kinds.contains(.series) && !kinds.contains(.movie)
+        } else {
+            libraryType == .tvshows
+        }
+        return shows ? "-latest_episode_added" : "-added_at"
     }
 
     /// Today and the next 14 days, as the viewer's days in the viewer's zone.

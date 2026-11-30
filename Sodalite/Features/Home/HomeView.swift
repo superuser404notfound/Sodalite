@@ -245,7 +245,7 @@ struct HomeView: View {
             Task { @MainActor in
                 // Watching a dropped show again is the way back for it.
                 if let seriesID, let vm = viewModel {
-                    DroppedSeriesStore.restore("\(serverID ?? vm.serverID)|\(seriesID)", scope: vm.homeScope)
+                    dependencies.seriesWatchedAgain(seriesID: seriesID, serverID: serverID ?? vm.serverID, scope: vm.homeScope)
                 }
                 if let itemID, let position {
                     viewModel?.applyPlaybackPosition(itemID: itemID, position: position)

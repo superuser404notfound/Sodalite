@@ -16,8 +16,10 @@ final class SiloLibraryService: LibraryBackend {
     }
 
     func getLibraries(userID: String) async throws -> [MediaLibrary] {
-        try await client.send(SiloQueryEncoding.librariesRequest(), as: SiloUserLibraryCollectionDTO.self)
+        let libraries = try await client.send(SiloQueryEncoding.librariesRequest(), as: SiloUserLibraryCollectionDTO.self)
             .items.map { $0.toMediaLibrary() }
+        catalog.libraryTypes = Dictionary(libraries.map { ($0.id, $0.type) }, uniquingKeysWith: { first, _ in first })
+        return libraries
     }
 
     func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
@@ -49,7 +51,14 @@ final class SiloLibraryService: LibraryBackend {
     }
 
     func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
-        guard let request = SiloHomeEncoding.latestRequest(parentID: parentID, kinds: kinds, limit: limit) else { return [] }
+        var libraryType: LibraryType?
+        if let parentID, kinds?.isEmpty != false {
+            // Home reads the libraries first, so this is normally answered already.
+            if catalog.libraryTypes[parentID] == nil { _ = try? await getLibraries(userID: userID) }
+            libraryType = catalog.libraryTypes[parentID]
+        }
+        guard let request = SiloHomeEncoding.latestRequest(parentID: parentID, kinds: kinds, limit: limit,
+                                                           libraryType: libraryType) else { return [] }
         let items = try await client.send(request, as: SiloCatalogPageDTO.self).toPage().items
         guard let kinds, !kinds.isEmpty else { return items }
         return items.filter { kinds.contains($0.kind) }
@@ -81,6 +90,9 @@ final class SiloCatalog {
     static let idLookupLimit = 20
 
     let client: SiloClient
+    /// Each library's kind from the last `user/libraries` answer, so a Latest row without kinds
+    /// knows a shows library.
+    var libraryTypes: [String: LibraryType] = [:]
     /// `video_with_episodes_scope`, asked once per backend the first time a search needs it.
     private var videoWithEpisodes: Bool?
 

@@ -151,8 +151,29 @@ struct SiloHomeRowTests {
         }
         let shows = try await mixed.library.getLatestMedia(userID: "p1", parentID: nil, kinds: [.series, .episode], limit: 64)
         #expect(shows.map(\.id) == ["s1"])
+        #expect(mixedHTTP.sent.first?.value("sort") == "-latest_episode_added")
         #expect(mixedHTTP.sent.first?.value("type") == nil)
         #expect(mixedHTTP.sent.first?.value("library_id") == nil)
+
+        // A shows library asked without kinds (Latest Shows, a library's own row) sorts by its
+        // newest episode too, so a new episode of an old show comes up; Silo's library list says
+        // which libraries hold shows, and is read once when nobody asked for it yet.
+        let (library, libraryHTTP) = backend { path in
+            switch path {
+            case "/api/v2/user/libraries":
+                (200, #"{"items":[{"id":"1","name":"Movies","type":"movies"},{"id":"2","name":"Shows","type":"series"}]}"#)
+            case "/api/v2/catalog": (200, #"{"items":[]}"#)
+            default: Self.notFound
+            }
+        }
+        _ = try await library.library.getLatestMedia(userID: "p1", parentID: "2", kinds: nil, limit: 24)
+        _ = try await library.library.getLatestMedia(userID: "p1", parentID: "1", kinds: nil, limit: 24)
+        _ = try await library.library.getLatestMedia(userID: "p1", parentID: "2", kinds: nil, limit: 24)
+        #expect(libraryHTTP.sent.map(\.path) == ["/api/v2/user/libraries", "/api/v2/catalog", "/api/v2/catalog", "/api/v2/catalog"])
+        #expect(libraryHTTP.sent.filter { $0.path == "/api/v2/catalog" }.map { $0.value("sort") }
+                == ["-latest_episode_added", "-added_at", "-latest_episode_added"])
+        #expect(SiloHomeEncoding.latestRequest(parentID: nil, kinds: [.episode], limit: 16)?.query
+                    .contains(URLQueryItem(name: "sort", value: "-added_at")) == true)
 
         // Kinds Silo does not have answer nothing without asking.
         let (music, musicHTTP) = backend { _ in Self.notFound }
