@@ -873,9 +873,10 @@ final class DependencyContainer {
            let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID)),
            !token.isEmpty {
             guard !parentalGateRequired(forActivatingUserID: userID, serverID: serverID) else { return nil }
-            // A Silo PIN profile without its proof would be refused every request.
+            // A Silo PIN profile never joins: nobody entered its PIN for this combined Home, and a
+            // stored proof would show its rows to whoever sits on the other server (review N1).
             if let entry = listRememberedUsers(serverID: serverID).first(where: { $0.id == userID }),
-               entry.asksServerPIN, entry.profileToken == nil { return nil }
+               entry.asksServerPIN { return nil }
             return SessionCredential(userID: userID, token: token)
         }
         return resumableProfile(serverID: serverID).map { SessionCredential(userID: $0.id, token: $0.token) }

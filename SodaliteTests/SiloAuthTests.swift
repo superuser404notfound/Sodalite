@@ -464,6 +464,26 @@ struct SiloAuthTests {
         #expect(live.profileToken == nil)
     }
 
+    /// A Silo PIN profile never joins a combined Home on another server, not even with a stored
+    /// proof: nobody entered its PIN there (review N1). A PIN-less profile still joins.
+    @Test func combineNeverAdmitsSiloPinProfile() throws {
+        let jellyfin = JellyfinServer(id: "jf-1", name: "Home", url: URL(string: "https://jf.example.com")!)
+        let viewer = UserProfile(id: "u-jf", name: "Vincent", serverID: "jf-1", hasPassword: nil, avatar: nil, permissions: nil)
+
+        let locked = try accountSession(onlyKids: true, kidsProof: "pt-kids")
+        try locked.saveSession(server: jellyfin, user: viewer, token: "jf-token")
+        locked.setCombiningServers(true)
+        #expect(locked.secondaryCredential(serverID: Self.server.id) == nil)
+        #expect(locked.sessionRegistry.secondary(serverID: Self.server.id) == nil)
+        #expect(locked.combinedServerStatus(Self.server) == .pinLocked(userName: "Kids"))
+
+        let open = try accountSession()
+        try open.saveSession(server: jellyfin, user: viewer, token: "jf-token")
+        open.setCombiningServers(true)
+        #expect(open.secondaryCredential(serverID: Self.server.id)?.userID == Self.primaryID)
+        #expect(open.combinedServerStatus(Self.server) == .contributes(userName: "Alex"))
+    }
+
     @Test func passwordSignInNeverEntersAProfile() {
         let user = UserProfile(id: "p", name: "P", serverID: "s", hasPassword: false, avatar: nil, permissions: nil)
         let locked = UserProfile(id: "k", name: "K", serverID: "s", hasPassword: true, avatar: nil, permissions: nil)

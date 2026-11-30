@@ -92,6 +92,8 @@ extension DependencyContainer {
         case active
         case contributes(userName: String)
         case excluded(userName: String)
+        /// The server's session is a Silo PIN profile, which never joins a combined Home.
+        case pinLocked(userName: String)
         case noSession
     }
 
@@ -142,7 +144,14 @@ extension DependencyContainer {
 
     func combinedServerStatus(_ server: JellyfinServer) -> CombinedServerStatus {
         if server.id == activeServer?.id { return .active }
-        guard let credential = secondaryCredential(serverID: server.id) else { return .noSession }
+        guard let credential = secondaryCredential(serverID: server.id) else {
+            if let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id)),
+               let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
+               entry.asksServerPIN {
+                return .pinLocked(userName: entry.name)
+            }
+            return .noSession
+        }
         let name = listRememberedUsers(serverID: server.id).first { $0.id == credential.userID }?.name ?? ""
         let excluded = combineScope.map { combinedServers.excludedServerIDs(scope: $0).contains(server.id) } ?? false
         return excluded ? .excluded(userName: name) : .contributes(userName: name)
