@@ -266,7 +266,7 @@ struct BackendConnectionTests {
         let delete = try #require(http.sent.last { $0.path.contains("movie-1") })
         #expect(delete.baseURL == jellyfinA.url)
         #expect(delete.headers["Authorization"]?.contains("tok-a") == true)
-        #expect((container.trakt.libraryService as AnyObject) === (container.liveBackend.library as AnyObject))
+        #expect((container.trakt.libraryService as AnyObject) === (container.activeLibrary as AnyObject))
         #expect((container.musicPlaybackCoordinator.playbackService as AnyObject)
                 === (container.liveBackend.playback as AnyObject))
     }

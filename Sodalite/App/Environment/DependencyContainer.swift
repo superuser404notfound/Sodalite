@@ -92,11 +92,10 @@ final class DependencyContainer {
     /// The active profile's Trakt connection. Lazy because it needs the finished container as its
     /// session store.
     @ObservationIgnored @MainActor lazy var trakt: TraktService = {
-        let registry = sessionRegistry
+        // The forwarding services, so a live backend rebuilt for another kind of server is the one asked.
         let service = TraktService(
             clientID: TraktConfig.clientID, store: self,
-            libraryServiceProvider: { registry.active.backend.library },
-            itemServiceProvider: { registry.active.backend.items })
+            libraryService: activeLibrary, itemService: activeItems)
         service.secondaryLibrary = { [weak self] serverID in
             self?.sessionRegistry.secondary(serverID: serverID).map { ($0.backend.library, $0.userID) }
         }
@@ -334,7 +333,7 @@ final class DependencyContainer {
         self.myRequestsWatcher = MyRequestsWatcher(preferences: seerrNotificationPreferences)
 
         self.mediaDeletionService = MediaDeletionService(
-            jellyfinItemsProvider: { [sessionRegistry] in sessionRegistry.active.backend.items },
+            jellyfinItems: self.activeItems,
             seerrMedia: self.seerrMediaService,
             seerrRequests: self.seerrRequestService,
             isSeerrAuthenticated: { [weak seerrClient] in

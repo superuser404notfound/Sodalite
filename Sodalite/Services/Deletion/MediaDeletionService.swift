@@ -13,31 +13,19 @@ protocol MediaDeletionServiceProtocol: Sendable {
 
 @MainActor
 final class MediaDeletionService: MediaDeletionServiceProtocol {
-    /// Asked at each delete, so a rebuilt live backend is the one that deletes.
-    private let jellyfinItemsProvider: @MainActor () -> any ItemsBackend
-    private var jellyfinItems: any ItemsBackend { jellyfinItemsProvider() }
+    private let jellyfinItems: any ItemsBackend
     private let seerrMedia: any SeerrMediaServiceProtocol
     private let seerrRequests: any SeerrRequestServiceProtocol
     /// Active-Seerr-session check; a closure (not a SeerrClient injection) so it stays decoupled and re-reads live each call instead of caching a stale boolean. DependencyContainer wires it to `seerrClient.sessionCookie != nil`.
     private let isSeerrAuthenticated: @MainActor () -> Bool
 
-    convenience init(
+    init(
         jellyfinItems: any ItemsBackend,
         seerrMedia: any SeerrMediaServiceProtocol,
         seerrRequests: any SeerrRequestServiceProtocol,
         isSeerrAuthenticated: @escaping @MainActor () -> Bool
     ) {
-        self.init(jellyfinItemsProvider: { jellyfinItems }, seerrMedia: seerrMedia,
-                  seerrRequests: seerrRequests, isSeerrAuthenticated: isSeerrAuthenticated)
-    }
-
-    init(
-        jellyfinItemsProvider: @escaping @MainActor () -> any ItemsBackend,
-        seerrMedia: any SeerrMediaServiceProtocol,
-        seerrRequests: any SeerrRequestServiceProtocol,
-        isSeerrAuthenticated: @escaping @MainActor () -> Bool
-    ) {
-        self.jellyfinItemsProvider = jellyfinItemsProvider
+        self.jellyfinItems = jellyfinItems
         self.seerrMedia = seerrMedia
         self.seerrRequests = seerrRequests
         self.isSeerrAuthenticated = isSeerrAuthenticated
