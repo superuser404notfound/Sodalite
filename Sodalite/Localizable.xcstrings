@@ -79683,6 +79683,328 @@
         }
       }
     },
+    "changelog.1_2_0.signInError.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když server odmítne heslo a pošle webovou stránku, přihlášení teď ukáže srozumitelnou chybu místo HTML kódu té stránky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en server afviser adgangskoden og sender en webside, viser login nu en forståelig fejl i stedet for sidens HTML-kode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lehnt ein Server das Passwort ab und schickt dabei eine Webseite, zeigt die Anmeldung jetzt einen verständlichen Fehler statt des HTML-Codes dieser Seite."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν ένας διακομιστής απορρίπτει τον κωδικό και στέλνει μια ιστοσελίδα, η σύνδεση δείχνει τώρα ένα κατανοητό σφάλμα αντί για τον κώδικα HTML της σελίδας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a server turns down the password and sends a web page with it, sign-in now shows a plain error instead of that page's HTML."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando un servidor rechaza la contraseña y envía una página web, el inicio de sesión muestra ahora un error comprensible en lugar del HTML de esa página."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun palvelin hylkää salasanan ja lähettää verkkosivun, kirjautuminen näyttää nyt ymmärrettävän virheen sivun HTML-koodin sijaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand un serveur refuse le mot de passe et renvoie une page web, la connexion affiche désormais une erreur compréhensible au lieu du HTML de cette page."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad poslužitelj odbije lozinku i pošalje web-stranicu, prijava sada prikazuje razumljivu pogrešku umjesto HTML koda te stranice."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a szerver elutasítja a jelszót, és egy weboldalt küld, a bejelentkezés most érthető hibát mutat az oldal HTML-kódja helyett."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando un server rifiuta la password e invia una pagina web, l'accesso ora mostra un errore comprensibile invece dell'HTML di quella pagina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーがパスワードを拒否してウェブページを返した場合、サインイン画面にそのページのHTMLではなく分かりやすいエラーが表示されるようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 비밀번호를 거부하면서 웹 페이지를 보내면, 이제 로그인 화면에 그 페이지의 HTML 대신 이해하기 쉬운 오류가 표시됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en server avviser passordet og sender en nettside, viser påloggingen nå en forståelig feil i stedet for sidens HTML-kode."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als een server het wachtwoord weigert en daarbij een webpagina stuurt, toont het aanmelden nu een begrijpelijke fout in plaats van de HTML van die pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy serwer odrzuci hasło i odeśle stronę internetową, logowanie pokazuje teraz zrozumiały błąd zamiast kodu HTML tej strony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando um servidor recusa a senha e envia uma página da web, o login agora mostra um erro compreensível em vez do HTML dessa página."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando um servidor recusa a palavra-passe e envia uma página web, o início de sessão mostra agora um erro compreensível em vez do HTML dessa página."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când un server refuză parola și trimite o pagină web, conectarea afișează acum o eroare ușor de înțeles în locul codului HTML al paginii."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если сервер отклоняет пароль и присылает веб-страницу, при входе теперь показывается понятная ошибка, а не HTML-код этой страницы."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď server odmietne heslo a pošle webovú stránku, prihlásenie teraz zobrazí zrozumiteľnú chybu namiesto HTML kódu tej stránky."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en server avvisar lösenordet och skickar en webbsida visar inloggningen nu ett begripligt fel i stället för sidans HTML-kod."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sunucu parolayı reddedip bir web sayfası gönderdiğinde, giriş ekranı artık o sayfanın HTML kodu yerine anlaşılır bir hata gösteriyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо сервер відхиляє пароль і надсилає вебсторінку, під час входу тепер показується зрозуміла помилка, а не HTML-код цієї сторінки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当服务器拒绝密码并返回一个网页时，登录界面现在会显示易懂的错误，而不是该网页的 HTML 代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當伺服器拒絕密碼並回傳一個網頁時，登入畫面現在會顯示易懂的錯誤，而不是該網頁的 HTML 原始碼。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.signInError.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čitelná chyba při přihlášení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læsbar fejl ved login"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesbarer Fehler bei der Anmeldung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ευανάγνωστο σφάλμα σύνδεσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readable sign-in error"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error de inicio de sesión legible"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luettava kirjautumisvirhe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de connexion lisible"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čitljiva pogreška pri prijavi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvasható bejelentkezési hiba"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore di accesso leggibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインエラーが読めるように"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 있는 로그인 오류"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesbar feil ved pålogging"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leesbare aanmeldfout"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czytelny błąd logowania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erro de login legível"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erro de início de sessão legível"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eroare de conectare lizibilă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Понятная ошибка входа"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čitateľná chyba pri prihlásení"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läsbart inloggningsfel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunabilir giriş hatası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зрозуміла помилка входу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录错误清晰可读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入錯誤清楚易讀"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.silo.body" : {
       "extractionState" : "manual",
       "localizations" : {
