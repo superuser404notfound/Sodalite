@@ -39,6 +39,14 @@ struct SiloDownloadTests {
     nonisolated static let problem403 = #"{"type":"https://siloserver.org/docs/api/v2/problems/permission_denied","status":403}"#
     nonisolated static let problem503 = #"{"type":"https://siloserver.org/docs/api/v2/problems/dependency_unavailable","status":503}"#
 
+    /// `answer`, except that the requests `dead` names meet a dead link (the stub throws). `recorded`'s
+    /// own nil means "not mine, ask the recording", so it cannot express one.
+    nonisolated static func unreachable(_ dead: @escaping @Sendable (String, String, Int) -> Bool,
+                                        else answer: @escaping @Sendable (String, String, Int) -> (Int, String)?)
+        -> @Sendable (String, String, Int) -> (Int, String)? {
+        { method, path, attempt in dead(method, path, attempt) ? nil : answer(method, path, attempt) }
+    }
+
     /// The recorded local Silo: capability on, an original that is ready at once.
     nonisolated static func recorded(extra: @escaping @Sendable (String, String, Int) -> (Int, String)? = { _, _, _ in nil })
         -> @Sendable (String, String, Int) -> (Int, String)? {
@@ -142,10 +150,12 @@ struct SiloDownloadTests {
     @Test func downloadPostIsNeverRetried() async throws {
         // A dead link, a 503 and a 500: each is one POST and an error, never a second POST.
         for answer: (Int, String)? in [nil, (503, Self.problem503), (500, "")] {
-            let (backend, _, wire) = downloads(Self.recorded { method, path, _ in
+            let (backend, _, wire) = downloads(Self.unreachable({ method, path, _ in
+                answer == nil && method == "POST" && path == "/api/v2/downloads"
+            }, else: Self.recorded { method, path, _ in
                 guard method == "POST", path == "/api/v2/downloads" else { return nil }
-                return answer ?? (-1, "")
-            })
+                return answer
+            }))
             await #expect(throws: (any Error).self) {
                 _ = try await backend.register(item: movie(), quality: .original, versionID: "1")
             }
@@ -497,19 +507,22 @@ struct SiloDownloadTests {
     /// I1. Offline at launch: the item stays preparing and polls on until the server answers.
     @Test func anOfflineLaunchKeepsPreparing() async throws {
         let clock = TestClock()
-        let (backend, _, _) = downloads(Self.recorded { method, path, attempt in
+        // Three dead links, then the server is back with the file ready.
+        let (backend, _, wire) = downloads(Self.unreachable({ method, path, attempt in
+            method == "GET" && path == "/api/v2/downloads" && attempt <= 3
+        }, else: Self.recorded { method, path, _ in
             switch (method, path) {
             case ("POST", "/api/v2/downloads"): return (202, Self.created(Self.entry(status: "preparing")))
-            // Three dead links, then the server is back with the file ready.
-            case ("GET", "/api/v2/downloads"): return attempt <= 3 ? nil : (200, Self.listed(Self.entry(status: "ready")))
+            case ("GET", "/api/v2/downloads"): return (200, Self.listed(Self.entry(status: "ready")))
             default: return nil
             }
-        })
+        }))
         let (manager, store, transport) = makeManager(backend, clock: clock)
         clock.now = clock.now.addingTimeInterval(-40 * 60)
         try await manager.enqueue(item: movie(), quality: .original)
         clock.now = clock.now.addingTimeInterval(40 * 60)
         await manager.waitForPreparations()
+        #expect(wire.sent("GET", "/api/v2/downloads").count == 4)
         #expect(store.item(Self.movieID)?.manifest.state == .downloading)
         #expect(store.item(Self.movieID)?.manifest.failure == nil)
         #expect(transport.started.count == 1)
@@ -685,11 +698,14 @@ struct SiloDownloadTests {
         #expect(store.completedItem(Self.movieID) != nil)
 
         let tag = try #require(transport.started.last?.tag)
-        let moved = try #require(store.item(Self.movieID)?.directory).appendingPathComponent("media.mkv")
+        #expect(tag.fileExtension == DownloadManager.replacementExtension)
+        let moved = try #require(store.item(Self.movieID)?.directory).appendingPathComponent("media.\(tag.fileExtension)")
         try Data(count: 20).write(to: moved)
         await manager.handle(event: .finished(tag, status: 200, movedTo: moved))
         let manifest = try #require(store.item(Self.movieID)?.manifest)
         #expect(manifest.state == .complete)
+        #expect(manifest.mediaFileName == "media.mkv")
+        #expect(!FileManager.default.fileExists(atPath: moved.path))
         #expect(manifest.serverDownload?.revision == 2)
         #expect(manifest.serverDownload?.pendingRevision == nil)
         #expect(manifest.receivedBytes == 20)
@@ -702,6 +718,124 @@ struct SiloDownloadTests {
         #expect(wire.sent("PATCH", "/api/v2/downloads/\(Self.downloadID)").contains {
             ((try? JSONSerialization.jsonObject(with: $0.body ?? Data())) as? [String: Any])?["revision"] as? Int == 2
         })
+    }
+
+    // MARK: Fix round 2
+
+    /// N-I1. Rechecks during a running replacement start it once.
+    @Test func twoRechecksStartOneReplacement() async throws {
+        let clock = TestClock()
+        let (manager, _, transport, _) = try await completed(
+            Self.afterCompletion(Self.entry(status: "ready", revision: 2)), clock: clock)
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        #expect(transport.started.count == 2)
+        #expect(transport.started.last?.tag.fileExtension == DownloadManager.replacementExtension)
+    }
+
+    /// N-I1. After a relaunch the manager knows nothing of the replacement, the session still does.
+    @Test func aRelaunchDoesNotRestartARunningReplacement() async throws {
+        let clock = TestClock()
+        let (manager, first, transport, _) = try await completed(
+            Self.afterCompletion(Self.entry(status: "ready", revision: 2)), clock: clock)
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        let running = try #require(transport.started.last?.tag)
+        #expect(transport.live[running] != nil)
+        // The same live task, as the background session would report it to a fresh manager.
+        let (backend, _, _) = downloads(Self.afterCompletion(Self.entry(status: "ready", revision: 2)))
+        let store = DownloadStore(paths: first.paths)
+        store.activate(ProfileKey(serverID: "s", userID: Self.profileA))
+        let fresh = DownloadManager(store: store, backend: backend, transport: transport, now: { clock.now })
+        await fresh.recheckServerDownloads()
+        await fresh.waitForPreparations()
+        #expect(transport.started.count == 2)
+    }
+
+    /// N-M1 and the extension. Without the new package the old revision, file and package stay; the
+    /// next recheck asks for the package only, then the file moves in under the package's container.
+    @Test func aReplacementWaitsForItsPackage() async throws {
+        let clock = TestClock()
+        let (manager, store, transport, wire) = try await completed(Self.recorded { method, path, attempt in
+            switch (method, path) {
+            case ("GET", "/api/v2/downloads"): return (200, Self.listed(Self.entry(status: "ready", revision: 2, delivery: "transcode")))
+            case ("GET", "/api/v2/downloads/\(Self.downloadID)/manifest"):
+                // The enqueue's package, a failed read, then the new revision's (an mp4 transcode).
+                if attempt == 2 { return (500, "") }
+                if attempt >= 3 { return (200, Self.fixture("download-manifest-transcode")) }
+                return nil
+            default: return nil
+            }
+        }, clock: clock)
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        let tag = try #require(transport.started.last?.tag)
+        let directory = try #require(store.item(Self.movieID)?.directory)
+        let staged = directory.appendingPathComponent("media.\(tag.fileExtension)")
+        try Data(count: 20).write(to: staged)
+        await manager.handle(event: .finished(tag, status: 200, movedTo: staged))
+
+        var manifest = try #require(store.item(Self.movieID)?.manifest)
+        #expect(manifest.serverDownload?.revision == 1)
+        #expect(manifest.serverDownload?.pendingRevision == 2)
+        #expect(manifest.mediaFileName == "media.mkv")
+        #expect(store.item(Self.movieID)?.snapshot.source.container == "mkv")
+        #expect(FileManager.default.fileExists(atPath: staged.path))
+        #expect(store.completedItem(Self.movieID) != nil)
+
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        #expect(transport.started.count == 2)
+        manifest = try #require(store.item(Self.movieID)?.manifest)
+        #expect(manifest.serverDownload?.revision == 2)
+        #expect(manifest.serverDownload?.pendingRevision == nil)
+        #expect(manifest.mediaFileName == "media.mp4")
+        #expect(store.item(Self.movieID)?.snapshot.source.container == "mp4")
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("media.mkv").path))
+        #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent("media.mp4").path))
+        #expect(wire.sent("GET", "/api/v2/downloads/\(Self.downloadID)/manifest").count == 3)
+    }
+
+    /// The first download of a prepared file is named after the package's container.
+    @Test func aPreparedFileIsNamedAfterItsContainer() {
+        #expect(DownloadManager.fileExtension(container: "mp4", route: .original) == "mp4")
+        #expect(DownloadManager.fileExtension(container: "matroska,webm", route: .original) == "mkv")
+        #expect(DownloadManager.fileExtension(container: nil, route: .original) == "mkv")
+        #expect(DownloadManager.fileExtension(container: "mkv", route: .transcode) == "mp4")
+    }
+
+    /// Offline backoff: 5 s doubling to a five minute ceiling, the interval again once the server answers.
+    @Test func pollBackoffDoublesToTheCeiling() {
+        let policy = DownloadManager.PreparationPolicy.standard
+        #expect((0...8).map { policy.delay(afterFailures: $0) } ==
+                [.seconds(5), .seconds(10), .seconds(20), .seconds(40), .seconds(80), .seconds(160),
+                 .seconds(300), .seconds(300), .seconds(300)])
+        #expect(policy.delay(afterFailures: 1000) == .seconds(300))
+    }
+
+    /// A network path change wakes a poll waiting out its backoff.
+    @Test func aPathChangeWakesABackedOffPoll() async throws {
+        let (backend, _, wire) = downloads(Self.unreachable({ method, path, attempt in
+            method == "GET" && path == "/api/v2/downloads" && attempt == 1
+        }, else: Self.recorded { method, path, _ in
+            switch (method, path) {
+            case ("POST", "/api/v2/downloads"): return (202, Self.created(Self.entry(status: "preparing")))
+            case ("GET", "/api/v2/downloads"): return (200, Self.listed(Self.entry(status: "ready")))
+            default: return nil
+            }
+        }))
+        let (manager, store, transport) = makeManager(backend, poll: .init(interval: .seconds(30), cap: .seconds(3600)))
+        try await manager.enqueue(item: movie(), quality: .original)
+        await waitUntil { manager.backedOffPolls.contains(Self.movieID) }
+        #expect(manager.backedOffPolls.contains(Self.movieID))
+        #expect(wire.sent("GET", "/api/v2/downloads").count == 1)
+
+        manager.networkPathChanged()
+        await manager.waitForPreparations()
+        #expect(store.item(Self.movieID)?.manifest.state == .downloading)
+        #expect(transport.started.count == 1)
     }
 
     /// M3. Remove deletes the copy at once; the server hears about it in the background.

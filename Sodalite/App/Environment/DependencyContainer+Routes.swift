@@ -43,6 +43,8 @@ extension DependencyContainer {
     func networkPathDidChange() {
         forgetVerifiedRoutes(includingSecondaries: true, movesSeerrOffLAN: true)
         scheduleRouteResolve()
+        // A file the server prepares is asked after at once, not after the offline backoff.
+        downloadManager?.networkPathChanged()
     }
 
     /// The monitor's debounced callback, a second after the synchronous reset above already took the
