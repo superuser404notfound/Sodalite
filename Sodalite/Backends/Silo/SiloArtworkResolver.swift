@@ -31,19 +31,7 @@ nonisolated enum SiloArtworkResolver {
         return resolved
     }
 
-    /// Silo's links are relative to the server, so a Silo behind `https://host/silo/` serves
-    /// `/api/v2/artwork/...` at `/silo/api/v2/artwork/...`. `URL(string:relativeTo:)` would replace
-    /// the base's path instead.
     static func anchor(_ relative: URL, on base: URL) -> URL? {
-        guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false),
-              let link = URLComponents(string: relative.relativeString)
-        else { return nil }
-        var basePath = components.percentEncodedPath
-        while basePath.hasSuffix("/") { basePath.removeLast() }
-        let linkPath = link.percentEncodedPath.hasPrefix("/") ? link.percentEncodedPath : "/" + link.percentEncodedPath
-        components.percentEncodedPath = basePath + linkPath
-        components.percentEncodedQuery = link.percentEncodedQuery
-        components.fragment = nil
-        return components.url
+        SiloArtworkLink.anchor(relative, on: base)
     }
 }

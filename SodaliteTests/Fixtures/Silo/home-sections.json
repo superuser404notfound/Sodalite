@@ -1,0 +1,226 @@
+{
+  "sections": [
+    {
+      "id": "154052796851748003",
+      "section_type": "continue_watching",
+      "title": "Continue Watching",
+      "featured": false,
+      "item_limit": 100,
+      "total_count": 2,
+      "is_custom": false,
+      "customized": false,
+      "items": [
+        {
+          "content_id": "154053035490868387",
+          "play_content_id": "154053035490868387",
+          "type": "episode",
+          "title": "Episode 2",
+          "series_id": "local-53c4dae4118ae6a56b19ee4535e5",
+          "series_title": "Test Show",
+          "season_number": 1,
+          "episode_number": 2,
+          "genres": [
+            "Drama"
+          ],
+          "keywords": [],
+          "status": "unmatched",
+          "poster_is_episode_still": false,
+          "backdrop_is_episode_still": false,
+          "overlay_summary": {
+            "resolution": "720p",
+            "audio": "AAC",
+            "audio_channels": "Stereo",
+            "video_codec": "H.264",
+            "container": "MKV",
+            "aspect_ratio": "16:9",
+            "multi_audio": true,
+            "multi_sub": true
+          },
+          "item_source": "next_up",
+          "user_state": {
+            "played": false,
+            "is_favorite": false,
+            "in_watchlist": false,
+            "not_interested": false
+          }
+        },
+        {
+          "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+          "play_content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+          "type": "movie",
+          "title": "Test Movie One",
+          "year": 2021,
+          "genres": [
+            "Drama"
+          ],
+          "keywords": [],
+          "studios": [
+            "Alpha Pictures"
+          ],
+          "content_rating": "PG-13",
+          "status": "unmatched",
+          "rating_imdb": 7.1,
+          "overview": "First test movie.",
+          "position_seconds": 40,
+          "duration_seconds": 90,
+          "progress_updated_at": "2026-11-30T07:47:53.000Z",
+          "poster_url": "/api/v2/artwork/local/movies/local-69a27fd6f32d551dee8cf9dc9e25/d4bf75dd/poster/w500.c4b6b2cc0ce35b0c7640ffcd7992bf3fc8131cb7d4b61f6cfb42429db2b79401.webp?exp=1796097600&sig=pQVfVT1gtKGKy84TELZbxw",
+          "poster_thumbhash": "H/gJHQ1/cId3iHiHh4eHd4+HCJZ2",
+          "overlay_summary": {
+            "resolution": "720p",
+            "audio": "AAC",
+            "audio_channels": "Stereo",
+            "video_codec": "H.264",
+            "container": "MKV",
+            "aspect_ratio": "16:9",
+            "multi_audio": true,
+            "multi_sub": true
+          },
+          "item_source": "in_progress",
+          "user_state": {
+            "played": false,
+            "is_favorite": false,
+            "in_watchlist": false,
+            "not_interested": false
+          }
+        }
+      ],
+      "title_key": "home.section.continueWatching"
+    },
+    {
+      "id": "154052796851879075",
+      "section_type": "recently_added",
+      "title": "Recently Added Movies",
+      "featured": false,
+      "item_limit": 100,
+      "total_count": 2,
+      "is_custom": false,
+      "customized": false,
+      "items": [
+        {
+          "content_id": "local-90ce59650274eb6c917750a41a4f",
+          "play_content_id": "local-90ce59650274eb6c917750a41a4f",
+          "type": "movie",
+          "title": "Test Movie Two",
+          "year": 2023,
+          "genres": [
+            "Comedy"
+          ],
+          "keywords": [],
+          "studios": [
+            "Beta Studios"
+          ],
+          "content_rating": "R",
+          "status": "unmatched",
+          "rating_imdb": 6.2,
+          "overview": "Second test movie.",
+          "poster_url": "/api/v2/artwork/local/movies/local-90ce59650274eb6c917750a41a4f/d4bf75dd/poster/w500.c4b6b2cc0ce35b0c7640ffcd7992bf3fc8131cb7d4b61f6cfb42429db2b79401.webp?exp=1796097600&sig=pBAqY8H4V33i2cjwW3qT8w",
+          "poster_thumbhash": "H/gJHQ1/cId3iHiHh4eHd4+HCJZ2",
+          "overlay_summary": {
+            "resolution": "720p",
+            "audio": "AAC",
+            "audio_channels": "Stereo",
+            "video_codec": "H.264",
+            "container": "MKV",
+            "aspect_ratio": "16:9",
+            "multi_audio": true,
+            "multi_sub": true
+          },
+          "user_state": {
+            "played": false,
+            "is_favorite": false,
+            "in_watchlist": false,
+            "not_interested": false
+          }
+        },
+        {
+          "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+          "play_content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+          "type": "movie",
+          "title": "Test Movie One",
+          "year": 2021,
+          "genres": [
+            "Drama"
+          ],
+          "keywords": [],
+          "studios": [
+            "Alpha Pictures"
+          ],
+          "content_rating": "PG-13",
+          "status": "unmatched",
+          "rating_imdb": 7.1,
+          "overview": "First test movie.",
+          "poster_url": "/api/v2/artwork/local/movies/local-69a27fd6f32d551dee8cf9dc9e25/d4bf75dd/poster/w500.c4b6b2cc0ce35b0c7640ffcd7992bf3fc8131cb7d4b61f6cfb42429db2b79401.webp?exp=1796097600&sig=pQVfVT1gtKGKy84TELZbxw",
+          "poster_thumbhash": "H/gJHQ1/cId3iHiHh4eHd4+HCJZ2",
+          "overlay_summary": {
+            "resolution": "720p",
+            "audio": "AAC",
+            "audio_channels": "Stereo",
+            "video_codec": "H.264",
+            "container": "MKV",
+            "aspect_ratio": "16:9",
+            "multi_audio": true,
+            "multi_sub": true
+          },
+          "user_state": {
+            "played": false,
+            "is_favorite": false,
+            "in_watchlist": false,
+            "not_interested": false
+          }
+        }
+      ],
+      "title_key": "home.section.recentlyAddedMovies"
+    },
+    {
+      "id": "154052796851944611",
+      "section_type": "recently_added",
+      "title": "Recently Added TV",
+      "featured": false,
+      "item_limit": 100,
+      "total_count": 1,
+      "is_custom": false,
+      "customized": false,
+      "items": [
+        {
+          "content_id": "local-53c4dae4118ae6a56b19ee4535e5",
+          "play_content_id": "154053035474091171",
+          "type": "series",
+          "title": "Test Show",
+          "year": 2020,
+          "genres": [
+            "Drama"
+          ],
+          "keywords": [],
+          "studios": [
+            "Gamma TV"
+          ],
+          "networks": [
+            "Gamma TV"
+          ],
+          "status": "unmatched",
+          "overview": "A test show.",
+          "overlay_summary": {
+            "resolution": "720p",
+            "audio": "AAC",
+            "audio_channels": "Stereo",
+            "video_codec": "H.264",
+            "container": "MKV",
+            "aspect_ratio": "16:9",
+            "multi_audio": true,
+            "multi_sub": true
+          },
+          "user_state": {
+            "played": false,
+            "is_favorite": false,
+            "in_watchlist": false,
+            "not_interested": false,
+            "watched_count": 1,
+            "unplayed_count": 5
+          }
+        }
+      ],
+      "title_key": "home.section.recentlyAddedTv"
+    }
+  ]
+}

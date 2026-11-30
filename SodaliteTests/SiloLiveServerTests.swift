@@ -193,6 +193,47 @@ struct SiloLiveServerTests {
         #expect(!history.items.contains { $0.watch?.mediaItemId == episodeID })
     }
 
+    /// The Top Shelf's own client against the server, with a mirror shaped like the one the app
+    /// writes: a position put through `sync/progress` comes back in the shelf's Continue Watching.
+    @Test func topShelfReadsContinueWatching() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let library = SiloLibraryService(catalog: SiloCatalog(client: client))
+        let items = SiloItemService(catalog: SiloCatalog(client: client))
+        let movie = try #require(try await library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+
+        let body = SiloProgressSyncBody(items: [SiloProgressSyncItem(
+            mediaItemId: movie.id, positionMs: 40_000, durationMs: 90_000, updatedAt: .now)])
+        _ = try await client.send(SiloDownloadEncoding.syncProgressRequest(
+            body, profile: SiloProfileBinding(id: signedIn.user.id, token: nil)), as: SiloProgressSyncResultDTO.self)
+        let session = SharedSession(baseURL: config.url, userID: signedIn.user.id, accessToken: signedIn.accessToken,
+                                    backend: .silo, profileToken: nil, deviceID: client.deviceID)
+        let shelf = SiloShelfAPI(session: session)
+        let resume: [TopShelfItem]
+        do {
+            resume = try await shelf.resume()
+        } catch {
+            try? await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: movie.id)
+            throw error
+        }
+        try await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: movie.id)
+        let card = try #require(resume.first { $0.id == movie.id })
+        #expect(card.userData?.playbackPositionTicks == 400_000_000)
+        #expect(card.type == .movie)
+        let link = card.topShelfImageURL(baseURL: config.url, token: signedIn.accessToken, artwork: .still)
+        #expect(link == nil || link?.query?.contains(signedIn.accessToken) == false)
+        _ = try await shelf.nextUp()
+
+        // A token that is not one answers 401, which is what sends the feed to its cache.
+        let refused = SiloShelfAPI(session: SharedSession(baseURL: config.url, userID: signedIn.user.id,
+                                                          accessToken: "not-a-token", backend: .silo))
+        await #expect(throws: TopShelfHTTPError.self) { _ = try await refused.resume() }
+    }
+
     /// The server's own sections beyond Continue Watching, Next Up and Recently Added. The local
     /// server may list only those three, so an empty answer is fine; what is listed must read.
     @Test func ownSectionsAreListedWithoutTheRowsSodaliteHas() async throws {

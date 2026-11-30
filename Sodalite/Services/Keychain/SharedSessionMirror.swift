@@ -2,7 +2,7 @@ import Foundation
 import os.log
 import Security
 
-/// Mirrors active Jellyfin credentials into the shared keychain access group the TopShelf extension reads. One JSON `Payload` in a single slot, re-mirrored on every login/profile-switch/logout; the keychain itself is per tvOS user under the user-management entitlement. Own service bucket (`…Sodalite.shared`) to keep it separate from the app's primary entries.
+/// Mirrors the active credentials into the shared keychain access group the TopShelf extension reads. One JSON `Payload` in a single slot, re-mirrored on every login/profile-switch/logout; the keychain itself is per tvOS user under the user-management entitlement. Own service bucket (`…Sodalite.shared`) to keep it separate from the app's primary entries.
 enum SharedSessionMirror {
     static let service = "de.superuser404.Sodalite.shared"
 
@@ -18,22 +18,30 @@ enum SharedSessionMirror {
         /// `isEmby` is set or absent). A reader that finds none or an unknown name treats the slot
         /// as Jellyfin.
         var backend: String? = nil
+        /// Silo only: a PIN profile's proof and the install id (`SharedSession`). Never the
+        /// refresh token.
+        var profileToken: String? = nil
+        var deviceID: String? = nil
     }
 
     static func encodedPayload(serverURL: URL, userID: String, accessToken: String,
-                               isEmby: Bool, backend: BackendKind) -> Data? {
+                               isEmby: Bool, backend: BackendKind,
+                               profileToken: String? = nil, deviceID: String? = nil) -> Data? {
+        let isSilo = backend == .silo
         let payload = Payload(
             serverURL: serverURL.absoluteString,
             userID: userID,
             accessToken: accessToken,
             isEmby: isEmby ? true : nil,
-            backend: backend == .jellyfin ? nil : backend.rawValue
+            backend: backend == .jellyfin ? nil : backend.rawValue,
+            profileToken: isSilo ? profileToken : nil,
+            deviceID: isSilo ? deviceID : nil
         )
         return try? JSONEncoder().encode(payload)
     }
 
     static func write(serverURL: URL, userID: String, accessToken: String, isEmby: Bool = false,
-                      backend: BackendKind = .jellyfin) {
+                      backend: BackendKind = .jellyfin, profileToken: String? = nil, deviceID: String? = nil) {
         // Only tvOS has a Top Shelf to read this. Everywhere else the write would mint a second copy
         // of the access token with no consumer, so take the chance to remove one an earlier build of
         // this app left behind instead.
@@ -43,7 +51,8 @@ enum SharedSessionMirror {
         #else
         let slot = KeychainKeys.sharedSession
         guard let data = encodedPayload(serverURL: serverURL, userID: userID, accessToken: accessToken,
-                                        isEmby: isEmby, backend: backend) else {
+                                        isEmby: isEmby, backend: backend,
+                                        profileToken: profileToken, deviceID: deviceID) else {
             log.error("SharedSessionMirror.write encode failed slot=\(slot, privacy: .public)")
             return
         }

@@ -5,7 +5,7 @@ import Foundation
 /// yet, because a composite at the cell's width does not fit its 25 MB ceiling
 /// (`ResumeBarArtwork.existing`). So every change to what the shelf shows has to reach a pass here.
 ///
-/// It goes through the extension's own client and model (`TopShelfAPI`, `TopShelfItem`), not the
+/// It goes through the extension's own client and model (`ShelfAPIs`, `TopShelfItem`), not the
 /// app's: the two have to select the same items and the same pictures, or the files this writes are
 /// named differently from the ones the extension looks for, and the pre-render silently buys
 /// nothing.

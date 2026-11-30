@@ -49,11 +49,25 @@ final class ContentProvider: TVTopShelfContentProvider {
                                              accent: TopShelfAccent.read())
         log.info("shelf artwork local=\(bars.count)")
 
+        // Silo cells the app has not rendered yet keep their picture as a file of their own: their
+        // signed links go stale (`SiloShelfArtwork`).
+        var siloFiles: [String: URL] = [:]
+        let siloCells = (resumeItems + nextUpItems)
+            .filter { sessions.session(for: $0).backend == .silo }
+            .compactMap { $0.artworkCell(session: sessions.session(for: $0), artwork: artwork) }
+        if bars.isEmpty, !siloCells.isEmpty {
+            siloFiles = await SiloShelfArtwork.localize(siloCells)
+            log.info("silo artwork files=\(siloFiles.count) of \(siloCells.count)")
+        } else {
+            SiloShelfArtwork.sweep(keeping: [])
+        }
+
         var sections: [TVTopShelfItemCollection<TVTopShelfSectionedItem>] = []
 
         if !resumeItems.isEmpty {
             let collection = TVTopShelfItemCollection(items: resumeItems.map {
-                makeItem(item: $0, session: sessions.session(for: $0), barURL: bars[$0.shelfKey], artwork: artwork, titleVeil: titleVeil)
+                makeItem(item: $0, session: sessions.session(for: $0), barURL: bars[$0.shelfKey],
+                         localURL: siloFiles[$0.shelfKey], artwork: artwork, titleVeil: titleVeil)
             })
             collection.title = String(
                 localized: "TopShelf.ContinueWatching",
@@ -64,7 +78,8 @@ final class ContentProvider: TVTopShelfContentProvider {
 
         if !nextUpItems.isEmpty {
             let collection = TVTopShelfItemCollection(items: nextUpItems.map {
-                makeItem(item: $0, session: sessions.session(for: $0), barURL: bars[$0.shelfKey], artwork: artwork, titleVeil: titleVeil)
+                makeItem(item: $0, session: sessions.session(for: $0), barURL: bars[$0.shelfKey],
+                         localURL: siloFiles[$0.shelfKey], artwork: artwork, titleVeil: titleVeil)
             })
             collection.title = String(
                 localized: "TopShelf.NextUp",
@@ -78,11 +93,13 @@ final class ContentProvider: TVTopShelfContentProvider {
     }
 
 
+    /// `localURL` is a Silo cell's picture as downloaded, with no bar in it.
     /// `barURL` is artwork with the resume bar already drawn in. When it exists the system's own
     /// `playbackProgress` stays unset, otherwise the shelf stacks two bars on the same cell.
     private func makeItem(item: TopShelfItem,
                           session: SharedSession,
                           barURL: URL?,
+                          localURL: URL?,
                           artwork: TopShelfArtwork.Choice,
                           titleVeil: TopShelfTitleVeil) -> TVTopShelfSectionedItem {
         let cell = TVTopShelfSectionedItem(identifier: item.shelfKey)
@@ -100,7 +117,7 @@ final class ContentProvider: TVTopShelfContentProvider {
         let remote = item.topShelfImageURL(baseURL: session.baseURL,
                                            token: session.accessToken,
                                            artwork: artwork)
-        if let url = barURL ?? remote {
+        if let url = barURL ?? localURL ?? remote {
             // 2x is the only scale Apple TV renders; setting both 1x and 2x doubles the daemon's fetch work and trips memory pressure surfacing as "-17102 decompressing image" when cells race to decode.
             cell.setImageURL(url, for: .screenScale2x)
         } else {

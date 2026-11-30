@@ -134,7 +134,8 @@ final class ServerSessionRegistry {
             return ShelfParticipants.Member(serverID: server.id, serverURL: url.absoluteString,
                                             userID: session.userID, accessToken: token,
                                             isEmby: server.kind == .emby ? true : nil,
-                                            backend: server.backend == .jellyfin ? nil : server.backend.rawValue)
+                                            backend: server.backend == .jellyfin ? nil : server.backend.rawValue,
+                                            deviceID: server.backend == .silo ? JellyfinClient.getOrCreateDeviceID() : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }

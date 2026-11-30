@@ -599,12 +599,17 @@ extension DependencyContainer {
             let token = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id)),
             let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
         else { return }
+        // Silo: the profile's PIN proof and the install id the session was signed in with. The
+        // refresh token stays in the app; the extension shows its cache once the token runs out.
+        let isSilo = server.backend == .silo
         SharedSessionMirror.write(
             serverURL: resolvedURL,
             userID: userID,
             accessToken: token,
             isEmby: server.kind == .emby,
-            backend: server.backend
+            backend: server.backend,
+            profileToken: isSilo ? accountCredentials(for: server, userID: userID)?.profileToken : nil,
+            deviceID: isSilo ? JellyfinClient.getOrCreateDeviceID() : nil
         )
     }
 }
