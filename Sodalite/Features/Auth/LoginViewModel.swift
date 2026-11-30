@@ -10,10 +10,22 @@ final class LoginViewModel {
     var loginSucceeded = false
 
     var quickConnectCode: String?
+    /// Where the person approves a device sign-in, when the server names a page for it (Silo).
+    var quickConnectVerificationURL: URL?
+    /// The approval page as the screen spells it: without the code, which is shown on its own.
+    var quickConnectVerificationText: String? {
+        guard let url = quickConnectVerificationURL,
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        parts.query = nil
+        parts.fragment = nil
+        return parts.string
+    }
     var isPollingQuickConnect = false
 
     // savedPassword set only for regular (non-Quick-Connect) logins; cached in keychain so Seerr can reuse it.
     var authResult: (server: JellyfinServer, user: UserProfile, token: String, savedPassword: String?)?
+    /// An account sign-in (Silo): the account and every profile it holds, all remembered at once.
+    private var accountResult: (signedIn: SignedInUser, profiles: [UserProfile])?
 
     let server: JellyfinServer
     /// This sign-in's own backend (see `DependencyContainer.makeSignInBackend`); never the live one.
@@ -24,6 +36,7 @@ final class LoginViewModel {
     /// Kept to backfill `avatar` from `/Users/Public`: some Jellyfin omit the tag on the auth response, else the avatar disappears after login.
     private let preSelectedUser: UserProfile?
     private var quickConnectSecret: String?
+    private var quickConnectInterval: Duration = .seconds(3)
     private var quickConnectTask: Task<Void, Never>?
 
     init(
@@ -50,6 +63,11 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.login(username: username, password: password)
+            if response.account != nil {
+                // The account's refresh token keeps it signed in, so the password is not kept.
+                try await finishAccountSignIn(response)
+                return
+            }
             authResult = (server, enriched(response.user), response.accessToken, password)
             isLoading = false
             loginSucceeded = true
@@ -81,7 +99,9 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.initiateQuickConnect()
-            quickConnectCode = response.code
+            quickConnectCode = response.displayCode
+            quickConnectVerificationURL = response.verificationURL
+            quickConnectInterval = response.pollInterval ?? .seconds(3)
             quickConnectSecret = response.secret
             isPollingQuickConnect = true
             startPolling()
@@ -95,6 +115,7 @@ final class LoginViewModel {
         quickConnectTask = nil
         isPollingQuickConnect = false
         quickConnectCode = nil
+        quickConnectVerificationURL = nil
         quickConnectSecret = nil
     }
 
@@ -111,7 +132,7 @@ final class LoginViewModel {
                     self.expireQuickConnect()
                     return
                 }
-                try? await Task.sleep(for: .seconds(3))
+                try? await Task.sleep(for: self.quickConnectInterval)
                 guard !Task.isCancelled else { return }
 
                 do {
@@ -148,6 +169,10 @@ final class LoginViewModel {
 
         do {
             let response = try await signInBackend.auth.authenticateWithQuickConnect(secret: secret)
+            if response.account != nil {
+                try await finishAccountSignIn(response)
+                return
+            }
             authResult = (server, enriched(response.user), response.accessToken, String?.none)
             isLoading = false
             loginSucceeded = true
@@ -157,7 +182,49 @@ final class LoginViewModel {
         }
     }
 
+    /// An account sign-in imports every profile of the account. The profile it enters asks its PIN
+    /// first when it has one and no approver entered it already; a cancel leaves the sign-in screen
+    /// as it was.
+    private func finishAccountSignIn(_ response: SignedInUser) async throws {
+        let profiles = try await signInBackend.auth.listProfiles()
+        var signedIn = response
+        if response.user.hasPassword == true, response.account?.profileToken == nil {
+            let proof = ProofBox()
+            let backend = signInBackend
+            let profileID = response.user.id
+            let unlocked = await dependencies.parentalGate.challengeServerPIN(
+                for: ProfileRef(serverID: server.id, userID: profileID)
+            ) { pin in
+                do {
+                    switch try await backend.auth.verifyPIN(profileID: profileID, pin: pin) {
+                    case .unlocked(let token, _):
+                        proof.token = token
+                        return .unlocked
+                    case .wrong: return .wrong
+                    case .lockedOut(let retryAfter):
+                        return .lockedOut(until: Date.now.addingTimeInterval(TimeInterval(retryAfter.components.seconds)))
+                    }
+                } catch {
+                    return .failed
+                }
+            }
+            guard unlocked else {
+                isLoading = false
+                return
+            }
+            signedIn.account?.profileToken = proof.token
+        }
+        accountResult = (signedIn, profiles)
+        authResult = (server, signedIn.user, signedIn.accessToken, String?.none)
+        isLoading = false
+        loginSucceeded = true
+    }
+
     func finalizeAuth() throws {
+        if let account = accountResult {
+            try dependencies.saveAccountSession(server: server, signedIn: account.signedIn, profiles: account.profiles)
+            return
+        }
         guard let result = authResult else { return }
         try dependencies.saveSession(
             server: result.server,
@@ -166,4 +233,10 @@ final class LoginViewModel {
             password: result.savedPassword
         )
     }
+}
+
+/// Carries the profile token out of the PIN check's closure.
+@MainActor
+private final class ProofBox {
+    var token: String?
 }

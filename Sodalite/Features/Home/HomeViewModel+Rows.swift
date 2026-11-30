@@ -350,6 +350,7 @@ extension HomeViewModel {
                 hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .playlists:
+                guard source.offersPlaylists else { return nil }
                 // Over-fetch: audio playlists are dropped below, and Jellyfin has no server-side
                 // filter for them that is reliable across versions (MediaType on a Playlist is a
                 // computed property, so `MediaTypes=` cannot be counted on).

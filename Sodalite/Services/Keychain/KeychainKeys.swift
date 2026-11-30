@@ -11,6 +11,12 @@ nonisolated enum KeychainKeys {
         "userID_\(serverID)"
     }
 
+    /// A Silo account's refresh token. One per server: every profile of the account shares the
+    /// session, and one Silo account per server is signed in on a device. Device-local, never synced.
+    static func siloRefreshToken(serverID: String) -> String {
+        "siloRefreshToken_\(serverID)"
+    }
+
     /// A password belongs to one profile, so the key carries the profile. Scoped per server too,
     /// because the same account name can exist on several servers with different passwords.
     static func jellyfinPassword(serverID: String, userID: String) -> String {

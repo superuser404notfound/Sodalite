@@ -17,6 +17,7 @@ nonisolated struct UserProfile: Sendable, Identifiable, Equatable {
     /// True while unloaded: that is the server default, and the rungs were offered before.
     var canTranscodeVideo: Bool { permissions?.canTranscodeVideo ?? true }
     var canTranscodeAudio: Bool { permissions?.canTranscodeAudio ?? true }
+    var canDownload: Bool { permissions?.canDownload ?? true }
 
     /// Nothing in the permissions keeps library items from this user: every folder, no rating ceiling,
     /// no tag filter. A server answers 404 for an item the user may not see exactly as for one that is
@@ -42,4 +43,6 @@ nonisolated struct ProfilePermissions: Sendable, Equatable {
     var blockedTags: [String]
     var allowedTags: [String]
     var blocksUnrated: [String]
+    /// May keep titles on this device. Every Jellyfin profile may; Silo decides per account.
+    var canDownload: Bool = true
 }

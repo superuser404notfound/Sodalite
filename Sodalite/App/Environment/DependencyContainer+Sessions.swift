@@ -79,8 +79,9 @@ extension DependencyContainer {
                 serverID: session.server?.id ?? activeUserID,
                 serverName: session.server?.name ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                libraryService: session.backend.library,
-                isActive: session.isActive
+                libraryService: session.isActive ? activeLibrary : session.backend.library,
+                isActive: session.isActive,
+                offersPlaylists: session.capabilities.playlists
             )
         }
     }
@@ -155,7 +156,7 @@ extension DependencyContainer {
             SearchSource(
                 serverID: session.server?.id ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                itemService: session.backend.items,
+                itemService: session.isActive ? activeItems : session.backend.items,
                 isActive: session.isActive
             )
         }

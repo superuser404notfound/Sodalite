@@ -19,4 +19,41 @@ protocol BackendConnection: AnyObject {
     /// What the session mirror and Combine read about this server. A backend copies whatever
     /// detail of the record it acts on (a dialect, say) here.
     func adopt(_ server: JellyfinServer)
+    /// The rest of a session on a server where one account holds several profiles: which profile
+    /// the requests speak for and what keeps the account signed in. Ignored where every user signs
+    /// in alone.
+    func adoptAccount(_ credentials: AccountCredentials)
+    /// Fires after the connection renewed its account tokens by itself, so the container can store
+    /// them. The connection already uses them; nobody should write them back into it.
+    var onAccountTokensRefreshed: ((RefreshedAccountTokens) -> Void)? { get set }
+    /// Fires when the server refused to renew them: the account's session is over.
+    var onAccountSessionEnded: (() -> Void)? { get set }
+}
+
+extension BackendConnection {
+    func adoptAccount(_ credentials: AccountCredentials) {}
+
+    var onAccountTokensRefreshed: ((RefreshedAccountTokens) -> Void)? {
+        get { nil }
+        set {}
+    }
+
+    var onAccountSessionEnded: (() -> Void)? {
+        get { nil }
+        set {}
+    }
+}
+
+/// See `BackendConnection.adoptAccount`. nil leaves nothing out: a profile without a PIN has no
+/// profile token.
+nonisolated struct AccountCredentials: Sendable, Equatable {
+    var profileID: String?
+    var profileToken: String?
+    var refreshToken: String?
+}
+
+/// A renewed token pair.
+nonisolated struct RefreshedAccountTokens: Sendable, Equatable {
+    let accessToken: String
+    let refreshToken: String
 }

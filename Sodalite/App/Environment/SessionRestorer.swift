@@ -96,7 +96,9 @@ struct SessionRestorer {
             name: userName,
             serverID: server.id,
             hasPassword: nil,
-            avatar: imageTag.map { .user(id: userID, tag: $0) },
+            // An account profile's avatar is an address, not a Jellyfin tag.
+            avatar: imageTag.flatMap { rememberedForActive?.renamed(userName, imageTag: $0).avatar }
+                ?? imageTag.map { .user(id: userID, tag: $0) },
             permissions: nil
         )
 
@@ -136,6 +138,8 @@ struct SessionRestorer {
            let defaultID = pinnedDefaultID,
            let target = remembered.first(where: { $0.id == defaultID }) {
             if target.id != userID {
+                // A Silo PIN profile asks its PIN when it is entered, which only the picker does.
+                guard !target.asksServerPIN else { return .picker(server: server, syncSeerr: true) }
                 try? env.switchToUser(target, server: server)
             }
             let user = UserProfile(

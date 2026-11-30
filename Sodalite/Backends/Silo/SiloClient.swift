@@ -128,6 +128,10 @@ final class SiloClient: BackendConnection {
     /// Called after every successful refresh, so the container can write the new pair to the
     /// keychain and the session mirror.
     var onTokensRefreshed: ((SiloTokens) -> Void)?
+    var onAccountTokensRefreshed: ((RefreshedAccountTokens) -> Void)?
+    /// The refresh route itself answered 401. Fires once per such answer; concurrent requests that
+    /// joined the same refresh share it.
+    var onAccountSessionEnded: (() -> Void)?
 
     private let refresher = SiloTokenRefresher()
 
@@ -158,6 +162,12 @@ final class SiloClient: BackendConnection {
 
     /// Nothing on the record changes how Silo is spoken to.
     func adopt(_ server: JellyfinServer) {}
+
+    func adoptAccount(_ credentials: AccountCredentials) {
+        profileID = credentials.profileID
+        profileToken = credentials.profileToken
+        refreshToken = credentials.refreshToken
+    }
 
     // MARK: Sending
 
@@ -252,6 +262,7 @@ final class SiloClient: BackendConnection {
             let problem = SiloProblem(response: answer.response, data: answer.data)
             if problem.status == 401 {
                 clearTokens()
+                onAccountSessionEnded?()
                 throw APIError.unauthorized(message: problem.detail)
             }
             throw Self.mapped(problem)
@@ -269,6 +280,7 @@ final class SiloClient: BackendConnection {
         self.refreshToken = tokens.refreshToken
         isApplyingRefresh = false
         onTokensRefreshed?(tokens)
+        onAccountTokensRefreshed?(RefreshedAccountTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken))
         return tokens
     }
 

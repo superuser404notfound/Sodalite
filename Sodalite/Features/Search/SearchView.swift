@@ -457,7 +457,7 @@ struct SearchView: View {
     private func bootstrap() {
         guard viewModel == nil, let userID = appState.activeUser?.id else { return }
         viewModel = SearchViewModel(
-            itemService: dependencies.jellyfinItemService,
+            itemService: dependencies.activeItems,
             seerrSearchService: seerrBrowsingEnabled ? dependencies.seerrSearchService : nil,
             userID: userID,
             sources: dependencies.searchSources(activeUserID: userID)

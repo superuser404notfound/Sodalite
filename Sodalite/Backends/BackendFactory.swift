@@ -14,23 +14,40 @@ enum BackendFactory {
         routeGate: RouteGate?,
         token: String?
     ) -> any MediaBackend {
-        switch server.backend {
-        // Silo builds the Jellyfin backend until its own exists; no record names it yet.
-        case .jellyfin, .silo:
-            let backend = JellyfinBackend(client: JellyfinClient(httpClient: httpClient))
-            backend.connection.onAccessTokenSet = { LogSecrets.register($0) }
-            routeGate?.reset()
-            backend.connection.routeGate = routeGate
-            backend.connection.baseURL = baseURL
-            backend.connection.adopt(server)
-            backend.connection.accessToken = token
-            return backend
+        let backend: any MediaBackend = switch server.backend {
+        case .jellyfin:
+            JellyfinBackend(client: JellyfinClient(httpClient: httpClient))
+        case .silo:
+            SiloBackend(client: SiloClient(httpClient: httpClient), serverID: server.id)
         }
+        // Silo's client hands its refresh and profile tokens to the same hook.
+        backend.connection.onAccessTokenSet = { LogSecrets.register($0) }
+        routeGate?.reset()
+        backend.connection.routeGate = routeGate
+        backend.connection.baseURL = baseURL
+        backend.connection.adopt(server)
+        backend.connection.accessToken = token
+        return backend
     }
 
-    /// An image on a server no session talks to yet, asked for without a token. Every backend is
-    /// Jellyfin today.
+    /// The same, for a session on an account with several profiles: the profile it speaks for and
+    /// the tokens that keep the account signed in go in with the token.
+    static func make(
+        server: JellyfinServer,
+        baseURL: URL?,
+        httpClient: HTTPClientProtocol,
+        routeGate: RouteGate?,
+        token: String?,
+        account: AccountCredentials?
+    ) -> any MediaBackend {
+        let backend = make(server: server, baseURL: baseURL, httpClient: httpClient, routeGate: routeGate, token: token)
+        if let account { backend.connection.adoptAccount(account) }
+        return backend
+    }
+
+    /// An image on a server no session talks to yet, asked for without a token.
     static func anonymousArtworkURL(_ ref: ArtworkRef, baseURL: URL, maxWidth: Int?) -> URL? {
-        JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
+        if case .url = ref { return SiloBackend.resolve(ref, base: baseURL) }
+        return JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
     }
 }

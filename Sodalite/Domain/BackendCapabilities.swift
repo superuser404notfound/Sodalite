@@ -20,6 +20,8 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     var offsetPaging: Bool
     /// Counts the titles before a letter, which is what the alphabet rail jumps by.
     var letterIndex: Bool
+    /// Keeps playlists of its own. Without it Home offers no Playlists row for this server.
+    var playlists: Bool
 }
 
 /// Which detail-page filters a backend applies when asked.
@@ -28,4 +30,5 @@ nonisolated struct FilterSupport: Sendable, Hashable {
     var genreNamesAndIDsCombine: Bool
 
     static let full = FilterSupport(detailFlags: true, genreNamesAndIDsCombine: true)
+    static let none = FilterSupport(detailFlags: false, genreNamesAndIDsCombine: false)
 }

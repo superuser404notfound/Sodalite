@@ -10,7 +10,9 @@ extension DependencyContainer {
 
     func collectServerPayload(serverID: String, stamp: Date) -> ServerSyncPayload? {
         guard let server = listKnownServers().first(where: { $0.id == serverID }) else { return nil }
-        let users = listRememberedUsers(serverID: serverID)
+        // A Silo account's profiles carry its tokens, which never leave the device's keychain.
+        // Another device signs in to the account itself.
+        let users = listRememberedUsers(serverID: serverID).filter { !$0.isAccountProfile }
         let sessions: [RememberedSeerrSession] = users.compactMap { user in
             guard let data = try? keychainService.loadData(
                 for: KeychainKeys.rememberedSeerr(jellyfinServerID: serverID, jellyfinUserID: user.id)

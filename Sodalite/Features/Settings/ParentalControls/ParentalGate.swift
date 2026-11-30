@@ -10,6 +10,9 @@ enum PINReason: Equatable {
     case logout
     case serverManagement
     case openParentalSettings
+    /// Enter a profile whose lock is the server's own PIN (Silo). The server checks it, through
+    /// `ParentalGate.serverPINCheck`; nothing here knows the PIN.
+    case serverProfile(ProfileRef)
 }
 
 /// Presentation coordinator: challenge(reason:) suspends until PINEntryView resolves it; AppRouter drives the fullScreenCover. Decision logic lives on DependencyContainer; this holds no container ref so no retain cycle.
@@ -24,6 +27,8 @@ final class ParentalGate {
 
     private(set) var activeRequest: Request?
     private var continuation: CheckedContinuation<Bool, Never>?
+    /// Asks the server about a PIN typed for the `.serverProfile` request on screen.
+    private(set) var serverPINCheck: (@MainActor (String) async -> ServerPINCheck)?
 
     /// Hosts that can put the PIN cover on screen, innermost last; empty means the AppRouter's own
     /// cover is the one to use.
@@ -57,6 +62,17 @@ final class ParentalGate {
             continuation = cont
             activeRequest = Request(reason: reason)
         }
+    }
+
+    /// The PIN pad in front of a server-side profile lock. `check` asks the server; true once it
+    /// answered `.unlocked`, false when the viewer cancelled.
+    func challengeServerPIN(
+        for ref: ProfileRef,
+        check: @escaping @MainActor (String) async -> ServerPINCheck
+    ) async -> Bool {
+        serverPINCheck = check
+        defer { serverPINCheck = nil }
+        return await challenge(reason: .serverProfile(ref))
     }
 
     /// Called by PINEntryView on success (true) or cancel (false).

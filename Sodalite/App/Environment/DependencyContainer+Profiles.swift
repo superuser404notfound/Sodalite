@@ -186,6 +186,14 @@ extension DependencyContainer {
         }
         sessionNote("revoked the token of \(user.name) on \(server.name), removing the profile on every device.")
 
+        // A Silo profile's token is the account's: revoking it signed out every profile of it.
+        if user.isAccountProfile {
+            let endsActive = activeServer?.id == server.id
+                && listRememberedUsers(serverID: server.id).contains { $0.isAccountProfile && $0.id == activeUserID }
+            endAccountSession(serverID: server.id, refused: false)
+            return endsActive ? .endedActiveSession : .forgotten
+        }
+
         if isActiveProfile(ProfileRef(serverID: server.id, userID: user.id)) {
             signOutOfActiveProfile()
             return .endedActiveSession

@@ -8,4 +8,6 @@ struct HomeSource: Sendable {
     let userID: String
     let libraryService: LibraryBackend
     let isActive: Bool
+    /// The server keeps playlists, so the Playlists row asks it (`BackendCapabilities.playlists`).
+    var offersPlaylists: Bool = true
 }

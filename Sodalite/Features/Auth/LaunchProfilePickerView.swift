@@ -347,6 +347,18 @@ struct LaunchProfilePickerView: View {
     }
 
     private func performSelect(_ user: RememberedUser) {
+        // A Silo profile asks the server for its PIN first, when it has one.
+        if user.isAccountProfile {
+            Task {
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                commitSelect(ready)
+            }
+            return
+        }
+        commitSelect(user)
+    }
+
+    private func commitSelect(_ user: RememberedUser) {
         do {
             // switchToUser drops the image cache itself; filter pages need no wipe, they carry the identity that fetched them.
             try dependencies.switchToUser(user, server: server)

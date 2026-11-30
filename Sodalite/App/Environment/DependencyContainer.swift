@@ -64,6 +64,10 @@ final class DependencyContainer {
     var jellyfinItemService: ItemsBackend { liveBackend.items }
     let artworkService: ArtworkService
     var jellyfinPlaybackService: MediaPlaybackBackend { liveBackend.playback }
+    /// The active session's library and items, resolved at every call. For view models that live
+    /// longer than one backend: a sign-in on a server of another kind rebuilds the live backend.
+    let activeLibrary: LibraryBackend
+    let activeItems: ItemsBackend
     /// Every server session held at once; the active one wraps `liveBackend` (Sodalite#85).
     let sessionRegistry: ServerSessionRegistry
     /// Per-profile playback and appearance settings plus the shared device values. The two
@@ -252,6 +256,8 @@ final class DependencyContainer {
         let sessionRegistry = ServerSessionRegistry(activeBackend: liveBackend, httpClient: httpClient)
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
+        self.activeLibrary = ActiveLibraryBackend { [sessionRegistry] in sessionRegistry.active.backend.library }
+        self.activeItems = ActiveItemsBackend { [sessionRegistry] in sessionRegistry.active.backend.items }
         self.artworkService = ArtworkService(backend: { [weak sessionRegistry] serverID in
             sessionRegistry?.session(forServerID: serverID).backend
         })
@@ -378,6 +384,14 @@ final class DependencyContainer {
         // Every credential the session holds is named to both log redactors as it arrives, so a line
         // carrying it in an encoding no key matcher knows still loses it (audit DIAG-1).
         liveConnection.onAccessTokenSet = { LogSecrets.register($0) }
+        wireAccountHooks(liveConnection, serverID: nil)
+        sessionRegistry.configureSecondary = { [weak self] session in
+            guard let self, let server = session.server else { return }
+            self.wireAccountHooks(session.connection, serverID: server.id)
+            if let account = self.accountCredentials(for: server, userID: session.userID) {
+                session.connection.adoptAccount(account)
+            }
+        }
         seerrClient.onSessionCookieSet = { LogSecrets.registerCookie($0) }
         musicPlaybackCoordinator.bindActiveReporter = { [weak self] in self?.boundPlaybackReporter() ?? { nil } }
 
@@ -547,6 +561,10 @@ final class DependencyContainer {
             let carried = server.id == activeServer?.id ? token : nil
             liveBackend = makeLiveBackend(server, url, httpClient, previous.routeGate, carried)
             liveBackendKind = server.backend
+            wireAccountHooks(liveConnection, serverID: nil)
+            if carried != nil, let account = accountCredentials(for: server) {
+                liveConnection.adoptAccount(account)
+            }
             sessionRegistry.replaceActive(with: liveBackend)
             // Whatever still holds the old backend must not keep talking for the new session.
             previous.baseURL = nil
@@ -556,6 +574,8 @@ final class DependencyContainer {
             liveConnection.baseURL = url
             liveConnection.adopt(server)
             liveConnection.accessToken = token
+            // A Silo session speaks for one profile of the account; another server's leaves nothing.
+            liveConnection.adoptAccount(accountCredentials(for: server) ?? AccountCredentials())
         }
         liveRouteDidChange()
     }
@@ -624,15 +644,21 @@ final class DependencyContainer {
         SharedSessionMirror.clear()
 
         // Upsert into remembered-profiles so the user can later switch profiles without re-auth.
-        try rememberUser(
-            RememberedUser(
-                id: user.id,
-                serverID: server.id,
-                name: user.name,
-                imageTag: user.avatar?.tag,
-                token: token
+        // An account profile keeps what the account sign-in wrote for it (`saveAccountSession`).
+        let existing = listRememberedUsers(serverID: server.id).first { $0.id == user.id }
+        if let existing, existing.isAccountProfile {
+            try rememberUser(existing.withToken(token))
+        } else {
+            try rememberUser(
+                RememberedUser(
+                    id: user.id,
+                    serverID: server.id,
+                    name: user.name,
+                    imageTag: user.avatar?.tag,
+                    token: token
+                )
             )
-        )
+        }
 
         serverActivation.stamp(serverID: server.id)
         refreshSessionRegistry()
@@ -827,7 +853,9 @@ final class DependencyContainer {
         let pinned = authPreferences.defaultUserID(serverID: serverID)
             .flatMap { id in remembered.first { $0.id == id } }
         guard let candidate = pinned ?? (remembered.count == 1 ? remembered.first : nil),
-              !candidate.token.isEmpty
+              !candidate.token.isEmpty,
+              // A Silo PIN profile asks its PIN whenever it is entered, which only the picker does.
+              !candidate.asksServerPIN
         else { return nil }
         // Nobody identified themselves for this pick, so it has to clear the same bar the picker
         // would put in front of that card.
@@ -845,6 +873,9 @@ final class DependencyContainer {
            let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID)),
            !token.isEmpty {
             guard !parentalGateRequired(forActivatingUserID: userID, serverID: serverID) else { return nil }
+            // A Silo PIN profile without its proof would be refused every request.
+            if let entry = listRememberedUsers(serverID: serverID).first(where: { $0.id == userID }),
+               entry.asksServerPIN, entry.profileToken == nil { return nil }
             return SessionCredential(userID: userID, token: token)
         }
         return resumableProfile(serverID: serverID).map { SessionCredential(userID: $0.id, token: $0.token) }
@@ -946,6 +977,7 @@ final class DependencyContainer {
         deleteJellyfinPasswords(serverID: serverID)
         try? keychainService.delete(for: KeychainKeys.accessToken(serverID: serverID))
         try? keychainService.delete(for: KeychainKeys.userID(serverID: serverID))
+        try? keychainService.delete(for: KeychainKeys.siloRefreshToken(serverID: serverID))
         try? keychainService.delete(for: KeychainKeys.rememberedUsers(serverID: serverID))
         // The removal markers go with the server, else re-adding it later holds its profiles out again.
         try? keychainService.delete(for: KeychainKeys.forgottenUsers(serverID: serverID))
@@ -1124,6 +1156,10 @@ final class DependencyContainer {
         if authPreferences.defaultUserID(serverID: serverID) == id {
             authPreferences.setDefaultUserID(nil, serverID: serverID)
         }
+        // The account's session lives as long as one of its profiles is remembered here.
+        if !remaining.contains(where: \.isAccountProfile) {
+            try? keychainService.delete(for: KeychainKeys.siloRefreshToken(serverID: serverID))
+        }
         refreshSessionRegistry()
         cloudSyncMarkServer(serverID)
     }
@@ -1186,16 +1222,7 @@ final class DependencyContainer {
         guard let existing = listRememberedUsers(serverID: serverID)
             .first(where: { $0.id == userID }), existing.name != name
         else { return }
-        try? rememberUser(
-            RememberedUser(
-                id: existing.id,
-                serverID: existing.serverID,
-                name: name,
-                imageTag: existing.imageTag,
-                token: existing.token,
-                addedAt: existing.addedAt
-            )
-        )
+        try? rememberUser(existing.renamed(name, imageTag: existing.imageTag))
     }
 
     /// Refreshes active-user details after a profile switch. /Users/Me supplies the Policy block (canDeleteContent gate, else stuck on the keychain stub with permissions: nil) and the authoritative name; /Users/Public is the imageTag-only fallback backfilling a nil/stale RememberedUser tag. `expectedUserID` discards the result if a racing switch changed the active profile. Persists name + tag to keychain + remembered entry.
@@ -1217,7 +1244,7 @@ final class DependencyContainer {
         case .noSession, .unreachable:
             me = nil
         }
-        let directTag: String? = (me?.id == userID) ? me?.avatar?.tag : nil
+        let directTag: String? = (me?.id == userID) ? Self.storedAvatar(me?.avatar) : nil
         // /Users/Public fallback when directTag is nil (some Jellyfin versions only populate the tag on the public listing, not the authenticated detail endpoint).
         let fallbackTag: String? = directTag == nil ? await fetchPublicImageTag(for: userID) : nil
 
@@ -1232,22 +1259,23 @@ final class DependencyContainer {
         // a picture the app no longer has an address for. Measured on both platforms, and the tag
         // stayed gone until the app was force-quit.
         let reachedServer = (me?.id == userID)
-        let tag = reachedServer ? (directTag ?? fallbackTag) : current.avatar?.tag
+        let tag = reachedServer ? (directTag ?? fallbackTag) : Self.storedAvatar(current.avatar)
 
         // Apply the fetched policy/name when /Users/Me succeeded; else keep the existing values (no-op, not a regression). The server owns the name, so a stale in-memory one never gets written back into the remembered entry.
         let freshPermissions = reachedServer ? me?.permissions : current.permissions
         let freshName = reachedServer ? (me?.name ?? current.name) : current.name
-        let tagChanged = current.avatar?.tag != tag
+        let tagChanged = Self.storedAvatar(current.avatar) != tag
         let permissionsChanged = current.permissions != freshPermissions
         let nameChanged = current.name != freshName
         guard tagChanged || permissionsChanged || nameChanged else { return .kept(nil) }
 
+        let entry = listRememberedUsers(serverID: serverID).first { $0.id == userID }
         let fresh = UserProfile(
             id: current.id,
             name: freshName,
             serverID: current.serverID,
             hasPassword: current.hasPassword,
-            avatar: tag.map { .user(id: current.id, tag: $0) },
+            avatar: entry?.renamed(freshName, imageTag: tag).avatar ?? tag.map { .user(id: current.id, tag: $0) },
             permissions: freshPermissions
         )
         if let tag, !tag.isEmpty {
@@ -1258,20 +1286,19 @@ final class DependencyContainer {
         if nameChanged {
             try? keychainService.save(freshName, for: KeychainKeys.activeUserName)
         }
-        if let existing = listRememberedUsers(serverID: serverID)
-            .first(where: { $0.id == userID }) {
-            try? rememberUser(
-                RememberedUser(
-                    id: existing.id,
-                    serverID: existing.serverID,
-                    name: fresh.name,
-                    imageTag: tag,
-                    token: existing.token,
-                    addedAt: existing.addedAt
-                )
-            )
+        if let existing = entry {
+            try? rememberUser(existing.renamed(fresh.name, imageTag: tag))
         }
         return .kept(fresh)
+    }
+
+    /// What a remembered entry stores for an avatar: Jellyfin's tag, or an account profile's address.
+    static func storedAvatar(_ ref: ArtworkRef?) -> String? {
+        switch ref {
+        case .user(_, let tag): tag
+        case .url(let url, _): url.relativeString
+        default: nil
+        }
     }
 
     /// Image-tag lookup against /Users/Public for the fallback path
@@ -1386,6 +1413,7 @@ final class DependencyContainer {
             deleteJellyfinPasswords(serverID: known.id)
             try? keychainService.delete(for: KeychainKeys.accessToken(serverID: known.id))
             try? keychainService.delete(for: KeychainKeys.userID(serverID: known.id))
+            try? keychainService.delete(for: KeychainKeys.siloRefreshToken(serverID: known.id))
             try? keychainService.delete(for: KeychainKeys.rememberedUsers(serverID: known.id))
             try? keychainService.delete(for: KeychainKeys.forgottenUsers(serverID: known.id))
         }

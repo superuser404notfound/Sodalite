@@ -592,7 +592,7 @@ extension DependencyContainer {
     }
 
     /// TopShelf reads absolute image URLs from the mirror; keep it on the live route.
-    private func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
+    func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
         guard
             let token = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id)),
             let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))

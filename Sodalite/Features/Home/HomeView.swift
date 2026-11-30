@@ -160,7 +160,7 @@ struct HomeView: View {
             guard let userID = appState.activeUser?.id else { return }
             if viewModel == nil {
                 viewModel = HomeViewModel(
-                    libraryService: dependencies.jellyfinLibraryService,
+                    libraryService: dependencies.activeLibrary,
                     imageService: dependencies.artworkService,
                     discoverService: dependencies.seerrDiscoverService,
                     userID: userID,
@@ -287,7 +287,7 @@ struct HomeView: View {
                 return
             }
             viewModel = HomeViewModel(
-                libraryService: dependencies.jellyfinLibraryService,
+                libraryService: dependencies.activeLibrary,
                 imageService: dependencies.artworkService,
                 discoverService: dependencies.seerrDiscoverService,
                 userID: userID,

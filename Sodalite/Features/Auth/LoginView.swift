@@ -555,10 +555,16 @@ private struct QuickConnectCodeView: View {
             Text("auth.quickConnect.title")
                 .font(style.title)
             if let code = vm.quickConnectCode {
-                Text("auth.quickConnect.instruction")
-                    .font(style.instruction)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                Group {
+                    if let page = vm.quickConnectVerificationText {
+                        Text("auth.quickConnect.approveAt \(page)")
+                    } else {
+                        Text("auth.quickConnect.instruction")
+                    }
+                }
+                .font(style.instruction)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 codeText(code)
                 if vm.isPollingQuickConnect {
                     HStack(spacing: style.waitingSpacing) {

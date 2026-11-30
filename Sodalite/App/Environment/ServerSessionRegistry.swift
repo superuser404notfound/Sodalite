@@ -26,6 +26,9 @@ final class ServerSessionRegistry {
     /// Real transport: a secondary built from here on waits for its LAN address to prove itself
     /// before it sends its token (audit NET-201).
     @ObservationIgnored var verifiesServerIdentity = false
+    /// Finishes a secondary the registry just built: the container hands an account session its
+    /// profile and refresh token here, and listens for the tokens it renews.
+    @ObservationIgnored var configureSecondary: ((ServerSession) -> Void)?
 
     init(activeBackend: any MediaBackend, httpClient: HTTPClientProtocol) {
         self.httpClient = httpClient
@@ -60,13 +63,12 @@ final class ServerSessionRegistry {
                existing.session.server == candidate.server {
                 next[candidate.server.id] = existing
             } else {
-                next[candidate.server.id] = (
-                    ServerSession.secondary(
-                        candidate, baseURL: baseURL(candidate.server), httpClient: httpClient,
-                        routeGate: verifiesServerIdentity ? RouteGate(isEnforced: true) : nil
-                    ),
-                    candidate.credential
+                let session = ServerSession.secondary(
+                    candidate, baseURL: baseURL(candidate.server), httpClient: httpClient,
+                    routeGate: verifiesServerIdentity ? RouteGate(isEnforced: true) : nil
                 )
+                configureSecondary?(session)
+                next[candidate.server.id] = (session, candidate.credential)
             }
         }
         secondaries = next
@@ -82,6 +84,15 @@ final class ServerSessionRegistry {
         LogTap.shared.note("[sessions] secondary \(serverID.prefix(8)) refused its token, left out until it signs in again")
         secondaries[serverID] = nil
         participants.removeAll { !$0.isActive && $0.server?.id == serverID }
+        noteParticipantsChanged()
+    }
+
+    /// A secondary's account renewed its token: the session keeps its connection, and the next
+    /// `apply` with the same profile sees the credential it already holds.
+    func adoptRefreshedToken(_ token: String, serverID: String) {
+        guard let existing = secondaries[serverID] else { return }
+        secondaries[serverID] = (existing.session,
+                                 SessionCredential(userID: existing.credential.userID, token: token))
         noteParticipantsChanged()
     }
 
