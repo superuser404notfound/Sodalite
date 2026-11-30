@@ -800,10 +800,10 @@ struct SiloCompatMoveTests {
     }
 
     @Test func tvOSBannerHasASlotOnAnEmptyHome() {
-        #expect(SiloMoveBanner.slot(sectionCount: 0, isTV: true) == .top)
-        #expect(SiloMoveBanner.slot(sectionCount: 3, isTV: true) == .afterFirstRow)
-        #expect(SiloMoveBanner.slot(sectionCount: 0, isTV: false) == .top)
-        #expect(SiloMoveBanner.slot(sectionCount: 3, isTV: false) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isLoading: false, isTV: true) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isLoading: false, isTV: true) == .afterFirstRow)
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isLoading: false, isTV: false) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isLoading: false, isTV: false) == .top)
     }
 }
 
@@ -885,5 +885,35 @@ struct SiloCompatMoveLiveTests {
         #expect(Set(mapped) == nativeLibraries)
         LogTap.shared.note("[silo-move] live: \(compatName) -> profile \(match ?? "none"), libraries \(compatLibraries) -> \(mapped)")
         try? await auth.revokeCurrentSession()
+    }
+}
+
+/// The move banner's Not now and where the banner sits while Home loads.
+@Suite("Silo move banner")
+@MainActor
+struct SiloMoveBannerTests {
+    private func store() -> SiloCompatMoveStore {
+        SiloCompatMoveStore(defaults: UserDefaults(suiteName: "silo-banner-\(UUID().uuidString)")!)
+    }
+
+    @Test func notNowHoldsTheBannerForAWeek() {
+        let store = store()
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        #expect(!store.isMoveDismissed(serverID: "compat", now: now))
+        store.dismissMove(serverID: "compat", now: now)
+        #expect(store.isMoveDismissed(serverID: "compat", now: now.addingTimeInterval(6 * 86_400)))
+        #expect(!store.isMoveDismissed(serverID: "compat", now: now.addingTimeInterval(7 * 86_400 + 1)))
+        #expect(!store.isMoveDismissed(serverID: "other", now: now))
+    }
+
+    @Test func tvHoldsTheBannerUntilHomeHasLoaded() {
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isLoading: true, isTV: true) == .hidden)
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isLoading: false, isTV: true) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isLoading: true, isTV: true) == .afterFirstRow)
+    }
+
+    @Test func otherPlatformsKeepItOnTop() {
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isLoading: true, isTV: false) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isLoading: false, isTV: false) == .top)
     }
 }
