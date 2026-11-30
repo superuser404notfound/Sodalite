@@ -965,7 +965,7 @@ struct SessionOpeningPlayerTests {
         vm.clearError()
         vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
         vm.applyClockTick(streamTime: 5)
-        await vm.skip(by: -10)
+        await vm.seekRelative(by: -10)
         await waitFor { backend.opens.count == 2 }
         #expect(backend.opens.last?.startPosition == .seconds(1795))
         vm.stopPlayback()

@@ -3372,7 +3372,7 @@ final class PlayerViewModel {
 
     /// AVKit's and the remote's skip by a fixed interval, through the item-time seek, so a skip past a
     /// remux's start or past what it has produced reopens like any other seek.
-    func skip(by seconds: Double) async {
+    func seekRelative(by seconds: Double) async {
         guard !isLiveSession else {
             await player.seek(to: max(0, player.currentTime + seconds))
             return
