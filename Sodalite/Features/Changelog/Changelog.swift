@@ -134,6 +134,12 @@ enum Changelog {
                     "changelog.1_2_0.signInError.body",
                     icon: "person.badge.key"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.liveReconnect.title",
+                    "changelog.1_2_0.liveReconnect.body",
+                    icon: "antenna.radiowaves.left.and.right"
+                ),
             ]
         ),
         // MARK: 1.1.1
