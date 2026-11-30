@@ -8,6 +8,12 @@ nonisolated struct SiloTokens: Decodable, Sendable, Equatable {
     let expiresIn: Int
 }
 
+/// A profile's headers, `X-Profile-Id` and, for a PIN profile, `X-Profile-Token`.
+nonisolated struct SiloProfileBinding: Sendable, Equatable {
+    let id: String
+    let token: String?
+}
+
 /// One call to Silo's `/api/v2`.
 nonisolated struct SiloRequest: Sendable {
     /// Which credentials go with it. `.public` sends none, `.account` the bearer, `.profile` the
@@ -28,6 +34,10 @@ nonisolated struct SiloRequest: Sendable {
     var body: (any Encodable & Sendable)?
     var scope: Scope
     var timeout: TimeInterval?
+    /// The profile a `.profile` request goes out as, when it is not the client's current one. A
+    /// playback report belongs to the profile its session started under (the LTM-201 rule), and one
+    /// account token serves every profile, so the headers are what binds it.
+    var profile: SiloProfileBinding?
 
     init(
         _ path: String,
@@ -106,6 +116,11 @@ final class SiloClient: BackendConnection {
             if let profileToken { onAccessTokenSet?(profileToken) }
             identityMoved()
         }
+    }
+
+    /// The profile requests go out as right now.
+    var profileBinding: SiloProfileBinding? {
+        profileID.map { SiloProfileBinding(id: $0, token: profileToken) }
     }
 
     /// Moves whenever anything but the refresh itself writes the address, a token or the profile.
@@ -222,8 +237,9 @@ final class SiloClient: BackendConnection {
             sentToken = accessToken
         }
         if request.scope == .profile {
-            if let profileID { headers["X-Profile-Id"] = profileID }
-            if let profileToken { headers["X-Profile-Token"] = profileToken }
+            let profile = request.profile ?? profileBinding
+            if let profile { headers["X-Profile-Id"] = profile.id }
+            if let token = profile?.token { headers["X-Profile-Token"] = token }
         }
         let endpoint = SiloEndpoint(
             path: "/api/v2/" + request.path,

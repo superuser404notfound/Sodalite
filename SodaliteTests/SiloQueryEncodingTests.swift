@@ -192,7 +192,31 @@ struct SiloQueryEncodingTests {
             ("clearResumePosition", SiloUserStateEncoding.clearPositionRequest(itemID: "episode-1")),
             ("dismissHomeItem", SiloUserStateEncoding.dropRequest(seriesID: "series:severance", dropped: true)),
             ("undismissHomeItem", SiloUserStateEncoding.dropRequest(seriesID: "series:severance", dropped: false)),
+            ("getWatchState", SiloPlaybackEncoding.watchRequest(itemID: "movie:heat-1995")),
+            ("getPlaybackCapabilities", SiloPlaybackEncoding.capabilitiesRequest()),
+            ("startPlayback", SiloPlaybackEncoding.startRequest(Self.startBody, profile: Self.profile)),
+            ("updatePlaybackProgress", SiloPlaybackEncoding.progressRequest(
+                sessionID: "s1", SiloProgressBody(installationId: "i", sequence: 1, position: 2, isPaused: false),
+                profile: Self.profile)),
+            ("stopPlayback", SiloPlaybackEncoding.stopRequest(
+                sessionID: "s1", SiloStopBody(installationId: "i", stopId: "x", sequence: 2, position: 3, isPaused: true),
+                profile: Self.profile)),
+            ("stopPlayback", SiloPlaybackEncoding.stopRequest(
+                sessionID: "s1", SiloStopBody(installationId: "i", stopId: "x", sequence: nil, position: nil, isPaused: nil),
+                profile: Self.profile)),
+            ("getWatchTrickplay", SiloPlaybackEncoding.trickplayRequest(itemID: "movie:heat-1995", fileID: "1")),
+            ("getItemMarkers", SiloPlaybackEncoding.markersRequest(itemID: "episode-1")),
         ]
+    }
+
+    private static let profile = SiloProfileBinding(id: "p1", token: nil)
+
+    /// Every optional field set, so the check covers the widest body the service sends.
+    private static var startBody: SiloStartBody {
+        SiloStartBody(
+            installationID: "i", fileID: "1", profileID: "p1", attemptID: "a",
+            options: RouteOpenOptions(startPosition: .seconds(3), audioTrack: 1, subtitleTrack: nil, quality: .mbps10),
+            subtitleTrackID: "file:1:subtitle:0", capabilities: .aetherEngine())
     }
 
     @Test func noUndeclaredParameters() throws {

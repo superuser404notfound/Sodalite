@@ -1,0 +1,177 @@
+{
+  "ClientCodecCapabilitiesV3": {
+    "properties": [
+      "audio_evidence",
+      "audio_passthrough",
+      "codecs_audio",
+      "codecs_video",
+      "codecs_video_hardware",
+      "containers",
+      "hdr",
+      "hdr_details",
+      "max_resolution",
+      "video_decode",
+      "video_evidence"
+    ],
+    "required": [
+      "audio_evidence",
+      "codecs_audio",
+      "codecs_video",
+      "codecs_video_hardware",
+      "containers",
+      "hdr",
+      "video_evidence"
+    ]
+  },
+  "ClientPlaybackContextV3": {
+    "properties": [
+      "app_build",
+      "app_channel",
+      "app_version",
+      "deliveries",
+      "device",
+      "form_factor",
+      "output",
+      "protocol_version"
+    ],
+    "required": [
+      "app_version",
+      "deliveries",
+      "device",
+      "form_factor",
+      "output",
+      "protocol_version"
+    ]
+  },
+  "DeliveryCapabilityV3": {
+    "properties": [
+      "audio_decode_codecs",
+      "audio_passthrough_codecs",
+      "auth_header_refresh",
+      "containers",
+      "enabled",
+      "failure_reason",
+      "features",
+      "hdr_details",
+      "max_channels",
+      "max_channels_by_codec",
+      "subtitles",
+      "supported_on_device",
+      "transformations",
+      "validated_claims",
+      "video_codecs"
+    ],
+    "required": [
+      "audio_decode_codecs",
+      "audio_passthrough_codecs",
+      "auth_header_refresh",
+      "containers",
+      "enabled",
+      "features",
+      "subtitles",
+      "supported_on_device",
+      "transformations",
+      "validated_claims",
+      "video_codecs"
+    ]
+  },
+  "DeliverySubtitleCapabilitiesV3": {
+    "properties": [
+      "ass_styling",
+      "embedded_bitmap",
+      "embedded_text",
+      "font_attachments",
+      "native_embedded",
+      "sidecar_bitmap",
+      "sidecar_text"
+    ],
+    "required": [
+      "ass_styling",
+      "embedded_bitmap",
+      "embedded_text",
+      "font_attachments",
+      "sidecar_bitmap",
+      "sidecar_text"
+    ]
+  },
+  "DeviceContextV3": {
+    "properties": [
+      "manufacturer",
+      "model",
+      "os_version",
+      "platform",
+      "platform_details"
+    ],
+    "required": []
+  },
+  "HDRCapabilitiesV3": {
+    "properties": [
+      "dolby_vision_profile_levels",
+      "dolby_vision_profiles",
+      "hdr10",
+      "hdr10_max_bitrate_kbps",
+      "hdr10_max_frame_rate",
+      "hdr10_max_height",
+      "hdr10_max_width",
+      "hdr10_plus",
+      "hlg"
+    ],
+    "required": [
+      "dolby_vision_profiles",
+      "hdr10",
+      "hdr10_plus",
+      "hlg"
+    ]
+  },
+  "OutputContextV3": {
+    "properties": [
+      "audio_passthrough",
+      "current_sink",
+      "display",
+      "hdr_details",
+      "output_context_id",
+      "sink_type"
+    ],
+    "required": []
+  },
+  "PlaybackStartBody": {
+    "properties": [
+      "allow_alternate_versions",
+      "audio_track_id",
+      "audio_track_index",
+      "bandwidth_cap_kbps",
+      "bandwidth_estimate_kbps",
+      "bandwidth_estimate_source",
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "learned_limit",
+      "media_transport",
+      "metered",
+      "observed_throughput_kbps",
+      "playback_attempt_id",
+      "profile_id",
+      "progress_persistence",
+      "protocol_version",
+      "quality_preference",
+      "start_position",
+      "subtitle_fidelity_preference",
+      "subtitle_track_id",
+      "subtitle_track_index"
+    ],
+    "required": [
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "playback_attempt_id",
+      "profile_id",
+      "protocol_version",
+      "quality_preference",
+      "subtitle_fidelity_preference"
+    ]
+  }
+}

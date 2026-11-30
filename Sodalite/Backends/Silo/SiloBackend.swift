@@ -1,9 +1,7 @@
 import Foundation
 
-/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`. Sign-in, profiles, PINs, the catalog,
-/// the detail pages, Home's rows and the viewer's writes are here; playback lands in a later step
-/// of Plan 4, and until then it answers with `BackendFeatureUnavailable` instead of anything that
-/// could pass for content.
+/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`: sign-in, profiles, PINs, the catalog,
+/// the detail pages, Home's rows, the viewer's writes and playback over protocol v3.
 @MainActor
 final class SiloBackend: MediaBackend {
     let client: SiloClient
@@ -11,14 +9,19 @@ final class SiloBackend: MediaBackend {
     let items: ItemsBackend
     let playback: MediaPlaybackBackend
     let auth: AuthBackend
+    /// The playback service with its Silo face: the bound reporter the container hands out.
+    let playbackService: SiloPlaybackService
 
     init(client: SiloClient, serverID: String) {
         self.client = client
         let catalog = SiloCatalog(client: client)
         let userState = SiloUserStateService(client: client)
+        let watchStore = SiloWatchStore(client: client)
         self.library = SiloLibraryService(catalog: catalog, userState: userState)
-        self.items = SiloItemService(catalog: catalog, userState: userState)
-        self.playback = SiloPendingPlayback(client: client)
+        self.items = SiloItemService(catalog: catalog, userState: userState, watchStore: watchStore)
+        let playback = SiloPlaybackService(client: client, watchStore: watchStore)
+        self.playbackService = playback
+        self.playback = playback
         self.auth = SiloAuthService(client: client, serverID: serverID)
     }
 
@@ -43,36 +46,4 @@ final class SiloBackend: MediaBackend {
     func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? {
         SiloArtworkResolver.resolve(ref, base: client.verifiedBaseURL)
     }
-}
-
-// MARK: - Not yet on Silo
-
-private final class SiloPendingPlayback: MediaPlaybackBackend {
-    private let client: SiloClient
-
-    init(client: SiloClient) {
-        self.client = client
-    }
-
-    var baseURL: URL? { client.baseURL }
-
-    func getSeasons(seriesID: String, userID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func reportStart(_ event: PlaybackEvent) async throws { throw BackendFeatureUnavailable() }
-    func reportProgress(_ event: PlaybackEvent) async throws { throw BackendFeatureUnavailable() }
-    func reportStop(_ event: PlaybackEvent) async throws { throw BackendFeatureUnavailable() }
-    func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
-    func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer { throw BackendFeatureUnavailable() }
-    func getEpisodeSegments(itemID: String) async throws -> SkipSegments { throw BackendFeatureUnavailable() }
-    func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? { nil }
-    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
-    func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
-    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { throw BackendFeatureUnavailable() }
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws { throw BackendFeatureUnavailable() }
-    func deleteSubtitle(itemID: String, index: Int) async throws { throw BackendFeatureUnavailable() }
-    func transcodeURL(relativePath: String) -> URL? { nil }
-    func route(for source: OfferedSource) -> PlaybackRoute? { nil }
-    func transcodeURL(for source: OfferedSource) -> URL? { nil }
-    func awaitRouteProof() async throws { _ = try await client.admittedBaseURL() }
 }

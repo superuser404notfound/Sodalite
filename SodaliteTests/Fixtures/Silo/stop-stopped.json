@@ -1,0 +1,10 @@
+{
+  "outcome": "stopped",
+  "accepted": {
+    "sequence": 2,
+    "position": 14,
+    "is_paused": true
+  },
+  "stop_id": "046d5f3d-fd22-4ef9-8858-306b1fa61a01",
+  "history_id": "df666e37-5252-5bbf-a475-1b4e88c8730a"
+}

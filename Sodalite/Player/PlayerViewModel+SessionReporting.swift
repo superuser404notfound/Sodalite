@@ -107,11 +107,45 @@ extension PlayerViewModel {
         }
         do {
             try await playbackSession.progress(at: position, isPaused: !isPlaying, method: activePlayMethod)
+        } catch let ended as PlaybackSessionEnded {
+            serverEndedSession(ended)
         } catch {
             #if DEBUG
             print("[SessionReport] Progress FAILED: \(error)")
             #endif
         }
+    }
+
+    /// The server answered a report with "this session is over". Silo ends a session paused longer
+    /// than its limit (15 minutes by default), which a pause, PiP or the lock screen reaches easily;
+    /// that one plays on from the same second through a new session, the reopen a rung switch takes,
+    /// and while paused it waits for Play so nothing starts behind the viewer's back. One an
+    /// administrator ended is left, with the server's words.
+    func serverEndedSession(_ ended: PlaybackSessionEnded) {
+        guard !isTearingDown, !isLiveSession, !serverSessionExpired else { return }
+        switch ended {
+        case .expired:
+            LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, "
+                               + (isPlaying ? "reopening" : "reopening on Play"))
+            if isPlaying {
+                reopenAfterServerExpiry()
+            } else {
+                serverSessionExpired = true
+                stopProgressReporting()
+            }
+        case .ended(let message):
+            LogTap.shared.note("[Session] the server ended the session")
+            stopProgressReporting()
+            player.pause()
+            isPlaying = false
+            setEnginePlaybackError(message: message ?? "")
+        }
+    }
+
+    func reopenAfterServerExpiry() {
+        serverSessionExpired = false
+        reopenServerSession(log: "[Session] reopen after the server ended the session", quality: nil,
+                            audioStreamIndex: playingJellyfinAudioStreamIndex)
     }
 
     /// Sends one stop report and tells the rest of the app about it. Every session close ends here

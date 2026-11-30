@@ -7,15 +7,39 @@ final class SiloItemService: ItemsBackend {
     private let client: SiloClient
     private let catalog: SiloCatalog
     private let userState: SiloUserStateService
+    private let watchStore: SiloWatchStore
 
-    init(catalog: SiloCatalog, userState: SiloUserStateService? = nil) {
+    init(catalog: SiloCatalog, userState: SiloUserStateService? = nil, watchStore: SiloWatchStore? = nil) {
         self.client = catalog.client
         self.catalog = catalog
         self.userState = userState ?? SiloUserStateService(client: catalog.client)
+        self.watchStore = watchStore ?? SiloWatchStore(client: catalog.client)
     }
 
+    /// A movie's or an episode's detail also carries what only the watch answer has: the tracks of
+    /// every version (the page's audio and subtitle pickers), the chapters and the seek previews
+    /// (the player's enrichment reads this). The two reads run side by side, and a failed watch
+    /// read leaves those fields unasked, never the detail.
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
-        try await detailDTO(itemID).toMediaItem()
+        async let detailRead = detailDTO(itemID)
+        async let watchRead = try? watchStore.watch(itemID: itemID)
+        var item = try await detailRead.toMediaItem()
+        guard item.kind == .movie || item.kind == .episode, let watch = await watchRead else { return item }
+        let versions = watch.versions?.values ?? []
+        let byFile = Dictionary(versions.map { ($0.fileId.value, $0) }, uniquingKeysWith: { first, _ in first })
+        if let detailVersions = item.versions, !detailVersions.isEmpty {
+            item.versions = detailVersions.map { version in
+                byFile[version.id].map { version.replacingTracks(SiloMediaMapping.tracks($0)) } ?? version
+            }
+        } else {
+            item.versions = SiloMediaMapping.versions(watch)
+        }
+        let primary = versions.first { $0.fileId.value == watch.userData?.lastFileId } ?? versions.first
+        item.chapters = primary.map(SiloMediaMapping.chapters) ?? []
+        let manifests = await watchStore.manifests(itemID: itemID, watch: watch)
+        let renditions = manifests.compactMapValues { SiloMediaMapping.rendition($0).map { [$0] } }
+        item.trickplay = renditions.isEmpty ? nil : renditions
+        return item
     }
 
     /// Silo lists a title's own trailer files among its extras.

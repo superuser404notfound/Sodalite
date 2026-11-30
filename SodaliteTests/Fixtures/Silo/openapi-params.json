@@ -136,6 +136,51 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "getItemMarkers": {
+    "body": [],
+    "method": "GET",
+    "path": "markers/items/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getPlaybackCapabilities": {
+    "body": [],
+    "method": "GET",
+    "path": "playback/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getWatchState": {
+    "body": [],
+    "method": "GET",
+    "path": "watch/{id}",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getWatchTrickplay": {
+    "body": [],
+    "method": "GET",
+    "path": "watch/{id}/trickplay",
+    "query": [
+      "file_id"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "file_id"
+    ]
+  },
   "listCatalogItemEpisodes": {
     "body": [],
     "method": "GET",
@@ -317,6 +362,67 @@
     ],
     "requiredQuery": []
   },
+  "startPlayback": {
+    "body": [
+      "allow_alternate_versions",
+      "audio_track_id",
+      "audio_track_index",
+      "bandwidth_cap_kbps",
+      "bandwidth_estimate_kbps",
+      "bandwidth_estimate_source",
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "learned_limit",
+      "media_transport",
+      "metered",
+      "observed_throughput_kbps",
+      "playback_attempt_id",
+      "profile_id",
+      "progress_persistence",
+      "protocol_version",
+      "quality_preference",
+      "start_position",
+      "subtitle_fidelity_preference",
+      "subtitle_track_id",
+      "subtitle_track_index"
+    ],
+    "method": "POST",
+    "path": "playback/start",
+    "query": [],
+    "requiredBody": [
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "playback_attempt_id",
+      "profile_id",
+      "protocol_version",
+      "quality_preference",
+      "subtitle_fidelity_preference"
+    ],
+    "requiredQuery": []
+  },
+  "stopPlayback": {
+    "body": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence",
+      "stop_id"
+    ],
+    "method": "DELETE",
+    "path": "playback/{session_id}",
+    "query": [],
+    "requiredBody": [
+      "installation_id",
+      "stop_id"
+    ],
+    "requiredQuery": []
+  },
   "undismissHomeItem": {
     "body": [],
     "method": "DELETE",
@@ -331,6 +437,24 @@
     "path": "watched/{id}",
     "query": [],
     "requiredBody": [],
+    "requiredQuery": []
+  },
+  "updatePlaybackProgress": {
+    "body": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence"
+    ],
+    "method": "POST",
+    "path": "playback/{session_id}/progress",
+    "query": [],
+    "requiredBody": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence"
+    ],
     "requiredQuery": []
   }
 }

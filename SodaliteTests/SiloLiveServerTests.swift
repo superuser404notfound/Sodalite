@@ -212,6 +212,99 @@ struct SiloLiveServerTests {
         }
     }
 
+    /// The app's own start body plays the local movie's MKV as the original file: a 206 on a range,
+    /// the sidecar answers with the plan's `st`, sequenced progress, the stop, and a 410 on the stream
+    /// after it. The resume point and the history row the stop writes are removed again.
+    @Test func directPlayStartsAndStops() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let backend = SiloBackend(client: client, serverID: "live")
+        let playback = backend.playbackService
+        let movie = try #require(try await backend.library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+
+        let offer = try await playback.offer(PlaybackRequest(itemID: movie.id, userID: signedIn.user.id,
+                                                             capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: .zero, audioTrack: nil, subtitleTrack: nil, quality: .original))
+        let handle = try #require(route.session)
+        let session = PlaybackSession(itemID: movie.id, versionID: source.id, handle: handle) { playback }
+            .pinned(to: playback.boundReporter())
+        do {
+            #expect(route.method == .directPlay)
+            var range = URLRequest(url: route.url)
+            range.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
+            let (_, streamed) = try await URLSession.shared.data(for: range)
+            #expect((streamed as? HTTPURLResponse)?.statusCode == 206)
+            if let track = source.tracks?.first(where: { $0.kind == .subtitle }) {
+                let sidecar = try #require(playback.subtitleURL(itemID: movie.id, versionID: source.id, track: track,
+                                                                format: track.codec ?? "srt"))
+                let (body, answer) = try await URLSession.shared.data(from: sidecar)
+                #expect((answer as? HTTPURLResponse)?.statusCode == 200)
+                print("[live] sidecar \(sidecar.path): \(body.count) bytes")
+            }
+            try await session.progress(at: .seconds(12), isPaused: false, method: route.method)
+            try await session.progress(at: .seconds(14), isPaused: true, method: route.method)
+            try await session.stop(at: .seconds(15), method: route.method, liveTuner: nil)
+            let (_, after) = try await URLSession.shared.data(from: route.url)
+            #expect((after as? HTTPURLResponse)?.statusCode == 410)
+        } catch {
+            try? await playback.stopTranscode(handle)
+            try? await backend.items.clearPlaybackPosition(userID: signedIn.user.id, itemID: movie.id)
+            try? await client.send(Self.historyRemoval(movie.id))
+            throw error
+        }
+        try await backend.items.clearPlaybackPosition(userID: signedIn.user.id, itemID: movie.id)
+        try await client.send(Self.historyRemoval(movie.id))
+        let history = try await client.send(SiloRequest("history", scope: .profile), as: LiveHistory.self)
+        #expect(!history.items.contains { $0.watch?.mediaItemId == movie.id })
+    }
+
+    /// With MKV left off the original-file class, Silo packages the same file as HLS
+    /// (`server_remux_hls`, measured). The master answers with the plan's `st`; the session is
+    /// released without a sample, which writes no resume point and no history row.
+    @Test func hlsRemuxPlanParses() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let backend = SiloBackend(client: client, serverID: "live")
+        let playback = SiloPlaybackService(client: client, watchStore: SiloWatchStore(client: client)) {
+            var capabilities = PlaybackCapabilities.aetherEngine()
+            capabilities.videoContainers = ["mp4"]
+            return capabilities
+        }
+        let movie = try #require(try await backend.library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+        let offer = try await playback.offer(PlaybackRequest(itemID: movie.id, userID: signedIn.user.id,
+                                                             capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        #expect(source.version.container == "mkv", "the local test movie is an MKV")
+        let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: .zero, audioTrack: nil, subtitleTrack: nil, quality: .original))
+        let handle = try #require(route.session)
+        do {
+            #expect(route.method == .directStream)
+            #expect(route.url.lastPathComponent == "master.m3u8")
+            let (master, answer) = try await URLSession.shared.data(from: route.url)
+            #expect((answer as? HTTPURLResponse)?.statusCode == 200)
+            let playlist = String(decoding: master, as: UTF8.self)
+            #expect(playlist.hasPrefix("#EXTM3U"))
+            print("[live] remux master:\n\(LogRedaction.redact(playlist))")
+        } catch {
+            try? await playback.stopTranscode(handle)
+            throw error
+        }
+        try await playback.stopTranscode(handle)
+        let resume = try await backend.library.getResumeItems(userID: signedIn.user.id, mediaType: "Video", limit: 16).items
+        #expect(!resume.contains { $0.id == movie.id })
+    }
+
     private static func historyRemoval(_ contentID: String) -> SiloRequest {
         SiloRequest(.post, "history/remove", body: LiveHistoryRemoval(targets: [.init(contentId: contentID)]), scope: .profile)
     }

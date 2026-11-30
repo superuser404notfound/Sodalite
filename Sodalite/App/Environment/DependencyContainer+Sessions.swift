@@ -255,6 +255,9 @@ extension DependencyContainer {
     /// while it waited. Never the live client, which reads its token when the request is sent
     /// (audit final review FR-NET-1).
     func boundPlaybackService() -> any PlaybackReporting {
+        // Silo's own: one account token serves every profile, so its reporter binds to the profile
+        // that is active now and sends each report with its session's profile headers.
+        if let silo = liveBackend as? SiloBackend { return silo.playbackService.boundReporter() }
         if let snapshot = snapshotPlaybackService() { return snapshot }
         // Both builds are Jellyfin's own. Another backend brings its own bound reporter; until it
         // does, its reports are dropped rather than sent through the live session.

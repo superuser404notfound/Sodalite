@@ -973,6 +973,13 @@ final class PlayerViewModel {
         playedWhileReportsHeld = true
     }
     var hasReportedStart = false
+    /// The server ended this session while it sat paused (Silo's 15 minute pause limit). Play opens a
+    /// new session at the same second instead of resuming a stream the server already closed.
+    var serverSessionExpired = false
+    /// The newest session a route open started (Silo opens one per load), until a close takes it
+    /// over. A reload that opens the next one releases this one, and so does a teardown that came
+    /// while it was opening. nil on Jellyfin, whose routes open no session.
+    @ObservationIgnored var openedRouteSession: PlaybackSession?
     /// The last play/pause state sent to Trakt, keyed by item so an auto-advance starts clean.
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false
@@ -1894,12 +1901,39 @@ final class PlayerViewModel {
     private func openServerRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute? {
         do {
             let route = try await playbackService.openRoute(for: source, options: options)
-            try throwIfSuperseded()
+            adoptOpenedRouteSession(route.session, versionID: source.id)
+            do {
+                try throwIfSuperseded()
+            } catch {
+                // Torn down while the start was on the wire: nobody will load or close this one.
+                releaseOpenedRouteSession()
+                throw error
+            }
             return route
         } catch RouteOpenError.noRoute {
             try throwIfSuperseded()
             return nil
         }
+    }
+
+    /// Keeps the session a route open started, and releases the one it replaces: an outage retry,
+    /// an item recovery and a failed load leave their session unclosed, and Silo would hold its
+    /// stream slot (and a transcode) until its idle expiry. A session a close took over is no longer
+    /// here, so a reload never ends one twice.
+    private func adoptOpenedRouteSession(_ handle: PlaybackSessionHandle?, versionID: String) {
+        guard let handle else { return }
+        if let previous = openedRouteSession, previous.handle != handle {
+            Task { try? await previous.stopTranscode() }
+        }
+        openedRouteSession = PlaybackSession(itemID: item.id, versionID: versionID, handle: handle) { [weak self] in
+            self?.playbackService
+        }.pinned(to: DependencyContainer.shared.sessionBoundReportService(for: playbackService))
+    }
+
+    private func releaseOpenedRouteSession() {
+        guard let session = openedRouteSession else { return }
+        openedRouteSession = nil
+        Task { try? await session.stopTranscode() }
     }
 
     /// Where the server session starts, read the way `startPlayback` reads it after the resolve,
@@ -2033,6 +2067,8 @@ final class PlayerViewModel {
         // The detached report builds its request later; a snapshot keeps it on this session when the
         // profile changes in between (audit LTM-R201).
         let session = playbackSession.pinned(to: container.sessionBoundReportService(for: playbackService))
+        // This close ends the session a route open started; a later reload must not release it again.
+        if let opened = openedRouteSession, opened.handle == session.handle { openedRouteSession = nil }
         let liveTuner = activeLiveTuner
         let method = activePlayMethod
         // Fire-and-forget so the caller can start the dismiss animation without waiting on PlaybackStopped.
@@ -2565,6 +2601,10 @@ final class PlayerViewModel {
     }
 
     func togglePlayPause() {
+        if serverSessionExpired, !isPlaying {
+            reopenAfterServerExpiry()
+            return
+        }
         if isAwaitingBackgroundReload { userToggledDuringBackgroundReload = true }
         let stateBeforePress = player.state
         player.togglePlayPause()

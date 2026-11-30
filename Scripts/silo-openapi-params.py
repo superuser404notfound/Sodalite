@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Writes the query parameter and body field names Silo's OpenAPI declares for the routes
-Sodalite calls, and which of them are required, to SodaliteTests/Fixtures/Silo/openapi-params.json.
+Sodalite calls, and which of them are required, to SodaliteTests/Fixtures/Silo/openapi-params.json,
+and the properties of the nested playback start body schemas to openapi-schemas.json.
 
-Silo answers any parameter it does not declare with 422 unknown_parameter, so
-SiloQueryEncodingTests checks every request Sodalite builds against this list. Run it again
-when Silo's contract moves or Sodalite calls a new route:
+Silo answers any parameter it does not declare with 422 unknown_parameter, and refuses a body
+key a schema does not declare at any depth (additionalProperties: false), so
+SiloQueryEncodingTests and SiloPlaybackTests check every request Sodalite builds against these
+lists. Run it again when Silo's contract moves or Sodalite calls a new route:
 
     python3 Scripts/silo-openapi-params.py /path/to/silo/server/contracts/api/v2/openapi.json
 """
@@ -38,6 +40,25 @@ OPERATIONS = [
     "clearResumePosition",
     "dismissHomeItem",
     "undismissHomeItem",
+    "getWatchState",
+    "getPlaybackCapabilities",
+    "startPlayback",
+    "updatePlaybackProgress",
+    "stopPlayback",
+    "getWatchTrickplay",
+    "getItemMarkers",
+]
+
+# The start body is checked one object at a time; these are the schemas it nests.
+SCHEMAS = [
+    "PlaybackStartBody",
+    "ClientCodecCapabilitiesV3",
+    "HDRCapabilitiesV3",
+    "ClientPlaybackContextV3",
+    "DeviceContextV3",
+    "OutputContextV3",
+    "DeliveryCapabilityV3",
+    "DeliverySubtitleCapabilitiesV3",
 ]
 
 PREFIX = "/api/v2/"
@@ -82,9 +103,23 @@ def main():
     if missing:
         sys.exit("not in the contract: " + ", ".join(missing))
 
-    out = os.path.join(os.path.dirname(__file__), "..", "SodaliteTests", "Fixtures", "Silo", "openapi-params.json")
+    fixtures = os.path.join(os.path.dirname(__file__), "..", "SodaliteTests", "Fixtures", "Silo")
+    out = os.path.join(fixtures, "openapi-params.json")
     with open(out, "w", encoding="utf-8") as handle:
         json.dump({name: found[name] for name in sorted(found)}, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    print("wrote", os.path.normpath(out))
+
+    schemas = {}
+    for name in SCHEMAS:
+        schema = spec["components"]["schemas"][name]
+        schemas[name] = {
+            "properties": sorted(schema.get("properties", {}).keys()),
+            "required": sorted(schema.get("required", [])),
+        }
+    out = os.path.join(fixtures, "openapi-schemas.json")
+    with open(out, "w", encoding="utf-8") as handle:
+        json.dump(schemas, handle, indent=2, sort_keys=True)
         handle.write("\n")
     print("wrote", os.path.normpath(out))
 
