@@ -78717,6 +78717,328 @@
         }
       }
     },
+    "changelog.1_2_0.liveReconnect.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když se spojení s kanálem na chvíli přerušilo, obraz mohl skočit zpět na okamžik, kdy jste kanál zapnuli, a přehrávat odtamtud znovu. Nyní pokračuje znovu blízko živého vysílání."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når forbindelsen til en kanal faldt ud et øjeblik, kunne billedet springe tilbage til der, hvor du tændte, og afspille derfra igen. Nu fortsætter det tæt på live igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riss die Verbindung zu einem Sender kurz ab, konnte das Bild zu dem Moment zurückspringen, in dem du eingeschaltet hast, und ab dort wiederholen. Jetzt geht es wieder nah am Live-Bild weiter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν η σύνδεση με ένα κανάλι διακοπτόταν για λίγο, η εικόνα μπορούσε να επιστρέψει στη στιγμή που το άνοιξες και να παίξει ξανά από εκεί. Τώρα συνεχίζει ξανά κοντά στο ζωντανό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the connection to a channel dropped for a moment, the picture could jump back to where you tuned in and replay from there. It now picks up near live again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando la conexión con un canal se cortaba un momento, la imagen podía volver al punto en que lo sintonizaste y repetirse desde ahí. Ahora continúa de nuevo cerca del directo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun yhteys kanavaan katkesi hetkeksi, kuva saattoi hypätä takaisin hetkeen, jolloin avasit kanavan, ja toistaa sieltä uudelleen. Nyt se jatkuu taas lähellä suoraa lähetystä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand la connexion à une chaîne se coupait un instant, l'image pouvait revenir au moment où vous l'aviez lancée et rejouer depuis là. Elle reprend désormais près du direct."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad bi se veza s kanalom nakratko prekinula, slika je mogla skočiti natrag na trenutak kad ste ga uključili i ponovno se reproducirati od tamo. Sada se nastavlja blizu prijenosa uživo."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a csatornával a kapcsolat egy pillanatra megszakadt, a kép visszaugorhatott oda, ahol bekapcsoltad, és onnan játszotta újra. Most ismét az élő adás közelében folytatódik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando la connessione a un canale cadeva per un attimo, l'immagine poteva tornare al momento in cui lo avevi sintonizzato e ripartire da lì. Ora riprende di nuovo vicino alla diretta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャンネルとの接続が一瞬途切れると、映像が選局した時点まで戻り、そこから再生し直すことがありました。今後はライブに近い位置から再開します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채널 연결이 잠시 끊기면 화면이 채널을 켠 시점으로 돌아가 그곳부터 다시 재생될 수 있었습니다. 이제 라이브에 가까운 지점에서 다시 이어집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når forbindelsen til en kanal falt ut et øyeblikk, kunne bildet hoppe tilbake til der du skrudde på og spille av derfra igjen. Nå fortsetter det nær direkte igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de verbinding met een zender even wegviel, kon het beeld terugspringen naar het moment waarop je afstemde en vanaf daar opnieuw afspelen. Nu gaat het weer verder vlak bij live."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy połączenie z kanałem na chwilę się zrywało, obraz mógł wrócić do momentu włączenia kanału i odtwarzać od tego miejsca. Teraz wraca blisko transmisji na żywo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a conexão com um canal caía por um instante, a imagem podia voltar ao momento em que você sintonizou e repetir dali. Agora ela continua perto do ao vivo de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a ligação a um canal falhava por um instante, a imagem podia voltar ao momento em que o sintonizou e repetir a partir daí. Agora continua de novo perto do direto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când conexiunea cu un canal se întrerupea pentru o clipă, imaginea putea sări înapoi la momentul în care l-ai pornit și se relua de acolo. Acum continuă din nou aproape de live."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда соединение с каналом на миг обрывалось, картинка могла вернуться к моменту включения канала и повторяться оттуда. Теперь она снова продолжается рядом с прямым эфиром."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď sa spojenie s kanálom na chvíľu prerušilo, obraz mohol skočiť späť na okamih, keď ste kanál zapli, a prehrávať odtiaľ znova. Teraz pokračuje opäť blízko živého vysielania."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När anslutningen till en kanal föll bort en stund kunde bilden hoppa tillbaka till där du slog på och spela upp därifrån igen. Nu fortsätter den nära live igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kanalla bağlantı kısa süre kesildiğinde görüntü, kanalı açtığın ana geri dönüp oradan tekrar oynatabiliyordu. Artık yeniden canlıya yakın bir yerden devam ediyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли з'єднання з каналом на мить обривалося, картинка могла повернутися до моменту ввімкнення каналу й повторюватися звідти. Тепер вона знову продовжується поруч із прямим ефіром."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与频道的连接短暂中断时，画面可能会跳回你开始收看的那一刻并从那里重播。现在会重新接近直播位置继续播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與頻道的連線短暫中斷時，畫面可能會跳回你開始收看的那一刻並從那裡重播。現在會重新接近直播位置繼續播放。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.liveReconnect.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé vysílání zůstane živé i po výpadku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv forbliver live efter et udfald"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-TV bleibt nach einem Aussetzer live"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ζωντανή TV μένει ζωντανή μετά από διακοπή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live TV stays live after a dropout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV en directo sigue en directo tras un corte"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suora TV pysyy suorana katkon jälkeen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV en direct reste en direct après une coupure"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV uživo ostaje uživo nakon prekida"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az élő TV kiesés után is élő marad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TV in diretta resta in diretta dopo un'interruzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "途切れた後もライブTVはライブのまま"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끊김 후에도 라이브 TV가 라이브로 유지"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkte-TV forblir direkte etter et brudd"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv blijft live na een onderbreking"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telewizja na żywo zostaje na żywo po przerwie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TV ao vivo continua ao vivo após uma queda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TV em direto continua em direto após uma falha"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV-ul live rămâne live după o întrerupere"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прямой эфир остаётся прямым после обрыва"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé vysielanie zostane živé aj po výpadku"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv förblir live efter ett avbrott"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı TV, kesintiden sonra canlı kalır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прямий ефір лишається прямим після обриву"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断流后直播电视仍保持直播"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷流後直播電視仍保持直播"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.narrowActions.body" : {
       "extractionState" : "manual",
       "localizations" : {

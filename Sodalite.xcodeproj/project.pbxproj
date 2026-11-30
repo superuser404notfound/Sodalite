@@ -2456,6 +2456,7 @@
 		D2638AFDEF110962C8D70805 /* ExternalSoftwareVideoWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A59E5519EFAAB5A283A79C5 /* ExternalSoftwareVideoWindowController.swift */; };
 		D2703CB737ADC2726D36F5B5 /* silo-filters.json in Resources */ = {isa = PBXBuildFile; fileRef = 35E97B931D15BE5141520253 /* silo-filters.json */; };
 		D29BF230E9216ED3B921F886 /* PlayerActionPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C9EC049C02787E96058C21 /* PlayerActionPill.swift */; };
+		D2A278CCF89E48FB77B8B320 /* LiveTranscodeCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F007CC93E250CC50EFC40C56 /* LiveTranscodeCopyTests.swift */; };
 		D2E817794D745576F4B98BD1 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE431AEB5C752E0EBCEB2A1 /* MediaItem.swift */; };
 		D2F8A994F233B052B61FE45F /* LibraryBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9FC0D9A82B0310B9E8F8212 /* LibraryBackend.swift */; };
 		D2FE87556ABCB8212FBDC68B /* HomeViewModel+Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B72371460030EB19A5DC39F /* HomeViewModel+Rows.swift */; };
@@ -4378,6 +4379,7 @@
 		EF911AAFCD4B1D1F6C7A903A /* KeychainKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainKeys.swift; sourceTree = "<group>"; };
 		EFC5AD5C8E076F0B85D2C86B /* UpcomingRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingRowTests.swift; sourceTree = "<group>"; };
 		EFCAACB091BB6BA1494917BC /* emby-item-numeric-ids.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "emby-item-numeric-ids.json"; sourceTree = "<group>"; };
+		F007CC93E250CC50EFC40C56 /* LiveTranscodeCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscodeCopyTests.swift; sourceTree = "<group>"; };
 		F01696A03EAD1FC14EEA5F35 /* PosterBadgeOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterBadgeOverlay.swift; sourceTree = "<group>"; };
 		F02176F860C385FC701EC46A /* SeerrRequestUpdateBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrRequestUpdateBody.swift; sourceTree = "<group>"; };
 		F0775B7110033A2904C61B15 /* BackgroundRendererGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRendererGeometryTests.swift; sourceTree = "<group>"; };
@@ -5077,6 +5079,7 @@
 				ED2184A04D5F19994423DC00 /* LiveStreamCloseRouteTests.swift */,
 				7C4B32323A24B19AED9B590D /* LiveSubtitleTracksTests.swift */,
 				9D026ED5A553AA302D02564C /* LiveTimerStoreSnapshotTests.swift */,
+				F007CC93E250CC50EFC40C56 /* LiveTranscodeCopyTests.swift */,
 				9E2FE2BC2AC273449F4BB8D8 /* LiveTuneRefusalTests.swift */,
 				9561D73506338642A36EEF89 /* LiveTunerGateTests.swift */,
 				0FDD7CE4A2694DA3EBD7C600 /* LiveTunerLedgerTests.swift */,
@@ -8660,6 +8663,7 @@
 				60DEA2369D9CB721DC443B76 /* LiveTVMappingTests.swift in Sources */,
 				6BEE077C3792F9A5AB185A58 /* LiveTVTestDecoding.swift in Sources */,
 				54CDB67259317CC8C9DB94D9 /* LiveTimerStoreSnapshotTests.swift in Sources */,
+				D2A278CCF89E48FB77B8B320 /* LiveTranscodeCopyTests.swift in Sources */,
 				0BF6E8D671314C4C78E0459C /* LiveTuneRefusalTests.swift in Sources */,
 				D72943B01ECC6DAC0C773698 /* LiveTunerGateTests.swift in Sources */,
 				18851BC01748CF64DA5A18C2 /* LiveTunerLedgerTests.swift in Sources */,

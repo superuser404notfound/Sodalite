@@ -11,10 +11,14 @@ enum JellyfinLiveRoute {
 
     static func facts(_ source: PlaybackMediaSource) -> LiveRouteFacts {
         let reasons = transcodeReasons(source.transcodeReasons, transcodingURL: source.transcodingUrl)
+        let copiesAudio = transcodeCopiesAudio(
+            transcodingURL: source.transcodingUrl,
+            audioStreams: (source.mediaStreams ?? []).filter { $0.type == .audio })
         return LiveRouteFacts(
             needsVideoReencode: needsVideoReencode(reasons),
-            isRealReencode: isRealReencode(reasons),
-            offersAudioReencode: offersAudioReencode(reasons, hasTranscodingURL: source.transcodingUrl != nil),
+            isRealReencode: isRealReencode(reasons, transcodeCopiesAudio: copiesAudio),
+            offersAudioReencode: !copiesAudio
+                && offersAudioReencode(reasons, hasTranscodingURL: source.transcodingUrl != nil),
             diagnosticReasons: reasons.sorted(),
             path: sourcePath(source.path))
     }
@@ -88,12 +92,65 @@ enum JellyfinLiveRoute {
     /// the one route that ends in silence. The cost is real and accepted: Jellyfin's remux maps only
     /// `a:0`, so this trades the extra audio PIDs the raw stream carries (#64) for a track that makes
     /// sound, and it is only reached when the server was told we cannot play the original.
+    ///
+    /// This spelling sees no streams, so it cannot vouch for a copy and keeps the reasons' verdict.
+    /// The offer's facts go through `transcodeCopiesAudio` (#262).
     static func isRealReencode(_ transcodeReasons: [String]?, transcodingURL: String?) -> Bool {
         isRealReencode(self.transcodeReasons(transcodeReasons, transcodingURL: transcodingURL))
     }
 
-    static func isRealReencode(_ reasons: Set<String>) -> Bool {
-        reasons.contains("VideoCodecNotSupported") || reasons.contains("AudioCodecNotSupported")
+    /// `transcodeCopiesAudio` overrides the audio reason: Jellyfin names `AudioCodecNotSupported` on
+    /// live channels whose AAC its own job then copies (#262), and a copy loses to the tuner file.
+    static func isRealReencode(_ reasons: Set<String>, transcodeCopiesAudio: Bool = false) -> Bool {
+        reasons.contains("VideoCodecNotSupported")
+            || (reasons.contains("AudioCodecNotSupported") && !transcodeCopiesAudio)
+    }
+
+    /// Whether the job behind this TranscodingUrl will copy the soundtrack rather than re-encode it,
+    /// read off the URL with the rules Jellyfin's `EncodingHelper.CanStreamCopyAudio` applies when the
+    /// job starts.
+    ///
+    /// The live answer's reasons cannot say this. After the live probe Jellyfin sets every stream's
+    /// `Index` to -1 (`LiveStreamHelper`), StreamBuilder then finds no matching audio stream and names
+    /// `AudioCodecNotSupported` for plain AAC LC stereo, while the job it starts runs
+    /// `-codec:a:0 copy` (#262, 5 of 5 channels on Jellyfin 12.1 behind Dispatcharr). Counted as a
+    /// re-encode, that copy beat the tuner file, and a reconnect to the remux rejoins its growing file
+    /// at byte 0, so the picture jumped back to the moment of the tune. The tuner file joins near live.
+    ///
+    /// Every audio stream has to pass, since the job may map any of them. Anything this cannot see
+    /// (no codec list, an unknown codec or channel count, a sample rate or bit depth cap) answers
+    /// false, which keeps the old ranking.
+    static func transcodeCopiesAudio(transcodingURL: String?, audioStreams: [JellyfinMediaStreamDTO]) -> Bool {
+        guard let transcodingURL, !audioStreams.isEmpty,
+              let comps = URLComponents(string: transcodingURL.hasPrefix("http") ? transcodingURL : "http://x" + transcodingURL)
+        else { return false }
+        var query: [String: String] = [:]
+        for item in comps.queryItems ?? [] {
+            query[item.name.lowercased()] = item.value ?? ""
+        }
+        func int(_ key: String) -> Int? { query[key.lowercased()].flatMap { Int($0) } }
+
+        if query["allowaudiostreamcopy"]?.lowercased() == "false"
+            || query["enableautostreamcopy"]?.lowercased() == "false" { return false }
+        // Not read from the source, so any cap on them could force an encode.
+        if query["audiosamplerate"] != nil || query["audiobitdepth"] != nil
+            || query.keys.contains(where: { $0.hasSuffix("-audiobitdepth") }) { return false }
+        guard let listed = query["audiocodec"] else { return false }
+        let codecs = Set(listed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+
+        return audioStreams.allSatisfy { stream in
+            guard let codec = stream.codec?.lowercased(), !codec.isEmpty, codecs.contains(codec) else { return false }
+            // Jellyfin's order: the codec's own option, then MaxAudioChannels, AudioChannels,
+            // TranscodingMaxAudioChannels.
+            let channelCap = int("\(codec)-audiochannels") ?? int("MaxAudioChannels")
+                ?? int("AudioChannels") ?? int("TranscodingMaxAudioChannels")
+            if let channelCap {
+                guard let channels = stream.channels, channels > 0, channels <= channelCap else { return false }
+            }
+            // Only a known bitrate over the cap stops the copy, as on the server.
+            if let cap = int("AudioBitrate"), let bitRate = stream.bitRate, bitRate > cap { return false }
+            return true
+        }
     }
 
     /// Whether Jellyfin offered to rebuild this source's AUDIO into something we can play.
