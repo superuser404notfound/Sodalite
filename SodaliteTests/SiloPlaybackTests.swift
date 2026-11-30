@@ -956,6 +956,19 @@ struct SessionOpeningPlayerTests {
         vm.stopPlayback()
     }
 
+    /// The picture-area scan samples the item-time stills URL, so it reads the item clock and the
+    /// item's length, not the remux stream's (final review F10).
+    @Test func remuxPictureAreaScanReadsItemTime() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.streamTimeline = StreamTimeline(origin: .seconds(3600), isGrowing: true, itemDuration: .seconds(5400))
+        vm.applyClockTick(streamTime: 10)
+        #expect(vm.pictureAreaPlayhead == 3610)
+        #expect(vm.pictureAreaDuration == 5400)
+        vm.stopPlayback()
+    }
+
     /// The AVKit and remote ±10 s skip goes through the item-time seek: a skip back past the
     /// remux's start reopens there instead of clamping at the stream's zero.
     @Test func remuxSkipBackPastTheOriginReopens() async throws {

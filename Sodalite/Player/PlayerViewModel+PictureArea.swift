@@ -53,8 +53,7 @@ extension PlayerViewModel {
         }
         // The engine can publish its duration after the first `.playing`; the item's runtime covers
         // that gap, and the next call retries anything else that is not known yet.
-        let runtime = item.runtime?.inSeconds ?? 0
-        let duration = player.duration > 0 ? player.duration : runtime
+        let duration = pictureAreaDuration
         let size = videoSize
         guard duration > 0, size.width > 0, size.height > 0 else {
             LogTap.shared.note("[PictureArea] scan deferred: duration=\(Int(duration)) size=\(Int(size.width))x\(Int(size.height))")
@@ -68,6 +67,22 @@ extension PlayerViewModel {
         LogTap.shared.note("[PictureArea] scan started: duration=\(Int(duration))s seeded=\(detectedPictureArea != nil)")
         _ = runPictureAreaScan(source: extractor, duration: duration,
                                displayAspect: Double(size.width / size.height))
+    }
+
+    /// The stills URL is in item time. Under a remux started mid-file the engine's clock starts at
+    /// the stream's zero, so the scan reads the item clock the bar shows (final review F10).
+    var pictureAreaPlayhead: Double { playbackTime }
+
+    /// The item's length. A remux's engine duration is the stream's, which starts at its origin and
+    /// may still be growing; the engine can also publish it after the first `.playing`, which the
+    /// item's runtime covers.
+    var pictureAreaDuration: Double {
+        let runtime = item.runtime?.inSeconds ?? 0
+        if let timeline = streamTimeline {
+            let itemDuration = timeline.itemDuration?.inSeconds ?? 0
+            return itemDuration > 0 ? itemDuration : runtime
+        }
+        return player.duration > 0 ? player.duration : runtime
     }
 
     @discardableResult
@@ -97,7 +112,7 @@ extension PlayerViewModel {
                 guard !Task.isCancelled, let self, self.isCurrentPictureAreaScan(scanID, generation) else { return }
                 if await scanner.current?.isFullFrame == true { return }
                 guard self.activePictureChoice == .fill(.auto), self.isPlaying else { continue }
-                let playhead = self.player.currentTime
+                let playhead = self.pictureAreaPlayhead
                 if let wider = await scanner.advance(playhead: playhead),
                    self.isCurrentPictureAreaScan(scanID, generation) {
                     self.acceptPictureArea(wider)
