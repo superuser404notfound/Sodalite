@@ -490,7 +490,7 @@ struct HomeView: View {
                     isCovered: homeIsHidden
                 )
                 LazyVStack(alignment: .leading, spacing: 40) {
-                    if SiloMoveBanner.slot(sectionCount: vm.orderedSections().count, isTV: SiloMoveBanner.isTV) == .top {
+                    if SiloMoveBanner.slot(sectionCount: vm.orderedSections().count, isLoading: vm.isLoading, isTV: SiloMoveBanner.isTV) == .top {
                         SiloMoveBanner()
                     }
                     if !vm.unreachableServerNames.isEmpty {
@@ -642,7 +642,7 @@ struct HomeView: View {
                     // Under the first row on tvOS: its Sign In is a focus stop, and above the rows it
                     // would come first in reading order, take the opening focus from the first row and
                     // stand between that row and the tab bar the scroll-to-top logic above expects.
-                    if idx == 0, SiloMoveBanner.slot(sectionCount: 1, isTV: SiloMoveBanner.isTV) == .afterFirstRow {
+                    if idx == 0, SiloMoveBanner.slot(sectionCount: 1, isLoading: vm.isLoading, isTV: SiloMoveBanner.isTV) == .afterFirstRow {
                         SiloMoveBanner()
                     }
                 }

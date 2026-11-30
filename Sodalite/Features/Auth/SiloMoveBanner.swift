@@ -13,14 +13,17 @@ struct SiloMoveBanner: View {
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
 
-    enum Slot: Equatable { case top, afterFirstRow }
+    enum Slot: Equatable { case top, afterFirstRow, hidden }
 
     /// Where Home puts the banner. On tvOS it goes under the first row, so the first row stays first
     /// in reading order and the row Up leaves to the tab bar from. A Home without rows (all hidden,
     /// a library with nothing yet) puts it at the top, where it is then the only focus stop, so the
-    /// move can still start.
-    static func slot(sectionCount: Int, isTV: Bool) -> Slot {
-        isTV && sectionCount > 0 ? .afterFirstRow : .top
+    /// move can still start. While Home is still loading its first rows the banner waits, or it
+    /// would sit at the top and jump under the first row as soon as that arrives.
+    static func slot(sectionCount: Int, isLoading: Bool, isTV: Bool) -> Slot {
+        guard isTV else { return .top }
+        if sectionCount > 0 { return .afterFirstRow }
+        return isLoading ? .hidden : .top
     }
 
     static var isTV: Bool {
@@ -95,17 +98,30 @@ struct SiloMoveBanner: View {
             // The whole strip is the button on tvOS. A small button at its right end was out of
             // reach: Down from the row above passed it to the next row, and Right from the row
             // above found nothing (measured in the tvOS 27 simulator).
-            Button {
-                signInServer = dependencies.beginSiloMove(from: server, plan: plan)
-            } label: {
-                HStack(spacing: 16) {
-                    line(verdict)
-                    Text("auth.login.signIn").font(.footnote).fontWeight(.semibold)
+            // Not now sits to the right, one Right press away, so Down from the row above still
+            // lands on the strip itself.
+            HStack(spacing: 16) {
+                Button {
+                    signInServer = dependencies.beginSiloMove(from: server, plan: plan)
+                } label: {
+                    HStack(spacing: 16) {
+                        line(verdict)
+                        Text("auth.login.signIn").font(.footnote).fontWeight(.semibold)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .buttonStyle(SettingsTileButtonStyle())
+                Button {
+                    dependencies.dismissSiloMove(serverID: server.id)
+                } label: {
+                    Text("multiServer.addURL.dialog.notNow").font(.footnote)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(SettingsTileButtonStyle())
+                .fixedSize()
             }
-            .buttonStyle(SettingsTileButtonStyle())
             #else
             panel(HStack(spacing: 16) {
                 line(verdict)
@@ -117,6 +133,16 @@ struct SiloMoveBanner: View {
                         .padding(.vertical, 8)
                 }
                 .buttonStyle(SettingsTileButtonStyle(isProminent: true))
+                Button {
+                    dependencies.dismissSiloMove(serverID: server.id)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .padding(8)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("multiServer.addURL.dialog.notNow"))
             })
             #endif
         } else {

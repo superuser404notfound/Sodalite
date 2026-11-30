@@ -333,6 +333,7 @@ final class SiloCompatMoveStore {
         static let notCompat = "siloCompat.notCompat"
         static let moved = "siloCompat.moved"
         static let pendingDownloads = "siloCompat.pendingDownloadMoves"
+        static let dismissed = "siloCompat.dismissedUntil"
     }
 
     private let defaults: UserDefaults
@@ -365,6 +366,25 @@ final class SiloCompatMoveStore {
                 .flatMap { try? JSONDecoder().decode([PendingDownloadMove].self, from: $0) } ?? []
         }
         set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Keys.pendingDownloads) }
+    }
+
+    /// How long "Not now" on the move banner keeps it away for that server.
+    static let dismissal: TimeInterval = 7 * 24 * 60 * 60
+
+    /// Compat id to the moment the banner may show again.
+    private var dismissedUntil: [String: Date] {
+        get { (defaults.dictionary(forKey: Keys.dismissed) as? [String: Date]) ?? [:] }
+        set { defaults.set(newValue, forKey: Keys.dismissed) }
+    }
+
+    func dismissMove(serverID: String, now: Date = Date()) {
+        var until = dismissedUntil.filter { $0.value > now }
+        until[serverID] = now.addingTimeInterval(Self.dismissal)
+        dismissedUntil = until
+    }
+
+    func isMoveDismissed(serverID: String, now: Date = Date()) -> Bool {
+        (dismissedUntil[serverID]).map { $0 > now } ?? false
     }
 
     /// Compat id to native id, for records this device moved off. iCloud still holds the compat
@@ -408,6 +428,7 @@ extension DependencyContainer {
     func checkSiloCompatServers() async {
         for server in listKnownServers() where server.backend == .jellyfin {
             guard !siloCompatChecked.contains(server.id), !siloCompatStore.notCompatServerIDs.contains(server.id),
+                  !siloCompatStore.isMoveDismissed(serverID: server.id),
                   let base = provedCompatBase(for: server) else { continue }
             let now = ContinuousClock.now
             if let last = siloCompatLastAsked[server.id], now - last < siloCompatRecheckInterval { continue }
@@ -427,6 +448,12 @@ extension DependencyContainer {
                 appState?.siloCompatVerdicts[server.id] = verdict
             }
         }
+    }
+
+    /// The banner's Not now: gone for this server for a week, then the next check offers it again.
+    func dismissSiloMove(serverID: String) {
+        siloCompatStore.dismissMove(serverID: serverID)
+        appState?.siloCompatVerdicts[serverID] = nil
     }
 
     /// The banner's Sign In. Returns the record the sign-in screen opens.

@@ -103,6 +103,45 @@ struct SiloCatalogServiceTests {
         #expect(try await items.boxSet(containing: "movie-tmdb-1") == nil)
     }
 
+    // MARK: Detail page
+
+    private nonisolated static let movieID = "local-69a27fd6f32d551dee8cf9dc9e25"
+
+    /// The detail page asks for the item, its trailers and its extras. All three live in the one
+    /// `catalog/items/{id}` answer, so the page reads it once.
+    @Test func detailTrailersAndExtrasShareOneItemRead() async throws {
+        let (backend, http) = backend { path in
+            path == "/api/v2/catalog/items/\(Self.movieID)" ? (200, Self.fixture("silo-movie-detail")) : Self.notFound
+        }
+        let items = backend.items
+        _ = try await items.getItemDetail(userID: "u", itemID: Self.movieID)
+        _ = try await items.getLocalTrailers(userID: "u", itemID: Self.movieID)
+        _ = try await items.getSpecialFeatures(userID: "u", itemID: Self.movieID)
+        #expect(http.sent.filter { $0.path == "/api/v2/catalog/items/\(Self.movieID)" }.count == 1)
+    }
+
+    /// A detail read always goes out, because a played or favorite write since the last one
+    /// changed what it answers.
+    @Test func everyDetailReadAsksAgain() async throws {
+        let (backend, http) = backend { path in
+            path == "/api/v2/catalog/items/\(Self.movieID)" ? (200, Self.fixture("silo-movie-detail")) : Self.notFound
+        }
+        _ = try await backend.items.getItemDetail(userID: "u", itemID: Self.movieID)
+        _ = try await backend.items.getItemDetail(userID: "u", itemID: Self.movieID)
+        #expect(http.sent.filter { $0.path == "/api/v2/catalog/items/\(Self.movieID)" }.count == 2)
+    }
+
+    /// Extras asked on their own, with no detail read before them, still read the item.
+    @Test func extrasWithoutADetailReadAskOnce() async throws {
+        let (backend, http) = backend { path in
+            path == "/api/v2/catalog/items/\(Self.movieID)" ? (200, Self.fixture("silo-movie-detail")) : Self.notFound
+        }
+        async let trailers = backend.items.getLocalTrailers(userID: "u", itemID: Self.movieID)
+        async let extras = backend.items.getSpecialFeatures(userID: "u", itemID: Self.movieID)
+        _ = try await (trailers, extras)
+        #expect(http.sent.filter { $0.path == "/api/v2/catalog/items/\(Self.movieID)" }.count == 1)
+    }
+
     // MARK: Search scope
 
     private nonisolated static func capabilities(videoWithEpisodes: Bool) -> String {
@@ -185,5 +224,24 @@ struct SiloCatalogServiceTests {
         #expect(JellyfinBackend(client: JellyfinClient(httpClient: HTTPClient())).library.pagesByOffset)
         let source = HomeSource(serverID: "s", serverName: "", userID: "u", libraryService: backend.library, isActive: true)
         #expect(!source.pagesByOffset)
+    }
+}
+
+/// The Silo PIN pad draws at most twelve dots; digits past them are counted next to the row, so a
+/// key press always changes what the pad shows.
+@Suite("Silo PIN pad dots")
+struct SiloPINDotsTests {
+    @Test func noCountWhileEveryDigitHasADot() {
+        #expect(PINEntryView.digitsBeyondDots(typed: 0, isServerPIN: true) == nil)
+        #expect(PINEntryView.digitsBeyondDots(typed: PINEntryView.serverPINDotCap, isServerPIN: true) == nil)
+    }
+
+    @Test func digitsPastTheLastDotAreCounted() {
+        #expect(PINEntryView.digitsBeyondDots(typed: 13, isServerPIN: true) == 1)
+        #expect(PINEntryView.digitsBeyondDots(typed: 72, isServerPIN: true) == 60)
+    }
+
+    @Test func sodalitesOwnPINNeverCounts() {
+        #expect(PINEntryView.digitsBeyondDots(typed: 4, isServerPIN: false) == nil)
     }
 }

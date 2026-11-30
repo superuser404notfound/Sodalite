@@ -8,6 +8,12 @@ final class SiloItemService: ItemsBackend {
     private let catalog: SiloCatalog
     private let userState: SiloUserStateService
     private let watchStore: SiloWatchStore
+    /// The newest `catalog/items/{id}` read per item. The detail page asks for the item, its trailers
+    /// and its extras, and all three come out of that one answer.
+    private var itemReads: [String: (started: ContinuousClock.Instant, read: Task<SiloCatalogItemDTO, Error>)] = [:]
+    /// How long trailers and extras take a read that is already there. A detail read never does,
+    /// because a played or favorite write since then changed its answer.
+    private static let itemReadReuse: Duration = .seconds(60)
 
     init(catalog: SiloCatalog, userState: SiloUserStateService? = nil, watchStore: SiloWatchStore? = nil) {
         self.client = catalog.client
@@ -23,7 +29,7 @@ final class SiloItemService: ItemsBackend {
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
         // The watch read and the preview manifests behind it run beside the detail read, so the page
         // waits for the slower of the two, not for their sum.
-        async let detailRead = detailDTO(itemID)
+        async let detailRead = detailDTO(itemID, fresh: true)
         async let watchRead = watchAndManifests(itemID)
         var item = try await detailRead.toMediaItem()
         guard item.kind == .movie || item.kind == .episode, let (watch, manifests) = await watchRead else { return item }
@@ -45,11 +51,11 @@ final class SiloItemService: ItemsBackend {
 
     /// Silo lists a title's own trailer files among its extras.
     func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] {
-        try await detailDTO(itemID).trailerItems
+        try await detailDTO(itemID, fresh: false).trailerItems
     }
 
     func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] {
-        try await detailDTO(itemID).specialFeatureItems
+        try await detailDTO(itemID, fresh: false).specialFeatureItems
     }
 
     func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
@@ -169,7 +175,14 @@ final class SiloItemService: ItemsBackend {
         return (watch, await watchStore.manifests(itemID: itemID, watch: watch))
     }
 
-    private func detailDTO(_ itemID: String) async throws -> SiloCatalogItemDTO {
-        try await client.send(SiloQueryEncoding.itemRequest(id: itemID), as: SiloCatalogItemDTO.self)
+    /// `fresh: false` takes a read of the last minute, finished or still running, unless it failed.
+    private func detailDTO(_ itemID: String, fresh: Bool) async throws -> SiloCatalogItemDTO {
+        let now = ContinuousClock.now
+        itemReads = itemReads.filter { now - $0.value.started < Self.itemReadReuse }
+        if !fresh, let kept = itemReads[itemID], let dto = try? await kept.read.value { return dto }
+        let client = client
+        let read = Task { try await client.send(SiloQueryEncoding.itemRequest(id: itemID), as: SiloCatalogItemDTO.self) }
+        itemReads[itemID] = (now, read)
+        return try await read.value
     }
 }

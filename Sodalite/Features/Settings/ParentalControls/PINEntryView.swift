@@ -43,7 +43,7 @@ struct PINEntryView: View {
     /// Silo takes a PIN of 1 to 72 bytes; its own apps set four digits, but a longer one set through
     /// its API must be typeable here too. Such a PIN is sent with an explicit OK.
     private static let serverPINMaxLength = 72
-    private static let serverPINDotCap = 12
+    static let serverPINDotCap = 12
 
     /// True = collecting a new PIN (setup, or post-recovery); false = verifying existing (unlock).
     @State private var collectingNewPIN: Bool
@@ -155,7 +155,20 @@ struct PINEntryView: View {
                     .background(Circle().fill(i < entered.count ? Color.white : .clear))
                     .frame(width: 24, height: 24)
             }
+            // Past the last dot a key press would change nothing on screen, so the digits beyond
+            // it are counted instead.
+            if let extra = Self.digitsBeyondDots(typed: entered.count, isServerPIN: isServerPIN) {
+                Text(verbatim: "+\(extra)")
+                    .font(.callout.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
         }
+    }
+
+    /// How many typed digits the dots cannot show; nil while every digit has its dot.
+    static func digitsBeyondDots(typed: Int, isServerPIN: Bool) -> Int? {
+        guard isServerPIN, typed > serverPINDotCap else { return nil }
+        return typed - serverPINDotCap
     }
 
     // MARK: Digit pad
