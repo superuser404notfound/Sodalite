@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "content_id": "154053035457313955",
+      "play_content_id": "154053035474091171",
+      "season_number": 1,
+      "title": "Season 1",
+      "episode_count": 3,
+      "user_data": {
+        "watched_count": 0,
+        "unplayed_count": 3,
+        "in_progress_count": 0,
+        "played": false
+      }
+    },
+    {
+      "content_id": "154053035507711139",
+      "play_content_id": "154053035507776675",
+      "season_number": 2,
+      "title": "Season 2",
+      "episode_count": 3,
+      "user_data": {
+        "watched_count": 0,
+        "unplayed_count": 3,
+        "in_progress_count": 0,
+        "played": false
+      }
+    }
+  ]
+}

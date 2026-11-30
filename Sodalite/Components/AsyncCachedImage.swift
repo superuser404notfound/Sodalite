@@ -342,11 +342,23 @@ final class ImageCache: @unchecked Sendable {
 
     // nonisolated so the prefetch hot path stores from off-actor tasks without a per-image MainActor hop (the LRU is lock-protected).
     nonisolated func image(for url: URL) -> PlatformImage? {
-        cache.value(for: url)
+        cache.value(for: Self.key(for: url))
     }
 
     nonisolated func store(_ image: PlatformImage, for url: URL) {
-        cache.store(image, for: url, cost: estimatedBytes(for: image))
+        cache.store(image, for: Self.key(for: url), cost: estimatedBytes(for: image))
+    }
+
+    /// The entry an image is kept under. A signed Silo link drops its query, which only authorizes
+    /// and is re-signed every 15 minutes or every day, so a poster stays cached across the change.
+    /// Every other URL is its own key: Jellyfin's query names the size and the image version.
+    nonisolated static func key(for url: URL) -> URL {
+        guard ImageCacheKey.isSignedArtwork(url),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.query != nil
+        else { return url }
+        components.query = nil
+        return components.url ?? url
     }
 
     /// A trimmed image is a different image from the one at its URL, so it is cached under its own
@@ -368,6 +380,45 @@ final class ImageCache: @unchecked Sendable {
         let scale = image.pixelScale
         let pixels = image.size.width * scale * image.size.height * scale
         return Int(pixels) * 4
+    }
+}
+
+/// Where signed artwork lives, so the cache can key it by path. Filled by `SiloArtworkResolver`
+/// as it resolves links, which always happens before a view asks the cache for one.
+nonisolated enum ImageCacheKey {
+    private struct Place: Hashable {
+        let origin: String
+        let pathPrefix: String
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var places = Set<Place>()
+
+    /// A link on the server's own address counts only under its `/api/` path, so an image of the
+    /// same server's Jellyfin layer (`/Items/...?tag=&maxWidth=`) keeps its query in the key. A link
+    /// elsewhere (a presigned bucket, a CDN) counts for its whole host.
+    static func registerSignedArtwork(_ url: URL, serverBase: URL?) {
+        guard let origin = origin(of: url) else { return }
+        let prefix: String
+        if let serverBase, Self.origin(of: serverBase) == origin {
+            prefix = serverBase.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                .split(separator: "/").reduce("") { $0 + "/" + $1 } + "/api/"
+        } else {
+            prefix = "/"
+        }
+        let place = Place(origin: origin, pathPrefix: prefix)
+        _ = lock.withLock { places.insert(place) }
+    }
+
+    static func isSignedArtwork(_ url: URL) -> Bool {
+        guard let origin = origin(of: url) else { return false }
+        let path = url.path.isEmpty ? "/" : url.path
+        return lock.withLock { places.contains { $0.origin == origin && path.hasPrefix($0.pathPrefix) } }
+    }
+
+    private static func origin(of url: URL) -> String? {
+        guard let scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else { return nil }
+        return "\(scheme)://\(host):\(url.port ?? (scheme == "https" ? 443 : 80))"
     }
 }
 

@@ -81,7 +81,8 @@ extension DependencyContainer {
                 userID: session.isActive ? activeUserID : session.userID,
                 libraryService: session.isActive ? activeLibrary : session.backend.library,
                 isActive: session.isActive,
-                offersPlaylists: session.capabilities.playlists
+                offersPlaylists: session.capabilities.playlists,
+                pagesByOffset: session.capabilities.offsetPaging
             )
         }
     }

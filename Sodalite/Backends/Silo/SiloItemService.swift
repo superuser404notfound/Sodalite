@@ -1,0 +1,128 @@
+import Foundation
+
+/// Detail, seasons, episodes, extras, similar titles, people and box sets on Silo. The viewer's
+/// own writes (favorite, watched, rating, resume) arrive with the user state step of Plan 4.
+@MainActor
+final class SiloItemService: ItemsBackend {
+    private let client: SiloClient
+
+    init(client: SiloClient) {
+        self.client = client
+    }
+
+    func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
+        try await detailDTO(itemID).toMediaItem()
+    }
+
+    /// Silo lists a title's own trailer files among its extras.
+    func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] {
+        try await detailDTO(itemID).trailerItems
+    }
+
+    func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] {
+        try await detailDTO(itemID).specialFeatureItems
+    }
+
+    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
+        let seasons = try await client.send(SiloQueryEncoding.seasonsRequest(seriesID: seriesID), as: SiloSeasonCollectionDTO.self)
+            .items.map { $0.toMediaItem(seriesID: seriesID, seriesName: nil) }
+        return Page(items: seasons, total: seasons.count)
+    }
+
+    /// Silo answers a season's episodes in one list, unpaged.
+    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> {
+        let episodes = try await client.send(SiloQueryEncoding.episodesRequest(seasonID: seasonID), as: SiloEpisodeCollectionDTO.self)
+            .items.map { $0.toMediaItem(seriesID: seriesID, seasonID: seasonID) }
+        return Page(items: episodes, total: episodes.count)
+    }
+
+    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> {
+        try await client.send(SiloQueryEncoding.similarRequest(itemID: itemID, limit: limit), as: SiloCatalogPageDTO.self)
+            .toPage()
+    }
+
+    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> {
+        throw BackendFeatureUnavailable()
+    }
+
+    /// With a parent, the members of that box set: Silo answers them whole, so a later page is
+    /// empty. Without one, the same catalog query a grid runs.
+    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
+        guard let parent = query.parent, query.ids?.isEmpty != false else {
+            return try await SiloCatalog.items(client: client, query: query)
+        }
+        if case .offset(let start?, _) = query.page, start > 0 { return Page(items: [], total: nil) }
+        if case .cursor(.some, _) = query.page { return Page(items: [], total: nil) }
+        let members = try await client.send(SiloQueryEncoding.boxSetRequest(id: parent), as: SiloBoxSetDTO.self)
+            .items?.values.map { $0.toMediaItem() } ?? []
+        return Page(items: members, total: members.count)
+    }
+
+    /// The box set a movie belongs to, with its members counted; nil when it is in none.
+    func boxSet(containing itemID: String) async throws -> MediaItem? {
+        try await client.send(SiloQueryEncoding.boxSetOfItemRequest(itemID: itemID), as: SiloItemBoxSetDTO.self)
+            .boxSet?.toMediaItem()
+    }
+
+    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? {
+        try await findByProviderIDs(userID: userID, tmdbID: tmdbID, tvdbID: nil, imdbID: nil,
+                                    kinds: [.movie, .series], searchTerm: searchTerm)
+    }
+
+    /// A matched title has a deterministic id (`movie-tmdb-603`, `series-tvdb-296762`), so that is
+    /// asked first; it answers 404 for a title matched by another provider. Then a title search,
+    /// checked on the ids each card carries, the way Jellyfin's lookup verifies its candidates.
+    func findByProviderIDs(
+        userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?
+    ) async throws -> MediaItem? {
+        var qualified: [String] = []
+        if let tmdbID { qualified.append("tmdb.\(tmdbID)") }
+        if let tvdbID { qualified.append("tvdb.\(tvdbID)") }
+        if let imdbID, !imdbID.isEmpty { qualified.append("imdb.\(imdbID)") }
+        guard !qualified.isEmpty else { return nil }
+
+        for id in Self.deterministicIDs(tmdbID: tmdbID, tvdbID: tvdbID, imdbID: imdbID, kinds: kinds) {
+            if let item = try await SiloCatalog.detail(client: client, id: id), kinds.contains(item.kind) {
+                return item
+            }
+        }
+        guard let searchTerm, !searchTerm.isEmpty else { return nil }
+        let candidates = try await SiloCatalog.items(client: client, query: MediaQuery(
+            kinds: kinds, page: .first(Self.candidateLimit), search: searchTerm, fields: .row
+        )).items
+        for value in qualified {
+            if let hit = candidates.first(where: { $0.carriesProviderID(value) }) { return hit }
+        }
+        return nil
+    }
+
+    /// Silo's own id scheme for matched titles (`docs/architecture/deterministic-content-id.md`).
+    static func deterministicIDs(tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind]) -> [String] {
+        var ids: [String] = []
+        if kinds.contains(.movie) {
+            if let tmdbID { ids.append("movie-tmdb-\(tmdbID)") }
+            if let imdbID, !imdbID.isEmpty { ids.append("movie-imdb-\(imdbID)") }
+        }
+        if kinds.contains(.series), let tvdbID { ids.append("series-tvdb-\(tvdbID)") }
+        return ids
+    }
+
+    private static let candidateLimit = 25
+
+    func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] {
+        try await client.send(SiloQueryEncoding.peopleRequest(name: name, limit: limit), as: SiloPersonCollectionDTO.self)
+            .items.map { $0.toMediaItem() }
+    }
+
+    func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws { throw BackendFeatureUnavailable() }
+    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw BackendFeatureUnavailable() }
+    func setRating(userID: String, itemID: String, rating: Double?) async throws { throw BackendFeatureUnavailable() }
+    func clearPlaybackPosition(userID: String, itemID: String) async throws { throw BackendFeatureUnavailable() }
+
+    /// Silo never deletes media (a non-goal of the project), and `mediaDeletion` is off.
+    func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
+
+    private func detailDTO(_ itemID: String) async throws -> SiloCatalogItemDTO {
+        try await client.send(SiloQueryEncoding.itemRequest(id: itemID), as: SiloCatalogItemDTO.self)
+    }
+}

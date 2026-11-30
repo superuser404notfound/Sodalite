@@ -1,0 +1,156 @@
+{
+  "getCatalogBoxSet": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/box-sets/{id}",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "getCatalogFilters": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/filters",
+    "query": [
+      "collection_id",
+      "library_id",
+      "library_ids",
+      "person_id",
+      "scope",
+      "section_id",
+      "skip_technical",
+      "source",
+      "type"
+    ]
+  },
+  "getCatalogItem": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "getCatalogItemBoxSet": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}/box-set",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "listCatalogItemEpisodes": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}/episodes",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "listPeople": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/people",
+    "query": [
+      "limit",
+      "media_scope",
+      "q"
+    ]
+  },
+  "listSeriesSeasons": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/series/{id}/seasons",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "include_artwork",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "listSimilar": {
+    "body": [],
+    "method": "GET",
+    "path": "recommendations/similar/{item_id}",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "limit",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  },
+  "listUserLibraries": {
+    "body": [],
+    "method": "GET",
+    "path": "user/libraries",
+    "query": [
+      "include_hidden"
+    ]
+  },
+  "queryCatalogItems": {
+    "body": [
+      "collection_id",
+      "cursor",
+      "group",
+      "groups",
+      "library_id",
+      "limit",
+      "match",
+      "name_prefix",
+      "order",
+      "person_id",
+      "q",
+      "query_limit",
+      "scope",
+      "section_id",
+      "seek",
+      "skip_total",
+      "sort",
+      "source",
+      "type"
+    ],
+    "method": "POST",
+    "path": "catalog/query",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ]
+  }
+}

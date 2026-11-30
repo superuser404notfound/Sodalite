@@ -1,0 +1,35 @@
+{
+  "genres": [
+    "Comedy",
+    "Drama"
+  ],
+  "studios": [
+    "Alpha Pictures",
+    "Beta Studios",
+    "Gamma TV"
+  ],
+  "networks": [
+    "Gamma TV"
+  ],
+  "countries": [],
+  "original_languages": [],
+  "content_ratings": [
+    "PG-13",
+    "R"
+  ],
+  "authors": [],
+  "narrators": [],
+  "series": [],
+  "technical": {
+    "resolutions": [
+      "720p"
+    ],
+    "audio_languages": [
+      "de",
+      "en"
+    ],
+    "subtitle_languages": [
+      "en"
+    ]
+  }
+}

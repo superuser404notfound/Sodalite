@@ -123,11 +123,37 @@ extension MergedPager {
     static func sources(from homeSources: [HomeSource], query: (HomeSource) -> MediaQuery?) -> [Source] {
         homeSources.compactMap { source in
             guard let query = query(source) else { return nil }
+            guard source.pagesByOffset else { return cursorSource(source, query: query) }
             return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
                 var request = query
                 request.page = .offset(start: start, limit: limit)
                 return try await source.libraryService.getItems(userID: source.userID, query: request)
             }
         }
+    }
+
+    /// A server without offsets is asked for the page after the cursor its last page handed out.
+    /// The pager only counts, so a start past 0 means "the next page", and a page that named no
+    /// cursor was the last one.
+    private static func cursorSource(_ source: HomeSource, query: MediaQuery) -> Source {
+        let next = CursorCarry()
+        return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
+            var request = query
+            if start == 0 {
+                request.page = .cursor(nil, limit: limit)
+            } else if let cursor = next.value {
+                request.page = .cursor(cursor, limit: limit)
+            } else {
+                return Page(items: [], total: nil)
+            }
+            let page = try await source.libraryService.getItems(userID: source.userID, query: request)
+            next.value = page.nextCursor
+            return page
+        }
+    }
+
+    @MainActor
+    private final class CursorCarry {
+        var value: String?
     }
 }

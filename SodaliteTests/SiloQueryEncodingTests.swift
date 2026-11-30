@@ -1,0 +1,186 @@
+import Foundation
+import Testing
+@testable import Sodalite
+
+/// What Silo receives for each catalog query a screen builds. Silo answers a parameter it does
+/// not declare with 422, so `noUndeclaredParameters` checks every request against the names in
+/// `Fixtures/Silo/openapi-params.json` (written by `Scripts/silo-openapi-params.py` from Silo's
+/// contract).
+@Suite("Silo query encoding")
+@MainActor
+struct SiloQueryEncodingTests {
+    private static func body(_ query: MediaQuery) throws -> NSDictionary {
+        let encoded = SiloQueryEncoding.encode(query)
+        let data = try SiloClient.encoder.encode(encoded.body)
+        return try #require(try JSONSerialization.jsonObject(with: data) as? NSDictionary)
+    }
+
+    private static func expectBody(_ query: MediaQuery, _ expected: [String: Any],
+                                   sourceLocation: SourceLocation = #_sourceLocation) throws {
+        let actual = try body(query)
+        #expect(actual == expected as NSDictionary, "\(actual)", sourceLocation: sourceLocation)
+    }
+
+    @Test func libraryGridFirstAndNextPage() throws {
+        var grid = MediaQuery(parent: "1", kinds: [.movie], sort: [.title], direction: .ascending,
+                              page: .cursor(nil, limit: 100), fields: .row)
+        try Self.expectBody(grid, ["library_id": "1", "type": "movie", "sort": "title", "order": "asc", "limit": 100])
+        #expect(SiloQueryEncoding.encode(grid).imageSize == "medium")
+        #expect(SiloQueryEncoding.encode(grid).dropped.isEmpty)
+
+        grid.page = .cursor("c2", limit: 100)
+        try Self.expectBody(grid, ["library_id": "1", "type": "movie", "sort": "title", "order": "asc",
+                                   "limit": 100, "cursor": "c2"])
+    }
+
+    @Test func genreTileIsARule() throws {
+        let tile = MediaQuery(parent: "1", kinds: [.movie], sort: [.title], direction: .ascending,
+                              page: .cursor(nil, limit: 50), genres: ["Drama"], fields: .row)
+        try Self.expectBody(tile, [
+            "library_id": "1", "type": "movie", "sort": "title", "order": "asc", "limit": 50,
+            "groups": [["match": "any", "rules": [["field": "genre", "op": "is", "value": "Drama"]]]],
+        ])
+    }
+
+    @Test func studioTileIsARule() throws {
+        let tile = MediaQuery(kinds: [.series], sort: [.dateAdded], direction: .descending,
+                              page: .cursor(nil, limit: 50), studioNames: ["Gamma TV", "Beta Studios"], fields: .row)
+        try Self.expectBody(tile, [
+            "type": "series", "sort": "added_at", "order": "desc", "limit": 50,
+            "groups": [["match": "any", "rules": [
+                ["field": "studio", "op": "is", "value": "Gamma TV"],
+                ["field": "studio", "op": "is", "value": "Beta Studios"],
+            ]]],
+        ])
+    }
+
+    @Test func favoritesAreARuleOverMoviesAndShows() throws {
+        let favorites = MediaQuery(kinds: [.movie, .series], sort: [.title], direction: .ascending,
+                                   page: .cursor(nil, limit: 50), favoriteOnly: true, fields: .row)
+        try Self.expectBody(favorites, [
+            "type": "video", "sort": "title", "order": "asc", "limit": 50,
+            "groups": [["match": "all", "rules": [["field": "favorited", "op": "is", "value": true]]]],
+        ])
+    }
+
+    @Test func searchSendsQ() throws {
+        let search = MediaQuery(kinds: [.movie, .series], sort: [.title], direction: .ascending,
+                                page: .first(30), search: "test", fields: .row)
+        try Self.expectBody(search, ["q": "test", "type": "video", "sort": "title", "order": "asc", "limit": 30])
+    }
+
+    @Test func personCreditsUseThePersonSource() throws {
+        let credits = MediaQuery(kinds: [.movie], sort: [.premiereDate], direction: .descending,
+                                 page: .first(24), personIDs: ["7"], isMissing: nil, fields: .row)
+        try Self.expectBody(credits, ["source": "person", "person_id": "7", "type": "movie",
+                                      "sort": "release_date", "order": "desc", "limit": 24])
+    }
+
+    @Test func watchStatesAreRules() throws {
+        let unwatched = MediaQuery(parent: "2", kinds: [.series], page: .cursor(nil, limit: 50),
+                                   states: [.unplayed], fields: .row)
+        try Self.expectBody(unwatched, [
+            "library_id": "2", "type": "series", "limit": 50,
+            "groups": [["match": "all", "rules": [["field": "watched", "op": "is", "value": false]]]],
+        ])
+    }
+
+    @Test func whatSiloCannotExpressIsDroppedAndNamed() throws {
+        var query = MediaQuery(parent: "1", kinds: [.movie], sort: [.premiereDate, .title], direction: .ascending,
+                               page: .cursor(nil, limit: 500), fields: .detail)
+        query.tags = ["noir"]
+        query.hasTrailer = true
+        query.recursive = false
+        let encoded = SiloQueryEncoding.encode(query)
+        #expect(encoded.dropped == ["hasTrailer", "recursive", "sort tie-break", "tags"])
+        #expect(encoded.imageSize == "large")
+        // Silo's ceiling for a page is 100.
+        try Self.expectBody(query, ["library_id": "1", "type": "movie", "sort": "release_date", "order": "asc", "limit": 100])
+    }
+
+    @Test func aKindSiloDoesNotHaveAnswersNothing() {
+        #expect(SiloQueryEncoding.encode(MediaQuery(kinds: [.boxSet], fields: .row)).unanswerable)
+        #expect(SiloQueryEncoding.encode(MediaQuery(kinds: [.musicAlbum], fields: .row)).unanswerable)
+        #expect(!SiloQueryEncoding.encode(MediaQuery(kinds: [.movie, .series, .boxSet], fields: .row)).unanswerable)
+        #expect(!SiloQueryEncoding.encode(MediaQuery(fields: .row)).unanswerable)
+    }
+
+    // MARK: Against the contract
+
+    nonisolated struct DeclaredOperation: Decodable {
+        let method: String
+        let path: String
+        let query: [String]
+        let body: [String]
+    }
+
+    private static func declared() throws -> [String: DeclaredOperation] {
+        try JSONDecoder().decode([String: DeclaredOperation].self, from: SiloItemMappingTests.data("openapi-params"))
+    }
+
+    /// Every request the Silo catalog services build, with the operation it calls.
+    private static func everyRequest() -> [(operation: String, request: SiloRequest)] {
+        var full = MediaQuery(parent: "1", kinds: [.movie, .series], sort: [.dateAdded], direction: .descending,
+                              page: .cursor("c", limit: 40), search: "heat", genres: ["Drama"],
+                              studioNames: ["A"], favoriteOnly: true, states: [.played, .resumable],
+                              personIDs: ["7"], premieredBefore: .now, premieredAfter: .distantPast, fields: .detail)
+        full.genreIDs = ["Crime"]
+        full.studioIDs = ["B"]
+        full.officialRatings = ["R"]
+        full.years = [1995]
+        full.isHD = true
+        full.is4K = true
+        full.audioLanguages = ["en"]
+        full.subtitleLanguages = ["de"]
+        return [
+            ("listUserLibraries", SiloQueryEncoding.librariesRequest()),
+            ("queryCatalogItems", SiloQueryEncoding.catalogQueryRequest(SiloQueryEncoding.encode(full))),
+            ("queryCatalogItems", SiloQueryEncoding.catalogQueryRequest(SiloQueryEncoding.encode(MediaQuery(fields: .row)))),
+            ("getCatalogItem", SiloQueryEncoding.itemRequest(id: "movie:heat-1995")),
+            ("listSeriesSeasons", SiloQueryEncoding.seasonsRequest(seriesID: "series-tvdb-1")),
+            ("listCatalogItemEpisodes", SiloQueryEncoding.episodesRequest(seasonID: "season-tvdb-1-1")),
+            ("listSimilar", SiloQueryEncoding.similarRequest(itemID: "movie:heat-1995", limit: 80)),
+            ("getCatalogItemBoxSet", SiloQueryEncoding.boxSetOfItemRequest(itemID: "movie:heat-1995")),
+            ("getCatalogBoxSet", SiloQueryEncoding.boxSetRequest(id: "3")),
+            ("listPeople", SiloQueryEncoding.peopleRequest(name: "Pacino", limit: 500)),
+            ("getCatalogFilters", SiloQueryEncoding.filtersRequest(MediaQuery(parent: "1", kinds: [.movie], fields: .minimal))),
+        ]
+    }
+
+    @Test func noUndeclaredParameters() throws {
+        let contract = try Self.declared()
+        for (operation, request) in Self.everyRequest() {
+            let declared = try #require(contract[operation], "\(operation) is not in openapi-params.json")
+            #expect(request.method.rawValue == declared.method, "\(operation)")
+            #expect(Self.matches(request.path, template: declared.path), "\(operation): \(request.path)")
+            let sent = Set(request.query.map(\.name))
+            #expect(sent.isSubset(of: declared.query), "\(operation) sends \(sent.subtracting(declared.query))")
+            if let body = request.body {
+                let data = try SiloClient.encoder.encode(AnyEncodableBody(body))
+                let keys = Set(try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any]).keys)
+                #expect(keys.isSubset(of: declared.body), "\(operation) sends \(keys.subtracting(declared.body))")
+            }
+            #expect(request.scope == .profile, "\(operation)")
+        }
+    }
+
+    @Test func limitsStayInsideTheirRanges() {
+        #expect(SiloQueryEncoding.similarRequest(itemID: "x", limit: 80).query.contains(URLQueryItem(name: "limit", value: "50")))
+        #expect(SiloQueryEncoding.peopleRequest(name: "x", limit: 500).query.contains(URLQueryItem(name: "limit", value: "100")))
+        #expect(SiloQueryEncoding.itemRequest(id: "x").query == [URLQueryItem(name: "image_size", value: "large")])
+        #expect(SiloQueryEncoding.seasonsRequest(seriesID: "x").query == [URLQueryItem(name: "image_size", value: "medium")])
+    }
+
+    private static func matches(_ path: String, template: String) -> Bool {
+        let sent = path.split(separator: "/", omittingEmptySubsequences: false)
+        let wanted = template.split(separator: "/", omittingEmptySubsequences: false)
+        guard sent.count == wanted.count else { return false }
+        return zip(sent, wanted).allSatisfy { $1.hasPrefix("{") || $0 == $1 }
+    }
+
+    private struct AnyEncodableBody: Encodable {
+        let wrapped: any Encodable
+        init(_ wrapped: any Encodable) { self.wrapped = wrapped }
+        func encode(to encoder: Encoder) throws { try wrapped.encode(to: encoder) }
+    }
+}

@@ -1,8 +1,9 @@
 import Foundation
 
-/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`. Sign-in, profiles and PINs are here;
-/// the catalog, Home and playback land in later steps of Plan 4, and until then those services
-/// answer with `BackendFeatureUnavailable` instead of anything that could pass for content.
+/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`. Sign-in, profiles, PINs, the catalog
+/// and the detail pages are here; Home's rows, the viewer's writes and playback land in later steps
+/// of Plan 4, and until then those answer with `BackendFeatureUnavailable` instead of anything that
+/// could pass for content.
 @MainActor
 final class SiloBackend: MediaBackend {
     let client: SiloClient
@@ -13,8 +14,8 @@ final class SiloBackend: MediaBackend {
 
     init(client: SiloClient, serverID: String) {
         self.client = client
-        self.library = SiloPendingLibrary()
-        self.items = SiloPendingItems()
+        self.library = SiloLibraryService(client: client)
+        self.items = SiloItemService(client: client)
         self.playback = SiloPendingPlayback(client: client)
         self.auth = SiloAuthService(client: client, serverID: serverID)
     }
@@ -30,53 +31,19 @@ final class SiloBackend: MediaBackend {
     /// Silo's images are presigned links, so an image request carries no credential at all.
     func imageAuthorization() -> ImageAuthorization? { nil }
 
+    /// The link as Silo sent it, already sized by the request's `image_size`. A root-relative one
+    /// is anchored on the address only once that address proved itself, since the signature is a
+    /// credential of its own.
     func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? {
-        Self.resolve(ref, base: client.baseURL)
+        SiloArtworkResolver.resolve(ref, base: client.verifiedBaseURL)
     }
 
     func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? {
-        Self.resolve(ref, base: client.baseURL)
-    }
-
-    /// Only finished links exist on Silo. A relative one (a profile avatar) is anchored on the
-    /// server's address.
-    static func resolve(_ ref: ArtworkRef, base: URL?) -> URL? {
-        guard case .url(let url, _) = ref else { return nil }
-        if url.scheme != nil { return url }
-        guard let base else { return nil }
-        return URL(string: url.relativeString, relativeTo: base)?.absoluteURL
+        SiloArtworkResolver.resolve(ref, base: client.verifiedBaseURL)
     }
 }
 
 // MARK: - Not yet on Silo
-
-private final class SiloPendingLibrary: LibraryBackend {
-    func getLibraries(userID: String) async throws -> [MediaLibrary] { throw BackendFeatureUnavailable() }
-    func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getGenres(userID: String) async throws -> [NamedItem] { throw BackendFeatureUnavailable() }
-}
-
-private final class SiloPendingItems: ItemsBackend {
-    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { throw BackendFeatureUnavailable() }
-    func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw BackendFeatureUnavailable() }
-    func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setRating(userID: String, itemID: String, rating: Double?) async throws { throw BackendFeatureUnavailable() }
-    func clearPlaybackPosition(userID: String, itemID: String) async throws { throw BackendFeatureUnavailable() }
-    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { throw BackendFeatureUnavailable() }
-    func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
-}
 
 private final class SiloPendingPlayback: MediaPlaybackBackend {
     private let client: SiloClient

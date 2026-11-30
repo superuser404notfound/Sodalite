@@ -47,7 +47,7 @@ enum BackendFactory {
 
     /// An image on a server no session talks to yet, asked for without a token.
     static func anonymousArtworkURL(_ ref: ArtworkRef, baseURL: URL, maxWidth: Int?) -> URL? {
-        if case .url = ref { return SiloBackend.resolve(ref, base: baseURL) }
+        if case .url = ref { return SiloArtworkResolver.resolve(ref, base: baseURL) }
         return JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
     }
 }

@@ -95,6 +95,25 @@ struct CursorPagingTests {
         #expect(!pager.hasMore)
     }
 
+    /// A combined grid with a server that has no offsets (Silo in a Combine pair) follows that
+    /// server's cursor instead of sending it a start index.
+    @Test func mergedGridFollowsTheCursorOfAServerWithoutOffsets() async {
+        let library = CursorLibrary()
+        let source = HomeSource(serverID: "silo", serverName: "Silo", userID: "u", libraryService: library,
+                                isActive: true, pagesByOffset: false)
+        let pager = MergedPager(sources: MergedPager.sources(from: [source], query: gridQuery),
+                                sort: .default, pageSize: 2)
+        var loaded: [MediaItem] = []
+        var rounds = 0
+        while pager.hasMore, rounds < 10 {
+            loaded += await pager.nextPage()
+            rounds += 1
+        }
+        #expect(loaded.map(\.id) == ["a", "b", "c", "d", "e"])
+        #expect(library.requests == [.cursor(nil, limit: 2), .cursor("p2", limit: 2), .cursor("p3", limit: 2)])
+        #expect(pager.failedServerIDs.isEmpty)
+    }
+
     @Test func jellyfinGridStillUsesSparseMode() {
         for kind in [ServerKind.jellyfin, .emby] {
             let caps = JellyfinCapabilities.for(kind)

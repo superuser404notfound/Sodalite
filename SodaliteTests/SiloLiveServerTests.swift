@@ -71,4 +71,62 @@ struct SiloLiveServerTests {
             _ = try await SiloAuthService(client: client, serverID: "live").getCurrentUser(userID: signedIn.user.id)
         }
     }
+    /// The movie library, read one title per page so every page after the first goes by cursor,
+    /// then the detail, the show's seasons and episodes, the filter menu and the people search.
+    /// Reads only; it signs in and leaves the session as it was.
+    @Test func browseLibraryPagesByCursor() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let library = SiloLibraryService(client: client)
+        let items = SiloItemService(client: client)
+
+        let libraries = try await library.getLibraries(userID: signedIn.user.id)
+        let movies = try #require(libraries.first { $0.type == .movies })
+        let query = MediaQuery(parent: movies.id, kinds: [.movie], sort: [.title], direction: .ascending,
+                               page: .first(1), fields: .row)
+        let pager = CursorGridPager(library: library, userID: signedIn.user.id, query: query)
+        var titles: [MediaItem] = []
+        var pages = 0
+        while pager.hasMore, pages < 50 {
+            titles += try await pager.nextPage()
+            pages += 1
+        }
+        #expect(titles.count >= 2)
+        #expect(pages >= 2)
+        #expect(Set(titles.map(\.id)).count == titles.count)
+        #expect(titles.allSatisfy { $0.kind == .movie })
+        #expect(titles.map(\.name) == titles.map(\.name).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
+
+        let first = try #require(titles.first)
+        let detail = try await items.getItemDetail(userID: signedIn.user.id, itemID: first.id)
+        #expect(detail.id == first.id)
+        #expect(detail.versions?.isEmpty == false)
+        #expect(detail.localTrailerCount != nil)
+
+        let showQuery = MediaQuery(kinds: [.series], page: .cursor(nil, limit: 10), fields: .row)
+        if let show = try await library.getItems(userID: signedIn.user.id, query: showQuery).items.first {
+            let seasons = try await items.getSeasons(seriesID: show.id, userID: signedIn.user.id).items
+            let season = try #require(seasons.first)
+            let episodes = try await items.getEpisodes(seriesID: show.id, seasonID: season.id, userID: signedIn.user.id).items
+            #expect(!episodes.isEmpty)
+            #expect(episodes.allSatisfy { $0.seasonId == season.id && $0.kind == .episode })
+            #expect(show.playTargetID != nil)
+        }
+
+        let facets = try await library.getFilterFacets(userID: signedIn.user.id, query: query)
+        #expect(!facets.genres.isEmpty)
+        let genre = try #require(facets.genres.first)
+        var narrowed = query
+        narrowed.page = .cursor(nil, limit: 100)
+        narrowed.genreIDs = [try #require(facets.genreIDs[genre.lowercased()])]
+        let inGenre = try await library.getItems(userID: signedIn.user.id, query: narrowed).items
+        #expect(inGenre.allSatisfy { $0.genres?.contains(genre) == true })
+
+        _ = try await items.searchPersons(userID: signedIn.user.id, name: "a", limit: 5)
+        _ = try await items.getSimilarItems(itemID: first.id, userID: signedIn.user.id, limit: 12)
+        #expect(try await items.findByTmdbID(userID: signedIn.user.id, tmdbID: 603, searchTerm: nil) == nil)
+    }
 }
