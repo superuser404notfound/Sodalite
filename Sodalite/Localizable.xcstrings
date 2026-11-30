@@ -79683,6 +79683,650 @@
         }
       }
     },
+    "changelog.1_2_0.silo.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se nyní připojuje k serverům Silo přímo, ne přes kompatibilitu Silo s Jellyfinem. Přihlaste se svým účtem nebo kódem, vyberte profil a případně zadejte jeho PIN, pak procházejte, přehrávejte a stahujte jako obvykle. Domů může ukazovat vlastní řady serveru a hledání titulků i značky pro přeskočení přicházejí ze Silo. Živé TV, hudba a playlisty chybí, protože je Silo nemá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite forbinder nu direkte til Silo-servere, ikke gennem Silos Jellyfin-kompatibilitet. Log ind med din konto eller en kode, vælg en profil og indtast dens PIN, hvis den har en, og gennemse, afspil og download som vanligt. Hjem kan vise serverens egne rækker, og undertekstsøgning og spring-markører kommer fra Silo. Live-tv, musik og playlister mangler, fordi Silo ikke har dem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite verbindet sich jetzt direkt mit Silo-Servern, nicht mehr über Silos Jellyfin-Kompatibilität. Melde dich mit deinem Konto oder einem Code an, wähle ein Profil und gib seine PIN ein, falls es eine hat, dann stöbern, abspielen und herunterladen wie gewohnt. Home kann die eigenen Reihen des Servers zeigen, Untertitelsuche und Skip-Marker kommen von Silo. Live-TV, Musik und Playlists fehlen, weil Silo sie nicht hat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Sodalite συνδέεται πλέον απευθείας με διακομιστές Silo, όχι μέσω της συμβατότητας Jellyfin του Silo. Συνδεθείτε με τον λογαριασμό σας ή με έναν κωδικό, διαλέξτε προφίλ και δώστε το PIN του αν έχει, και περιηγηθείτε, παίξτε και κατεβάστε όπως πάντα. Η Αρχική μπορεί να δείχνει τις δικές σειρές του διακομιστή, ενώ η αναζήτηση υποτίτλων και τα σημάδια παράλειψης έρχονται από το Silo. Η ζωντανή τηλεόραση, η μουσική και οι λίστες αναπαραγωγής λείπουν, επειδή το Silo δεν τα έχει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite now connects to Silo servers directly, not through Silo's Jellyfin compatibility. Sign in with your account or a code, choose a profile and enter its PIN if it has one, then browse, play and download as usual. Home can show the server's own rows, and subtitle search and skip markers come from Silo. Live TV, music and playlists are missing, because Silo has none."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ahora se conecta directamente a servidores Silo, no a través de la compatibilidad con Jellyfin de Silo. Inicia sesión con tu cuenta o con un código, elige un perfil e introduce su PIN si tiene uno, y explora, reproduce y descarga como siempre. El inicio puede mostrar las filas propias del servidor, y la búsqueda de subtítulos y los marcadores para saltar vienen de Silo. Faltan la TV en directo, la música y las listas de reproducción, porque Silo no las tiene."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite yhdistää nyt Silo-palvelimiin suoraan eikä Silon Jellyfin-yhteensopivuuden kautta. Kirjaudu tililläsi tai koodilla, valitse profiili ja anna sen PIN, jos sillä on sellainen, ja selaa, toista ja lataa tavalliseen tapaan. Koti voi näyttää palvelimen omat rivit, ja tekstityshaku sekä ohitusmerkit tulevat Silosta. Suora TV, musiikki ja soittolistat puuttuvat, koska Silossa niitä ei ole."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se connecte désormais directement aux serveurs Silo, sans passer par la compatibilité Jellyfin de Silo. Connectez-vous avec votre compte ou un code, choisissez un profil et saisissez son code PIN s’il en a un, puis parcourez, lisez et téléchargez comme d’habitude. L’accueil peut afficher les rangées propres au serveur, et la recherche de sous-titres comme les marqueurs pour passer viennent de Silo. La TV en direct, la musique et les playlists manquent, car Silo n’en a pas."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se sada izravno povezuje sa Silo poslužiteljima, a ne preko Silove kompatibilnosti s Jellyfinom. Prijavite se računom ili kodom, odaberite profil i unesite njegov PIN ako ga ima te pregledavajte, reproducirajte i preuzimajte kao i inače. Početna može prikazati vlastite redove poslužitelja, a pretraga titlova i oznake za preskakanje dolaze sa Siloa. TV uživo, glazba i popisi za reprodukciju nedostaju jer ih Silo nema."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Sodalite mostantól közvetlenül csatlakozik a Silo-szerverekhez, nem a Silo Jellyfin-kompatibilitásán keresztül. Jelentkezz be a fiókoddal vagy egy kóddal, válassz profilt, és ha van PIN-je, add meg, majd böngéssz, játssz le és tölts le a megszokott módon. A Kezdőlap megjelenítheti a szerver saját sorait, a feliratkeresés és az átugrási jelölők pedig a Silótól jönnek. Élő TV, zene és lejátszási listák nincsenek, mert a Silóban nincsenek ilyenek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ora si collega direttamente ai server Silo, non più tramite la compatibilità Jellyfin di Silo. Accedi con il tuo account o con un codice, scegli un profilo e inserisci il suo PIN se ne ha uno, poi sfoglia, riproduci e scarica come sempre. La Home può mostrare le righe proprie del server, e la ricerca dei sottotitoli e i marcatori per saltare arrivano da Silo. Mancano TV in diretta, musica e playlist, perché Silo non le ha."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SodaliteがSiloサーバーに直接接続できるようになりました。SiloのJellyfin互換機能は経由しません。アカウントかコードでサインインし、プロフィールを選んで、PINがあれば入力すると、いつも通りに閲覧、再生、ダウンロードできます。ホームにはサーバー独自の列を表示でき、字幕検索とスキップマーカーはSiloから届きます。ライブTV、音楽、プレイリストはSiloにないため使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 Sodalite가 Silo의 Jellyfin 호환 기능을 거치지 않고 Silo 서버에 직접 연결됩니다. 계정이나 코드로 로그인하고 프로필을 고른 뒤 PIN이 있으면 입력하면, 평소처럼 둘러보고 재생하고 다운로드할 수 있습니다. 홈에 서버 자체의 행을 표시할 수 있고, 자막 검색과 건너뛰기 마커는 Silo에서 가져옵니다. 실시간 TV, 음악, 재생목록은 Silo에 없어서 빠져 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite kobler nå direkte til Silo-servere, ikke gjennom Silos Jellyfin-kompatibilitet. Logg inn med kontoen din eller en kode, velg en profil og skriv inn PIN-koden hvis den har en, og bla, spill av og last ned som vanlig. Hjem kan vise serverens egne rader, og undertekstsøk og hoppemarkører kommer fra Silo. Direkte-TV, musikk og spillelister mangler, fordi Silo ikke har dem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite maakt nu rechtstreeks verbinding met Silo-servers, niet meer via de Jellyfin-compatibiliteit van Silo. Meld je aan met je account of een code, kies een profiel en voer de pincode in als het er een heeft, en blader, speel af en download zoals altijd. Home kan de eigen rijen van de server tonen, en ondertitels zoeken en overslaanmarkeringen komen van Silo. Live tv, muziek en afspeellijsten ontbreken, omdat Silo die niet heeft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite łączy się teraz z serwerami Silo bezpośrednio, a nie przez zgodność Silo z Jellyfin. Zaloguj się kontem lub kodem, wybierz profil i wpisz jego PIN, jeśli go ma, a potem przeglądaj, odtwarzaj i pobieraj jak zwykle. Ekran główny może pokazywać własne rzędy serwera, a wyszukiwanie napisów i znaczniki pomijania pochodzą z Silo. Brakuje telewizji na żywo, muzyki i playlist, bo Silo ich nie ma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite agora se conecta direto a servidores Silo, sem passar pela compatibilidade com Jellyfin do Silo. Entre com sua conta ou um código, escolha um perfil e digite o PIN dele se tiver, e navegue, assista e baixe como sempre. O início pode mostrar as fileiras próprias do servidor, e a busca de legendas e os marcadores de pular vêm do Silo. TV ao vivo, música e playlists ficam de fora, porque o Silo não tem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite liga-se agora diretamente a servidores Silo, sem passar pela compatibilidade Jellyfin do Silo. Inicie sessão com a sua conta ou com um código, escolha um perfil e introduza o respetivo PIN se tiver um, e navegue, reproduza e transfira como sempre. O início pode mostrar as filas próprias do servidor, e a pesquisa de legendas e os marcadores para saltar vêm do Silo. TV em direto, música e listas de reprodução ficam de fora, porque o Silo não as tem."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se conectează acum direct la serverele Silo, nu prin compatibilitatea Jellyfin a Silo. Autentifică-te cu contul tău sau cu un cod, alege un profil și introdu PIN-ul lui dacă are unul, apoi răsfoiește, redă și descarcă la fel ca înainte. Acasă poate arăta rândurile proprii ale serverului, iar căutarea de subtitrări și marcajele de sărire vin de la Silo. TV live, muzica și listele de redare lipsesc, pentru că Silo nu le are."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь Sodalite подключается к серверам Silo напрямую, а не через совместимость Silo с Jellyfin. Войдите с учётной записью или по коду, выберите профиль и введите его PIN, если он есть, а дальше смотрите, воспроизводите и скачивайте как обычно. На главной можно показывать собственные ряды сервера, а поиск субтитров и метки пропуска приходят от Silo. ТВ в эфире, музыки и плейлистов нет, потому что их нет в Silo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite sa teraz pripája k serverom Silo priamo, nie cez kompatibilitu Silo s Jellyfinom. Prihláste sa svojím účtom alebo kódom, vyberte profil a zadajte jeho PIN, ak ho má, potom prehliadajte, prehrávajte a sťahujte ako zvyčajne. Domov môže zobrazovať vlastné rady servera a vyhľadávanie titulkov aj značky na preskočenie prichádzajú zo Silo. Živé TV, hudba a playlisty chýbajú, pretože ich Silo nemá."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ansluter nu direkt till Silo-servrar, inte via Silos Jellyfin-kompatibilitet. Logga in med ditt konto eller en kod, välj en profil och ange dess PIN om den har en, och bläddra, spela upp och ladda ner som vanligt. Hem kan visa serverns egna rader, och undertextsökning och hoppmarkörer kommer från Silo. Live-tv, musik och spellistor saknas, eftersom Silo inte har dem."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite artık Silo sunucularına Silo'nun Jellyfin uyumluluğu üzerinden değil, doğrudan bağlanıyor. Hesabınla ya da bir kodla giriş yap, bir profil seç ve varsa PIN'ini gir, sonra her zamanki gibi göz at, oynat ve indir. Ana sayfa sunucunun kendi satırlarını gösterebilir, altyazı arama ve atlama işaretleri Silo'dan gelir. Canlı TV, müzik ve çalma listeleri yok, çünkü Silo'da bunlar bulunmuyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тепер Sodalite підключається до серверів Silo напряму, а не через сумісність Silo з Jellyfin. Увійдіть з обліковим записом або за кодом, виберіть профіль і введіть його PIN, якщо він є, а далі переглядайте, відтворюйте й завантажуйте як завжди. На головній можна показувати власні ряди сервера, а пошук субтитрів і мітки пропуску надходять від Silo. ТБ наживо, музики та плейлистів немає, бо їх немає в Silo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 现在直接连接 Silo 服务器，不再经过 Silo 的 Jellyfin 兼容层。用你的账户或一个代码登录，选择个人资料，如有 PIN 就输入，然后像往常一样浏览、播放和下载。首页可以显示服务器自己的行，字幕搜索和跳过标记来自 Silo。直播电视、音乐和播放列表暂不提供，因为 Silo 没有这些功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 現在直接連接 Silo 伺服器，不再經過 Silo 的 Jellyfin 相容層。用你的帳號或一組代碼登入，選擇個人檔案，如有 PIN 就輸入，然後像平常一樣瀏覽、播放和下載。首頁可以顯示伺服器自己的列，字幕搜尋和跳過標記來自 Silo。直播電視、音樂和播放清單暫不提供，因為 Silo 沒有這些功能。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.silo.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστές Silo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-palvelimet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveurs Silo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo poslužitelji"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-szerverek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Silo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siloサーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 서버"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servers"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwery Silo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servere Silo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверы Silo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo sunucuları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервери Silo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 伺服器"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.siloMove.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidali jste Silo dříve přes jeho kompatibilitu s Jellyfinem? Domů nabídne přechod na přímé připojení. Nastavení, zámky profilů a dokončená stahování se přenesou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du tilføjet din Silo før gennem dens Jellyfin-kompatibilitet? Hjem tilbyder at flytte den til den direkte forbindelse. Indstillinger, profillåse og færdige downloads følger med."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Silo schon früher über die Jellyfin-Kompatibilität hinzugefügt? Home bietet den Umzug auf die direkte Verbindung an. Einstellungen, Profilsperren und fertige Downloads kommen mit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθέσατε το Silo σας παλιότερα μέσω της συμβατότητας Jellyfin; Η Αρχική προτείνει τη μεταφορά του στην άμεση σύνδεση. Οι ρυθμίσεις, τα κλειδώματα προφίλ και οι ολοκληρωμένες λήψεις μεταφέρονται μαζί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added your Silo earlier through its Jellyfin compatibility? Home offers to move it to the direct connection. Your settings, profile locks and finished downloads come along."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Añadiste tu Silo antes mediante su compatibilidad con Jellyfin? El inicio te ofrece pasarlo a la conexión directa. Tus ajustes, los bloqueos de perfil y las descargas terminadas vienen contigo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisäsitkö Silosi aiemmin sen Jellyfin-yhteensopivuuden kautta? Koti tarjoaa siirtoa suoraan yhteyteen. Asetukset, profiililukot ja valmiit lataukset tulevat mukana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aviez ajouté votre Silo via sa compatibilité Jellyfin ? L’accueil propose de le passer à la connexion directe. Vos réglages, les verrous de profil et les téléchargements terminés suivent."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeste li Silo ranije dodali preko njegove kompatibilnosti s Jellyfinom? Početna nudi prelazak na izravnu vezu. Postavke, zaključavanja profila i dovršena preuzimanja idu s vama."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korábban a Jellyfin-kompatibilitáson keresztül adtad hozzá a Silót? A Kezdőlap felajánlja az átállást a közvetlen kapcsolatra. A beállítások, a profilzárak és a kész letöltések is jönnek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avevi aggiunto il tuo Silo tramite la sua compatibilità Jellyfin? La Home propone di passarlo alla connessione diretta. Impostazioni, blocchi dei profili e download completati vengono con te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前SiloをJellyfin互換機能で追加しましたか？ホームから直接接続への移行を選べます。設定、プロフィールのロック、完了したダウンロードも引き継がれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예전에 Jellyfin 호환 기능으로 Silo를 추가했나요? 홈에서 직접 연결로 옮길 수 있습니다. 설정, 프로필 잠금, 완료된 다운로드도 함께 옮겨집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La du til Silo tidligere gjennom Jellyfin-kompatibiliteten? Hjem tilbyr å flytte den til den direkte tilkoblingen. Innstillinger, profillåser og ferdige nedlastinger blir med."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Silo eerder toegevoegd via de Jellyfin-compatibiliteit? Home biedt aan hem naar de directe verbinding over te zetten. Je instellingen, profielvergrendelingen en voltooide downloads gaan mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodałeś Silo wcześniej przez zgodność z Jellyfin? Ekran główny zaproponuje przeniesienie go na połączenie bezpośrednie. Ustawienia, blokady profili i ukończone pobrania przechodzą razem z nim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionou seu Silo antes pela compatibilidade com Jellyfin? O início oferece mudar para a conexão direta. Suas configurações, bloqueios de perfil e downloads concluídos vêm junto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionou o seu Silo antes através da compatibilidade Jellyfin? O início propõe passá-lo para a ligação direta. As suas definições, os bloqueios de perfil e as transferências concluídas vêm consigo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai adăugat Silo mai demult prin compatibilitatea Jellyfin? Acasă îți propune mutarea pe conexiunea directă. Setările, blocările de profil și descărcările terminate vin cu tine."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавили Silo раньше через совместимость с Jellyfin? Главная предложит перевести его на прямое подключение. Настройки, блокировки профилей и завершённые загрузки переедут вместе с ним."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridali ste Silo skôr cez jeho kompatibilitu s Jellyfinom? Domov ponúkne prechod na priame pripojenie. Nastavenia, zámky profilov a dokončené sťahovania sa prenesú."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade du till din Silo tidigare via Jellyfin-kompatibiliteten? Hem erbjuder att flytta den till den direkta anslutningen. Inställningar, profillås och färdiga nedladdningar följer med."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo'nu daha önce Jellyfin uyumluluğu üzerinden mi ekledin? Ana sayfa onu doğrudan bağlantıya taşımayı önerir. Ayarların, profil kilitlerin ve tamamlanan indirmelerin de gelir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додали Silo раніше через сумісність із Jellyfin? Головна запропонує перевести його на пряме підключення. Налаштування, блокування профілів і завершені завантаження перейдуть разом із ним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前通过 Jellyfin 兼容层添加过 Silo？首页会提供迁移到直接连接的选项。你的设置、个人资料锁和已完成的下载都会一起迁移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前透過 Jellyfin 相容層加入過 Silo？首頁會提供移轉到直接連線的選項。你的設定、個人檔案鎖定和已完成的下載都會一起移轉。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.siloMove.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přechod na přímé připojení k Silo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skift til den direkte Silo-forbindelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umzug auf die direkte Silo-Verbindung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετάβαση στην άμεση σύνδεση Silo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to the direct Silo connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso a la conexión directa con Silo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirto suoraan Silo-yhteyteen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passage à la connexion directe Silo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prelazak na izravnu vezu sa Silom"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Átállás a közvetlen Silo-kapcsolatra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passaggio alla connessione diretta Silo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siloの直接接続へ移行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 직접 연결로 이동"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytt til den direkte Silo-tilkoblingen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstap naar de directe Silo-verbinding"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejście na bezpośrednie połączenie z Silo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudança para a conexão direta com o Silo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passagem para a ligação direta ao Silo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trecerea la conexiunea directă Silo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход на прямое подключение к Silo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prechod na priame pripojenie k Silo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta till den direkta Silo-anslutningen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrudan Silo bağlantısına geçiş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перехід на пряме підключення до Silo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "迁移到 Silo 直接连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移轉到 Silo 直接連線"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.smartFill.body" : {
       "extractionState" : "manual",
       "localizations" : {
