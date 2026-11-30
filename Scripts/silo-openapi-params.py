@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the query parameter and body field names Silo's OpenAPI declares for the routes
-Sodalite calls, to SodaliteTests/Fixtures/Silo/openapi-params.json.
+Sodalite calls, and which of them are required, to SodaliteTests/Fixtures/Silo/openapi-params.json.
 
 Silo answers any parameter it does not declare with 422 unknown_parameter, so
 SiloQueryEncodingTests checks every request Sodalite builds against this list. Run it again
@@ -25,6 +25,7 @@ OPERATIONS = [
     "getCatalogBoxSet",
     "listPeople",
     "getCatalogFilters",
+    "getCatalogSearchCapabilities",
 ]
 
 PREFIX = "/api/v2/"
@@ -54,12 +55,15 @@ def main():
             params = [resolve(spec, p) for p in shared + operation.get("parameters", [])]
             body = (operation.get("requestBody", {}).get("content", {})
                     .get("application/json", {}).get("schema"))
-            body_fields = sorted(resolve(spec, body).get("properties", {}).keys()) if body else []
+            body_schema = resolve(spec, body) if body else {}
+            body_fields = sorted(body_schema.get("properties", {}).keys())
             found[operation["operationId"]] = {
                 "method": method.upper(),
                 "path": path[len(PREFIX):] if path.startswith(PREFIX) else path,
                 "query": sorted(p["name"] for p in params if p["in"] == "query"),
                 "body": body_fields,
+                "requiredQuery": sorted(p["name"] for p in params if p["in"] == "query" and p.get("required")),
+                "requiredBody": sorted(body_schema.get("required", [])),
             }
 
     missing = [name for name in OPERATIONS if name not in found]

@@ -26,6 +26,10 @@ struct SiloQueryEncodingTests {
                               page: .cursor(nil, limit: 100), fields: .row)
         try Self.expectBody(grid, ["library_id": "1", "type": "movie", "sort": "title", "order": "asc", "limit": 100])
         #expect(SiloQueryEncoding.encode(grid).imageSize == "medium")
+        #expect(SiloQueryEncoding.catalogQueryRequest(SiloQueryEncoding.encode(grid)).query == [
+            URLQueryItem(name: "image_size", value: "medium"),
+            URLQueryItem(name: "backdrop_width", value: "1920"),
+        ])
         #expect(SiloQueryEncoding.encode(grid).dropped.isEmpty)
 
         grid.page = .cursor("c2", limit: 100)
@@ -94,8 +98,35 @@ struct SiloQueryEncodingTests {
         let encoded = SiloQueryEncoding.encode(query)
         #expect(encoded.dropped == ["hasTrailer", "recursive", "sort tie-break", "tags"])
         #expect(encoded.imageSize == "large")
+        #expect(SiloQueryEncoding.catalogQueryRequest(encoded).query == [URLQueryItem(name: "image_size", value: "large")])
         // Silo's ceiling for a page is 100.
         try Self.expectBody(query, ["library_id": "1", "type": "movie", "sort": "release_date", "order": "asc", "limit": 100])
+    }
+
+    @Test func searchOverEpisodesTooPicksItsScope() throws {
+        let search = MediaQuery(kinds: [.movie, .series, .episode], page: .first(30), search: "heat", fields: .row)
+        #expect(SiloQueryEncoding.encode(search, videoWithEpisodes: true).body.type == "video_with_episodes")
+        #expect(SiloQueryEncoding.encode(search, videoWithEpisodes: true).dropped.isEmpty)
+        // Without the scope Silo cannot search episodes next to titles, so the titles are searched.
+        let fallback = SiloQueryEncoding.encode(search, videoWithEpisodes: false)
+        #expect(fallback.body.type == "video")
+        #expect(fallback.dropped == ["episodes"])
+        #expect(SiloQueryEncoding.needsSearchCapabilities(search))
+        // Outside a search the mix stays unscoped; the service keeps only the asked kinds.
+        var browse = search
+        browse.search = nil
+        #expect(SiloQueryEncoding.encode(browse, videoWithEpisodes: true).body.type == nil)
+        #expect(!SiloQueryEncoding.needsSearchCapabilities(browse))
+    }
+
+    @Test func boxSetIDsCarryTheirLibrary() {
+        let id = SiloBoxSetID(id: "01J9Z8", libraryID: "12")
+        #expect(SiloBoxSetID(id.encoded) == id)
+        #expect(SiloBoxSetID("movie-tmdb-603") == nil)
+        #expect(SiloBoxSetID("1") == nil)
+        let request = SiloQueryEncoding.boxSetRequest(id)
+        #expect(request.path == "catalog/box-sets/01J9Z8")
+        #expect(request.query.contains(URLQueryItem(name: "library_id", value: "12")))
     }
 
     @Test func aKindSiloDoesNotHaveAnswersNothing() {
@@ -112,6 +143,8 @@ struct SiloQueryEncodingTests {
         let path: String
         let query: [String]
         let body: [String]
+        let requiredQuery: [String]
+        let requiredBody: [String]
     }
 
     private static func declared() throws -> [String: DeclaredOperation] {
@@ -141,7 +174,8 @@ struct SiloQueryEncodingTests {
             ("listCatalogItemEpisodes", SiloQueryEncoding.episodesRequest(seasonID: "season-tvdb-1-1")),
             ("listSimilar", SiloQueryEncoding.similarRequest(itemID: "movie:heat-1995", limit: 80)),
             ("getCatalogItemBoxSet", SiloQueryEncoding.boxSetOfItemRequest(itemID: "movie:heat-1995")),
-            ("getCatalogBoxSet", SiloQueryEncoding.boxSetRequest(id: "3")),
+            ("getCatalogBoxSet", SiloQueryEncoding.boxSetRequest(SiloBoxSetID(id: "3", libraryID: "12"))),
+            ("getCatalogSearchCapabilities", SiloQueryEncoding.searchCapabilitiesRequest()),
             ("listPeople", SiloQueryEncoding.peopleRequest(name: "Pacino", limit: 500)),
             ("getCatalogFilters", SiloQueryEncoding.filtersRequest(MediaQuery(parent: "1", kinds: [.movie], fields: .minimal))),
         ]
@@ -162,6 +196,24 @@ struct SiloQueryEncodingTests {
             }
             #expect(request.scope == .profile, "\(operation)")
         }
+    }
+
+    /// The other half of the contract: what an operation needs is always sent.
+    @Test func requiredParametersSent() throws {
+        let contract = try Self.declared()
+        for (operation, request) in Self.everyRequest() {
+            let declared = try #require(contract[operation])
+            let sent = Set(request.query.map(\.name))
+            #expect(Set(declared.requiredQuery).isSubset(of: sent), "\(operation) misses \(Set(declared.requiredQuery).subtracting(sent))")
+            if !declared.requiredBody.isEmpty {
+                let body = try #require(request.body, "\(operation) sends no body")
+                let data = try SiloClient.encoder.encode(AnyEncodableBody(body))
+                let keys = Set(try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any]).keys)
+                #expect(Set(declared.requiredBody).isSubset(of: keys), "\(operation)")
+            }
+        }
+        // Every operation the services call is in the generated list.
+        #expect(Set(Self.everyRequest().map(\.operation)) == Set(contract.keys))
     }
 
     @Test func limitsStayInsideTheirRanges() {

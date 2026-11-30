@@ -248,11 +248,17 @@ nonisolated struct SiloCatalogFiltersDTO: Decodable, Sendable {
 /// `CatalogBoxSetDetail`, from `catalog/box-sets/{id}` directly and inside `CatalogItemBoxSet`.
 nonisolated struct SiloBoxSetDTO: Decodable, Sendable {
     let id: String
+    let libraryId: String?
     let title: String?
     let overview: String?
     let posterUrl: String?
     let backdropUrl: String?
     let items: SiloList<SiloCatalogItemDTO>?
+}
+
+/// `CatalogSearchCapabilities`, of which only the episode search scope is read.
+nonisolated struct SiloSearchCapabilitiesDTO: Decodable, Sendable {
+    let videoWithEpisodesScope: Bool?
 }
 
 /// `GET catalog/items/{id}/box-set`. `boxSet` is absent when the movie is in none.

@@ -80,8 +80,9 @@ struct SiloLiveServerTests {
         client.baseURL = config.url
         let signedIn = try await SiloAuthService(client: client, serverID: "live")
             .login(username: config.user, password: config.password)
-        let library = SiloLibraryService(client: client)
-        let items = SiloItemService(client: client)
+        let catalog = SiloCatalog(client: client)
+        let library = SiloLibraryService(catalog: catalog)
+        let items = SiloItemService(catalog: catalog)
 
         let libraries = try await library.getLibraries(userID: signedIn.user.id)
         let movies = try #require(libraries.first { $0.type == .movies })
@@ -124,6 +125,13 @@ struct SiloLiveServerTests {
         narrowed.genreIDs = [try #require(facets.genreIDs[genre.lowercased()])]
         let inGenre = try await library.getItems(userID: signedIn.user.id, query: narrowed).items
         #expect(inGenre.allSatisfy { $0.genres?.contains(genre) == true })
+
+        // A search over titles and episodes takes whatever scope the server offers for it.
+        let everything = try await library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie, .series, .episode], page: .first(30), search: "test", fields: .row))
+        #expect(!everything.items.isEmpty)
+        #expect(everything.items.allSatisfy { [.movie, .series, .episode].contains($0.kind) })
+        #expect(try await items.boxSet(containing: first.id) == nil)
 
         _ = try await items.searchPersons(userID: signedIn.user.id, name: "a", limit: 5)
         _ = try await items.getSimilarItems(itemID: first.id, userID: signedIn.user.id, limit: 12)

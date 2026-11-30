@@ -11,9 +11,15 @@ protocol LibraryBackend: Sendable {
     /// What a library grid's filter menu lists for that grid's own library (Sodalite#252). Only the
     /// query's parent, kinds and recursion count.
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets
+    /// Lists page by position (`BackendCapabilities.offsetPaging`). Without it every reader pages
+    /// forward by cursor, a combined grid and the stats scan included.
+    var pagesByOffset: Bool { get }
 }
 
 extension LibraryBackend {
+    /// Test doubles and the offset servers page by position.
+    var pagesByOffset: Bool { true }
+
     /// Test doubles that never exercise the Upcoming row answer with nothing.
     func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
 

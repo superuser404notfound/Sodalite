@@ -56,6 +56,34 @@ nonisolated struct SiloEncodedQuery: Sendable, Equatable {
     var countOnly: Bool
 }
 
+/// A box set as the app names it. Silo answers a box set only inside its library
+/// (`catalog/box-sets/{id}` requires `library_id`), and a Domain item has nowhere else to keep the
+/// library, so the item id carries both. Never sent to Silo as is.
+nonisolated struct SiloBoxSetID: Hashable, Sendable {
+    private static let prefix = "silo-box-set:"
+
+    let id: String
+    let libraryID: String
+
+    init(id: String, libraryID: String) {
+        self.id = id
+        self.libraryID = libraryID
+    }
+
+    /// nil for any other id, a content id or a library id.
+    init?(_ encoded: String) {
+        guard encoded.hasPrefix(Self.prefix) else { return nil }
+        let rest = encoded.dropFirst(Self.prefix.count)
+        guard let colon = rest.firstIndex(of: ":") else { return nil }
+        let library = String(rest[..<colon])
+        let id = String(rest[rest.index(after: colon)...])
+        guard !library.isEmpty, !id.isEmpty else { return nil }
+        self.init(id: id, libraryID: library)
+    }
+
+    var encoded: String { Self.prefix + libraryID + ":" + id }
+}
+
 /// Turns the Domain's queries into Silo's catalog requests. The only place that knows Silo's rule
 /// vocabulary and sort fields (`internal/catalog/query_definition.go` in Silo, read for behaviour).
 nonisolated enum SiloQueryEncoding {
@@ -64,7 +92,9 @@ nonisolated enum SiloQueryEncoding {
     static let maxSimilar = 50
     static let maxPeople = 100
 
-    static func encode(_ query: MediaQuery) -> SiloEncodedQuery {
+    /// `videoWithEpisodes`: the server offers the `video_with_episodes` search scope
+    /// (`catalog/search/capabilities`). Only a search over titles and episodes asks.
+    static func encode(_ query: MediaQuery, videoWithEpisodes: Bool = false) -> SiloEncodedQuery {
         var body = SiloCatalogQueryBody()
         var dropped = Set<String>()
         var groups: [SiloRuleGroup] = []
@@ -77,8 +107,11 @@ nonisolated enum SiloQueryEncoding {
         }
 
         if let kinds = query.kinds, !kinds.isEmpty {
-            switch scope(for: kinds) {
+            switch scope(for: kinds, searching: body.q != nil, videoWithEpisodes: videoWithEpisodes) {
             case .type(let type): body.type = type
+            case .titlesWithoutEpisodes:
+                body.type = "video"
+                dropped.insert("episodes")
             case .unscoped: break
             case .nothing: unanswerable = true
             }
@@ -169,8 +202,10 @@ nonisolated enum SiloQueryEncoding {
 
     enum Scope: Equatable {
         case type(String)
-        /// Episodes next to movies or shows: Silo has no scope for the mix, so the browse stays
-        /// unscoped rather than answering one kind only.
+        /// The titles of a search that also asked for episodes, on a server without the scope.
+        case titlesWithoutEpisodes
+        /// Episodes next to movies or shows outside a search: Silo has no scope for the mix, so
+        /// the browse stays unscoped and the service keeps only the asked kinds.
         case unscoped
         /// Only kinds Silo does not have.
         case nothing
@@ -178,12 +213,22 @@ nonisolated enum SiloQueryEncoding {
 
     /// One `type` per browse. Movies and shows together are `video`; a kind Silo has no word for
     /// is left out.
-    static func scope(for kinds: [MediaKind]) -> Scope {
+    static func scope(for kinds: [MediaKind], searching: Bool = false, videoWithEpisodes: Bool = false) -> Scope {
         let words = Set(kinds.compactMap(scopeWord))
         if words.isEmpty { return .nothing }
         if words == ["movie", "series"] { return .type("video") }
         if words.count == 1, let word = words.first { return .type(word) }
-        return .unscoped
+        // Episodes with movies or shows. `video_with_episodes` is a search scope only.
+        guard searching else { return .unscoped }
+        return videoWithEpisodes ? .type("video_with_episodes") : .titlesWithoutEpisodes
+    }
+
+    /// Whether `encode` needs to know the search scope the server offers.
+    static func needsSearchCapabilities(_ query: MediaQuery) -> Bool {
+        guard let search = query.search?.trimmingCharacters(in: .whitespacesAndNewlines), !search.isEmpty,
+              let kinds = query.kinds else { return false }
+        let words = Set(kinds.compactMap(scopeWord))
+        return words.contains("episode") && words.count > 1
     }
 
     private static func scopeWord(_ kind: MediaKind) -> String? {
@@ -251,12 +296,19 @@ nonisolated enum SiloQueryEncoding {
         URLQueryItem(name: "image_size", value: size)
     }
 
+    /// A row draws posters as cards and the focused title's backdrop behind the whole screen, so
+    /// the backdrop slot gets the screen's width while the rest stays `medium`.
+    private static func imageQuery(_ size: String) -> [URLQueryItem] {
+        guard size == "medium" else { return [imageSize(size)] }
+        return [imageSize(size), URLQueryItem(name: "backdrop_width", value: String(ImageWidth.fullBleed))]
+    }
+
     static func librariesRequest() -> SiloRequest {
         SiloRequest("user/libraries", scope: .profile)
     }
 
     static func catalogQueryRequest(_ encoded: SiloEncodedQuery) -> SiloRequest {
-        SiloRequest(.post, "catalog/query", query: [imageSize(encoded.imageSize)], body: encoded.body, scope: .profile)
+        SiloRequest(.post, "catalog/query", query: imageQuery(encoded.imageSize), body: encoded.body, scope: .profile)
     }
 
     static func itemRequest(id: String) -> SiloRequest {
@@ -274,16 +326,21 @@ nonisolated enum SiloQueryEncoding {
     static func similarRequest(itemID: String, limit: Int) -> SiloRequest {
         SiloRequest("recommendations/similar/\(itemID)", query: [
             URLQueryItem(name: "limit", value: String(min(max(limit, 1), maxSimilar))),
-            imageSize("medium"),
-        ], scope: .profile)
+        ] + imageQuery("medium"), scope: .profile)
     }
 
     static func boxSetOfItemRequest(itemID: String) -> SiloRequest {
-        SiloRequest("catalog/items/\(itemID)/box-set", query: [imageSize("medium")], scope: .profile)
+        SiloRequest("catalog/items/\(itemID)/box-set", query: imageQuery("medium"), scope: .profile)
     }
 
-    static func boxSetRequest(id: String) -> SiloRequest {
-        SiloRequest("catalog/box-sets/\(id)", query: [imageSize("medium")], scope: .profile)
+    static func boxSetRequest(_ boxSet: SiloBoxSetID) -> SiloRequest {
+        SiloRequest("catalog/box-sets/\(boxSet.id)",
+                    query: [URLQueryItem(name: "library_id", value: boxSet.libraryID)] + imageQuery("medium"),
+                    scope: .profile)
+    }
+
+    static func searchCapabilitiesRequest() -> SiloRequest {
+        SiloRequest("catalog/search/capabilities", scope: .profile)
     }
 
     static func peopleRequest(name: String, limit: Int) -> SiloRequest {

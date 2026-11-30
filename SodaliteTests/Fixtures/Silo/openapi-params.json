@@ -11,6 +11,10 @@
       "photo_width",
       "poster_width",
       "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "library_id"
     ]
   },
   "getCatalogFilters": {
@@ -27,7 +31,9 @@
       "skip_technical",
       "source",
       "type"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "getCatalogItem": {
     "body": [],
@@ -42,7 +48,9 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "getCatalogItemBoxSet": {
     "body": [],
@@ -56,7 +64,17 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getCatalogSearchCapabilities": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/search/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "listCatalogItemEpisodes": {
     "body": [],
@@ -71,7 +89,9 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "listPeople": {
     "body": [],
@@ -81,7 +101,9 @@
       "limit",
       "media_scope",
       "q"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "listSeriesSeasons": {
     "body": [],
@@ -96,7 +118,9 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "listSimilar": {
     "body": [],
@@ -110,7 +134,9 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "listUserLibraries": {
     "body": [],
@@ -118,7 +144,9 @@
     "path": "user/libraries",
     "query": [
       "include_hidden"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   },
   "queryCatalogItems": {
     "body": [
@@ -151,6 +179,8 @@
       "photo_width",
       "poster_width",
       "still_width"
-    ]
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
   }
 }

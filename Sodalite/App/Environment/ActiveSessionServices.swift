@@ -41,6 +41,8 @@ final class ActiveLibraryBackend: LibraryBackend {
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets {
         try await resolve().getFilterFacets(userID: userID, query: query)
     }
+
+    var pagesByOffset: Bool { resolve().pagesByOffset }
 }
 
 /// The active session's items service, read at every call, for the same reason as

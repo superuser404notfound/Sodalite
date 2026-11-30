@@ -5,9 +5,11 @@ import Foundation
 @MainActor
 final class SiloItemService: ItemsBackend {
     private let client: SiloClient
+    private let catalog: SiloCatalog
 
-    init(client: SiloClient) {
-        self.client = client
+    init(catalog: SiloCatalog) {
+        self.client = catalog.client
+        self.catalog = catalog
     }
 
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
@@ -45,15 +47,16 @@ final class SiloItemService: ItemsBackend {
         throw BackendFeatureUnavailable()
     }
 
-    /// With a parent, the members of that box set: Silo answers them whole, so a later page is
-    /// empty. Without one, the same catalog query a grid runs.
+    /// Under a box set (the collection page, `DetailViewModel.loadCollectionItems`), its members:
+    /// Silo answers them whole, so a later page is empty. Anything else is the catalog query a
+    /// grid runs.
     func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
-        guard let parent = query.parent, query.ids?.isEmpty != false else {
-            return try await SiloCatalog.items(client: client, query: query)
+        guard let boxSet = query.parent.flatMap(SiloBoxSetID.init), query.ids?.isEmpty != false else {
+            return try await catalog.items(query: query)
         }
         if case .offset(let start?, _) = query.page, start > 0 { return Page(items: [], total: nil) }
         if case .cursor(.some, _) = query.page { return Page(items: [], total: nil) }
-        let members = try await client.send(SiloQueryEncoding.boxSetRequest(id: parent), as: SiloBoxSetDTO.self)
+        let members = try await client.send(SiloQueryEncoding.boxSetRequest(boxSet), as: SiloBoxSetDTO.self)
             .items?.values.map { $0.toMediaItem() } ?? []
         return Page(items: members, total: members.count)
     }
@@ -82,12 +85,12 @@ final class SiloItemService: ItemsBackend {
         guard !qualified.isEmpty else { return nil }
 
         for id in Self.deterministicIDs(tmdbID: tmdbID, tvdbID: tvdbID, imdbID: imdbID, kinds: kinds) {
-            if let item = try await SiloCatalog.detail(client: client, id: id), kinds.contains(item.kind) {
+            if let item = try await catalog.detail(id: id), kinds.contains(item.kind) {
                 return item
             }
         }
         guard let searchTerm, !searchTerm.isEmpty else { return nil }
-        let candidates = try await SiloCatalog.items(client: client, query: MediaQuery(
+        let candidates = try await catalog.items(query: MediaQuery(
             kinds: kinds, page: .first(Self.candidateLimit), search: searchTerm, fields: .row
         )).items
         for value in qualified {

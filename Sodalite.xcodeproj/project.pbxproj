@@ -437,6 +437,7 @@
 		24BFF633304D5A60FE817CF3 /* PlaybackCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB85C091ADC37427F4F07534 /* PlaybackCapabilities.swift */; };
 		24D7D3AA07E19AECAF1F7146 /* LibraryFilterValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390D223200E97B1A6B72745E /* LibraryFilterValues.swift */; };
 		24DD8A1A57FADDE14E0D3343 /* HorizontalMediaRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7501601A2864C83A34FEEB88 /* HorizontalMediaRow.swift */; };
+		24FE225B4CCCA567EC9BA8DD /* SiloCatalogServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57A32A0A8E922484D325453 /* SiloCatalogServiceTests.swift */; };
 		25402F266BA4E2346AF0BCA3 /* JellyfinMediaDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1ADF5C2EF0C8B33965F7185 /* JellyfinMediaDTO.swift */; };
 		2567386EADBABB28A6BEBD7B /* GuardianPINRecoveryCandidatesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA60D8A55CE7A835EEAB00EF /* GuardianPINRecoveryCandidatesTests.swift */; };
 		258594188526B3858EA556EB /* ContentLogoTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896F7D4A24F4824487750AC9 /* ContentLogoTitle.swift */; };
@@ -484,6 +485,7 @@
 		29EF7D5454A87F0C636E2B75 /* LogRedaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B8A63C91AB64E32096F614F /* LogRedaction.swift */; };
 		2A137726093485A92C3F9F26 /* CatalogFilteredGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9532B89E34C911A0311633A /* CatalogFilteredGridView.swift */; };
 		2A678C49297037B428E6C120 /* JellyfinServerDiscoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 175E298AC582C20244F3BBDC /* JellyfinServerDiscoveryTests.swift */; };
+		2A67FE044EEC62604C8AD529 /* silo-item-box-set.json in Resources */ = {isa = PBXBuildFile; fileRef = 8C3C0F13F3F65637711BE459 /* silo-item-box-set.json */; };
 		2A72113876C42C0245522D0E /* LibrarySort.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D870347A5A37B3477481FB /* LibrarySort.swift */; };
 		2A756C5915F9A610BDD88269 /* LocalPlaybackPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35C86142BF48D5FA700610F /* LocalPlaybackPlan.swift */; };
 		2A75E5CC79DB4A17A32A3625 /* ResumeBarArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B45A88B1C6C1B02FF140B2B /* ResumeBarArtwork.swift */; };
@@ -3693,6 +3695,7 @@
 		8BB348CB1F2B58AFBCCB6EC8 /* SodaliteTopShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SodaliteTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BB64AA91C881200F98F790D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		8BBE0EE757D4208FC0730763 /* TechFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TechFacts.swift; sourceTree = "<group>"; };
+		8C3C0F13F3F65637711BE459 /* silo-item-box-set.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "silo-item-box-set.json"; sourceTree = "<group>"; };
 		8C5DC5A520828B9C0565934A /* SeerrUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrUser.swift; sourceTree = "<group>"; };
 		8C5F720268CD227ED7671274 /* StatComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatComponents.swift; sourceTree = "<group>"; };
 		8C9F4F29874ABE84AC38DFB8 /* SearchSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSource.swift; sourceTree = "<group>"; };
@@ -3974,6 +3977,7 @@
 		C4D870347A5A37B3477481FB /* LibrarySort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySort.swift; sourceTree = "<group>"; };
 		C4FB40C07FFEE9A5267F2892 /* SeerrSeasonStatusResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrSeasonStatusResolver.swift; sourceTree = "<group>"; };
 		C4FC7770D5AF26B3C2D87F1B /* BackgroundRefreshTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshTask.swift; sourceTree = "<group>"; };
+		C57A32A0A8E922484D325453 /* SiloCatalogServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiloCatalogServiceTests.swift; sourceTree = "<group>"; };
 		C5B88E8CE251D5B15713F56E /* SeerrAuthResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrAuthResponse.swift; sourceTree = "<group>"; };
 		C5DD36B0CEF81830DE8847BE /* silo-catalog-page1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "silo-catalog-page1.json"; sourceTree = "<group>"; };
 		C631A6EC153641E1CAF0F5A3 /* FocusableCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusableCard.swift; sourceTree = "<group>"; };
@@ -5095,6 +5099,7 @@
 				9760AF442298F6A23DE0E49A /* SidebarMetricsTests.swift */,
 				414B2AE1B054BE8DA8E5EC4D /* SignOutEverywhereTests.swift */,
 				49A72BA4FE528B88FDFC1425 /* SiloAuthTests.swift */,
+				C57A32A0A8E922484D325453 /* SiloCatalogServiceTests.swift */,
 				635138BCE49CEEC4127301DF /* SiloClientTests.swift */,
 				00AB3B28AA93AC7BA327E2FB /* SiloDiscoveryTests.swift */,
 				D1EBD4AD308EE23A610413E3 /* SiloItemMappingTests.swift */,
@@ -6109,6 +6114,7 @@
 				44CCBC5B269F0B21DD6C1E59 /* silo-catalog-page2.json */,
 				E705EBC887DE50400E5BE0EB /* silo-episodes.json */,
 				35E97B931D15BE5141520253 /* silo-filters.json */,
+				8C3C0F13F3F65637711BE459 /* silo-item-box-set.json */,
 				2DC04CDAF8B31033CEE7EEA9 /* silo-item-cast.json */,
 				DAC2EF890174DED6F2AD9277 /* silo-movie-detail.json */,
 				C9E1CB9A23CFFEFFC88B21BC /* silo-people.json */,
@@ -6469,6 +6475,7 @@
 				4A7BABB3021DA76820764876 /* silo-catalog-page2.json in Resources */,
 				5513D9F67B56C4D9D92E0E02 /* silo-episodes.json in Resources */,
 				D2703CB737ADC2726D36F5B5 /* silo-filters.json in Resources */,
+				2A67FE044EEC62604C8AD529 /* silo-item-box-set.json in Resources */,
 				5B792DBE42355F030ADE53D5 /* silo-item-cast.json in Resources */,
 				1E1A6792FC7CA4DB8C94FA3D /* silo-movie-detail.json in Resources */,
 				4710B8C10CD60ED89D8C7F17 /* silo-people.json in Resources */,
@@ -8542,6 +8549,7 @@
 				1CCEFF1A396F5E2EB7759F66 /* SidebarMetricsTests.swift in Sources */,
 				22996AAF48323B462097DA47 /* SignOutEverywhereTests.swift in Sources */,
 				AAD36683C87D3ED98DA01660 /* SiloAuthTests.swift in Sources */,
+				24FE225B4CCCA567EC9BA8DD /* SiloCatalogServiceTests.swift in Sources */,
 				CCB22065AF07B62522A71F38 /* SiloClientTests.swift in Sources */,
 				1937AAAC7CDA3B413E3FF2A8 /* SiloDiscoveryTests.swift in Sources */,
 				AFE94D73AD06731420EA0846 /* SiloItemMappingTests.swift in Sources */,

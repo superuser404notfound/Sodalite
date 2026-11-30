@@ -301,7 +301,8 @@ extension SiloPersonDTO {
 extension SiloBoxSetDTO {
     nonisolated func toMediaItem() -> MediaItem {
         MediaItem(
-            id: id,
+            // The library rides in the id, because the box set page cannot be asked without it.
+            id: SiloMapping.nonEmpty(libraryId).map { SiloBoxSetID(id: id, libraryID: $0).encoded } ?? id,
             name: title ?? "",
             overview: SiloMapping.nonEmpty(overview),
             kind: .boxSet,

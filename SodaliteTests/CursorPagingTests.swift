@@ -9,6 +9,7 @@ struct CursorPagingTests {
     /// Serves three pages linked by cursor and refuses to answer an offset.
     final class CursorLibrary: LibraryBackend, @unchecked Sendable {
         var requests: [PageRequest] = []
+        var pagesByOffset: Bool { false }
         private let pages: [String: (ids: [String], next: String?)] = [
             "": (["a", "b"], "p2"),
             "p2": (["c", "d"], "p3"),
@@ -100,7 +101,7 @@ struct CursorPagingTests {
     @Test func mergedGridFollowsTheCursorOfAServerWithoutOffsets() async {
         let library = CursorLibrary()
         let source = HomeSource(serverID: "silo", serverName: "Silo", userID: "u", libraryService: library,
-                                isActive: true, pagesByOffset: false)
+                                isActive: true)
         let pager = MergedPager(sources: MergedPager.sources(from: [source], query: gridQuery),
                                 sort: .default, pageSize: 2)
         var loaded: [MediaItem] = []

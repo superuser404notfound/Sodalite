@@ -180,6 +180,16 @@ struct SiloItemMappingTests {
         #expect(episode.artwork.placeholders[.primary] == ArtworkPlaceholder(kind: .thumbHash, hash: "3OcRJYB4d3h/iIeHeEh3eIhw+j3A"))
     }
 
+    @Test func boxSetKeepsItsLibrary() throws {
+        let boxSet = try #require(try Self.decode(SiloItemBoxSetDTO.self, "silo-item-box-set").boxSet).toMediaItem()
+        #expect(boxSet.kind == .boxSet)
+        #expect(SiloBoxSetID(boxSet.id) == SiloBoxSetID(id: "3", libraryID: "12"))
+        #expect(boxSet.name == "Alien Collection")
+        #expect(boxSet.childCount == 2)
+        #expect(boxSet.artwork.primary == Self.url("/api/v2/images/collections/3/poster?st=SIGNATURE"))
+        #expect(boxSet.artwork.backdrops == [Self.url("https://s3.example.test/alien-backdrop.jpg")])
+    }
+
     @Test func peopleCarryPhotoAndTmdbID() throws {
         let person = try #require(try Self.decode(SiloPersonCollectionDTO.self, "silo-people").items.first)
             .toMediaItem()
@@ -229,6 +239,35 @@ struct SiloItemMappingTests {
                 == backend.artworkURL(relative, maxWidth: nil, maxHeight: nil))
         #expect(backend.artworkURL(.item(id: "x", slot: .primary, index: nil, tag: nil), maxWidth: nil, maxHeight: nil) == nil)
         #expect(backend.imageAuthorization() == nil)
+    }
+
+    @Test func relativeArtworkKeepsTheBasePath() {
+        let base = URL(string: "https://subpath-silo.example.com/silo/")!
+        let resolved = SiloArtworkResolver.resolve(Self.url("/api/v2/artwork/posters/w500.cafe.webp?st=one"), base: base)
+        #expect(resolved == URL(string: "https://subpath-silo.example.com/silo/api/v2/artwork/posters/w500.cafe.webp?st=one"))
+        #expect(ImageCache.key(for: resolved!) == URL(string: "https://subpath-silo.example.com/silo/api/v2/artwork/posters/w500.cafe.webp"))
+        let bare = URL(string: "https://subpath-silo.example.com/silo")!
+        #expect(SiloArtworkResolver.resolve(Self.url("/avatars/fox.png"), base: bare)
+                == URL(string: "https://subpath-silo.example.com/silo/avatars/fox.png"))
+    }
+
+    /// The disk layer under the decoded cache: two signatures of one Silo image are one entry, two
+    /// sizes of one Jellyfin image stay two.
+    @Test func diskCacheKeysSiloArtworkByPath() throws {
+        let cache = URLCache(memoryCapacity: 1 << 20, diskCapacity: 0, directory: nil)
+        let base = URL(string: "https://disk-silo.example.com")!
+        let morning = try #require(SiloArtworkResolver.resolve(Self.url("/api/v2/artwork/p/w500.ab.webp?st=one"), base: base))
+        let evening = try #require(SiloArtworkResolver.resolve(Self.url("/api/v2/artwork/p/w500.ab.webp?st=two"), base: base))
+        let bytes = Data("poster".utf8)
+        ImageFetch.storeSigned(bytes, response: HTTPURLResponse(url: morning, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                               for: morning, in: cache)
+        #expect(ImageFetch.signedCachedData(for: evening, in: cache) == bytes)
+        #expect(cache.cachedResponse(for: URLRequest(url: morning)) == nil)
+
+        let jellyfin = URL(string: "https://disk-jelly.example.com/Items/a/Images/Primary?tag=t&maxWidth=300")!
+        let bigger = URL(string: "https://disk-jelly.example.com/Items/a/Images/Primary?tag=t&maxWidth=600")!
+        #expect(!ImageCacheKey.isSignedArtwork(jellyfin))
+        #expect(ImageFetch.signedCachedData(for: bigger, in: cache) == nil)
     }
 
     @Test func imageCacheKeysSiloArtworkByPath() {

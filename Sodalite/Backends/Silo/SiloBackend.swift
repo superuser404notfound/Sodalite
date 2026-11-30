@@ -14,8 +14,9 @@ final class SiloBackend: MediaBackend {
 
     init(client: SiloClient, serverID: String) {
         self.client = client
-        self.library = SiloLibraryService(client: client)
-        self.items = SiloItemService(client: client)
+        let catalog = SiloCatalog(client: client)
+        self.library = SiloLibraryService(catalog: catalog)
+        self.items = SiloItemService(catalog: catalog)
         self.playback = SiloPendingPlayback(client: client)
         self.auth = SiloAuthService(client: client, serverID: serverID)
     }
