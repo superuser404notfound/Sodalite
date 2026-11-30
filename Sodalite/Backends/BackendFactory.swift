@@ -1,32 +1,53 @@
 import Foundation
 
-/// Builds the backend for a server a session talks to. Today that is always Jellyfin.
-/// Emby is a dialect of it, carried by the client's `serverKind`.
+/// Builds the backend for a server a session talks to, picked by the record's `backend`. Emby is a
+/// dialect of Jellyfin, carried by the client's `serverKind`.
 @MainActor
 enum BackendFactory {
-    /// The client is set up in the order the route gate needs. The gate is reset BEFORE the address
-    /// is set, so the token cannot go to a LAN address the gate still counts as proved from before
-    /// (audit NET-201).
+    /// The connection is set up in the order the route gate needs. The gate is reset BEFORE the
+    /// address is set, so the token cannot go to a LAN address the gate still counts as proved from
+    /// before (audit NET-201).
     static func make(
         server: JellyfinServer,
-        baseURL: URL,
+        baseURL: URL?,
         httpClient: HTTPClientProtocol,
         routeGate: RouteGate?,
         token: String?
     ) -> any MediaBackend {
-        let client = JellyfinClient(httpClient: httpClient)
-        client.onAccessTokenSet = { LogSecrets.register($0) }
+        let backend: any MediaBackend = switch server.backend {
+        case .jellyfin:
+            JellyfinBackend(client: JellyfinClient(httpClient: httpClient))
+        case .silo:
+            SiloBackend(client: SiloClient(httpClient: httpClient), serverID: server.id)
+        }
+        // Silo's client hands its refresh and profile tokens to the same hook.
+        backend.connection.onAccessTokenSet = { LogSecrets.register($0) }
         routeGate?.reset()
-        client.routeGate = routeGate
-        client.baseURL = baseURL
-        client.serverKind = server.kind
-        client.accessToken = token
-        return JellyfinBackend(client: client)
+        backend.connection.routeGate = routeGate
+        backend.connection.baseURL = baseURL
+        backend.connection.adopt(server)
+        backend.connection.accessToken = token
+        return backend
     }
 
-    /// An image on a server no session talks to yet, asked for without a token. Every backend is
-    /// Jellyfin today.
+    /// The same, for a session on an account with several profiles: the profile it speaks for and
+    /// the tokens that keep the account signed in go in with the token.
+    static func make(
+        server: JellyfinServer,
+        baseURL: URL?,
+        httpClient: HTTPClientProtocol,
+        routeGate: RouteGate?,
+        token: String?,
+        account: AccountCredentials?
+    ) -> any MediaBackend {
+        let backend = make(server: server, baseURL: baseURL, httpClient: httpClient, routeGate: routeGate, token: token)
+        if let account { backend.connection.adoptAccount(account) }
+        return backend
+    }
+
+    /// An image on a server no session talks to yet, asked for without a token.
     static func anonymousArtworkURL(_ ref: ArtworkRef, baseURL: URL, maxWidth: Int?) -> URL? {
-        JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
+        if case .url = ref { return SiloArtworkResolver.resolve(ref, base: baseURL) }
+        return JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
     }
 }

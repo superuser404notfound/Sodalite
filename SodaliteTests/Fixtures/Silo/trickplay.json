@@ -1,0 +1,15 @@
+{
+  "_source": "Built from the WatchTrickplay schema and docs/architecture/trickplay.md (10 s, 300 px, 10x8). The local test server has no seek previews: GET watch/{id}/trickplay answers 404 there.",
+  "file_id": "1",
+  "interval_ms": 10000,
+  "thumbnail_width": 300,
+  "thumbnail_height": 169,
+  "tile_columns": 10,
+  "tile_rows": 8,
+  "thumbnail_count": 95,
+  "sheets": [
+    {"index": 0, "url": "/api/v2/artwork/trickplay/1/r1/0.jpg?exp=1796098440&sig=SIG_PLACEHOLDER"},
+    {"index": 1, "url": "/api/v2/artwork/trickplay/1/r1/1.jpg?exp=1796098440&sig=SIG_PLACEHOLDER"}
+  ],
+  "expires_at": "2026-12-01T04:14:00Z"
+}

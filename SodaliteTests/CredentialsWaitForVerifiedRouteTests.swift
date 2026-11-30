@@ -74,7 +74,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         container.verifiesServerIdentity = true
         // No reading is not evidence; the tests that need one set it.
         container.currentPathReading = { nil }
-        container.jellyfinProbe = probe
+        container.serverProbe = { await probe($0, $2) }
         container.serverRouteStore.setLastRoute(lastRoute, serverID: serverID)
         try container.saveSession(
             server: JellyfinServer(id: serverID, name: "Home", internalURL: internalURL, externalURL: externalURL),
@@ -94,13 +94,13 @@ struct CredentialsWaitForVerifiedRouteTests {
         let container = try container(http: http, internalURL: internalURL, externalURL: externalURL) { url, _ in
             url == external
         }
-        #expect(container.jellyfinClient.baseURL == internalURL)
+        #expect(container.liveConnection.baseURL == internalURL)
 
         let me = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
         #expect(me.id == "user-a")
         #expect(http.sent.map(\.baseURL) == [externalURL])
-        #expect(container.jellyfinClient.baseURL == externalURL)
+        #expect(container.liveConnection.baseURL == externalURL)
     }
 
     /// At home the LAN address still wins, and the request waits only for its probe.
@@ -148,7 +148,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         // Proves itself for the route pass, then a stranger answers there by the time of the 401.
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
         await container.routeResolveTask?.value
-        container.jellyfinIdentity = { _, _ in .otherServer }
+        container.serverIdentity = { _, _, _ in .otherServer }
 
         let check = await container.checkActiveSession()
 
@@ -156,7 +156,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         #expect(!http.sent.contains { $0.path == "/Users/AuthenticateByName" })
         #expect(container.listRememberedUsers(serverID: serverID).map(\.id) == ["user-a"])
         #expect(container.listForgottenUsers(serverID: serverID).isEmpty)
-        #expect(container.jellyfinClient.accessToken == "token-a-0123456789")
+        #expect(container.liveConnection.accessToken == "token-a-0123456789")
     }
 
     /// The real server's refusal still ends the profile.
@@ -180,7 +180,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let container = try container(http: http, internalURL: internalURL, externalURL: externalURL) { url, _ in
             url == external
         }
-        #expect(container.jellyfinClient.baseURL == internalURL)
+        #expect(container.liveConnection.baseURL == internalURL)
 
         let check = await container.checkActiveSession()
 
@@ -193,7 +193,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
         await container.routeResolveTask?.value
-        let gate = try #require(container.jellyfinClient.routeGate)
+        let gate = try #require(container.liveConnection.routeGate)
         #expect(gate.allows(internalURL))
         let epoch = gate.epoch
 
@@ -209,10 +209,11 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
 
-        #expect(!container.jellyfinClient.verifiedAuthHeader.contains("token-a"))
+        let live = try #require(container.liveConnection as? JellyfinClient)
+        #expect(!live.verifiedAuthHeader.contains("token-a"))
 
         await container.routeResolveTask?.value
-        #expect(container.jellyfinClient.verifiedAuthHeader.contains("token-a-0123456789"))
+        #expect(live.verifiedAuthHeader.contains("token-a-0123456789"))
     }
 
     #if !os(macOS)
@@ -230,8 +231,8 @@ struct CredentialsWaitForVerifiedRouteTests {
         container.appState = appState
         defer { withExtendedLifetime(appState) {} }
         // What a fresh process looks like before anything ran.
-        container.jellyfinClient.baseURL = nil
-        container.jellyfinClient.accessToken = nil
+        container.liveConnection.baseURL = nil
+        container.liveConnection.accessToken = nil
         container.isOnVerifiedHomeNetwork = false
 
         await container.restoreSeerrSessionForBackgroundLaunch()
@@ -332,7 +333,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in false }
         container.currentPathReading = { NetworkPathSnapshot.Reading(isSatisfied: true, usesLocalInterface: false, hasLocalInterface: false) }
         let askedPatiently = RouteTestFlag()
-        container.jellyfinIdentity = { _, _ in
+        container.serverIdentity = { _, _, _ in
             await MainActor.run { askedPatiently.value = true }
             try? await Task.sleep(for: .seconds(30))
             return .noAnswer
@@ -359,7 +360,7 @@ struct CredentialsWaitForVerifiedRouteTests {
             _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
         }
 
-        container.jellyfinIdentity = { _, _ in .matches }
+        container.serverIdentity = { _, _, _ in .matches }
         await container.scheduleRouteResolve().value
 
         _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
@@ -392,7 +393,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         http.responses["/Users/Me"] = meJSON
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in false }
-        container.jellyfinIdentity = { _, _ in
+        container.serverIdentity = { _, _, _ in
             try? await Task.sleep(for: .milliseconds(50))
             return .matches
         }
@@ -408,8 +409,8 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         http.responses["/Users/Me"] = meJSON
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
-        container.jellyfinAnswer = { _, _ in ServerProbe.Answer(identity: .matches, isReady: false) }
-        container.jellyfinIdentity = { _, _ in .noAnswer }
+        container.serverAnswer = { _, _, _ in ServerProbe.Answer(identity: .matches, isReady: false) }
+        container.serverIdentity = { _, _, _ in .noAnswer }
 
         _ = try await container.jellyfinAuthService.getCurrentUser(userID: "u")
 
@@ -421,7 +422,7 @@ struct CredentialsWaitForVerifiedRouteTests {
         let http = RecordingHTTPClient()
         let container = try container(http: http, internalURL: internalURL, externalURL: nil) { _, _ in true }
         await container.routeResolveTask?.value
-        let gate = try #require(container.jellyfinClient.routeGate)
+        let gate = try #require(container.liveConnection.routeGate)
         #expect(gate.allows(internalURL))
 
         NotificationCenter.default.post(name: .networkPathWillChange, object: nil)

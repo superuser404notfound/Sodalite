@@ -117,8 +117,9 @@ extension PlayerViewModel {
         let generation = subtitleSearchGeneration
         let itemID = item.id
         let language = subtitleSearchLanguage
+        let versionID = mediaSourceID
         do {
-            let raw = try await searchRemoteSubtitlesWithRetry(language: language, itemID: itemID)
+            let raw = try await searchRemoteSubtitlesWithRetry(language: language, itemID: itemID, versionID: versionID)
             // Drop a late result of an older search (another language, the same one asked twice) or of
             // an item the player has left.
             guard generation == subtitleSearchGeneration, item.id == itemID else { return }
@@ -151,13 +152,13 @@ extension PlayerViewModel {
     /// RemoteSearch with one retry: the OpenSubtitles provider cold-starts and
     /// times out on a session's first query, so a retry avoids a false "no
     /// provider installed" message.
-    private func searchRemoteSubtitlesWithRetry(language: String, itemID: String) async throws -> [RemoteSubtitleCandidate] {
+    private func searchRemoteSubtitlesWithRetry(language: String, itemID: String, versionID: String) async throws -> [RemoteSubtitleCandidate] {
         do {
-            return try await playbackService.searchRemoteSubtitles(itemID: itemID, language: language)
+            return try await playbackService.searchRemoteSubtitles(itemID: itemID, versionID: versionID, language: language)
         } catch {
             LogTap.shared.note("[SubSearch] first attempt failed (\(error)); retrying once")
             try await Task.sleep(for: .milliseconds(400))
-            return try await playbackService.searchRemoteSubtitles(itemID: itemID, language: language)
+            return try await playbackService.searchRemoteSubtitles(itemID: itemID, versionID: versionID, language: language)
         }
     }
 
@@ -171,8 +172,9 @@ extension PlayerViewModel {
         let before = ExternalSubtitleSignature.externals(in: subtitleStreams)
         let itemID = item.id
         let sourceID = mediaSourceID
+        let downloaded: MediaTrack?
         do {
-            try await playbackService.downloadRemoteSubtitle(itemID: itemID, subtitleID: info.id)
+            downloaded = try await playbackService.downloadRemoteSubtitle(itemID: itemID, versionID: sourceID, candidate: info)
         } catch {
             guard item.id == itemID else { return }
             // Download request itself failed (real error, not slow-CDN pending).
@@ -181,6 +183,20 @@ extension PlayerViewModel {
                        defaultValue: "Could not download this subtitle. Please try another one.")
             )
             subtitleSearchFocus = .language(subtitleSearchCurrentLanguageIndex)
+            return
+        }
+        if let downloaded, playbackService.subtitleDownloadNeedsNewSession {
+            // The backend named the new track, and the running session's plan does not list it. No poll:
+            // a reopen through the track-change path reads it from a fresh plan, and the carry selects
+            // the track by its own id once that session loaded. It is not a lost-session recovery, so
+            // the recovery caps stay untouched.
+            guard item.id == itemID else { return }
+            pendingSessionCarry = SessionCarry(
+                subtitleStreamIndex: downloaded.index, secondarySubtitleStreamIndex: activeSecondarySubtitleIndex,
+                speedIndex: activeSpeedIndex)
+            dismissSubtitleSearch()
+            reopenServerSession(log: "[SubSearch] reopen for the downloaded subtitle", quality: nil,
+                                audioStreamIndex: playingJellyfinAudioStreamIndex)
             return
         }
         await applyNewlyAttachedSubtitle(info: info, before: before, itemID: itemID, sourceID: sourceID)
@@ -366,6 +382,12 @@ extension PlayerViewModel {
                 adoptRefreshedMediaStreams(source.tracks, removing: streamIndex)
             }
             subtitleDeleteState = .hidden
+            if playbackService.subtitleDownloadNeedsNewSession {
+                // Deleting moves every later stored subtitle down an ordinal in the plan.
+                reopenServerSession(log: "[SubSearch] reopen after a subtitle was deleted", quality: nil,
+                                    audioStreamIndex: playingJellyfinAudioStreamIndex)
+                return
+            }
             scheduleControlsHide()
         } catch {
             subtitleDeleteState = .error(

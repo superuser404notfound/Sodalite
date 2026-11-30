@@ -767,7 +767,7 @@ struct CatalogDetailView: View {
         let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
         guard seerrStatus == .available || seerrStatus == .partiallyAvailable else { return }
 
-        let service = dependencies.jellyfinItemService
+        let service = dependencies.activeItems
         switch media.mediaType {
         case .movie:
             do {
@@ -827,7 +827,7 @@ struct CatalogDetailView: View {
     /// Jellyseerr's own `jellyfinMediaId` first: it is an exact link, written by the scan that decided this title is available. A 404 on it is real proof the item is gone, which no provider-id guess can give, but only for a user who could see it (`seesWholeLibrary`): a restricted profile gets the same 404 for an item outside its reach.
     /// Only when Seerr carries no link (Overseerr, or an unmatched title) does it fall back to the id-verified title search.
     private func resolveLibraryItem(userID: String, kinds: [MediaKind]) async throws -> LibraryLookup {
-        let service = dependencies.jellyfinItemService
+        let service = dependencies.activeItems
         let info = movieDetail?.mediaInfo ?? tvDetail?.mediaInfo
         if let linkedID = info?.jellyfinMediaId, !linkedID.isEmpty {
             do {

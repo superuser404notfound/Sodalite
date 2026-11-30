@@ -39,7 +39,8 @@ extension DependencyContainer {
             var path: String { "/Plugins" }
             var method: HTTPMethod { .get }
         }
-        guard let plugins = try? await jellyfinClient.request(endpoint: PluginsEndpoint(), responseType: [Plugin].self)
+        guard let client = (liveBackend as? JellyfinBackend)?.client,
+              let plugins = try? await client.request(endpoint: PluginsEndpoint(), responseType: [Plugin].self)
         else { return nil }
         return plugins.contains { $0.name?.localizedCaseInsensitiveContains("trakt") == true }
     }

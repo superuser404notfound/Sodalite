@@ -21,7 +21,7 @@ extension DependencyContainer {
             baseURL: { preferredURL(for: $0) }
         )
         // A secondary built just now holds its token until a pass has probed it (audit NET-201).
-        if sessionRegistry.participants.contains(where: { !$0.isActive && $0.jellyfinClient?.routeGate?.isSettled == false }) {
+        if sessionRegistry.participants.contains(where: { !$0.isActive && $0.connection.routeGate?.isSettled == false }) {
             scheduleRouteResolve()
         }
         // Also when nothing changed: a logout cleared the slot, and the registry only reports change.
@@ -49,13 +49,13 @@ extension DependencyContainer {
 
     private func resolveSecondaryRoute(_ session: ServerSession, generation: UInt64) async {
         guard let server = session.server else { return }
-        let gate = session.jellyfinClient?.routeGate
+        let gate = session.connection.routeGate
         let epoch = gate?.epoch ?? 0
         guard let resolved = await ServerRouteResolver.resolve(
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: server.id),
-            probe: verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+            probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
             return
@@ -63,7 +63,7 @@ extension DependencyContainer {
         guard isCurrentRoutePass(generation) else { return }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
         sessionRegistry.updateRoute(resolved.url, for: session)
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }
         gate?.settle(epoch: epoch)
         await session.loadUserIfNeeded()
@@ -79,8 +79,9 @@ extension DependencyContainer {
                 serverID: session.server?.id ?? activeUserID,
                 serverName: session.server?.name ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                libraryService: session.backend.library,
-                isActive: session.isActive
+                libraryService: session.isActive ? activeLibrary : session.backend.library,
+                isActive: session.isActive,
+                offersPlaylists: session.capabilities.playlists
             )
         }
     }
@@ -91,6 +92,8 @@ extension DependencyContainer {
         case active
         case contributes(userName: String)
         case excluded(userName: String)
+        /// The server's session is a Silo PIN profile, which never joins a combined Home.
+        case pinLocked(userName: String)
         case noSession
     }
 
@@ -141,7 +144,14 @@ extension DependencyContainer {
 
     func combinedServerStatus(_ server: JellyfinServer) -> CombinedServerStatus {
         if server.id == activeServer?.id { return .active }
-        guard let credential = secondaryCredential(serverID: server.id) else { return .noSession }
+        guard let credential = secondaryCredential(serverID: server.id) else {
+            if let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id)),
+               let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
+               entry.asksServerPIN {
+                return .pinLocked(userName: entry.name)
+            }
+            return .noSession
+        }
         let name = listRememberedUsers(serverID: server.id).first { $0.id == credential.userID }?.name ?? ""
         let excluded = combineScope.map { combinedServers.excludedServerIDs(scope: $0).contains(server.id) } ?? false
         return excluded ? .excluded(userName: name) : .contributes(userName: name)
@@ -155,7 +165,7 @@ extension DependencyContainer {
             SearchSource(
                 serverID: session.server?.id ?? "",
                 userID: session.isActive ? activeUserID : session.userID,
-                itemService: session.backend.items,
+                itemService: session.isActive ? activeItems : session.backend.items,
                 isActive: session.isActive
             )
         }
@@ -211,11 +221,10 @@ extension DependencyContainer {
 
     /// The service and user an album's or a track's own server answers with; the active profile's
     /// for an item without a server stamp. A server without music gets no user, so nothing is asked.
-    func musicRoute(for item: MediaItem) -> (service: MusicBackend, userID: String?) {
+    func musicRoute(for item: MediaItem) -> (service: MusicBackend?, userID: String?) {
         let session = sessionRegistry.session(for: item)
-        if session.isActive { return (jellyfinMusicService, activeUserID) }
-        guard let music = session.backend.music else { return (jellyfinMusicService, nil) }
-        return (music, session.userID)
+        guard let music = session.backend.music else { return (nil, nil) }
+        return (music, session.isActive ? activeUserID : session.userID)
     }
 
     /// What the server an item came from can do (Sodalite#51).
@@ -230,11 +239,12 @@ extension DependencyContainer {
     /// that goes out after a profile or server switch would land in the new account. nil while the
     /// address has not proved itself: such a session gets no token on a snapshot either.
     func snapshotPlaybackService() -> MediaPlaybackBackend? {
-        guard let base = jellyfinClient.verifiedBaseURL, let token = jellyfinClient.verifiedAccessToken else { return nil }
+        guard let live = (liveBackend as? JellyfinBackend)?.client,
+              let base = live.verifiedBaseURL, let token = live.verifiedAccessToken else { return nil }
         let client = JellyfinClient(httpClient: httpClient)
         client.onAccessTokenSet = { LogSecrets.register($0) }
         client.baseURL = base
-        client.serverKind = jellyfinClient.serverKind
+        client.serverKind = live.serverKind
         client.accessToken = token
         return JellyfinPlaybackService(client: client)
     }
@@ -245,8 +255,13 @@ extension DependencyContainer {
     /// while it waited. Never the live client, which reads its token when the request is sent
     /// (audit final review FR-NET-1).
     func boundPlaybackService() -> any PlaybackReporting {
+        // Silo's own: one account token serves every profile, so its reporter binds to the profile
+        // that is active now and sends each report with its session's profile headers.
+        if let silo = liveBackend as? SiloBackend { return silo.playbackService.boundReporter() }
         if let snapshot = snapshotPlaybackService() { return snapshot }
-        let live = jellyfinClient
+        // Both builds are Jellyfin's own. Another backend brings its own bound reporter; until it
+        // does, its reports are dropped rather than sent through the live session.
+        guard let live = (liveBackend as? JellyfinBackend)?.client else { return UnboundReporter() }
         let profile = activeProfileRef()
         let client = JellyfinClient(httpClient: httpClient)
         client.baseURL = live.baseURL
@@ -285,5 +300,30 @@ extension DependencyContainer {
     /// token its stream does. nil for a service no session owns, such as a test double.
     func backend(serving playback: MediaPlaybackBackend) -> (any MediaBackend)? {
         sessionRegistry.participants.first { ($0.backend.playback as AnyObject) === (playback as AnyObject) }?.backend
+    }
+}
+
+/// Drops every report. Stands in where no reporter bound to the session exists.
+private struct UnboundReporter: PlaybackReporting {
+    func reportStart(_ event: PlaybackEvent) async throws { throw CancellationError() }
+    func reportProgress(_ event: PlaybackEvent) async throws { throw CancellationError() }
+    func reportStop(_ event: PlaybackEvent) async throws { throw CancellationError() }
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws { throw CancellationError() }
+}
+
+extension DependencyContainer {
+    /// Tells the show's own server about a drop or its undo (`SeriesDropSync`). Resolved now, so a
+    /// profile switch afterwards cannot redirect it. A server that left the combined Home gets
+    /// nothing: its session is gone, and the active account must not stand in for it (audit LTM-201).
+    func sendSeriesDrop(_ entry: DroppedSeries, dropped: Bool) {
+        let library = sessionRegistry.resolve(serverID: entry.serverID)?.backend.library
+        Task { await SeriesDropSync.send(entry, dropped: dropped, to: library) }
+    }
+
+    /// A show was played: off the dropped list, and undropped on its server when it was on it.
+    func seriesWatchedAgain(seriesID: String, serverID: String, scope: String) {
+        SeriesDropSync.watchedAgain(seriesID: seriesID, serverID: serverID, scope: scope) {
+            sessionRegistry.resolve(serverID: $0)?.backend.library
+        }
     }
 }

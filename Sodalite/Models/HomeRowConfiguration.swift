@@ -30,8 +30,14 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
     case allSeries
     /// Dynamic per-library "Latest in <library>" row; never from `allCases`, only instantiated by reconciliation (fills libraryID/libraryName/collectionType).
     case libraryLatest
+    /// One of the server's own Home rows (recommendations and the like). Like `.libraryLatest` a
+    /// template: only reconciliation instantiates it, once a server lists the section.
+    case serverSection
 
     var id: String { rawValue }
+
+    /// Cases that exist only as instances reconciliation makes, never from `allCases`.
+    var isInstantiatedPerEntry: Bool { self == .libraryLatest || self == .serverSection }
 
     var defaultEnabled: Bool {
         switch self {
@@ -105,6 +111,7 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
         case .traktLists: "home.traktLists"
         case .myMedia: "home.myMedia"
         case .libraryLatest: "home.latestMovies"
+        case .serverSection: "home.customize.serverSections"
         }
     }
 
@@ -132,6 +139,7 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
         case .traktLists: "list.bullet.rectangle"
         case .myMedia: "rectangle.grid.2x2"
         case .libraryLatest: "film"
+        case .serverSection: "sparkles"
         }
     }
 }
@@ -148,6 +156,11 @@ struct HomeRowConfig: Codable, Sendable, Identifiable, Equatable {
     var collectionType: String?
     /// The user's own heading for the row, set in Customize Home. nil keeps the built-in title.
     var customTitle: String? = nil
+    /// `.serverSection` only: the server's section id, its title as the server last sent it, and
+    /// the server that offered it. A server's rows are never merged with another's.
+    var serverSectionID: String? = nil
+    var serverSectionTitle: String? = nil
+    var serverSectionOwner: String? = nil
 
     nonisolated var libraryType: LibraryType {
         collectionType.flatMap(LibraryType.init(jellyfinCollectionType:)) ?? .unknown
@@ -180,13 +193,20 @@ struct HomeRowConfig: Codable, Sendable, Identifiable, Equatable {
         if type == .libraryLatest, let libraryID {
             return "libraryLatest:\(libraryID)"
         }
+        if type == .serverSection, let serverSectionID, let serverSectionOwner {
+            return Self.serverSectionRowID(owner: serverSectionOwner, section: serverSectionID)
+        }
         return type.rawValue
     }
 
+    static func serverSectionRowID(owner: String, section: String) -> String {
+        "serverSection:\(owner):\(section)"
+    }
+
     static func defaultConfig() -> [HomeRowConfig] {
-        // `.libraryLatest` is a template case; excluded here, added by reconciliation once libraries are known.
+        // The per-entry cases are templates; excluded here, added by reconciliation once libraries and sections are known.
         HomeRowType.allCases
-            .filter { $0 != .libraryLatest }
+            .filter { !$0.isInstantiatedPerEntry }
             .enumerated()
             .map { index, type in
                 HomeRowConfig(type: type, isEnabled: type.defaultEnabled, sortOrder: index)
@@ -224,6 +244,7 @@ extension HomeRowConfig {
     static func reconciled(
         stored: [HomeRowConfig],
         libraries: [MediaLibrary],
+        serverSections: [String: [ServerSection]] = [:],
         isFreshInstall: Bool = false
     ) -> [HomeRowConfig] {
         let latestLibs = libraries.filter {
@@ -285,10 +306,12 @@ extension HomeRowConfig {
         // the pass idempotent.
         let presentTypes = Set(result.map(\.type))
         for type in HomeRowType.allCases
-        where type != .libraryLatest && !presentTypes.contains(type) {
+        where !type.isInstantiatedPerEntry && !presentTypes.contains(type) {
             result.append(HomeRowConfig(type: type, isEnabled: type.defaultEnabled, sortOrder: nextOrder))
             nextOrder += 1
         }
+
+        result = reconcileServerSections(result, offered: serverSections)
 
         // After the append above, so the aggregated row is guaranteed to be there to switch on.
         for libraryType in retiredEnabledTypes {
@@ -306,6 +329,40 @@ extension HomeRowConfig {
         if !hadCollectionRows, collectionsOn,
            result.contains(where: { $0.type == .libraryLatest && $0.libraryType == .boxsets }) {
             return applyingSplitDefault(result, only: [.boxsets])
+        }
+        return result
+    }
+
+    /// A server that answered is the truth about its own sections: new ones arrive off, renamed
+    /// ones follow the server, gone ones leave. A server that is not in `offered` was not asked, so
+    /// its rows stay as they were.
+    private static func reconcileServerSections(
+        _ rows: [HomeRowConfig], offered: [String: [ServerSection]]
+    ) -> [HomeRowConfig] {
+        guard !offered.isEmpty else { return rows }
+        var result = rows.filter { row in
+            guard row.type == .serverSection, let owner = row.serverSectionOwner,
+                  let sections = offered[owner] else { return true }
+            return sections.contains { $0.id == row.serverSectionID }
+        }
+        for index in result.indices where result[index].type == .serverSection {
+            if let owner = result[index].serverSectionOwner,
+               let section = offered[owner]?.first(where: { $0.id == result[index].serverSectionID }) {
+                result[index].serverSectionTitle = section.title
+            }
+        }
+        var nextOrder = (result.map(\.sortOrder).max() ?? -1) + 1
+        let known = Set(result.map(\.id))
+        for owner in offered.keys.sorted() {
+            for section in offered[owner] ?? [] {
+                let id = serverSectionRowID(owner: owner, section: section.id)
+                guard !known.contains(id) else { continue }
+                result.append(HomeRowConfig(
+                    type: .serverSection, isEnabled: false, sortOrder: nextOrder,
+                    serverSectionID: section.id, serverSectionTitle: section.title, serverSectionOwner: owner
+                ))
+                nextOrder += 1
+            }
         }
         return result
     }
@@ -359,6 +416,14 @@ extension HomeRowConfig {
                     collectionType: config.collectionType
                 )
             )
+            order += 1
+        }
+        for config in current where config.type == .serverSection {
+            var kept = config
+            kept.isEnabled = false
+            kept.sortOrder = order
+            kept.customTitle = nil
+            result.append(kept)
             order += 1
         }
         return applyingSplitDefault(result)

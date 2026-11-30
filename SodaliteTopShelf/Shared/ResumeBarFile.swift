@@ -29,7 +29,13 @@ enum ResumeBarFile {
         let tag = URLComponents(url: remote, resolvingAgainstBaseURL: false)?
             .queryItems?
             .first { $0.name == "tag" }?
-            .value ?? "notag"
+            .value
+        // A Silo link carries no tag, and its query is a signature that changes every 15 minutes or
+        // every day. Its path names the picture (Silo `images-api.md`: cache bytes by path).
+        guard let tag else {
+            return "bar\(renderVersion)-\(sanitized(itemID))-p\(pathDigest(remote))"
+                + "-\(percent)-\(String(format: "%06X", accent)).jpg"
+        }
         return "bar\(renderVersion)-\(sanitized(itemID))-\(picture(remote))-\(sanitized(tag))"
             + "-\(percent)-\(String(format: "%06X", accent)).jpg"
     }
@@ -43,6 +49,18 @@ enum ResumeBarFile {
             return "nopicture"
         }
         return sanitized(parts[images - 1]) + "-" + sanitized(parts[images + 1])
+    }
+
+    /// FNV-1a over the path: Silo's paths run past the 48 characters a name part keeps, and the part
+    /// that tells two pictures apart is the tail. `hashValue` is seeded per process, so it cannot name
+    /// a file the other process looks for.
+    nonisolated static func pathDigest(_ remote: URL) -> String {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in remote.path.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01B3
+        }
+        return String(format: "%016llx", hash)
     }
 
     nonisolated private static func sanitized(_ value: String) -> String {

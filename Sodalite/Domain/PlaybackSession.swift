@@ -13,6 +13,17 @@ nonisolated struct PlaybackEvent: Sendable, Equatable {
     let liveTuner: LiveTunerHandle?
 }
 
+/// A report the server refused because the session is already over on its side.
+nonisolated enum PlaybackSessionEnded: Error, Equatable, Sendable {
+    /// The session stayed paused longer than the server allows. The player leaves with its own notice.
+    case expired
+    /// Somebody ended it on the server. The player leaves, with the server's words when it sent any.
+    case ended(message: String?)
+    /// The server no longer knows the session (it restarted, or let an idle one go). A new session at
+    /// the same position picks up.
+    case lost
+}
+
 /// Where the reports of a session go. Each backend answers with a reporter bound to one account,
 /// which is the whole point of handing one around instead of asking the live session when a report
 /// is sent (audit LTM-201).

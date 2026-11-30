@@ -50,7 +50,7 @@ final class TraktService {
     /// is not taking part. Set by the container (audit FR-BRW-3).
     @ObservationIgnored var secondaryLibrary: (@MainActor (String) -> (service: LibraryBackend, userID: String)?)?
     @ObservationIgnored private weak var store: TraktSessionStoring?
-    @ObservationIgnored private let libraryService: LibraryBackend
+    @ObservationIgnored let libraryService: LibraryBackend
     @ObservationIgnored private let itemService: ItemsBackend
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// Bumped whenever a sync starts or the profile changes, so a cancelled sync unwinding late does

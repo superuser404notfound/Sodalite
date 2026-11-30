@@ -14,7 +14,7 @@ struct ServerSessionRegistryTests {
         let live = JellyfinClient(httpClient: http)
         live.baseURL = URL(string: "http://a.lan:8096")
         live.accessToken = "tok-a"
-        return (ServerSessionRegistry(activeClient: live, httpClient: http), live)
+        return (ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http), live)
     }
 
     private func candidate(_ id: String, _ url: String, user: String = "u-b", token: String = "tok-b") -> ParticipantCandidate {
@@ -36,9 +36,9 @@ struct ServerSessionRegistryTests {
             secondaries: [candidate("b", "http://b.lan:8096")],
             baseURL: { $0.url })
         let session = registry.session(forServerID: "b")
-        #expect(session.jellyfinClient !== live)
-        #expect(session.jellyfinClient?.accessToken == "tok-b")
-        #expect(session.jellyfinClient?.baseURL == URL(string: "http://b.lan:8096"))
+        #expect(session.connection !== live)
+        #expect(session.connection.accessToken == "tok-b")
+        #expect(session.connection.baseURL == URL(string: "http://b.lan:8096"))
         #expect(session.userID == "u-b")
         #expect(!session.isActive)
     }
@@ -98,7 +98,7 @@ struct ServerSessionRegistryTests {
         #expect(registry.participants.count == 1)
         registry.apply(active: (active, "u-a"), secondaries: [candidate("b", "http://b.lan:8096", token: "fresh")], baseURL: { $0.url })
         #expect(registry.participants.count == 2)
-        #expect(registry.session(forServerID: "b").jellyfinClient?.accessToken == "fresh")
+        #expect(registry.session(forServerID: "b").connection.accessToken == "fresh")
     }
 
     @Test func aFreshTokenThatIsRefusedTooIsMutedAgain() {

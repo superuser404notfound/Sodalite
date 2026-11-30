@@ -1,0 +1,91 @@
+{
+  "items": [
+    {
+      "content_id": "154053035474091171",
+      "season_number": 1,
+      "episode_number": 1,
+      "title": "Episode 1",
+      "runtime": 0,
+      "still_is_episode_still": false,
+      "files": [
+        {
+          "file_id": "3",
+          "resolution": "720p",
+          "codec_video": "h264",
+          "hdr": false,
+          "audio_channels": 2,
+          "container": "mkv",
+          "file_size": 13373086
+        }
+      ],
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      }
+    },
+    {
+      "content_id": "154053035490868387",
+      "season_number": 1,
+      "episode_number": 2,
+      "title": "Episode 2",
+      "runtime": 0,
+      "still_is_episode_still": false,
+      "files": [
+        {
+          "file_id": "5",
+          "resolution": "720p",
+          "codec_video": "h264",
+          "hdr": false,
+          "audio_channels": 2,
+          "container": "mkv",
+          "file_size": 13373086
+        }
+      ],
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      }
+    },
+    {
+      "content_id": "154053035507645603",
+      "season_number": 1,
+      "episode_number": 3,
+      "title": "Episode 3",
+      "runtime": 0,
+      "still_is_episode_still": false,
+      "files": [
+        {
+          "file_id": "8",
+          "resolution": "720p",
+          "codec_video": "h264",
+          "hdr": false,
+          "audio_channels": 2,
+          "container": "mkv",
+          "file_size": 13373086
+        }
+      ],
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      }
+    }
+  ]
+}

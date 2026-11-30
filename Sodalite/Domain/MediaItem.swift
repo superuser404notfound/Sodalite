@@ -97,6 +97,9 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     /// reference. nil when the library was never scanned.
     var normalizationGain: Double?
     var albumNormalizationGain: Double?
+    /// What Play starts for this card when that is another item: the next or in-progress episode of
+    /// a series or season. nil on a server that does not say, and then Play resolves it itself.
+    var playTargetID: String?
 
     init(
         id: String,
@@ -150,7 +153,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         artists: [String]? = nil,
         albumId: String? = nil,
         normalizationGain: Double? = nil,
-        albumNormalizationGain: Double? = nil
+        albumNormalizationGain: Double? = nil,
+        playTargetID: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -204,6 +208,7 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         self.albumId = albumId
         self.normalizationGain = normalizationGain
         self.albumNormalizationGain = albumNormalizationGain
+        self.playTargetID = playTargetID
     }
 
     // `==` is deliberately the synthesized structural one, NOT `lhs.id == rhs.id`. An id-only `==`
@@ -389,7 +394,7 @@ extension MediaItem {
         case versions, people, studios, libraryType, canDelete, recursiveItemCount, isVirtual
         case isAudioPlaylist, serverID, added, lastEpisodeAdded, primaryImageAspectRatio, childCount
         case localTrailerCount, specialFeatureCount, remoteTrailers, externalIDs, chapters, trickplay
-        case albumArtist, artists, albumId, normalizationGain, albumNormalizationGain
+        case albumArtist, artists, albumId, normalizationGain, albumNormalizationGain, playTargetID
     }
 
     /// Only the id and the name are required. Anything else a later build wrote and this one cannot
@@ -456,7 +461,8 @@ extension MediaItem {
             artists: c.lenient([String].self, forKey: .artists),
             albumId: c.lenient(String.self, forKey: .albumId),
             normalizationGain: c.lenient(Double.self, forKey: .normalizationGain),
-            albumNormalizationGain: c.lenient(Double.self, forKey: .albumNormalizationGain)
+            albumNormalizationGain: c.lenient(Double.self, forKey: .albumNormalizationGain),
+            playTargetID: c.lenient(String.self, forKey: .playTargetID)
         )
     }
 }

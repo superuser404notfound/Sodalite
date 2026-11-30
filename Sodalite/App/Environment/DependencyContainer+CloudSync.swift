@@ -10,7 +10,9 @@ extension DependencyContainer {
 
     func collectServerPayload(serverID: String, stamp: Date) -> ServerSyncPayload? {
         guard let server = listKnownServers().first(where: { $0.id == serverID }) else { return nil }
-        let users = listRememberedUsers(serverID: serverID)
+        // A Silo account's profiles carry its tokens, which never leave the device's keychain.
+        // Another device signs in to the account itself.
+        let users = listRememberedUsers(serverID: serverID).filter { !$0.isAccountProfile }
         let sessions: [RememberedSeerrSession] = users.compactMap { user in
             guard let data = try? keychainService.loadData(
                 for: KeychainKeys.rememberedSeerr(jellyfinServerID: serverID, jellyfinUserID: user.id)
@@ -72,6 +74,11 @@ extension DependencyContainer {
         // otherwise is. Only an `addedAt` past the removal (somebody signing in again) takes it back,
         // the same rule a forgotten profile uses. Without it any device that had not heard about the
         // removal put the server back, and it could not be deleted except by wiping the app.
+        // A compat record this device moved off stays in iCloud for the devices still on it.
+        if siloCompatStore.movedServerIDs[serverID] != nil {
+            sessionNote("cloud record for \(payload.server.name) [\(serverID.prefix(8))] ignored: moved to Silo here.")
+            return
+        }
         if CloudSyncMerge.removalHolds(
             removedAt: authPreferences.forgottenServers[serverID],
             addedAt: payload.addedAt
@@ -151,13 +158,20 @@ extension DependencyContainer {
         // sender, and a sender whose list is merely behind used to prune profiles, tokens included,
         // on every device. A removal travels as `forgottenUserIDs` instead, and the local tombstones
         // hold too: the other device may not have heard yet and its payload still lists the profile.
+        //
+        // A Silo account's profiles stay out of it: they never travel, so no record speaks for them
+        // and no tombstone takes them (final review F2).
         let localForgotten = listForgottenUsers(serverID: serverID)
-        let resolved = CloudSyncMerge.resolveRememberedUsers(
-            local: listRememberedUsers(serverID: serverID),
-            cloud: payload.rememberedUsers,
+        let localUsers = listRememberedUsers(serverID: serverID)
+        let accountProfiles = localUsers.filter { $0.isAccountProfile }
+        let accountIDs = Set(accountProfiles.map(\.id))
+        var resolved = CloudSyncMerge.resolveRememberedUsers(
+            local: localUsers.filter { !$0.isAccountProfile },
+            cloud: payload.rememberedUsers.filter { !$0.isAccountProfile && !accountIDs.contains($0.id) },
             localForgotten: localForgotten,
-            cloudForgotten: payload.forgottenUsers ?? [:]
+            cloudForgotten: (payload.forgottenUsers ?? [:]).filter { !accountIDs.contains($0.key) }
         )
+        resolved.users += accountProfiles
         let forgotten = resolved.forgotten
         if resolved.users.isEmpty {
             try? keychainService.delete(for: KeychainKeys.rememberedUsers(serverID: serverID))

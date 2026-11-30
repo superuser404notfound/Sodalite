@@ -6,6 +6,8 @@ import Foundation
 @MainActor
 protocol MediaBackend: AnyObject {
     var kind: BackendKind { get }
+    /// The address, token and route gate this backend's requests go out with.
+    var connection: any BackendConnection { get }
     var capabilities: BackendCapabilities { get }
     var library: LibraryBackend { get }
     var items: ItemsBackend { get }
@@ -28,6 +30,13 @@ protocol MediaBackend: AnyObject {
     /// written. The player always asked for these strings, so they stay apart from `artworkURL`. nil
     /// for a reference without a tag, unless `allowsTagless`, which the Now Playing series poster uses.
     func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL?
+    /// Whether the signed-in account is offered downloads, as last read. A backend whose server
+    /// answers a refusal only on the download itself says `offered`.
+    var downloadAvailability: DownloadAvailability { get }
+}
+
+extension MediaBackend {
+    var downloadAvailability: DownloadAvailability { .offered }
 }
 
 /// The credential an image request carries, as a header.

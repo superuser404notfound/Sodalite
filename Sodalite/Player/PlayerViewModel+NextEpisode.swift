@@ -118,7 +118,7 @@ extension PlayerViewModel {
         guard !hasWarmedSuccessor, !isLiveSession, let next = nextEpisode else { return }
         guard NextEpisodePolicy.shouldWarmSuccessor(
             outroStartSeconds: outroSegment?.startSeconds,
-            sourceTime: player.sourceTime,
+            sourceTime: itemSourceTime,
             remainingSeconds: remainingSeconds
         ) else { return }
         hasWarmedSuccessor = true
@@ -274,7 +274,12 @@ extension PlayerViewModel {
         pictureChoiceCarries = !scope.isItemSwitch
         // Every scope can bring a new play session id, and the reports must not ride the old one.
         currentPlaybackSession = nil
+        streamTimeline = nil
+        routeSubtitleMethod = nil
+        recoversLostSession = false
+        pausesAfterReopen = false
         guard case .itemSwitch(let newItem) = scope else { return }
+        lostRecoveriesThisItem = 0
 
         item = newItem
         localDownload = downloadStore?.completedItem(newItem.id)

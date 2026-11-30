@@ -22,18 +22,21 @@ nonisolated struct TopShelfFeed: Sendable {
 
     static let rowLimit = 10
 
-    /// `cache` is only called when a fetch failed: a healthy load never touches the container.
+    /// `cache` is only called when a fetch failed: a healthy load never touches the container. A
+    /// server that refuses the token (a Silo access token run out before the app refreshed it)
+    /// counts as failed, so its rows come from the cache too. `api` is the tests' way in.
     static func load(sessions: ShelfSessions,
                      hidden: TopShelfHiddenShows?,
-                     cache: () -> TopShelfCache?) async -> TopShelfFeed {
+                     cache: () -> TopShelfCache?,
+                     api: @escaping @Sendable (SharedSession) -> any ShelfAPI = { ShelfAPIs.make(for: $0) }) async -> TopShelfFeed {
         let all = sessions.all
         let fetched = await withTaskGroup(of: (Int, [TopShelfItem]?, [TopShelfItem]?).self,
                                           returning: [Int: ([TopShelfItem]?, [TopShelfItem]?)].self) { group in
             for (index, session) in all.enumerated() {
                 group.addTask {
-                    let api = TopShelfAPI(session: session)
-                    async let resume = fetch("resume", session) { try await api.resumeItems(limit: rowLimit) }
-                    async let nextUp = fetch("nextUp", session) { try await api.nextUp(limit: rowLimit) }
+                    let client = api(session)
+                    async let resume = fetch("resume", session) { try await client.resume() }
+                    async let nextUp = fetch("nextUp", session) { try await client.nextUp() }
                     let stamp = { (items: [TopShelfItem]?) in items?.map { $0.stamped(serverID: session.serverID) } }
                     return (index, stamp(await resume), stamp(await nextUp))
                 }

@@ -139,6 +139,14 @@ struct DownloadRow: View {
                 if item.manifest.state == .missingOnServer {
                     Text("downloads.missingOnServer").font(.caption).foregroundStyle(.secondary)
                 }
+                if item.manifest.serverDownload?.revoked == true {
+                    Text("downloads.revoked").font(.caption).foregroundStyle(.secondary)
+                }
+                if item.manifest.compatMoveNotice == true {
+                    // Said once, on the first visit after the move off Silo's compat layer.
+                    Text("downloads.compatMoved").font(.caption).foregroundStyle(.secondary)
+                        .onDisappear { dependencies.downloadStore.acknowledgeCompatMoveNotice(itemID: item.id) }
+                }
             }
             Spacer(minLength: 0)
             if item.manifest.progress.played {

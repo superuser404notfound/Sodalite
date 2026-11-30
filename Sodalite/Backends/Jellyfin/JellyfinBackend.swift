@@ -4,7 +4,8 @@ import Foundation
 /// whatever writes its address, token or kind (the route resolve, a sign-in) is seen at once.
 @MainActor
 final class JellyfinBackend: MediaBackend {
-    /// Internal so the App's route and session code can reach it through `ServerSession.jellyfinClient`.
+    /// Internal for the Jellyfin-only reads left in the App (Trakt's plugin probe, a report's
+    /// snapshot client). Everything else goes through `connection`.
     let client: JellyfinClient
     let library: LibraryBackend
     let items: ItemsBackend
@@ -14,29 +15,21 @@ final class JellyfinBackend: MediaBackend {
     let auth: AuthBackend
     let themeSongs: ThemeSongBackend?
 
-    /// The active session passes the container's own services, so identity checks such as
-    /// `sessionBoundReportService` still recognise them.
-    init(
-        client: JellyfinClient,
-        library: LibraryBackend? = nil,
-        items: ItemsBackend? = nil,
-        playback: MediaPlaybackBackend? = nil,
-        liveTV: LiveTVBackend? = nil,
-        music: MusicBackend? = nil,
-        auth: AuthBackend? = nil
-    ) {
+    init(client: JellyfinClient) {
         self.client = client
-        let library = library ?? JellyfinLibraryService(client: client)
+        let library = JellyfinLibraryService(client: client)
         self.library = library
-        self.items = items ?? JellyfinItemService(client: client)
-        self.playback = playback ?? JellyfinPlaybackService(client: client)
-        self.liveTV = liveTV ?? JellyfinLiveTvService(client: client)
-        self.music = music ?? JellyfinMusicService(client: client, libraryService: library)
-        self.auth = auth ?? JellyfinAuthService(client: client)
+        self.items = JellyfinItemService(client: client)
+        self.playback = JellyfinPlaybackService(client: client)
+        self.liveTV = JellyfinLiveTvService(client: client)
+        self.music = JellyfinMusicService(client: client, libraryService: library)
+        self.auth = JellyfinAuthService(client: client)
         self.themeSongs = JellyfinThemeSongService(client: client)
     }
 
     var kind: BackendKind { client.serverKind.backend }
+
+    var connection: any BackendConnection { client }
 
     /// Read off the client's kind each time, so a kind detected after the backend was built shows.
     var capabilities: BackendCapabilities { JellyfinCapabilities.for(client.serverKind) }

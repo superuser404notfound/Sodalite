@@ -1,0 +1,53 @@
+{
+  "download_id": "dl_01HPREP",
+  "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+  "type": "movie",
+  "revision": 2,
+  "quality": "5mbps",
+  "effective_quality": "5mbps",
+  "delivery_format": "transcode",
+  "target_bitrate_kbps": 5000,
+  "media_file_id": "1",
+  "file_size": 4500000000,
+  "title": "Example Movie",
+  "year": 2024,
+  "runtime": 7200,
+  "poster_thumbhash": "iQ",
+  "backdrop_thumbhash": "iA",
+  "artwork_urls": {
+    "poster": "/api/v2/downloads/dl_01HPREP/artwork/poster",
+    "backdrop": "/api/v2/downloads/dl_01HPREP/artwork/backdrop",
+    "logo": "/api/v2/downloads/dl_01HPREP/artwork/logo"
+  },
+  "container": "mp4",
+  "codec_video": "h264",
+  "codec_audio": "aac",
+  "resolution": "1080p",
+  "hdr": false,
+  "duration_seconds": 7200,
+  "selected_audio_track_index": 0,
+  "audio_tracks": [
+    { "index": 0, "language": "en", "codec": "aac", "channels": 6, "default": true },
+    { "index": 1, "language": "de", "codec": "aac", "channels": 2, "default": false, "title": "Deutsch" }
+  ],
+  "chapters": [],
+  "marker_segments": [],
+  "subtitles": [
+    {
+      "language": "en", "format": "srt", "forced": false, "hearing_impaired": false, "external": true,
+      "fetch_url": "/api/v2/downloads/dl_01HPREP/subtitles/external:0", "file_size": 41234, "revision": "r1"
+    },
+    {
+      "language": "de", "format": "ass", "forced": true, "hearing_impaired": false, "external": false,
+      "fetch_url": "/api/v2/downloads/dl_01HPREP/subtitles/embedded:1", "title": "Forced"
+    },
+    {
+      "language": "fr", "format": "pgs", "forced": false, "hearing_impaired": false, "external": false,
+      "fetch_url": "/api/v2/downloads/dl_01HPREP/subtitles/embedded:2"
+    }
+  ],
+  "stable_identity": { "stable_type": "movie", "provider_ids": { "tmdb": "12345" } },
+  "integrity": { "expected_bytes": 4500000000, "metadata_etag": "e" },
+  "manifest_version": 3,
+  "generated_at": "2026-06-19T16:05:00.000Z"
+}

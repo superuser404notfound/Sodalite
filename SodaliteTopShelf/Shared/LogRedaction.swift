@@ -35,12 +35,15 @@ nonisolated enum LogRedaction {
     /// `-` boundary and `cookie` covers `Set-Cookie`; bare `pass`, `key`, `auth` and `sid` stay out,
     /// because prose carries them. Sodalite-only: `mediabrowsertoken`, and `pw` (the password field of
     /// Jellyfin's `AuthenticateByName` body), which has to stay behind `pwd`, or it matches first, finds
-    /// a `d` where the separator should be and never gives `pwd=` a second look.
+    /// a `d` where the separator should be and never gives `pwd=` a second look. Sodalite-only too:
+    /// `st`, Silo's stream token, which rides in the query of every Silo media, HLS and sidecar URL.
+    /// It is usually a JWT the payload matcher catches anyway, but the name does not promise that.
+    /// Like the other short keys it fires only on a boundary, so `list=` and `first=` stay.
     private static let keys: [[UInt8]] = [
         "x-mediabrowser-token", "mediabrowsertoken", "x-emby-token", "access_token", "accesstoken",
         "refreshtoken", "sessiontoken", "auth_token", "authtoken", "connect.sid", "session_id",
         "sessionid", "signature", "password", "api_key", "api-key", "apikey", "passwd", "secret",
-        "cookie", "token", "pwd", "pw",
+        "cookie", "token", "pwd", "pw", "st",
     ].map { Array($0.utf8) }
 
     private static let connectSID = Array("connect.sid".utf8)

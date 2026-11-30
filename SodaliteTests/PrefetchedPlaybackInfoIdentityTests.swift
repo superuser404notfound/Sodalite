@@ -64,11 +64,11 @@ struct PrefetchedPlaybackInfoIdentityTests {
         func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
         func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
         func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
-        func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
-        func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
+        func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
+        func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? { nil }
         func deleteSubtitle(itemID: String, index: Int) async throws {}
         func route(for source: OfferedSource) -> PlaybackRoute? { JellyfinPlaybackRoute.route(source.recipe, using: self) }
-        func transcodeURL(for source: OfferedSource) -> URL? { source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) } }
+        func transcodeURL(for source: OfferedSource) -> URL? { JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self) }
         func awaitRouteProof() async throws {}
         func transcodeURL(relativePath: String) -> URL? { nil }
     }

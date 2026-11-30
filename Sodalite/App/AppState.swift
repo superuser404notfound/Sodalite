@@ -45,6 +45,10 @@ final class AppState {
     /// picker and clears it; the current session stands until a profile there is picked.
     var pendingProfilePickerServerID: String?
 
+    /// Jellyfin records that turned out to be Silo's compatibility layer, by record id (spec 5.8).
+    /// Home shows the move banner for the active one.
+    var siloCompatVerdicts: [String: SiloCompatVerdict] = [:]
+
     /// Name of the profile whose saved sign-in the server refused, set by the paths that drop it
     /// (Sodalite#90). The picker the session lands on says so once and clears it, so a card that
     /// disappears is explained on the screen it disappeared from.

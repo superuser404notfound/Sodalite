@@ -121,8 +121,8 @@ struct LivePlaybackMappingTests {
     @Test func aLiveOfferHoldsNoAddressAndNoToken() throws {
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(Self.openAnswer.utf8))
         let source = try #require(JellyfinLiveRoute.offer(from: response, itemID: "ch1").sources.first)
-        #expect(source.recipe.tunerFilePath == "/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
-        #expect(source.recipe.tunerFilePath?.contains("tok") == false)
+        #expect(source.recipe[.tunerFilePath] == "/LiveTv/LiveStreamFiles/8a26baf2/stream.ts")
+        #expect(source.recipe[.tunerFilePath]?.contains("tok") == false)
     }
 
     @Test func aVodOfferCarriesNoLiveFacts() throws {

@@ -1,0 +1,41 @@
+{
+  "themes": {
+    "owner_id": "local-53c4dae4118ae6a56b19ee4535e5",
+    "items": []
+  },
+  "content_id": "local-53c4dae4118ae6a56b19ee4535e5",
+  "play_content_id": "154053035474091171",
+  "type": "series",
+  "title": "Test Show",
+  "year": 2020,
+  "genres": [
+    "Drama"
+  ],
+  "keywords": [],
+  "studios": [
+    "Gamma TV"
+  ],
+  "networks": [
+    "Gamma TV"
+  ],
+  "status": "",
+  "overview": "A test show.",
+  "user_state": {
+    "played": false,
+    "is_favorite": false,
+    "in_watchlist": false,
+    "not_interested": false
+  },
+  "play_season_number": 1,
+  "cast": [],
+  "crew": [],
+  "user_data": {
+    "watched_count": 0,
+    "unplayed_count": 6,
+    "in_progress_count": 0,
+    "played": false
+  },
+  "versions": [],
+  "ratings": [],
+  "subtitles": []
+}

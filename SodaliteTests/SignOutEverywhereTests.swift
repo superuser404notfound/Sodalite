@@ -15,7 +15,7 @@ struct SignOutEverywhereTests {
     private func signedIn() throws -> DependencyContainer {
         let container = DependencyContainer(keychainService: InMemoryKeychain())
         // The genuine server answers at its address; the stranger case stubs its own.
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         let active = try JSONDecoder().decode(
             UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
@@ -45,20 +45,20 @@ struct SignOutEverywhereTests {
 
     @Test func aRevokedProfileIsForgottenWithItsCredentials() async throws {
         let container = try signedIn()
-        let liveToken = container.jellyfinClient.accessToken
-        let liveURL = container.jellyfinClient.baseURL
+        let liveToken = container.liveConnection.accessToken
+        let liveURL = container.liveConnection.baseURL
         var revokedWith: (token: String?, isLive: Bool)?
 
         let outcome = try await container.signOutEverywhere(other, server: server) { backend in
             let client = (backend as? JellyfinBackend)?.client
-            revokedWith = (client?.accessToken, client === container.jellyfinClient)
+            revokedWith = (client?.accessToken, client === container.liveConnection)
         }
 
         #expect(outcome == .forgotten)
         #expect(revokedWith?.token == "token-user-b")
         #expect(revokedWith?.isLive == false)
-        #expect(container.jellyfinClient.accessToken == liveToken)
-        #expect(container.jellyfinClient.baseURL == liveURL)
+        #expect(container.liveConnection.accessToken == liveToken)
+        #expect(container.liveConnection.baseURL == liveURL)
         #expect(ids(container) == ["user-a"])
         #expect(container.listForgottenUsers(serverID: server.id)["user-b"] != nil)
         let password = try? container.keychainService.loadString(
@@ -73,7 +73,7 @@ struct SignOutEverywhereTests {
             httpClient: http,
             defaults: UserDefaults(suiteName: "sign-out-everywhere-\(UUID().uuidString)")!
         )
-        container.jellyfinProbe = { _, _ in true }
+        container.serverProbe = { _, _, _ in true }
         let active = try JSONDecoder().decode(
             UserProfile.self,
             from: Data(#"{"Id":"user-a","Name":"Vincent","ServerId":"srv-soe"}"#.utf8)
@@ -95,7 +95,7 @@ struct SignOutEverywhereTests {
             revokedOn = (
                 client?.accessToken,
                 backend === container.sessionRegistry.active.backend,
-                client === container.jellyfinClient
+                client === container.liveConnection
             )
             try await backend.auth.revokeCurrentSession()
         }
@@ -108,7 +108,7 @@ struct SignOutEverywhereTests {
         #expect(logouts.count == 1)
         #expect(logouts.first?.headers["Authorization"]?.contains(#"Token="token-user-b""#) == true)
         #expect(logouts.first?.headers["Authorization"]?.contains("token-user-a") == false)
-        #expect(container.jellyfinClient.accessToken == "token-user-a")
+        #expect(container.liveConnection.accessToken == "token-user-a")
     }
 
     /// Without an injected revoke it is the auth service's `revokeCurrentSession`, today's logout.
@@ -140,7 +140,7 @@ struct SignOutEverywhereTests {
     /// nothing about the token, so it must not be logged as revoked and the profile stays.
     @Test func aRefusalFromAStrangerRevokesNothing() async throws {
         let container = try signedIn()
-        container.jellyfinIdentity = { _, _ in .otherServer }
+        container.serverIdentity = { _, _, _ in .otherServer }
 
         await #expect(throws: APIError.self) {
             try await container.signOutEverywhere(other, server: server) { _ in
@@ -163,7 +163,7 @@ struct SignOutEverywhereTests {
 
         #expect(ids(container) == ["user-a", "user-b"])
         #expect(container.listForgottenUsers(serverID: server.id).isEmpty)
-        #expect(container.jellyfinClient.accessToken == "token-user-a")
+        #expect(container.liveConnection.accessToken == "token-user-a")
     }
 
     @Test func aServerErrorChangesNothing() async throws {
@@ -190,7 +190,7 @@ struct SignOutEverywhereTests {
 
         #expect(outcome == .endedActiveSession)
         #expect(ids(container) == ["user-b"])
-        #expect(container.jellyfinClient.accessToken == nil)
+        #expect(container.liveConnection.accessToken == nil)
         #expect((try? container.keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id))) == nil)
         #expect(appState.serverDidSwitch == before + 1)
     }

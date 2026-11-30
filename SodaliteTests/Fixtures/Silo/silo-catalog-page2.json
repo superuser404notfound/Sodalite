@@ -1,0 +1,48 @@
+{
+  "window_cursor": "eyJ2IjoxLCJwIjp7Im8iOjAsInMiOiIyMDI2LTExLTMwVDAzOjAwOjQ4LjQwNzk3OCswMTowMCJ9fQ.AlaqvLATWyFsQAp41job-wwxzXguCZ-uihJqumdagX4",
+  "items": [
+    {
+      "content_id": "local-53c4dae4118ae6a56b19ee4535e5",
+      "play_content_id": "154053035474091171",
+      "type": "series",
+      "title": "Test Show",
+      "year": 2020,
+      "genres": [
+        "Drama"
+      ],
+      "keywords": [],
+      "studios": [
+        "Gamma TV"
+      ],
+      "networks": [
+        "Gamma TV"
+      ],
+      "status": "unmatched",
+      "overview": "A test show.",
+      "added_at": "2026-11-28T18:19:23.146Z",
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      },
+      "user_state": {
+        "played": false,
+        "is_favorite": false,
+        "in_watchlist": false,
+        "not_interested": false,
+        "watched_count": 0,
+        "unplayed_count": 6
+      }
+    }
+  ],
+  "page": {
+    "has_more": false
+  },
+  "total": 3,
+  "total_exact": true
+}

@@ -29,14 +29,38 @@ The search field itself is settled. On Apple TV the tab runs on the system searc
 Store and the Apple TV app use), with dictation, the system keyboard and system focus handling, so
 the browse screen goes into the empty space under its keyboard.
 
-### Plex and Silo servers ([#51](https://github.com/superuser404notfound/Sodalite/issues/51))
+### Plex servers ([#51](https://github.com/superuser404notfound/Sodalite/issues/51))
 
-Sodalite gets more kinds of server next to Jellyfin and Emby: Plex, and Silo with its own features
-rather than through the Jellyfin side door.
+Sodalite gets Plex as a third kind of server next to Jellyfin, Emby and Silo. It is the larger
+piece, because Plex's API shares nothing with the others, so it gets a backend of its own like Silo
+did in 1.2.
 
-Plex is the larger piece, because its API shares nothing with Jellyfin's or Emby's. Silo already
-works today through its Jellyfin compatibility layer, except subtitle search, which that layer does
-not answer yet. A native Silo path would be about the things the compatibility layer leaves out.
+### Pinning a Silo server's certificate
+
+Sodalite remembers the TLS key a Silo server showed the first time and refuses a different one
+later. Today a Silo, like a Jellyfin, proves itself by answering with its own server id before it
+gets your sign-in. That keeps a stranger on another Wi-Fi out, but it cannot tell a real
+certificate from one a machine in the middle presents.
+
+### The A to Z rail on Silo
+
+The letter rail comes to Silo grids too. Silo pages its grids with a cursor instead of a position,
+so the rail Jellyfin uses has nothing to jump to there. Silo can list which letters a grid holds and
+start a page at a letter, and the rail would use exactly that.
+
+### Silo box sets from the movie page
+
+A movie that belongs to a Silo box set links to it from its page. Sodalite can already open a Silo
+box set and list its films, but nothing leads there yet. Silo's library grids never show box sets,
+and Jellyfin's movie pages have no such link either, so it needs a small piece of new UI.
+
+### Subtitles on a Silo stream that starts mid-file
+
+Subtitle files and the lock screen's elapsed time follow the film's own clock when Silo repackages
+a title and starts the stream in the middle. The player already maps its bar, labels and reports to
+the film's time; the subtitle cues and Now Playing still run on the stream's own clock, so a
+subtitle file can sit off by the start point. The fix belongs in AetherEngine, which should take
+that start point when it loads the stream.
 
 ## Considering
 

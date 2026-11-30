@@ -23,8 +23,8 @@ enum JellyfinPlaybackRoute {
         } else {
             method = nil
         }
-        return PlaybackRouteRecipe(method: method, itemID: itemID, versionID: source.id,
-                                   container: source.container, transcodePath: source.transcodingUrl)
+        return .jellyfin(method: method, itemID: itemID, versionID: source.id,
+                         container: source.container, transcodePath: source.transcodingUrl)
     }
 
     /// The transcode path a source really offers. An empty `TranscodingUrl` offers none. Spliced onto
@@ -45,18 +45,23 @@ enum JellyfinPlaybackRoute {
         case .directPlay, .directStream:
             let isDirectPlay = recipe.method == .directPlay
             guard let url = service.streamURL(
-                itemID: recipe.itemID,
-                versionID: recipe.versionID,
-                container: recipe.container,
+                itemID: recipe[.itemID] ?? "",
+                versionID: recipe[.versionID] ?? "",
+                container: recipe[.container],
                 isStatic: isDirectPlay
             ) else { return nil }
             return PlaybackRoute(url: url, method: isDirectPlay ? .directPlay : .directStream)
         case .transcode:
-            guard let path = recipe.transcodePath, let url = service.transcodeURL(relativePath: path) else { return nil }
+            guard let path = recipe[.transcodePath], let url = service.transcodeURL(relativePath: path) else { return nil }
             return PlaybackRoute(url: url, method: .transcode)
         case nil:
             return nil
         }
+    }
+
+    /// The transcode a recipe offers, whatever its play verdict. What `transcodeURL(for:)` answers.
+    static func transcodeURL(_ recipe: PlaybackRouteRecipe, using service: MediaPlaybackBackend) -> URL? {
+        offeredTranscodePath(recipe[.transcodePath]).flatMap { service.transcodeURL(relativePath: $0) }
     }
 
     /// TranscodingUrl is a path+query WITHOUT the server base path; URL(string:relativeTo:) would anchor at host root and drop a reverse-proxy subpath like "/jellyfin" (404). Splice onto the base components instead. String-assembled (NOT the percentEncoded setters, which fatalError on invalid chars and TranscodingUrl is server-controlled); URL(string:) returns nil instead.
@@ -114,6 +119,31 @@ enum JellyfinPlaybackRoute {
         let path = transcode?.path ?? transcodingPath
         return path.lowercased().hasSuffix(".m3u8")
     }
+}
+
+/// The names a Jellyfin recipe keeps its fields under. Nothing outside this backend reads them.
+enum JellyfinRecipeKey: String {
+    case itemID
+    case versionID
+    case container
+    /// The server's own path for the transcode, relative to its address.
+    case transcodePath
+    /// A live source's buffered tuner stream, relative to the server's address.
+    case tunerFilePath
+}
+
+extension PlaybackRouteRecipe {
+    /// A Jellyfin recipe. A nil field is left out of the payload.
+    static func jellyfin(method: PlayMethod?, itemID: String, versionID: String, container: String?,
+                         transcodePath: String?, tunerFilePath: String? = nil) -> PlaybackRouteRecipe {
+        var payload = [JellyfinRecipeKey.itemID.rawValue: itemID, JellyfinRecipeKey.versionID.rawValue: versionID]
+        payload[JellyfinRecipeKey.container.rawValue] = container
+        payload[JellyfinRecipeKey.transcodePath.rawValue] = transcodePath
+        payload[JellyfinRecipeKey.tunerFilePath.rawValue] = tunerFilePath
+        return PlaybackRouteRecipe(method: method, payload: payload)
+    }
+
+    subscript(key: JellyfinRecipeKey) -> String? { payload[key.rawValue] }
 }
 
 extension PlaybackMediaSource {

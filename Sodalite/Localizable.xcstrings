@@ -9473,6 +9473,168 @@
         }
       }
     },
+    "auth.quickConnect.approveAt %@" : {
+      "comment" : "Login screen, Silo device sign-in. The argument is the address of the approval page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schvalte toto přihlášení v aplikaci Silo nebo na %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkend dette login i Silo-appen eller på %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätige diese Anmeldung in der Silo-App oder unter %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εγκρίνετε αυτή τη σύνδεση στην εφαρμογή Silo ή στη διεύθυνση %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve this sign-in in the Silo app or at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprueba este inicio de sesión en la app de Silo o en %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyväksy tämä kirjautuminen Silo-sovelluksessa tai osoitteessa %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuvez cette connexion dans l'app Silo ou sur %@"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odobrite ovu prijavu u aplikaciji Silo ili na %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hagyd jóvá ezt a bejelentkezést a Silo alkalmazásban vagy itt: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approva questo accesso nell'app Silo o su %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo アプリまたは %@ でこのサインインを承認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 앱 또는 %@에서 이 로그인을 승인하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkjenn denne påloggingen i Silo-appen eller på %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keur deze aanmelding goed in de Silo-app of op %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź to logowanie w aplikacji Silo lub na stronie %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove este login no app Silo ou em %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove este início de sessão na app Silo ou em %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobă această conectare în aplicația Silo sau la %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердите этот вход в приложении Silo или на %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schváľte toto prihlásenie v aplikácii Silo alebo na %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn den här inloggningen i Silo-appen eller på %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturum açmayı Silo uygulamasında veya %@ adresinde onaylayın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підтвердьте цей вхід у застосунку Silo або на %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 Silo 应用或 %@ 上批准此登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Silo App 或 %@ 上核准此登入"
+          }
+        }
+      }
+    },
     "auth.quickConnect.cancel" : {
       "comment" : "Button to cancel Quick Connect and return to login form",
       "extractionState" : "manual",
@@ -78877,6 +79039,328 @@
         }
       }
     },
+    "changelog.1_2_0.resumeGate.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené stahování, které pokračuje v jiné síti, začne znovu, místo aby poslalo vaše přihlášení na neověřenou adresu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sat download, der fortsætter på et andet netværk, starter forfra i stedet for at sende dit login til en ukontrolleret adresse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein pausierter Download, der in einem anderen Netz weiterläuft, beginnt von vorn, statt deine Anmeldung an eine ungeprüfte Adresse zu schicken."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια λήψη σε παύση που συνεχίζει σε άλλο δίκτυο ξεκινά από την αρχή, αντί να στείλει τη σύνδεσή σου σε μη ελεγμένη διεύθυνση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A paused download that resumes on another network starts over instead of sending your sign-in to an unchecked address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una descarga en pausa que se reanuda en otra red empieza de nuevo en lugar de enviar tu inicio de sesión a una dirección no comprobada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskeytetty lataus, joka jatkuu toisessa verkossa, alkaa alusta sen sijaan, että kirjautumisesi lähtisi tarkistamattomaan osoitteeseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un téléchargement en pause qui reprend sur un autre réseau recommence au lieu d’envoyer votre connexion à une adresse non vérifiée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzirano preuzimanje koje se nastavi na drugoj mreži kreće ispočetka umjesto da tvoju prijavu pošalje na neprovjerenu adresu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy szüneteltetett letöltés, amely másik hálózaton folytatódik, elölről kezdődik, ahelyett hogy a bejelentkezésedet egy ellenőrizetlen címre küldené."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un download in pausa che riprende su un’altra rete ricomincia da capo invece di inviare il tuo accesso a un indirizzo non verificato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のネットワークで再開した一時停止中のダウンロードは、サインイン情報を未確認のアドレスへ送らず、最初からやり直します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 다시 시작하는 일시정지된 다운로드는 로그인 정보를 확인되지 않은 주소로 보내지 않고 처음부터 다시 받습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En satt nedlasting som fortsetter på et annet nettverk, starter på nytt i stedet for å sende påloggingen din til en ukontrollert adresse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een gepauzeerde download die op een ander netwerk verdergaat, begint opnieuw in plaats van je aanmelding naar een ongecontroleerd adres te sturen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymane pobieranie wznowione w innej sieci zaczyna się od nowa, zamiast wysyłać Twoje logowanie na niesprawdzony adres."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um download pausado que continua em outra rede recomeça em vez de enviar seu login para um endereço não verificado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma transferência em pausa que continua noutra rede recomeça em vez de enviar o seu início de sessão para um endereço não verificado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O descărcare întreruptă care continuă în altă rețea o ia de la capăt în loc să-ți trimită autentificarea la o adresă neverificată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановленная загрузка, которая продолжается в другой сети, начинается заново, а не отправляет ваш вход на непроверенный адрес."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené sťahovanie, ktoré pokračuje v inej sieti, začne odznova namiesto toho, aby poslalo tvoje prihlásenie na neoverenú adresu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausad nedladdning som fortsätter på ett annat nätverk börjar om i stället för att skicka din inloggning till en okontrollerad adress."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir ağda devam eden duraklatılmış bir indirme, oturum bilgini doğrulanmamış bir adrese göndermek yerine baştan başlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинене завантаження, яке продовжується в іншій мережі, починається заново, а не надсилає ваш вхід на неперевірену адресу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一个网络上继续的暂停下载会从头开始，而不会把你的登录信息发送到未经验证的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一個網路上繼續的暫停下載會從頭開始，而不會把你的登入資訊傳送到未經驗證的位址。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.resumeGate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavená stahování zůstávají u serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satte downloads bliver hos din server"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausierte Downloads bleiben bei deinem Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λήψεις σε παύση μένουν στον διακομιστή σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused downloads stay with your server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las descargas en pausa se quedan en tu servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskeytetyt lataukset pysyvät palvelimellasi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les téléchargements en pause restent sur votre serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzirana preuzimanja ostaju na tvom poslužitelju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szüneteltetett letöltések a szervered mellett maradnak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I download in pausa restano sul tuo server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止したダウンロードはサーバーから離れません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시정지된 다운로드는 내 서버에서만 이어집니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satte nedlastinger blir hos serveren din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerde downloads blijven bij je server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymane pobierania zostają przy Twoim serwerze"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads pausados ficam no seu servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As transferências em pausa ficam no seu servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descărcările întrerupte rămân la serverul tău"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановленные загрузки остаются у вашего сервера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené sťahovania zostávajú pri tvojom serveri"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausade nedladdningar stannar hos din server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatılan indirmeler sunucunda kalır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинені завантаження лишаються з вашим сервером"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停的下载只会回到你的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停的下載只會回到你的伺服器"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.showAll.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -79195,6 +79679,650 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每一列都能顯示全部"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.silo.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se nyní připojuje k serverům Silo přímo, ne přes kompatibilitu Silo s Jellyfinem. Přihlaste se svým účtem nebo kódem, vyberte profil a případně zadejte jeho PIN, pak procházejte, přehrávejte a stahujte jako obvykle. Domů může ukazovat vlastní řady serveru a hledání titulků i značky pro přeskočení přicházejí ze Silo. Živé TV, hudba a playlisty chybí, protože je Silo nemá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite forbinder nu direkte til Silo-servere, ikke gennem Silos Jellyfin-kompatibilitet. Log ind med din konto eller en kode, vælg en profil og indtast dens PIN, hvis den har en, og gennemse, afspil og download som vanligt. Hjem kan vise serverens egne rækker, og undertekstsøgning og spring-markører kommer fra Silo. Live-tv, musik og playlister mangler, fordi Silo ikke har dem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite verbindet sich jetzt direkt mit Silo-Servern, nicht mehr über Silos Jellyfin-Kompatibilität. Melde dich mit deinem Konto oder einem Code an, wähle ein Profil und gib seine PIN ein, falls es eine hat, dann stöbern, abspielen und herunterladen wie gewohnt. Home kann die eigenen Reihen des Servers zeigen, Untertitelsuche und Skip-Marker kommen von Silo. Live-TV, Musik und Playlists fehlen, weil Silo sie nicht hat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Sodalite συνδέεται πλέον απευθείας με διακομιστές Silo, όχι μέσω της συμβατότητας Jellyfin του Silo. Συνδεθείτε με τον λογαριασμό σας ή με έναν κωδικό, διαλέξτε προφίλ και δώστε το PIN του αν έχει, και περιηγηθείτε, παίξτε και κατεβάστε όπως πάντα. Η Αρχική μπορεί να δείχνει τις δικές σειρές του διακομιστή, ενώ η αναζήτηση υποτίτλων και τα σημάδια παράλειψης έρχονται από το Silo. Η ζωντανή τηλεόραση, η μουσική και οι λίστες αναπαραγωγής λείπουν, επειδή το Silo δεν τα έχει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite now connects to Silo servers directly, not through Silo's Jellyfin compatibility. Sign in with your account or a code, choose a profile and enter its PIN if it has one, then browse, play and download as usual. Home can show the server's own rows, and subtitle search and skip markers come from Silo. Live TV, music and playlists are missing, because Silo has none."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ahora se conecta directamente a servidores Silo, no a través de la compatibilidad con Jellyfin de Silo. Inicia sesión con tu cuenta o con un código, elige un perfil e introduce su PIN si tiene uno, y explora, reproduce y descarga como siempre. El inicio puede mostrar las filas propias del servidor, y la búsqueda de subtítulos y los marcadores para saltar vienen de Silo. Faltan la TV en directo, la música y las listas de reproducción, porque Silo no las tiene."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite yhdistää nyt Silo-palvelimiin suoraan eikä Silon Jellyfin-yhteensopivuuden kautta. Kirjaudu tililläsi tai koodilla, valitse profiili ja anna sen PIN, jos sillä on sellainen, ja selaa, toista ja lataa tavalliseen tapaan. Koti voi näyttää palvelimen omat rivit, ja tekstityshaku sekä ohitusmerkit tulevat Silosta. Suora TV, musiikki ja soittolistat puuttuvat, koska Silossa niitä ei ole."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se connecte désormais directement aux serveurs Silo, sans passer par la compatibilité Jellyfin de Silo. Connectez-vous avec votre compte ou un code, choisissez un profil et saisissez son code PIN s’il en a un, puis parcourez, lisez et téléchargez comme d’habitude. L’accueil peut afficher les rangées propres au serveur, et la recherche de sous-titres comme les marqueurs pour passer viennent de Silo. La TV en direct, la musique et les playlists manquent, car Silo n’en a pas."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se sada izravno povezuje sa Silo poslužiteljima, a ne preko Silove kompatibilnosti s Jellyfinom. Prijavite se računom ili kodom, odaberite profil i unesite njegov PIN ako ga ima te pregledavajte, reproducirajte i preuzimajte kao i inače. Početna može prikazati vlastite redove poslužitelja, a pretraga titlova i oznake za preskakanje dolaze sa Siloa. TV uživo, glazba i popisi za reprodukciju nedostaju jer ih Silo nema."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Sodalite mostantól közvetlenül csatlakozik a Silo-szerverekhez, nem a Silo Jellyfin-kompatibilitásán keresztül. Jelentkezz be a fiókoddal vagy egy kóddal, válassz profilt, és ha van PIN-je, add meg, majd böngéssz, játssz le és tölts le a megszokott módon. A Kezdőlap megjelenítheti a szerver saját sorait, a feliratkeresés és az átugrási jelölők pedig a Silótól jönnek. Élő TV, zene és lejátszási listák nincsenek, mert a Silóban nincsenek ilyenek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ora si collega direttamente ai server Silo, non più tramite la compatibilità Jellyfin di Silo. Accedi con il tuo account o con un codice, scegli un profilo e inserisci il suo PIN se ne ha uno, poi sfoglia, riproduci e scarica come sempre. La Home può mostrare le righe proprie del server, e la ricerca dei sottotitoli e i marcatori per saltare arrivano da Silo. Mancano TV in diretta, musica e playlist, perché Silo non le ha."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SodaliteがSiloサーバーに直接接続できるようになりました。SiloのJellyfin互換機能は経由しません。アカウントかコードでサインインし、プロフィールを選んで、PINがあれば入力すると、いつも通りに閲覧、再生、ダウンロードできます。ホームにはサーバー独自の列を表示でき、字幕検索とスキップマーカーはSiloから届きます。ライブTV、音楽、プレイリストはSiloにないため使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 Sodalite가 Silo의 Jellyfin 호환 기능을 거치지 않고 Silo 서버에 직접 연결됩니다. 계정이나 코드로 로그인하고 프로필을 고른 뒤 PIN이 있으면 입력하면, 평소처럼 둘러보고 재생하고 다운로드할 수 있습니다. 홈에 서버 자체의 행을 표시할 수 있고, 자막 검색과 건너뛰기 마커는 Silo에서 가져옵니다. 실시간 TV, 음악, 재생목록은 Silo에 없어서 빠져 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite kobler nå direkte til Silo-servere, ikke gjennom Silos Jellyfin-kompatibilitet. Logg inn med kontoen din eller en kode, velg en profil og skriv inn PIN-koden hvis den har en, og bla, spill av og last ned som vanlig. Hjem kan vise serverens egne rader, og undertekstsøk og hoppemarkører kommer fra Silo. Direkte-TV, musikk og spillelister mangler, fordi Silo ikke har dem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite maakt nu rechtstreeks verbinding met Silo-servers, niet meer via de Jellyfin-compatibiliteit van Silo. Meld je aan met je account of een code, kies een profiel en voer de pincode in als het er een heeft, en blader, speel af en download zoals altijd. Home kan de eigen rijen van de server tonen, en ondertitels zoeken en overslaanmarkeringen komen van Silo. Live tv, muziek en afspeellijsten ontbreken, omdat Silo die niet heeft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite łączy się teraz z serwerami Silo bezpośrednio, a nie przez zgodność Silo z Jellyfin. Zaloguj się kontem lub kodem, wybierz profil i wpisz jego PIN, jeśli go ma, a potem przeglądaj, odtwarzaj i pobieraj jak zwykle. Ekran główny może pokazywać własne rzędy serwera, a wyszukiwanie napisów i znaczniki pomijania pochodzą z Silo. Brakuje telewizji na żywo, muzyki i playlist, bo Silo ich nie ma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite agora se conecta direto a servidores Silo, sem passar pela compatibilidade com Jellyfin do Silo. Entre com sua conta ou um código, escolha um perfil e digite o PIN dele se tiver, e navegue, assista e baixe como sempre. O início pode mostrar as fileiras próprias do servidor, e a busca de legendas e os marcadores de pular vêm do Silo. TV ao vivo, música e playlists ficam de fora, porque o Silo não tem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sodalite liga-se agora diretamente a servidores Silo, sem passar pela compatibilidade Jellyfin do Silo. Inicie sessão com a sua conta ou com um código, escolha um perfil e introduza o respetivo PIN se tiver um, e navegue, reproduza e transfira como sempre. O início pode mostrar as filas próprias do servidor, e a pesquisa de legendas e os marcadores para saltar vêm do Silo. TV em direto, música e listas de reprodução ficam de fora, porque o Silo não as tem."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite se conectează acum direct la serverele Silo, nu prin compatibilitatea Jellyfin a Silo. Autentifică-te cu contul tău sau cu un cod, alege un profil și introdu PIN-ul lui dacă are unul, apoi răsfoiește, redă și descarcă la fel ca înainte. Acasă poate arăta rândurile proprii ale serverului, iar căutarea de subtitrări și marcajele de sărire vin de la Silo. TV live, muzica și listele de redare lipsesc, pentru că Silo nu le are."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь Sodalite подключается к серверам Silo напрямую, а не через совместимость Silo с Jellyfin. Войдите с учётной записью или по коду, выберите профиль и введите его PIN, если он есть, а дальше смотрите, воспроизводите и скачивайте как обычно. На главной можно показывать собственные ряды сервера, а поиск субтитров и метки пропуска приходят от Silo. ТВ в эфире, музыки и плейлистов нет, потому что их нет в Silo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite sa teraz pripája k serverom Silo priamo, nie cez kompatibilitu Silo s Jellyfinom. Prihláste sa svojím účtom alebo kódom, vyberte profil a zadajte jeho PIN, ak ho má, potom prehliadajte, prehrávajte a sťahujte ako zvyčajne. Domov môže zobrazovať vlastné rady servera a vyhľadávanie titulkov aj značky na preskočenie prichádzajú zo Silo. Živé TV, hudba a playlisty chýbajú, pretože ich Silo nemá."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite ansluter nu direkt till Silo-servrar, inte via Silos Jellyfin-kompatibilitet. Logga in med ditt konto eller en kod, välj en profil och ange dess PIN om den har en, och bläddra, spela upp och ladda ner som vanligt. Hem kan visa serverns egna rader, och undertextsökning och hoppmarkörer kommer från Silo. Live-tv, musik och spellistor saknas, eftersom Silo inte har dem."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite artık Silo sunucularına Silo'nun Jellyfin uyumluluğu üzerinden değil, doğrudan bağlanıyor. Hesabınla ya da bir kodla giriş yap, bir profil seç ve varsa PIN'ini gir, sonra her zamanki gibi göz at, oynat ve indir. Ana sayfa sunucunun kendi satırlarını gösterebilir, altyazı arama ve atlama işaretleri Silo'dan gelir. Canlı TV, müzik ve çalma listeleri yok, çünkü Silo'da bunlar bulunmuyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тепер Sodalite підключається до серверів Silo напряму, а не через сумісність Silo з Jellyfin. Увійдіть з обліковим записом або за кодом, виберіть профіль і введіть його PIN, якщо він є, а далі переглядайте, відтворюйте й завантажуйте як завжди. На головній можна показувати власні ряди сервера, а пошук субтитрів і мітки пропуску надходять від Silo. ТБ наживо, музики та плейлистів немає, бо їх немає в Silo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 现在直接连接 Silo 服务器，不再经过 Silo 的 Jellyfin 兼容层。用你的账户或一个代码登录，选择个人资料，如有 PIN 就输入，然后像往常一样浏览、播放和下载。首页可以显示服务器自己的行，字幕搜索和跳过标记来自 Silo。直播电视、音乐和播放列表暂不提供，因为 Silo 没有这些功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 現在直接連接 Silo 伺服器，不再經過 Silo 的 Jellyfin 相容層。用你的帳號或一組代碼登入，選擇個人檔案，如有 PIN 就輸入，然後像平常一樣瀏覽、播放和下載。首頁可以顯示伺服器自己的列，字幕搜尋和跳過標記來自 Silo。直播電視、音樂和播放清單暫不提供，因為 Silo 沒有這些功能。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.silo.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστές Silo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-palvelimet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveurs Silo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo poslužitelji"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-szerverek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Silo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siloサーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 서버"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servers"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwery Silo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores Silo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servere Silo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверы Silo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servery Silo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo-servrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo sunucuları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервери Silo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 伺服器"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.siloMove.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidali jste Silo dříve přes jeho kompatibilitu s Jellyfinem? Domů nabídne přechod na přímé připojení. Nastavení, zámky profilů a dokončená stahování se přenesou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du tilføjet din Silo før gennem dens Jellyfin-kompatibilitet? Hjem tilbyder at flytte den til den direkte forbindelse. Indstillinger, profillåse og færdige downloads følger med."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Silo schon früher über die Jellyfin-Kompatibilität hinzugefügt? Home bietet den Umzug auf die direkte Verbindung an. Einstellungen, Profilsperren und fertige Downloads kommen mit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθέσατε το Silo σας παλιότερα μέσω της συμβατότητας Jellyfin; Η Αρχική προτείνει τη μεταφορά του στην άμεση σύνδεση. Οι ρυθμίσεις, τα κλειδώματα προφίλ και οι ολοκληρωμένες λήψεις μεταφέρονται μαζί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added your Silo earlier through its Jellyfin compatibility? Home offers to move it to the direct connection. Your settings, profile locks and finished downloads come along."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Añadiste tu Silo antes mediante su compatibilidad con Jellyfin? El inicio te ofrece pasarlo a la conexión directa. Tus ajustes, los bloqueos de perfil y las descargas terminadas vienen contigo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisäsitkö Silosi aiemmin sen Jellyfin-yhteensopivuuden kautta? Koti tarjoaa siirtoa suoraan yhteyteen. Asetukset, profiililukot ja valmiit lataukset tulevat mukana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aviez ajouté votre Silo via sa compatibilité Jellyfin ? L’accueil propose de le passer à la connexion directe. Vos réglages, les verrous de profil et les téléchargements terminés suivent."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeste li Silo ranije dodali preko njegove kompatibilnosti s Jellyfinom? Početna nudi prelazak na izravnu vezu. Postavke, zaključavanja profila i dovršena preuzimanja idu s vama."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korábban a Jellyfin-kompatibilitáson keresztül adtad hozzá a Silót? A Kezdőlap felajánlja az átállást a közvetlen kapcsolatra. A beállítások, a profilzárak és a kész letöltések is jönnek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avevi aggiunto il tuo Silo tramite la sua compatibilità Jellyfin? La Home propone di passarlo alla connessione diretta. Impostazioni, blocchi dei profili e download completati vengono con te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前SiloをJellyfin互換機能で追加しましたか？ホームから直接接続への移行を選べます。設定、プロフィールのロック、完了したダウンロードも引き継がれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예전에 Jellyfin 호환 기능으로 Silo를 추가했나요? 홈에서 직접 연결로 옮길 수 있습니다. 설정, 프로필 잠금, 완료된 다운로드도 함께 옮겨집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La du til Silo tidligere gjennom Jellyfin-kompatibiliteten? Hjem tilbyr å flytte den til den direkte tilkoblingen. Innstillinger, profillåser og ferdige nedlastinger blir med."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Silo eerder toegevoegd via de Jellyfin-compatibiliteit? Home biedt aan hem naar de directe verbinding over te zetten. Je instellingen, profielvergrendelingen en voltooide downloads gaan mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodałeś Silo wcześniej przez zgodność z Jellyfin? Ekran główny zaproponuje przeniesienie go na połączenie bezpośrednie. Ustawienia, blokady profili i ukończone pobrania przechodzą razem z nim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionou seu Silo antes pela compatibilidade com Jellyfin? O início oferece mudar para a conexão direta. Suas configurações, bloqueios de perfil e downloads concluídos vêm junto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionou o seu Silo antes através da compatibilidade Jellyfin? O início propõe passá-lo para a ligação direta. As suas definições, os bloqueios de perfil e as transferências concluídas vêm consigo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai adăugat Silo mai demult prin compatibilitatea Jellyfin? Acasă îți propune mutarea pe conexiunea directă. Setările, blocările de profil și descărcările terminate vin cu tine."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавили Silo раньше через совместимость с Jellyfin? Главная предложит перевести его на прямое подключение. Настройки, блокировки профилей и завершённые загрузки переедут вместе с ним."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridali ste Silo skôr cez jeho kompatibilitu s Jellyfinom? Domov ponúkne prechod na priame pripojenie. Nastavenia, zámky profilov a dokončené sťahovania sa prenesú."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade du till din Silo tidigare via Jellyfin-kompatibiliteten? Hem erbjuder att flytta den till den direkta anslutningen. Inställningar, profillås och färdiga nedladdningar följer med."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo'nu daha önce Jellyfin uyumluluğu üzerinden mi ekledin? Ana sayfa onu doğrudan bağlantıya taşımayı önerir. Ayarların, profil kilitlerin ve tamamlanan indirmelerin de gelir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додали Silo раніше через сумісність із Jellyfin? Головна запропонує перевести його на пряме підключення. Налаштування, блокування профілів і завершені завантаження перейдуть разом із ним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前通过 Jellyfin 兼容层添加过 Silo？首页会提供迁移到直接连接的选项。你的设置、个人资料锁和已完成的下载都会一起迁移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前透過 Jellyfin 相容層加入過 Silo？首頁會提供移轉到直接連線的選項。你的設定、個人檔案鎖定和已完成的下載都會一起移轉。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.siloMove.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přechod na přímé připojení k Silo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skift til den direkte Silo-forbindelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umzug auf die direkte Silo-Verbindung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετάβαση στην άμεση σύνδεση Silo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to the direct Silo connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso a la conexión directa con Silo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirto suoraan Silo-yhteyteen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passage à la connexion directe Silo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prelazak na izravnu vezu sa Silom"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Átállás a közvetlen Silo-kapcsolatra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passaggio alla connessione diretta Silo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siloの直接接続へ移行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 직접 연결로 이동"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytt til den direkte Silo-tilkoblingen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstap naar de directe Silo-verbinding"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejście na bezpośrednie połączenie z Silo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudança para a conexão direta com o Silo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passagem para a ligação direta ao Silo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trecerea la conexiunea directă Silo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход на прямое подключение к Silo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prechod na priame pripojenie k Silo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta till den direkta Silo-anslutningen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrudan Silo bağlantısına geçiş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перехід на пряме підключення до Silo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "迁移到 Silo 直接连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移轉到 Silo 直接連線"
           }
         }
       }
@@ -101508,6 +102636,168 @@
         }
       }
     },
+    "downloads.compatMoved" : {
+      "comment" : "Row note on a download that moved off Silo's Jellyfin compatibility layer; shown once",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průběh tohoto stažení se už se serverem nesynchronizuje. Pro synchronizaci jej stáhněte znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremskridt for denne download synkroniseres ikke længere med serveren. Download den igen for at synkronisere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Fortschritt dieses Downloads wird nicht mehr mit dem Server abgeglichen. Lade ihn erneut, damit er wieder synchronisiert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πρόοδος αυτής της λήψης δεν συγχρονίζεται πλέον με τον διακομιστή. Κατεβάστε τη ξανά για συγχρονισμό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress for this download no longer syncs with the server. Download it again to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El progreso de esta descarga ya no se sincroniza con el servidor. Descárgala de nuevo para sincronizar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän latauksen edistyminen ei enää synkronoidu palvelimen kanssa. Lataa se uudelleen synkronoidaksesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La progression de ce téléchargement n'est plus synchronisée avec le serveur. Téléchargez-le à nouveau pour la synchroniser."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napredak ovog preuzimanja više se ne sinkronizira s poslužiteljem. Preuzmite ga ponovno za sinkronizaciju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letöltés előrehaladása már nem szinkronizálódik a szerverrel. Töltsd le újra a szinkronizáláshoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'avanzamento di questo download non si sincronizza più con il server. Scaricalo di nuovo per sincronizzarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダウンロードの再生位置はサーバーと同期されなくなりました。同期するにはもう一度ダウンロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 다운로드의 진행 상황은 더 이상 서버와 동기화되지 않습니다. 동기화하려면 다시 다운로드하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremdriften for denne nedlastingen synkroniseres ikke lenger med serveren. Last den ned på nytt for å synkronisere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voortgang van deze download wordt niet meer met de server gesynchroniseerd. Download hem opnieuw om te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postęp tego pobrania nie synchronizuje się już z serwerem. Pobierz je ponownie, aby synchronizować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O progresso deste download não sincroniza mais com o servidor. Baixe-o novamente para sincronizar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O progresso desta transferência já não é sincronizado com o servidor. Transfira-a novamente para sincronizar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresul acestei descărcări nu se mai sincronizează cu serverul. Descarc-o din nou pentru sincronizare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогресс этой загрузки больше не синхронизируется с сервером. Загрузите её заново для синхронизации."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priebeh tohto stiahnutia sa už so serverom nesynchronizuje. Na synchronizáciu ho stiahnite znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förloppet för den här nedladdningen synkas inte längre med servern. Ladda ned den igen för att synka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu indirmenin ilerlemesi artık sunucuyla eşitlenmiyor. Eşitlemek için yeniden indirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогрес цього завантаження більше не синхронізується з сервером. Завантажте його знову для синхронізації."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此下载的进度不再与服务器同步。重新下载即可同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此下載的進度不再與伺服器同步。重新下載即可同步。"
+          }
+        }
+      }
+    },
     "downloads.deleteAll" : {
       "comment" : "Button that removes every download of the profile",
       "extractionState" : "manual",
@@ -104262,6 +105552,168 @@
         }
       }
     },
+    "downloads.revoked" : {
+      "comment" : "Downloads row: the server administrator withdrew this download and leaves the copy on the device",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na serveru odvoláno. Tady se dál přehrává."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trukket tilbage på serveren. Den afspilles stadig her."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Server zurückgezogen. Hier läuft er weiter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανακλήθηκε στον διακομιστή. Εδώ συνεχίζει να παίζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn on the server. It still plays here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado en el servidor. Aquí se sigue reproduciendo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruttu palvelimella. Toistuu edelleen täällä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retiré sur le serveur. Il reste lisible ici."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povučeno na poslužitelju. Ovdje se i dalje reproducira."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerveren visszavonva. Itt továbbra is lejátszható."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritirato sul server. Qui si riproduce ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーで取り下げられました。この端末では引き続き再生できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 철회되었습니다. 이 기기에서는 계속 재생됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trukket tilbake på serveren. Den spilles fortsatt her."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingetrokken op de server. Hier speelt hij nog af."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wycofane na serwerze. Tutaj nadal można odtwarzać."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado no servidor. Aqui continua tocando."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado no servidor. Aqui continua a reproduzir."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retras pe server. Aici se redă în continuare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отозвано на сервере. Здесь по-прежнему воспроизводится."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na serveri odvolané. Tu sa naďalej prehráva."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återkallad på servern. Den spelas fortfarande här."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda geri çekildi. Burada oynatılmaya devam ediyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкликано на сервері. Тут і далі відтворюється."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在服务器上撤回。此设备上仍可播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在伺服器上撤回。此裝置上仍可播放。"
+          }
+        }
+      }
+    },
     "downloads.section.active" : {
       "comment" : "Downloads tab section: downloads still in progress",
       "extractionState" : "manual",
@@ -105396,6 +106848,168 @@
         }
       }
     },
+    "downloads.state.preparing" : {
+      "comment" : "Download state: the server is still making the file (a remux or transcode) before it can be fetched",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připravuje se na serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forberedes på serveren"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dem Server vorbereitet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προετοιμάζεται στον διακομιστή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing on server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparándose en el servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valmistellaan palvelimella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation sur le serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priprema se na poslužitelju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előkészítés a szerveren"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In preparazione sul server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーで準備中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 준비 중"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forberedes på serveren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt voorbereid op de server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowywanie na serwerze"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando no servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A preparar no servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pregătește pe server"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка на сервере"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripravuje sa na serveri"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbereds på servern"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda hazırlanıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підготовка на сервері"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在服务器上准备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在伺服器上準備"
+          }
+        }
+      }
+    },
     "downloads.state.queued" : {
       "comment" : "Download state: waiting for its turn in the queue",
       "extractionState" : "manual",
@@ -105554,6 +107168,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待中"
+          }
+        }
+      }
+    },
+    "error.backendFeatureUnavailable" : {
+      "comment" : "Error shown when a server type does not support a feature yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server to zatím nenabízí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne server tilbyder ikke det endnu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server bietet das noch nicht an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο διακομιστής δεν το προσφέρει ακόμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server does not offer that yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor aún no ofrece esto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä palvelin ei vielä tarjoa tätä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur ne le propose pas encore."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj poslužitelj to još ne nudi."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a szerver ezt még nem kínálja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server non lo offre ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーはまだこれに対応していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버는 아직 이 기능을 제공하지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne serveren tilbyr ikke dette ennå."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server biedt dit nog niet aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten serwer jeszcze tego nie oferuje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor ainda não oferece isso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor ainda não oferece isto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest server nu oferă încă acest lucru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер пока этого не поддерживает."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server to zatiaľ neponúka."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här servern erbjuder inte det ännu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucu bunu henüz sunmuyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер поки цього не підтримує."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器尚不提供此功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器尚未提供此功能。"
           }
         }
       }
@@ -113328,6 +115104,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "看完一部影集後仍在「接下來」中保留下一集，方便重溫。"
+          }
+        }
+      }
+    },
+    "home.customize.serverSections" : {
+      "comment" : "Header above the Home rows a server composes itself",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z vašeho serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra din server"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von deinem Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από τον διακομιστή σας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palvelimeltasi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De votre serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S vašeg poslužitelja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerveredről"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal tuo server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 제공"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra serveren din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van je server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Twojego serwera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do seu servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do seu servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pe serverul tău"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С вашего сервера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z vášho servera"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från din server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunuzdan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З вашого сервера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自你的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自你的伺服器"
+          }
+        }
+      }
+    },
+    "home.customize.serverSections.description" : {
+      "comment" : "Helper text under the From your server header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řádky, které si server sestavuje sám, například doporučení. Zapněte ty, které chcete."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rækker, som din server sammensætter selv, for eksempel anbefalinger. Slå dem til, du vil have."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihen, die dein Server selbst zusammenstellt, etwa Empfehlungen. Schalte ein, was du willst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γραμμές που συντάσσει ο ίδιος ο διακομιστής, όπως προτάσεις. Ενεργοποιήστε όσες θέλετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows your server puts together itself, such as recommendations. Turn on the ones you want."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas que tu servidor arma por su cuenta, como recomendaciones. Activa las que quieras."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivit, jotka palvelin kokoaa itse, esimerkiksi suosituksia. Ota käyttöön haluamasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des rangées que votre serveur compose lui-même, par exemple des recommandations. Activez celles que vous voulez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retci koje poslužitelj sam sastavlja, na primjer preporuke. Uključite one koje želite."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorok, amelyeket a szerver maga állít össze, például ajánlások. Kapcsold be, amelyiket szeretnéd."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Righe che il server compone da solo, come i consigli. Attiva quelle che vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おすすめなど、サーバーが自分で組み立てる列です。表示したいものをオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천처럼 서버가 직접 구성하는 행입니다. 원하는 항목을 켜세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rader serveren setter sammen selv, for eksempel anbefalinger. Slå på de du vil ha."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijen die je server zelf samenstelt, zoals aanbevelingen. Zet aan wat je wilt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rzędy, które serwer układa sam, na przykład rekomendacje. Włącz te, które chcesz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fileiras que o seu servidor monta sozinho, como recomendações. Ative as que quiser."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas que o seu servidor monta sozinho, como recomendações. Ative as que quiser."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rânduri pe care serverul le alcătuiește singur, de exemplu recomandări. Pornește-le pe cele dorite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряды, которые сервер собирает сам, например рекомендации. Включите нужные."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riadky, ktoré si server zostavuje sám, napríklad odporúčania. Zapnite tie, ktoré chcete."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rader som servern sätter ihop själv, till exempel rekommendationer. Slå på dem du vill ha."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunuzun kendi hazırladığı sıralar, örneğin öneriler. İstediklerinizi açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряди, які сервер складає сам, наприклад рекомендації. Увімкніть потрібні."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器自己编排的行，例如推荐。打开你想要的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器自行編排的列，例如推薦。開啟你想要的。"
           }
         }
       }
@@ -147520,6 +149620,168 @@
         }
       }
     },
+    "parental.pin.serverCheckFailed" : {
+      "comment" : "PIN pad, a profile PIN checked by the server: the server could not be asked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN se nepodařilo ověřit. Zkuste to znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-koden kunne ikke kontrolleres. Prøv igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die PIN konnte nicht geprüft werden. Bitte erneut versuchen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος του PIN. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check the PIN. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el PIN. Inténtalo de nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-koodia ei voitu tarkistaa. Yritä uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier le code PIN. Réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN nije moguće provjeriti. Pokušajte ponovno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A PIN-kódot nem sikerült ellenőrizni. Próbáld újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile verificare il PIN. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN を確認できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN을 확인할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke kontrollere PIN-koden. Prøv igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pincode kon niet worden gecontroleerd. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić kodu PIN. Spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o PIN. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o PIN. Tente novamente."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-ul nu a putut fi verificat. Încearcă din nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить PIN-код. Попробуйте ещё раз."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN sa nepodarilo overiť. Skúste to znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-koden kunde inte kontrolleras. Försök igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN kontrol edilemedi. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити PIN-код. Спробуйте ще раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证 PIN。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法驗證 PIN。請再試一次。"
+          }
+        }
+      }
+    },
     "parental.pin.setup.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -149294,6 +151556,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN 碼錯誤。還剩 %lld 次嘗試。"
+          }
+        }
+      }
+    },
+    "parental.pin.wrong.server" : {
+      "comment" : "PIN pad, a profile PIN checked by the server was wrong. The server counts the tries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nesprávný PIN. Zkuste to znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forkert PIN-kode. Prøv igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falsche PIN. Bitte erneut versuchen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λάθος PIN. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong PIN. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN incorrecto. Inténtalo de nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väärä PIN-koodi. Yritä uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code PIN incorrect. Réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogrešan PIN. Pokušajte ponovno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hibás PIN-kód. Próbáld újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN errato. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN が違います。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN이 올바르지 않습니다. 다시 시도하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feil PIN-kode. Prøv igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onjuiste pincode. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprawidłowy kod PIN. Spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN incorreto. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN incorreto. Tente novamente."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN greșit. Încearcă din nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный PIN-код. Попробуйте ещё раз."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nesprávny PIN. Skúste to znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fel PIN-kod. Försök igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanlış PIN. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неправильний PIN-код. Спробуйте ще раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN 不正确。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN 不正確。請再試一次。"
           }
         }
       }
@@ -162042,6 +164466,167 @@
         }
       }
     },
+    "player.notice.pausedTooLong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno příliš dlouho, server proto přehrávání ukončil."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sat på pause for længe, så serveren stoppede afspilningen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu lange pausiert, daher hat der Server die Wiedergabe beendet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η παύση κράτησε πολύ, γι' αυτό ο διακομιστής τερμάτισε την αναπαραγωγή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused too long, so the server ended playback."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado demasiado tiempo, así que el servidor finalizó la reproducción."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tauko kesti liian kauan, joten palvelin lopetti toiston."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause trop longtemps, le serveur a donc arrêté la lecture."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predugo pauzirano, pa je poslužitelj prekinuo reprodukciju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túl sokáig volt szüneteltetve, ezért a szerver leállította a lejátszást."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa troppo a lungo, quindi il server ha terminato la riproduzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止が長すぎたため、サーバーが再生を終了しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시 정지가 너무 길어 서버가 재생을 종료했습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satt på pause for lenge, så serveren avsluttet avspillingen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lang gepauzeerd, daarom heeft de server het afspelen beëindigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano zbyt długo, więc serwer zakończył odtwarzanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado por tempo demais, então o servidor encerrou a reprodução."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa durante demasiado tempo, por isso o servidor terminou a reprodução."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza a durat prea mult, așa că serverul a oprit redarea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза длилась слишком долго, поэтому сервер завершил воспроизведение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené príliš dlho, preto server ukončil prehrávanie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausad för länge, så servern avslutade uppspelningen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok uzun süre duraklatıldı, bu yüzden sunucu oynatmayı sonlandırdı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза тривала надто довго, тому сервер завершив відтворення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停时间过长，服务器已结束播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停時間過長，伺服器已結束播放。"
+          }
+        }
+      }
+    },
     "player.notice.reconnecting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -162199,6 +164784,167 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連線中斷，正在重新連線"
+          }
+        }
+      }
+    },
+    "player.notice.serverEnded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server ukončil přehrávání."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren stoppede afspilningen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat die Wiedergabe beendet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διακομιστής τερμάτισε την αναπαραγωγή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server ended playback."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor finalizó la reproducción."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palvelin lopetti toiston."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a arrêté la lecture."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslužitelj je prekinuo reprodukciju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerver leállította a lejátszást."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server ha terminato la riproduzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーが再生を終了しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 재생을 종료했습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren avsluttet avspillingen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server heeft het afspelen beëindigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer zakończył odtwarzanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor encerrou a reprodução."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor terminou a reprodução."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul a oprit redarea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер завершил воспроизведение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server ukončil prehrávanie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servern avslutade uppspelningen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu oynatmayı sonlandırdı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер завершив відтворення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器已结束播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器已結束播放。"
           }
         }
       }
@@ -200744,6 +203490,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未在此裝置上登入"
+          }
+        }
+      }
+    },
+    "settings.combineServers.server.pinLocked %@" : {
+      "comment" : "Under a server in the Combine servers list whose session is a Silo profile with a PIN. The argument is the profile name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ má PIN, proto se nekombinuje"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har en PIN-kode og kombineres derfor ikke"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat eine PIN und wird deshalb nicht kombiniert"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το %@ έχει PIN, γι' αυτό δεν συνδυάζεται"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has a PIN, so it is not combined"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene PIN, así que no se combina"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profiililla %@ on PIN-koodi, joten sitä ei yhdistetä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a un code PIN et n'est donc pas combiné"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ima PIN pa se ne kombinira"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A(z) %@ PIN-kóddal védett, ezért nincs összevonva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha un PIN, quindi non viene combinato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ には PIN があるため統合されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 PIN이 있어 통합되지 않습니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har en PIN-kode og kombineres derfor ikke"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft een pincode en wordt daarom niet gecombineerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ma kod PIN, więc nie jest łączony"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tem PIN, por isso não é combinado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tem PIN, por isso não é combinado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ are PIN, deci nu este combinat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У профиля %@ есть PIN-код, поэтому он не объединяется"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ má PIN, preto sa nekombinuje"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har en PIN-kod och kombineras därför inte"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ PIN korumalı olduğu için birleştirilmez"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль %@ має PIN-код, тому не об'єднується"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 设有 PIN，因此不会合并"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 設有 PIN，因此不會合併"
           }
         }
       }
@@ -255305,6 +258213,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sodalite 設定"
+          }
+        }
+      }
+    },
+    "silo.move.banner" : {
+      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API answered; %@ is the host and port it signs in to; next to a Sign In button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server teď mluví nativně jako Silo na %@. Jednou se přihlaste a přejděte."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne server taler nu Silo direkte på %@. Log ind én gang for at flytte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server spricht jetzt direkt Silo unter %@. Melde dich einmal an, um umzuziehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο διακομιστής μιλά πλέον εγγενώς Silo στο %@. Συνδεθείτε μία φορά για να μεταφερθείτε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server now speaks Silo natively at %@. Sign in once to move."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor ahora habla Silo de forma nativa en %@. Inicia sesión una vez para cambiarte."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä palvelin puhuu nyt Siloa suoraan osoitteessa %@. Kirjaudu kerran sisään siirtyäksesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur parle désormais Silo nativement sur %@. Connectez-vous une fois pour migrer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj poslužitelj sada izravno govori Silo na %@. Prijavite se jednom za prelazak."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a szerver mostantól natívan Silót beszél itt: %@. Jelentkezz be egyszer az átköltözéshez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server ora parla Silo in modo nativo su %@. Accedi una volta per passare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーは %@ で Silo にネイティブ対応しました。一度サインインすると移行できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버는 이제 %@에서 Silo를 기본으로 지원합니다. 한 번 로그인하면 이전됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne serveren snakker nå Silo direkte på %@. Logg inn én gang for å flytte."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server spreekt nu rechtstreeks Silo op %@. Log één keer in om over te stappen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten serwer obsługuje teraz Silo natywnie pod adresem %@. Zaloguj się raz, aby się przenieść."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor agora fala Silo de forma nativa em %@. Entre uma vez para migrar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor fala agora Silo de forma nativa em %@. Inicie sessão uma vez para migrar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest server vorbește acum Silo nativ la %@. Conectează-te o dată pentru a te muta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер теперь напрямую поддерживает Silo по адресу %@. Войдите один раз, чтобы перейти."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server teraz hovorí natívne ako Silo na %@. Raz sa prihláste a prejdite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här servern talar nu Silo direkt på %@. Logga in en gång för att flytta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucu artık %@ adresinde doğrudan Silo konuşuyor. Taşımak için bir kez oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер тепер напряму підтримує Silo за адресою %@. Увійдіть один раз, щоб перейти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器现已在 %@ 原生支持 Silo。登录一次即可迁移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器現已在 %@ 原生支援 Silo。登入一次即可遷移。"
+          }
+        }
+      }
+    },
+    "silo.move.unreachable" : {
+      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API did not answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní port Sila neodpověděl, takže Sodalite zatím dál používá vrstvu kompatibility"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarede ikke, så Sodalite bruger kompatibilitetslaget indtil videre"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos eigener Port hat nicht geantwortet, daher nutzt Sodalite vorerst weiter die Kompatibilitätsschicht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θύρα του ίδιου του Silo δεν απάντησε, οπότε το Sodalite συνεχίζει προς το παρόν να χρησιμοποιεί το επίπεδο συμβατότητας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo's own port did not answer, so Sodalite keeps using the compatibility layer for now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El puerto propio de Silo no respondió, así que Sodalite sigue usando la capa de compatibilidad por ahora"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silon oma portti ei vastannut, joten Sodalite käyttää toistaiseksi yhteensopivuuskerrosta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le port propre de Silo n'a pas répondu, Sodalite continue donc d'utiliser la couche de compatibilité pour l'instant"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silov vlastiti port nije odgovorio pa Sodalite zasad i dalje koristi sloj kompatibilnosti"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Silo saját portja nem válaszolt, ezért a Sodalite egyelőre a kompatibilitási réteget használja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La porta di Silo non ha risposto, quindi per ora Sodalite continua a usare il livello di compatibilità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 本体のポートが応答しなかったため、Sodalite は当面互換レイヤーを使い続けます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 자체 포트가 응답하지 않아 Sodalite가 당분간 호환 계층을 계속 사용합니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarte ikke, så Sodalite bruker kompatibilitetslaget inntil videre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo's eigen poort reageerde niet, dus Sodalite blijft voorlopig de compatibiliteitslaag gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny port Silo nie odpowiedział, więc Sodalite na razie nadal używa warstwy zgodności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A porta própria do Silo não respondeu, então o Sodalite continua usando a camada de compatibilidade por enquanto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A porta própria do Silo não respondeu, por isso o Sodalite continua a usar a camada de compatibilidade por agora"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portul propriu al Silo nu a răspuns, așa că Sodalite folosește deocamdată în continuare stratul de compatibilitate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собственный порт Silo не ответил, поэтому Sodalite пока продолжает использовать слой совместимости"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastný port Sila neodpovedal, takže Sodalite zatiaľ ďalej používa vrstvu kompatibility"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarade inte, så Sodalite använder kompatibilitetslagret tills vidare"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo'nun kendi portu yanıt vermedi, bu yüzden Sodalite şimdilik uyumluluk katmanını kullanmaya devam ediyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власний порт Silo не відповів, тому Sodalite поки що й далі використовує шар сумісності"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 自身的端口没有响应，因此 Sodalite 暂时继续使用兼容层"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 本身的連接埠沒有回應，因此 Sodalite 暫時繼續使用相容層"
           }
         }
       }

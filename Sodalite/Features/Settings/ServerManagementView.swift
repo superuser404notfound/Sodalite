@@ -76,8 +76,8 @@ struct ServerManagementView: View {
                 externalPlaceholder: "multiServer.urls.external.placeholder",
                 initialInternalURL: server.internalURL,
                 initialExternalURL: server.externalURL,
-                resolve: ServerAddressResolution.jellyfin(
-                    dependencies.serverDiscoveryService, expectedServerID: server.id),
+                resolve: ServerAddressResolution.server(
+                    dependencies.serverDiscoveryService, expectedServerID: server.id, backend: server.backend),
                 onSave: { internalURL, externalURL in
                     try? dependencies.updateServerURLs(
                         serverID: server.id,
@@ -184,6 +184,16 @@ struct ServerManagementView: View {
                 ),
                 label: onOffLabel
             )
+        case .pinLocked(let name):
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: server.name)
+                    .font(.headline)
+                Text(String(format: String(localized: "settings.combineServers.server.pinLocked %@",
+                                           defaultValue: "%@ has a PIN, so it is not combined"), name))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 8)
         case .noSession:
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: server.name)

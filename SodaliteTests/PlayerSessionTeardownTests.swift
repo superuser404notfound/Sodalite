@@ -276,16 +276,16 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     /// Holds `searchRemoteSubtitles` at this gate (each call passes it once) before answering `[]`.
     var searchGate: TestGate?
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         await searchGate?.pass()
         return []
     }
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? { nil }
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
     var transcodeBase: String?
     func route(for source: OfferedSource) -> PlaybackRoute? { JellyfinPlaybackRoute.route(source.recipe, using: self) }
-    func transcodeURL(for source: OfferedSource) -> URL? { source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) } }
+    func transcodeURL(for source: OfferedSource) -> URL? { JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self) }
     func awaitRouteProof() async throws {}
     func transcodeURL(relativePath: String) -> URL? { transcodeBase.flatMap { URL(string: $0 + relativePath) } }
 }

@@ -15,6 +15,7 @@ final class ArtworkTestBackend: MediaBackend {
     }
 
     var kind: BackendKind { inner.kind }
+    var connection: any BackendConnection { inner.connection }
     var capabilities: BackendCapabilities { inner.capabilities }
     var library: LibraryBackend { inner.library }
     var items: ItemsBackend { inner.items }

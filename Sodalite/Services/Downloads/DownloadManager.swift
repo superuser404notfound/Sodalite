@@ -5,11 +5,15 @@ enum DownloadEnqueueError: LocalizedError, Equatable {
     case noSpace
     case noServer
     case noSource
+    /// The account may not download, said before any file was asked for (Silo's capability or 403).
+    case notAllowed
 
     var errorDescription: String? {
         switch self {
         case .noSpace:
             String(localized: "downloads.error.noSpace", defaultValue: "Not enough free space for this download.")
+        case .notAllowed:
+            String(localized: "downloads.error.notAllowed", defaultValue: "This server does not allow downloads for this user.")
         case .noServer, .noSource:
             String(localized: "downloads.error.server", defaultValue: "The server could not provide this download.")
         }
@@ -73,7 +77,6 @@ protocol DownloadTransport: AnyObject {
 @MainActor @Observable
 final class DownloadManager {
     private let store: DownloadStore
-    @ObservationIgnored private let backend: any DownloadBackend
     @ObservationIgnored private let transport: any DownloadTransport
     /// The backend of another server in a combined Home, by server id (Sodalite#202); nil for the
     /// active server and for a server that takes no part right now.
@@ -81,13 +84,76 @@ final class DownloadManager {
     /// itemID to a 0...1 fraction while a task runs; not persisted.
     private(set) var liveProgress: [String: Double] = [:]
 
-    init(store: DownloadStore, backend: any DownloadBackend, transport: any DownloadTransport,
-         secondaryBackend: @escaping (String) -> (any DownloadBackend)? = { _ in nil }) {
+    /// How often a file the server still prepares is asked after, and for how long at most.
+    struct PreparationPolicy: Sendable {
+        let interval: Duration
+        let cap: Duration
+        /// The longest wait between two reads after the registry stopped answering.
+        let ceiling: Duration
+
+        init(interval: Duration, cap: Duration, ceiling: Duration = .seconds(5 * 60)) {
+            self.interval = interval
+            self.cap = cap
+            self.ceiling = ceiling
+        }
+
+        static let standard = PreparationPolicy(interval: .seconds(5), cap: .seconds(30 * 60))
+
+        /// The interval while the server answers; doubled per read that failed in a row, up to the ceiling.
+        func delay(afterFailures failures: Int) -> Duration {
+            guard failures > 0 else { return interval }
+            var delay = interval
+            for _ in 0..<min(failures, 30) {
+                delay *= 2
+                if delay >= ceiling { return ceiling }
+            }
+            return delay
+        }
+    }
+
+    @ObservationIgnored private let activeBackend: () -> any DownloadBackend
+    @ObservationIgnored private let preparationPolicy: PreparationPolicy
+    @ObservationIgnored private let now: () -> Date
+    /// Items whose registration request is out, so a second tap does not register them again.
+    @ObservationIgnored private var registering: Set<String> = []
+    /// One poll per preparing item, by item id.
+    @ObservationIgnored private var preparations: [String: Task<Void, Never>] = [:]
+    /// Polls waiting out a backoff after failed reads; a network path change wakes them.
+    @ObservationIgnored private(set) var backedOffPolls: Set<String> = []
+    /// Items whose new revision is on its way, so a second recheck does not start it again.
+    @ObservationIgnored private var replacing: Set<String> = []
+    /// A new revision lands under this name first and replaces the old file only with its package.
+    static let replacementExtension = "revision.part"
+    /// A managed file request is built after one authenticated call; the start waits here meanwhile.
+    @ObservationIgnored private var starts: [String: Task<Void, Never>] = [:]
+    /// Package reads that failed for an item whose file is ready, so a broken one stops at a bound.
+    @ObservationIgnored private var packageFailures: [String: Int] = [:]
+    /// Managed files that met a 401 and were restarted once with a refreshed token.
+    @ObservationIgnored private var unauthorizedRestarts: Set<String> = []
+    static let packageAttempts = 10
+    /// A finished managed download is compared with the server's registry at most this often.
+    static let recheckInterval: TimeInterval = 24 * 60 * 60
+
+    /// `activeBackend` is asked at every use: the active server can be Jellyfin now and Silo later.
+    init(store: DownloadStore, activeBackend: @escaping () -> any DownloadBackend, transport: any DownloadTransport,
+         secondaryBackend: @escaping (String) -> (any DownloadBackend)? = { _ in nil },
+         preparationPolicy: PreparationPolicy = .standard, now: @escaping () -> Date = Date.init) {
         self.store = store
-        self.backend = backend
+        self.activeBackend = activeBackend
         self.transport = transport
         self.secondaryBackend = secondaryBackend
+        self.preparationPolicy = preparationPolicy
+        self.now = now
     }
+
+    convenience init(store: DownloadStore, backend: any DownloadBackend, transport: any DownloadTransport,
+                     secondaryBackend: @escaping (String) -> (any DownloadBackend)? = { _ in nil },
+                     preparationPolicy: PreparationPolicy = .standard, now: @escaping () -> Date = Date.init) {
+        self.init(store: store, activeBackend: { backend }, transport: transport, secondaryBackend: secondaryBackend,
+                  preparationPolicy: preparationPolicy, now: now)
+    }
+
+    private var backend: any DownloadBackend { activeBackend() }
 
     // MARK: Enqueue
 
@@ -100,6 +166,11 @@ final class DownloadManager {
         let backend = origin?.backend ?? self.backend
         let quality = backend.canTranscodeVideo ? requested : .original
         guard let profile = store.activeProfile, backend.hasServer else { throw DownloadEnqueueError.noServer }
+        if let managed = backend as? any ManagedDownloadBackend {
+            try await enqueueManaged(item: item, quality: quality, mediaSourceID: mediaSourceID, origin: origin?.serverID,
+                                     backend: managed, profile: profile)
+            return
+        }
 
         let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: item)
         let probe = try await backend.offer(Self.request(for: backend, itemID: item.id, quality: quality, versionID: versionID, audioTrack: nil))
@@ -265,7 +336,22 @@ final class DownloadManager {
 
     func cancel(itemID: String) async {
         guard let item = store.item(itemID) else { return }
+        preparations.removeValue(forKey: itemID)?.cancel()
+        starts.removeValue(forKey: itemID)?.cancel()
         if let tag = tag(for: item) { _ = await transport.cancel(tag: tag, producingResumeData: false) }
+        if item.manifest.serverDownload != nil, let profile = store.activeProfile {
+            replacing.remove(itemID)
+            _ = await transport.cancel(tag: replacementTag(itemID, profile: profile), producingResumeData: false)
+        }
+        // The registry entry goes too, a finished one included: the server keeps it until told. Sent
+        // after the local delete and not waited for, so Remove never hangs on a slow server.
+        if let ref = item.manifest.serverDownload, let managed = backend(for: item.manifest) as? any ManagedDownloadBackend {
+            liveProgress[itemID] = nil
+            try? store.delete(itemID: itemID)
+            pumpQueue()
+            Task { await managed.unregister(id: ref.id) }
+            return
+        }
         if item.manifest.route == .transcode, item.manifest.state != .complete, let session = item.manifest.playSession {
             await backend(for: item.manifest)?.stopTranscode(session)
         }
@@ -300,6 +386,10 @@ final class DownloadManager {
     /// (its file is there) or is an orphan (back to the queue); one with a live task keeps it, so the
     /// same file is never fetched twice.
     func reattach() async {
+        // A file the server was still preparing when the app went away: ask after the same entry.
+        if let profile = store.activeProfile {
+            for item in store.items.values where item.manifest.state == .preparing { pollPreparation(item.id, profile: profile) }
+        }
         let live = await transport.liveTags()
         for item in store.items.values where item.manifest.state == .downloading {
             guard let tag = tag(for: item), !live.contains(tag) else { continue }
@@ -336,11 +426,33 @@ final class DownloadManager {
             liveProgress[tag.itemID] = total > 0 ? min(Double(written) / Double(total), 0.99) : nil
         case let .finished(tag, status, movedTo):
             liveProgress[tag.itemID] = nil
-            if let failure = DownloadPlanner.failure(forStatus: status) {
+            let managedManifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID)
+                .flatMap { $0.serverDownload == nil ? nil : $0 }
+            if let manifest = managedManifest, manifest.state == .complete {
+                // A new revision replacing a finished file: the old one stays until the new one is in.
+                replacing.remove(tag.itemID)
+                if let movedTo, (200..<300).contains(status), tag.fileExtension == Self.replacementExtension {
+                    await finishReplacement(tag, staged: movedTo)
+                }
+            } else if status == 401, managedManifest != nil, !unauthorizedRestarts.contains(tag.itemID) {
+                // The background session sent a token that expired meanwhile. Once: refresh and restart.
+                unauthorizedRestarts.insert(tag.itemID)
+                removeResumeData(tag)
+                try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
+                    $0.transition(to: .queued)
+                }
+                if isActive(tag) { start(itemID: tag.itemID) }
+            } else if status == 409, managedManifest != nil {
                 if let movedTo { try? FileManager.default.removeItem(at: movedTo) }
+                try? FileManager.default.removeItem(at: resumeURL(tag))
+                await prepareAgain(tag)
+                pumpQueue()
+            } else if let failure = DownloadPlanner.failure(forStatus: status) {
+                if let movedTo { try? FileManager.default.removeItem(at: movedTo) }
+                unauthorizedRestarts.remove(tag.itemID)
                 // Resume data carries the old request, header included: after any HTTP answer it is
                 // worth nothing and would replay a dead token forever.
-                try? FileManager.default.removeItem(at: resumeURL(tag))
+                removeResumeData(tag)
                 try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
                     $0.failure = failure
                     $0.transition(to: .failed)
@@ -358,7 +470,9 @@ final class DownloadManager {
             pumpQueue()
         case let .interrupted(tag, data):
             liveProgress[tag.itemID] = nil
-            guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) else { return }
+            if tag.fileExtension == Self.replacementExtension { replacing.remove(tag.itemID) }
+            guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID),
+                  manifest.state != .complete else { return }
             if manifest.route == .original, let data { try? data.write(to: resumeURL(tag)) }
             // Back into the queue, so it continues on its own (from the resume data where there is
             // one) instead of waiting for a retry the viewer never asked to need.
@@ -368,8 +482,10 @@ final class DownloadManager {
             pumpQueue()
         case let .failed(tag, data, cancelled, diskFull):
             liveProgress[tag.itemID] = nil
+            if tag.fileExtension == Self.replacementExtension { replacing.remove(tag.itemID) }
             guard !cancelled,
-                  let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) else { return }
+                  let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID),
+                  manifest.state != .complete else { return }
             if manifest.route == .original, let data { try? data.write(to: resumeURL(tag)) }
             try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
                 $0.failure = diskFull ? .noSpace : .network
@@ -394,11 +510,17 @@ final class DownloadManager {
             return
         }
         let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
-        try? FileManager.default.removeItem(at: resumeURL(tag))
+        removeResumeData(tag)
+        unauthorizedRestarts.remove(tag.itemID)
         try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
             $0.mediaFileName = file.lastPathComponent
             $0.receivedBytes = size ?? 0
             $0.complete()
+        }
+        // Only after the file is in place, as the contract asks.
+        if let ref = manifest.serverDownload, let managed = backend(for: manifest) as? any ManagedDownloadBackend {
+            let date = now()
+            Task { await managed.report(.finished, ref: ref, at: date) }
         }
     }
 
@@ -407,6 +529,365 @@ final class DownloadManager {
         let runtime = runtime.inSeconds
         guard runtime > 0 else { return false }
         return duration < runtime - max(60, runtime * 0.05)
+    }
+
+    // MARK: Server-managed downloads
+
+    /// Registers once, stores the entry at once, then waits for the server's file in the background.
+    /// Nothing here sends the registration a second time: a relaunch finds the entry in the manifest.
+    private func enqueueManaged(item: MediaItem, quality: StreamingQuality, mediaSourceID: String?, origin: String?,
+                                backend: any ManagedDownloadBackend, profile: ProfileKey) async throws {
+        guard !registering.contains(item.id) else { return }
+        registering.insert(item.id)
+        defer { registering.remove(item.id) }
+        switch await backend.downloadAvailability() {
+        case .offered: break
+        case .notAllowed, .off: throw DownloadEnqueueError.notAllowed
+        }
+        let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
+        let versionID = mediaSourceID ?? VersionSelection(order: backend.versionOrder).preferredSourceID(for: detail)
+        var series: MediaItem?
+        var season: MediaItem?
+        if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
+        if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
+        guard store.item(item.id) == nil, store.activeProfile == profile else { return }
+
+        let entry = try await backend.register(item: detail, quality: quality, versionID: versionID)
+        let reserved = Self.reservedBytes(store.items.values.map(\.manifest), liveProgress: liveProgress)
+        if DownloadPlanner.refusesForSpace(estimate: entry.fileSize,
+                                           available: backend.availableCapacity().map { $0 - reserved }) {
+            await backend.unregister(id: entry.id)
+            throw DownloadEnqueueError.noSpace
+        }
+        let fileID = entry.versionID ?? versionID ?? detail.versions?.first?.id ?? item.id
+        let source = detail.version(id: fileID) ?? MediaVersion(id: fileID)
+        var manifest = DownloadManifest(itemID: item.id, seriesID: detail.seriesId, seasonID: detail.seasonId, quality: quality,
+                                        route: .original, mediaSourceID: fileID, audioStreamIndex: nil,
+                                        playSessionID: nil, state: .preparing, createdAt: now())
+        manifest.serverDownload = ServerDownloadRef(id: entry.id, revision: entry.revision, preparingSince: now())
+        manifest.expectedBytes = entry.fileSize
+        manifest.versionID = versionID == nil ? nil : fileID
+        manifest.originServerID = origin
+        manifest.originUserID = origin == nil ? nil : backend.userID
+        manifest.progress.position = detail.userState?.position ?? .zero
+        manifest.progress.played = detail.userState?.played ?? false
+        manifest.runtime = detail.runtime
+        // Written for the profile the entry was registered under, even if another one took over.
+        try store.create(manifest, snapshot: DownloadSnapshot(item: detail, series: series, season: season, source: source),
+                         profile: profile)
+        if entry.status.isServable, await finishPreparation(item.id, profile: profile, entry: entry) {
+            pumpQueue()
+        } else {
+            pollPreparation(item.id, profile: profile)
+        }
+    }
+
+    /// Asks the registry every `interval` until the file is ready, it failed, or the cap ran out.
+    private func pollPreparation(_ itemID: String, profile: ProfileKey) {
+        guard preparations[itemID] == nil else { return }
+        let policy = preparationPolicy
+        preparations[itemID] = Task { [weak self] in
+            var failures = 0
+            while let self, !Task.isCancelled {
+                let result = await self.pollOnce(itemID, profile: profile, policy: policy)
+                guard result != .done, !Task.isCancelled else { break }
+                failures = result == .readFailed ? failures + 1 : 0
+                if failures > 0 { self.backedOffPolls.insert(itemID) }
+                try? await Task.sleep(for: policy.delay(afterFailures: failures))
+                if !Task.isCancelled { self.backedOffPolls.remove(itemID) }
+            }
+            // A poll woken by a path change was replaced by a new one, which keeps its slot.
+            if !Task.isCancelled { self?.preparations[itemID] = nil }
+        }
+    }
+
+    /// The network changed: a poll waiting out a backoff asks again now, from the first interval.
+    /// A poll in the middle of a read is left alone.
+    func networkPathChanged() {
+        guard let profile = store.activeProfile else { return }
+        for itemID in backedOffPolls {
+            preparations.removeValue(forKey: itemID)?.cancel()
+            backedOffPolls.remove(itemID)
+            pollPreparation(itemID, profile: profile)
+        }
+    }
+
+    private enum PollResult { case done, again, readFailed }
+
+    /// One look at the entry. False when the poll is done. The entry is read first: a file the
+    /// server finished while the app was away downloads, however long ago the preparation began, and
+    /// a dead link keeps the item preparing and asking until the server answers.
+    private func pollOnce(_ itemID: String, profile: ProfileKey, policy: PreparationPolicy) async -> PollResult {
+        // A switch of profile stops the poll; the next activation's reattach starts it again.
+        guard store.activeProfile == profile,
+              let manifest = store.manifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID),
+              manifest.state == .preparing, let ref = manifest.serverDownload,
+              let backend = backend(for: manifest) as? any ManagedDownloadBackend else { return .done }
+        let entry: ServerDownloadEntry?
+        do {
+            entry = try await backend.entry(id: ref.id)
+        } catch {
+            return .readFailed
+        }
+        guard store.activeProfile == profile else { return .done }
+        guard let entry else {
+            failManaged(itemID, profile: profile, failure: .server)
+            return .done
+        }
+        switch entry.status {
+        case .preparing, .unknown:
+            let since = ref.preparingSince ?? now()
+            guard now().timeIntervalSince(since) > policy.cap.inSeconds else { return .again }
+            failManaged(itemID, profile: profile, failure: .server)
+            return .done
+        case .ready, .downloading, .completed:
+            if await finishPreparation(itemID, profile: profile, entry: entry) {
+                packageFailures[itemID] = nil
+                pumpQueue()
+                return .done
+            }
+            // The file is ready but its package did not come: ask again, within a bound.
+            let failures = (packageFailures[itemID] ?? 0) + 1
+            packageFailures[itemID] = failures
+            guard failures >= Self.packageAttempts else { return .again }
+            packageFailures[itemID] = nil
+            failManaged(itemID, profile: profile, failure: .server)
+            return .done
+        case .failed:
+            failManaged(itemID, profile: profile, failure: .server)
+            return .done
+        case .revoked:
+            await handleRevoked(itemID, profile: profile, backend: backend)
+            return .done
+        }
+    }
+
+    /// The file is ready: the package lands (sidecars, artwork, the snapshot's rewrite), then the
+    /// transfer queues. False when the package could not be read; the item then stays preparing and
+    /// never downloads without it.
+    private func finishPreparation(_ itemID: String, profile: ProfileKey, entry: ServerDownloadEntry) async -> Bool {
+        guard let manifest = store.manifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID),
+              var ref = manifest.serverDownload,
+              let backend = backend(for: manifest) as? any ManagedDownloadBackend else { return false }
+        ref.revision = entry.revision
+        var expected = entry.fileSize ?? manifest.expectedBytes
+        if ref.packaged != true {
+            guard let package = await applyPackage(itemID, profile: profile, ref: ref, backend: backend) else { return false }
+            expected = package.fileSize ?? expected
+            ref.packaged = true
+        }
+        ref.preparingSince = nil
+        let finalRef = ref
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.serverDownload = finalRef
+            $0.expectedBytes = expected
+            if $0.state == .preparing { $0.transition(to: .queued) }
+        }
+        return true
+    }
+
+    /// Fetches the offline package and rewrites the snapshot from it, sidecars and artwork with it.
+    /// nil when the package could not be read; nothing is rewritten then.
+    @discardableResult
+    private func applyPackage(_ itemID: String, profile: ProfileKey, ref: ServerDownloadRef,
+                              backend: any ManagedDownloadBackend) async -> ServerDownloadPackage? {
+        let directory = store.paths.itemDirectory(serverID: profile.serverID, userID: profile.userID, itemID: itemID)
+        guard let current = snapshot(in: directory),
+              let package = try? await backend.package(id: ref.id, base: current.source) else { return nil }
+        var subtitleFiles: [Int: String] = [:]
+        for sidecar in package.sidecars {
+            guard let data = try? await backend.assetData(path: sidecar.path) else { continue }
+            let name = "sub-\(sidecar.track.index).\(sidecar.fileExtension)"
+            guard (try? data.write(to: directory.appendingPathComponent(name), options: .atomic)) != nil else { continue }
+            subtitleFiles[sidecar.track.index] = name
+        }
+        for (kind, path) in package.artwork {
+            guard let data = try? await backend.assetData(path: path) else { continue }
+            try? data.write(to: directory.appendingPathComponent(kind.fileName), options: .atomic)
+        }
+        try? store.replaceSnapshot(serverID: profile.serverID, userID: profile.userID, itemID: itemID,
+                                   with: current.replacingSource(package.source))
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.subtitleFiles = subtitleFiles
+        }
+        return package
+    }
+
+    /// The file route answered 409. With `prepare_again` the server makes the file once more and the
+    /// item waits for it like a new download; an entry the server refuses to prepare has failed.
+    private func prepareAgain(_ tag: DownloadTaskTag) async {
+        guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID),
+              var ref = manifest.serverDownload,
+              let backend = backend(for: manifest) as? any ManagedDownloadBackend,
+              let entry = try? await backend.prepareAgain(id: ref.id), entry.status == .preparing || entry.status.isServable else {
+            let profile = ProfileKey(serverID: tag.serverID, userID: tag.userID)
+            failManaged(tag.itemID, profile: profile, failure: .server)
+            return
+        }
+        // An entry that came back unchanged and servable was refused for another reason (409 conflict).
+        guard entry.status == .preparing else {
+            failManaged(tag.itemID, profile: ProfileKey(serverID: tag.serverID, userID: tag.userID), failure: .server)
+            return
+        }
+        ref.revision = entry.revision
+        ref.preparingSince = now()
+        let updated = ref
+        try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
+            $0.serverDownload = updated
+            if $0.state != .downloading { $0.transition(to: .queued) }
+            $0.transition(to: .preparing)
+        }
+        pollPreparation(tag.itemID, profile: ProfileKey(serverID: tag.serverID, userID: tag.userID))
+    }
+
+    /// An administrator revoked the entry (`downloads-api.md` 9.3). With `revoked_removes_local` the
+    /// copy goes and a DELETE confirms it; without it a finished copy keeps playing and says so.
+    private func handleRevoked(_ itemID: String, profile: ProfileKey, backend: any ManagedDownloadBackend) async {
+        guard let manifest = store.manifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID),
+              let ref = manifest.serverDownload else { return }
+        if backend.revokedRemovesLocal, store.activeProfile == profile {
+            preparations.removeValue(forKey: itemID)?.cancel()
+            if let item = store.item(itemID), let tag = tag(for: item) {
+                _ = await transport.cancel(tag: tag, producingResumeData: false)
+            }
+            liveProgress[itemID] = nil
+            try? store.delete(itemID: itemID)
+            await backend.unregister(id: ref.id)
+            return
+        }
+        let date = now()
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.serverDownload?.revoked = true
+            $0.serverDownload?.checkedAt = date
+            if $0.state != .complete && $0.state != .missingOnServer {
+                $0.failure = .notAllowed
+                $0.transition(to: .failed)
+            }
+        }
+    }
+
+    /// Compares the finished managed downloads with the registry, each at most once a day, when the
+    /// app is online: a revoked entry is handled as 9.3 says, a new revision downloads the new file
+    /// and swaps it in. A dead link changes nothing.
+    func recheckServerDownloads() async {
+        guard let profile = store.activeProfile, let managed = backend as? any ManagedDownloadBackend else { return }
+        let date = now()
+        let due = store.items.values.filter { item in
+            guard item.manifest.originServerID == nil,
+                  item.manifest.state == .complete || item.manifest.state == .missingOnServer,
+                  let ref = item.manifest.serverDownload, ref.revoked != true else { return false }
+            return ref.pendingRevision != nil
+                || date.timeIntervalSince(ref.checkedAt ?? .distantPast) >= Self.recheckInterval
+        }
+        guard !due.isEmpty else { return }
+        _ = await managed.downloadAvailability()
+        guard let entries = try? await managed.entries(), store.activeProfile == profile else { return }
+        for item in due {
+            guard let ref = item.manifest.serverDownload else { continue }
+            let entry = entries.first { $0.id == ref.id }
+            if entry?.status == .revoked {
+                await handleRevoked(item.id, profile: profile, backend: managed)
+                continue
+            }
+            var updated = ref
+            updated.checkedAt = date
+            if let entry, entry.revision != ref.revision {
+                updated.pendingRevision = entry.revision
+            }
+            let stamped = updated
+            try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: item.id) {
+                $0.serverDownload = stamped
+            }
+            if let entry, entry.revision != ref.revision, entry.status.isServable {
+                await startReplacement(item.id, managed: managed)
+            }
+        }
+    }
+
+    /// The new revision's file downloads beside the finished one, under its own name. Once it
+    /// arrived whole and its package is in, it replaces the old file; until then the old one plays.
+    /// A file already staged by an earlier run only needs its package.
+    private func startReplacement(_ itemID: String, managed: any ManagedDownloadBackend) async {
+        guard let profile = store.activeProfile, let item = store.item(itemID),
+              let ref = item.manifest.serverDownload, !replacing.contains(itemID), starts[itemID] == nil else { return }
+        let tag = replacementTag(itemID, profile: profile)
+        let staged = stagedURL(tag)
+        if FileManager.default.fileExists(atPath: staged.path) {
+            await finishReplacement(tag, staged: staged)
+            return
+        }
+        replacing.insert(itemID)
+        // A relaunch forgets `replacing`, but the background session still holds the task.
+        guard !(await transport.liveTags()).contains(tag) else { return }
+        starts[itemID] = Task { [weak self] in
+            defer { self?.starts[itemID] = nil }
+            guard let self else { return }
+            guard let request = await managed.freshFileRequest(id: ref.id),
+                  self.store.item(itemID)?.manifest.state == .complete else {
+                self.replacing.remove(itemID)
+                return
+            }
+            self.recordOrigin(request, tag: tag)
+            self.transport.start(request: request, resumeData: nil, tag: tag, allowsCellular: managed.allowsCellular)
+        }
+    }
+
+    /// The new revision's file is staged. Its package is read first; only with it does the file move
+    /// over the old one (named after the package's container) and the revision move on. Without it
+    /// the old file, package and revision stay, and the next recheck asks for the package again.
+    private func finishReplacement(_ tag: DownloadTaskTag, staged: URL) async {
+        let profile = ProfileKey(serverID: tag.serverID, userID: tag.userID)
+        guard let manifest = store.manifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID),
+              var ref = manifest.serverDownload, let pending = ref.pendingRevision,
+              let managed = backend(for: manifest) as? any ManagedDownloadBackend,
+              let package = await applyPackage(tag.itemID, profile: profile, ref: ref, backend: managed) else { return }
+        let directory = staged.deletingLastPathComponent()
+        let name = "media.\(Self.fileExtension(container: package.source.container, route: .original))"
+        let target = directory.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: target)
+        guard (try? FileManager.default.moveItem(at: staged, to: target)) != nil else { return }
+        if let old = manifest.mediaFileName, old != name {
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent(old))
+        }
+        ref.revision = pending
+        ref.pendingRevision = nil
+        let size = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
+        let finalRef = ref
+        try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
+            $0.serverDownload = finalRef
+            $0.mediaFileName = name
+            $0.receivedBytes = size ?? $0.receivedBytes
+        }
+        let date = now()
+        Task { await managed.report(.finished, ref: finalRef, at: date) }
+    }
+
+    private func replacementTag(_ itemID: String, profile: ProfileKey) -> DownloadTaskTag {
+        DownloadTaskTag(serverID: profile.serverID, userID: profile.userID, itemID: itemID,
+                        fileExtension: Self.replacementExtension)
+    }
+
+    /// Where the session moves a finished replacement (`media.<tag extension>`).
+    private func stagedURL(_ tag: DownloadTaskTag) -> URL {
+        store.paths.itemDirectory(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID)
+            .appendingPathComponent("media.\(tag.fileExtension)")
+    }
+
+    private func failManaged(_ itemID: String, profile: ProfileKey, failure: DownloadFailure) {
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.failure = failure
+            $0.transition(to: .failed)
+        }
+    }
+
+    private func snapshot(in directory: URL) -> DownloadSnapshot? {
+        guard let data = try? Data(contentsOf: directory.appendingPathComponent(DownloadPaths.snapshotName)) else { return nil }
+        return try? JSONDecoder().decode(DownloadSnapshot.self, from: data)
+    }
+
+    /// For tests: returns once no preparation poll and no managed start is running.
+    func waitForPreparations() async {
+        while let running = preparations.values.first ?? starts.values.first { await running.value }
     }
 
     // MARK: Private
@@ -428,6 +909,11 @@ final class DownloadManager {
             return
         }
         guard let baseURL = backend.baseURL, let tag = tag(for: item) else { return }
+        if let ref = item.manifest.serverDownload {
+            guard let managed = backend as? any ManagedDownloadBackend else { return }
+            startManaged(itemID, ref: ref, tag: tag, managed: managed)
+            return
+        }
         let url: URL
         switch item.manifest.route {
         case .original:
@@ -441,11 +927,71 @@ final class DownloadManager {
         }
         // Consumed once: a resumed task keeps the request it was created with, so resume data
         // must never be replayed after it has been tried.
-        let data = item.manifest.route == .original ? (try? Data(contentsOf: resumeURL(tag))) : nil
-        try? FileManager.default.removeItem(at: resumeURL(tag))
+        let data = item.manifest.route == .original ? consumeResumeData(tag, admittedBase: baseURL) : nil
+        removeResumeData(tag)
         try? store.update(itemID: itemID) { $0.transition(to: .downloading) }
-        transport.start(request: DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization),
-                        resumeData: data, tag: tag, allowsCellular: backend.allowsCellular)
+        let request = DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)
+        recordOrigin(request, tag: tag)
+        transport.start(request: request, resumeData: data, tag: tag, allowsCellular: backend.allowsCellular)
+    }
+
+    /// A managed file goes out after one authenticated call, so a token that expired while the app
+    /// was away is refreshed first. A download without its package waits for it instead.
+    private func startManaged(_ itemID: String, ref: ServerDownloadRef, tag: DownloadTaskTag,
+                              managed: any ManagedDownloadBackend) {
+        guard ref.packaged == true else {
+            let date = now()
+            try? store.update(itemID: itemID) {
+                $0.serverDownload?.preparingSince = date
+                $0.transition(to: .preparing)
+            }
+            if let profile = store.activeProfile { pollPreparation(itemID, profile: profile) }
+            return
+        }
+        guard starts[itemID] == nil else { return }
+        // Holds the slot while the request is built.
+        try? store.update(itemID: itemID) { $0.transition(to: .downloading) }
+        starts[itemID] = Task { [weak self] in
+            defer { self?.starts[itemID] = nil }
+            let request = await managed.freshFileRequest(id: ref.id)
+            guard let self, self.store.item(itemID)?.manifest.state == .downloading else { return }
+            guard let request, let base = managed.baseURL else {
+                // No admitted address or no token right now: back to waiting, the next pump retries.
+                try? self.store.update(itemID: itemID) { $0.transition(to: .queued) }
+                return
+            }
+            let data = self.consumeResumeData(tag, admittedBase: base)
+            self.removeResumeData(tag)
+            self.recordOrigin(request, tag: tag)
+            self.transport.start(request: request, resumeData: data, tag: tag, allowsCellular: managed.allowsCellular)
+            let date = self.now()
+            Task { await managed.report(.started, ref: ref, at: date) }
+        }
+    }
+
+    /// Resume data replays the request it was made from, address and credentials included. It is
+    /// used only when that request went to the address the gate admits now; resumed on another
+    /// network, the file starts over instead.
+    private func consumeResumeData(_ tag: DownloadTaskTag, admittedBase: URL) -> Data? {
+        guard let data = try? Data(contentsOf: resumeURL(tag)),
+              let origin = (try? String(contentsOf: originURL(tag), encoding: .utf8)).flatMap(URL.init(string:)),
+              DownloadPlanner.lies(origin, under: admittedBase) else { return nil }
+        return data
+    }
+
+    private func removeResumeData(_ tag: DownloadTaskTag) {
+        try? FileManager.default.removeItem(at: resumeURL(tag))
+    }
+
+    /// Where the task that may leave resume data behind went. No token in it: the URL is stripped.
+    private func recordOrigin(_ request: URLRequest, tag: DownloadTaskTag) {
+        guard let url = request.url else { return }
+        try? Data(DownloadPlanner.strippingToken(url).absoluteString.utf8).write(to: originURL(tag), options: .atomic)
+    }
+
+    private func originURL(_ tag: DownloadTaskTag) -> URL {
+        store.paths.itemDirectory(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID)
+            .appendingPathComponent("resume.origin")
     }
 
     /// The backend of a download's server, as the user it was fetched as: one that signed in as
@@ -466,9 +1012,17 @@ final class DownloadManager {
 
     private func tag(for item: DownloadedItem) -> DownloadTaskTag? {
         guard let profile = store.activeProfile else { return nil }
-        let ext = item.manifest.route == .transcode ? "mp4" : (item.snapshot.source.container.flatMap { $0.split(separator: ",").first.map(String.init) } ?? "mkv")
         return DownloadTaskTag(serverID: profile.serverID, userID: profile.userID, itemID: item.id,
-                               fileExtension: ext == "matroska" ? "mkv" : ext)
+                               fileExtension: Self.fileExtension(container: item.snapshot.source.container,
+                                                                 route: item.manifest.route))
+    }
+
+    /// The media file's extension: a Jellyfin transcode is an mp4, anything else is named after its
+    /// container. A managed download's snapshot already carries the container of the prepared file.
+    static func fileExtension(container: String?, route: DownloadRoute) -> String {
+        guard route != .transcode else { return "mp4" }
+        let ext = container.flatMap { $0.split(separator: ",").first.map(String.init) } ?? "mkv"
+        return ext == "matroska" ? "mkv" : ext
     }
 
     private func resumeURL(_ tag: DownloadTaskTag) -> URL {

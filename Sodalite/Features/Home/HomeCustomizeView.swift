@@ -19,6 +19,9 @@ struct HomeCustomizeView: View {
     @State private var movingLibrary: String?
     @State private var droppedSeries: [DroppedSeries] = []
     @State private var renaming: HomeRowRenameTarget?
+    /// Ids of the server rows a server listed just now. Others (a section the server dropped, a row
+    /// synced from a device on another server) stay out of the list.
+    @State private var offeredServerRows: Set<String> = []
 
     private var scope: String {
         appState.profileKey?.storageScope ?? ""
@@ -81,9 +84,13 @@ struct HomeCustomizeView: View {
         libraries = MyMediaLibraries.tiles(result.libraries)
         // A server missing from the list would retire its per-library rows for good.
         guard result.complete else { return }
+        let offered = await ServerSectionOffers.fetch(sources, secondaryDeadline: .seconds(4))
+        guard scope == self.scope else { return }
+        offeredServerRows = ServerSectionOffers.rowIDs(offered)
         let reconciled = HomeRowConfig.reconciled(
             stored: configs,
             libraries: result.libraries,
+            serverSections: offered,
             isFreshInstall: !HomeRowConfig.hasStoredConfig(scope: scope)
         )
         if reconciled != configs {
@@ -324,6 +331,13 @@ struct HomeCustomizeView: View {
                     disabledRow(config)
                 }
             }
+
+            if !disabledServerRows.isEmpty {
+                serverRowsHeader
+                ForEach(disabledServerRows) { config in
+                    disabledRow(config)
+                }
+            }
         }
     }
 
@@ -336,6 +350,25 @@ struct HomeCustomizeView: View {
             Rectangle()
                 .fill(.white.opacity(0.1))
                 .frame(height: 1)
+        }
+        .padding(.horizontal, hInset)
+        .padding(.top, 18)
+        .padding(.bottom, 2)
+    }
+
+    private var serverRowsHeader: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                Text("home.customize.serverSections")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                Rectangle()
+                    .fill(.white.opacity(0.1))
+                    .frame(height: 1)
+            }
+            Text("home.customize.serverSections.description")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, hInset)
         .padding(.top, 18)
@@ -442,15 +475,24 @@ struct HomeCustomizeView: View {
         configs
             .filter(\.isEnabled)
             .filter { !(mergeCWNextUp && $0.type == .nextUp) }
-            .filter { !hidesWithItsLibrary($0) && !hidesWithoutTrakt($0) }
+            .filter { !hidesWithItsLibrary($0) && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) }
             .sorted { $0.sortOrder < $1.sortOrder }
     }
 
     private var disabledRows: [HomeRowConfig] {
         configs.filter {
             !$0.isEnabled && !(mergeCWNextUp && $0.type == .nextUp) && !hidesWithItsLibrary($0)
-                && !hidesWithoutTrakt($0)
+                && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) && $0.type != .serverSection
         }
+    }
+
+    /// The server's own sections are offered only while a server lists them.
+    private var disabledServerRows: [HomeRowConfig] {
+        configs.filter { !$0.isEnabled && $0.type == .serverSection && !hidesWithoutServer($0) }
+    }
+
+    private func hidesWithoutServer(_ config: HomeRowConfig) -> Bool {
+        config.type == .serverSection && !offeredServerRows.contains(config.id)
     }
 
     /// A build without a Trakt app has no way to fill these rows, so they are not offered.
@@ -482,7 +524,9 @@ struct HomeCustomizeView: View {
     }
 
     private func originalTitle(_ config: HomeRowConfig) -> Text {
-        if config.type == .libraryLatest, config.libraryType == .boxsets {
+        if config.type == .serverSection {
+            return Text(verbatim: config.serverSectionTitle ?? "")
+        } else if config.type == .libraryLatest, config.libraryType == .boxsets {
             return Text(verbatim: config.libraryName ?? "")
         } else if config.type == .libraryLatest {
             return Text(
@@ -710,6 +754,7 @@ struct HomeCustomizeView: View {
         movingID = nil
         movingLibrary = nil
         DroppedSeriesStore.restore(series.id, scope: scope)
+        dependencies.sendSeriesDrop(series, dropped: false)
         withAnimation(.easeInOut(duration: 0.25)) {
             droppedSeries = DroppedSeriesStore.load(scope: scope)
         }
@@ -851,6 +896,9 @@ extension HomeRowConfig {
             // libraryLatest rows require a libraryID; skip malformed ones.
             let libraryID = item["libraryID"] as? String
             if type == .libraryLatest, libraryID == nil { continue }
+            let sectionID = item["serverSectionID"] as? String
+            let sectionOwner = item["serverSectionOwner"] as? String
+            if type == .serverSection, sectionID == nil || sectionOwner == nil { continue }
             result.append(
                 HomeRowConfig(
                     type: type,
@@ -859,12 +907,15 @@ extension HomeRowConfig {
                     libraryID: libraryID,
                     libraryName: item["libraryName"] as? String,
                     collectionType: item["collectionType"] as? String,
-                    customTitle: (item["customTitle"] as? String).flatMap(sanitizedTitle)
+                    customTitle: (item["customTitle"] as? String).flatMap(sanitizedTitle),
+                    serverSectionID: sectionID,
+                    serverSectionTitle: item["serverSectionTitle"] as? String,
+                    serverSectionOwner: sectionOwner
                 )
             )
         }
-        // Backfill newly-added static row types (never libraryLatest).
-        for type in HomeRowType.allCases where type != .libraryLatest
+        // Backfill newly-added static row types (never the per-entry ones).
+        for type in HomeRowType.allCases where !type.isInstantiatedPerEntry
             && !result.contains(where: { $0.type == type }) {
             result.append(HomeRowConfig(type: type, isEnabled: type.defaultEnabled, sortOrder: result.count))
         }

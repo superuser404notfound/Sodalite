@@ -82,7 +82,7 @@ enum HomeShowAll {
         case .libraryLatest:
             guard !row.isCollectionShelf, let libraryID = row.libraryID else { return nil }
             return libraryLatest(libraryID: libraryID, libraryType: row.libraryType)
-        case .allMovies, .allSeries, .continueWatching, .nextUp, .upcoming,
+        case .allMovies, .allSeries, .continueWatching, .nextUp, .upcoming, .serverSection,
              .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists:
             return nil
         }

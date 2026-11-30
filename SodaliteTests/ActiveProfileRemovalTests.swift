@@ -44,7 +44,7 @@ struct ActiveProfileRemovalTests {
         #expect(container.listRememberedUsers(serverID: server.id).isEmpty)
         #expect((try? keychain.loadString(for: KeychainKeys.accessToken(serverID: server.id))) == nil)
         #expect((try? keychain.loadString(for: KeychainKeys.userID(serverID: server.id))) == nil)
-        #expect(container.jellyfinClient.accessToken == nil)
+        #expect(container.liveConnection.accessToken == nil)
     }
 
     /// The removal has to travel as a removal, else the next iCloud fetch hands the profile back

@@ -59,7 +59,7 @@ struct CombinedLiveTVReviewFixTests {
         let http = HTTPClient()
         let live = JellyfinClient(httpClient: http)
         live.baseURL = URL(string: "http://a.lan:8096"); live.accessToken = "tok-a"
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         registry.apply(
             active: (JellyfinServer(id: "a", name: "a", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil), "u-a"),
             secondaries: [ParticipantCandidate(
@@ -72,7 +72,7 @@ struct CombinedLiveTVReviewFixTests {
         #expect(registry.routesRevision == before)
         registry.updateRoute(URL(string: "https://b.example.com")!, for: session)
         #expect(registry.routesRevision == before &+ 1)
-        #expect(session.jellyfinClient?.baseURL == URL(string: "https://b.example.com"))
+        #expect(session.connection.baseURL == URL(string: "https://b.example.com"))
     }
 
     // Finding 7: rights on a secondary are that server's user's, unknown means no.

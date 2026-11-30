@@ -5,8 +5,8 @@ import Foundation
 /// iPhone and an Apple TV on the same profile looked identical. The value is the device type, not
 /// the user's own name for the device: it has to stay the same so a rule keyed on it keeps working.
 ///
-/// Not `UIDevice`: that is MainActor, and `TopShelfAPI`, which every app target compiles, reads this
-/// from a nonisolated context.
+/// Not `UIDevice`: that is MainActor, and the shelf clients (`JellyfinShelfAPI`, `SiloShelfAPI`),
+/// which every app target compiles, read this from a nonisolated context.
 nonisolated enum ClientDevice {
     static let name: String = {
         #if os(tvOS)

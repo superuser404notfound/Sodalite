@@ -43,6 +43,8 @@ extension DependencyContainer {
     func networkPathDidChange() {
         forgetVerifiedRoutes(includingSecondaries: true, movesSeerrOffLAN: true)
         scheduleRouteResolve()
+        // A file the server prepares is asked after at once, not after the offline backoff.
+        downloadManager?.networkPathChanged()
     }
 
     /// The monitor's debounced callback, a second after the synchronous reset above already took the
@@ -88,18 +90,18 @@ extension DependencyContainer {
     }
 
     private func forgetVerifiedRoutes(includingSecondaries: Bool, movesSeerrOffLAN: Bool) {
-        jellyfinClient.routeGate?.reset()
+        liveConnection.routeGate?.reset()
         if includingSecondaries {
             for session in sessionRegistry.participants where !session.isActive {
-                session.jellyfinClient?.routeGate?.reset()
+                session.connection.routeGate?.reset()
             }
             // A login screen left open across the change must not keep the old network's proof
             // (audit review R-ROUTE-24).
-            signInClients.removeAll { $0.client == nil }
+            signInClients.removeAll { $0.connection == nil }
             for entry in signInClients {
-                guard let client = entry.client else { continue }
-                client.routeGate?.reset()
-                startSignInResolve(for: entry.server, client: client)
+                guard let connection = entry.connection else { continue }
+                connection.routeGate?.reset()
+                startSignInResolve(entry)
             }
         }
         mirroredSessionURL = nil
@@ -116,7 +118,7 @@ extension DependencyContainer {
     func installSeerrRouteHold() {
         seerrClient.routeHold = { [weak self] current in
             if let self, self.verifiesServerIdentity {
-                await self.jellyfinClient.routeGate?.waitUntilSettled()
+                await self.liveConnection.routeGate?.waitUntilSettled()
                 try Task.checkCancellation()
                 guard let url = current() else { throw APIError.invalidURL }
                 guard self.seerrMayTrust(url, seerrID: self.seerrClient.serverID) else {
@@ -142,10 +144,10 @@ extension DependencyContainer {
     /// The identity probe, reporting each answer to `gate` as it lands, so a request held for one
     /// address goes the moment that address proves itself rather than after the slower slot.
     func verifyingProbe(
-        serverID: String, gate: RouteGate?, epoch: UInt64
+        serverID: String, backend: BackendKind, gate: RouteGate?, epoch: UInt64
     ) -> @Sendable (URL) async -> Bool {
-        { [jellyfinAnswer, weak gate] url in
-            let answer = await jellyfinAnswer(url, serverID)
+        { [serverAnswer, weak gate] url in
+            let answer = await serverAnswer(url, backend, serverID)
             // Cancelled because the other slot won: that says nothing about this one.
             if !Task.isCancelled { await gate?.record(url, identity: answer.identity, epoch: epoch) }
             return answer.isReady
@@ -161,19 +163,19 @@ extension DependencyContainer {
     /// A backend of its own for signing in to `server`: no token unless one is passed (sign out on
     /// all devices revokes with the profile's), and an address the live session never sees.
     ///
-    /// The sign-in flow used to borrow the live `jellyfinClient` and repoint it, while it still held
+    /// The sign-in flow used to borrow the live client and repoint it, while it still held
     /// the active session's token. Adding a second server therefore sent that token to it with every
     /// background request (and with Quick Connect's authenticate call, every time), a cancelled add
     /// left the session talking to the wrong server, and a restore landing mid-login moved the
     /// client back so the password typed for one server was posted to the other (audit SESSION-1).
-    /// Only `saveSession` / `switchToUser` write the live client.
+    /// Only `pointLive` writes the live connection.
     ///
     /// It carries a gate of its own that the route probe started here settles, so nothing it sends
     /// (a typed password, a token to revoke, a PIN-recovery login) reaches a LAN address before
     /// that address proved it is this server (audit review R-ROUTE-4).
     ///
-    /// The container holds the client only weakly, so it lives exactly as long as the screen keeps
-    /// the backend.
+    /// The container holds the connection only weakly, so it lives exactly as long as the screen
+    /// keeps the backend.
     func makeSignInBackend(for server: JellyfinServer, token: String? = nil) -> any MediaBackend {
         let backend = BackendFactory.make(
             server: server,
@@ -182,18 +184,19 @@ extension DependencyContainer {
             routeGate: RouteGate(isEnforced: verifiesServerIdentity),
             token: token
         )
-        guard let client = (backend as? JellyfinBackend)?.client else { return backend }
-        signInClients.removeAll { $0.client == nil }
-        signInClients.append(SignInClientEntry(client: client, server: server))
-        startSignInResolve(for: server, client: client)
+        signInClients.removeAll { $0.connection == nil }
+        let entry = SignInClientEntry(connection: backend.connection, server: server)
+        signInClients.append(entry)
+        startSignInResolve(entry)
         return backend
     }
 
-    /// One probe per sign-in client at a time; the screens await it instead of starting another.
-    private func startSignInResolve(for server: JellyfinServer, client: JellyfinClient) {
-        client.pendingRouteResolve = Task { [weak self, weak client] in
-            guard let self, let client else { return server.url }
-            return await self.probeSignInRoute(for: server, client: client)
+    /// One probe per sign-in connection at a time; the screens await it instead of starting another.
+    private func startSignInResolve(_ entry: SignInClientEntry) {
+        let server = entry.server
+        entry.pendingRouteResolve = Task { [weak self, weak entry] in
+            guard let self, let connection = entry?.connection else { return server.url }
+            return await self.probeSignInRoute(for: server, connection: connection)
         }
     }
 
@@ -211,41 +214,44 @@ extension DependencyContainer {
     /// at nothing, and an unreachable server still gets an address to fail against and report.
     @discardableResult
     func resolveSignInRoute(for server: JellyfinServer, backend: any MediaBackend) async -> URL {
-        guard let client = (backend as? JellyfinBackend)?.client else { return preferredURL(for: server) }
-        return await resolveSignInRoute(for: server, client: client)
-    }
-
-    private func resolveSignInRoute(for server: JellyfinServer, client: JellyfinClient) async -> URL {
+        let connection = backend.connection
+        signInClients.removeAll { $0.connection == nil }
+        let entry = signInClients.first { $0.connection === connection } ?? {
+            // A backend built elsewhere still gets its probe, never a silent `preferredURL`.
+            let entry = SignInClientEntry(connection: connection, server: server)
+            signInClients.append(entry)
+            return entry
+        }()
         // A retry after the probe settled on an address that never proved itself asks again;
         // otherwise every caller shares the probe already running (audit review R-ROUTE-24).
-        let settledUnproved = client.routeGate.map { gate in
-            gate.isSettled && !(client.baseURL.map(gate.allows) ?? false)
+        let settledUnproved = connection.routeGate.map { gate in
+            gate.isSettled && !(connection.baseURL.map(gate.allows) ?? false)
         } ?? true
-        if settledUnproved || client.pendingRouteResolve == nil {
-            startSignInResolve(for: server, client: client)
+        if settledUnproved || entry.pendingRouteResolve == nil {
+            startSignInResolve(entry)
         }
-        guard let pending = client.pendingRouteResolve else { return preferredURL(for: server) }
+        guard let pending = entry.pendingRouteResolve else { return preferredURL(for: server) }
         return await pending.value
     }
 
-    private func probeSignInRoute(for server: JellyfinServer, client: JellyfinClient) async -> URL {
-        let gate = client.routeGate
+    private func probeSignInRoute(for server: JellyfinServer, connection: any BackendConnection) async -> URL {
+        let gate = connection.routeGate
         let epoch = gate?.epoch ?? 0
         let optimistic = preferredURL(for: server)
         // Not once the gate settled: a late probe must not rewind a proved address.
-        if !(gate?.isSettled ?? false) { client.baseURL = optimistic }
+        if !(gate?.isSettled ?? false) { connection.baseURL = optimistic }
         guard let resolved = await ServerRouteResolver.resolve(
             internalURL: server.internalURL,
             externalURL: server.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: server.id),
-            probe: verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+            probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
             return optimistic
         }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
-        client.baseURL = resolved.url
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        connection.baseURL = resolved.url
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         gate?.settle(epoch: epoch)
         return resolved.url
     }
@@ -258,12 +264,14 @@ extension DependencyContainer {
     /// slowly gets its LAN back (audit review R-ROUTE-22). Never where the device evidently is not
     /// on the server's network: there the eight seconds only held every request before the same
     /// refusal (audit review R-ROUTE-21).
-    func proveIfStillUnproved(_ url: URL, serverID: String, gate: RouteGate?, epoch: UInt64) async {
+    func proveIfStillUnproved(
+        _ url: URL, serverID: String, backend: BackendKind, gate: RouteGate?, epoch: UInt64
+    ) async {
         guard let gate, gate.isEnforced, gate.epoch == epoch,
               RouteGate.needsProof(url), !gate.hasVerified(url),
               mayBeOnNetwork(of: url, knownSubnets: ServerHomeNetworks.known(serverID: serverID))
         else { return }
-        let identity = await jellyfinIdentity(url, serverID)
+        let identity = await serverIdentity(url, backend, serverID)
         gate.record(url, identity: identity, epoch: epoch)
     }
 
@@ -277,7 +285,7 @@ extension DependencyContainer {
     }
 
     private func resolveJellyfinRoute(generation: UInt64) async {
-        let gate = jellyfinClient.routeGate
+        let gate = liveConnection.routeGate
         let epoch = gate?.epoch ?? 0
         guard let server = activeServer else {
             activeJellyfinRoute = nil
@@ -288,7 +296,7 @@ extension DependencyContainer {
             gate?.settle(epoch: epoch)
             return
         }
-        let probe = verifyingProbe(serverID: server.id, gate: gate, epoch: epoch)
+        let probe = verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard let resolved = await ServerRouteResolver.resolve(
             internalURL: server.internalURL,
             externalURL: server.externalURL,
@@ -314,18 +322,20 @@ extension DependencyContainer {
 
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
         activeJellyfinRoute = resolved.route
-        let moved = jellyfinClient.baseURL != resolved.url
-        jellyfinClient.baseURL = resolved.url
-        await proveIfStillUnproved(resolved.url, serverID: server.id, gate: gate, epoch: epoch)
+        let moved = liveConnection.baseURL != resolved.url
+        liveConnection.baseURL = resolved.url
+        await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }
         // After the move, so a held request reads the address it is released to.
         gate?.settle(epoch: epoch)
         // A queued download waits for this proof, and nothing else starts it again (R-ROUTE-6).
         downloadManager?.serversChanged()
+        // The compat-layer check asks only a proved address, so this is its moment too (spec 5.8).
+        if server.backend == .jellyfin { Task { [weak self] in await self?.checkSiloCompatServers() } }
 
         // The Top Shelf extension sends the token wherever the mirror says, so the mirror is
         // written here, for an address credentials may go to, and not by the session writes.
-        if jellyfinClient.verifiedBaseURL == resolved.url, mirroredSessionURL != resolved.url {
+        if liveConnection.verifiedBaseURL == resolved.url, mirroredSessionURL != resolved.url {
             rewriteSessionMirror(server: server, resolvedURL: resolved.url)
             mirroredSessionURL = resolved.url
         }
@@ -419,7 +429,7 @@ extension DependencyContainer {
     func noteServerDidNotServe(baseURL: URL) {
         // Only the active server's address: a Combine secondary rides the same HTTP client, and
         // its failures re-measured this route every cooldown (audit NET-208).
-        guard baseURL == jellyfinClient.baseURL else { return }
+        guard baseURL == liveConnection.baseURL else { return }
         guard let appState, activeServer != nil, !appState.serverReachability.isFailure else { return }
         guard transportRecheckTask == nil else { return }
         if let last = lastTransportRecheck, ContinuousClock.now - last < ReachabilityRecheck.cooldown {
@@ -554,61 +564,68 @@ extension DependencyContainer {
     }
 
     /// Whether a 401 from `url` speaks for `server` (audit NET-202): the address still the one the
-    /// session uses, and it answers `System/Info/Public` with this server's id right now. Asked only
-    /// on a refusal, so it costs nothing on the normal path, and it also catches a proxy in front
-    /// that answers 401 for everything.
-    func jellyfinRefusalCounts(at url: URL?, server: JellyfinServer) async -> Bool {
+    /// session uses, and it answers its backend's identity route with this server's id right now.
+    /// Asked only on a refusal, so it costs nothing on the normal path, and it also catches a proxy
+    /// in front that answers 401 for everything.
+    func refusalCounts(at url: URL?, server: JellyfinServer) async -> Bool {
         guard verifiesServerIdentity else { return true }
-        guard let url, url == jellyfinClient.baseURL else { return false }
-        return await jellyfinIdentity(url, server.id) == .matches
+        guard let url, url == liveConnection.baseURL else { return false }
+        return await serverIdentity(url, server.backend, server.id) == .matches
     }
 
     /// Readiness and identity as one yes/no, the shape the route resolver and older tests use.
     /// Setting it stubs both halves: a yes is this server and ready, a no is silence.
-    var jellyfinProbe: @Sendable (URL, String) async -> Bool {
+    var serverProbe: @Sendable (URL, BackendKind, String) async -> Bool {
         get {
-            let answer = jellyfinAnswer
-            return { await answer($0, $1).isReady }
+            let answer = serverAnswer
+            return { await answer($0, $1, $2).isReady }
         }
         set {
-            jellyfinAnswer = { await newValue($0, $1) ? .ready : .silent }
-            jellyfinIdentity = { await newValue($0, $1) ? .matches : .noAnswer }
+            serverAnswer = { await newValue($0, $1, $2) ? .ready : .silent }
+            serverIdentity = { await newValue($0, $1, $2) ? .matches : .noAnswer }
         }
     }
 
     /// Off for a container over a test double (see `RouteGate.isEnforced`). Tests switch it on.
     var verifiesServerIdentity: Bool {
-        get { jellyfinClient.routeGate?.isEnforced ?? false }
+        get { liveConnection.routeGate?.isEnforced ?? false }
         set {
-            jellyfinClient.routeGate?.isEnforced = newValue
+            liveConnection.routeGate?.isEnforced = newValue
             sessionRegistry.verifiesServerIdentity = newValue
         }
     }
 
     /// TopShelf reads absolute image URLs from the mirror; keep it on the live route.
-    private func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
+    func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
         guard
             let token = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id)),
             let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
         else { return }
+        // Silo: the profile's PIN proof and the install id the session was signed in with. The
+        // refresh token stays in the app; the extension shows its cache once the token runs out.
+        let isSilo = server.backend == .silo
         SharedSessionMirror.write(
             serverURL: resolvedURL,
             userID: userID,
             accessToken: token,
             isEmby: server.kind == .emby,
-            backend: server.backend
+            backend: server.backend,
+            profileToken: isSilo ? accountCredentials(for: server, userID: userID)?.profileToken : nil,
+            deviceID: isSilo ? JellyfinClient.getOrCreateDeviceID() : nil
         )
     }
 }
 
-/// A sign-in client the container may have to reset, held weakly: the screen owns it.
+/// A sign-in connection the container may have to reset, held weakly: the screen owns its backend.
 @MainActor
 final class SignInClientEntry {
-    weak var client: JellyfinClient?
+    weak var connection: (any BackendConnection)?
     let server: JellyfinServer
+    /// The route probe while it runs, so the screens share one (audit review R-ROUTE-24).
+    var pendingRouteResolve: Task<URL, Never>?
 
-    init(client: JellyfinClient, server: JellyfinServer) {
-        self.client = client
+    init(connection: any BackendConnection, server: JellyfinServer) {
+        self.connection = connection
         self.server = server
     }
 }

@@ -52,6 +52,25 @@ nonisolated struct PlaybackSessionHandle: Codable, Sendable, Hashable {
 nonisolated struct PlaybackRoute: Sendable, Hashable {
     let url: URL
     let method: PlayMethod
+    /// The session the server opened for this route. A backend that hands out a stream only once a
+    /// session starts answers with it here, and the player reports under it instead of the offer's.
+    /// nil keeps the offer's session.
+    let session: PlaybackSessionHandle?
+    /// Where the stream sits on the item's timeline, when its zero is not the item's. nil for a
+    /// stream that is the whole item from position zero.
+    let timeline: StreamTimeline?
+    /// Every subtitle of this route, embedded ones too, is served as a file of its own, the way a
+    /// transcode serves them: the stream carries none the engine could read.
+    let subtitlesAsSidecars: Bool
+
+    init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil, timeline: StreamTimeline? = nil,
+         subtitlesAsSidecars: Bool = false) {
+        self.url = url
+        self.method = method
+        self.session = session
+        self.timeline = timeline
+        self.subtitlesAsSidecars = subtitlesAsSidecars
+    }
 
     /// Whether this URL may be warmed before anything asks to play it.
     ///
@@ -61,6 +80,56 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// the engine plays through AVPlayer, where it issues no requests of its own and there is
     /// nothing for a later load to adopt. So the expensive one is also the useless one.
     var isWarmable: Bool { method != .transcode }
+}
+
+/// A stream that shows the item from `origin` on, packaged by the server while it plays (a copy
+/// remux started at a resume point). The player reports and seeks in item time: item position =
+/// stream position + `origin`.
+nonisolated struct StreamTimeline: Sendable, Hashable {
+    /// The item position the stream's zero shows.
+    var origin: Duration
+    /// The stream holds only what the server produced so far. A seek outside that part opens a new
+    /// stream at the target instead.
+    var isGrowing: Bool
+    /// The item's whole length when the server knows it. A growing stream's own length is only the
+    /// part produced so far.
+    var itemDuration: Duration?
+
+    /// What a seek to `target` (item seconds) does on this stream, given how many seconds of it
+    /// exist so far.
+    enum SeekPlan: Equatable {
+        /// Seek the stream to this many seconds.
+        case seek(streamSeconds: Double)
+        /// The target is outside the stream: open a new one there.
+        case reopen(itemSeconds: Double)
+    }
+
+    func plan(seekTo target: Double, producedSeconds: Double) -> SeekPlan {
+        let stream = target - origin.inSeconds
+        if stream < 0 { return .reopen(itemSeconds: target) }
+        // A second of slack: the playlist's last segment is still being written.
+        if isGrowing, stream > producedSeconds - 1 { return .reopen(itemSeconds: target) }
+        return .seek(streamSeconds: stream)
+    }
+}
+
+/// What the load asks of the session `MediaPlaybackBackend.openRoute` opens. A backend whose
+/// route needs no session ignores it.
+nonisolated struct RouteOpenOptions: Sendable, Hashable {
+    /// Where playback starts. nil is the beginning.
+    var startPosition: Duration?
+    /// The server's index of the audio track to start with. nil leaves the pick to the server.
+    var audioTrack: Int?
+    /// The server's index of a subtitle to burn in. nil burns none, the app draws its own.
+    var subtitleTrack: Int?
+    var quality: StreamingQuality
+}
+
+/// Why `MediaPlaybackBackend.openRoute` gave no route.
+nonisolated enum RouteOpenError: Error, Equatable {
+    /// The source offers nothing this app can open, or the address still may not get credentials
+    /// after its proof.
+    case noRoute
 }
 
 /// How a transcode of a source comes out, for the probe that reads which codec the server encodes in.
@@ -76,28 +145,18 @@ nonisolated enum TranscodeDelivery: Sendable, Hashable {
 /// an offer kept across a network change never hands out a URL for an address that is no longer
 /// proved (audit NET-201).
 ///
-/// The fields are the backend's own, and callers do not interpret them. The one exception is
-/// `method`, which says how the server offered to deliver the source. A caller may read it, but only
-/// the backend that made the recipe turns it into a route.
+/// `payload` is the backend's own, keyed by names only that backend knows, and callers do not read
+/// it. A stream reference scoped to one session may sit there, an account token never. The one field
+/// a caller may read is `method`, which says how the server offered to deliver the source. Only the
+/// backend that made the recipe turns it into a route.
 nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
     /// The method the server offered, nil when it offered none this app can open.
     let method: PlayMethod?
-    let itemID: String
-    let versionID: String
-    let container: String?
-    /// The server's own path for the transcode, relative to its address.
-    let transcodePath: String?
-    /// A live source's buffered tuner stream, relative to the server's address.
-    let tunerFilePath: String?
+    let payload: [String: String]
 
-    init(method: PlayMethod?, itemID: String, versionID: String, container: String?,
-         transcodePath: String?, tunerFilePath: String? = nil) {
+    init(method: PlayMethod?, payload: [String: String]) {
         self.method = method
-        self.itemID = itemID
-        self.versionID = versionID
-        self.container = container
-        self.transcodePath = transcodePath
-        self.tunerFilePath = tunerFilePath
+        self.payload = payload
     }
 }
 
@@ -128,8 +187,7 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
          burnsInSubtitle: Bool = false, transcodeDelivery: TranscodeDelivery? = nil,
          liveTuner: LiveTunerHandle? = nil, liveRoute: LiveRouteFacts? = nil) {
         self.version = version
-        self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, itemID: "", versionID: version.id,
-                                                    container: version.container, transcodePath: nil)
+        self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, payload: [:])
         self.requestedAudioTrack = requestedAudioTrack
         self.burnsInSubtitle = burnsInSubtitle
         self.transcodeDelivery = transcodeDelivery

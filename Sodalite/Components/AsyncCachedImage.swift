@@ -342,11 +342,23 @@ final class ImageCache: @unchecked Sendable {
 
     // nonisolated so the prefetch hot path stores from off-actor tasks without a per-image MainActor hop (the LRU is lock-protected).
     nonisolated func image(for url: URL) -> PlatformImage? {
-        cache.value(for: url)
+        cache.value(for: Self.key(for: url))
     }
 
     nonisolated func store(_ image: PlatformImage, for url: URL) {
-        cache.store(image, for: url, cost: estimatedBytes(for: image))
+        cache.store(image, for: Self.key(for: url), cost: estimatedBytes(for: image))
+    }
+
+    /// The entry an image is kept under. A signed Silo link drops its query, which only authorizes
+    /// and is re-signed every 15 minutes or every day, so a poster stays cached across the change.
+    /// Every other URL is its own key: Jellyfin's query names the size and the image version.
+    nonisolated static func key(for url: URL) -> URL {
+        guard ImageCacheKey.isSignedArtwork(url),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.query != nil
+        else { return url }
+        components.query = nil
+        return components.url ?? url
     }
 
     /// A trimmed image is a different image from the one at its URL, so it is cached under its own
@@ -368,6 +380,51 @@ final class ImageCache: @unchecked Sendable {
         let scale = image.pixelScale
         let pixels = image.size.width * scale * image.size.height * scale
         return Int(pixels) * 4
+    }
+}
+
+/// Where signed artwork lives, so the cache can key it by path. Filled by `SiloArtworkResolver`
+/// as it resolves links, which always happens before a view asks the cache for one.
+///
+/// Registered narrowly, never a whole host: Silo and Jellyfin can share one reverse proxy
+/// (`/silo` and `/jellyfin` on one name), and a Jellyfin image's query names its size and version,
+/// so it must stay in that image's key (final review F6).
+nonisolated enum ImageCacheKey {
+    private struct Place: Hashable {
+        let origin: String
+        let pathPrefix: String
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var places = Set<Place>()
+    /// Signed links outside Silo's API (a presigned bucket, a CDN), one entry per object path.
+    nonisolated(unsafe) private static var objects = Set<String>()
+
+    /// A link under Silo's API (`…/api/v2/artwork/…`, on the server's address or a proxy in front of
+    /// it) registers that API's path, so every signed route of it counts. Jellyfin has no `/api/v2`.
+    /// Any other link counts for its own path only.
+    static func registerSignedArtwork(_ url: URL, serverBase: URL?) {
+        guard let origin = origin(of: url) else { return }
+        let path = url.path
+        if let api = path.range(of: "/api/v2/") {
+            let place = Place(origin: origin, pathPrefix: String(path[..<api.upperBound]))
+            _ = lock.withLock { places.insert(place) }
+        } else if url.query != nil {
+            _ = lock.withLock { objects.insert(origin + path) }
+        }
+    }
+
+    static func isSignedArtwork(_ url: URL) -> Bool {
+        guard let origin = origin(of: url) else { return false }
+        let path = url.path.isEmpty ? "/" : url.path
+        return lock.withLock {
+            objects.contains(origin + path) || places.contains { $0.origin == origin && path.hasPrefix($0.pathPrefix) }
+        }
+    }
+
+    private static func origin(of url: URL) -> String? {
+        guard let scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else { return nil }
+        return "\(scheme)://\(host):\(url.port ?? (scheme == "https" ? 443 : 80))"
     }
 }
 

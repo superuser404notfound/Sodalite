@@ -20,6 +20,16 @@ struct UserPickerView: View {
     @State private var signInBackend: (any MediaBackend)?
 
     var body: some View {
+        // A Silo account signs in first and brings its profiles with it; there is no public list
+        // of users to pick from, so the sign-in is the whole screen.
+        if server.backend == .silo {
+            LoginView(server: server, addMode: addMode, onCompletion: onCompletion)
+        } else {
+            userList
+        }
+    }
+
+    private var userList: some View {
         screen
             .task {
                 await loadUsers()

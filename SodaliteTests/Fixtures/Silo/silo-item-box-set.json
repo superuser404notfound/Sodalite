@@ -1,0 +1,16 @@
+{
+  "box_set": {
+    "id": "3",
+    "library_id": "12",
+    "title": "Alien Collection",
+    "overview": "The Alien films.",
+    "movie_count": 2,
+    "played_count": 1,
+    "poster_url": "/api/v2/images/collections/3/poster?st=SIGNATURE",
+    "backdrop_url": "https://s3.example.test/alien-backdrop.jpg",
+    "items": [
+      {"content_id": "movie-tmdb-348", "type": "movie", "title": "Alien", "year": 1979, "genres": ["Horror"], "keywords": [], "status": "matched", "tmdb_id": "348"},
+      {"content_id": "movie-tmdb-679", "type": "movie", "title": "Aliens", "year": 1986, "genres": ["Action"], "keywords": [], "status": "matched", "tmdb_id": "679"}
+    ]
+  }
+}

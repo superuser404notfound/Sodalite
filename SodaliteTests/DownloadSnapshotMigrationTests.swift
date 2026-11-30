@@ -292,6 +292,9 @@ struct DownloadSnapshotMigrationTests {
         "isAudioPlaylist", "serverID", "added", "lastEpisodeAdded", "primaryImageAspectRatio", "childCount",
         "localTrailerCount", "specialFeatureCount", "remoteTrailers", "externalIDs", "chapters", "trickplay",
         "albumArtist", "artists", "albumId", "normalizationGain", "albumNormalizationGain",
+        // Added for Silo's play_content_id. New and optional, so no version bump: an older build
+        // ignores the key and a Jellyfin item leaves it out.
+        "playTargetID",
     ]
 
     static let userStateFields: [String] = [

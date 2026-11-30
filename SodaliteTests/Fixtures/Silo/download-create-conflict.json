@@ -1,0 +1,7 @@
+{
+  "type": "https://siloserver.org/docs/api/v2/problems/conflict",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "The managed entry changed; reconcile the registry before a new creation request.",
+  "instance": "urn:silo:request:0ffccbb53dbb60885013a416"
+}

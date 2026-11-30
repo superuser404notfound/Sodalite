@@ -92,6 +92,9 @@ struct HomeRowData: Identifiable, Sendable, Codable {
         if type == .libraryLatest, let libraryID {
             return "libraryLatest:\(libraryID)"
         }
+        if type == .serverSection, let libraryID, let serverID {
+            return HomeRowConfig.serverSectionRowID(owner: serverID, section: libraryID)
+        }
         return type.rawValue
     }
 }

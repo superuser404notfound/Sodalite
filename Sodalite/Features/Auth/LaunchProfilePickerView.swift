@@ -139,6 +139,10 @@ struct LaunchProfilePickerView: View {
             // stranding the user on the picker until they tap the now-active card.
             .onReceive(NotificationCenter.default.publisher(for: .loginDidComplete)) { _ in
                 if context != .launch { onFinished?() }
+                // A Silo sign-in from "Add another profile" ends on this server's picker: back to
+                // it, with the account's profiles on it.
+                navigateToAddProfile = false
+                reloadProfiles()
             }
             .menuPresentation(isPresented: $showServerSwitchSheet, panel: .plain) {
                 ServerSwitchSheet(
@@ -347,6 +351,18 @@ struct LaunchProfilePickerView: View {
     }
 
     private func performSelect(_ user: RememberedUser) {
+        // A Silo profile asks the server for its PIN first, when it has one.
+        if user.isAccountProfile {
+            Task {
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                commitSelect(ready)
+            }
+            return
+        }
+        commitSelect(user)
+    }
+
+    private func commitSelect(_ user: RememberedUser) {
         do {
             // switchToUser drops the image cache itself; filter pages need no wipe, they carry the identity that fetched them.
             try dependencies.switchToUser(user, server: server)

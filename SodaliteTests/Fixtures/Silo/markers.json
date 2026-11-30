@@ -1,0 +1,33 @@
+{
+  "file_id": "3",
+  "intro": {
+    "start_seconds": 5,
+    "end_seconds": 20,
+    "source": "manual",
+    "confidence": 1,
+    "algorithm": "manual:v1",
+    "detected_at": "2026-11-28T18:21:27.298Z"
+  },
+  "credits": {
+    "start_seconds": 70,
+    "end_seconds": 90,
+    "source": "manual",
+    "confidence": 1,
+    "algorithm": "manual:v1",
+    "detected_at": "2026-11-28T18:21:27.298Z"
+  },
+  "recap": {},
+  "preview": {},
+  "marker_segments": [
+    {
+      "kind": "intro",
+      "start_seconds": 5,
+      "end_seconds": 20
+    },
+    {
+      "kind": "credits",
+      "start_seconds": 70,
+      "end_seconds": 90
+    }
+  ]
+}

@@ -382,6 +382,18 @@ struct ProfileSettingsView: View {
     }
 
     private func performSwitch(_ user: RememberedUser, server: JellyfinServer) {
+        // A Silo profile asks the server for its PIN first, when it has one.
+        if user.isAccountProfile {
+            Task {
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                commitSwitch(ready, server: server)
+            }
+            return
+        }
+        commitSwitch(user, server: server)
+    }
+
+    private func commitSwitch(_ user: RememberedUser, server: JellyfinServer) {
         do {
             // switchToUser drops the image cache itself; filter pages need no wipe, they carry the identity that fetched them.
             try dependencies.switchToUser(user, server: server)

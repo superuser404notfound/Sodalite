@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "content_id": "episode-tvdb-296762-1-5",
+      "play_content_id": "episode-tvdb-296762-1-5",
+      "type": "episode",
+      "title": "The You You Are",
+      "series_id": "series-tvdb-296762",
+      "series_title": "Severance",
+      "season_number": 1,
+      "episode_number": 5,
+      "runtime": 57,
+      "duration_seconds": 3420,
+      "position_seconds": 1710,
+      "genres": ["Drama"],
+      "keywords": [],
+      "status": "matched",
+      "release_date": "2022-03-11",
+      "added_at": "2026-01-02T03:04:05.678Z",
+      "rating_imdb": 8.4,
+      "rating_rt_critic": 97,
+      "poster_url": "/api/v2/artwork/stills/w780.f00d.webp?st=SIGNATURE",
+      "poster_thumbhash": "3OcRJYB4d3h/iIeHeEh3eIhw+j3A",
+      "backdrop_url": "https://s3.example.test/backdrops/w1280.beef.webp?X-Amz-Signature=SIGNATURE",
+      "series_poster_url": "/api/v2/artwork/posters/w500.cafe.webp?st=SIGNATURE",
+      "series_backdrop_url": "/api/v2/artwork/backdrops/w1280.babe.webp?st=SIGNATURE",
+      "logo_url": "/api/v2/artwork/logos/w500.d00d.webp?st=SIGNATURE",
+      "tmdb_id": "3253217",
+      "imdb_id": "tt14012070",
+      "tvdb_id": "8745327",
+      "item_source": "in_progress",
+      "user_state": {
+        "played": false,
+        "is_favorite": true,
+        "in_watchlist": false,
+        "not_interested": false
+      },
+      "some_field_from_a_newer_server": {"anything": [1, 2, 3]}
+    },
+    {
+      "content_id": "broken",
+      "type": 7
+    }
+  ],
+  "page": {"has_more": false},
+  "total": 2,
+  "total_exact": true,
+  "window_cursor": "w"
+}

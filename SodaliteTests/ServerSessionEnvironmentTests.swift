@@ -13,7 +13,7 @@ struct ServerSessionEnvironmentTests {
         let http = HTTPClient()
         let live = JellyfinClient(httpClient: http)
         live.baseURL = URL(string: "http://a.lan:8096")
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         registry.apply(
             active: (JellyfinServer(id: "a", name: "A", internalURL: URL(string: "http://a.lan:8096"), externalURL: nil), "u-a"),
             secondaries: [ParticipantCandidate(

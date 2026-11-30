@@ -11,11 +11,32 @@ protocol LibraryBackend: Sendable {
     /// What a library grid's filter menu lists for that grid's own library (Sodalite#252). Only the
     /// query's parent, kinds and recursion count.
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets
+    /// Lists page by position (`BackendCapabilities.offsetPaging`). Without it every reader pages
+    /// forward by cursor, a combined grid and the stats scan included.
+    var pagesByOffset: Bool { get }
+    /// Takes a show off the server's own Next Up and Continue Watching, or puts it back. Only for a
+    /// server that keeps such a list; the device keeps its own either way (`DroppedSeriesStore`).
+    func setSeriesDropped(seriesID: String, dropped: Bool) async throws
+    /// The server's own Home rows that Sodalite has no row of its own for (recommendations,
+    /// "because you watched"). Empty for a server without such a thing.
+    func serverSections() async throws -> [ServerSection]
+    /// One of those rows. Its `total` says how many titles the server holds in it.
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem>
 }
 
 extension LibraryBackend {
+    /// Test doubles and the offset servers page by position.
+    var pagesByOffset: Bool { true }
+
     /// Test doubles that never exercise the Upcoming row answer with nothing.
     func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] { [] }
+
+    /// Jellyfin and Emby have no "hide from Next Up", so a drop sends nothing there.
+    func setSeriesDropped(seriesID: String, dropped: Bool) async throws {}
+
+    func serverSections() async throws -> [ServerSection] { [] }
+
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
 
     /// Test doubles that never open a filter menu list nothing, so the menu shows its fixed groups.
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets { ServerFacets() }

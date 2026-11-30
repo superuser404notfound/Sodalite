@@ -236,6 +236,15 @@ nonisolated struct PersonInfo: Codable, Sendable, Equatable {
         case type = "Type"
         case primaryImageTag = "PrimaryImageTag"
     }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIDString(forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        role = try container.decodeIfPresent(String.self, forKey: .role)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        primaryImageTag = try container.decodeIfPresent(String.self, forKey: .primaryImageTag)
+    }
 }
 
 nonisolated struct StudioInfo: Codable, Sendable, Equatable {
@@ -245,6 +254,28 @@ nonisolated struct StudioInfo: Codable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey {
         case id = "Id"
         case name = "Name"
+    }
+
+    /// Emby 4.10.2 sends a studio's `Id` as a number (`{"Name":"Test Studio","Id":22}`), which
+    /// failed the whole item detail.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIDStringIfPresent(forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// An id Jellyfin sends as a string and Emby sends as a number for its name/id pairs
+    /// (`Studios`, `GenreItems`). Both read as the same string.
+    nonisolated func decodeIDString(forKey key: Key) throws -> String {
+        if let number = try? decode(Int64.self, forKey: key) { return String(number) }
+        return try decode(String.self, forKey: key)
+    }
+
+    nonisolated func decodeIDStringIfPresent(forKey key: Key) throws -> String? {
+        guard contains(key), try !decodeNil(forKey: key) else { return nil }
+        return try decodeIDString(forKey: key)
     }
 }
 

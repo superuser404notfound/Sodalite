@@ -8,6 +8,9 @@ final class DownloadStore {
     let paths: DownloadPaths
     private(set) var activeProfile: ProfileKey?
     private(set) var items: [String: DownloadedItem] = [:]
+    /// Compat profile folders whose finished downloads did not move yet, listed for the native
+    /// profile they are meant for (`DependencyContainer.retryCompatDownloadMoves`).
+    @ObservationIgnored private var compatRedirects: [ProfileKey: [ProfileKey]] = [:]
 
     @ObservationIgnored private let fileManager = FileManager.default
 
@@ -28,17 +31,31 @@ final class DownloadStore {
         return item
     }
 
+    /// Writes into `profile`'s directory, the active profile when nil. A download the server already
+    /// registered is written even when another profile took over meanwhile, so its entry is not lost.
     @discardableResult
-    func create(_ manifest: DownloadManifest, snapshot: DownloadSnapshot) throws -> DownloadedItem {
-        guard let profile = activeProfile else { throw CocoaError(.fileWriteNoPermission) }
+    func create(_ manifest: DownloadManifest, snapshot: DownloadSnapshot, profile: ProfileKey? = nil) throws -> DownloadedItem {
+        guard let profile = profile ?? activeProfile else { throw CocoaError(.fileWriteNoPermission) }
         try ensureRoot()
         let directory = paths.itemDirectory(serverID: profile.serverID, userID: profile.userID, itemID: manifest.itemID)
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONEncoder().encode(snapshot).write(to: directory.appendingPathComponent(DownloadPaths.snapshotName), options: .atomic)
         try write(manifest, to: directory)
         let item = DownloadedItem(manifest: manifest, snapshot: snapshot, directory: directory)
-        items[manifest.itemID] = item
+        if profile == activeProfile { items[manifest.itemID] = item }
         return item
+    }
+
+    /// The one rewrite a server-managed download's snapshot gets, once its file is prepared. By path,
+    /// like `updateManifest`.
+    func replaceSnapshot(serverID: String, userID: String, itemID: String, with snapshot: DownloadSnapshot) throws {
+        let dir = paths.itemDirectory(serverID: serverID, userID: userID, itemID: itemID)
+        guard fileManager.fileExists(atPath: dir.appendingPathComponent(DownloadPaths.manifestName).path) else { return }
+        try JSONEncoder().encode(snapshot).write(to: dir.appendingPathComponent(DownloadPaths.snapshotName), options: .atomic)
+        if activeProfile?.serverID == serverID, activeProfile?.userID == userID, var item = items[itemID] {
+            item.snapshot = snapshot
+            items[itemID] = item
+        }
     }
 
     func update(itemID: String, _ mutate: (inout DownloadManifest) -> Void) throws {
@@ -46,6 +63,98 @@ final class DownloadStore {
         mutate(&item.manifest)
         try write(item.manifest, to: item.directory)
         items[itemID] = item
+    }
+
+    /// The profile folders under a server, by folder name.
+    func profileIDs(serverID: String) -> [String] {
+        children(of: paths.serverDirectory(serverID: serverID)).map(\.lastPathComponent)
+    }
+
+    /// What one compat profile's move left in its folder.
+    struct CompatAdoption: Equatable, Sendable {
+        var unfinished: [String] = []
+        /// Finished downloads that stayed: the move failed, or the target already held the item.
+        var kept: [String] = []
+    }
+
+    /// Moves a compat profile's finished downloads to the native server it became (spec 5.8): under
+    /// `profileID`, or with nil into a holding folder under the server that no profile lists. They
+    /// keep playing offline. Their item ids are the compat layer's, which the native API does not
+    /// know, so the compat server stays their origin: with no session for it, the progress sync and
+    /// the server recheck skip them.
+    @discardableResult
+    func adoptCompatDownloads(from old: ProfileKey, toServer serverID: String, profileID: String?) -> CompatAdoption {
+        let source = paths.profileDirectory(serverID: old.serverID, userID: old.userID)
+        let targetRoot = profileID.map { paths.profileDirectory(serverID: serverID, userID: $0) }
+            ?? paths.compatHoldingDirectory(serverID: serverID, compatUserID: old.userID)
+        var result = CompatAdoption()
+        for child in children(of: source) {
+            let itemID = child.lastPathComponent
+            guard var manifest = manifest(serverID: old.serverID, userID: old.userID, itemID: itemID) else { continue }
+            guard manifest.state == .complete || manifest.state == .missingOnServer else {
+                result.unfinished.append(manifest.itemID)
+                continue
+            }
+            let target = targetRoot.appendingPathComponent(DownloadPaths.component(manifest.itemID), isDirectory: true)
+            guard !fileManager.fileExists(atPath: target.path) else {
+                result.kept.append(manifest.itemID)
+                continue
+            }
+            do {
+                try fileManager.createDirectory(at: targetRoot, withIntermediateDirectories: true)
+                try fileManager.moveItem(at: child, to: target)
+            } catch {
+                result.kept.append(manifest.itemID)
+                LogTap.shared.note("[downloads] \(manifest.itemID) could not move off the compat layer: \(Self.describe(error))")
+                continue
+            }
+            if manifest.originServerID == nil {
+                manifest.originServerID = old.serverID
+                manifest.originUserID = old.userID
+            }
+            manifest.compatMoveNotice = true
+            try? write(manifest, to: target)
+        }
+        if let active = activeProfile, active.serverID == serverID { items = loadItems(of: active) }
+        return result
+    }
+
+    /// After the move: unfinished downloads go, and the compat server's folder goes once nothing
+    /// finished is left in it.
+    func discardCompatLeftovers(compatServerID: String, adoptions: [String: CompatAdoption]) {
+        for (userID, adoption) in adoptions {
+            for itemID in adoption.unfinished {
+                try? removeIfPresent(paths.itemDirectory(serverID: compatServerID, userID: userID, itemID: itemID))
+            }
+        }
+        if adoptions.values.allSatisfy({ $0.kept.isEmpty }) {
+            try? removeIfPresent(paths.serverDirectory(serverID: compatServerID))
+        }
+    }
+
+    @discardableResult
+    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> CompatAdoption {
+        adoptCompatDownloads(from: old, toServer: new.serverID, profileID: new.userID)
+    }
+
+    func setCompatRedirects(_ redirects: [ProfileKey: [ProfileKey]]) {
+        guard redirects != compatRedirects else { return }
+        compatRedirects = redirects
+        if let active = activeProfile { items = loadItems(of: active) }
+    }
+
+    /// A compat profile folder whose finished downloads all moved: what is left is unfinished.
+    /// The compat server's folder goes with its last profile.
+    func discardCompatProfile(_ old: ProfileKey) {
+        try? removeIfPresent(paths.profileDirectory(serverID: old.serverID, userID: old.userID))
+        let server = paths.serverDirectory(serverID: old.serverID)
+        if children(of: server).isEmpty { try? removeIfPresent(server) }
+    }
+
+    /// The row has said it once.
+    func acknowledgeCompatMoveNotice(itemID: String) {
+        guard items[itemID]?.manifest.compatMoveNotice != nil else { return }
+        try? update(itemID: itemID) { $0.compatMoveNotice = nil }
     }
 
     /// The manifest of any profile's item, read from disk. Background session events arrive for
@@ -159,22 +268,34 @@ final class DownloadStore {
 
     private func loadItems(of profile: ProfileKey) -> [String: DownloadedItem] {
         let dir = paths.profileDirectory(serverID: profile.serverID, userID: profile.userID)
-        guard let children = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [:] }
         var result: [String: DownloadedItem] = [:]
-        for child in children {
+        // Waiting compat folders first, so the profile's own copy of an item wins.
+        let waiting = (compatRedirects[profile] ?? []).flatMap { compat in
+            children(of: paths.profileDirectory(serverID: compat.serverID, userID: compat.userID)).map { ($0, Optional(compat)) }
+        }
+        for (child, compat) in waiting + children(of: dir).map({ ($0, ProfileKey?.none) }) {
             // A directory holding neither file is not a download (a stray folder, a half-made one).
             guard let manifestData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.manifestName)),
                   let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName))
             else { continue }
             // Files that do not decode leave the download out of the list while its bytes still
             // count as used, so the log has to say which one and why.
-            let manifest: DownloadManifest
+            var manifest: DownloadManifest
             let snapshot: DownloadSnapshot
             do {
                 manifest = try JSONDecoder().decode(DownloadManifest.self, from: manifestData)
             } catch {
                 LogTap.shared.note("[downloads] manifest of \(child.lastPathComponent) unreadable: \(Self.describe(error))")
                 continue
+            }
+            if let compat {
+                // Only finished ones are waiting to move, and they belong to the compat server: the
+                // native API does not know their ids, so nothing syncs them.
+                guard manifest.state == .complete || manifest.state == .missingOnServer else { continue }
+                if manifest.originServerID == nil {
+                    manifest.originServerID = compat.serverID
+                    manifest.originUserID = compat.userID
+                }
             }
             do {
                 snapshot = try JSONDecoder().decode(DownloadSnapshot.self, from: snapshotData)

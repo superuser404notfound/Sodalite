@@ -53,11 +53,14 @@ final class ServerDiscoveryViewModel {
         pendingTrust = nil
         defer { isConnecting = false }
 
-        let result = await discoveryService.discoverServer(input: discovered.address.absoluteString)
+        // The scan already knows which backend advertised the row.
+        let result = await discoveryService.discoverServer(
+            input: discovered.address.absoluteString, backend: discovered.backend)
         switch result {
         case .success(let url, let info):
             // Found on the local network: pin to the internal slot regardless of hostname shape.
-            return JellyfinServer(id: info.id, name: info.serverName, internalURL: url, externalURL: nil, version: info.version, kind: info.kind)
+            return JellyfinServer(id: info.id, name: info.serverName, internalURL: url, externalURL: nil,
+                                  version: info.version, kind: info.kind, backend: info.backend)
         case .failure(.certificateUntrusted(let host, let fingerprint)):
             pendingServer = discovered
             pendingTrust = CertificateTrustPrompt.pending(host: host, fingerprint: fingerprint, trustStore: trustStore)

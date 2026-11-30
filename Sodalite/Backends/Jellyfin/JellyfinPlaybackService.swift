@@ -238,7 +238,7 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         }
     }
 
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         let found: [RemoteSubtitleInfo] = try await client.request(
             endpoint: JellyfinEndpoint.remoteSearchSubtitles(itemID: itemID, language: language),
             responseType: [RemoteSubtitleInfo].self
@@ -246,10 +246,11 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         return found.map(RemoteSubtitleCandidate.init)
     }
 
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? {
         try await client.request(
-            endpoint: JellyfinEndpoint.downloadRemoteSubtitle(itemID: itemID, subtitleID: subtitleID)
+            endpoint: JellyfinEndpoint.downloadRemoteSubtitle(itemID: itemID, subtitleID: candidate.id)
         )
+        return nil
     }
 
     func deleteSubtitle(itemID: String, index: Int) async throws {
@@ -330,7 +331,7 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
     }
 
     func transcodeURL(for source: OfferedSource) -> URL? {
-        JellyfinPlaybackRoute.offeredTranscodePath(source.recipe.transcodePath).flatMap { transcodeURL(relativePath: $0) }
+        JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self)
     }
 
     func awaitRouteProof() async throws {

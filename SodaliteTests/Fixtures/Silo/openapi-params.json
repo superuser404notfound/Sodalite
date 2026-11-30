@@ -1,0 +1,660 @@
+{
+  "addFavorite": {
+    "body": [],
+    "method": "PUT",
+    "path": "favorites/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "clearResumePosition": {
+    "body": [],
+    "method": "DELETE",
+    "path": "progress/{media_item_id}/position",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "createDownloads": {
+    "body": [
+      "batch_id",
+      "caps",
+      "content_id",
+      "episode_id",
+      "expected_download_id",
+      "expected_entries",
+      "expected_revision",
+      "media_file_id",
+      "quality",
+      "season_number",
+      "series"
+    ],
+    "method": "POST",
+    "path": "downloads",
+    "query": [
+      "cursor",
+      "limit"
+    ],
+    "requiredBody": [
+      "content_id"
+    ],
+    "requiredQuery": []
+  },
+  "createThemeSongPlayback": {
+    "body": [
+      "accepted_formats"
+    ],
+    "method": "POST",
+    "path": "catalog/items/{id}/themes/{theme_id}/playback",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteDownload": {
+    "body": [],
+    "method": "DELETE",
+    "path": "downloads/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteFavorite": {
+    "body": [],
+    "method": "DELETE",
+    "path": "favorites/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteRating": {
+    "body": [],
+    "method": "DELETE",
+    "path": "ratings/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteStoredSubtitle": {
+    "body": [],
+    "method": "DELETE",
+    "path": "subtitles/stored/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "dismissHomeItem": {
+    "body": [
+      "progress_updated_at",
+      "series_id"
+    ],
+    "method": "PUT",
+    "path": "home/dismissals/{surface}/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "downloadFile": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/file",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "downloadSubtitle": {
+    "body": [
+      "hearing_impaired",
+      "language",
+      "media_file_id",
+      "provider",
+      "release_name",
+      "score",
+      "subtitle_id"
+    ],
+    "method": "POST",
+    "path": "subtitles/download",
+    "query": [],
+    "requiredBody": [
+      "hearing_impaired",
+      "language",
+      "media_file_id",
+      "provider",
+      "release_name",
+      "score",
+      "subtitle_id"
+    ],
+    "requiredQuery": []
+  },
+  "getCalendar": {
+    "body": [],
+    "method": "GET",
+    "path": "calendar",
+    "query": [
+      "end",
+      "filter",
+      "library_id",
+      "start",
+      "timezone"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "end",
+      "start"
+    ]
+  },
+  "getCatalogBoxSet": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/box-sets/{id}",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "library_id"
+    ]
+  },
+  "getCatalogFilters": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/filters",
+    "query": [
+      "collection_id",
+      "library_id",
+      "library_ids",
+      "person_id",
+      "scope",
+      "section_id",
+      "skip_technical",
+      "source",
+      "type"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getCatalogItem": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getCatalogItemBoxSet": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}/box-set",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getCatalogSearchCapabilities": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/search/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadArtwork": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/artwork/{kind}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadCapability": {
+    "body": [],
+    "method": "GET",
+    "path": "capabilities/downloads",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadManifest": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/manifest",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadSubtitle": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/subtitles/{ref}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getItemMarkers": {
+    "body": [],
+    "method": "GET",
+    "path": "markers/items/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getPlaybackCapabilities": {
+    "body": [],
+    "method": "GET",
+    "path": "playback/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getThemeSongsCapability": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/themes/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getViewerSubtitleMetadata": {
+    "body": [],
+    "method": "GET",
+    "path": "subtitles/stored/{id}/metadata",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getWatchState": {
+    "body": [],
+    "method": "GET",
+    "path": "watch/{id}",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getWatchTrickplay": {
+    "body": [],
+    "method": "GET",
+    "path": "watch/{id}/trickplay",
+    "query": [
+      "file_id"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "file_id"
+    ]
+  },
+  "listCatalogItemEpisodes": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/items/{id}/episodes",
+    "query": [
+      "backdrop_width",
+      "file_id",
+      "image_size",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listCatalogItems": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog",
+    "query": [
+      "backdrop_width",
+      "collection_id",
+      "content_rating",
+      "cursor",
+      "genre",
+      "group",
+      "groups",
+      "image_size",
+      "library_id",
+      "limit",
+      "logo_width",
+      "match",
+      "name_prefix",
+      "person_id",
+      "photo_width",
+      "poster_width",
+      "q",
+      "query_limit",
+      "scope",
+      "section_id",
+      "seek",
+      "skip_total",
+      "sort",
+      "source",
+      "status",
+      "still_width",
+      "type",
+      "year_max",
+      "year_min"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listDownloads": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads",
+    "query": [
+      "cursor",
+      "limit"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listHomeSections": {
+    "body": [],
+    "method": "GET",
+    "path": "home/sections",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "item_limit",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listPeople": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/people",
+    "query": [
+      "limit",
+      "media_scope",
+      "q"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listSeriesSeasons": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/series/{id}/seasons",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "include_artwork",
+      "library_id",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listSimilar": {
+    "body": [],
+    "method": "GET",
+    "path": "recommendations/similar/{item_id}",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "limit",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listStoredSubtitles": {
+    "body": [],
+    "method": "GET",
+    "path": "subtitles/{media_file_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listUserLibraries": {
+    "body": [],
+    "method": "GET",
+    "path": "user/libraries",
+    "query": [
+      "include_hidden"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "markWatched": {
+    "body": [],
+    "method": "POST",
+    "path": "watched/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "prepareDownloadAgain": {
+    "body": [],
+    "method": "POST",
+    "path": "downloads/{id}/prepare",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "queryCatalogItems": {
+    "body": [
+      "collection_id",
+      "cursor",
+      "group",
+      "groups",
+      "library_id",
+      "limit",
+      "match",
+      "name_prefix",
+      "order",
+      "person_id",
+      "q",
+      "query_limit",
+      "scope",
+      "section_id",
+      "seek",
+      "skip_total",
+      "sort",
+      "source",
+      "type"
+    ],
+    "method": "POST",
+    "path": "catalog/query",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "reportDownloadStatus": {
+    "body": [
+      "revision",
+      "status",
+      "updated_at"
+    ],
+    "method": "PATCH",
+    "path": "downloads/{id}",
+    "query": [],
+    "requiredBody": [
+      "revision",
+      "status",
+      "updated_at"
+    ],
+    "requiredQuery": []
+  },
+  "searchSubtitles": {
+    "body": [
+      "languages",
+      "media_file_id"
+    ],
+    "method": "POST",
+    "path": "subtitles/search",
+    "query": [],
+    "requiredBody": [
+      "languages",
+      "media_file_id"
+    ],
+    "requiredQuery": []
+  },
+  "setRating": {
+    "body": [
+      "rating"
+    ],
+    "method": "PUT",
+    "path": "ratings/{item_id}",
+    "query": [],
+    "requiredBody": [
+      "rating"
+    ],
+    "requiredQuery": []
+  },
+  "startPlayback": {
+    "body": [
+      "allow_alternate_versions",
+      "audio_track_id",
+      "audio_track_index",
+      "bandwidth_cap_kbps",
+      "bandwidth_estimate_kbps",
+      "bandwidth_estimate_source",
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "learned_limit",
+      "media_transport",
+      "metered",
+      "observed_throughput_kbps",
+      "playback_attempt_id",
+      "profile_id",
+      "progress_persistence",
+      "protocol_version",
+      "quality_preference",
+      "start_position",
+      "subtitle_fidelity_preference",
+      "subtitle_track_id",
+      "subtitle_track_index"
+    ],
+    "method": "POST",
+    "path": "playback/start",
+    "query": [],
+    "requiredBody": [
+      "client_capabilities",
+      "client_features",
+      "client_playback_context",
+      "file_id",
+      "installation_id",
+      "playback_attempt_id",
+      "profile_id",
+      "protocol_version",
+      "quality_preference",
+      "subtitle_fidelity_preference"
+    ],
+    "requiredQuery": []
+  },
+  "stopPlayback": {
+    "body": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence",
+      "stop_id"
+    ],
+    "method": "DELETE",
+    "path": "playback/{session_id}",
+    "query": [],
+    "requiredBody": [
+      "installation_id",
+      "stop_id"
+    ],
+    "requiredQuery": []
+  },
+  "syncProgress": {
+    "body": [
+      "items"
+    ],
+    "method": "POST",
+    "path": "sync/progress",
+    "query": [],
+    "requiredBody": [
+      "items"
+    ],
+    "requiredQuery": []
+  },
+  "undismissHomeItem": {
+    "body": [],
+    "method": "DELETE",
+    "path": "home/dismissals/{surface}/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "unmarkWatched": {
+    "body": [],
+    "method": "DELETE",
+    "path": "watched/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "updatePlaybackProgress": {
+    "body": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence"
+    ],
+    "method": "POST",
+    "path": "playback/{session_id}/progress",
+    "query": [],
+    "requiredBody": [
+      "installation_id",
+      "is_paused",
+      "position",
+      "sequence"
+    ],
+    "requiredQuery": []
+  }
+}

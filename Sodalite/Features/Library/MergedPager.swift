@@ -123,11 +123,53 @@ extension MergedPager {
     static func sources(from homeSources: [HomeSource], query: (HomeSource) -> MediaQuery?) -> [Source] {
         homeSources.compactMap { source in
             guard let query = query(source) else { return nil }
+            guard source.pagesByOffset else { return cursorSource(source, query: query) }
             return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
                 var request = query
                 request.page = .offset(start: start, limit: limit)
                 return try await source.libraryService.getItems(userID: source.userID, query: request)
             }
+        }
+    }
+
+    /// A server without offsets is asked by cursor. Each page that lands records the cursor of the
+    /// start right after it, so a start answers the same page however often it is asked (a retry,
+    /// a reload). A start no landed page led to is refused rather than guessed: two pages asked at
+    /// once would otherwise both follow the newest cursor (final review F7). A page that named no
+    /// cursor was the last one.
+    private static func cursorSource(_ source: HomeSource, query: MediaQuery) -> Source {
+        let carry = CursorCarry()
+        return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
+            var request = query
+            if start == 0 {
+                request.page = .cursor(nil, limit: limit)
+            } else if let cursor = carry.cursors[start] {
+                request.page = .cursor(cursor, limit: limit)
+            } else if carry.ends.contains(start) {
+                return Page(items: [], total: nil)
+            } else {
+                throw CursorCarry.UnknownStart(start: start)
+            }
+            let page = try await source.libraryService.getItems(userID: source.userID, query: request)
+            let after = start + page.items.count
+            if let next = page.nextCursor, !page.items.isEmpty {
+                carry.cursors[after] = next
+            } else {
+                carry.ends.insert(after)
+            }
+            return page
+        }
+    }
+
+    @MainActor
+    private final class CursorCarry {
+        /// The cursor that answers each start past 0.
+        var cursors: [Int: String] = [:]
+        /// Starts past the last page.
+        var ends = Set<Int>()
+
+        struct UnknownStart: LocalizedError {
+            let start: Int
         }
     }
 }

@@ -64,7 +64,7 @@ struct SessionRestorer {
 
             guard let target else { return .discovery }
             // Point the client at the known host so the picker's avatar fetches + any LoginView hit the right server (token unrecoverable here, host URL is enough). Route-aware so a dual-slot server lands on its last-known route, not the internal slot.
-            env.setClientBaseURL(env.preferredURL(for: target), kind: target.kind)
+            env.setClientBaseURL(env.preferredURL(for: target), server: target)
             return .picker(server: target, syncSeerr: false)
         }
 
@@ -84,6 +84,12 @@ struct SessionRestorer {
             return .picker(server: server, syncSeerr: false)
         }
 
+        // A Silo PIN profile asks its PIN on every launch too; its stored proof alone never enters
+        // it (review I1). The picker asks and then enters.
+        if rememberedForActive?.asksServerPIN == true {
+            return .picker(server: server, syncSeerr: true)
+        }
+
         // The avatar is optional (no custom avatar = initials). Re-stamping the canonical key from the remembered blob also covers JellySeeTV migrations predating the activeUserImageTag entry.
         let imageTag: String? = {
             guard let rememberedForActive else { return env.loadActiveUserImageTag() }
@@ -96,7 +102,9 @@ struct SessionRestorer {
             name: userName,
             serverID: server.id,
             hasPassword: nil,
-            avatar: imageTag.map { .user(id: userID, tag: $0) },
+            // An account profile's avatar is an address, not a Jellyfin tag.
+            avatar: imageTag.flatMap { rememberedForActive?.renamed(userName, imageTag: $0).avatar }
+                ?? imageTag.map { .user(id: userID, tag: $0) },
             permissions: nil
         )
 
@@ -136,6 +144,8 @@ struct SessionRestorer {
            let defaultID = pinnedDefaultID,
            let target = remembered.first(where: { $0.id == defaultID }) {
             if target.id != userID {
+                // A Silo PIN profile asks its PIN when it is entered, which only the picker does.
+                guard !target.asksServerPIN else { return .picker(server: server, syncSeerr: true) }
                 try? env.switchToUser(target, server: server)
             }
             let user = UserProfile(

@@ -31,6 +31,12 @@ extension DependencyContainer {
         return profileSettings.hasValues(key) ? key.storageScope : serverID
     }
 
+    /// A compat profile's settings onto the native profile it became (spec 5.8). The registry
+    /// publishes them through its edit hook, so CloudSync uploads the new profile's records.
+    func carryProfileSettings(from old: ProfileKey, to new: ProfileKey) {
+        profileSettings.carrySettings(from: old, to: new, libraryID: SiloCompatMove.nativeLibraryID(fromCompat:))
+    }
+
     /// nil for a profile this device holds no values for, so a queued save of it is dropped.
     func collectProfilePayload(_ kind: ProfileRecordKind, key: ProfileKey, stamp: Date) -> ProfileSyncPayload? {
         guard profileSettings.hasValues(key) else { return nil }

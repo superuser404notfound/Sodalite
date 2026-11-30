@@ -190,6 +190,39 @@ final class ProfileSettingsRegistry {
         for key in gone { cache[key] = nil }
     }
 
+    // MARK: Carry-over
+
+    /// A profile that moved to another key (Silo's compat layer to its native API, spec 5.8) keeps
+    /// its settings. Kinds the new key already holds as its own (a cloud record from a device that
+    /// moved first, an edit) stay; the rest are copied and published, because they are this person's
+    /// real settings and no longer a copy. `libraryID` turns an old library id into the new one.
+    func carrySettings(from old: ProfileKey, to new: ProfileKey, libraryID: (String) -> String?) {
+        guard hasValues(old), old != new else { return }
+        let own = Set(ProfileRecordKind.allCases.filter { hasValues(new) && !isProvisional(new, $0) })
+        let source = instance(for: old)
+        let target = instance(for: new)
+        seeding = true
+        if !own.contains(.playback) {
+            ProfilePlaybackPayload(collecting: source.playback, stamp: .distantPast).apply(to: target.playback)
+        }
+        if !own.contains(.appearance) {
+            ProfileAppearancePayload(collecting: source.appearance, stamp: .distantPast).apply(to: target.appearance)
+        }
+        if !own.contains(.home) {
+            let home = SiloCompatMove.carriedHome(ProfileHomeStore.collect(scope: old.storageScope, stamp: .distantPast),
+                                                  from: old, to: new, libraryID: libraryID)
+            ProfileHomeStore.apply(home, scope: new.storageScope)
+        }
+        seeding = false
+        addKnown(new)
+        for kind in ProfileRecordKind.allCases where !own.contains(kind) {
+            defaults.set(false, forKey: Keys.provisional(new, kind))
+            defaults.removeObject(forKey: Keys.migrationSeed(new, kind))
+            onLocalEdit?(new, kind)
+        }
+        LogTap.shared.note("[ProfileSettings] carried \(old.fingerprint) to \(new.fingerprint), kept \(own.count) kind(s) of its own")
+    }
+
     // MARK: Reset
 
     /// The caller has already removed the persistent domain; this drops what is held in memory, or

@@ -193,23 +193,26 @@ struct DownloadActionButton: View {
         if let manager = dependencies.downloadManager {
             let downloaded = dependencies.downloadStore.item(item.id)
             let state = DownloadButtonState.from(downloaded, liveProgress: manager.liveProgress[item.id])
-            GlassActionButton(
-                title: LocalizedStringKey(state.titleKey),
-                systemImage: state.systemImage,
-                progressFraction: state.progressFraction
-            ) {
-                switch state {
-                case .available: target = .item(item, sourceID: sourceID)
-                case .paused:
-                    manager.resume(itemID: item.id)
-                    dependencies.beginDownloadActivity()
-                default: showsMenu = true
+            // A server with downloads off offers none; one already on the device is still managed here.
+            if state != .available || dependencies.downloadAvailability(serverID: item.serverID).showsAction {
+                GlassActionButton(
+                    title: LocalizedStringKey(state.titleKey),
+                    systemImage: state.systemImage,
+                    progressFraction: state.progressFraction
+                ) {
+                    switch state {
+                    case .available: target = .item(item, sourceID: sourceID)
+                    case .paused:
+                        manager.resume(itemID: item.id)
+                        dependencies.beginDownloadActivity()
+                    default: showsMenu = true
+                    }
                 }
-            }
-            .confirmationDialog("", isPresented: $showsMenu, titleVisibility: .hidden) {
-                DownloadMenuActions(itemID: item.id, state: state, manager: manager)
-            } message: {
-                if let failure = downloaded?.manifest.failure, state == .failed { Text(failure.message) }
+                .confirmationDialog("", isPresented: $showsMenu, titleVisibility: .hidden) {
+                    DownloadMenuActions(itemID: item.id, state: state, manager: manager)
+                } message: {
+                    if let failure = downloaded?.manifest.failure, state == .failed { Text(failure.message) }
+                }
             }
         }
     }
@@ -243,7 +246,8 @@ struct DownloadPrimaryAction {
                 manager.retry(itemID: itemID)
                 dependencies.beginDownloadActivity()
             }
-        case .available, .downloaded:
+        // The server is making the file; cancelling is all there is to do meanwhile.
+        case .available, .preparing, .downloaded:
             return nil
         }
     }

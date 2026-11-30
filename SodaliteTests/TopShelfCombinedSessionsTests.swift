@@ -77,7 +77,7 @@ struct TopShelfCombinedSessionsTests {
     @Test func theRegistryMirrorsItsSecondaries() {
         let http = HTTPClient()
         let live = JellyfinClient(httpClient: http)
-        let registry = ServerSessionRegistry(activeClient: live, httpClient: http)
+        let registry = ServerSessionRegistry(activeBackend: JellyfinBackend(client: live), httpClient: http)
         #expect(registry.shelfParticipants == nil)
 
         var fired = 0

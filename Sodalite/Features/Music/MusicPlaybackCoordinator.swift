@@ -21,7 +21,10 @@ import AetherEngine
 final class MusicPlaybackCoordinator {
     // Non-private because the +NowPlaying extension (separate file) accesses them.
     let engine: AetherEngine
-    private let playbackService: MediaPlaybackBackend
+    /// The active server's service, asked at each use: the live backend can be rebuilt for a
+    /// server of another kind, and a service taken once would keep talking to the old one.
+    private let playbackServiceProvider: () -> MediaPlaybackBackend
+    var playbackService: MediaPlaybackBackend { playbackServiceProvider() }
     let imageService: ArtworkService
     private let userIDProvider: () -> String?
     /// A track from another server in a combined setup is streamed from, and reported to, its own
@@ -106,8 +109,20 @@ final class MusicPlaybackCoordinator {
     /// Minimum spacing between fire-and-forget progress reports.
     private static let progressReportInterval: TimeInterval = 10
 
+    convenience init(engine: AetherEngine,
+                     playbackService: MediaPlaybackBackend,
+                     imageService: ArtworkService,
+                     userIDProvider: @escaping () -> String?,
+                     secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
+                     isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
+                     bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
+        self.init(engine: engine, playbackServiceProvider: { playbackService }, imageService: imageService,
+                  userIDProvider: userIDProvider, secondaryRoute: secondaryRoute, isRoutable: isRoutable,
+                  bindActiveReporter: bindActiveReporter)
+    }
+
     init(engine: AetherEngine,
-         playbackService: MediaPlaybackBackend,
+         playbackServiceProvider: @escaping () -> MediaPlaybackBackend,
          imageService: ArtworkService,
          userIDProvider: @escaping () -> String?,
          secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
@@ -115,8 +130,12 @@ final class MusicPlaybackCoordinator {
          bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
         self.engine = engine
         self.isRoutable = isRoutable
-        self.bindActiveReporter = bindActiveReporter ?? { [playbackService] in { playbackService } }
-        self.playbackService = playbackService
+        // The service is taken when a track binds, so its reports stay with that session (LTM-201).
+        self.bindActiveReporter = bindActiveReporter ?? { [playbackServiceProvider] in
+            let service = playbackServiceProvider()
+            return { service }
+        }
+        self.playbackServiceProvider = playbackServiceProvider
         self.imageService = imageService
         self.userIDProvider = userIDProvider
         self.secondaryRoute = secondaryRoute

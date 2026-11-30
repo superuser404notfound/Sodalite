@@ -350,6 +350,7 @@ extension HomeViewModel {
                 hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .playlists:
+                guard source.offersPlaylists else { return nil }
                 // Over-fetch: audio playlists are dropped below, and Jellyfin has no server-side
                 // filter for them that is reliable across versions (MediaType on a Playlist is a
                 // computed property, so `MediaTypes=` cannot be counted on).
@@ -385,6 +386,14 @@ extension HomeViewModel {
                 items = Array(folded.prefix(16))
                 hasMore = latest.count >= 24 || folded.count > items.count
 
+            case .serverSection:
+                // Only the server that offered it answers, and only while it still lists the section.
+                guard let sectionID = config.serverSectionID, config.serverSectionOwner == source.serverID else { return nil }
+                let response = try await source.libraryService.serverSectionItems(id: sectionID, limit: 16)
+                items = response.items
+                // No grid to open: a section is the server's list, not a query Sodalite can repeat.
+                hasMore = false
+
             case .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists:
                 return nil
             }
@@ -392,8 +401,8 @@ extension HomeViewModel {
             return HomeRowData(
                 type: type,
                 items: items,
-                libraryID: config.libraryID,
-                libraryName: config.libraryName,
+                libraryID: type == .serverSection ? config.serverSectionID : config.libraryID,
+                libraryName: type == .serverSection ? config.serverSectionTitle : config.libraryName,
                 serverID: source.serverID,
                 collectionType: config.collectionType,
                 hasMore: hasMore

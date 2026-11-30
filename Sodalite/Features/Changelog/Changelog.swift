@@ -16,6 +16,18 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.silo.title",
+                    "changelog.1_2_0.silo.body",
+                    icon: "externaldrive.connected.to.line.below"
+                ),
+                ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.siloMove.title",
+                    "changelog.1_2_0.siloMove.body",
+                    icon: "arrow.right.circle"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.headphones.title",
                     "changelog.1_2_0.headphones.body",
                     icon: "headphones"
@@ -109,6 +121,12 @@ enum Changelog {
                     "changelog.1_2_0.transcodeGate.title",
                     "changelog.1_2_0.transcodeGate.body",
                     icon: "checkmark.shield"
+                ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.resumeGate.title",
+                    "changelog.1_2_0.resumeGate.body",
+                    icon: "arrow.down.circle"
                 ),
             ]
         ),

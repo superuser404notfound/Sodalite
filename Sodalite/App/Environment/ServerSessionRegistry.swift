@@ -1,12 +1,13 @@
 import Foundation
 import Observation
 
-/// Every Jellyfin session the app holds at once: the active one plus, in a combined Home, up to
+/// Every server session the app holds at once: the active one plus, in a combined Home, up to
 /// four more (Sodalite#85). Mode off leaves `participants == [active]`.
 @MainActor
 @Observable
 final class ServerSessionRegistry {
-    let active: ServerSession
+    /// Replaced only when the live backend is rebuilt for another kind of server (`replaceActive`).
+    private(set) var active: ServerSession
     private(set) var participants: [ServerSession]
     private(set) var participantsRevision: UInt64 = 0
     /// Bumped when a secondary moves to another address, which can turn an unreachable server into a
@@ -25,34 +26,27 @@ final class ServerSessionRegistry {
     /// Real transport: a secondary built from here on waits for its LAN address to prove itself
     /// before it sends its token (audit NET-201).
     @ObservationIgnored var verifiesServerIdentity = false
+    /// Finishes a secondary the registry just built: the container hands an account session its
+    /// profile and refresh token here, and listens for the tokens it renews.
+    @ObservationIgnored var configureSecondary: ((ServerSession) -> Void)?
 
-    init(
-        activeClient: JellyfinClient,
-        httpClient: HTTPClientProtocol,
-        libraryService: LibraryBackend? = nil,
-        itemService: ItemsBackend? = nil,
-        playbackService: MediaPlaybackBackend? = nil,
-        liveTvService: LiveTVBackend? = nil,
-        musicService: MusicBackend? = nil,
-        authService: AuthBackend? = nil
-    ) {
+    init(activeBackend: any MediaBackend, httpClient: HTTPClientProtocol) {
         self.httpClient = httpClient
-        let active = ServerSession(
-            backend: JellyfinBackend(
-                client: activeClient,
-                library: libraryService,
-                items: itemService,
-                playback: playbackService,
-                liveTV: liveTvService,
-                music: musicService,
-                auth: authService
-            ),
-            isActive: true,
-            server: nil,
-            userID: ""
-        )
+        let active = ServerSession(backend: activeBackend, isActive: true, server: nil, userID: "")
         self.active = active
         self.participants = [active]
+    }
+
+    /// The live backend was rebuilt for a server of another kind. The active session is rebuilt
+    /// around it, with the identity it had, so `active.backend` is always the live one.
+    func replaceActive(with backend: any MediaBackend) {
+        guard backend !== active.backend else { return }
+        let replacement = ServerSession(backend: backend, isActive: true, server: active.server, userID: active.userID)
+        active = replacement
+        participants = [replacement] + participants.filter { !$0.isActive }
+        // The signature may read the same, but every reader of the old session must let go of it.
+        lastSignature = []
+        noteParticipantsChanged()
     }
 
     func apply(
@@ -69,13 +63,12 @@ final class ServerSessionRegistry {
                existing.session.server == candidate.server {
                 next[candidate.server.id] = existing
             } else {
-                next[candidate.server.id] = (
-                    ServerSession.secondary(
-                        candidate, baseURL: baseURL(candidate.server), httpClient: httpClient,
-                        routeGate: verifiesServerIdentity ? RouteGate(isEnforced: true) : nil
-                    ),
-                    candidate.credential
+                let session = ServerSession.secondary(
+                    candidate, baseURL: baseURL(candidate.server), httpClient: httpClient,
+                    routeGate: verifiesServerIdentity ? RouteGate(isEnforced: true) : nil
                 )
+                configureSecondary?(session)
+                next[candidate.server.id] = (session, candidate.credential)
             }
         }
         secondaries = next
@@ -91,6 +84,15 @@ final class ServerSessionRegistry {
         LogTap.shared.note("[sessions] secondary \(serverID.prefix(8)) refused its token, left out until it signs in again")
         secondaries[serverID] = nil
         participants.removeAll { !$0.isActive && $0.server?.id == serverID }
+        noteParticipantsChanged()
+    }
+
+    /// A secondary's account renewed its token: the session keeps its connection, and the next
+    /// `apply` with the same profile sees the credential it already holds.
+    func adoptRefreshedToken(_ token: String, serverID: String) {
+        guard let existing = secondaries[serverID] else { return }
+        secondaries[serverID] = (existing.session,
+                                 SessionCredential(userID: existing.credential.userID, token: token))
         noteParticipantsChanged()
     }
 
@@ -114,8 +116,8 @@ final class ServerSessionRegistry {
     func secondary(serverID: String) -> ServerSession? { secondaries[serverID]?.session }
 
     func updateRoute(_ url: URL, for session: ServerSession) {
-        guard let client = session.jellyfinClient, client.baseURL != url else { return }
-        client.baseURL = url
+        guard session.connection.baseURL != url else { return }
+        session.connection.baseURL = url
         routesRevision &+= 1
         onSessionsChanged?()
     }
@@ -124,21 +126,22 @@ final class ServerSessionRegistry {
     var shelfParticipants: ShelfParticipants? {
         guard !active.userID.isEmpty else { return nil }
         let members = participants.filter { !$0.isActive }.compactMap { session -> ShelfParticipants.Member? in
-            guard let serverID = session.server?.id,
-                  let client = session.jellyfinClient,
-                  let url = client.verifiedBaseURL,
-                  let token = client.accessToken
+            guard let server = session.server,
+                  let url = session.connection.verifiedBaseURL,
+                  let token = session.connection.accessToken
             else { return nil }
-            return ShelfParticipants.Member(serverID: serverID, serverURL: url.absoluteString,
+            // From the record, as the session mirror reads it, so both slots agree on the backend.
+            return ShelfParticipants.Member(serverID: server.id, serverURL: url.absoluteString,
                                             userID: session.userID, accessToken: token,
-                                            isEmby: client.serverKind == .emby ? true : nil,
-                                            backend: client.serverKind.backend == .jellyfin ? nil : client.serverKind.backend.rawValue)
+                                            isEmby: server.kind == .emby ? true : nil,
+                                            backend: server.backend == .jellyfin ? nil : server.backend.rawValue,
+                                            deviceID: server.backend == .silo ? JellyfinClient.getOrCreateDeviceID() : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }
 
     private func noteParticipantsChanged() {
-        let signature = participants.map { "\($0.server?.id ?? "")|\($0.userID)|\($0.jellyfinClient?.accessToken ?? "")" }
+        let signature = participants.map { "\($0.server?.id ?? "")|\($0.userID)|\($0.connection.accessToken ?? "")" }
         guard signature != lastSignature else { return }
         lastSignature = signature
         participantsRevision &+= 1

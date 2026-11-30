@@ -71,8 +71,8 @@ struct LoginView: View {
                 AddSecondURLSheet(
                     slot: slot,
                     knownURL: server.url,
-                    resolve: ServerAddressResolution.jellyfin(
-                        dependencies.serverDiscoveryService, expectedServerID: server.id),
+                    resolve: ServerAddressResolution.server(
+                        dependencies.serverDiscoveryService, expectedServerID: server.id, backend: server.backend),
                     onSave: { newURL in
                         let merged = server.urls(filling: slot, with: newURL)
                         try? dependencies.updateServerURLs(
@@ -500,6 +500,15 @@ struct LoginView: View {
         showAddURLDialog = false
         #endif
 
+        // A Silo password sign-in ends on the server's who's-watching picker: AppRouter shows it as
+        // the launch picker before any session, as a cover above a running one.
+        if viewModel?.finishesOnProfilePicker == true {
+            appState.pendingProfilePickerServerID = result.server.id
+            NotificationCenter.default.post(name: .loginDidComplete, object: nil)
+            onCompletion?()
+            return
+        }
+
         // Persistence already happened in finalizeAuth -> saveSession; old addServer/pointer writes here were no-ops.
         appState.setAuthenticated(server: result.server, user: result.user)
 
@@ -555,10 +564,16 @@ private struct QuickConnectCodeView: View {
             Text("auth.quickConnect.title")
                 .font(style.title)
             if let code = vm.quickConnectCode {
-                Text("auth.quickConnect.instruction")
-                    .font(style.instruction)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                Group {
+                    if let page = vm.quickConnectVerificationText {
+                        Text("auth.quickConnect.approveAt \(page)")
+                    } else {
+                        Text("auth.quickConnect.instruction")
+                    }
+                }
+                .font(style.instruction)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 codeText(code)
                 if vm.isPollingQuickConnect {
                     HStack(spacing: style.waitingSpacing) {

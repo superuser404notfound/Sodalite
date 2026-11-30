@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "1",
+      "name": "Movies",
+      "type": "movies",
+      "sort_order": 1,
+      "box_sets_enabled": false
+    },
+    {
+      "id": "2",
+      "name": "Shows",
+      "type": "series",
+      "sort_order": 2,
+      "box_sets_enabled": false
+    }
+  ]
+}

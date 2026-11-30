@@ -160,7 +160,7 @@ struct HomeView: View {
             guard let userID = appState.activeUser?.id else { return }
             if viewModel == nil {
                 viewModel = HomeViewModel(
-                    libraryService: dependencies.jellyfinLibraryService,
+                    libraryService: dependencies.activeLibrary,
                     imageService: dependencies.artworkService,
                     discoverService: dependencies.seerrDiscoverService,
                     userID: userID,
@@ -245,7 +245,7 @@ struct HomeView: View {
             Task { @MainActor in
                 // Watching a dropped show again is the way back for it.
                 if let seriesID, let vm = viewModel {
-                    DroppedSeriesStore.restore("\(serverID ?? vm.serverID)|\(seriesID)", scope: vm.homeScope)
+                    dependencies.seriesWatchedAgain(seriesID: seriesID, serverID: serverID ?? vm.serverID, scope: vm.homeScope)
                 }
                 if let itemID, let position {
                     viewModel?.applyPlaybackPosition(itemID: itemID, position: position)
@@ -287,7 +287,7 @@ struct HomeView: View {
                 return
             }
             viewModel = HomeViewModel(
-                libraryService: dependencies.jellyfinLibraryService,
+                libraryService: dependencies.activeLibrary,
                 imageService: dependencies.artworkService,
                 discoverService: dependencies.seerrDiscoverService,
                 userID: userID,
@@ -490,6 +490,9 @@ struct HomeView: View {
                     isCovered: homeIsHidden
                 )
                 LazyVStack(alignment: .leading, spacing: 40) {
+                    if SiloMoveBanner.slot(sectionCount: vm.orderedSections().count, isTV: SiloMoveBanner.isTV) == .top {
+                        SiloMoveBanner()
+                    }
                     if !vm.unreachableServerNames.isEmpty {
                         CombinedHomeNotice(serverNames: vm.unreachableServerNames)
                     }
@@ -525,6 +528,8 @@ struct HomeView: View {
                             verbatimTitle: vm.customTitle(forRow: row.id)
                                 ?? (row.isCollectionShelf
                                 ? [row.libraryName ?? "", vm.serverLabel(forRow: row)].compactMap { $0 }.joined(separator: " · ")
+                                : row.type == .serverSection
+                                ? row.libraryName
                                 : row.type == .libraryLatest
                                 ? String(
                                     format: String(
@@ -563,6 +568,9 @@ struct HomeView: View {
                         .environment(\.dropSeries, row.type == .continueWatching || row.type == .nextUp
                             ? DropSeriesAction { item in
                                 DroppedSeriesStore.drop(item, fallbackServerID: vm.serverID, scope: vm.homeScope)
+                                if let entry = DroppedSeriesStore.entry(for: item, fallbackServerID: vm.serverID) {
+                                    dependencies.sendSeriesDrop(entry, dropped: true)
+                                }
                                 withAnimation(.easeInOut(duration: 0.25)) { vm.removeDroppedSeries() }
                             }
                             : nil)
@@ -630,6 +638,12 @@ struct HomeView: View {
                             }
                         )
                         .focused($focusedRowIndex, equals: idx)
+                    }
+                    // Under the first row on tvOS: its Sign In is a focus stop, and above the rows it
+                    // would come first in reading order, take the opening focus from the first row and
+                    // stand between that row and the tab bar the scroll-to-top logic above expects.
+                    if idx == 0, SiloMoveBanner.slot(sectionCount: 1, isTV: SiloMoveBanner.isTV) == .afterFirstRow {
+                        SiloMoveBanner()
                     }
                 }
                 }

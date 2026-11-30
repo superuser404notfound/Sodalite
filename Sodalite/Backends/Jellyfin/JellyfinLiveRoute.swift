@@ -26,11 +26,11 @@ enum JellyfinLiveRoute {
         let recipe = source.recipe
         let offersStatic = recipe.method == .directPlay || recipe.method == .directStream
         return LiveServerRoutes(
-            transcode: recipe.transcodePath.flatMap { service.transcodeURL(relativePath: $0) },
-            tunerFile: recipe.tunerFilePath.flatMap(tunerFile),
+            transcode: recipe[.transcodePath].flatMap { service.transcodeURL(relativePath: $0) },
+            tunerFile: recipe[.tunerFilePath].flatMap(tunerFile),
             staticStream: offersStatic ? service.streamURL(
-                itemID: recipe.itemID,
-                versionID: recipe.versionID,
+                itemID: recipe[.itemID] ?? "",
+                versionID: recipe[.versionID] ?? "",
                 container: "ts",
                 isStatic: true
             ) : nil)
@@ -117,9 +117,9 @@ extension PlaybackMediaSource {
     /// route facts and the tuner file's server-relative path for the route built later.
     func offeredLive(itemID: String) -> OfferedSource {
         let vod = offered(itemID: itemID)
-        let recipe = PlaybackRouteRecipe(
-            method: vod.recipe.method, itemID: vod.recipe.itemID, versionID: vod.recipe.versionID,
-            container: vod.recipe.container, transcodePath: vod.recipe.transcodePath,
+        let recipe = PlaybackRouteRecipe.jellyfin(
+            method: vod.recipe.method, itemID: itemID, versionID: id,
+            container: container, transcodePath: transcodingUrl,
             tunerFilePath: path.flatMap { JellyfinPlaybackService.liveStreamFileRelativePath(fromSourcePath: $0) })
         return OfferedSource(version: vod.version, recipe: recipe,
                              requestedAudioTrack: vod.requestedAudioTrack,

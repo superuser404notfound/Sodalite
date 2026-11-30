@@ -26,8 +26,8 @@ struct ServerSwitchResumeTests {
         try container.keychainService.save("tok-A", for: KeychainKeys.accessToken(serverID: "A"))
         try container.keychainService.save("user-a", for: KeychainKeys.userID(serverID: "A"))
         try container.keychainService.save("A", for: KeychainKeys.activeServerID)
-        container.jellyfinClient.baseURL = serverA.url
-        container.jellyfinClient.accessToken = "tok-A"
+        container.liveConnection.baseURL = serverA.url
+        container.liveConnection.accessToken = "tok-A"
         for user in profilesOnB {
             try container.rememberUser(user)
         }
@@ -47,8 +47,8 @@ struct ServerSwitchResumeTests {
         #expect(stored(container, KeychainKeys.accessToken(serverID: "B")) == "tok-u1")
         #expect(stored(container, KeychainKeys.userID(serverID: "B")) == "u1")
         #expect(stored(container, KeychainKeys.activeUserName) == "User u1")
-        #expect(container.jellyfinClient.accessToken == "tok-u1")
-        #expect(container.jellyfinClient.baseURL == serverB.url)
+        #expect(container.liveConnection.accessToken == "tok-u1")
+        #expect(container.liveConnection.baseURL == serverB.url)
     }
 
     @Test func thePinnedProfileDecidesWhenSeveralAreRemembered() throws {
@@ -59,7 +59,7 @@ struct ServerSwitchResumeTests {
         try container.switchServer(to: "B")
 
         #expect(stored(container, KeychainKeys.userID(serverID: "B")) == "u2")
-        #expect(container.jellyfinClient.accessToken == "tok-u2")
+        #expect(container.liveConnection.accessToken == "tok-u2")
     }
 
     /// Several profiles and nothing pinned: which of them is watching is not the app's to guess, and
@@ -90,8 +90,8 @@ struct ServerSwitchResumeTests {
 
         #expect(stored(container, KeychainKeys.activeServerID) == "A")
         #expect(stored(container, KeychainKeys.accessToken(serverID: "B")) == nil)
-        #expect(container.jellyfinClient.accessToken == "tok-A")
-        #expect(container.jellyfinClient.baseURL == serverA.url)
+        #expect(container.liveConnection.accessToken == "tok-A")
+        #expect(container.liveConnection.baseURL == serverA.url)
     }
 
     /// Guardian PIN set and the single card locked to enter: the picker would ask for the PIN before
@@ -118,7 +118,7 @@ struct ServerSwitchResumeTests {
 
         try container.switchServer(to: "B")
 
-        #expect(container.jellyfinClient.accessToken == "tok-u1")
+        #expect(container.liveConnection.accessToken == "tok-u1")
     }
 
     /// The device's own token slot stays the first reading; the remembered profile is only consulted
@@ -130,7 +130,7 @@ struct ServerSwitchResumeTests {
 
         try container.switchServer(to: "B")
 
-        #expect(container.jellyfinClient.accessToken == "own-tok-B")
+        #expect(container.liveConnection.accessToken == "own-tok-B")
         #expect(stored(container, KeychainKeys.userID(serverID: "B")) == "u2")
     }
 
@@ -143,8 +143,8 @@ struct ServerSwitchResumeTests {
         try container.removeServer(id: "A")
 
         #expect(stored(container, KeychainKeys.activeServerID) == "B")
-        #expect(container.jellyfinClient.baseURL == serverB.url)
-        #expect(container.jellyfinClient.accessToken == nil)
+        #expect(container.liveConnection.baseURL == serverB.url)
+        #expect(container.liveConnection.accessToken == nil)
     }
 
     @Test func removingTheActiveServerResumesASuccessorItCan() throws {
@@ -153,6 +153,6 @@ struct ServerSwitchResumeTests {
         try container.removeServer(id: "A")
 
         #expect(stored(container, KeychainKeys.activeServerID) == "B")
-        #expect(container.jellyfinClient.accessToken == "tok-u1")
+        #expect(container.liveConnection.accessToken == "tok-u1")
     }
 }

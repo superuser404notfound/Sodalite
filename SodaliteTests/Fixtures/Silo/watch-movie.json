@@ -1,0 +1,208 @@
+{
+  "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+  "type": "movie",
+  "title": "Test Movie One",
+  "year": 2021,
+  "overview": "First test movie.",
+  "versions": [
+    {
+      "file_id": "1",
+      "resolution": "720p",
+      "codec_video": "h264",
+      "codec_audio": "aac",
+      "hdr": false,
+      "container": "mkv",
+      "file_size": 13373090,
+      "duration_seconds": 90,
+      "bitrate": 1188,
+      "added_at": "2026-11-28T18:19:10.861Z",
+      "effective_audio_track_index": 0,
+      "effective_audio_language": "en",
+      "video_tracks": [
+        {
+          "title": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "codec": "h264",
+          "dv_config_present": false,
+          "dv_bl_compat_id_present": false,
+          "dv_enhancement_layer": "none",
+          "profile": "High",
+          "level": 31,
+          "width": 1280,
+          "height": 720,
+          "aspect_ratio": "16:9",
+          "interlaced": false,
+          "frame_rate": "24.000",
+          "video_range_type": "SDR",
+          "color_range": "tv",
+          "bit_depth": 8,
+          "pixel_format": "yuv420p"
+        }
+      ],
+      "audio_tracks": [
+        {
+          "title": "AAC (Advanced Audio Coding)",
+          "language": "en",
+          "codec": "aac",
+          "profile": "LC",
+          "layout": "stereo",
+          "channels": 2,
+          "sample_rate": 44100,
+          "default": true
+        },
+        {
+          "title": "AAC (Advanced Audio Coding)",
+          "language": "de",
+          "codec": "aac",
+          "profile": "LC",
+          "layout": "stereo",
+          "channels": 2,
+          "sample_rate": 44100,
+          "default": false
+        }
+      ],
+      "subtitle_tracks": [
+        {
+          "index": 3,
+          "language": "en",
+          "codec": "subrip",
+          "title": "SUBRIP",
+          "forced": false,
+          "default": false,
+          "hearing_impaired": false,
+          "external": false
+        }
+      ],
+      "chapters": [
+        {
+          "index": 0,
+          "title": "Intro",
+          "start_seconds": 0,
+          "end_seconds": 20,
+          "source": "embedded"
+        },
+        {
+          "index": 1,
+          "title": "Main",
+          "start_seconds": 20,
+          "end_seconds": 90,
+          "source": "embedded"
+        }
+      ],
+      "marker_segments": [],
+      "trickplay_available": false
+    }
+  ],
+  "playback_variants": [
+    {
+      "variant_id": "default",
+      "part_count": 1,
+      "total_duration_seconds": 90,
+      "default_file_id": "1",
+      "parts": [
+        {
+          "part_index": 1,
+          "default_file_id": "1",
+          "total_duration_seconds": 90,
+          "versions": [
+            {
+              "file_id": "1",
+              "resolution": "720p",
+              "codec_video": "h264",
+              "codec_audio": "aac",
+              "hdr": false,
+              "container": "mkv",
+              "file_size": 13373090,
+              "duration_seconds": 90,
+              "bitrate": 1188,
+              "added_at": "2026-11-28T18:19:10.861Z",
+              "effective_audio_track_index": 0,
+              "effective_audio_language": "en",
+              "video_tracks": [
+                {
+                  "title": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+                  "codec": "h264",
+                  "dv_config_present": false,
+                  "dv_bl_compat_id_present": false,
+                  "dv_enhancement_layer": "none",
+                  "profile": "High",
+                  "level": 31,
+                  "width": 1280,
+                  "height": 720,
+                  "aspect_ratio": "16:9",
+                  "interlaced": false,
+                  "frame_rate": "24.000",
+                  "video_range_type": "SDR",
+                  "color_range": "tv",
+                  "bit_depth": 8,
+                  "pixel_format": "yuv420p"
+                }
+              ],
+              "audio_tracks": [
+                {
+                  "title": "AAC (Advanced Audio Coding)",
+                  "language": "en",
+                  "codec": "aac",
+                  "profile": "LC",
+                  "layout": "stereo",
+                  "channels": 2,
+                  "sample_rate": 44100,
+                  "default": true
+                },
+                {
+                  "title": "AAC (Advanced Audio Coding)",
+                  "language": "de",
+                  "codec": "aac",
+                  "profile": "LC",
+                  "layout": "stereo",
+                  "channels": 2,
+                  "sample_rate": 44100,
+                  "default": false
+                }
+              ],
+              "subtitle_tracks": [
+                {
+                  "index": 3,
+                  "language": "en",
+                  "codec": "subrip",
+                  "title": "SUBRIP",
+                  "forced": false,
+                  "default": false,
+                  "hearing_impaired": false,
+                  "external": false
+                }
+              ],
+              "chapters": [
+                {
+                  "index": 0,
+                  "title": "Intro",
+                  "start_seconds": 0,
+                  "end_seconds": 20,
+                  "source": "embedded"
+                },
+                {
+                  "index": 1,
+                  "title": "Main",
+                  "start_seconds": 20,
+                  "end_seconds": 90,
+                  "source": "embedded"
+                }
+              ],
+              "marker_segments": [],
+              "trickplay_available": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "source": "embedded",
+      "language": "en",
+      "codec": "subrip",
+      "forced": false,
+      "hearing_impaired": false,
+      "title": "SUBRIP"
+    }
+  ]
+}

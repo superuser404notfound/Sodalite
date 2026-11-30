@@ -179,6 +179,37 @@ struct DownloadManagerTests {
         #expect(transport.started.first?.request.url?.path == "/Items/a/Download")
     }
 
+    /// Resume data replays its request, the token included: it may only go back to the address the
+    /// gate admits now. Paused at home and resumed elsewhere, the file starts over from the new address.
+    @Test func resumeDataStaysOnItsAddress() async throws {
+        let backend = FakeDownloadBackend()
+        let (manager, store, transport) = makeManager(backend: backend)
+        transport.resumeDataOnCancel = Data("resume".utf8)
+        try await manager.enqueue(item: movie("a"), quality: .original)
+        await manager.pause(itemID: "a")
+        manager.resume(itemID: "a")
+        #expect(transport.started.count == 2)
+        #expect(transport.started[1].resumeData == Data("resume".utf8))
+
+        await manager.pause(itemID: "a")
+        backend.baseURL = URL(string: "https://other.example")
+        manager.resume(itemID: "a")
+        #expect(transport.started.count == 3)
+        #expect(transport.started[2].resumeData == nil)
+        #expect(transport.started[2].request.url?.host == "other.example")
+        #expect(store.item("a")?.manifest.state == .downloading)
+    }
+
+    @Test func aBaseOnlyMatchesItsOwnAddress() {
+        let base = URL(string: "https://jf.example/jellyfin")!
+        #expect(DownloadPlanner.lies(URL(string: "https://jf.example/jellyfin/Items/a/Download")!, under: base))
+        #expect(DownloadPlanner.lies(URL(string: "https://jf.example:443/jellyfin/Items/a/Download")!, under: base))
+        #expect(!DownloadPlanner.lies(URL(string: "https://jf.example.evil.com/jellyfin/Items/a")!, under: base))
+        #expect(!DownloadPlanner.lies(URL(string: "http://jf.example/jellyfin/Items/a")!, under: base))
+        #expect(!DownloadPlanner.lies(URL(string: "https://jf.example/jellyfinx/Items/a")!, under: base))
+        #expect(!DownloadPlanner.lies(URL(string: "http://192.168.1.5:8096/Items/a")!, under: URL(string: "https://jf.example")!))
+    }
+
     @Test func enqueueSeasonAddsEveryEpisodeOnce() async throws {
         let backend = FakeDownloadBackend()
         backend.seasonEpisodes = ["e1", "e2", "e3"]
@@ -197,7 +228,7 @@ final class FakeDownloadBackend: DownloadBackend {
     var transcodingUrl: String?
     var seasonEpisodes: [String] = []
     var killedSessions: [String] = []
-    let baseURL: URL? = URL(string: "https://jf.example")
+    var baseURL: URL? = URL(string: "https://jf.example")
     var userIDOverride: String?
     var userID: String { userIDOverride ?? "usr" }
     let preferredAudioLanguage: String? = nil

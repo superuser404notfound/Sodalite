@@ -103,6 +103,9 @@ final class WatchStatsViewModel {
         var seriesIDs = Set<String>()
         var start = 0
         var capped = false
+        // A server without offsets (Silo) hands out the next page's cursor instead.
+        let byCursor = !libraryService.pagesByOffset
+        var cursor: String?
 
         while true {
             var q = MediaQuery(fields: ItemFields.minimal.adding(.genres))  // runtime / seriesId / userData ride along free
@@ -110,7 +113,7 @@ final class WatchStatsViewModel {
             q.states = [.played]
             q.sort = [.datePlayed]
             q.direction = .descending
-            q.page = .offset(start: start, limit: pageSize)
+            q.page = byCursor ? .cursor(cursor, limit: pageSize) : .offset(start: start, limit: pageSize)
             let resp = try await libraryService.getItems(userID: userID, query: q)
             if resp.items.isEmpty { break }
 
@@ -132,7 +135,12 @@ final class WatchStatsViewModel {
 
             if start >= scanCap { capped = true; break }
             if let total = resp.total, start >= total { break }
-            if resp.items.count < pageSize { break }
+            if byCursor {
+                guard let next = resp.nextCursor else { break }
+                cursor = next
+            } else if resp.items.count < pageSize {
+                break
+            }
         }
 
         let top = genreCounts

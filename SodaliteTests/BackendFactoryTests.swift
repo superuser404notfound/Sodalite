@@ -72,8 +72,8 @@ struct BackendFactoryTests {
         )
         let active = container.sessionRegistry.active
         let backend = try #require(active.backend as? JellyfinBackend)
-        #expect(backend.client === container.jellyfinClient)
-        #expect(active.jellyfinClient === container.jellyfinClient)
+        #expect(backend.client === container.liveConnection)
+        #expect(active.connection === container.liveConnection)
         // `sessionBoundReportService` tells the live session apart by this identity.
         #expect((backend.playback as AnyObject) === (container.jellyfinPlaybackService as AnyObject))
         #expect((backend.library as AnyObject) === (container.jellyfinLibraryService as AnyObject))

@@ -1,0 +1,81 @@
+{
+  "window_cursor": "eyJ2IjoxLCJwIjp7Im8iOjAsInMiOiIyMDI2LTExLTMwVDAzOjAwOjQ4LjQwNzk3OCswMTowMCJ9fQ.AlaqvLATWyFsQAp41job-wwxzXguCZ-uihJqumdagX4",
+  "items": [
+    {
+      "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+      "play_content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+      "type": "movie",
+      "title": "Test Movie One",
+      "year": 2021,
+      "genres": [
+        "Drama"
+      ],
+      "keywords": [],
+      "studios": [
+        "Alpha Pictures"
+      ],
+      "content_rating": "PG-13",
+      "status": "unmatched",
+      "rating_imdb": 7.1,
+      "overview": "First test movie.",
+      "added_at": "2026-11-28T18:19:10.925Z",
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      },
+      "user_state": {
+        "played": false,
+        "is_favorite": false,
+        "in_watchlist": false,
+        "not_interested": false
+      }
+    },
+    {
+      "content_id": "local-90ce59650274eb6c917750a41a4f",
+      "play_content_id": "local-90ce59650274eb6c917750a41a4f",
+      "type": "movie",
+      "title": "Test Movie Two",
+      "year": 2023,
+      "genres": [
+        "Comedy"
+      ],
+      "keywords": [],
+      "studios": [
+        "Beta Studios"
+      ],
+      "content_rating": "R",
+      "status": "unmatched",
+      "rating_imdb": 6.2,
+      "overview": "Second test movie.",
+      "added_at": "2026-11-28T18:19:10.925Z",
+      "overlay_summary": {
+        "resolution": "720p",
+        "audio": "AAC",
+        "audio_channels": "Stereo",
+        "video_codec": "H.264",
+        "container": "MKV",
+        "aspect_ratio": "16:9",
+        "multi_audio": true,
+        "multi_sub": true
+      },
+      "user_state": {
+        "played": false,
+        "is_favorite": false,
+        "in_watchlist": false,
+        "not_interested": false
+      }
+    }
+  ],
+  "page": {
+    "next_cursor": "eyJ2IjoxLCJwIjp7ImEiOnsia2V5cyI6W3sia2luZCI6InRleHQiLCJ2YWx1ZSI6InRlc3QgbW92aWUgdHdvIn0seyJraW5kIjoidGV4dCIsInZhbHVlIjoibG9jYWwtOTBjZTU5NjUwMjc0ZWI2YzkxNzc1MGE0MWE0ZiJ9XSwiY29uc3VtZWQiOjJ9LCJvIjoyLCJzIjoiMjAyNi0xMS0zMFQwMzowMDo0OC40MDc5NzgrMDE6MDAifX0.Mr4P2VEYj9BX157Y2G-cz7mNL_lOsjbUPI2Z46-kBEw",
+    "has_more": true
+  },
+  "total": 3,
+  "total_exact": true
+}

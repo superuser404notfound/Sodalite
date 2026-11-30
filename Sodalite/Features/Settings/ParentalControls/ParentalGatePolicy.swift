@@ -50,7 +50,7 @@ enum ParentalGatePolicy {
     /// Guardian's own door, which is what keeps an own PIN out of every privileged action.
     static func door(for reason: PINReason) -> PINDoor {
         switch reason {
-        case .enterProfile(let ref): .profile(ref)
+        case .enterProfile(let ref), .serverProfile(let ref): .profile(ref)
         case .switchProfile, .logout, .serverManagement, .openParentalSettings: .guardian
         }
     }

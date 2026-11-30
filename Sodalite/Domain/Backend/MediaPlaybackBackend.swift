@@ -22,9 +22,16 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// Server-generated trickplay tile sprite (Jellyfin 10.9+ Trickplay task); a grid of thumbnails at the given rendition `width`. Nil without server/token. Present only when the server generated tiles.
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL?
     /// Searches server subtitle provider(s); `language` is 3-letter ISO 639-2. Empty = no results, throws on missing provider plugin (404/500).
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate]
-    /// Server downloads `subtitleID` and attaches it to `itemID` as an external stream.
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws
+    /// `versionID` is the file the viewer plays. Jellyfin searches per item and ignores it, Silo per file.
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate]
+    /// Server downloads `candidate` and attaches it to `itemID` as an external stream. The whole result
+    /// goes back, not just its id: a backend may need more of it than Jellyfin does. A backend that
+    /// knows the new track right away (Silo, which stores it as a row of its own) returns it as the
+    /// menu lists it; nil otherwise, and the caller looks for it in a fresh offer.
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack?
+    /// True when a downloaded subtitle reaches the player only through a new session, because the
+    /// session's plan names its tracks and a running one does not list the new file.
+    var subtitleDownloadNeedsNewSession: Bool { get }
     /// Deletes external subtitle at `index`; needs subtitle-management rights.
     func deleteSubtitle(itemID: String, index: Int) async throws
     /// A transcode the server offered as a path, anchored on this server's address. nil until that
@@ -35,6 +42,11 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// and warm both come through here, so for the same address and token they open the same string
     /// (AetherEngine#551).
     func route(for source: OfferedSource) -> PlaybackRoute?
+    /// The route the load plays, opened now. A backend that hands out a stream only once a session
+    /// starts opens it here, so nothing but the load may call this: an offer, a prefetch and a warm
+    /// stay on `route(for:)`, which such a backend answers with nil. Throws
+    /// `RouteOpenError.noRoute` when the source offers nothing this app can open.
+    func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute
     /// The transcode a source offers, built now, whatever its play verdict. The codec probe and a
     /// download at a capped rung read it. nil without a transcode or before the address proof.
     func transcodeURL(for source: OfferedSource) -> URL?
@@ -47,5 +59,21 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
 }
 
 extension MediaPlaybackBackend {
+    var subtitleDownloadNeedsNewSession: Bool { false }
+
+    /// The sync route, waiting for the address proof when it is not there yet. A launch from a
+    /// prefetched offer sends no request, so nothing else would wait for it. A return from the
+    /// background resets the proof, and the route stays nil until the next resolve (transcodes and
+    /// tuner files are built from the verified address only). The wait throws what a request to the
+    /// address would throw, so an address that never proves itself fails the way a fresh launch does.
+    /// For the same address and token this is the string the warm built (AetherEngine#551).
+    func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute {
+        if let route = route(for: source) { return route }
+        guard source.recipe.method != nil else { throw RouteOpenError.noRoute }
+        try await awaitRouteProof()
+        guard let route = route(for: source) else { throw RouteOpenError.noRoute }
+        return route
+    }
+
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 }
