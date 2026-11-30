@@ -47,4 +47,6 @@ nonisolated struct ProfilePermissions: Sendable, Equatable {
     var canDownload: Bool = true
     /// A profile the server marks as a child's (Silo's `is_child`). Jellyfin has no such mark.
     var isChild: Bool = false
+    /// The account's main profile, when the server has accounts with several (Silo's `is_primary`).
+    var isPrimary: Bool = false
 }

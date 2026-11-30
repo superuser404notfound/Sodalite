@@ -121,7 +121,7 @@ struct SiloAuthTests {
         #expect(sent[1].headers["Authorization"] == "Bearer access-1")
         #expect(client.refreshToken == "refresh-1")
         #expect(signedIn.user.id == Self.primaryID)
-        #expect(signedIn.account == SignedInAccount(accountID: "2", refreshToken: "refresh-1"))
+        #expect(signedIn.account == SignedInAccount(accountID: "2", refreshToken: "refresh-1", username: "sodalite-test"))
 
         let keychain = InMemoryKeychain()
         let container = DependencyContainer(keychainService: keychain)

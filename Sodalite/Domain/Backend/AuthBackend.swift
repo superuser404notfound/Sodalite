@@ -56,6 +56,8 @@ nonisolated struct SignedInAccount: Sendable, Equatable {
     let refreshToken: String
     /// The proof for `SignedInUser.user` when an approver already entered its PIN, nil otherwise.
     var profileToken: String? = nil
+    /// The account's own sign-in name, when the server has one apart from its profiles.
+    var username: String? = nil
 }
 
 /// A Quick Connect start. It holds the code the person types on another device, and the secret this

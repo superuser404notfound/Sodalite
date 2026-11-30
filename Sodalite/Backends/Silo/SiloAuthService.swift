@@ -143,7 +143,8 @@ final class SiloAuthService: AuthBackend {
             account: SignedInAccount(
                 accountID: accountID,
                 refreshToken: pair.refreshToken,
-                profileToken: entered.id == profileID ? profileToken : nil
+                profileToken: entered.id == profileID ? profileToken : nil,
+                username: pair.user?.username ?? account?.username
             )
         )
     }

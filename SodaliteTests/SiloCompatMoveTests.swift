@@ -482,7 +482,8 @@ struct SiloCompatMoveTests {
     /// compat profile, and a move armed towards a native server holding `natives`.
     private func armedMove(_ name: String, state: AppState, compatUser: (id: String, name: String),
                            others: [(id: String, name: String)],
-                           natives: [(user: RememberedUser, isChild: Bool)]) throws -> MoveFixture {
+                           natives: [(user: RememberedUser, isChild: Bool)],
+                           accountName: String? = nil, primary: String? = nil) throws -> MoveFixture {
         let container = DependencyContainer(keychainService: InMemoryKeychain(), defaults: scratch(name))
         container.appState = state
         let compatID = "compat-\(UUID().uuidString)", nativeID = "native-\(UUID().uuidString)"
@@ -508,10 +509,11 @@ struct SiloCompatMoveTests {
                                                  canTranscodeVideo: true, canTranscodeAudio: true, blockedTags: [],
                                                  allowedTags: [], blocksUnrated: [])
             permissions.isChild = entry.isChild
+            permissions.isPrimary = entry.user.id == primary
             return UserProfile(id: entry.user.id, name: entry.user.name, serverID: nativeID,
                                hasPassword: entry.user.pinLocked, avatar: nil, permissions: permissions)
         }
-        container.noteSiloMoveProfiles(profiles, serverID: nativeID)
+        container.noteSiloMoveProfiles(profiles, accountName: accountName, serverID: nativeID)
         try container.addServer(native)
         for entry in natives {
             try container.rememberUser(RememberedUser(id: entry.user.id, serverID: nativeID, name: entry.user.name, imageTag: nil,
@@ -568,6 +570,59 @@ struct SiloCompatMoveTests {
                 || f.container.profileSettings.settings(for: kidsNew).playback.subtitleFontSize != .xlarge)
         f.container.downloadStore.activate(kidsNew)
         #expect(f.container.downloadStore.items.isEmpty)
+    }
+
+    /// The compat layer signs in as the Silo account, so most compat profiles are named like the
+    /// account. That name stands for the account's primary profile.
+    @Test func accountNameCarriesToThePrimaryProfile() throws {
+        let state = AppState()
+        let f = try armedMove("primary", state: state, compatUser: ("acct-c", "Sodalite-Test"), others: [],
+                              natives: [(native("alex-n", "Alex"), false), (native("kids-n", "Kids"), false)],
+                              accountName: "sodalite-test", primary: "alex-n")
+        defer { cleanUp(f) }
+        let kids = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "kids-n" }!
+        // Kids finishes the move; the account's settings and downloads still go to the primary.
+        try f.container.switchToUser(kids, server: f.native)
+        let alex = ProfileKey(serverID: f.nativeID, userID: "alex-n")
+        #expect(f.container.profileSettings.settings(for: alex).playback.subtitleFontSize == .xlarge)
+        f.container.downloadStore.activate(alex)
+        #expect(f.container.downloadStore.item("acct-c-film") != nil)
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "kids-n"))
+        #expect(f.container.downloadStore.items.isEmpty)
+    }
+
+    /// A primary profile that is a child's gets nothing through the account name.
+    @Test func accountNameCarriesNothingToAChildPrimary() throws {
+        let state = AppState()
+        let f = try armedMove("childPrimary", state: state, compatUser: ("acct-c", "sodalite-test"), others: [],
+                              natives: [(native("kid-n", "Kid"), true), (native("parent-n", "Parent", pin: true), false)],
+                              accountName: "sodalite-test", primary: "kid-n")
+        defer { cleanUp(f) }
+        let parent = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "parent-n" }!
+        try f.container.switchToUser(parent, server: f.native)
+        let kid = ProfileKey(serverID: f.nativeID, userID: "kid-n")
+        #expect(!f.container.profileSettings.hasValues(kid)
+                || f.container.profileSettings.settings(for: kid).playback.subtitleFontSize != .xlarge)
+        f.container.downloadStore.activate(kid)
+        #expect(f.container.downloadStore.items.isEmpty)
+        #expect(SiloCompatMove.target(compatName: "sodalite-test", among: [], accountName: "sodalite-test",
+                                      primaryID: "kid-n", restricted: ["kid-n"]) == nil)
+    }
+
+    /// A native profile named exactly like the account wins over the primary.
+    @Test func aRealNameMatchWinsOverThePrimary() {
+        let natives = [SiloCompatMove.NativeProfile(id: "alex-n", name: "Alex", hasPIN: false),
+                       SiloCompatMove.NativeProfile(id: "named-n", name: "Sodalite-Test", hasPIN: true)]
+        #expect(SiloCompatMove.target(compatName: "sodalite-test", among: natives, accountName: "sodalite-test",
+                                      primaryID: "alex-n", restricted: []) == "named-n")
+        #expect(SiloCompatMove.target(compatName: "sodalite-test", among: [natives[0]], accountName: "sodalite-test",
+                                      primaryID: "alex-n", restricted: []) == "alex-n")
+        // A profile suffix is never the account rule.
+        #expect(SiloCompatMove.target(compatName: "sodalite-test#Nobody", among: natives, accountName: "sodalite-test",
+                                      primaryID: "alex-n", restricted: []) == nil)
+        // Another bare name is not the account.
+        #expect(SiloCompatMove.target(compatName: "guest", among: natives, accountName: "sodalite-test",
+                                      primaryID: "alex-n", restricted: []) == nil)
     }
 
     /// Downloads of a compat profile without a namesake go to the profile that finished the move,
@@ -714,14 +769,13 @@ struct SiloCompatMoveLiveTests {
         let signedIn = try await auth.login(username: user, password: password)
         let profiles = try await auth.listProfiles()
         let natives = profiles.map { SiloCompatMove.NativeProfile(id: $0.id, name: $0.name, hasPIN: $0.hasPassword == true) }
-        let match = SiloCompatMove.matchProfile(compatName: compatName, among: natives)
-        // The test account signs in by its bare name, and no native profile carries that name: only
-        // a name carries settings, so nothing matches (the compat layer itself picks the open one).
-        if !compatName.contains("#"), !natives.contains(where: { $0.name.caseInsensitiveCompare(compatName) == .orderedSame }) {
-            #expect(match == nil)
-        } else {
-            #expect(match == signedIn.user.id)
-        }
+        // The test account signs in by its bare account name, which stands for the primary profile.
+        let primary = profiles.first { $0.permissions?.isPrimary == true }
+        let restricted = Set(profiles.filter { $0.permissions?.isChild == true }.map(\.id))
+        let match = SiloCompatMove.target(compatName: compatName, among: natives, accountName: user,
+                                          primaryID: primary?.id, restricted: restricted)
+        #expect(primary?.name == "Alex")
+        #expect(match == primary?.id)
         client.profileID = signedIn.user.id
         let backend = SiloBackend(client: client, serverID: plan.nativeServerID)
         let nativeLibraries = Set(try await backend.library.getLibraries(userID: signedIn.user.id).map(\.id))

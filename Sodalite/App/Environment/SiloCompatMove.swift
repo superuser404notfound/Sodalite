@@ -265,6 +265,19 @@ nonisolated struct SiloCompatMove: Sendable {
         return profiles.first { same($0.name, name) }?.id
     }
 
+    /// The native profile a compat profile carries to. A name match first. Then the account rule:
+    /// the compat layer signs in as the Silo account, so a bare compat name equal to the account's
+    /// username stands for the account's primary profile, unless that profile is restricted (a
+    /// child's, or under Sodalite's pin-to-leave lock), when nothing carries.
+    static func target(compatName: String, among profiles: [NativeProfile], accountName: String?,
+                       primaryID: String?, restricted: Set<String>) -> String? {
+        if let named = matchProfile(compatName: compatName, among: profiles) { return named }
+        guard !compatName.contains("#"), let accountName, let primaryID, !restricted.contains(primaryID),
+              compatName.compare(accountName, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        else { return nil }
+        return primaryID
+    }
+
     /// A profile's home values on the native server. Compat library ids become native ones; a row,
     /// sort, layout entry or banner exclusion whose library id does not map (and the compat layer's
     /// own sections) is dropped rather than carried as a row that points at nothing. Dropped shows
@@ -347,6 +360,9 @@ struct PendingSiloMove {
     let compatProfiles: [(id: String, name: String)]
     /// Native profiles the server marks as a child's, from the native sign-in.
     var childProfileIDs: Set<String> = []
+    /// The account's username and primary profile, from the native sign-in.
+    var accountName: String?
+    var primaryProfileID: String?
 }
 
 extension DependencyContainer {
@@ -403,9 +419,11 @@ extension DependencyContainer {
 
     /// The native sign-in lists every profile of the account; the move needs to know which are a
     /// child's before one of them is entered.
-    func noteSiloMoveProfiles(_ profiles: [UserProfile], serverID: String) {
+    func noteSiloMoveProfiles(_ profiles: [UserProfile], accountName: String?, serverID: String) {
         guard pendingSiloMove?.plan.nativeServerID == serverID else { return }
         pendingSiloMove?.childProfileIDs = Set(profiles.filter { $0.permissions?.isChild == true }.map(\.id))
+        pendingSiloMove?.accountName = accountName
+        pendingSiloMove?.primaryProfileID = profiles.first { $0.permissions?.isPrimary == true }?.id
     }
 
     /// Runs when a profile of the native server is entered (`saveSession`, `switchToUser`), before
@@ -420,9 +438,17 @@ extension DependencyContainer {
         let natives = listRememberedUsers(serverID: serverID).map {
             SiloCompatMove.NativeProfile(id: $0.id, name: $0.name, hasPIN: $0.pinLocked == true)
         }
+        // Restricted for the account rule: a child's profile, or one under Sodalite's pin-to-leave lock.
+        let restricted = pending.childProfileIDs.union(natives.map(\.id).filter {
+            parentalControlsPreferences.role(ProfileRef(serverID: serverID, userID: $0)) == .pinToLeave
+        })
         var pairs: [(old: ProfileKey, new: ProfileKey)] = []
-        for user in pending.compatProfiles {
-            guard let match = SiloCompatMove.matchProfile(compatName: user.name, among: natives),
+        // Name matches first, so a profile named like the account outranks the account rule.
+        let named = pending.compatProfiles.filter { SiloCompatMove.matchProfile(compatName: $0.name, among: natives) != nil }
+        let ordered = named + pending.compatProfiles.filter { user in !named.contains { $0.id == user.id } }
+        for user in ordered {
+            guard let match = SiloCompatMove.target(compatName: user.name, among: natives, accountName: pending.accountName,
+                                                    primaryID: pending.primaryProfileID, restricted: restricted),
                   !pairs.contains(where: { $0.new.userID == match }) else { continue }
             pairs.append((ProfileKey(serverID: compatID, userID: user.id), ProfileKey(serverID: serverID, userID: match)))
         }
