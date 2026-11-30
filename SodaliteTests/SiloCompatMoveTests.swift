@@ -669,6 +669,107 @@ struct SiloCompatMoveTests {
         #expect(locked.container.downloadStore.items.isEmpty)
     }
 
+    private func remembered(_ f: MoveFixture, _ id: String) -> RememberedUser {
+        f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == id }!
+    }
+
+    /// Sodalite's own locks sit on the compat keys only. After the move the Kids profile still
+    /// cannot be left without the Guardian PIN, and the parent still asks for it to be entered.
+    @Test func compatLocksCarryToTheNativeProfiles() throws {
+        let state = AppState()
+        let f = try armedMove("locks", state: state, compatUser: ("kids-c", "family#Kids"), others: [("dad-c", "family#Dad")],
+                              natives: [(native("kids-n", "Kids"), false), (native("dad-n", "Dad"), false)])
+        defer { cleanUp(f) }
+        let c = f.container
+        try c.saveGuardianPIN("1234")
+        c.setLockRole(.pinToLeave, for: ProfileRef(serverID: f.compatID, userID: "kids-c"))
+        c.setLockRole(.pinToEnter, for: ProfileRef(serverID: f.compatID, userID: "dad-c"))
+        try c.saveOwnPIN("4321", for: ProfileRef(serverID: f.compatID, userID: "dad-c"))
+
+        try c.switchToUser(remembered(f, "kids-n"), server: f.native)
+
+        let kids = ProfileRef(serverID: f.nativeID, userID: "kids-n")
+        let dad = ProfileRef(serverID: f.nativeID, userID: "dad-n")
+        #expect(c.parentalControlsPreferences.role(kids) == .pinToLeave)
+        #expect(c.parentalControlsPreferences.role(dad) == .pinToEnter)
+        #expect(c.hasOwnPIN(dad))
+        #expect(c.verifyPIN("4321", for: .profile(dad)) == .success)
+        // From Kids, entering Dad asks.
+        #expect(c.parentalGateRequired(forActivatingUserID: "dad-n", serverID: f.nativeID))
+    }
+
+    /// The mover's compat profile was pin-to-leave: it gets no downloads of other compat profiles.
+    @Test func aLockedMoverGetsNoOrphanedDownloads() throws {
+        let state = AppState()
+        let f = try armedMove("lockedMover", state: state, compatUser: ("me-c", "family#Me"), others: [("guest-c", "family#Guest")],
+                              natives: [(native("me-n", "Me"), false), (native("other-n", "Other"), false)])
+        defer { cleanUp(f) }
+        f.container.setLockRole(.pinToLeave, for: ProfileRef(serverID: f.compatID, userID: "me-c"))
+        try f.container.switchToUser(remembered(f, "me-n"), server: f.native)
+
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "me-n"))
+        #expect(Set(f.container.downloadStore.items.keys) == ["me-c-film"])
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "other-n"))
+        #expect(f.container.downloadStore.items.isEmpty)
+        #expect(f.container.downloadStore.usage(serverID: f.nativeID).items == 2)
+    }
+
+    /// Two compat profiles both named Dad: the second finds its namesake taken, and its downloads
+    /// go to nobody rather than to whoever finished the move.
+    @Test func aTakenNamesakeSendsDownloadsToNobody() throws {
+        let state = AppState()
+        let f = try armedMove("collision", state: state, compatUser: ("mom-c", "family#Mom"),
+                              others: [("dad1-c", "family#Dad"), ("dad2-c", "other#Dad")],
+                              natives: [(native("mom-n", "Mom"), false), (native("dad-n", "Dad"), false)])
+        defer { cleanUp(f) }
+        try f.container.switchToUser(remembered(f, "mom-n"), server: f.native)
+
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "mom-n"))
+        #expect(Set(f.container.downloadStore.items.keys) == ["mom-c-film"])
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "dad-n"))
+        #expect(f.container.downloadStore.items.count == 1)
+        #expect(f.container.downloadStore.usage(serverID: f.nativeID).items == 3)
+    }
+
+    /// A finished download that could not move is listed for its profile meanwhile, and moves on a
+    /// later foreground; one that keeps failing is tried a bounded number of times.
+    @Test func aFailedMoveIsRetriedAndListedMeanwhile() throws {
+        let state = AppState()
+        let f = try armedMove("retry", state: state, compatUser: ("dad-c", "family#Dad"), others: [],
+                              natives: [(native("dad-n", "Dad"), false)])
+        defer { cleanUp(f) }
+        let store = f.container.downloadStore
+        let blocked = store.paths.profileDirectory(serverID: f.nativeID, userID: "dad-n")
+        try FileManager.default.createDirectory(at: blocked.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: blocked)
+
+        try f.container.switchToUser(remembered(f, "dad-n"), server: f.native)
+        let dad = ProfileKey(serverID: f.nativeID, userID: "dad-n")
+        store.activate(dad)
+        let waiting = try #require(store.item("dad-c-film"))
+        #expect(waiting.manifest.originServerID == f.compatID)
+        #expect(f.container.siloCompatStore.pendingDownloadMoves.count == 1)
+
+        // Still blocked: counted, bounded.
+        for _ in 0..<7 { f.container.retryCompatDownloadMoves() }
+        #expect(f.container.siloCompatStore.pendingDownloadMoves.first?.attempts == SiloCompatMoveStore.maxAttempts)
+        store.activate(dad)
+        #expect(store.item("dad-c-film") != nil)
+
+        // Unblocked: the next try moves it.
+        try FileManager.default.removeItem(at: blocked)
+        var entries = f.container.siloCompatStore.pendingDownloadMoves
+        entries[0].attempts = 0
+        f.container.siloCompatStore.pendingDownloadMoves = entries
+        f.container.retryCompatDownloadMoves()
+        #expect(f.container.siloCompatStore.pendingDownloadMoves.isEmpty)
+        store.activate(dad)
+        let moved = try #require(store.item("dad-c-film"))
+        #expect(moved.directory.deletingLastPathComponent().lastPathComponent == "dad-n")
+        #expect(moved.manifest.compatMoveNotice == true)
+        #expect(!FileManager.default.fileExists(atPath: store.paths.profileDirectory(serverID: f.compatID, userID: "dad-c").path))
+    }
+
     /// A finished download whose move failed stays where it was; only unfinished ones are wiped.
     @Test func aFailedMoveKeepsTheDownload() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("SCM-\(UUID().uuidString)")

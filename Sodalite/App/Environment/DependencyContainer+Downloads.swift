@@ -39,6 +39,7 @@ extension DependencyContainer {
 
     /// Points the store at the active profile and re-attaches to whatever the session still runs.
     func activateDownloads() {
+        refreshCompatDownloadRedirects()
         // A run for the profile that just left stops by itself, but it holds the slot until it
         // notices, and the new profile's own sync would be skipped meanwhile.
         if downloadSyncTask != nil, downloadStore.activeProfile != appState?.profileKey {

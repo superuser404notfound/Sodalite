@@ -332,6 +332,7 @@ final class SiloCompatMoveStore {
     private enum Keys {
         static let notCompat = "siloCompat.notCompat"
         static let moved = "siloCompat.moved"
+        static let pendingDownloads = "siloCompat.pendingDownloadMoves"
     }
 
     private let defaults: UserDefaults
@@ -342,6 +343,28 @@ final class SiloCompatMoveStore {
     var notCompatServerIDs: Set<String> {
         get { Set(defaults.stringArray(forKey: Keys.notCompat) ?? []) }
         set { defaults.set(newValue.sorted(), forKey: Keys.notCompat) }
+    }
+
+    /// A compat profile's finished downloads that did not move yet (the move failed, or the target
+    /// already held the item). Retried on later foregrounds, at most `maxAttempts` times, and listed
+    /// for their target profile meanwhile.
+    struct PendingDownloadMove: Codable, Equatable, Sendable {
+        let compatServerID: String
+        let compatUserID: String
+        let nativeServerID: String
+        /// nil for the holding folder no profile lists.
+        let targetProfileID: String?
+        var attempts: Int
+    }
+
+    static let maxAttempts = 5
+
+    var pendingDownloadMoves: [PendingDownloadMove] {
+        get {
+            (defaults.data(forKey: Keys.pendingDownloads))
+                .flatMap { try? JSONDecoder().decode([PendingDownloadMove].self, from: $0) } ?? []
+        }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Keys.pendingDownloads) }
     }
 
     /// Compat id to native id, for records this device moved off. iCloud still holds the compat
@@ -358,6 +381,8 @@ struct PendingSiloMove {
     let plan: SiloMovePlan
     /// Every compat profile this device knows a name for, the signed-in one included.
     let compatProfiles: [(id: String, name: String)]
+    /// The compat profile this device was signed in with, the one who starts the move.
+    var compatSlotUserID: String?
     /// Native profiles the server marks as a child's, from the native sign-in.
     var childProfileIDs: Set<String> = []
     /// The account's username and primary profile, from the native sign-in.
@@ -407,12 +432,12 @@ extension DependencyContainer {
     /// The banner's Sign In. Returns the record the sign-in screen opens.
     func beginSiloMove(from compat: JellyfinServer, plan: SiloMovePlan) -> JellyfinServer {
         var profiles = listRememberedUsers(serverID: compat.id).map { (id: $0.id, name: $0.name) }
-        if let slot = try? keychainService.loadString(for: KeychainKeys.userID(serverID: compat.id)),
-           !profiles.contains(where: { $0.id == slot }), activeServer?.id == compat.id,
+        let slot = try? keychainService.loadString(for: KeychainKeys.userID(serverID: compat.id))
+        if let slot, !profiles.contains(where: { $0.id == slot }), activeServer?.id == compat.id,
            let name = try? keychainService.loadString(for: KeychainKeys.activeUserName) {
             profiles.append((id: slot, name: name))
         }
-        pendingSiloMove = PendingSiloMove(compat: compat, plan: plan, compatProfiles: profiles)
+        pendingSiloMove = PendingSiloMove(compat: compat, plan: plan, compatProfiles: profiles, compatSlotUserID: slot)
         sessionNote("move off the compat layer of \(compat.id.prefix(8)) started.")
         return plan.nativeRecord(replacing: compat)
     }
@@ -438,37 +463,63 @@ extension DependencyContainer {
         let natives = listRememberedUsers(serverID: serverID).map {
             SiloCompatMove.NativeProfile(id: $0.id, name: $0.name, hasPIN: $0.pinLocked == true)
         }
-        // Restricted for the account rule: a child's profile, or one under Sodalite's pin-to-leave lock.
-        let restricted = pending.childProfileIDs.union(natives.map(\.id).filter {
-            parentalControlsPreferences.role(ProfileRef(serverID: serverID, userID: $0)) == .pinToLeave
-        })
+        let locks = parentalControlsPreferences
+        func leaveLocked(_ serverID: String, _ userID: String) -> Bool {
+            locks.role(ProfileRef(serverID: serverID, userID: userID)) == .pinToLeave
+        }
+        // A native profile the account rule must not hand anything to: a child's, or one under
+        // Sodalite's pin-to-leave lock.
+        let restrictedNatives = pending.childProfileIDs.union(natives.map(\.id).filter { leaveLocked(serverID, $0) })
         var pairs: [(old: ProfileKey, new: ProfileKey)] = []
+        // Compat profiles whose namesake another compat profile already took. Their downloads go to
+        // nobody rather than to the mover.
+        var collided: Set<String> = []
         // Name matches first, so a profile named like the account outranks the account rule.
         let named = pending.compatProfiles.filter { SiloCompatMove.matchProfile(compatName: $0.name, among: natives) != nil }
         let ordered = named + pending.compatProfiles.filter { user in !named.contains { $0.id == user.id } }
         for user in ordered {
+            // The compat profile's own lock counts too: the native profile is new and unlocked.
+            var restricted = restrictedNatives
+            if leaveLocked(compatID, user.id), let primary = pending.primaryProfileID { restricted.insert(primary) }
             guard let match = SiloCompatMove.target(compatName: user.name, among: natives, accountName: pending.accountName,
-                                                    primaryID: pending.primaryProfileID, restricted: restricted),
-                  !pairs.contains(where: { $0.new.userID == match }) else { continue }
+                                                    primaryID: pending.primaryProfileID, restricted: restricted) else { continue }
+            guard !pairs.contains(where: { $0.new.userID == match }) else {
+                collided.insert(user.id)
+                continue
+            }
             pairs.append((ProfileKey(serverID: compatID, userID: user.id), ProfileKey(serverID: serverID, userID: match)))
         }
 
         for (old, new) in pairs {
             carryProfileSettings(from: old, to: new)
             carryCombineSettings(from: old, to: new)
+            carryProfileLock(from: ProfileRef(serverID: old.serverID, userID: old.userID),
+                             to: ProfileRef(serverID: new.serverID, userID: new.userID))
         }
         // Downloads by directory, so a compat profile this device no longer names keeps its files too.
         // One without a namesake goes to the profile that finished the move, the one who signed in
-        // with the compat credentials here, unless that is a child's profile (Silo's mark or
-        // Sodalite's own pin-to-leave lock): then into a folder no profile lists, counted for the
-        // server and removed with it.
+        // with the compat credentials here, unless that is a child's profile (Silo's mark, or
+        // Sodalite's pin-to-leave lock on the native profile or on the compat profile it was):
+        // then into a folder no profile lists, counted for the server and removed with it.
         let moverMayHaveThem = !pending.childProfileIDs.contains(profileID)
-            && parentalControlsPreferences.role(ProfileRef(serverID: serverID, userID: profileID)) != .pinToLeave
+            && !leaveLocked(serverID, profileID)
+            && !(pending.compatSlotUserID.map { leaveLocked(compatID, $0) } ?? false)
         var adoptions: [String: DownloadStore.CompatAdoption] = [:]
+        var retries: [SiloCompatMoveStore.PendingDownloadMove] = []
         for userID in downloadStore.profileIDs(serverID: compatID) {
             let old = ProfileKey(serverID: compatID, userID: userID)
-            let target = pairs.first { $0.old == old }?.new.userID ?? (moverMayHaveThem ? profileID : nil)
-            adoptions[userID] = downloadStore.adoptCompatDownloads(from: old, toServer: serverID, profileID: target)
+            let target = pairs.first { $0.old == old }?.new.userID
+                ?? (moverMayHaveThem && !collided.contains(userID) ? profileID : nil)
+            let adoption = downloadStore.adoptCompatDownloads(from: old, toServer: serverID, profileID: target)
+            adoptions[userID] = adoption
+            if !adoption.kept.isEmpty {
+                retries.append(.init(compatServerID: compatID, compatUserID: userID, nativeServerID: serverID,
+                                     targetProfileID: target, attempts: 0))
+            }
+        }
+        if !retries.isEmpty {
+            siloCompatStore.pendingDownloadMoves += retries
+            refreshCompatDownloadRedirects()
         }
         if !adoptions.isEmpty {
             // Unfinished ones cannot finish: the compat record and its token are going. A finished
@@ -497,6 +548,39 @@ extension DependencyContainer {
         // and the sign-in cover on it, out from under the sign-in's success screen.
         let left = pending.compatProfiles.count - pairs.count
         sessionNote("moved \(compatID.prefix(8)) to Silo \(serverID.prefix(8)): \(pairs.count) profile(s) carried, \(left) without a native namesake left behind.")
+    }
+
+    /// Downloads still waiting in a compat folder are listed for the profile they are meant for.
+    func refreshCompatDownloadRedirects() {
+        var redirects: [ProfileKey: [ProfileKey]] = [:]
+        for entry in siloCompatStore.pendingDownloadMoves {
+            guard let target = entry.targetProfileID else { continue }
+            redirects[ProfileKey(serverID: entry.nativeServerID, userID: target), default: []]
+                .append(ProfileKey(serverID: entry.compatServerID, userID: entry.compatUserID))
+        }
+        downloadStore.setCompatRedirects(redirects)
+    }
+
+    /// From the foreground work: tries the moves that failed again, a bounded number of times. A
+    /// folder that moved completely leaves; one that keeps failing stays listed for its target.
+    func retryCompatDownloadMoves() {
+        var entries = siloCompatStore.pendingDownloadMoves
+        guard !entries.isEmpty else { return }
+        for index in entries.indices.reversed() where entries[index].attempts < SiloCompatMoveStore.maxAttempts {
+            let entry = entries[index]
+            let old = ProfileKey(serverID: entry.compatServerID, userID: entry.compatUserID)
+            let result = downloadStore.adoptCompatDownloads(from: old, toServer: entry.nativeServerID,
+                                                            profileID: entry.targetProfileID)
+            if result.kept.isEmpty {
+                entries.remove(at: index)
+                downloadStore.discardCompatProfile(old)
+            } else {
+                entries[index].attempts += 1
+                sessionNote("\(result.kept.count) download(s) of \(entry.compatServerID.prefix(8)) still not moved, attempt \(entries[index].attempts).")
+            }
+        }
+        siloCompatStore.pendingDownloadMoves = entries
+        refreshCompatDownloadRedirects()
     }
 
     /// Combine's switches belong to a profile scope and name servers by id.

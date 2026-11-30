@@ -1559,6 +1559,19 @@ final class DependencyContainer {
         if !isApplyingCloudChanges { cloudSync?.markSecurityDirty() }
     }
 
+    /// A profile that moved to another key (Silo's compat layer to its native API) keeps its lock:
+    /// the role, and for pin-to-enter its own PIN. A key that already has a lock of its own keeps it.
+    func carryProfileLock(from old: ProfileRef, to new: ProfileRef) {
+        let role = parentalControlsPreferences.role(old)
+        guard role != .open, parentalControlsPreferences.role(new) == .open else { return }
+        setLockRole(role, for: new)
+        if role == .pinToEnter, !hasOwnPIN(new), let blob = try? keychainService.loadData(for: blobKey(for: .profile(old))) {
+            try? keychainService.save(blob, for: blobKey(for: .profile(new)))
+            if !isApplyingCloudChanges { cloudSync?.markSecurityDirty() }
+        }
+        sessionNote("lock \(role.rawValue) of \(old.compositeID.prefix(8)) carried to \(new.serverID.prefix(8)).")
+    }
+
     func clearOwnPIN(for ref: ProfileRef) {
         guard hasOwnPIN(ref) else { return }
         try? keychainService.delete(for: blobKey(for: .profile(ref)))

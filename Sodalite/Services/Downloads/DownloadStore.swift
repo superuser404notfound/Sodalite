@@ -8,6 +8,9 @@ final class DownloadStore {
     let paths: DownloadPaths
     private(set) var activeProfile: ProfileKey?
     private(set) var items: [String: DownloadedItem] = [:]
+    /// Compat profile folders whose finished downloads did not move yet, listed for the native
+    /// profile they are meant for (`DependencyContainer.retryCompatDownloadMoves`).
+    @ObservationIgnored private var compatRedirects: [ProfileKey: [ProfileKey]] = [:]
 
     @ObservationIgnored private let fileManager = FileManager.default
 
@@ -134,6 +137,20 @@ final class DownloadStore {
         adoptCompatDownloads(from: old, toServer: new.serverID, profileID: new.userID)
     }
 
+    func setCompatRedirects(_ redirects: [ProfileKey: [ProfileKey]]) {
+        guard redirects != compatRedirects else { return }
+        compatRedirects = redirects
+        if let active = activeProfile { items = loadItems(of: active) }
+    }
+
+    /// A compat profile folder whose finished downloads all moved: what is left is unfinished.
+    /// The compat server's folder goes with its last profile.
+    func discardCompatProfile(_ old: ProfileKey) {
+        try? removeIfPresent(paths.profileDirectory(serverID: old.serverID, userID: old.userID))
+        let server = paths.serverDirectory(serverID: old.serverID)
+        if children(of: server).isEmpty { try? removeIfPresent(server) }
+    }
+
     /// The row has said it once.
     func acknowledgeCompatMoveNotice(itemID: String) {
         guard items[itemID]?.manifest.compatMoveNotice != nil else { return }
@@ -252,20 +269,33 @@ final class DownloadStore {
     private func loadItems(of profile: ProfileKey) -> [String: DownloadedItem] {
         let dir = paths.profileDirectory(serverID: profile.serverID, userID: profile.userID)
         var result: [String: DownloadedItem] = [:]
-        for child in children(of: dir) {
+        // Waiting compat folders first, so the profile's own copy of an item wins.
+        let waiting = (compatRedirects[profile] ?? []).flatMap { compat in
+            children(of: paths.profileDirectory(serverID: compat.serverID, userID: compat.userID)).map { ($0, Optional(compat)) }
+        }
+        for (child, compat) in waiting + children(of: dir).map({ ($0, ProfileKey?.none) }) {
             // A directory holding neither file is not a download (a stray folder, a half-made one).
             guard let manifestData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.manifestName)),
                   let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName))
             else { continue }
             // Files that do not decode leave the download out of the list while its bytes still
             // count as used, so the log has to say which one and why.
-            let manifest: DownloadManifest
+            var manifest: DownloadManifest
             let snapshot: DownloadSnapshot
             do {
                 manifest = try JSONDecoder().decode(DownloadManifest.self, from: manifestData)
             } catch {
                 LogTap.shared.note("[downloads] manifest of \(child.lastPathComponent) unreadable: \(Self.describe(error))")
                 continue
+            }
+            if let compat {
+                // Only finished ones are waiting to move, and they belong to the compat server: the
+                // native API does not know their ids, so nothing syncs them.
+                guard manifest.state == .complete || manifest.state == .missingOnServer else { continue }
+                if manifest.originServerID == nil {
+                    manifest.originServerID = compat.serverID
+                    manifest.originUserID = compat.userID
+                }
             }
             do {
                 snapshot = try JSONDecoder().decode(DownloadSnapshot.self, from: snapshotData)
