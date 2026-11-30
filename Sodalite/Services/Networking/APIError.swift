@@ -73,6 +73,10 @@ enum APIError: LocalizedError, Sendable {
         return false
     }
 
+    /// The server's own reason from an error body: `message` or `error` of a JSON body, else a short
+    /// plain-text body. Markup is not a reason. A reverse proxy or the demo server answers a wrong
+    /// password with a whole HTML page, and its first 200 characters ended up on the sign-in screen
+    /// (Sodalite#261); nil lets the caller show its own localized text instead.
     static func extractErrorMessage(from data: Data?) -> String? {
         guard let data, !data.isEmpty else { return nil }
         if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -82,7 +86,7 @@ enum APIError: LocalizedError, Sendable {
         }
         let trimmed = String(data: data, encoding: .utf8)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmed, !trimmed.isEmpty else { return nil }
+        guard let trimmed, !trimmed.isEmpty, !trimmed.hasPrefix("<") else { return nil }
         return String(trimmed.prefix(200))
     }
 }

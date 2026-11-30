@@ -128,6 +128,12 @@ enum Changelog {
                     "changelog.1_2_0.resumeGate.body",
                     icon: "arrow.down.circle"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.signInError.title",
+                    "changelog.1_2_0.signInError.body",
+                    icon: "person.badge.key"
+                ),
             ]
         ),
         // MARK: 1.1.1
