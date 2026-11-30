@@ -62,13 +62,22 @@ final class DownloadStore {
         items[itemID] = item
     }
 
-    /// Moves a compat profile's finished downloads under the native profile it became (spec 5.8).
-    /// They keep playing offline. Their item ids are the compat layer's, which the native API does
-    /// not know, so the compat server stays their origin: with no session for it, the progress sync
-    /// and the server recheck skip them. Returns the ids of the unfinished ones, left in place.
+    /// The profile folders under a server, by folder name.
+    func profileIDs(serverID: String) -> [String] {
+        children(of: paths.serverDirectory(serverID: serverID)).map(\.lastPathComponent)
+    }
+
+    /// Moves a compat profile's finished downloads to the native server it became (spec 5.8): under
+    /// `profileID`, or, for a compat profile with no native namesake, into the server's holding
+    /// folder, which every profile of that server lists. They keep playing offline. Their item ids
+    /// are the compat layer's, which the native API does not know, so the compat server stays their
+    /// origin: with no session for it, the progress sync and the server recheck skip them. Returns
+    /// the ids of the unfinished ones, left in place.
     @discardableResult
-    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> [String] {
+    func adoptCompatDownloads(from old: ProfileKey, toServer serverID: String, profileID: String?) -> [String] {
         let source = paths.profileDirectory(serverID: old.serverID, userID: old.userID)
+        let targetRoot = profileID.map { paths.profileDirectory(serverID: serverID, userID: $0) }
+            ?? paths.compatHoldingDirectory(serverID: serverID, compatUserID: old.userID)
         var left: [String] = []
         for child in children(of: source) {
             let itemID = child.lastPathComponent
@@ -77,10 +86,10 @@ final class DownloadStore {
                 left.append(manifest.itemID)
                 continue
             }
-            let target = paths.itemDirectory(serverID: new.serverID, userID: new.userID, itemID: manifest.itemID)
+            let target = targetRoot.appendingPathComponent(DownloadPaths.component(manifest.itemID), isDirectory: true)
             guard !fileManager.fileExists(atPath: target.path) else { continue }
             do {
-                try fileManager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fileManager.createDirectory(at: targetRoot, withIntermediateDirectories: true)
                 try fileManager.moveItem(at: child, to: target)
                 if manifest.originServerID == nil {
                     manifest.originServerID = old.serverID
@@ -92,8 +101,13 @@ final class DownloadStore {
                 LogTap.shared.note("[downloads] \(manifest.itemID) could not move off the compat layer: \(Self.describe(error))")
             }
         }
-        if activeProfile == new { items = loadItems(of: new) }
+        if let active = activeProfile, active.serverID == serverID { items = loadItems(of: active) }
         return left
+    }
+
+    @discardableResult
+    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> [String] {
+        adoptCompatDownloads(from: old, toServer: new.serverID, profileID: new.userID)
     }
 
     /// The row has said it once.
@@ -213,9 +227,12 @@ final class DownloadStore {
 
     private func loadItems(of profile: ProfileKey) -> [String: DownloadedItem] {
         let dir = paths.profileDirectory(serverID: profile.serverID, userID: profile.userID)
-        guard let children = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [:] }
+        // Downloads moved off Silo's compat layer without a native namesake belong to the server.
+        let holding = children(of: paths.serverDirectory(serverID: profile.serverID))
+            .filter { $0.lastPathComponent.hasPrefix(DownloadPaths.compatHoldingPrefix) }
+        let entries = children(of: dir) + holding.flatMap { children(of: $0) }
         var result: [String: DownloadedItem] = [:]
-        for child in children {
+        for child in entries {
             // A directory holding neither file is not a download (a stray folder, a half-made one).
             guard let manifestData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.manifestName)),
                   let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName))

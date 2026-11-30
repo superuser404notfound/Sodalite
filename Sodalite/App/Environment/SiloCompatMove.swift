@@ -2,17 +2,46 @@ import Foundation
 
 /// Where a server reached through Silo's Jellyfin compatibility layer answers natively.
 nonisolated struct SiloMovePlan: Sendable, Equatable {
+    /// The native address found from the compat address the route pass proved; the banner names it.
     let nativeURL: URL
     /// From `/api/v2/system/identity`, the id the Silo record is stored under.
     let nativeServerID: String
     let name: String
     let version: String
+    /// The native address per slot of the compat record, each confirmed by its identity route.
+    var internalURL: URL?
+    var externalURL: URL?
+    /// A slot the compat record had whose native address did not confirm. The new record leaves it
+    /// empty, and the sign-in offers the add-a-second-address sheet on iOS as for any new server.
+    var droppedSlot: ServerRoute?
+
+    init(nativeURL: URL, nativeServerID: String, name: String, version: String,
+         internalURL: URL? = nil, externalURL: URL? = nil, droppedSlot: ServerRoute? = nil) {
+        self.nativeURL = nativeURL
+        self.nativeServerID = nativeServerID
+        self.name = name
+        self.version = version
+        self.internalURL = internalURL
+        self.externalURL = externalURL
+        self.droppedSlot = droppedSlot
+    }
+
+    /// `host` or `host:port`, the address the sign-in goes to first.
+    var signInHost: String {
+        let host = nativeURL.host() ?? nativeURL.absoluteString
+        return nativeURL.port.map { "\(host):\($0)" } ?? host
+    }
 
     /// The record the sign-in opens. Its id is the identity id, so the route gate proves exactly that
     /// server before any credential goes to the address.
     @MainActor func nativeRecord(replacing compat: JellyfinServer) -> JellyfinServer {
-        JellyfinServer(id: nativeServerID, name: name.isEmpty ? compat.name : name, url: nativeURL,
-                       version: version.isEmpty ? nil : version, backend: .silo)
+        let name = name.isEmpty ? compat.name : name
+        let version = version.isEmpty ? nil : version
+        if internalURL != nil || externalURL != nil {
+            return JellyfinServer(id: nativeServerID, name: name, internalURL: internalURL, externalURL: externalURL,
+                                  version: version, backend: .silo)
+        }
+        return JellyfinServer(id: nativeServerID, name: name, url: nativeURL, version: version, backend: .silo)
     }
 }
 
@@ -22,7 +51,7 @@ nonisolated enum SiloCompatVerdict: Sendable, Equatable {
     case notCompat
     case move(SiloMovePlan)
     /// Silo's compat layer, but its own API did not answer anywhere we looked. The record keeps
-    /// working as Jellyfin.
+    /// working as Jellyfin, and a later foreground asks again.
     case nativeUnreachable
 }
 
@@ -32,8 +61,11 @@ nonisolated enum SiloCompatVerdict: Sendable, Equatable {
 /// The compat listener (8096 by default) gives itself away through a fixed `LoginDisclaimer` in
 /// `/Branding/Configuration`, which no Silo setting changes. The native API is on its own port
 /// (8080 by default), and its `/api/v1/health` reports the compat layer's server id, which is what
-/// ties the two together. That id is only a pointer: the record's id comes from
-/// `/api/v2/system/identity` (`SiloProbe`), as for every Silo. Measured on the local Silo f87aae6a.
+/// ties the two together. That id is public (any server can repeat it), so the whole check starts
+/// only from a compat address the route pass already proved for this record, and looks for the
+/// native API on that same host, or over mDNS only while on the proved home network. The record's
+/// id then comes from `/api/v2/system/identity` (`SiloProbe`), as for every Silo. Measured on the
+/// local Silo f87aae6a.
 nonisolated struct SiloCompatMove: Sendable {
     nonisolated struct NativeProfile: Sendable, Equatable {
         let id: String
@@ -81,25 +113,23 @@ nonisolated struct SiloCompatMove: Sendable {
 
     // MARK: Detection
 
-    /// nil when no address of the record answered the branding route: a server that is down is not
-    /// a verdict, and must not be cached as one.
-    func verdict(for server: JellyfinServer) async -> SiloCompatVerdict? {
+    /// `provedBase` is the record's address whose identity the route pass matched; nothing else of
+    /// the record is asked first. nil when it did not answer the branding route: a server that is
+    /// down is not a verdict, and must not be cached as one.
+    func verdict(for server: JellyfinServer, provedBase: URL, onProvedHomeNetwork: Bool) async -> SiloCompatVerdict? {
         guard server.backend == .jellyfin else { return .notCompat }
-        var branding: Data?
-        for base in [server.internalURL, server.externalURL].compactMap({ $0 }) {
-            if let (data, _) = try? await http.requestData(baseURL: base, endpoint: Endpoint.branding, headers: Self.headers) {
-                branding = data
-                break
-            }
-        }
-        guard let branding else { return nil }
+        guard let (branding, _) = try? await http.requestData(baseURL: provedBase, endpoint: Endpoint.branding,
+                                                              headers: Self.headers) else { return nil }
         guard Self.isCompatLayer(branding: branding) else { return .notCompat }
-        if let plan = await findNative(for: server) { return .move(plan) }
+        if let plan = await findNative(for: server, provedBase: provedBase, onProvedHomeNetwork: onProvedHomeNetwork) {
+            return .move(plan)
+        }
         return .nativeUnreachable
     }
 
-    func plan(for server: JellyfinServer) async -> SiloMovePlan? {
-        guard case .move(let plan)? = await verdict(for: server) else { return nil }
+    func plan(for server: JellyfinServer, provedBase: URL, onProvedHomeNetwork: Bool) async -> SiloMovePlan? {
+        guard case .move(let plan)? = await verdict(for: server, provedBase: provedBase,
+                                                    onProvedHomeNetwork: onProvedHomeNetwork) else { return nil }
         return plan
     }
 
@@ -114,33 +144,70 @@ nonisolated struct SiloCompatMove: Sendable {
 
     // MARK: Finding the native API
 
-    /// The same host on the native port first, mDNS only when that fails: a browse costs seconds
-    /// and, on iOS, the Local Network question.
-    private func findNative(for server: JellyfinServer) async -> SiloMovePlan? {
+    /// The proved slot first: its host on the native port, then its own origin (a reverse proxy that
+    /// serves both), each tied by health to the compat id. mDNS only on the proved home network, since
+    /// an advert elsewhere could be anybody's. Then the record's other slot, kept only when its
+    /// identity names the same native server.
+    private func findNative(for server: JellyfinServer, provedBase: URL, onProvedHomeNetwork: Bool) async -> SiloMovePlan? {
+        let provedSlot = Self.slot(of: provedBase, in: server)
+        var found: DiscoveredSilo?
         var tried = Set<URL>()
-        for candidate in Self.sameHostCandidates(for: server) where tried.insert(candidate).inserted {
-            if let plan = await confirm(candidate, compatID: server.id) { return plan }
+        for candidate in Self.candidates(from: provedBase) where tried.insert(candidate).inserted {
+            if let silo = await confirmByHealth(candidate, compatID: server.id) { found = silo; break }
         }
-        for candidate in await adverts() where tried.insert(candidate).inserted {
-            if let plan = await confirm(candidate, compatID: server.id) { return plan }
+        if found == nil, onProvedHomeNetwork {
+            for candidate in await adverts() where tried.insert(candidate).inserted {
+                if let silo = await confirmByHealth(candidate, compatID: server.id) { found = silo; break }
+            }
         }
-        return nil
+        guard let found else { return nil }
+
+        var plan = SiloMovePlan(nativeURL: found.baseURL, nativeServerID: found.serverID, name: found.name,
+                                version: found.version)
+        let otherSlot: ServerRoute = provedSlot == .internal ? .external : .internal
+        let otherURL = otherSlot == .internal ? server.internalURL : server.externalURL
+        var other: URL?
+        if let otherURL { other = await confirmByIdentity(from: otherURL, nativeID: found.serverID) }
+        switch provedSlot {
+        case .internal:
+            plan.internalURL = found.baseURL
+            plan.externalURL = other
+        case .external:
+            plan.externalURL = found.baseURL
+            plan.internalURL = other
+        }
+        if otherURL != nil, other == nil {
+            plan.droppedSlot = otherSlot
+            LogTap.shared.note("[silo-move] the \(otherSlot) address of \(server.id.prefix(8)) did not answer as Silo \(found.serverID.prefix(8)); left empty")
+        }
+        return plan
     }
 
-    static func sameHostCandidates(for server: JellyfinServer) -> [URL] {
-        [server.internalURL, server.externalURL].compactMap { url in
-            guard let url, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false), parts.host != nil else { return nil }
-            parts.scheme = "http"
-            parts.port = nativePort
-            parts.path = ""
-            parts.query = nil
-            parts.fragment = nil
-            return parts.url
+    /// Which slot of the record `base` is; an address in neither slot is read by its shape.
+    static func slot(of base: URL, in server: JellyfinServer) -> ServerRoute {
+        func same(_ a: URL?, _ b: URL) -> Bool {
+            guard let a else { return false }
+            return a.absoluteString.trimmingCharacters(in: ["/"]) == b.absoluteString.trimmingCharacters(in: ["/"])
         }
+        if same(server.internalURL, base) { return .internal }
+        if same(server.externalURL, base) { return .external }
+        return ServerURLClassifier.isInternal(base) ? .internal : .external
+    }
+
+    /// The same scheme and host on the native port, then the same origin. The scheme is never
+    /// changed, so an https address is never asked over plain http.
+    static func candidates(from base: URL) -> [URL] {
+        guard var parts = URLComponents(url: base, resolvingAgainstBaseURL: false), parts.host != nil else { return [] }
+        parts.path = ""
+        parts.query = nil
+        parts.fragment = nil
+        let origin = parts.url
+        parts.port = nativePort
+        return [parts.url, origin].compactMap { $0 }
     }
 
     /// Health names the compat id; only then is the address asked who it is.
-    private func confirm(_ candidate: URL, compatID: String) async -> SiloMovePlan? {
+    private func confirmByHealth(_ candidate: URL, compatID: String) async -> DiscoveredSilo? {
         struct Health: Decodable {
             let serverID: String?
             enum CodingKeys: String, CodingKey { case serverID = "server_id" }
@@ -153,7 +220,18 @@ nonisolated struct SiloCompatMove: Sendable {
             LogTap.shared.note("[silo-move] \(candidate.host() ?? "?") names the compat id but did not say who it is")
             return nil
         }
-        return SiloMovePlan(nativeURL: found.baseURL, nativeServerID: found.serverID, name: found.name, version: found.version)
+        return found
+    }
+
+    /// The record's other slot: its native address counts when it says it is the server the proved
+    /// slot found.
+    private func confirmByIdentity(from slotURL: URL, nativeID: String) async -> URL? {
+        for candidate in Self.candidates(from: slotURL) {
+            if let found = try? await SiloProbe.probe(candidate, httpClient: http), found.serverID == nativeID {
+                return found.baseURL
+            }
+        }
+        return nil
     }
 
     /// Jellyfin writes a server id as 32 hex digits, Silo's health with dashes.
@@ -191,33 +269,49 @@ nonisolated struct SiloCompatMove: Sendable {
         return open.count == 1 ? open[0].id : nil
     }
 
-    /// A profile's home values with the compat library ids turned into native ones. Dropped shows
+    /// A profile's home values on the native server. Compat library ids become native ones; a row,
+    /// sort, layout entry or banner exclusion whose library id does not map (and the compat layer's
+    /// own sections) is dropped rather than carried as a row that points at nothing. Dropped shows
     /// are item ids, which differ on the two APIs, so they stay behind.
     static func carriedHome(_ payload: ProfileHomePayload, from old: ProfileKey, to new: ProfileKey,
                             libraryID: (String) -> String?) -> ProfileHomePayload {
-        func mapped(_ id: String) -> String { libraryID(id) ?? id }
+        // A dashed UUID is the compat layer's id shape; another server's ids in a combined Home
+        // (Jellyfin's 32 hex digits) are not, and stay as they are.
+        func carried(_ id: String) -> String? {
+            if let native = libraryID(id) { return native }
+            return UUID(uuidString: id) == nil ? id : nil
+        }
         var result = payload
         result.droppedSeriesJSON = nil
         if let data = payload.configsJSON,
-           var rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
-            for index in rows.indices {
-                if let id = rows[index]["libraryID"] as? String { rows[index]["libraryID"] = mapped(id) }
-                if rows[index]["serverSectionOwner"] as? String == old.serverID { rows[index]["serverSectionOwner"] = new.serverID }
+           let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
+            let kept: [[String: Any]] = rows.compactMap { row in
+                var row = row
+                if row["serverSectionOwner"] as? String == old.serverID { return nil }
+                if let id = row["libraryID"] as? String {
+                    guard let native = carried(id) else { return nil }
+                    row["libraryID"] = native
+                }
+                return row
             }
-            result.configsJSON = try? JSONSerialization.data(withJSONObject: rows)
+            result.configsJSON = try? JSONSerialization.data(withJSONObject: kept)
         }
-        result.librarySorts = Dictionary(payload.librarySorts.map { key, value in
-            guard key.hasPrefix("library-") else { return (key, value) }
-            return ("library-" + mapped(String(key.dropFirst("library-".count))), value)
-        }, uniquingKeysWith: { first, _ in first })
+        var sorts: [String: String] = [:]
+        for (key, value) in payload.librarySorts {
+            guard key.hasPrefix("library-") else { sorts[key] = value; continue }
+            guard let native = carried(String(key.dropFirst("library-".count))) else { continue }
+            sorts["library-" + native] = value
+        }
+        result.librarySorts = sorts
         if let data = payload.libraryLayoutJSON, var layout = try? JSONDecoder().decode(LibraryLayout.self, from: data) {
-            layout.entries = layout.entries.map { entry in
+            layout.entries = layout.entries.compactMap { entry in
                 guard entry.serverID == old.serverID else { return entry }
-                return LibraryLayout.Entry(serverID: new.serverID, libraryID: mapped(entry.libraryID), isHidden: entry.isHidden)
+                guard let native = libraryID(entry.libraryID) else { return nil }
+                return LibraryLayout.Entry(serverID: new.serverID, libraryID: native, isHidden: entry.isHidden)
             }
             result.libraryLayoutJSON = try? JSONEncoder().encode(layout)
         }
-        result.heroExcludedLibraries = payload.heroExcludedLibraries?.map(mapped)
+        result.heroExcludedLibraries = payload.heroExcludedLibraries?.compactMap(carried)
         return result
     }
 }
@@ -253,28 +347,41 @@ final class SiloCompatMoveStore {
 struct PendingSiloMove {
     let compat: JellyfinServer
     let plan: SiloMovePlan
-    /// The profile this device was signed in with on the compat record; it becomes the profile the
-    /// viewer picks.
-    let compatUserID: String?
-    let compatProfiles: [RememberedUser]
+    /// Every compat profile this device knows a name for, the signed-in one included.
+    let compatProfiles: [(id: String, name: String)]
 }
 
 extension DependencyContainer {
 
-    /// Once per launch per record, off the launch path, from AppRouter's foreground work. A record
-    /// that answered as Jellyfin once is never asked again, so a real Jellyfin user pays one
-    /// anonymous request ever.
+    /// The compat record's address the route pass proved as this record, nil before. Only the active
+    /// server has a route pass, so only it is checked.
+    func provedCompatBase(for server: JellyfinServer) -> URL? {
+        if let override = siloCompatProvedBaseOverride { return override(server) }
+        guard activeServer?.id == server.id, let base = liveConnection.baseURL,
+              liveConnection.routeGate?.hasVerified(base) == true else { return nil }
+        return base
+    }
+
+    /// From AppRouter's foreground work and from every route pass that proved the active address.
+    /// Asks only from a proved address. A record that answered as Jellyfin once is never asked
+    /// again, so a real Jellyfin user pays one anonymous request ever; a found move is kept for the
+    /// launch; a native port that did not answer is asked again a minute later at the earliest.
     func checkSiloCompatServers() async {
         for server in listKnownServers() where server.backend == .jellyfin {
-            guard !siloCompatChecked.contains(server.id), !siloCompatStore.notCompatServerIDs.contains(server.id) else { continue }
-            siloCompatChecked.insert(server.id)
-            guard let verdict = await siloCompatProbe.verdict(for: server) else { continue }
+            guard !siloCompatChecked.contains(server.id), !siloCompatStore.notCompatServerIDs.contains(server.id),
+                  let base = provedCompatBase(for: server) else { continue }
+            let now = ContinuousClock.now
+            if let last = siloCompatLastAsked[server.id], now - last < siloCompatRecheckInterval { continue }
+            siloCompatLastAsked[server.id] = now
+            let home = siloCompatOnHomeNetworkOverride ?? isOnVerifiedHomeNetwork
+            guard let verdict = await siloCompatProbe.verdict(for: server, provedBase: base, onProvedHomeNetwork: home) else { continue }
             switch verdict {
             case .notCompat:
                 siloCompatStore.notCompatServerIDs.insert(server.id)
                 appState?.siloCompatVerdicts[server.id] = nil
             case .move(let plan):
-                sessionNote("\(server.name) [\(server.id.prefix(8))] is Silo's compat layer; native at \(plan.nativeURL.host() ?? "?") as \(plan.nativeServerID.prefix(8)).")
+                siloCompatChecked.insert(server.id)
+                sessionNote("\(server.name) [\(server.id.prefix(8))] is Silo's compat layer; native at \(plan.signInHost) as \(plan.nativeServerID.prefix(8)).")
                 appState?.siloCompatVerdicts[server.id] = verdict
             case .nativeUnreachable:
                 sessionNote("\(server.name) [\(server.id.prefix(8))] is Silo's compat layer; its native port did not answer, staying on compat.")
@@ -285,16 +392,22 @@ extension DependencyContainer {
 
     /// The banner's Sign In. Returns the record the sign-in screen opens.
     func beginSiloMove(from compat: JellyfinServer, plan: SiloMovePlan) -> JellyfinServer {
-        let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: compat.id))
-        pendingSiloMove = PendingSiloMove(compat: compat, plan: plan, compatUserID: slotUserID,
-                                          compatProfiles: listRememberedUsers(serverID: compat.id))
+        var profiles = listRememberedUsers(serverID: compat.id).map { (id: $0.id, name: $0.name) }
+        if let slot = try? keychainService.loadString(for: KeychainKeys.userID(serverID: compat.id)),
+           !profiles.contains(where: { $0.id == slot }), activeServer?.id == compat.id,
+           let name = try? keychainService.loadString(for: KeychainKeys.activeUserName) {
+            profiles.append((id: slot, name: name))
+        }
+        pendingSiloMove = PendingSiloMove(compat: compat, plan: plan, compatProfiles: profiles)
         sessionNote("move off the compat layer of \(compat.id.prefix(8)) started.")
         return plan.nativeRecord(replacing: compat)
     }
 
     /// Runs when a profile of the native server is entered (`saveSession`, `switchToUser`), before
-    /// anything reads that profile's settings. The entered profile is the one the viewer picked as
-    /// theirs; the other compat profiles find theirs by name.
+    /// anything reads that profile's settings. Every compat profile is matched by name, never by
+    /// who is entered first: a child tapping their own profile must not get a parent's settings and
+    /// downloads. A compat profile without a native namesake keeps its settings behind; its finished
+    /// downloads stay listed under the native server for every profile of it.
     func finishSiloMoveIfPending(enteringServerID serverID: String, profileID: String) {
         guard let pending = pendingSiloMove, pending.plan.nativeServerID == serverID else { return }
         pendingSiloMove = nil
@@ -303,10 +416,7 @@ extension DependencyContainer {
             SiloCompatMove.NativeProfile(id: $0.id, name: $0.name, hasPIN: $0.pinLocked == true)
         }
         var pairs: [(old: ProfileKey, new: ProfileKey)] = []
-        if let picked = pending.compatUserID {
-            pairs.append((ProfileKey(serverID: compatID, userID: picked), ProfileKey(serverID: serverID, userID: profileID)))
-        }
-        for user in pending.compatProfiles where user.id != pending.compatUserID {
+        for user in pending.compatProfiles {
             guard let match = SiloCompatMove.matchProfile(compatName: user.name, among: natives),
                   !pairs.contains(where: { $0.new.userID == match }) else { continue }
             pairs.append((ProfileKey(serverID: compatID, userID: user.id), ProfileKey(serverID: serverID, userID: match)))
@@ -315,13 +425,19 @@ extension DependencyContainer {
         for (old, new) in pairs {
             carryProfileSettings(from: old, to: new)
             carryCombineSettings(from: old, to: new)
-            let left = downloadStore.adoptCompatDownloads(from: old, to: new)
-            if !left.isEmpty {
-                // Unfinished ones cannot finish: the compat record and its token are going.
-                Task { [weak self] in
-                    await self?.downloadManager?.cancelTasks(serverID: old.serverID, userID: old.userID)
-                    try? self?.downloadStore.deleteProfile(serverID: old.serverID, userID: old.userID)
-                }
+        }
+        // Downloads by directory, so a compat profile this device no longer names keeps its files too.
+        let compatUsers = downloadStore.profileIDs(serverID: compatID)
+        for userID in compatUsers {
+            let old = ProfileKey(serverID: compatID, userID: userID)
+            let target = pairs.first { $0.old == old }?.new
+            downloadStore.adoptCompatDownloads(from: old, toServer: serverID, profileID: target?.userID)
+        }
+        if !compatUsers.isEmpty {
+            // What is left is unfinished, and cannot finish: the compat record and its token are going.
+            Task { [weak self] in
+                await self?.downloadManager?.cancelTasks(serverID: compatID, userID: nil)
+                try? self?.downloadStore.deleteServer(serverID: compatID)
             }
         }
         renameServerInCombineSettings(from: compatID, to: serverID)
@@ -341,7 +457,8 @@ extension DependencyContainer {
         // The verdict stays until the next launch. Home shows it only for the active server, which is
         // not this record any more once the sign-in lands, and clearing it now would pull the banner,
         // and the sign-in cover on it, out from under the sign-in's success screen.
-        sessionNote("moved \(compatID.prefix(8)) to Silo \(serverID.prefix(8)): \(pairs.count) profile(s) carried.")
+        let left = pending.compatProfiles.count - pairs.count
+        sessionNote("moved \(compatID.prefix(8)) to Silo \(serverID.prefix(8)): \(pairs.count) profile(s) carried, \(left) without a native namesake left behind.")
     }
 
     /// Combine's switches belong to a profile scope and name servers by id.

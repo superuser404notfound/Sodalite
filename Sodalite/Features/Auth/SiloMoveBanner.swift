@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The strip on Home for a server reached through Silo's Jellyfin compatibility layer (spec 5.8).
-/// It sits where the combined Home's unreachable note sits, inside the scrolling rows, so on tvOS
-/// its button is a focus stop like any row. Sign In opens the native sign-in; entering the profile
+/// It sits where the combined Home's unreachable note sits, inside the scrolling rows, on tvOS under
+/// the first row (see HomeView), where its button is a focus stop like any row. Sign In opens the native sign-in; entering the profile
 /// that is yours there finishes the move (`DependencyContainer.finishSiloMoveIfPending`).
 struct SiloMoveBanner: View {
     @Environment(\.appState) private var appState
@@ -15,8 +15,10 @@ struct SiloMoveBanner: View {
 
     static func message(for verdict: SiloCompatVerdict) -> String {
         switch verdict {
-        case .move:
-            String(localized: "silo.move.banner", defaultValue: "This server now speaks Silo natively. Sign in once to move.")
+        case .move(let plan):
+            String(format: String(localized: "silo.move.banner",
+                                  defaultValue: "This server now speaks Silo natively at %@. Sign in once to move."),
+                   plan.signInHost)
         case .nativeUnreachable:
             String(localized: "silo.move.unreachable",
                    defaultValue: "Silo's own port did not answer, so Sodalite keeps using the compatibility layer for now")
@@ -27,29 +29,8 @@ struct SiloMoveBanner: View {
 
     var body: some View {
         if let server = appState.activeServer, let verdict = appState.siloCompatVerdicts[server.id], verdict != .notCompat {
-            HStack(spacing: 16) {
-                Image(systemName: "arrow.right.circle")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Text(Self.message(for: verdict))
-                    .font(.callout)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if case .move(let plan) = verdict {
-                    Button {
-                        signInServer = dependencies.beginSiloMove(from: server, plan: plan)
-                    } label: {
-                        Text("auth.login.signIn").font(.footnote).fontWeight(.semibold)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                    }
-                    .buttonStyle(SettingsTileButtonStyle(isProminent: true))
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(Color.Theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.Theme.panelEdge, lineWidth: 1))
-            .padding(.leading, metrics.rowLeading(shellPaysLeading: shellPaysLeading))
+            strip(server: server, verdict: verdict)
+                .padding(.leading, metrics.rowLeading(shellPaysLeading: shellPaysLeading))
             .padding(.trailing, metrics.rowInset)
             .fullScreenCoverCompat(isPresented: Binding(
                 get: { signInServer != nil },
@@ -67,6 +48,62 @@ struct SiloMoveBanner: View {
                     }
                 }
             }
+        }
+    }
+
+    private func line(_ verdict: SiloCompatVerdict) -> some View {
+        HStack(spacing: 16) {
+            Image(systemName: "arrow.right.circle")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Text(Self.message(for: verdict))
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func panel(_ content: some View) -> some View {
+        content
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Color.Theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.Theme.panelEdge, lineWidth: 1))
+    }
+
+    @ViewBuilder
+    private func strip(server: JellyfinServer, verdict: SiloCompatVerdict) -> some View {
+        if case .move(let plan) = verdict {
+            #if os(tvOS)
+            // The whole strip is the button on tvOS. A small button at its right end was out of
+            // reach: Down from the row above passed it to the next row, and Right from the row
+            // above found nothing (measured in the tvOS 27 simulator).
+            Button {
+                signInServer = dependencies.beginSiloMove(from: server, plan: plan)
+            } label: {
+                HStack(spacing: 16) {
+                    line(verdict)
+                    Text("auth.login.signIn").font(.footnote).fontWeight(.semibold)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+            .buttonStyle(SettingsTileButtonStyle())
+            #else
+            panel(HStack(spacing: 16) {
+                line(verdict)
+                Button {
+                    signInServer = dependencies.beginSiloMove(from: server, plan: plan)
+                } label: {
+                    Text("auth.login.signIn").font(.footnote).fontWeight(.semibold)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(SettingsTileButtonStyle(isProminent: true))
+            })
+            #endif
+        } else {
+            // Nothing to do here, so nothing to focus, like the combined Home's unreachable note.
+            panel(line(verdict))
         }
     }
 }

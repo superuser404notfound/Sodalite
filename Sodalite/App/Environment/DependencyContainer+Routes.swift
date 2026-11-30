@@ -330,6 +330,8 @@ extension DependencyContainer {
         gate?.settle(epoch: epoch)
         // A queued download waits for this proof, and nothing else starts it again (R-ROUTE-6).
         downloadManager?.serversChanged()
+        // The compat-layer check asks only a proved address, so this is its moment too (spec 5.8).
+        if server.backend == .jellyfin { Task { [weak self] in await self?.checkSiloCompatServers() } }
 
         // The Top Shelf extension sends the token wherever the mirror says, so the mirror is
         // written here, for an address credentials may go to, and not by the session writes.

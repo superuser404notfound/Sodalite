@@ -257574,163 +257574,163 @@
       }
     },
     "silo.move.banner" : {
-      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API answered; next to a Sign In button",
+      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API answered; %@ is the host and port it signs in to; next to a Sign In button",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento server teď mluví nativně jako Silo. Jednou se přihlaste a přejděte."
+            "value" : "Tento server teď mluví nativně jako Silo na %@. Jednou se přihlaste a přejděte."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne server taler nu Silo direkte. Log ind én gang for at flytte."
+            "value" : "Denne server taler nu Silo direkte på %@. Log ind én gang for at flytte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Server spricht jetzt direkt Silo. Melde dich einmal an, um umzuziehen."
+            "value" : "Dieser Server spricht jetzt direkt Silo unter %@. Melde dich einmal an, um umzuziehen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτός ο διακομιστής μιλά πλέον εγγενώς Silo. Συνδεθείτε μία φορά για να μεταφερθείτε."
+            "value" : "Αυτός ο διακομιστής μιλά πλέον εγγενώς Silo στο %@. Συνδεθείτε μία φορά για να μεταφερθείτε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This server now speaks Silo natively. Sign in once to move."
+            "value" : "This server now speaks Silo natively at %@. Sign in once to move."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este servidor ahora habla Silo de forma nativa. Inicia sesión una vez para cambiarte."
+            "value" : "Este servidor ahora habla Silo de forma nativa en %@. Inicia sesión una vez para cambiarte."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämä palvelin puhuu nyt Siloa suoraan. Kirjaudu kerran sisään siirtyäksesi."
+            "value" : "Tämä palvelin puhuu nyt Siloa suoraan osoitteessa %@. Kirjaudu kerran sisään siirtyäksesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce serveur parle désormais Silo nativement. Connectez-vous une fois pour migrer."
+            "value" : "Ce serveur parle désormais Silo nativement sur %@. Connectez-vous une fois pour migrer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovaj poslužitelj sada izravno govori Silo. Prijavite se jednom za prelazak."
+            "value" : "Ovaj poslužitelj sada izravno govori Silo na %@. Prijavite se jednom za prelazak."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez a szerver mostantól natívan Silót beszél. Jelentkezz be egyszer az átköltözéshez."
+            "value" : "Ez a szerver mostantól natívan Silót beszél itt: %@. Jelentkezz be egyszer az átköltözéshez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo server ora parla Silo in modo nativo. Accedi una volta per passare."
+            "value" : "Questo server ora parla Silo in modo nativo su %@. Accedi una volta per passare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このサーバーは Silo にネイティブ対応しました。一度サインインすると移行できます。"
+            "value" : "このサーバーは %@ で Silo にネイティブ対応しました。一度サインインすると移行できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 서버는 이제 Silo를 기본으로 지원합니다. 한 번 로그인하면 이전됩니다."
+            "value" : "이 서버는 이제 %@에서 Silo를 기본으로 지원합니다. 한 번 로그인하면 이전됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne serveren snakker nå Silo direkte. Logg inn én gang for å flytte."
+            "value" : "Denne serveren snakker nå Silo direkte på %@. Logg inn én gang for å flytte."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze server spreekt nu rechtstreeks Silo. Log één keer in om over te stappen."
+            "value" : "Deze server spreekt nu rechtstreeks Silo op %@. Log één keer in om over te stappen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten serwer obsługuje teraz Silo natywnie. Zaloguj się raz, aby się przenieść."
+            "value" : "Ten serwer obsługuje teraz Silo natywnie pod adresem %@. Zaloguj się raz, aby się przenieść."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este servidor agora fala Silo de forma nativa. Entre uma vez para migrar."
+            "value" : "Este servidor agora fala Silo de forma nativa em %@. Entre uma vez para migrar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este servidor fala agora Silo de forma nativa. Inicie sessão uma vez para migrar."
+            "value" : "Este servidor fala agora Silo de forma nativa em %@. Inicie sessão uma vez para migrar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acest server vorbește acum Silo nativ. Conectează-te o dată pentru a te muta."
+            "value" : "Acest server vorbește acum Silo nativ la %@. Conectează-te o dată pentru a te muta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот сервер теперь напрямую поддерживает Silo. Войдите один раз, чтобы перейти."
+            "value" : "Этот сервер теперь напрямую поддерживает Silo по адресу %@. Войдите один раз, чтобы перейти."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento server teraz hovorí natívne ako Silo. Raz sa prihláste a prejdite."
+            "value" : "Tento server teraz hovorí natívne ako Silo na %@. Raz sa prihláste a prejdite."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här servern talar nu Silo direkt. Logga in en gång för att flytta."
+            "value" : "Den här servern talar nu Silo direkt på %@. Logga in en gång för att flytta."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sunucu artık doğrudan Silo konuşuyor. Taşımak için bir kez oturum açın."
+            "value" : "Bu sunucu artık %@ adresinde doğrudan Silo konuşuyor. Taşımak için bir kez oturum açın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цей сервер тепер напряму підтримує Silo. Увійдіть один раз, щоб перейти."
+            "value" : "Цей сервер тепер напряму підтримує Silo за адресою %@. Увійдіть один раз, щоб перейти."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此服务器现已原生支持 Silo。登录一次即可迁移。"
+            "value" : "此服务器现已在 %@ 原生支持 Silo。登录一次即可迁移。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此伺服器現已原生支援 Silo。登入一次即可遷移。"
+            "value" : "此伺服器現已在 %@ 原生支援 Silo。登入一次即可遷移。"
           }
         }
       }

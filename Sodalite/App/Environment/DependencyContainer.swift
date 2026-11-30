@@ -176,10 +176,16 @@ final class DependencyContainer {
     let combinedServers: CombinedServersPreferences
     /// Compat records this device found or moved off (spec 5.8).
     let siloCompatStore: SiloCompatMoveStore
-    /// Records checked for the compat layer in this launch.
+    /// Records whose move was found in this launch; they are not asked again until the next one.
     var siloCompatChecked: Set<String> = []
-    /// A seam for tests; the app never replaces it.
+    /// When a record without a move was last asked, so a native port that did not answer is asked
+    /// again on a later foreground, but not on every route pass in between.
+    var siloCompatLastAsked: [String: ContinuousClock.Instant] = [:]
+    var siloCompatRecheckInterval: Duration = .seconds(60)
+    /// Seams for tests; the app never sets them.
     var siloCompatProbe = SiloCompatMove()
+    var siloCompatProvedBaseOverride: ((JellyfinServer) -> URL?)?
+    var siloCompatOnHomeNetworkOverride: Bool?
     /// The move the banner started, finished by entering a profile of the native server.
     var pendingSiloMove: PendingSiloMove?
     /// How an address is asked whether it answers AS the server with this id, in that server's own
