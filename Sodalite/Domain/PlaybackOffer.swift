@@ -83,8 +83,8 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
 }
 
 /// A stream that shows the item from `origin` on, packaged by the server while it plays (a copy
-/// remux started at a resume point). The player reports and seeks in item time: item position =
-/// stream position + `origin`.
+/// remux started at a resume point). The engine gets `origin` as its timeline origin and presents the
+/// stream on item time, so the player reads, reports and seeks item seconds throughout.
 nonisolated struct StreamTimeline: Sendable, Hashable {
     /// The item position the stream's zero shows.
     var origin: Duration
@@ -95,21 +95,21 @@ nonisolated struct StreamTimeline: Sendable, Hashable {
     /// part produced so far.
     var itemDuration: Duration?
 
-    /// What a seek to `target` (item seconds) does on this stream, given how many seconds of it
-    /// exist so far.
+    /// What a seek to `target` (item seconds) does on this stream. `producedEnd` is the item second
+    /// the stream reaches so far: the engine's duration, which under a timeline origin is item time and
+    /// reads 0 while the playlist still grows.
     enum SeekPlan: Equatable {
-        /// Seek the stream to this many seconds.
-        case seek(streamSeconds: Double)
+        /// Seek the engine to this item second.
+        case seek(itemSeconds: Double)
         /// The target is outside the stream: open a new one there.
         case reopen(itemSeconds: Double)
     }
 
-    func plan(seekTo target: Double, producedSeconds: Double) -> SeekPlan {
-        let stream = target - origin.inSeconds
-        if stream < 0 { return .reopen(itemSeconds: target) }
+    func plan(seekTo target: Double, producedSeconds producedEnd: Double) -> SeekPlan {
+        if target < origin.inSeconds { return .reopen(itemSeconds: target) }
         // A second of slack: the playlist's last segment is still being written.
-        if isGrowing, stream > producedSeconds - 1 { return .reopen(itemSeconds: target) }
-        return .seek(streamSeconds: stream)
+        if isGrowing, target > producedEnd - 1 { return .reopen(itemSeconds: target) }
+        return .seek(itemSeconds: target)
     }
 }
 

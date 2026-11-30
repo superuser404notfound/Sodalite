@@ -1655,9 +1655,10 @@ final class PlayerViewModel {
                 hostLoadActive = false
                 return
             }
+            let loadOrigin = Self.loadTimelineOrigin(streamTimeline)
             try await player.load(
                 url: url,
-                startPosition: Self.streamStart(itemStart: startPos, timeline: streamTimeline),
+                startPosition: startPos,
                 options: LoadOptions(
                     suppressDisplayCriteria: false,
                     forceDolbyVisionOnNonDVDisplay: preferences.forceDolbyVisionOnNonDVDisplay,
@@ -1671,7 +1672,10 @@ final class PlayerViewModel {
                     objectAudioRendering: preferences.objectAudioRendering,
                     // A transcode is a Jellyfin HLS master (Sodalite#87): AVPlayer plays it directly,
                     // no probe of a playlist the demuxer would only hand back.
-                    nativeRemoteHLS: activePlayMethod == .transcode,
+                    nativeRemoteHLS: activePlayMethod == .transcode || loadOrigin != nil,
+                    // A Silo remux started mid-file: the engine presents it on the item's timeline, so
+                    // AVPlayer, Now Playing and the engine-drawn sidecar cues read item time.
+                    timelineOrigin: loadOrigin,
                     // Raw ASS event lines for the styled path; only affects ASS/SSA cue content.
                     preserveASSMarkup: true,
                     // Sodalite#32 / #34: serve a WebVTT rendition with eager readers so a real legible track
@@ -2356,6 +2360,13 @@ final class PlayerViewModel {
 
         // Live source replay after a reconnect (Jellyfin transcode respawn re-served from the start);
         // engine parked the session and can't recover on the same URL, so re-negotiate at the live edge.
+        // A seek before a Silo remux's start, from the app or from AVKit, Control Center and the lock
+        // screen: that part is not in the stream, so a new server session opens at the target.
+        player.timelineGapSeek
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] target in self?.reopenStream(atItemSeconds: target) }
+            .store(in: &cancellables)
+
         player.liveSourceReset
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.handleLiveSourceReset() }
@@ -2386,7 +2397,7 @@ final class PlayerViewModel {
 
         player.clock.$currentTime
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] time in self?.applyClockTick(streamTime: time) }
+            .sink { [weak self] time in self?.applyClockTick(time: time) }
             .store(in: &cancellables)
 
         player.$duration
@@ -3233,13 +3244,10 @@ final class PlayerViewModel {
         }
     }
 
-    /// One tick of the engine clock, in stream seconds.
-    func applyClockTick(streamTime: Double) {
-        // The one place engine time becomes item time. A copy remux started mid-file shows the item
-        // from `streamTimeline.origin` on, so everything below (bar, labels, next-episode window,
-        // the reports through `playbackTime`) reads origin + stream time. The sidecar cues the engine
-        // draws still run on its own stream clock; that origin belongs in the engine (follow-up).
-        let time = Self.itemSeconds(streamSeconds: streamTime, timeline: self.streamTimeline)
+    /// One tick of the engine clock, in item seconds. A Silo remux started mid-file is item time too:
+    /// the load hands the engine its origin (`loadTimelineOrigin`), so the bar, the labels, the
+    /// next-episode window and every report read the clock as it comes.
+    func applyClockTick(time: Double) {
         self.playbackTime = time
         self.closeSkipBackSubtitlesIfReached(time: time)
         // Backstop for the volume KVO, which needs an active audio session to fire and the
@@ -3333,41 +3341,41 @@ final class PlayerViewModel {
         // first scrub frame comes from scrub-start prewarm() and update(fraction:).
     }
 
-    /// The engine's source clock in item time: a stream that starts mid-file reads its own zero.
-    var itemSourceTime: Double { Self.itemSeconds(streamSeconds: player.sourceTime, timeline: streamTimeline) }
+    /// The engine's source clock, item time on every route (a remux started mid-file included, see
+    /// `loadTimelineOrigin`).
+    var itemSourceTime: Double { player.sourceTime }
 
-    /// Stream seconds in item time: what the clock shows, and so what every report sends (Silo's
-    /// player position plus `timeline_offset_seconds`).
-    nonisolated static func itemSeconds(streamSeconds: Double, timeline: StreamTimeline?) -> Double {
-        streamSeconds + (timeline?.origin.inSeconds ?? 0)
+    /// The origin a load hands the engine: the item second a stream that starts mid-file shows first.
+    /// nil for a stream that is the whole file, and for one that grows from zero.
+    nonisolated static func loadTimelineOrigin(_ timeline: StreamTimeline?) -> Double? {
+        guard let seconds = timeline?.origin.inSeconds, seconds > 0 else { return nil }
+        return seconds
     }
 
-    /// Where the engine starts in stream time for a start at `itemStart` (item seconds): the plan's
-    /// player start, `requested - origin` (Silo protocol v3, section 5).
-    nonisolated static func streamStart(itemStart: Double?, timeline: StreamTimeline?) -> Double? {
-        guard let timeline else { return itemStart }
-        let stream = (itemStart ?? 0) - timeline.origin.inSeconds
-        return stream > 0 ? stream : nil
-    }
-
-    /// Every VOD seek, in item seconds. A stream that starts mid-file is sought at `target - origin`;
-    /// a target before its start, or past what a growing stream has produced, opens a new stream at
-    /// the target, which is what Silo's protocol has a player do without a reanchor replan.
+    /// Every VOD seek, in item seconds. A target before a remux's start, or past what a growing one has
+    /// produced, opens a new stream at the target, which is what Silo's protocol has a player do
+    /// without a reanchor replan.
     func seekItem(to target: Double, exact: Bool = false) async {
         guard let timeline = streamTimeline else {
             await player.seek(to: target, exact: exact)
             return
         }
         switch timeline.plan(seekTo: target, producedSeconds: player.duration) {
-        case .seek(let stream):
-            await player.seek(to: stream, exact: exact)
+        case .seek(let item):
+            await player.seek(to: item, exact: exact)
         case .reopen(let item):
-            // A target of zero is a restart; the reopen would otherwise fall back to the resume point.
-            if item <= 0 { startFromBeginning = true }
-            resumeOverrideSeconds = item
-            reopenServerSession(log: "[Seek] \(String(format: "%.1f", item))s is outside the stream", quality: nil,
-                                audioStreamIndex: playingJellyfinAudioStreamIndex)
+            reopenStream(atItemSeconds: item)
         }
+    }
+
+    /// A new server session at `item` seconds: the target is outside the stream that plays, asked for
+    /// by a seek here or reported by the engine (`timelineGapSeek`, a scrub in Control Center).
+    func reopenStream(atItemSeconds item: Double) {
+        // A target of zero is a restart; the reopen would otherwise fall back to the resume point.
+        if item <= 0 { startFromBeginning = true }
+        resumeOverrideSeconds = item
+        reopenServerSession(log: "[Seek] \(String(format: "%.1f", item))s is outside the stream", quality: nil,
+                            audioStreamIndex: playingJellyfinAudioStreamIndex)
     }
 
     /// AVKit's and the remote's skip by a fixed interval, through the item-time seek, so a skip past a
