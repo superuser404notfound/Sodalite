@@ -36,7 +36,7 @@
 
 ## What it is
 
-Sodalite plays your [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
+Sodalite plays your [Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Silo](https://siloserver.org) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
 
 It plays your files directly, in the quality they were made in, so your server rarely has to convert anything. And it has [Seerr](https://github.com/seerr-team/seerr) built in: when something is missing, you request it from inside the app.
 
@@ -87,6 +87,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
+| Silo server | API v2 (tested against build `f87aae6a`) |
 | Seerr (optional) | 2.0 or later |
 
 An Apple TV HD runs the app too, but 4K HDR needs the 4K model. iPhone and iPad show HDR on their own screen.
@@ -128,18 +129,50 @@ Almost everything works the same. Where Emby works differently, Sodalite does it
 
 Continue Watching on Emby shows one episode per series, the one you watched last, because that is what Emby's server sends. Emby servers can be combined with Jellyfin servers on one Home.
 
+## Silo servers
+
+Sodalite talks to [Silo](https://siloserver.org) through Silo's own API, not through its Jellyfin compatibility. You add a Silo like any other server. It shows up on your network by itself, or you type its address, and Sodalite recognises it.
+
+Sign in with your Silo account, or with a code you approve in the Silo app or on its activation page. Every profile of the account lands in the profile picker at once. A profile with a Silo PIN asks for it every time you enter it.
+
+| | On Silo |
+|---|---|
+| Home rows, libraries, filters, search, Top Shelf | ✓ |
+| The server's own Home rows | ✓, add them under Customize Home → From your server |
+| Playback, resume, watched, favorites | ✓ |
+| Your own rating | ✓, in whole steps from 1 to 10 |
+| Skip Intro, Skip Recap, the countdown on the credits | ✓, from the markers Silo found |
+| Subtitle search and download, theme songs | ✓, when the server has them turned on |
+| Server scrub images (trickplay) | ✓ |
+| Downloads on iPhone and iPad | ✓, Silo prepares the file. Hidden when the server has downloads turned off |
+| Combine servers | ✓, also together with Jellyfin and Emby. A profile with a Silo PIN stays out of a combined Home |
+| Live TV, music, playlists, pre-rolls, deleting from the app | no, Silo offers none of them |
+| A to Z rail | not yet. Silo grids load page by page without it |
+| Box sets | not yet. Silo's library grids never list them, and a movie's page does not link to its box set yet |
+
+A few things behave the Silo way:
+
+- **A long pause ends playback.** Silo closes a session that stays paused for more than 15 minutes. Sodalite then closes the player with a short notice, and Resume continues at the same second.
+- **A server restart costs one reopen.** If Silo loses the session while you watch, Sodalite opens it again once at the same spot. If that fails too, the player closes.
+- **Downloads follow the server.** A finished download is checked once a day while you are online. If an admin revoked it and the server asks for the copy to go, Sodalite deletes it; otherwise it stays playable and is marked as revoked.
+- **Your sign-in stays with your Silo.** A local address gets your login only after it answered as your own Silo, the same rule as for Jellyfin. Sodalite does not pin Silo's TLS certificate yet.
+
+Sodalite was tested against Silo build `f87aae6a`, API contract digest `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` (both from the server's `/api/v2/system/info`).
+
+**Added your Silo before 1.2?** Then Sodalite knows it as a Jellyfin server on port 8096, Silo's compatibility layer. Once that address has proved it is your server, Home shows a banner that moves it to the direct connection. You sign in with your Silo account, and each profile's settings, Sodalite's own profile locks and finished downloads move to the Silo profile of the same name. The old entry goes away on that device only, and your other devices offer the same move.
+
 ## Features
 
 Every feature is free. Settings are named as they appear in the app.
 
 ### Browse and discover
 
-- **Finds your server**: Jellyfin and Emby servers on your network are found automatically, or you type the address.
-- **Several servers**: keep more than one Jellyfin or Emby server and switch without logging out (Settings → Servers).
+- **Finds your server**: Jellyfin, Emby and Silo servers on your network are found automatically, or you type the address.
+- **Several servers**: keep more than one Jellyfin, Emby or Silo server and switch without logging out (Settings → Servers).
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.
-- **Your sign-in stays with your server**: a local address gets your login only after it has answered as your own Jellyfin. On someone else's Wi-Fi the same address can be another device, and Sodalite sends it nothing. A second address that turns out to be a different Jellyfin is refused when you save it.
+- **Your sign-in stays with your server**: a local address gets your login only after it has answered as your own server. On someone else's Wi-Fi the same address can be another device, and Sodalite sends it nothing. A second address that turns out to be a different server is refused when you save it.
 - **Home rows**: Continue Watching, Next Up, Latest Movies, Latest Shows and My Media. Turn every row on or off, change the order, merge Continue Watching and Next Up, add a Latest row per library, and give any row a name of your own.
 - **Show All**: a Home row that has more than it shows ends in a Show All card, and the list opens in the row's own order. Latest rows open newest first, Top Rated highest first, and a library's Latest row opens that whole library. Favorites, Collections and Playlists open A to Z and can be sorted. Continue Watching, Next Up and Upcoming stay short.
 - **Home banner**: pages through Recently Added (the newest titles you have not watched yet), Discover (unwatched titles picked at random) or Favorites, or stays off. Customize Home also sets which movie and show libraries it picks from.
@@ -164,7 +197,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Title logos and full-bleed artwork**: title logos over the backdrop, full episode synopses, and a page that keeps text readable as you scroll. Both switchable in Appearance.
 - **Watched status**: mark movies, episodes, seasons or whole series as watched or unwatched. Part-watched cards show the time left.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
-- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored in Jellyfin, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
+- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored on your server, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
 - **Cast and filmography**: open anyone in the cast to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
 - **Delete from the app**: remove movies, series or seasons from your server, and optionally the matching Radarr / Sonarr entries through Seerr.
 - **Fast images**: posters and backdrops load before you reach them.
@@ -252,6 +285,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Offline downloads**: movies, episodes or whole seasons, in the original or a smaller version, with your audio and subtitle choice. A title with several versions downloads the one selected on its page. What you watch offline syncs back to your server later.
 - **Download from any list**: hold a movie or episode (right-click on the Mac) and pick Download. It takes the version Play would start.
 - **Download quality**: Sodalite asks for the quality on every download until you pick one under Settings → Downloads → Download Quality. Then every download starts at once, whole seasons included. A file already smaller than the picked quality downloads as it is.
+- **Paused downloads stay with your server**: a paused download continues only on the address it started from. Resumed on another network, it starts over, so your sign-in never goes to an address that has not proved it is your server.
 - **AirPlay** to any AirPlay display, with HDR and surround preserved.
 - **AirPlay with software-decoded titles**: these draw on the phone itself, so an AirPlay device gets only the sound, and the player says so. For interlaced TV recordings and channels it offers Show on TV, which moves the title to a route the Apple TV plays itself, at the same position (fast motion can show some combing there, since the phone's deinterlacer is not in the chain). Screen Mirroring carries the picture anyway, so the hint stays away while the screen is mirrored.
 - **HDMI adapter**: plug in a USB-C to HDMI adapter and the video fills the TV, with HDR, Dolby Vision and frame rate matching. Subtitles and software-decoded titles (MPEG-2, for example) move to the TV too, while the phone keeps the controls. The picture stays on the TV when the device locks.
@@ -341,6 +375,7 @@ Pick the `Sodalite-tvOS` or `Sodalite-iOS` scheme and a matching destination, th
 - To work on the engine too, clone [AetherEngine](https://github.com/superuser404notfound/AetherEngine) next to this repo and point the package reference at your local copy.
 - The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). The generated project is committed, so a plain checkout builds. After changing `project.yml`, run `Scripts/generate-project.sh`.
 - AetherEngine has a macOS command line tool for testing playback without a device: see its [CLI docs](https://github.com/superuser404notfound/AetherEngine/blob/main/docs/cli.md).
+- Jellyfin, Emby and Silo all meet one set of backend tests (`SodaliteTests/BackendContractTests.swift`). They run against fakes on every test run, and against a real server when you name one, for example `TEST_RUNNER_SODALITE_SILO_URL`, `_USER` and `_PASSWORD` (`JELLYFIN` and `EMBY` work the same way). A live run marks one movie played and favorite and back, plays it for 15 seconds, and leaves the server as it found it.
 - The App Store screenshots are rendered by a small Node + Playwright pipeline in [`Tools/appstore-shots/`](Tools/appstore-shots/README.md).
 
 ## Open source
