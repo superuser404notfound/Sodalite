@@ -525,9 +525,11 @@ final class HomeViewModel {
                     // A server missing from the list would read as a server whose libraries are
                     // gone, and retire its per-library rows for good (Sodalite#85).
                     guard complete else { break }
+                    let offered = await ServerSectionOffers.fetch(sources, secondaryDeadline: secondaryDeadline)
                     let reconciled = HomeRowConfig.reconciled(
                         stored: rowConfigs,
                         libraries: libraries,
+                        serverSections: offered,
                         isFreshInstall: !HomeRowConfig.hasStoredConfig(scope: homeScope)
                     )
                     guard reconciled != rowConfigs else { break }

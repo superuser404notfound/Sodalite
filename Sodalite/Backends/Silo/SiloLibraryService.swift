@@ -77,6 +77,14 @@ final class SiloLibraryService: LibraryBackend {
         return Array(calendar.flattened.map { $0.toMediaItem() }.prefix(max(limit, 0)))
     }
 
+    func serverSections() async throws -> [ServerSection] {
+        try await home.serverSections()
+    }
+
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> {
+        try await home.sectionItems(id: id, limit: limit)
+    }
+
     func setSeriesDropped(seriesID: String, dropped: Bool) async throws {
         try await userState.setSeriesDropped(seriesID: seriesID, dropped: dropped)
     }

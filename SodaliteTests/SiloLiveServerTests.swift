@@ -193,6 +193,25 @@ struct SiloLiveServerTests {
         #expect(!history.items.contains { $0.watch?.mediaItemId == episodeID })
     }
 
+    /// The server's own sections beyond Continue Watching, Next Up and Recently Added. The local
+    /// server may list only those three, so an empty answer is fine; what is listed must read.
+    @Test func ownSectionsAreListedWithoutTheRowsSodaliteHas() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        _ = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let library = SiloLibraryService(catalog: SiloCatalog(client: client))
+
+        let offered = try await library.serverSections()
+        print("[live] server sections offered: \(offered.map { "\($0.id)=\($0.title)" })")
+        #expect(offered.allSatisfy { !$0.title.isEmpty })
+        for section in offered {
+            let page = try await library.serverSectionItems(id: section.id, limit: 8)
+            #expect(page.items.count <= 8)
+        }
+    }
+
     private static func historyRemoval(_ contentID: String) -> SiloRequest {
         SiloRequest(.post, "history/remove", body: LiveHistoryRemoval(targets: [.init(contentId: contentID)]), scope: .profile)
     }

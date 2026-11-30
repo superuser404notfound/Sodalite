@@ -42,6 +42,14 @@ final class ActiveLibraryBackend: LibraryBackend {
         try await resolve().setSeriesDropped(seriesID: seriesID, dropped: dropped)
     }
 
+    func serverSections() async throws -> [ServerSection] {
+        try await resolve().serverSections()
+    }
+
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> {
+        try await resolve().serverSectionItems(id: id, limit: limit)
+    }
+
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets {
         try await resolve().getFilterFacets(userID: userID, query: query)
     }

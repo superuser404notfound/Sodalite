@@ -17,6 +17,11 @@ protocol LibraryBackend: Sendable {
     /// Takes a show off the server's own Next Up and Continue Watching, or puts it back. Only for a
     /// server that keeps such a list; the device keeps its own either way (`DroppedSeriesStore`).
     func setSeriesDropped(seriesID: String, dropped: Bool) async throws
+    /// The server's own Home rows that Sodalite has no row of its own for (recommendations,
+    /// "because you watched"). Empty for a server without such a thing.
+    func serverSections() async throws -> [ServerSection]
+    /// One of those rows. Its `total` says how many titles the server holds in it.
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem>
 }
 
 extension LibraryBackend {
@@ -28,6 +33,10 @@ extension LibraryBackend {
 
     /// Jellyfin and Emby have no "hide from Next Up", so a drop sends nothing there.
     func setSeriesDropped(seriesID: String, dropped: Bool) async throws {}
+
+    func serverSections() async throws -> [ServerSection] { [] }
+
+    func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
 
     /// Test doubles that never open a filter menu list nothing, so the menu shows its fixed groups.
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets { ServerFacets() }

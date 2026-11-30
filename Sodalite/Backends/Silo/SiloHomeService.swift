@@ -9,6 +9,7 @@ nonisolated struct SiloSectionDTO: Decodable, Sendable {
     let id: String
     let sectionType: String?
     let title: String?
+    let totalCount: Int?
     let items: SiloList<SiloCatalogItemDTO>?
 }
 
@@ -173,6 +174,29 @@ final class SiloHomeService {
         let separate = all.filter { $0.sectionType == "next_up" }.flatMap { $0.items?.values ?? [] }
         var seen = Set<String>()
         return Self.playable((merged + separate).filter { seen.insert($0.contentId).inserted }, limit: limit)
+    }
+
+    /// Section types Sodalite draws as rows of its own (Continue Watching, Next Up, the Latest
+    /// rows) or cannot draw from cards (a row of collections has no items).
+    private static let ownRowTypes: Set<String> = ["continue_watching", "next_up", "collection_posters"]
+
+    static func offersAsRow(_ section: SiloSectionDTO) -> Bool {
+        guard let type = section.sectionType, !ownRowTypes.contains(type), !type.hasPrefix("recently_added") else { return false }
+        return !(section.title ?? "").isEmpty
+    }
+
+    func serverSections() async throws -> [ServerSection] {
+        try await sections().filter(Self.offersAsRow).compactMap { section in
+            section.title.map { ServerSection(id: section.id, title: $0) }
+        }
+    }
+
+    func sectionItems(id: String, limit: Int) async throws -> Page<MediaItem> {
+        guard let section = try await sections().first(where: { $0.id == id && Self.offersAsRow($0) }) else {
+            return Page(items: [], total: 0)
+        }
+        let items = Array((section.items?.values ?? []).map { $0.toMediaItem() }.prefix(max(limit, 0)))
+        return Page(items: items, total: section.totalCount ?? items.count)
     }
 
     private static func playable(_ cards: [SiloCatalogItemDTO], limit: Int) -> [MediaItem] {

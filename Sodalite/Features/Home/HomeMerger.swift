@@ -18,7 +18,7 @@ nonisolated enum HomeMerger {
         case .allMovies, .allSeries, .favorites, .collections, .playlists: .sortNameAscending
         case .favoriteEpisodes: .episodeOrder
         // Folded rows carry the series' own dates, so a date sort would invent an order.
-        case .nextUp, .latestShows, .recentlyReleasedShows, .libraryLatest,
+        case .nextUp, .latestShows, .recentlyReleasedShows, .libraryLatest, .serverSection,
              .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists: .roundRobin
         }
     }
@@ -27,7 +27,7 @@ nonisolated enum HomeMerger {
     static func limit(for type: HomeRowType, mergedContinueWatching: Bool) -> Int {
         switch type {
         case .continueWatching: mergedContinueWatching ? 32 : 16
-        case .nextUp, .upcoming, .latestMovies, .latestShows, .recentlyReleasedShows, .libraryLatest: 16
+        case .nextUp, .upcoming, .latestMovies, .latestShows, .recentlyReleasedShows, .libraryLatest, .serverSection: 16
         case .recentlyReleasedMovies, .recentlyAdded, .topRatedMovies, .topRatedShows: 20
         case .allMovies, .allSeries, .favorites, .favoriteEpisodes, .collections, .playlists: 30
         case .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists: 30

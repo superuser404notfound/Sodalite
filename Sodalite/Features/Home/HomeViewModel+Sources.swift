@@ -17,7 +17,12 @@ extension HomeViewModel {
     /// One row from every source, in source order, leaving out the ones that failed or missed the
     /// deadline. The active source has no deadline: its row is the one Home waited for before.
     func fetchAcrossSources(_ config: HomeRowConfig) async -> [HomeRowData] {
-        let candidates = config.type == .libraryLatest ? await owningSources(for: config) : sources
+        let candidates: [HomeSource]
+        if config.type == .serverSection {
+            candidates = sources.filter { $0.serverID == config.serverSectionOwner }
+        } else {
+            candidates = config.type == .libraryLatest ? await owningSources(for: config) : sources
+        }
         if candidates.count == 1, let only = candidates.first, only.isActive {
             return (try? await loadRow(config: config, source: only)).flatMap { $0 }.map { [$0] } ?? []
         }

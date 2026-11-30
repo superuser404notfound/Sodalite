@@ -525,6 +525,8 @@ struct HomeView: View {
                             verbatimTitle: vm.customTitle(forRow: row.id)
                                 ?? (row.isCollectionShelf
                                 ? [row.libraryName ?? "", vm.serverLabel(forRow: row)].compactMap { $0 }.joined(separator: " · ")
+                                : row.type == .serverSection
+                                ? row.libraryName
                                 : row.type == .libraryLatest
                                 ? String(
                                     format: String(
