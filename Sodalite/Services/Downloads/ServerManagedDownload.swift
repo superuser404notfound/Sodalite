@@ -11,6 +11,13 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
     /// The offline package (tracks, sidecars, artwork) landed and the snapshot was rewritten from it.
     /// Set once per download; a second preparation (an expired file) does not repeat it.
     var packaged: Bool?
+    /// When a finished download was last compared with the registry (at most once a day).
+    var checkedAt: Date?
+    /// The server replaced the file (a new revision). The old file plays until the new one landed.
+    var pendingRevision: Int?
+    /// An administrator revoked the entry and the server leaves the copy to the device: it keeps
+    /// playing and the row says so.
+    var revoked: Bool?
 
     init(id: String, revision: Int, preparingSince: Date? = nil, packaged: Bool? = nil) {
         self.id = id
@@ -19,7 +26,9 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
         self.packaged = packaged
     }
 
-    private enum CodingKeys: String, CodingKey { case id, revision, preparingSince, packaged }
+    private enum CodingKeys: String, CodingKey {
+        case id, revision, preparingSince, packaged, checkedAt, pendingRevision, revoked
+    }
 
     /// Only the id is required, so a field a later build adds or reshapes never costs the download.
     init(from decoder: Decoder) throws {
@@ -28,6 +37,9 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
         revision = container.lenient(Int.self, forKey: .revision) ?? 1
         preparingSince = container.lenient(Date.self, forKey: .preparingSince)
         packaged = container.lenient(Bool.self, forKey: .packaged)
+        checkedAt = container.lenient(Date.self, forKey: .checkedAt)
+        pendingRevision = container.lenient(Int.self, forKey: .pendingRevision)
+        revoked = container.lenient(Bool.self, forKey: .revoked)
     }
 }
 
@@ -80,14 +92,26 @@ protocol ManagedDownloadBackend: DownloadBackend {
     /// The one registration request. Never retried, here or by the caller: the server keeps no
     /// receipt of it, so a replay after an uncertain answer could register a second entry.
     func register(item: MediaItem, quality: StreamingQuality, versionID: String?) async throws -> ServerDownloadEntry
-    /// The entry as the registry holds it now; nil when the registry no longer has it.
-    func entry(id: String) async throws -> ServerDownloadEntry?
+    /// Every entry of this device and profile in the registry.
+    func entries() async throws -> [ServerDownloadEntry]
     /// The server cleaned up a prepared file the device still needs.
     func prepareAgain(id: String) async throws -> ServerDownloadEntry
     func package(id: String, base: MediaVersion) async throws -> ServerDownloadPackage
     func assetData(path: String) async throws -> Data
     /// The file request for the background session, nil until the address proved itself.
     func fileRequest(id: String) -> URLRequest?
+    /// The same, after one authenticated call, so a token that expired while the app was away is
+    /// refreshed before the background session sends it.
+    func freshFileRequest(id: String) async -> URLRequest?
+    /// A revoked entry asks the device to delete its copy (`revoked_removes_local`).
+    var revokedRemovesLocal: Bool { get }
     func report(_ transfer: ServerDownloadTransfer, ref: ServerDownloadRef, at date: Date) async
     func unregister(id: String) async
+}
+
+extension ManagedDownloadBackend {
+    /// The entry as the registry holds it now; nil when the registry no longer has it.
+    func entry(id: String) async throws -> ServerDownloadEntry? {
+        try await entries().first { $0.id == id }
+    }
 }

@@ -110,6 +110,12 @@ enum Changelog {
                     "changelog.1_2_0.transcodeGate.body",
                     icon: "checkmark.shield"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.resumeGate.title",
+                    "changelog.1_2_0.resumeGate.body",
+                    icon: "arrow.down.circle"
+                ),
             ]
         ),
         // MARK: 1.1.1

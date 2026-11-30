@@ -172,6 +172,7 @@ nonisolated struct SiloDownloadCapabilityDTO: Decodable, Sendable {
     let downloadAllowed: Bool?
     let qualityPresets: [String]?
     let prepareAgain: Bool?
+    let revokedRemovesLocal: Bool?
 
     /// `allowed` already folds in `download_allowed` and the demo mode refusal.
     var availability: DownloadAvailability {

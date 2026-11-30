@@ -139,6 +139,9 @@ struct DownloadRow: View {
                 if item.manifest.state == .missingOnServer {
                     Text("downloads.missingOnServer").font(.caption).foregroundStyle(.secondary)
                 }
+                if item.manifest.serverDownload?.revoked == true {
+                    Text("downloads.revoked").font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
             if item.manifest.progress.played {

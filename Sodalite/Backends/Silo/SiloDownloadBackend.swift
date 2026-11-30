@@ -177,8 +177,12 @@ final class SiloDownloadBackend: ManagedDownloadBackend {
         }
     }
 
-    func entry(id: String) async throws -> ServerDownloadEntry? {
-        try await listEntries().first { $0.id.value == id }?.entry
+    func entries() async throws -> [ServerDownloadEntry] {
+        try await listEntries().map(\.entry)
+    }
+
+    var revokedRemovesLocal: Bool {
+        silo?.downloadAccess.byProfile[profile?.id ?? ""]?.revokedRemovesLocal ?? false
     }
 
     func prepareAgain(id: String) async throws -> ServerDownloadEntry {
@@ -202,6 +206,14 @@ final class SiloDownloadBackend: ManagedDownloadBackend {
     func fileRequest(id: String) -> URLRequest? {
         guard let client, let profile else { return nil }
         return client.outsideRequest(path: "downloads/\(id)/file", profile: profile)
+    }
+
+    /// The background session never asks this client again, so the capability read goes first: a
+    /// stale token meets its 401 there, the client refreshes once, and the file goes out with the new one.
+    func freshFileRequest(id: String) async -> URLRequest? {
+        guard let silo, let profile else { return nil }
+        await silo.downloadAccess.refresh(profile: profile)
+        return fileRequest(id: id)
     }
 
     /// Best effort. A lost report leaves the registry a step behind; the file on the device is what counts.

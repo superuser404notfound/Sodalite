@@ -79039,6 +79039,328 @@
         }
       }
     },
+    "changelog.1_2_0.resumeGate.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené stahování, které pokračuje v jiné síti, začne znovu, místo aby poslalo vaše přihlášení na neověřenou adresu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sat download, der fortsætter på et andet netværk, starter forfra i stedet for at sende dit login til en ukontrolleret adresse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein pausierter Download, der in einem anderen Netz weiterläuft, beginnt von vorn, statt deine Anmeldung an eine ungeprüfte Adresse zu schicken."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια λήψη σε παύση που συνεχίζει σε άλλο δίκτυο ξεκινά από την αρχή, αντί να στείλει τη σύνδεσή σου σε μη ελεγμένη διεύθυνση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A paused download that resumes on another network starts over instead of sending your sign-in to an unchecked address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una descarga en pausa que se reanuda en otra red empieza de nuevo en lugar de enviar tu inicio de sesión a una dirección no comprobada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskeytetty lataus, joka jatkuu toisessa verkossa, alkaa alusta sen sijaan, että kirjautumisesi lähtisi tarkistamattomaan osoitteeseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un téléchargement en pause qui reprend sur un autre réseau recommence au lieu d’envoyer votre connexion à une adresse non vérifiée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzirano preuzimanje koje se nastavi na drugoj mreži kreće ispočetka umjesto da tvoju prijavu pošalje na neprovjerenu adresu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy szüneteltetett letöltés, amely másik hálózaton folytatódik, elölről kezdődik, ahelyett hogy a bejelentkezésedet egy ellenőrizetlen címre küldené."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un download in pausa che riprende su un’altra rete ricomincia da capo invece di inviare il tuo accesso a un indirizzo non verificato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のネットワークで再開した一時停止中のダウンロードは、サインイン情報を未確認のアドレスへ送らず、最初からやり直します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 다시 시작하는 일시정지된 다운로드는 로그인 정보를 확인되지 않은 주소로 보내지 않고 처음부터 다시 받습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En satt nedlasting som fortsetter på et annet nettverk, starter på nytt i stedet for å sende påloggingen din til en ukontrollert adresse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een gepauzeerde download die op een ander netwerk verdergaat, begint opnieuw in plaats van je aanmelding naar een ongecontroleerd adres te sturen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymane pobieranie wznowione w innej sieci zaczyna się od nowa, zamiast wysyłać Twoje logowanie na niesprawdzony adres."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um download pausado que continua em outra rede recomeça em vez de enviar seu login para um endereço não verificado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma transferência em pausa que continua noutra rede recomeça em vez de enviar o seu início de sessão para um endereço não verificado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O descărcare întreruptă care continuă în altă rețea o ia de la capăt în loc să-ți trimită autentificarea la o adresă neverificată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановленная загрузка, которая продолжается в другой сети, начинается заново, а не отправляет ваш вход на непроверенный адрес."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené sťahovanie, ktoré pokračuje v inej sieti, začne odznova namiesto toho, aby poslalo tvoje prihlásenie na neoverenú adresu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausad nedladdning som fortsätter på ett annat nätverk börjar om i stället för att skicka din inloggning till en okontrollerad adress."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir ağda devam eden duraklatılmış bir indirme, oturum bilgini doğrulanmamış bir adrese göndermek yerine baştan başlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинене завантаження, яке продовжується в іншій мережі, починається заново, а не надсилає ваш вхід на неперевірену адресу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一个网络上继续的暂停下载会从头开始，而不会把你的登录信息发送到未经验证的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一個網路上繼續的暫停下載會從頭開始，而不會把你的登入資訊傳送到未經驗證的位址。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.resumeGate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavená stahování zůstávají u serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satte downloads bliver hos din server"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausierte Downloads bleiben bei deinem Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λήψεις σε παύση μένουν στον διακομιστή σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused downloads stay with your server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las descargas en pausa se quedan en tu servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskeytetyt lataukset pysyvät palvelimellasi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les téléchargements en pause restent sur votre serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzirana preuzimanja ostaju na tvom poslužitelju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szüneteltetett letöltések a szervered mellett maradnak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I download in pausa restano sul tuo server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止したダウンロードはサーバーから離れません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시정지된 다운로드는 내 서버에서만 이어집니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satte nedlastinger blir hos serveren din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerde downloads blijven bij je server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymane pobierania zostają przy Twoim serwerze"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads pausados ficam no seu servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As transferências em pausa ficam no seu servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descărcările întrerupte rămân la serverul tău"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановленные загрузки остаются у вашего сервера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené sťahovania zostávajú pri tvojom serveri"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausade nedladdningar stannar hos din server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatılan indirmeler sunucunda kalır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинені завантаження лишаються з вашим сервером"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停的下载只会回到你的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停的下載只會回到你的伺服器"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.showAll.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -104420,6 +104742,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器上已不存在"
+          }
+        }
+      }
+    },
+    "downloads.revoked" : {
+      "comment" : "Downloads row: the server administrator withdrew this download and leaves the copy on the device",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na serveru odvoláno. Tady se dál přehrává."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trukket tilbage på serveren. Den afspilles stadig her."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Server zurückgezogen. Hier läuft er weiter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανακλήθηκε στον διακομιστή. Εδώ συνεχίζει να παίζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn on the server. It still plays here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado en el servidor. Aquí se sigue reproduciendo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruttu palvelimella. Toistuu edelleen täällä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retiré sur le serveur. Il reste lisible ici."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povučeno na poslužitelju. Ovdje se i dalje reproducira."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerveren visszavonva. Itt továbbra is lejátszható."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritirato sul server. Qui si riproduce ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーで取り下げられました。この端末では引き続き再生できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 철회되었습니다. 이 기기에서는 계속 재생됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trukket tilbake på serveren. Den spilles fortsatt her."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingetrokken op de server. Hier speelt hij nog af."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wycofane na serwerze. Tutaj nadal można odtwarzać."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado no servidor. Aqui continua tocando."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado no servidor. Aqui continua a reproduzir."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retras pe server. Aici se redă în continuare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отозвано на сервере. Здесь по-прежнему воспроизводится."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na serveri odvolané. Tu sa naďalej prehráva."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återkallad på servern. Den spelas fortfarande här."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda geri çekildi. Burada oynatılmaya devam ediyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкликано на сервері. Тут і далі відтворюється."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在服务器上撤回。此设备上仍可播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在伺服器上撤回。此裝置上仍可播放。"
           }
         }
       }

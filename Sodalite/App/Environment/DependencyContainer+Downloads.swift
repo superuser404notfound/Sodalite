@@ -57,6 +57,8 @@ extension DependencyContainer {
     /// Hands offline progress back to the server. Safe to call often: a run already going is joined
     /// by nothing, and every item it touches is written on the main actor.
     func runDownloadSync() {
+        // Finished Silo downloads meet the registry once a day: revoked or replaced on the server.
+        if let downloadManager { Task { await downloadManager.recheckServerDownloads() } }
         guard downloadSyncTask == nil, let profile = downloadStore.activeProfile, !downloadStore.items.isEmpty,
               let service = Self.progressService(of: liveBackend, userID: profile.userID) else { return }
         // The store's profile, not the container's active user: during a switch they can disagree,

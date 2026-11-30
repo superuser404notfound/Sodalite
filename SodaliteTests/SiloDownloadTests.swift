@@ -297,8 +297,14 @@ struct SiloDownloadTests {
 
     // MARK: Manager
 
+    /// A clock a test moves by hand.
+    final class TestClock {
+        var now = Date(timeIntervalSince1970: 1_780_000_000)
+    }
+
     private func makeManager(_ backend: any DownloadBackend, store existing: DownloadStore? = nil,
-                             poll: DownloadManager.PreparationPolicy = .init(interval: .milliseconds(5), cap: .seconds(60)))
+                             poll: DownloadManager.PreparationPolicy = .init(interval: .milliseconds(5), cap: .seconds(60)),
+                             clock: TestClock? = nil)
         -> (DownloadManager, DownloadStore, FakeDownloadTransport) {
         let store = existing ?? {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent("SD-\(UUID().uuidString)")
@@ -307,7 +313,9 @@ struct SiloDownloadTests {
             return store
         }()
         let transport = FakeDownloadTransport()
-        return (DownloadManager(store: store, backend: backend, transport: transport, preparationPolicy: poll), store, transport)
+        let now: () -> Date = clock.map { clock in { clock.now } } ?? Date.init
+        return (DownloadManager(store: store, backend: backend, transport: transport, preparationPolicy: poll, now: now),
+                store, transport)
     }
 
     /// A transcode the server prepares first: preparing on the POST and on the first poll, ready on the second.
@@ -339,6 +347,7 @@ struct SiloDownloadTests {
         #expect(try Self.json(wire.sent("POST", "/api/v2/downloads").first?.body)["quality"] as? String == "original")
         #expect(DownloadButtonState.from(store.item(Self.movieID), liveProgress: nil) == .preparing)
         await manager.cancel(itemID: Self.movieID)
+        await waitUntil { !wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").isEmpty }
         #expect(wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").count == 1)
     }
 
@@ -460,6 +469,251 @@ struct SiloDownloadTests {
         let bodies = try wire.sent("PATCH", "/api/v2/downloads/\(Self.downloadID)").map { try Self.json($0.body) }
         #expect(bodies.last?["status"] as? String == "completed")
         #expect(bodies.last?["revision"] as? Int == 1)
+    }
+
+    // MARK: Fix round 1
+
+    /// I1. The server finished while the app was away for longer than the cap: the entry is read
+    /// first, so the file downloads instead of failing on the clock.
+    @Test func aRelaunchAfterTheCapStillDownloadsAReadyEntry() async throws {
+        let clock = TestClock()
+        let (backend, _, wire) = downloads(Self.preparing(readyOnListAttempt: 2))
+        let (first, store, _) = makeManager(backend, poll: .init(interval: .seconds(60), cap: .seconds(30 * 60)), clock: clock)
+        try await first.enqueue(item: movie(), quality: .original)
+        await waitUntil { wire.sent("GET", "/api/v2/downloads").count == 1 }
+
+        clock.now = clock.now.addingTimeInterval(31 * 60)
+        let relaunched = DownloadStore(paths: store.paths)
+        relaunched.activate(store.activeProfile)
+        let (second, _, transport) = makeManager(backend, store: relaunched,
+                                                 poll: .init(interval: .milliseconds(5), cap: .seconds(30 * 60)), clock: clock)
+        await second.reattach()
+        await second.waitForPreparations()
+        #expect(relaunched.item(Self.movieID)?.manifest.state == .downloading)
+        #expect(relaunched.item(Self.movieID)?.manifest.failure == nil)
+        #expect(transport.started.count == 1)
+    }
+
+    /// I1. Offline at launch: the item stays preparing and polls on until the server answers.
+    @Test func anOfflineLaunchKeepsPreparing() async throws {
+        let clock = TestClock()
+        let (backend, _, _) = downloads(Self.recorded { method, path, attempt in
+            switch (method, path) {
+            case ("POST", "/api/v2/downloads"): return (202, Self.created(Self.entry(status: "preparing")))
+            // Three dead links, then the server is back with the file ready.
+            case ("GET", "/api/v2/downloads"): return attempt <= 3 ? nil : (200, Self.listed(Self.entry(status: "ready")))
+            default: return nil
+            }
+        })
+        let (manager, store, transport) = makeManager(backend, clock: clock)
+        clock.now = clock.now.addingTimeInterval(-40 * 60)
+        try await manager.enqueue(item: movie(), quality: .original)
+        clock.now = clock.now.addingTimeInterval(40 * 60)
+        await manager.waitForPreparations()
+        #expect(store.item(Self.movieID)?.manifest.state == .downloading)
+        #expect(store.item(Self.movieID)?.manifest.failure == nil)
+        #expect(transport.started.count == 1)
+    }
+
+    /// I2. A package read that fails is asked again; the file waits for it.
+    @Test func aPackageThatFailsIsAskedAgain() async throws {
+        let (backend, _, wire) = downloads(Self.recorded { method, path, attempt in
+            method == "GET" && path == "/api/v2/downloads/\(Self.downloadID)/manifest" && attempt <= 2 ? (500, "") : nil
+        })
+        let (manager, store, transport) = makeManager(backend)
+        try await manager.enqueue(item: movie(), quality: .original)
+        #expect(store.item(Self.movieID)?.manifest.state == .preparing)
+        await manager.waitForPreparations()
+        #expect(store.item(Self.movieID)?.manifest.state == .downloading)
+        #expect(store.item(Self.movieID)?.manifest.serverDownload?.packaged == true)
+        #expect(wire.sent("GET", "/api/v2/downloads/\(Self.downloadID)/manifest").count == 3)
+        #expect(transport.started.count == 1)
+    }
+
+    /// I2. A package that never comes fails at the bound, and Retry waits for it again instead of
+    /// downloading a file without its tracks and sidecars.
+    @Test func anUnpackagedDownloadNeverStarts() async throws {
+        let (backend, _, wire) = downloads(Self.recorded { method, path, _ in
+            method == "GET" && path == "/api/v2/downloads/\(Self.downloadID)/manifest" ? (500, "") : nil
+        })
+        let (manager, store, transport) = makeManager(backend)
+        try await manager.enqueue(item: movie(), quality: .original)
+        await manager.waitForPreparations()
+        #expect(store.item(Self.movieID)?.manifest.state == .failed)
+        #expect(wire.sent("GET", "/api/v2/downloads/\(Self.downloadID)/manifest").count == 1 + DownloadManager.packageAttempts)
+        #expect(store.item(Self.movieID)?.manifest.serverDownload?.packaged != true)
+
+        manager.retry(itemID: Self.movieID)
+        #expect(store.item(Self.movieID)?.manifest.state == .preparing)
+        await manager.waitForPreparations()
+        #expect(transport.started.isEmpty)
+    }
+
+    /// I3. The token went stale while the app was away: the file request goes out after a refresh.
+    @Test func aStaleTokenIsRefreshedBeforeTheFile() async throws {
+        let tokens = #"{"access_token":"fresh","refresh_token":"r2","expires_in":28800}"#
+        let stale = #"{"type":"https://siloserver.org/docs/api/v2/problems/token_refresh_required","status":401}"#
+        let (silo, wire) = silo(Self.recorded { method, path, attempt in
+            switch (method, path) {
+            // The enqueue's read passes; the start's read meets the expired token once.
+            case ("GET", "/api/v2/capabilities/downloads") where attempt == 2: return (401, stale)
+            case ("POST", "/api/v2/auth/refresh"): return (200, tokens)
+            default: return nil
+            }
+        })
+        silo.client.refreshToken = "r1"
+        let (manager, _, transport) = makeManager(SiloDownloadBackend(silo: silo, userID: Self.profileA))
+        try await manager.enqueue(item: movie(), quality: .original)
+        await manager.waitForPreparations()
+        #expect(wire.sent("POST", "/api/v2/auth/refresh").count == 1)
+        #expect(transport.started.first?.request.value(forHTTPHeaderField: "Authorization") == "Bearer fresh")
+    }
+
+    /// I3. A 401 on the file restarts it once with a fresh request; a second one fails as unauthorized.
+    @Test func a401OnTheFileRestartsOnce() async throws {
+        let (backend, _, _) = downloads(Self.recorded())
+        let (manager, store, transport) = makeManager(backend)
+        try await manager.enqueue(item: movie(), quality: .original)
+        await manager.waitForPreparations()
+        let tag = try #require(transport.started.first?.tag)
+
+        await manager.handle(event: .finished(tag, status: 401, movedTo: nil))
+        await manager.waitForPreparations()
+        #expect(transport.started.count == 2)
+        #expect(transport.started[1].resumeData == nil)
+        #expect(store.item(Self.movieID)?.manifest.state == .downloading)
+
+        await manager.handle(event: .finished(tag, status: 401, movedTo: nil))
+        #expect(store.item(Self.movieID)?.manifest.state == .failed)
+        #expect(store.item(Self.movieID)?.manifest.failure == .unauthorized)
+    }
+
+    /// I4. A Silo transfer paused at one address does not replay its resume data at another.
+    @Test func siloResumeDataStaysOnItsAddress() async throws {
+        let (backend, silo, _) = downloads(Self.recorded())
+        let (manager, _, transport) = makeManager(backend)
+        transport.resumeDataOnCancel = Data("resume".utf8)
+        try await manager.enqueue(item: movie(), quality: .original)
+        await manager.waitForPreparations()
+        await manager.pause(itemID: Self.movieID)
+        manager.resume(itemID: Self.movieID)
+        await manager.waitForPreparations()
+        #expect(transport.started.last?.resumeData == Data("resume".utf8))
+
+        await manager.pause(itemID: Self.movieID)
+        silo.client.baseURL = URL(string: "https://silo.elsewhere.example")
+        manager.resume(itemID: Self.movieID)
+        await manager.waitForPreparations()
+        #expect(transport.started.count == 3)
+        #expect(transport.started.last?.resumeData == nil)
+        #expect(transport.started.last?.request.url?.host == "silo.elsewhere.example")
+    }
+
+    /// A finished download, the way a recheck finds it.
+    private func completed(_ answer: @escaping @Sendable (String, String, Int) -> (Int, String)?, clock: TestClock)
+        async throws -> (DownloadManager, DownloadStore, FakeDownloadTransport, Wire) {
+        let (backend, _, wire) = downloads(answer)
+        let (manager, store, transport) = makeManager(backend, clock: clock)
+        try await manager.enqueue(item: movie(), quality: .original)
+        await manager.waitForPreparations()
+        let tag = try #require(transport.started.first?.tag)
+        let moved = try #require(store.item(Self.movieID)?.directory).appendingPathComponent("media.mkv")
+        try Data(count: 10).write(to: moved)
+        await manager.handle(event: .finished(tag, status: 200, movedTo: moved))
+        #expect(store.item(Self.movieID)?.manifest.state == .complete)
+        return (manager, store, transport, wire)
+    }
+
+    /// The registry's list after the download finished, with the entry as given.
+    nonisolated static func afterCompletion(_ entry: String, capability: String = fixture("download-capability-available"))
+        -> @Sendable (String, String, Int) -> (Int, String)? {
+        recorded { method, path, attempt in
+            switch (method, path) {
+            case ("GET", "/api/v2/downloads"): return (200, listed(entry))
+            case ("GET", "/api/v2/capabilities/downloads"): return (200, capability)
+            default: return nil
+            }
+        }
+    }
+
+    /// I5. A revoked entry on a server that asks for it: the copy goes and a DELETE confirms it.
+    @Test func aRevokedDownloadIsRemovedWhenTheServerAsks() async throws {
+        let clock = TestClock()
+        let (manager, store, _, wire) = try await completed(Self.afterCompletion(Self.entry(status: "revoked")), clock: clock)
+        await manager.recheckServerDownloads()
+        #expect(store.item(Self.movieID) == nil)
+        #expect(wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").count == 1)
+    }
+
+    /// I5. Without `revoked_removes_local` the copy keeps playing and the row says it was withdrawn.
+    @Test func aRevokedDownloadKeepsPlayingWithoutTheFlag() async throws {
+        let clock = TestClock()
+        let keeps = Self.fixture("download-capability-available")
+            .replacingOccurrences(of: #""revoked_removes_local": true"#, with: #""revoked_removes_local": false"#)
+        let (manager, store, _, wire) = try await completed(Self.afterCompletion(Self.entry(status: "revoked"), capability: keeps),
+                                                            clock: clock)
+        await manager.recheckServerDownloads()
+        #expect(store.item(Self.movieID)?.manifest.state == .complete)
+        #expect(store.item(Self.movieID)?.manifest.serverDownload?.revoked == true)
+        #expect(store.completedItem(Self.movieID) != nil)
+        #expect(wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").isEmpty)
+    }
+
+    /// I5. Once a day per entry.
+    @Test func aFinishedDownloadIsCheckedOnceADay() async throws {
+        let clock = TestClock()
+        let (manager, _, _, wire) = try await completed(Self.afterCompletion(Self.entry(status: "completed")), clock: clock)
+        let before = wire.sent("GET", "/api/v2/downloads").count
+        await manager.recheckServerDownloads()
+        await manager.recheckServerDownloads()
+        #expect(wire.sent("GET", "/api/v2/downloads").count == before + 1)
+        clock.now = clock.now.addingTimeInterval(25 * 60 * 60)
+        await manager.recheckServerDownloads()
+        #expect(wire.sent("GET", "/api/v2/downloads").count == before + 2)
+    }
+
+    /// M4. A new revision downloads beside the old file and replaces it with its package once it is in.
+    @Test func aNewRevisionReplacesTheFile() async throws {
+        let clock = TestClock()
+        let (manager, store, transport, wire) = try await completed(
+            Self.afterCompletion(Self.entry(status: "ready", revision: 2)), clock: clock)
+        await manager.recheckServerDownloads()
+        await manager.waitForPreparations()
+        #expect(transport.started.count == 2)
+        #expect(store.item(Self.movieID)?.manifest.state == .complete)
+        #expect(store.item(Self.movieID)?.manifest.serverDownload?.pendingRevision == 2)
+        #expect(store.completedItem(Self.movieID) != nil)
+
+        let tag = try #require(transport.started.last?.tag)
+        let moved = try #require(store.item(Self.movieID)?.directory).appendingPathComponent("media.mkv")
+        try Data(count: 20).write(to: moved)
+        await manager.handle(event: .finished(tag, status: 200, movedTo: moved))
+        let manifest = try #require(store.item(Self.movieID)?.manifest)
+        #expect(manifest.state == .complete)
+        #expect(manifest.serverDownload?.revision == 2)
+        #expect(manifest.serverDownload?.pendingRevision == nil)
+        #expect(manifest.receivedBytes == 20)
+        #expect(wire.sent("GET", "/api/v2/downloads/\(Self.downloadID)/manifest").count == 2)
+        await waitUntil {
+            wire.sent("PATCH", "/api/v2/downloads/\(Self.downloadID)").contains {
+                ((try? JSONSerialization.jsonObject(with: $0.body ?? Data())) as? [String: Any])?["revision"] as? Int == 2
+            }
+        }
+        #expect(wire.sent("PATCH", "/api/v2/downloads/\(Self.downloadID)").contains {
+            ((try? JSONSerialization.jsonObject(with: $0.body ?? Data())) as? [String: Any])?["revision"] as? Int == 2
+        })
+    }
+
+    /// M3. Remove deletes the copy at once; the server hears about it in the background.
+    @Test func removeDoesNotWaitForTheServer() async throws {
+        let clock = TestClock()
+        let (manager, store, _, wire) = try await completed(Self.recorded(), clock: clock)
+        await manager.cancel(itemID: Self.movieID)
+        // Gone here before the request has even gone out.
+        #expect(store.item(Self.movieID) == nil)
+        #expect(wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").isEmpty)
+        await waitUntil { wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").count == 1 }
+        #expect(wire.sent("DELETE", "/api/v2/downloads/\(Self.downloadID)").count == 1)
     }
 
     // MARK: Offline progress

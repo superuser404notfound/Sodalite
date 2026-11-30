@@ -96,6 +96,17 @@ enum DownloadPlanner {
         return request
     }
 
+    /// Whether `url` lies under `base`: same scheme, host and port, and the base's path as a prefix.
+    /// Resume data replays its original request, credentials included, so it may only go back to the
+    /// address the gate admits now.
+    static func lies(_ url: URL, under base: URL) -> Bool {
+        func port(_ u: URL) -> Int? { u.port ?? (u.scheme == "https" ? 443 : u.scheme == "http" ? 80 : nil) }
+        guard url.scheme?.lowercased() == base.scheme?.lowercased(),
+              url.host?.lowercased() == base.host?.lowercased(), port(url) == port(base) else { return false }
+        let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
+        return base.path.isEmpty || base.path == "/" || url.path == base.path || url.path.hasPrefix(prefix)
+    }
+
     static func strippingToken(_ url: URL) -> URL {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: true) else { return url }
         let kept = components.queryItems?.filter { !["api_key", "apikey"].contains($0.name.lowercased()) }
