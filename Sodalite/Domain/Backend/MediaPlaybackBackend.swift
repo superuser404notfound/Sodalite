@@ -25,8 +25,10 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// `versionID` is the file the viewer plays. Jellyfin searches per item and ignores it, Silo per file.
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate]
     /// Server downloads `candidate` and attaches it to `itemID` as an external stream. The whole result
-    /// goes back, not just its id: a backend may need more of it than Jellyfin does.
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws
+    /// goes back, not just its id: a backend may need more of it than Jellyfin does. A backend that
+    /// knows the new track right away (Silo, which stores it as a row of its own) returns it as the
+    /// menu lists it; nil otherwise, and the caller looks for it in a fresh offer.
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack?
     /// True when a downloaded subtitle reaches the player only through a new session, because the
     /// session's plan names its tracks and a running one does not list the new file.
     var subtitleDownloadNeedsNewSession: Bool { get }

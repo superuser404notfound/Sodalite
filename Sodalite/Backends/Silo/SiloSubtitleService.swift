@@ -17,9 +17,42 @@ nonisolated struct SiloSubtitleSearchDTO: Decodable, Sendable {
     let results: SiloList<SiloSubtitleResultDTO>?
 }
 
-/// `StoredSubtitle`, as far as a delete needs it.
+/// `StoredSubtitle`.
 nonisolated struct SiloStoredSubtitleDTO: Decodable, Sendable {
     let id: SiloFlexibleID
+    let language: String?
+    let format: String?
+    let releaseName: String?
+    let hearingImpaired: Bool?
+}
+
+/// `StoredSubtitles` (`GET subtitles/{media_file_id}`).
+nonisolated struct SiloStoredSubtitlesDTO: Decodable, Sendable {
+    let subtitles: SiloList<SiloStoredSubtitleDTO>?
+}
+
+/// A stored subtitle in the menu. Its index is its Silo id above this base, a space of its own: the
+/// watch answer numbers embedded streams (single digits to a few hundred) and the plan numbers its
+/// inventory by ordinal, and a stored row must never be mistaken for either. The delete and the
+/// sidecar lookup read the id back out of the index, and nothing else.
+nonisolated enum SiloStoredSubtitleIndex {
+    static let base = 2_000_000
+
+    static func index(forStoredID id: String) -> Int? {
+        Int(id).flatMap { $0 >= 0 && $0 < Int.max - base ? base + $0 : nil }
+    }
+
+    static func storedID(forIndex index: Int) -> String? {
+        index >= base ? String(index - base) : nil
+    }
+
+    static func track(_ row: SiloStoredSubtitleDTO) -> MediaTrack? {
+        guard let index = index(forStoredID: row.id.value) else { return nil }
+        let codec = SiloMapping.nonEmpty(row.format)
+        let name = SiloMapping.nonEmpty(row.releaseName)
+        return MediaTrack(index: index, kind: .subtitle, codec: codec, language: SiloMapping.nonEmpty(row.language),
+                          displayTitle: name, title: name, isExternal: true, isHearingImpaired: row.hearingImpaired)
+    }
 }
 
 /// `SubtitleDownloadResult`.
@@ -51,6 +84,10 @@ nonisolated enum SiloSubtitleEncoding {
     /// Not retryable on the server (each call contacts the provider), so no replay is built in.
     static func downloadRequest(_ body: SiloSubtitleDownloadBody) -> SiloRequest {
         SiloRequest(.post, "subtitles/download", body: body, scope: .profile, timeout: 60)
+    }
+
+    static func storedListRequest(fileID: String) -> SiloRequest {
+        SiloRequest("subtitles/\(fileID)", scope: .profile)
     }
 
     static func metadataRequest(storedID: String) -> SiloRequest {
@@ -100,7 +137,7 @@ extension SiloPlaybackService {
         }
     }
 
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? {
         let payload = candidate.downloadPayload
         guard let provider = payload["provider"], !provider.isEmpty,
               let language = payload["language"], !language.isEmpty else { throw BackendFeatureUnavailable() }
@@ -108,17 +145,16 @@ extension SiloPlaybackService {
             mediaFileId: versionID, provider: provider, subtitleId: payload["subtitle_id"] ?? candidate.id,
             language: language, releaseName: payload["release_name"] ?? "",
             score: Double(payload["score"] ?? "") ?? 0, hearingImpaired: payload["hearing_impaired"] == "true")
-        _ = try await client.send(SiloSubtitleEncoding.downloadRequest(body), as: SiloSubtitleDownloadDTO.self)
+        let stored = try await client.send(SiloSubtitleEncoding.downloadRequest(body), as: SiloSubtitleDownloadDTO.self)
+        return SiloStoredSubtitleIndex.track(stored.subtitle)
     }
 
     /// Only a subtitle Silo stored (downloaded or uploaded) can go, and only for its uploader or an
-    /// admin. Anything else, an embedded track included, has no stored id and answers unsupported, as
-    /// does the 403 of someone else's upload.
+    /// admin. The menu names one by its stored id (`SiloStoredSubtitleIndex`); any other index, an
+    /// embedded track's included, answers unsupported without a request, as does the 403 of someone
+    /// else's upload.
     func deleteSubtitle(itemID: String, index: Int) async throws {
-        guard let session = ledger.newest(itemID: itemID),
-              let row = session.subtitles.first(where: {
-                  $0.storedSubtitleId != nil && ($0.combinedIndex == index || $0.streamIndex == index)
-              }), let storedID = row.storedSubtitleId?.value else { throw BackendFeatureUnavailable() }
+        guard let storedID = SiloStoredSubtitleIndex.storedID(forIndex: index) else { throw BackendFeatureUnavailable() }
         do {
             let (_, etag) = try await client.sendWithETag(
                 SiloSubtitleEncoding.metadataRequest(storedID: storedID), as: SiloStoredSubtitleDTO.self)
@@ -135,5 +171,13 @@ extension SiloPlaybackService {
         } catch let problem as SiloProblem where problem.status == 403 {
             throw BackendFeatureUnavailable()
         }
+    }
+
+    /// The stored subtitles of a file as menu tracks. A failed read has none: the offer must not fail
+    /// for a list that only adds to the menu.
+    func storedSubtitleTracks(fileID: String) async -> [MediaTrack] {
+        guard let answer = try? await client.send(SiloSubtitleEncoding.storedListRequest(fileID: fileID),
+                                                  as: SiloStoredSubtitlesDTO.self) else { return [] }
+        return (answer.subtitles?.values ?? []).compactMap(SiloStoredSubtitleIndex.track)
     }
 }

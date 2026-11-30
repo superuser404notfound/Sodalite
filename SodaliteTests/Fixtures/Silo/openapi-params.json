@@ -355,6 +355,14 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "listStoredSubtitles": {
+    "body": [],
+    "method": "GET",
+    "path": "subtitles/{media_file_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "listUserLibraries": {
     "body": [],
     "method": "GET",

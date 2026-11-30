@@ -246,10 +246,11 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         return found.map(RemoteSubtitleCandidate.init)
     }
 
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? {
         try await client.request(
             endpoint: JellyfinEndpoint.downloadRemoteSubtitle(itemID: itemID, subtitleID: candidate.id)
         )
+        return nil
     }
 
     func deleteSubtitle(itemID: String, index: Int) async throws {

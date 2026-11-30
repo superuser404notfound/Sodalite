@@ -177,6 +177,12 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         if let pinned = request.versionID {
             versions = versions.filter { $0.id == pinned }
         }
+        // The stored subtitles (downloaded, uploaded) are rows of their own that the watch answer does
+        // not list, so the menu gets them from the file's stored list.
+        for position in versions.indices {
+            let stored = await storedSubtitleTracks(fileID: versions[position].id)
+            if !stored.isEmpty { versions[position] = versions[position].replacingTracks((versions[position].tracks ?? []) + stored) }
+        }
         let sources = versions.map { version in
             OfferedSource(version: version, recipe: .silo(itemID: request.itemID, fileID: version.id),
                           requestedAudioTrack: request.versionID == nil ? nil : request.audioTrack)
@@ -266,7 +272,7 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         return Self.sameOrigin(url, base) ? url : nil
     }
 
-    private static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
+    static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
         func port(_ url: URL) -> Int? { url.port ?? (url.scheme == "https" ? 443 : url.scheme == "http" ? 80 : nil) }
         return a.scheme?.lowercased() == b.scheme?.lowercased() && a.host?.lowercased() == b.host?.lowercased()
             && port(a) == port(b)
@@ -303,11 +309,19 @@ final class SiloPlaybackService: MediaPlaybackBackend {
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
         guard let session = ledger.newest(fileID: versionID) else { return nil }
         let sidecars = session.subtitles.filter { $0.url != nil && $0.delivery != "burn_in_only" }
+        // A stored subtitle names its row by id, so two of one language and codec stay apart.
+        if let storedID = SiloStoredSubtitleIndex.storedID(forIndex: track.index) {
+            return sidecars.first { $0.storedSubtitleId?.value == storedID }.flatMap { sidecarURL($0, session: session) }
+        }
         let row = sidecars.first { $0.streamIndex == track.index }
             ?? (track.isExternal == true
                 ? sidecars.first { $0.streamIndex == nil && $0.language == track.language && $0.codec == track.codec }
                 : nil)
-        guard let link = row?.url, let url = resolve(link),
+        return row.flatMap { sidecarURL($0, session: session) }
+    }
+
+    private func sidecarURL(_ row: SiloSubtitleInventoryDTO, session: SiloPlaybackLedger.Session) -> URL? {
+        guard let link = row.url, let url = resolve(link),
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         var query = parts.queryItems ?? []
         if let token = session.streamToken, !query.contains(where: { $0.name == "st" }) {

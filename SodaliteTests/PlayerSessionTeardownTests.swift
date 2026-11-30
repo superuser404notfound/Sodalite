@@ -280,7 +280,7 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
         await searchGate?.pass()
         return []
     }
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {}
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? { nil }
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
     var transcodeBase: String?

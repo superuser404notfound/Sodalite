@@ -47,6 +47,7 @@ OPERATIONS = [
     "stopPlayback",
     "getWatchTrickplay",
     "getItemMarkers",
+    "listStoredSubtitles",
     "searchSubtitles",
     "downloadSubtitle",
     "getViewerSubtitleMetadata",

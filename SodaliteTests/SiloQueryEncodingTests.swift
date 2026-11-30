@@ -206,6 +206,7 @@ struct SiloQueryEncodingTests {
                 profile: Self.profile)),
             ("getWatchTrickplay", SiloPlaybackEncoding.trickplayRequest(itemID: "movie:heat-1995", fileID: "1")),
             ("getItemMarkers", SiloPlaybackEncoding.markersRequest(itemID: "episode-1")),
+            ("listStoredSubtitles", SiloSubtitleEncoding.storedListRequest(fileID: "1")),
             ("searchSubtitles", SiloSubtitleEncoding.searchRequest(
                 SiloSubtitleSearchBody(mediaFileId: "1", languages: ["en"]))),
             ("downloadSubtitle", SiloSubtitleEncoding.downloadRequest(

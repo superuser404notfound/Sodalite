@@ -353,7 +353,7 @@ final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendab
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {}
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? { nil }
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     func transcodeURL(relativePath: String) -> URL? { isProved ? URL(string: base + relativePath) : nil }
 }

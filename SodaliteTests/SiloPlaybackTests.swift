@@ -126,13 +126,13 @@ struct SiloPlaybackTests {
     @Test func siloOfferSendsNoStart() async throws {
         let (_, playback, wire) = backend(Self.recorded())
         let source = try await movieSource(playback)
-        #expect(wire.sent.map { "\($0.method) \($0.path)" } == ["GET /api/v2/watch/\(Self.movieID)"])
+        #expect(wire.sent.map { "\($0.method) \($0.path)" } == ["GET /api/v2/watch/\(Self.movieID)", "GET /api/v2/subtitles/1"])
         #expect(source.id == "1")
         #expect(source.version.container == "mkv")
         #expect(source.version.bitrate == 1_188_000)
         #expect(playback.route(for: source) == nil)
         await PlaybackStreamSelection.warm(source, using: playback)
-        #expect(wire.sent.count == 1)
+        #expect(wire.sent.count == 2)
         #expect(wire.sent("POST", "/api/v2/playback/start").isEmpty)
     }
 
@@ -536,8 +536,8 @@ struct SiloPlaybackTests {
         _ = try await playback.offer(PlaybackRequest(itemID: Self.episodeID, userID: Self.profileA,
                                                      capabilities: nil, purpose: .stream))
         let fromWatch = try await playback.getEpisodeSegments(itemID: Self.episodeID)
-        #expect(fromWatch == segments)
-        #expect(wire.sent.count == 2)
+        #expect(fromWatch == segments)  // markers, watch and the stored list; no marker read for the answer
+        #expect(wire.sent.count == 3)
 
         let watch = try SiloItemMappingTests.decode(SiloWatchDTO.self, "watch-episode")
         let markers = try SiloItemMappingTests.decode(SiloFileMarkersDTO.self, "markers")
@@ -1055,7 +1055,7 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
-    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {}
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? { nil }
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     func transcodeURL(relativePath: String) -> URL? { nil }
 }

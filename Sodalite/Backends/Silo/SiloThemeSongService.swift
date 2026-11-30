@@ -78,12 +78,13 @@ final class SiloThemeSongService: ThemeSongBackend {
         return ThemeSongTarget(songID: song.id, url: url)
     }
 
-    /// The grant carries its own token, so an absolute link on a proxy node's origin is as good as
-    /// one on the server. A relative one is anchored only on a verified address.
+    /// The grant's token rides in its link, so an absolute one goes only where the verified address
+    /// is, the rule the playback route follows. A grant on a proxy node's origin is refused until
+    /// the player takes stream origins a plan names. A relative link is anchored on the verified
+    /// address only.
     static func resolve(_ link: String, base: URL?) -> URL? {
-        guard let url = URL(string: link) else { return nil }
-        if url.scheme != nil { return url }
-        guard let base else { return nil }
+        guard let url = URL(string: link), let base else { return nil }
+        if url.scheme != nil { return SiloPlaybackService.sameOrigin(url, base) ? url : nil }
         return SiloArtworkResolver.anchor(url, on: base)
     }
 }

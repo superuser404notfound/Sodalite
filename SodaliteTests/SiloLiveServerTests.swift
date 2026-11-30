@@ -279,6 +279,11 @@ struct SiloLiveServerTests {
         let offer = try await backend.playbackService.offer(PlaybackRequest(
             itemID: movie.id, userID: signedIn.user.id, capabilities: .aetherEngine(), purpose: .stream))
         let version = try #require(offer.sources.first).id
+        // The stored list answers (empty here) and the offer folds it into the menu. A stored row,
+        // when a server has one, shows up as an external track in the stored index space.
+        let stored = await backend.playbackService.storedSubtitleTracks(fileID: version)
+        print("[live] stored subtitles of file \(version): \(stored.count)")
+        #expect(stored.allSatisfy { $0.index >= SiloStoredSubtitleIndex.base })
 
         do {
             let found = try await backend.playbackService.searchRemoteSubtitles(

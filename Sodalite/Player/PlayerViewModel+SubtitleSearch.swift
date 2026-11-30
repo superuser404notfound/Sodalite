@@ -172,8 +172,9 @@ extension PlayerViewModel {
         let before = ExternalSubtitleSignature.externals(in: subtitleStreams)
         let itemID = item.id
         let sourceID = mediaSourceID
+        let downloaded: MediaTrack?
         do {
-            try await playbackService.downloadRemoteSubtitle(itemID: itemID, versionID: sourceID, candidate: info)
+            downloaded = try await playbackService.downloadRemoteSubtitle(itemID: itemID, versionID: sourceID, candidate: info)
         } catch {
             guard item.id == itemID else { return }
             // Download request itself failed (real error, not slow-CDN pending).
@@ -182,6 +183,20 @@ extension PlayerViewModel {
                        defaultValue: "Could not download this subtitle. Please try another one.")
             )
             subtitleSearchFocus = .language(subtitleSearchCurrentLanguageIndex)
+            return
+        }
+        if let downloaded, playbackService.subtitleDownloadNeedsNewSession {
+            // The backend named the new track, and the running session's plan does not list it. No poll:
+            // a reopen through the track-change path reads it from a fresh plan, and the carry selects
+            // the track by its own id once that session loaded. It is not a lost-session recovery, so
+            // the recovery caps stay untouched.
+            guard item.id == itemID else { return }
+            pendingSessionCarry = SessionCarry(
+                subtitleStreamIndex: downloaded.index, secondarySubtitleStreamIndex: activeSecondarySubtitleIndex,
+                speedIndex: activeSpeedIndex)
+            dismissSubtitleSearch()
+            reopenServerSession(log: "[SubSearch] reopen for the downloaded subtitle", quality: nil,
+                                audioStreamIndex: playingJellyfinAudioStreamIndex)
             return
         }
         await applyNewlyAttachedSubtitle(info: info, before: before, itemID: itemID, sourceID: sourceID)
@@ -231,18 +246,6 @@ extension PlayerViewModel {
                                 defaultValue: "The download is taking longer than expected. The server may still be fetching it on a slow connection. Wait a moment, then tap Try again.")
             )
             subtitleSearchFocus = .retry
-            return
-        }
-        if playbackService.subtitleDownloadNeedsNewSession {
-            // The running session's plan does not list the new file. A reopen through the track-change
-            // path reads it from a fresh plan, and the carry selects the new track once it loaded.
-            // It is not a lost-session recovery, so the recovery caps stay untouched.
-            pendingSessionCarry = SessionCarry(
-                subtitleStreamIndex: applied.index, secondarySubtitleStreamIndex: activeSecondarySubtitleIndex,
-                speedIndex: activeSpeedIndex)
-            dismissSubtitleSearch()
-            reopenServerSession(log: "[SubSearch] reopen for the downloaded subtitle", quality: nil,
-                                audioStreamIndex: playingJellyfinAudioStreamIndex)
             return
         }
         selectSubtitleTrack(id: applied.index, userInitiated: true)
