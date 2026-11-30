@@ -103,4 +103,23 @@ struct SiloDiscoveryTests {
         #expect(found.map(\.address) == [en1])
         #expect(Set(detect.asked) == [en0, en1])
     }
+
+    @Test("a confirmation that never answers is cut off at the cap, and the scan ends")
+    func mdnsConfirmationIsTimeCapped() async {
+        let stalled: SiloDiscovery.Detect = { _ in
+            try? await Task.sleep(for: .seconds(60))
+            return nil
+        }
+        let discovery = SiloDiscovery(
+            browser: FakeBrowser(adverts: [SiloAdvert(txtID: id, name: "Silo", address: en0)]),
+            detect: stalled,
+            confirmationCap: .milliseconds(100))
+
+        let started = ContinuousClock.now
+        let found = await collect(discovery)
+
+        #expect(found.isEmpty)
+        #expect(started.duration(to: .now) < .seconds(5))
+        #expect(SiloDiscovery.confirmationCap == .seconds(ServerProbe.identityPatience))
+    }
 }

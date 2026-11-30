@@ -166,7 +166,7 @@ enum ServerProbe {
     /// The identity half has more patience than the route half: a LAN server that is slow to
     /// answer (busy with a scan, Wi-Fi still associating) must not lose its requests to the cap
     /// that is there to pick between two slots quickly.
-    static let identityPatience: TimeInterval = 8
+    nonisolated static let identityPatience: TimeInterval = 8
 
     /// One GET with a cap. A seam so the requests each backend sends can be pinned without a network.
     typealias Fetch = @Sendable (URL, TimeInterval) async -> ProbeOutcome

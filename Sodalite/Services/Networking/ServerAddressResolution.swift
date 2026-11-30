@@ -100,12 +100,17 @@ nonisolated enum ServerAddressResolution {
 extension ServerAddressResolution {
     /// The discovery each backend already uses in setup, in the shape the editors ask for.
     /// `expectedServerID` is the server whose slot is being filled. Discovery only asks whether a
-    /// Jellyfin answers, so without it the second slot of server A could be set to server B, and
+    /// server of that backend answers, so without it the second slot of server A could be set to server B, and
     /// the first frame of the next launch would send A's token there (audit ASD-204). An id missing
     /// on either side has nothing to compare.
-    static func jellyfin(_ service: any ServerDiscoveryServiceProtocol, expectedServerID: String) -> Discover {
+    /// Only `backend` is asked, the edited record's own: a host running both a Jellyfin and a Silo
+    /// would otherwise answer with whichever discovery prefers.
+    static func server(
+        _ service: any ServerDiscoveryServiceProtocol, expectedServerID: String, backend: BackendKind
+    ) -> Discover {
         { input in
-            guard case .success(let url, let info) = await service.discoverServer(input: input) else { return nil }
+            guard case .success(let url, let info) = await service.discoverServer(input: input, backend: backend)
+            else { return nil }
             if !expectedServerID.isEmpty, !info.id.isEmpty, !ServerProbe.isSameServer(info.id, expectedServerID, backend: info.backend) {
                 return .otherServer(url)
             }

@@ -13,6 +13,8 @@ nonisolated final class MergedServerDiscovery: JellyfinServerDiscoveryProtocol {
         let sources = self.sources
         return AsyncStream { continuation in
             let task = Task {
+                // The protocol's requirement is main-actor isolated under the module's default
+                // isolation, even where a conformer is nonisolated, so the call has to hop there.
                 let streams = await MainActor.run { sources.map { $0.discover() } }
                 await withTaskGroup(of: Void.self) { group in
                     for stream in streams {

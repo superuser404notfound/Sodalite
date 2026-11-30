@@ -25,16 +25,39 @@ protocol SiloAdvertBrowsing: Sendable {
 nonisolated final class SiloDiscovery: JellyfinServerDiscoveryProtocol {
     typealias Detect = @Sendable (URL) async -> DiscoveredSilo?
 
+    /// One confirmation's ceiling, the identity probe's patience. The discovery client has no
+    /// request timeout of its own (URLSession's 60 s), and the list only says "nothing found" once
+    /// the last confirmation returns, so a Silo whose HTTP side hangs held the scan for a minute.
+    static let confirmationCap: Duration = .seconds(ServerProbe.identityPatience)
+
     private let browser: any SiloAdvertBrowsing
     private let detect: Detect
+    private let cap: Duration
 
-    init(browser: any SiloAdvertBrowsing = BonjourSiloBrowser(), detect: Detect? = nil) {
+    init(browser: any SiloAdvertBrowsing = BonjourSiloBrowser(), detect: Detect? = nil,
+         confirmationCap: Duration = SiloDiscovery.confirmationCap) {
         self.browser = browser
         self.detect = detect ?? { await SiloProbe.detect($0) }
+        self.cap = confirmationCap
+    }
+
+    /// `detect`, or nil once `cap` has passed. The stalled probe is cancelled.
+    private static func capped(_ detect: @escaping Detect, _ url: URL, cap: Duration) async -> DiscoveredSilo? {
+        await withTaskGroup(of: DiscoveredSilo?.self) { group in
+            group.addTask { await detect(url) }
+            group.addTask {
+                try? await Task.sleep(for: cap)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
     }
 
     func discover() -> AsyncStream<DiscoveredServer> {
-        let browser = self.browser, detect = self.detect
+        let browser = self.browser, cap = self.cap
+        let detect: Detect = { [detect = self.detect] url in await Self.capped(detect, url, cap: cap) }
         return AsyncStream { continuation in
             let task = Task {
                 let book = AdvertBook()

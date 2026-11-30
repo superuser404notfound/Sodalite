@@ -203,4 +203,22 @@ struct ServerProbeBackendTests {
         #expect(info.backend == .silo)
         #expect(url.absoluteString == "http://192.168.1.50:8080")
     }
+
+    /// A NAS mid-migration: Jellyfin on 8096, a Silo on 8080. Editing the Jellyfin record's address
+    /// must find that Jellyfin, not the Silo discovery would prefer for an unknown host.
+    @Test("a Jellyfin record's address edit ignores a Silo on the same host")
+    func jellyfinRecordEditIgnoresSiloOnSameHost() async throws {
+        let service = ServerDiscoveryService(httpClient: SiloHostClient(siloPort: 8080, jellyfinPort: 8096))
+        let discover = ServerAddressResolution.server(
+            service, expectedServerID: Self.compatID, backend: .jellyfin)
+
+        let outcome = await ServerAddressResolution.resolve("192.168.1.50", discover: discover)
+
+        #expect(outcome == .resolved(URL(string: "http://192.168.1.50:8096")!))
+
+        // A Silo record's edit on the same host finds the Silo.
+        let silo = ServerAddressResolution.server(service, expectedServerID: Self.siloID, backend: .silo)
+        #expect(await ServerAddressResolution.resolve("192.168.1.50", discover: silo)
+            == .resolved(URL(string: "http://192.168.1.50:8080")!))
+    }
 }

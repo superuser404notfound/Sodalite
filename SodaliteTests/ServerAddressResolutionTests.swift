@@ -96,18 +96,18 @@ struct ServerAddressResolutionTests {
 
     @Test("an address that answers as another Jellyfin is not this server's")
     func anotherServerIsRefused() async {
-        let discover = ServerAddressResolution.jellyfin(
+        let discover = ServerAddressResolution.server(
             StubDiscovery(serverID: "ffffffffffffffffffffffffffffffff"),
-            expectedServerID: "0f1e2d3c4b5a69788796a5b4c3d2e1f0")
+            expectedServerID: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", backend: .jellyfin)
         let outcome = await ServerAddressResolution.resolve("192.168.1.20", discover: discover)
         #expect(outcome == .otherServer(URL(string: "http://192.168.1.20:8096")!))
     }
 
     @Test("the same server is accepted however its id is written")
     func sameServerIsAccepted() async {
-        let discover = ServerAddressResolution.jellyfin(
+        let discover = ServerAddressResolution.server(
             StubDiscovery(serverID: "0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0"),
-            expectedServerID: "0f1e2d3c4b5a69788796a5b4c3d2e1f0")
+            expectedServerID: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", backend: .jellyfin)
         let outcome = await ServerAddressResolution.resolve("192.168.1.20", discover: discover)
         #expect(outcome == .resolved(URL(string: "http://192.168.1.20:8096")!))
     }

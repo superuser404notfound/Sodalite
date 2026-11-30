@@ -2,6 +2,14 @@ import Foundation
 
 protocol ServerDiscoveryServiceProtocol: Sendable {
     func discoverServer(input: String) async -> ServerDiscoveryResult
+    /// For a record whose backend is known (an address edit): only that backend is asked.
+    func discoverServer(input: String, backend: BackendKind) async -> ServerDiscoveryResult
+}
+
+extension ServerDiscoveryServiceProtocol {
+    func discoverServer(input: String, backend: BackendKind) async -> ServerDiscoveryResult {
+        await discoverServer(input: input)
+    }
 }
 
 enum ServerDiscoveryResult: Sendable {
@@ -83,6 +91,21 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
                 }
             }
             return Self.combined(jellyfin: jellyfin ?? .failure(.serverUnreachable), silo: silo)
+        }
+    }
+
+    /// The Silo-first race is for a host nobody knows yet. A saved record already says what it is,
+    /// and a NAS that runs Jellyfin on 8096 and a Silo on 8080 must not turn a Jellyfin record's
+    /// address edit into "another server".
+    func discoverServer(input: String, backend: BackendKind) async -> ServerDiscoveryResult {
+        switch backend {
+        case .jellyfin:
+            return await discoverJellyfin(input: input)
+        case .silo:
+            switch await discoverSilo(input: input) {
+            case .success(let found): return Self.result(for: found)
+            case .failure(let error): return .failure(error)
+            }
         }
     }
 

@@ -179,8 +179,8 @@ private struct AddExternalAddressSheetModifier: ViewModifier {
                 AddSecondURLSheet(
                     slot: slot,
                     knownURL: server.url,
-                    resolve: ServerAddressResolution.jellyfin(
-                        dependencies.serverDiscoveryService, expectedServerID: server.id),
+                    resolve: ServerAddressResolution.server(
+                        dependencies.serverDiscoveryService, expectedServerID: server.id, backend: server.backend),
                     onSave: { newURL in
                         let merged = server.urls(filling: slot, with: newURL)
                         try? dependencies.updateServerURLs(
