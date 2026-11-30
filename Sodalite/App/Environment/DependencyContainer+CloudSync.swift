@@ -74,6 +74,11 @@ extension DependencyContainer {
         // otherwise is. Only an `addedAt` past the removal (somebody signing in again) takes it back,
         // the same rule a forgotten profile uses. Without it any device that had not heard about the
         // removal put the server back, and it could not be deleted except by wiping the app.
+        // A compat record this device moved off stays in iCloud for the devices still on it.
+        if siloCompatStore.movedServerIDs[serverID] != nil {
+            sessionNote("cloud record for \(payload.server.name) [\(serverID.prefix(8))] ignored: moved to Silo here.")
+            return
+        }
         if CloudSyncMerge.removalHolds(
             removedAt: authPreferences.forgottenServers[serverID],
             addedAt: payload.addedAt

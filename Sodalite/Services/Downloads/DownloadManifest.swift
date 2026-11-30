@@ -62,6 +62,9 @@ struct DownloadManifest: Codable, Sendable, Equatable {
     /// fetched as (Sodalite#202). Nil for the profile's own server and for every manifest written before.
     var originServerID: String?
     var originUserID: String?
+    /// Set when the download moved off Silo's compat layer (spec 5.8) and its row has not yet said
+    /// that progress no longer syncs. Absent from every other manifest.
+    var compatMoveNotice: Bool?
     /// The registry entry of a download the server manages (Silo). Nil, and so absent from the file,
     /// for every Jellyfin download.
     var serverDownload: ServerDownloadRef?

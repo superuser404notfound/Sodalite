@@ -625,6 +625,9 @@ struct AppRouter: View {
             #if os(iOS)
             dependencies.scheduleRouteResolve()
             #endif
+            // Last, and once per launch per record: a Jellyfin record that is Silo's compat layer
+            // gets the move banner on Home (spec 5.8).
+            await dependencies.checkSiloCompatServers()
         }
     }
 

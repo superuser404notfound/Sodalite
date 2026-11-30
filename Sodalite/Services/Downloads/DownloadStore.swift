@@ -62,6 +62,46 @@ final class DownloadStore {
         items[itemID] = item
     }
 
+    /// Moves a compat profile's finished downloads under the native profile it became (spec 5.8).
+    /// They keep playing offline. Their item ids are the compat layer's, which the native API does
+    /// not know, so the compat server stays their origin: with no session for it, the progress sync
+    /// and the server recheck skip them. Returns the ids of the unfinished ones, left in place.
+    @discardableResult
+    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> [String] {
+        let source = paths.profileDirectory(serverID: old.serverID, userID: old.userID)
+        var left: [String] = []
+        for child in children(of: source) {
+            let itemID = child.lastPathComponent
+            guard var manifest = manifest(serverID: old.serverID, userID: old.userID, itemID: itemID) else { continue }
+            guard manifest.state == .complete || manifest.state == .missingOnServer else {
+                left.append(manifest.itemID)
+                continue
+            }
+            let target = paths.itemDirectory(serverID: new.serverID, userID: new.userID, itemID: manifest.itemID)
+            guard !fileManager.fileExists(atPath: target.path) else { continue }
+            do {
+                try fileManager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fileManager.moveItem(at: child, to: target)
+                if manifest.originServerID == nil {
+                    manifest.originServerID = old.serverID
+                    manifest.originUserID = old.userID
+                }
+                manifest.compatMoveNotice = true
+                try write(manifest, to: target)
+            } catch {
+                LogTap.shared.note("[downloads] \(manifest.itemID) could not move off the compat layer: \(Self.describe(error))")
+            }
+        }
+        if activeProfile == new { items = loadItems(of: new) }
+        return left
+    }
+
+    /// The row has said it once.
+    func acknowledgeCompatMoveNotice(itemID: String) {
+        guard items[itemID]?.manifest.compatMoveNotice != nil else { return }
+        try? update(itemID: itemID) { $0.compatMoveNotice = nil }
+    }
+
     /// The manifest of any profile's item, read from disk. Background session events arrive for
     /// whichever profile started the task, and often while no profile is active at all (a relaunch
     /// in the background has no scene), so they resolve by path, never through `items`.

@@ -174,6 +174,14 @@ final class DependencyContainer {
     /// When each server was last made active here, which orders a combined Home's secondaries.
     let serverActivation: ServerActivationStore
     let combinedServers: CombinedServersPreferences
+    /// Compat records this device found or moved off (spec 5.8).
+    let siloCompatStore: SiloCompatMoveStore
+    /// Records checked for the compat layer in this launch.
+    var siloCompatChecked: Set<String> = []
+    /// A seam for tests; the app never replaces it.
+    var siloCompatProbe = SiloCompatMove()
+    /// The move the banner started, finished by entering a profile of the native server.
+    var pendingSiloMove: PendingSiloMove?
     /// How an address is asked whether it answers AS the server with this id, in that server's own
     /// backend, and whether it is ready. Stored closures so routes can be tested without a network;
     /// the app never replaces them. `serverIdentity` is the patient identity half alone (audit
@@ -237,6 +245,7 @@ final class DependencyContainer {
         self.serverSyncMetadata = ServerSyncMetadataStore(defaults: defaults)
         self.serverActivation = ServerActivationStore(defaults: defaults)
         self.combinedServers = CombinedServersPreferences(defaults: defaults)
+        self.siloCompatStore = SiloCompatMoveStore(defaults: defaults)
         self.keychainService = keychainService
         self.httpClient = httpClient
         // A test double reaches no network, so it has no address to prove (audit NET-201).
@@ -663,6 +672,7 @@ final class DependencyContainer {
         serverActivation.stamp(serverID: server.id)
         refreshSessionRegistry()
         cloudSyncMarkServer(server.id)
+        finishSiloMoveIfPending(enteringServerID: server.id, profileID: user.id)
     }
 
     // MARK: - Known Servers
@@ -978,7 +988,9 @@ final class DependencyContainer {
     }
 
     /// Removes a server and all state scoped to it (token, password, remembered users + Seerr sessions). If it was active and others remain, promotes the most-recent survivor (restore path handles expired tokens); if none remain, clears the pointer + SharedSessionMirror so next launch lands in ServerDiscoveryView.
-    func removeServer(id serverID: String) throws {
+    /// `publishesRemoval` false keeps the removal on this device: the move off Silo's compat layer
+    /// leaves the record in iCloud for the devices that still use it.
+    func removeServer(id serverID: String, publishesRemoval: Bool = true) throws {
         for remembered in listRememberedUsers(serverID: serverID) {
             purgeUserCredentials(id: remembered.id, serverID: serverID)
         }
@@ -1050,7 +1062,7 @@ final class DependencyContainer {
         // goes and travels on the auth record instead. Without it the first device to republish this
         // server put it straight back, and the deleting device (whose LWW stamp went with the
         // record) read its own silence as `.distantPast` and adopted the resurrection.
-        if !isApplyingCloudChanges {
+        if !isApplyingCloudChanges, publishesRemoval {
             authPreferences.forgottenServers[serverID] = serverSyncMetadata.nextStamp()
             cloudSync?.markServerDeleted(serverID: serverID)
         }
@@ -1226,6 +1238,7 @@ final class DependencyContainer {
 
         refreshSessionRegistry()
         cloudSyncMarkServer(server.id)
+        finishSiloMoveIfPending(enteringServerID: server.id, profileID: remembered.id)
     }
 
     /// Re-stamps the server's own name for a (server, user) onto both stores that cache it: the global activeUserName entry and the server's remembered profile. Called once /Users/Me has spoken, so a rename (or a name inherited from another server by an install predating the per-server name resolution) heals instead of surviving every launch.

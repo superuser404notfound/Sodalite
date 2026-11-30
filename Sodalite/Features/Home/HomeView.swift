@@ -490,6 +490,7 @@ struct HomeView: View {
                     isCovered: homeIsHidden
                 )
                 LazyVStack(alignment: .leading, spacing: 40) {
+                    SiloMoveBanner()
                     if !vm.unreachableServerNames.isEmpty {
                         CombinedHomeNotice(serverNames: vm.unreachableServerNames)
                     }

@@ -101992,6 +101992,168 @@
         }
       }
     },
+    "downloads.compatMoved" : {
+      "comment" : "Row note on a download that moved off Silo's Jellyfin compatibility layer; shown once",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průběh tohoto stažení se už se serverem nesynchronizuje. Pro synchronizaci jej stáhněte znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremskridt for denne download synkroniseres ikke længere med serveren. Download den igen for at synkronisere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Fortschritt dieses Downloads wird nicht mehr mit dem Server abgeglichen. Lade ihn erneut, damit er wieder synchronisiert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πρόοδος αυτής της λήψης δεν συγχρονίζεται πλέον με τον διακομιστή. Κατεβάστε τη ξανά για συγχρονισμό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress for this download no longer syncs with the server. Download it again to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El progreso de esta descarga ya no se sincroniza con el servidor. Descárgala de nuevo para sincronizar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän latauksen edistyminen ei enää synkronoidu palvelimen kanssa. Lataa se uudelleen synkronoidaksesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La progression de ce téléchargement n'est plus synchronisée avec le serveur. Téléchargez-le à nouveau pour la synchroniser."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napredak ovog preuzimanja više se ne sinkronizira s poslužiteljem. Preuzmite ga ponovno za sinkronizaciju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letöltés előrehaladása már nem szinkronizálódik a szerverrel. Töltsd le újra a szinkronizáláshoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'avanzamento di questo download non si sincronizza più con il server. Scaricalo di nuovo per sincronizzarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダウンロードの再生位置はサーバーと同期されなくなりました。同期するにはもう一度ダウンロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 다운로드의 진행 상황은 더 이상 서버와 동기화되지 않습니다. 동기화하려면 다시 다운로드하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremdriften for denne nedlastingen synkroniseres ikke lenger med serveren. Last den ned på nytt for å synkronisere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voortgang van deze download wordt niet meer met de server gesynchroniseerd. Download hem opnieuw om te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postęp tego pobrania nie synchronizuje się już z serwerem. Pobierz je ponownie, aby synchronizować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O progresso deste download não sincroniza mais com o servidor. Baixe-o novamente para sincronizar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O progresso desta transferência já não é sincronizado com o servidor. Transfira-a novamente para sincronizar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresul acestei descărcări nu se mai sincronizează cu serverul. Descarc-o din nou pentru sincronizare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогресс этой загрузки больше не синхронизируется с сервером. Загрузите её заново для синхронизации."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priebeh tohto stiahnutia sa už so serverom nesynchronizuje. Na synchronizáciu ho stiahnite znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förloppet för den här nedladdningen synkas inte längre med servern. Ladda ned den igen för att synka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu indirmenin ilerlemesi artık sunucuyla eşitlenmiyor. Eşitlemek için yeniden indirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогрес цього завантаження більше не синхронізується з сервером. Завантажте його знову для синхронізації."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此下载的进度不再与服务器同步。重新下载即可同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此下載的進度不再與伺服器同步。重新下載即可同步。"
+          }
+        }
+      }
+    },
     "downloads.deleteAll" : {
       "comment" : "Button that removes every download of the profile",
       "extractionState" : "manual",
@@ -257407,6 +257569,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sodalite 設定"
+          }
+        }
+      }
+    },
+    "silo.move.banner" : {
+      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API answered; next to a Sign In button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server teď mluví nativně jako Silo. Jednou se přihlaste a přejděte."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne server taler nu Silo direkte. Log ind én gang for at flytte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server spricht jetzt direkt Silo. Melde dich einmal an, um umzuziehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο διακομιστής μιλά πλέον εγγενώς Silo. Συνδεθείτε μία φορά για να μεταφερθείτε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server now speaks Silo natively. Sign in once to move."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor ahora habla Silo de forma nativa. Inicia sesión una vez para cambiarte."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä palvelin puhuu nyt Siloa suoraan. Kirjaudu kerran sisään siirtyäksesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur parle désormais Silo nativement. Connectez-vous une fois pour migrer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj poslužitelj sada izravno govori Silo. Prijavite se jednom za prelazak."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a szerver mostantól natívan Silót beszél. Jelentkezz be egyszer az átköltözéshez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server ora parla Silo in modo nativo. Accedi una volta per passare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーは Silo にネイティブ対応しました。一度サインインすると移行できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버는 이제 Silo를 기본으로 지원합니다. 한 번 로그인하면 이전됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne serveren snakker nå Silo direkte. Logg inn én gang for å flytte."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server spreekt nu rechtstreeks Silo. Log één keer in om over te stappen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten serwer obsługuje teraz Silo natywnie. Zaloguj się raz, aby się przenieść."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor agora fala Silo de forma nativa. Entre uma vez para migrar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor fala agora Silo de forma nativa. Inicie sessão uma vez para migrar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest server vorbește acum Silo nativ. Conectează-te o dată pentru a te muta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер теперь напрямую поддерживает Silo. Войдите один раз, чтобы перейти."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server teraz hovorí natívne ako Silo. Raz sa prihláste a prejdite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här servern talar nu Silo direkt. Logga in en gång för att flytta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucu artık doğrudan Silo konuşuyor. Taşımak için bir kez oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер тепер напряму підтримує Silo. Увійдіть один раз, щоб перейти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器现已原生支持 Silo。登录一次即可迁移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器現已原生支援 Silo。登入一次即可遷移。"
+          }
+        }
+      }
+    },
+    "silo.move.unreachable" : {
+      "comment" : "Home banner for a server reached through Silo's Jellyfin compatibility layer whose native API did not answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní port Sila neodpověděl, takže Sodalite zatím dál používá vrstvu kompatibility"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarede ikke, så Sodalite bruger kompatibilitetslaget indtil videre"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos eigener Port hat nicht geantwortet, daher nutzt Sodalite vorerst weiter die Kompatibilitätsschicht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θύρα του ίδιου του Silo δεν απάντησε, οπότε το Sodalite συνεχίζει προς το παρόν να χρησιμοποιεί το επίπεδο συμβατότητας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo's own port did not answer, so Sodalite keeps using the compatibility layer for now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El puerto propio de Silo no respondió, así que Sodalite sigue usando la capa de compatibilidad por ahora"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silon oma portti ei vastannut, joten Sodalite käyttää toistaiseksi yhteensopivuuskerrosta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le port propre de Silo n'a pas répondu, Sodalite continue donc d'utiliser la couche de compatibilité pour l'instant"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silov vlastiti port nije odgovorio pa Sodalite zasad i dalje koristi sloj kompatibilnosti"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Silo saját portja nem válaszolt, ezért a Sodalite egyelőre a kompatibilitási réteget használja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La porta di Silo non ha risposto, quindi per ora Sodalite continua a usare il livello di compatibilità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 本体のポートが応答しなかったため、Sodalite は当面互換レイヤーを使い続けます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 자체 포트가 응답하지 않아 Sodalite가 당분간 호환 계층을 계속 사용합니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarte ikke, så Sodalite bruker kompatibilitetslaget inntil videre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo's eigen poort reageerde niet, dus Sodalite blijft voorlopig de compatibiliteitslaag gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny port Silo nie odpowiedział, więc Sodalite na razie nadal używa warstwy zgodności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A porta própria do Silo não respondeu, então o Sodalite continua usando a camada de compatibilidade por enquanto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A porta própria do Silo não respondeu, por isso o Sodalite continua a usar a camada de compatibilidade por agora"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portul propriu al Silo nu a răspuns, așa că Sodalite folosește deocamdată în continuare stratul de compatibilitate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собственный порт Silo не ответил, поэтому Sodalite пока продолжает использовать слой совместимости"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastný port Sila neodpovedal, takže Sodalite zatiaľ ďalej používa vrstvu kompatibility"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silos egen port svarade inte, så Sodalite använder kompatibilitetslagret tills vidare"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo'nun kendi portu yanıt vermedi, bu yüzden Sodalite şimdilik uyumluluk katmanını kullanmaya devam ediyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власний порт Silo не відповів, тому Sodalite поки що й далі використовує шар сумісності"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 自身的端口没有响应，因此 Sodalite 暂时继续使用兼容层"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silo 本身的連接埠沒有回應，因此 Sodalite 暫時繼續使用相容層"
           }
         }
       }
