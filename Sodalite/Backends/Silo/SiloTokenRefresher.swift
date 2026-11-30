@@ -4,18 +4,23 @@ import Foundation
 /// slept through one wakes with Home firing six requests at once, all answered 401. They all wait
 /// for the same refresh here; six refreshes in a row would rotate the refresh token under each
 /// other.
+///
+/// A refresh belongs to the identity epoch it started in. A request from a newer session never
+/// joins an older session's refresh; it starts its own.
 @MainActor
 final class SiloTokenRefresher {
-    private var inFlight: Task<SiloTokens, Error>?
+    private var inFlight: (epoch: UInt64, task: Task<SiloTokens, Error>)?
 
-    var isRefreshing: Bool { inFlight != nil }
+    func isRefreshing(epoch: UInt64) -> Bool { inFlight?.epoch == epoch }
 
-    /// Joins the refresh already running, or starts `perform` as the one that runs.
-    func refresh(_ perform: @escaping @MainActor () async throws -> SiloTokens) async throws -> SiloTokens {
-        if let inFlight { return try await inFlight.value }
+    /// Joins the refresh already running for `epoch`, or starts `perform` as the one that runs.
+    func refresh(
+        epoch: UInt64, _ perform: @escaping @MainActor () async throws -> SiloTokens
+    ) async throws -> SiloTokens {
+        if let inFlight, inFlight.epoch == epoch { return try await inFlight.task.value }
         let task = Task { @MainActor in try await perform() }
-        inFlight = task
-        defer { inFlight = nil }
+        inFlight = (epoch, task)
+        defer { if inFlight?.epoch == epoch { inFlight = nil } }
         return try await task.value
     }
 }

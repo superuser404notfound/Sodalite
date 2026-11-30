@@ -56,13 +56,17 @@ nonisolated struct SiloProblem: Error, LocalizedError, Sendable, Equatable {
     static func retryAfter(_ raw: String, now: Date) -> Duration? {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         if let seconds = Int(trimmed), seconds >= 0 { return .seconds(seconds) }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "GMT")
-        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-        guard let date = formatter.date(from: trimmed) else { return nil }
+        guard let date = try? Date(trimmed, strategy: httpDate) else { return nil }
         return .seconds(max(0, Int(date.timeIntervalSince(now).rounded(.up))))
     }
+
+    /// IMF-fixdate, `Mon, 30 Nov 2026 00:00:30 GMT`. One immutable strategy, not a formatter per
+    /// call (the NET-203 rule).
+    private static let httpDate = Date.ParseStrategy(
+        format: "\(weekday: .abbreviated), \(day: .twoDigits) \(month: .abbreviated) \(year: .padded(4)) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits) GMT",
+        locale: Locale(identifier: "en_US_POSIX"),
+        timeZone: TimeZone(identifier: "GMT")!
+    )
 
     private struct Document: Decodable {
         let type: String?

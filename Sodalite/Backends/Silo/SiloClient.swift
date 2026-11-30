@@ -82,18 +82,46 @@ final class SiloClient: BackendConnection {
     /// The per-install id the Jellyfin header carries too.
     let deviceID: String
 
-    var baseURL: URL?
+    var baseURL: URL? {
+        didSet { identityMoved() }
+    }
     var accessToken: String? {
-        didSet { if let accessToken { onAccessTokenSet?(accessToken) } }
+        didSet {
+            if let accessToken { onAccessTokenSet?(accessToken) }
+            identityMoved()
+        }
     }
     var refreshToken: String? {
-        didSet { if let refreshToken { onAccessTokenSet?(refreshToken) } }
+        didSet {
+            if let refreshToken { onAccessTokenSet?(refreshToken) }
+            identityMoved()
+        }
     }
-    var profileID: String?
+    var profileID: String? {
+        didSet { identityMoved() }
+    }
     /// Only a PIN profile has one; `X-Profile-Token` is sent only while it is set.
     var profileToken: String? {
-        didSet { if let profileToken { onAccessTokenSet?(profileToken) } }
+        didSet {
+            if let profileToken { onAccessTokenSet?(profileToken) }
+            identityMoved()
+        }
     }
+
+    /// Moves whenever anything but the refresh itself writes the address, a token or the profile.
+    /// A refresh or a retry that started under an older value belongs to that session, and a sign
+    /// out, an account switch or a profile switch in between must not receive its result (the
+    /// LTM-201 rule: a late write belongs to the session it started under).
+    private(set) var identityEpoch: UInt64 = 0
+    private var isApplyingRefresh = false
+
+    private func identityMoved() {
+        if !isApplyingRefresh { identityEpoch &+= 1 }
+    }
+
+    /// Thrown inside the client when a refresh answered for a session that is no longer this one.
+    /// Always caught in `perform`, so it never reaches a screen.
+    private struct IdentityMoved: LocalizedError {}
     /// Hands every token this client receives to the log redactors: access, refresh and profile.
     var onAccessTokenSet: ((String) -> Void)?
     var routeGate: RouteGate?
@@ -153,7 +181,14 @@ final class SiloClient: BackendConnection {
         let problem = SiloProblem(response: first.response, data: first.data)
         guard request.scope != .public, problem.asksForRefresh else { throw Self.mapped(problem) }
 
-        try await refreshAfterRejection(of: first.sentToken)
+        // The identity moved before or during the refresh: the request fails as it would have
+        // without one, and nothing is written or retried under the new session.
+        do {
+            try await refreshAfterRejection(of: first.sentToken, epoch: first.epoch)
+        } catch is IdentityMoved {
+            throw Self.mapped(problem)
+        }
+        guard identityEpoch == first.epoch else { throw Self.mapped(problem) }
         let retry = try await transmit(request)
         if retry.response.isSuccess { return retry.data }
         // A fresh token turned away again is not proof the session is gone; only the refresh
@@ -165,9 +200,10 @@ final class SiloClient: BackendConnection {
     /// device poll hands out tokens, so neither may go to a LAN address that has not proved itself.
     /// The token is read after the wait, when the request actually goes out.
     private func transmit(_ request: SiloRequest) async throws
-        -> (data: Data, response: HTTPURLResponse, sentToken: String?)
+        -> (data: Data, response: HTTPURLResponse, sentToken: String?, epoch: UInt64)
     {
         let base = try await admittedBaseURL()
+        let epoch = identityEpoch
         var headers = SiloDeviceHeaders.headers(deviceID: deviceID)
         headers["Accept"] = "application/json"
         var sentToken: String?
@@ -187,28 +223,31 @@ final class SiloClient: BackendConnection {
             timeoutInterval: request.timeout
         )
         let (data, response) = try await httpClient.requestData(baseURL: base, endpoint: endpoint, headers: headers)
-        return (data, response, sentToken)
+        return (data, response, sentToken, epoch)
     }
 
     /// The refresh a rejected request waits for. A request whose token was already replaced by a
     /// refresh that finished meanwhile just retries.
-    private func refreshAfterRejection(of sentToken: String?) async throws {
-        if let accessToken, accessToken != sentToken, !refresher.isRefreshing { return }
-        _ = try await refresher.refresh { [weak self] in
+    private func refreshAfterRejection(of sentToken: String?, epoch: UInt64) async throws {
+        guard epoch == identityEpoch else { throw IdentityMoved() }
+        if let accessToken, accessToken != sentToken, !refresher.isRefreshing(epoch: epoch) { return }
+        _ = try await refresher.refresh(epoch: epoch) { [weak self] in
             guard let self else { throw CancellationError() }
-            return try await self.performRefresh()
+            return try await self.performRefresh(epoch: epoch)
         }
     }
 
     /// `POST auth/refresh`. Only its own 401 drops the tokens. A 503 or a dead link means the
     /// server could not check, and the pair stays for the next try.
-    private func performRefresh() async throws -> SiloTokens {
+    /// Its answer is applied only while the session it started under is still this client's.
+    private func performRefresh(epoch: UInt64) async throws -> SiloTokens {
         guard let refreshToken else {
             clearTokens()
             throw APIError.unauthorized(message: nil)
         }
         let request = SiloRequest(.post, "auth/refresh", body: RefreshBody(refreshToken: refreshToken), scope: .public)
         let answer = try await transmit(request)
+        guard identityEpoch == epoch else { throw IdentityMoved() }
         guard answer.response.isSuccess else {
             let problem = SiloProblem(response: answer.response, data: answer.data)
             if problem.status == 401 {
@@ -223,12 +262,18 @@ final class SiloClient: BackendConnection {
         } catch {
             throw APIError.decodingError(error)
         }
+        // The decode suspended too.
+        guard identityEpoch == epoch else { throw IdentityMoved() }
+        isApplyingRefresh = true
         accessToken = tokens.accessToken
         self.refreshToken = tokens.refreshToken
+        isApplyingRefresh = false
         onTokensRefreshed?(tokens)
         return tokens
     }
 
+    /// A sign out the client itself decided. It moves the identity, so any retry still waiting
+    /// stops instead of going out without a token.
     private func clearTokens() {
         accessToken = nil
         refreshToken = nil

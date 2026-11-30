@@ -305,6 +305,96 @@ struct SiloClientTests {
         #expect(SiloProblem.code(fromType: "https://silo.example/problems/unknown_parameter") == "unknown_parameter")
         #expect(SiloProblem.code(fromType: "/problems/validation_failed") == "validation_failed")
         #expect(SiloProblem.code(fromType: "about:blank") == nil)
+
+        let now = try #require(ISODateParser.parse("2026-11-30T00:00:00Z"))
+        #expect(SiloProblem.retryAfter("Mon, 30 Nov 2026 00:00:30 GMT", now: now) == .seconds(30))
+        #expect(SiloProblem.retryAfter("soon", now: now) == nil)
+    }
+
+    @Test func retryAfterGoodRefreshThat401sKeepsTokens() async throws {
+        let client = client { sent in
+            if sent.path == "/api/v2/auth/refresh" { return SiloClientTests.freshTokens }
+            return SiloClientTests.problem(401, "invalid_token")
+        }
+        do {
+            try await client.send(SiloRequest("catalog", scope: .profile))
+            Issue.record("expected a throw")
+        } catch let problem as SiloProblem {
+            #expect(problem.status == 401)
+            #expect(problem.code == "invalid_token")
+        }
+        let sent = Wire.shared.sent
+        #expect(sent.filter { $0.path == "/api/v2/auth/refresh" }.count == 1)
+        #expect(sent.filter { $0.path == "/api/v2/catalog" }.map { $0.headers["Authorization"] }
+            == ["Bearer access-old", "Bearer access-new"])
+        #expect(client.accessToken == "access-new")
+        #expect(client.refreshToken == "refresh-new")
+    }
+
+    /// One request's 401 arrives only after the refresh another one started has finished. Its
+    /// token was replaced meanwhile, so it retries without a second refresh.
+    @Test func lateUnauthorizedAfterFinishedRefreshRetriesWithoutRefreshing() async throws {
+        let client = client { sent in
+            if sent.path == "/api/v2/auth/refresh" {
+                var answer = SiloClientTests.freshTokens
+                answer.delay = 0.1
+                return answer
+            }
+            if sent.headers["Authorization"] == "Bearer access-old" {
+                var answer = SiloClientTests.problem(401, "invalid_token")
+                if sent.path == "/api/v2/home/slow" { answer.delay = 0.5 }
+                return answer
+            }
+            return Answer(body: #"{"ok":true}"#)
+        }
+        let slow = Task { try await client.send(SiloRequest("home/slow", scope: .profile), as: OK.self).ok }
+        try await Task.sleep(for: .milliseconds(50))
+        let fast = try await client.send(SiloRequest("home/fast", scope: .profile), as: OK.self).ok
+        #expect(fast)
+        #expect(try await slow.value)
+        #expect(Wire.shared.sent.filter { $0.path == "/api/v2/auth/refresh" }.count == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func lateRefreshDoesNotTouchANewIdentity(refreshIsRefused: Bool) async throws {
+        let client = client { sent in
+            if sent.path == "/api/v2/auth/refresh" {
+                var answer = refreshIsRefused ? SiloClientTests.problem(401, "invalid_token") : SiloClientTests.freshTokens
+                answer.delay = 0.3
+                return answer
+            }
+            if sent.headers["Authorization"] == "Bearer access-old" {
+                return SiloClientTests.problem(401, "session_expired")
+            }
+            return Answer(body: #"{"ok":true}"#)
+        }
+        var refreshed: [SiloTokens] = []
+        client.onTokensRefreshed = { refreshed.append($0) }
+
+        let request = Task { try await client.send(SiloRequest("catalog", scope: .profile)) }
+        try await Task.sleep(for: .milliseconds(100))
+        // Signed out and into another account while the old session's refresh is out.
+        client.accessToken = "other-access"
+        client.refreshToken = "other-refresh"
+        client.profileID = "profile-2"
+
+        do {
+            try await request.value
+            Issue.record("expected a throw")
+        } catch let problem as SiloProblem {
+            #expect(problem.status == 401)
+            #expect(problem.code == "session_expired")
+        }
+        #expect(client.accessToken == "other-access")
+        #expect(client.refreshToken == "other-refresh")
+        #expect(client.profileID == "profile-2")
+        #expect(refreshed.isEmpty)
+        // No retry went out under the new session.
+        #expect(Wire.shared.sent.filter { $0.path == "/api/v2/catalog" }.count == 1)
+
+        // A request of the new session does not join the old refresh either.
+        try await client.send(SiloRequest("catalog", scope: .profile))
+        #expect(Wire.shared.sent.last?.headers["Authorization"] == "Bearer other-access")
     }
 
     @Test func arraysAreRepeatedKeys() async throws {
