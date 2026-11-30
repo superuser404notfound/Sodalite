@@ -740,6 +740,7 @@
 		3D85ABBA4E73FD9C1C589C9D /* CursorGridPager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5F7F157EB6BB04072735AB /* CursorGridPager.swift */; };
 		3D9CB1FDA374DEFE3B4AE377 /* PerLibraryRowRedundancyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E233C65BCA6F49513445AA3A /* PerLibraryRowRedundancyTests.swift */; };
 		3DB5CEC7883F2C2A737AFB14 /* CatalogDetailComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768B47D4A956A499B68C6795 /* CatalogDetailComponents.swift */; };
+		3DBAFE6A566451CFDB0A09F4 /* EmbyNumericIDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64CB6BB97F36F4DA69EE58F9 /* EmbyNumericIDTests.swift */; };
 		3DC02FCB9B8BB6FDCE48AE16 /* AsyncCachedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 701C10265C5C32AA946482DC /* AsyncCachedImage.swift */; };
 		3DC8D2A825A6D96DAA3DE3B5 /* DownloadHomeServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9D674DCC81EA84C276229E /* DownloadHomeServerTests.swift */; };
 		3DCA8D07084FCFABF66096D0 /* LibraryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB3FFF4A2D9FA4711127D78C /* LibraryRow.swift */; };
@@ -2265,6 +2266,7 @@
 		C13A88A612B1D29E668B5190 /* ArtworkServiceTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F5A0A2F3591AE5486329F06 /* ArtworkServiceTestSupport.swift */; };
 		C144BCC24E82A93A88C135DB /* MediaBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8F920404D996F4A3A24D69 /* MediaBackend.swift */; };
 		C150A402F34B3730B3F3AFD2 /* LiveProgramsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9BC18D495A4C0E5055CA6A7 /* LiveProgramsView.swift */; };
+		C1664BA7279E73A2A1F13926 /* emby-item-numeric-ids.json in Resources */ = {isa = PBXBuildFile; fileRef = EFCAACB091BB6BA1494917BC /* emby-item-numeric-ids.json */; };
 		C16A2EA35F8427885D08C3F7 /* MusicNormalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2119A5FB9751F38B76F3F6CF /* MusicNormalization.swift */; };
 		C199590477B22F646C0C29A8 /* GuideViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CBA5844F0A3FB37651620C /* GuideViewModel.swift */; };
 		C1A3B79ECAD9ADF3394863EC /* SeerrSessionRejectionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745C1C18A2BE1B0BE6C3F58B /* SeerrSessionRejectionHandler.swift */; };
@@ -3613,6 +3615,7 @@
 		64582886C2B6ACD705C8EA6C /* ParentalGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentalGate.swift; sourceTree = "<group>"; };
 		6460EF04DF886D7AC57CB7C7 /* GuideGenreFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideGenreFilter.swift; sourceTree = "<group>"; };
 		6476801A57CD47661C981732 /* EpisodeRowComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EpisodeRowComponents.swift; sourceTree = "<group>"; };
+		64CB6BB97F36F4DA69EE58F9 /* EmbyNumericIDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbyNumericIDTests.swift; sourceTree = "<group>"; };
 		65078FEBC5D0CDB0C24799C4 /* PlayerOrientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerOrientation.swift; sourceTree = "<group>"; };
 		651AC70BD0CF1767A76CEEE3 /* BackCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackCommand.swift; sourceTree = "<group>"; };
 		65286EA056E7A0BF3FEAC6D0 /* SiloShelfAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiloShelfAPI.swift; sourceTree = "<group>"; };
@@ -4368,6 +4371,7 @@
 		EF5A59F55F073615F8BFA100 /* SettingsScopeCaption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScopeCaption.swift; sourceTree = "<group>"; };
 		EF911AAFCD4B1D1F6C7A903A /* KeychainKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainKeys.swift; sourceTree = "<group>"; };
 		EFC5AD5C8E076F0B85D2C86B /* UpcomingRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingRowTests.swift; sourceTree = "<group>"; };
+		EFCAACB091BB6BA1494917BC /* emby-item-numeric-ids.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "emby-item-numeric-ids.json"; sourceTree = "<group>"; };
 		F01696A03EAD1FC14EEA5F35 /* PosterBadgeOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterBadgeOverlay.swift; sourceTree = "<group>"; };
 		F02176F860C385FC701EC46A /* SeerrRequestUpdateBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrRequestUpdateBody.swift; sourceTree = "<group>"; };
 		F0775B7110033A2904C61B15 /* BackgroundRendererGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRendererGeometryTests.swift; sourceTree = "<group>"; };
@@ -4937,6 +4941,7 @@
 				D56D9C510CDDF570489238BA /* DualURLPromptLatchTests.swift */,
 				DAC6280C11219C46B624FA41 /* EmbyDialectTests.swift */,
 				86B3AF8F6793D046F8F5ED9C /* EmbyLiveServerTests.swift */,
+				64CB6BB97F36F4DA69EE58F9 /* EmbyNumericIDTests.swift */,
 				2C0E02305792450AF586D22D /* EngineSubtitleInventoryTests.swift */,
 				FD3F062009F255B1FD4B1D33 /* EnhancedUpscalingTests.swift */,
 				9E5A48971ECB0079A8C8B5E2 /* EpisodeCardStrokeTests.swift */,
@@ -5584,6 +5589,7 @@
 				DC999C71E4EB84D4D30A0322 /* Silo */,
 				404972D40C45E3385BD4B4F2 /* download-snapshot-v1.json */,
 				E2BC95BDE2FFD1FE7907466B /* download-snapshot-v2.json */,
+				EFCAACB091BB6BA1494917BC /* emby-item-numeric-ids.json */,
 				8A2B5238AA1B7EDC2C9F2FD9 /* preroll-fixture.mp4 */,
 			);
 			path = Fixtures;
@@ -6696,6 +6702,7 @@
 				9F48B162A325649A22AF82B1 /* download-patch-completed.json in Resources */,
 				341B97BF52C13E20E6D58EEE /* download-snapshot-v1.json in Resources */,
 				4585072BACF1B192B9CF9106 /* download-snapshot-v2.json in Resources */,
+				C1664BA7279E73A2A1F13926 /* emby-item-numeric-ids.json in Resources */,
 				D21FD624AA940E6A381E0710 /* home-sections.json in Resources */,
 				F3FA4227539DDBAFCA2BA988 /* jellyfin-branding.json in Resources */,
 				B3A3612C361E7260F3631E8D /* markers.json in Resources */,
@@ -8510,6 +8517,7 @@
 				F79D26C973ABE2B9E5DDF233 /* DualURLPromptLatchTests.swift in Sources */,
 				BE183FC3F02CC8249FDB4460 /* EmbyDialectTests.swift in Sources */,
 				E1FFF9E4ABE7236771651347 /* EmbyLiveServerTests.swift in Sources */,
+				3DBAFE6A566451CFDB0A09F4 /* EmbyNumericIDTests.swift in Sources */,
 				230D0A914E4B915FC4F7B740 /* EngineSubtitleInventoryTests.swift in Sources */,
 				4D4AD9A16637F0095FEFB101 /* EnhancedUpscalingTests.swift in Sources */,
 				AEC007FCA88889D7763BBA5F /* EpisodeCardStrokeTests.swift in Sources */,

@@ -21,5 +21,12 @@ nonisolated struct JellyfinNamedItemDTO: Codable, Sendable, Equatable {
         case name = "Name"
     }
 
+    /// Emby numbers the ids of its name/id pairs, see `StudioInfo`.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIDString(forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+    }
+
     var neutral: NamedItem { NamedItem(id: id, name: name) }
 }
