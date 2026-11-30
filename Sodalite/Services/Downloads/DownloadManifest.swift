@@ -1,9 +1,17 @@
 import Foundation
 
 /// Where one download stands (Sodalite#81). `missingOnServer` is a complete download whose item the
-/// server no longer has: the file stays and keeps playing, the tab says so.
+/// server no longer has: the file stays and keeps playing, the tab says so. `preparing` is a file the
+/// server is still making (a Silo remux or transcode); only a server-managed download is ever in it.
 enum DownloadState: String, Codable, Sendable {
-    case queued, downloading, paused, failed, complete, missingOnServer
+    case queued, downloading, paused, failed, complete, missingOnServer, preparing
+
+    /// A state a later build adds reads as `failed`, so the download stays listed and Retry works.
+    /// 1.1.1 and older read the cases strictly and leave a manifest they cannot read out of the list,
+    /// so a `preparing` one is skipped there, as any unreadable manifest is.
+    init(from decoder: Decoder) throws {
+        self = DownloadState(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .failed
+    }
 }
 
 /// Original = the file itself through `Items/{id}/Download`; transcode = Jellyfin's progressive fMP4.
@@ -54,6 +62,9 @@ struct DownloadManifest: Codable, Sendable, Equatable {
     /// fetched as (Sodalite#202). Nil for the profile's own server and for every manifest written before.
     var originServerID: String?
     var originUserID: String?
+    /// The registry entry of a download the server manages (Silo). Nil, and so absent from the file,
+    /// for every Jellyfin download.
+    var serverDownload: ServerDownloadRef?
     var mediaFileName: String?
     /// Stream index to sidecar file name inside the item directory.
     var subtitleFiles: [Int: String] = [:]
@@ -87,7 +98,7 @@ struct DownloadManifest: Codable, Sendable, Equatable {
     /// A finished file is finished, whatever the queue thought meanwhile: a pause or a requeue that
     /// raced the last bytes must not throw the file away.
     mutating func complete() {
-        if state == .paused || state == .failed { transition(to: .queued) }
+        if state == .paused || state == .failed || state == .preparing { transition(to: .queued) }
         if state == .queued { transition(to: .downloading) }
         transition(to: .complete)
         failure = nil
@@ -96,8 +107,10 @@ struct DownloadManifest: Codable, Sendable, Equatable {
     @discardableResult
     mutating func transition(to next: DownloadState) -> Bool {
         let allowed: Set<DownloadState> = switch state {
-        case .queued: [.downloading, .paused, .failed]
-        case .downloading: [.paused, .failed, .complete, .queued]
+        case .queued: [.downloading, .paused, .failed, .preparing]
+        // Back to preparing when the server cleaned up a prepared file the transfer still needs.
+        case .downloading: [.paused, .failed, .complete, .queued, .preparing]
+        case .preparing: [.queued, .failed]
         case .paused: [.queued]
         case .failed: [.queued]
         case .complete: [.missingOnServer]
@@ -116,12 +129,21 @@ struct DownloadManifest: Codable, Sendable, Equatable {
 /// has offline. Written once when the download is created and never rewritten, so a file from an
 /// older build stays as that build wrote it.
 ///
+/// A server-managed download (Silo) is the one exception: its file is known only once the server
+/// prepared it, so its snapshot is rewritten exactly once then, from the server's package, in the
+/// same version 3 format.
+///
 /// Version 1 (no `version` key, every build up to 1.1.1) holds the Jellyfin item JSON as the server
 /// sent it. Version 2 holds `MediaItem` with its playback fields still in Jellyfin's shape. Both are
 /// read by `JellyfinLegacySnapshot`. Version 3 holds `MediaItem` and `MediaVersion` in their own
 /// `Codable` shapes, which makes those shapes a format on disk. `DownloadSnapshotMigrationTests`
 /// pins their fields.
 struct DownloadSnapshot: Codable, Sendable {
+    /// The same snapshot describing another local file.
+    func replacingSource(_ source: MediaVersion) -> DownloadSnapshot {
+        DownloadSnapshot(item: item, series: series, season: season, source: source)
+    }
+
     static let currentVersion = 3
 
     /// The format the file was read in; a snapshot built in memory is the current one.
@@ -192,7 +214,7 @@ enum DownloadArtwork: String, CaseIterable, Sendable {
 
 struct DownloadedItem: Identifiable, Sendable {
     var manifest: DownloadManifest
-    let snapshot: DownloadSnapshot
+    var snapshot: DownloadSnapshot
     let directory: URL
 
     var id: String { manifest.itemID }

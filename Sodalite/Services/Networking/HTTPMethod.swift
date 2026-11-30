@@ -5,4 +5,5 @@ enum HTTPMethod: String, Sendable {
     case post = "POST"
     case delete = "DELETE"
     case put = "PUT"
+    case patch = "PATCH"
 }

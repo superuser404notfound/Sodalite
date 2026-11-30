@@ -27,7 +27,7 @@ struct DownloadActivitySummary: Equatable {
             case .downloading:
                 pending += 1
                 received += Int64(Double(expected) * (liveProgress[item.id] ?? 0))
-            case .queued:
+            case .queued, .preparing:
                 pending += 1
             case .paused, .failed:
                 break

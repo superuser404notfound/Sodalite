@@ -213,6 +213,24 @@ final class SiloClient: BackendConnection {
         _ = try await perform(request)
     }
 
+    /// The answer's bytes as they came (a subtitle file, an image).
+    func sendData(_ request: SiloRequest) async throws -> Data {
+        try await perform(request)
+    }
+
+    /// A GET another session sends (the background download session), with the headers `transmit`
+    /// would send for `profile`. nil while the address has not proved itself or there is no token,
+    /// since the session sends it without asking this client again.
+    func outsideRequest(path: String, profile: SiloProfileBinding) -> URLRequest? {
+        guard let base = verifiedBaseURL, let token = verifiedAccessToken else { return nil }
+        var request = URLRequest(url: base.appendingPathComponent("api/v2/" + path))
+        for (name, value) in SiloDeviceHeaders.headers(deviceID: deviceID) { request.setValue(value, forHTTPHeaderField: name) }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(profile.id, forHTTPHeaderField: "X-Profile-Id")
+        if let pin = profile.token { request.setValue(pin, forHTTPHeaderField: "X-Profile-Token") }
+        return request
+    }
+
     private func perform(_ request: SiloRequest) async throws -> Data {
         try await performFull(request).data
     }

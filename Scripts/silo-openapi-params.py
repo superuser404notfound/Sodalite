@@ -54,6 +54,17 @@ OPERATIONS = [
     "deleteStoredSubtitle",
     "getThemeSongsCapability",
     "createThemeSongPlayback",
+    "getDownloadCapability",
+    "createDownloads",
+    "listDownloads",
+    "reportDownloadStatus",
+    "deleteDownload",
+    "downloadFile",
+    "getDownloadManifest",
+    "prepareDownloadAgain",
+    "getDownloadSubtitle",
+    "getDownloadArtwork",
+    "syncProgress",
 ]
 
 # The start body is checked one object at a time; these are the schemas it nests.
@@ -66,6 +77,8 @@ SCHEMAS = [
     "OutputContextV3",
     "DeliveryCapabilityV3",
     "DeliverySubtitleCapabilitiesV3",
+    "ClientCapabilities",
+    "ProgressSyncItem",
 ]
 
 PREFIX = "/api/v2/"

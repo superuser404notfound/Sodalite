@@ -1,12 +1,13 @@
 import Foundation
 
 enum DownloadButtonState: Equatable {
-    case available, queued, downloading(Double?), paused, failed, downloaded
+    case available, queued, preparing, downloading(Double?), paused, failed, downloaded
 
     static func from(_ item: DownloadedItem?, liveProgress: Double?) -> DownloadButtonState {
         guard let item else { return .available }
         switch item.manifest.state {
         case .queued: return .queued
+        case .preparing: return .preparing
         case .downloading: return .downloading(liveProgress)
         case .paused: return .paused
         case .failed: return .failed
@@ -18,6 +19,7 @@ enum DownloadButtonState: Equatable {
         switch self {
         case .available: "downloads.action.download"
         case .queued: "downloads.state.queued"
+        case .preparing: "downloads.state.preparing"
         case .downloading: "downloads.state.downloading"
         case .paused: "downloads.state.paused"
         case .failed: "downloads.state.failed"
@@ -34,6 +36,7 @@ enum DownloadButtonState: Equatable {
         switch self {
         case .available: "arrow.down.circle"
         case .queued: "clock"
+        case .preparing: "hourglass"
         case .downloading: "arrow.down.circle.dotted"
         case .paused: "pause.circle"
         case .failed: "exclamationmark.circle"

@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "media_item_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+      "status": "success"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "succeeded": 1,
+    "failed": 0
+  }
+}

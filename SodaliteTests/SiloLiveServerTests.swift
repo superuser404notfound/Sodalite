@@ -302,6 +302,57 @@ struct SiloLiveServerTests {
         try await backend.auth.revokeCurrentSession()
     }
 
+    /// One managed download end to end: capability, registration, the registry, the offline
+    /// package, a ranged read of the file as the background session would send it, both status
+    /// reports, and the delete that leaves the server's registry as it was found.
+    @Test func managedDownloadEndToEnd() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let backend = SiloBackend(client: client, serverID: "live")
+        let downloads = SiloDownloadBackend(silo: backend, userID: signedIn.user.id)
+        let availability = await downloads.downloadAvailability()
+        print("[live] downloads: \(availability)")
+        guard availability == .offered else {
+            #expect(availability == .off)
+            try await backend.auth.revokeCurrentSession()
+            return
+        }
+        let movie = try #require(try await backend.library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+        let detail = try await downloads.itemDetail(itemID: movie.id)
+        let version = try #require(detail.versions?.first)
+
+        let entry = try await downloads.register(item: detail, quality: .original, versionID: version.id)
+        print("[live] registered \(entry.status) revision \(entry.revision) size \(entry.fileSize ?? -1)")
+        do {
+            #expect(try await downloads.entry(id: entry.id)?.id == entry.id)
+            let package = try await downloads.package(id: entry.id, base: version)
+            print("[live] package: \(package.source.container ?? "-"), \(package.source.tracks?.count ?? 0) tracks, \(package.sidecars.count) sidecars")
+            if entry.status.isServable {
+                var request = try #require(downloads.fileRequest(id: entry.id))
+                request.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
+                let (data, response) = try await URLSession.shared.data(for: request)
+                let status = (response as? HTTPURLResponse)?.statusCode
+                print("[live] file range: \(status ?? 0), \(data.count) bytes")
+                #expect(status == 206)
+                #expect(data.count == 1024)
+                let ref = ServerDownloadRef(id: entry.id, revision: entry.revision)
+                await downloads.report(.started, ref: ref, at: .now)
+                await downloads.report(.finished, ref: ref, at: .now)
+                #expect(try await downloads.entry(id: entry.id)?.status == .completed)
+            }
+        } catch {
+            await downloads.unregister(id: entry.id)
+            throw error
+        }
+        await downloads.unregister(id: entry.id)
+        #expect(try await downloads.entry(id: entry.id) == nil)
+        try await backend.auth.revokeCurrentSession()
+    }
+
     /// With MKV left off the original-file class, Silo packages the same file as HLS
     /// (`server_remux_hls`, measured). The master answers with the plan's `st`; the session is
     /// released without a sample, which writes no resume point and no history row.

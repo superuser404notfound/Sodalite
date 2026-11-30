@@ -216,10 +216,33 @@ struct SiloQueryEncodingTests {
             ("deleteStoredSubtitle", SiloSubtitleEncoding.deleteRequest(storedID: "7", etag: "\"1\"")),
             ("getThemeSongsCapability", SiloThemeEncoding.capabilityRequest()),
             ("createThemeSongPlayback", SiloThemeEncoding.playbackRequest(itemID: "movie:heat-1995", themeID: "t1")),
+            ("getDownloadCapability", SiloDownloadEncoding.capabilityRequest(profile: Self.profile)),
+            ("createDownloads", SiloDownloadEncoding.createRequest(Self.downloadBody, profile: Self.profile)),
+            ("createDownloads", SiloDownloadEncoding.createRequest(
+                SiloDownloadCreateBody(item: MediaItem(id: "m", name: "m", kind: .movie), quality: "original",
+                                       versionID: nil, capabilities: .aetherEngine()), profile: Self.profile)),
+            ("listDownloads", SiloDownloadEncoding.listRequest(cursor: nil, profile: Self.profile)),
+            ("listDownloads", SiloDownloadEncoding.listRequest(cursor: "c", profile: Self.profile)),
+            ("reportDownloadStatus", SiloDownloadEncoding.statusRequest(
+                id: "d1", SiloDownloadStatusBody(status: "completed", updatedAt: .now, revision: 1), profile: Self.profile)),
+            ("deleteDownload", SiloDownloadEncoding.deleteRequest(id: "d1", profile: Self.profile)),
+            ("getDownloadManifest", SiloDownloadEncoding.manifestRequest(id: "d1", profile: Self.profile)),
+            ("prepareDownloadAgain", SiloDownloadEncoding.prepareRequest(id: "d1", profile: Self.profile)),
+            ("getDownloadSubtitle", SiloDownloadEncoding.assetRequest(path: "downloads/d1/subtitles/external:0", profile: Self.profile)),
+            ("getDownloadArtwork", SiloDownloadEncoding.assetRequest(path: "downloads/d1/artwork/poster", profile: Self.profile)),
+            ("syncProgress", SiloDownloadEncoding.syncProgressRequest(
+                SiloProgressSyncBody(items: [SiloProgressSyncItem(mediaItemId: "m", positionMs: 1, durationMs: 2, updatedAt: .now)]),
+                profile: Self.profile)),
         ]
     }
 
     private static let profile = SiloProfileBinding(id: "p1", token: nil)
+
+    /// An episode with a picked version, the widest create body the backend sends.
+    private static var downloadBody: SiloDownloadCreateBody {
+        SiloDownloadCreateBody(item: MediaItem(id: "ep", name: "e", kind: .episode, seriesId: "sr"), quality: "5mbps",
+                               versionID: "7", capabilities: .aetherEngine())
+    }
 
     /// Every optional field set, so the check covers the widest body the service sends.
     private static var startBody: SiloStartBody {
@@ -260,8 +283,10 @@ struct SiloQueryEncodingTests {
                 #expect(Set(declared.requiredBody).isSubset(of: keys), "\(operation)")
             }
         }
-        // Every operation the services call is in the generated list.
-        #expect(Set(Self.everyRequest().map(\.operation)) == Set(contract.keys))
+        // Every operation the services call is in the generated list. The download file goes out
+        // through the background session, not the client; `SiloDownloadTests` checks its path and headers.
+        #expect(Set(Self.everyRequest().map(\.operation)).union(["downloadFile"]) == Set(contract.keys))
+        #expect(contract["downloadFile"]?.query.isEmpty == true)
     }
 
     @Test func limitsStayInsideTheirRanges() {

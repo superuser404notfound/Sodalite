@@ -1599,16 +1599,18 @@ struct SeriesDetailView: View {
                 }
             }
             if dependencies.downloadStore.item(episode.id) == nil {
-                Button {
-                    // The row's episode is the slim list copy without MediaSources, so the dialog
-                    // could not name the version it downloads. Pull the detail first, as the
-                    // episode panel does.
-                    Task {
-                        let detailed = await viewModel?.enrichedEpisode(for: episode) ?? episode
-                        downloadTarget = .item(detailed, sourceID: versionSelection.preferredSourceID(for: detailed))
+                if dependencies.downloadAvailability(serverID: episode.serverID).showsAction {
+                    Button {
+                        // The row's episode is the slim list copy without MediaSources, so the dialog
+                        // could not name the version it downloads. Pull the detail first, as the
+                        // episode panel does.
+                        Task {
+                            let detailed = await viewModel?.enrichedEpisode(for: episode) ?? episode
+                            downloadTarget = .item(detailed, sourceID: versionSelection.preferredSourceID(for: detailed))
+                        }
+                    } label: {
+                        Label("downloads.action.download", systemImage: "arrow.down.circle")
                     }
-                } label: {
-                    Label("downloads.action.download", systemImage: "arrow.down.circle")
                 }
             } else if let manager = dependencies.downloadManager {
                 Button(role: .destructive) {
@@ -2004,7 +2006,7 @@ struct SeriesDetailView: View {
             )
         }
         #if os(iOS)
-        if dependencies.downloadManager != nil {
+        if dependencies.downloadManager != nil, dependencies.downloadAvailability(serverID: vm.item.serverID).showsAction {
             Button {
                 downloadTarget = .season(
                     seriesID: vm.item.id, seasonID: season.id,

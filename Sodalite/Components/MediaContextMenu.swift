@@ -165,7 +165,8 @@ private struct MediaContextMenu: View {
         // Movies and episodes only: a series has no single file, and its seasons download from the
         // show page. Hidden once the title is queued or on the device; the detail page manages those.
         if let requestDownload, offersWatched, dependencies.downloadManager != nil,
-           dependencies.downloadStore.item(item.id) == nil {
+           dependencies.downloadStore.item(item.id) == nil,
+           dependencies.downloadAvailability(serverID: item.serverID).showsAction {
             Button("downloads.action.download", systemImage: "arrow.down.circle") { requestDownload() }
         }
 

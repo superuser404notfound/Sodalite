@@ -16,6 +16,7 @@ struct DownloadButtonStateTests {
         case .failed: m.transition(to: .failed)
         case .complete: m.transition(to: .downloading); m.transition(to: .complete)
         case .missingOnServer: m.transition(to: .downloading); m.transition(to: .complete); m.transition(to: .missingOnServer)
+        case .preparing: m.transition(to: .preparing)
         }
         return DownloadedItem(manifest: m, snapshot: DownloadSnapshot(item: try! JSONDecoder().decode(JellyfinItemDTO.self, from: Data(json.utf8)).toMediaItem(), series: nil, season: nil, source: src), directory: URL(fileURLWithPath: "/x"))
     }
@@ -28,6 +29,7 @@ struct DownloadButtonStateTests {
     @Test func states() {
         #expect(DownloadButtonState.from(nil, liveProgress: nil) == .available)
         #expect(DownloadButtonState.from(item(.queued), liveProgress: nil) == .queued)
+        #expect(DownloadButtonState.from(item(.preparing), liveProgress: nil) == .preparing)
         #expect(DownloadButtonState.from(item(.downloading), liveProgress: 0.4) == .downloading(0.4))
         #expect(DownloadButtonState.from(item(.paused), liveProgress: nil) == .paused)
         #expect(DownloadButtonState.from(item(.failed), liveProgress: nil) == .failed)

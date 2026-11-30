@@ -28,17 +28,31 @@ final class DownloadStore {
         return item
     }
 
+    /// Writes into `profile`'s directory, the active profile when nil. A download the server already
+    /// registered is written even when another profile took over meanwhile, so its entry is not lost.
     @discardableResult
-    func create(_ manifest: DownloadManifest, snapshot: DownloadSnapshot) throws -> DownloadedItem {
-        guard let profile = activeProfile else { throw CocoaError(.fileWriteNoPermission) }
+    func create(_ manifest: DownloadManifest, snapshot: DownloadSnapshot, profile: ProfileKey? = nil) throws -> DownloadedItem {
+        guard let profile = profile ?? activeProfile else { throw CocoaError(.fileWriteNoPermission) }
         try ensureRoot()
         let directory = paths.itemDirectory(serverID: profile.serverID, userID: profile.userID, itemID: manifest.itemID)
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONEncoder().encode(snapshot).write(to: directory.appendingPathComponent(DownloadPaths.snapshotName), options: .atomic)
         try write(manifest, to: directory)
         let item = DownloadedItem(manifest: manifest, snapshot: snapshot, directory: directory)
-        items[manifest.itemID] = item
+        if profile == activeProfile { items[manifest.itemID] = item }
         return item
+    }
+
+    /// The one rewrite a server-managed download's snapshot gets, once its file is prepared. By path,
+    /// like `updateManifest`.
+    func replaceSnapshot(serverID: String, userID: String, itemID: String, with snapshot: DownloadSnapshot) throws {
+        let dir = paths.itemDirectory(serverID: serverID, userID: userID, itemID: itemID)
+        guard fileManager.fileExists(atPath: dir.appendingPathComponent(DownloadPaths.manifestName).path) else { return }
+        try JSONEncoder().encode(snapshot).write(to: dir.appendingPathComponent(DownloadPaths.snapshotName), options: .atomic)
+        if activeProfile?.serverID == serverID, activeProfile?.userID == userID, var item = items[itemID] {
+            item.snapshot = snapshot
+            items[itemID] = item
+        }
     }
 
     func update(itemID: String, _ mutate: (inout DownloadManifest) -> Void) throws {

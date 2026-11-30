@@ -1,4 +1,24 @@
 {
+  "ClientCapabilities": {
+    "properties": [
+      "audio_passthrough_codecs",
+      "client_features",
+      "codecs_audio",
+      "codecs_video",
+      "containers",
+      "hdr",
+      "max_resolution",
+      "video_decode",
+      "video_evidence"
+    ],
+    "required": [
+      "codecs_audio",
+      "codecs_video",
+      "containers",
+      "hdr",
+      "max_resolution"
+    ]
+  },
   "ClientCodecCapabilitiesV3": {
     "properties": [
       "audio_evidence",
@@ -172,6 +192,21 @@
       "protocol_version",
       "quality_preference",
       "subtitle_fidelity_preference"
+    ]
+  },
+  "ProgressSyncItem": {
+    "properties": [
+      "client_ref",
+      "duration_ms",
+      "force_overwrite",
+      "media_item_id",
+      "position_ms",
+      "updated_at"
+    ],
+    "required": [
+      "duration_ms",
+      "media_item_id",
+      "position_ms"
     ]
   }
 }

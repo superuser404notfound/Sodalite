@@ -18,6 +18,7 @@ struct DownloadActivitySummaryTests {
         case .failed: m.transition(to: .failed)
         case .paused: m.transition(to: .paused)
         case .missingOnServer: m.complete(); m.transition(to: .missingOnServer)
+        case .preparing: m.transition(to: .preparing)
         }
         return DownloadedItem(manifest: m, snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src),
                               directory: URL(fileURLWithPath: "/x"))

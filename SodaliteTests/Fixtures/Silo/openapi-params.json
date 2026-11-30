@@ -15,12 +15,45 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "createDownloads": {
+    "body": [
+      "batch_id",
+      "caps",
+      "content_id",
+      "episode_id",
+      "expected_download_id",
+      "expected_entries",
+      "expected_revision",
+      "media_file_id",
+      "quality",
+      "season_number",
+      "series"
+    ],
+    "method": "POST",
+    "path": "downloads",
+    "query": [
+      "cursor",
+      "limit"
+    ],
+    "requiredBody": [
+      "content_id"
+    ],
+    "requiredQuery": []
+  },
   "createThemeSongPlayback": {
     "body": [
       "accepted_formats"
     ],
     "method": "POST",
     "path": "catalog/items/{id}/themes/{theme_id}/playback",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteDownload": {
+    "body": [],
+    "method": "DELETE",
+    "path": "downloads/{id}",
     "query": [],
     "requiredBody": [],
     "requiredQuery": []
@@ -56,6 +89,14 @@
     ],
     "method": "PUT",
     "path": "home/dismissals/{surface}/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "downloadFile": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/file",
     "query": [],
     "requiredBody": [],
     "requiredQuery": []
@@ -178,6 +219,38 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "getDownloadArtwork": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/artwork/{kind}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadCapability": {
+    "body": [],
+    "method": "GET",
+    "path": "capabilities/downloads",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadManifest": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/manifest",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getDownloadSubtitle": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads/{id}/subtitles/{ref}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "getItemMarkers": {
     "body": [],
     "method": "GET",
@@ -294,6 +367,17 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "listDownloads": {
+    "body": [],
+    "method": "GET",
+    "path": "downloads",
+    "query": [
+      "cursor",
+      "limit"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "listHomeSections": {
     "body": [],
     "method": "GET",
@@ -381,6 +465,14 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "prepareDownloadAgain": {
+    "body": [],
+    "method": "POST",
+    "path": "downloads/{id}/prepare",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "queryCatalogItems": {
     "body": [
       "collection_id",
@@ -414,6 +506,22 @@
       "still_width"
     ],
     "requiredBody": [],
+    "requiredQuery": []
+  },
+  "reportDownloadStatus": {
+    "body": [
+      "revision",
+      "status",
+      "updated_at"
+    ],
+    "method": "PATCH",
+    "path": "downloads/{id}",
+    "query": [],
+    "requiredBody": [
+      "revision",
+      "status",
+      "updated_at"
+    ],
     "requiredQuery": []
   },
   "searchSubtitles": {
@@ -500,6 +608,18 @@
     "requiredBody": [
       "installation_id",
       "stop_id"
+    ],
+    "requiredQuery": []
+  },
+  "syncProgress": {
+    "body": [
+      "items"
+    ],
+    "method": "POST",
+    "path": "sync/progress",
+    "query": [],
+    "requiredBody": [
+      "items"
     ],
     "requiredQuery": []
   },

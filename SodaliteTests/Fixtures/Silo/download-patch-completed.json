@@ -1,0 +1,18 @@
+{
+  "id": "154270065473146916",
+  "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+  "device_id": "sodalite-t11-probe",
+  "media_file_id": "1",
+  "file_size": 13373090,
+  "bytes_sent": 0,
+  "kind": "queued",
+  "status": "completed",
+  "quality": "original",
+  "effective_quality": "original",
+  "delivery_format": "original",
+  "target_bitrate_kbps": 0,
+  "revision": 1,
+  "created_at": "2026-11-30T06:15:24.521Z",
+  "completed_at": "2026-11-30T06:15:41.000Z",
+  "status_event_at": "2026-11-30T06:15:41.000Z"
+}

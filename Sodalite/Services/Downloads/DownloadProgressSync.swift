@@ -3,6 +3,21 @@ import Foundation
 protocol UserItemDataServing: Sendable {
     func userData(itemID: String, userID: String) async throws -> UserItemData
     func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date) async throws
+    /// The push with the item's runtime, for a server that needs a duration next to the position.
+    func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date,
+                        runtime: Duration?) async throws
+    /// False for a server whose read has no last-played stamp (Silo): the sync then pushes what was
+    /// played since the last sync and otherwise takes the server's state.
+    var readsLastPlayed: Bool { get }
+}
+
+extension UserItemDataServing {
+    func updateUserData(itemID: String, userID: String, position: Duration, played: Bool, lastPlayed: Date,
+                        runtime: Duration?) async throws {
+        try await updateUserData(itemID: itemID, userID: userID, position: position, played: played, lastPlayed: lastPlayed)
+    }
+
+    var readsLastPlayed: Bool { true }
 }
 
 /// Jellyfin writes seven fractional digits, which `ISO8601DateFormatter` rejects at any setting.
@@ -68,6 +83,14 @@ final class DownloadProgressSync {
         return .nothing
     }
 
+    /// For a server that keeps no last-played stamp: a play newer than the last sync is pushed (the
+    /// server merges by the stamp we send), anything else takes the server's state.
+    static func decideWithoutServerStamp(local: DownloadLocalProgress) -> DownloadSyncDecision {
+        guard let played = local.lastPlayed else { return .adopt }
+        guard let synced = local.lastSyncedAt else { return .push }
+        return played.timeIntervalSince1970.rounded(.down) > synced.timeIntervalSince1970.rounded(.down) ? .push : .adopt
+    }
+
     /// Runs for the profile that is active when it starts and stops the moment another one is. The
     /// store's `items` and `update(itemID:)` follow the ACTIVE profile, so after a switch they would
     /// write this profile's server state into the next one's manifests (audit SHELL-203).
@@ -84,11 +107,14 @@ final class DownloadProgressSync {
                   let server = try? await service.userData(itemID: id, userID: userID) else { continue }
             guard store.activeProfile == profile, !Task.isCancelled else { return }
             let local = item.manifest.progress
-            switch Self.decide(local: local, server: server) {
+            let decision = service.readsLastPlayed ? Self.decide(local: local, server: server)
+                : Self.decideWithoutServerStamp(local: local)
+            switch decision {
             case .push:
                 guard let lastPlayed = local.lastPlayed,
                       (try? await service.updateUserData(itemID: id, userID: userID, position: local.position,
-                                                         played: local.played, lastPlayed: lastPlayed)) != nil else { continue }
+                                                         played: local.played, lastPlayed: lastPlayed,
+                                                         runtime: item.manifest.runtime)) != nil else { continue }
                 stamp(id, profile: profile)
                 // One post per item keeps the detail pages' payload patch (issue #24); Home coalesces
                 // them into one reload (audit BRW-207, review R-BROWSE-2).
@@ -99,7 +125,8 @@ final class DownloadProgressSync {
                 try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: id) {
                     $0.progress.position = server.position
                     $0.progress.played = server.played ?? false
-                    $0.progress.lastPlayed = JellyfinDate.parse(server.lastPlayedDate)
+                    // Without a server stamp the local one stays, so a later local play still compares.
+                    if service.readsLastPlayed { $0.progress.lastPlayed = JellyfinDate.parse(server.lastPlayedDate) }
                     $0.progress.lastSyncedAt = now()
                 }
             case .nothing:

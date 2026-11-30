@@ -19,6 +19,7 @@ nonisolated struct SiloWatchDTO: Decodable, Sendable {
 nonisolated struct SiloWatchUserDataDTO: Decodable, Sendable {
     let positionSeconds: Double?
     let lastFileId: String?
+    var played: Bool? = nil
 }
 
 /// `WatchFileVersion`: one file with its tracks, chapters and markers.

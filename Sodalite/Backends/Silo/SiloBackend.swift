@@ -24,7 +24,12 @@ final class SiloBackend: MediaBackend {
         self.playback = playback
         self.auth = SiloAuthService(client: client, serverID: serverID)
         self.themeSongs = SiloThemeSongService(client: client)
+        self.downloadAccess = SiloDownloadAccess(client: client)
     }
+
+    /// What `capabilities/downloads` last said, per profile.
+    let downloadAccess: SiloDownloadAccess
+    var downloadAvailability: DownloadAvailability { downloadAccess.availability(profileID: client.profileID) }
 
     var kind: BackendKind { .silo }
     var connection: any BackendConnection { client }

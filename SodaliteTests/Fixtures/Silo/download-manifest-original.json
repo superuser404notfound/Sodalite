@@ -1,0 +1,75 @@
+{
+  "download_id": "154270065473146916",
+  "content_id": "local-69a27fd6f32d551dee8cf9dc9e25",
+  "type": "movie",
+  "revision": 1,
+  "quality": "original",
+  "effective_quality": "original",
+  "delivery_format": "original",
+  "target_bitrate_kbps": 0,
+  "media_file_id": "1",
+  "file_size": 13373090,
+  "title": "Test Movie One",
+  "year": 2021,
+  "overview": "First test movie.",
+  "content_rating": "PG-13",
+  "genres": [
+    "Drama"
+  ],
+  "artwork_urls": {},
+  "container": "mkv",
+  "codec_video": "h264",
+  "codec_audio": "aac",
+  "resolution": "720p",
+  "hdr": false,
+  "duration_seconds": 90,
+  "selected_audio_track_index": 0,
+  "audio_tracks": [
+    {
+      "index": 0,
+      "title": "AAC (Advanced Audio Coding)",
+      "language": "en",
+      "codec": "aac",
+      "layout": "stereo",
+      "channels": 2,
+      "sample_rate": 44100,
+      "default": true
+    },
+    {
+      "index": 1,
+      "title": "AAC (Advanced Audio Coding)",
+      "language": "de",
+      "codec": "aac",
+      "layout": "stereo",
+      "channels": 2,
+      "sample_rate": 44100,
+      "default": false
+    }
+  ],
+  "chapters": [
+    {
+      "index": 0,
+      "title": "Intro",
+      "start_seconds": 0,
+      "end_seconds": 20
+    },
+    {
+      "index": 1,
+      "title": "Main",
+      "start_seconds": 20,
+      "end_seconds": 90
+    }
+  ],
+  "marker_segments": [],
+  "subtitles": [],
+  "stable_identity": {
+    "stable_type": "movie"
+  },
+  "integrity": {
+    "expected_bytes": 13373090,
+    "media_file_hash": "b0386269134466fa",
+    "metadata_etag": "be2c839bef1214be99d18c8dca734864217cc5e015c0234963ebf9ecc941b22b"
+  },
+  "manifest_version": 3,
+  "generated_at": "2026-11-30T06:15:31.000Z"
+}
