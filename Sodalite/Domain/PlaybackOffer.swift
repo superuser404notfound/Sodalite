@@ -105,8 +105,11 @@ nonisolated struct StreamTimeline: Sendable, Hashable {
         case reopen(itemSeconds: Double)
     }
 
+    static let originTolerance = 0.05
+
     func plan(seekTo target: Double, producedSeconds producedEnd: Double) -> SeekPlan {
-        if target < origin.inSeconds { return .reopen(itemSeconds: target) }
+        // The engine lands a target this close to the origin on it (`timelineGapTarget`), so it plays.
+        if target < origin.inSeconds - Self.originTolerance { return .reopen(itemSeconds: target) }
         // A second of slack: the playlist's last segment is still being written.
         if isGrowing, target > producedEnd - 1 { return .reopen(itemSeconds: target) }
         return .seek(itemSeconds: target)

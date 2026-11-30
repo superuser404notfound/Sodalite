@@ -69,13 +69,13 @@ extension PlayerViewModel {
                                displayAspect: Double(size.width / size.height))
     }
 
-    /// The stills URL is in item time. Under a remux started mid-file the engine's clock starts at
-    /// the stream's zero, so the scan reads the item clock the bar shows (final review F10).
+    /// The stills URL is in item time, and so is the clock the bar shows (a remux started mid-file
+    /// included, through the engine's timeline origin).
     var pictureAreaPlayhead: Double { playbackTime }
 
-    /// The item's length. A remux's engine duration is the stream's, which starts at its origin and
-    /// may still be growing; the engine can also publish it after the first `.playing`, which the
-    /// item's runtime covers.
+    /// The item's length. A remux AVPlayer opened while it grew has no engine duration for the session,
+    /// so the plan's length comes first there; the engine can also publish it after the first
+    /// `.playing`, which the item's runtime covers.
     var pictureAreaDuration: Double {
         let runtime = item.runtime?.inSeconds ?? 0
         if let timeline = streamTimeline {

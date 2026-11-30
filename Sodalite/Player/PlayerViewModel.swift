@@ -898,6 +898,8 @@ final class PlayerViewModel {
     // MARK: - Internal State
 
     var cancellables = Set<AnyCancellable>()
+    /// `timelineGapSeek`, for the life of the player rather than one load (see `init`).
+    @ObservationIgnored private var gapSeekSubscription: AnyCancellable?
     var progressTimer: Task<Void, Never>?
     var progressReportOnDemandTask: Task<Void, Never>?
     var controlsTimer: Task<Void, Never>?
@@ -1270,6 +1272,13 @@ final class PlayerViewModel {
         self.serverReachability = serverReachability
         self.localDownload = localDownload
         self.downloadStore = downloadStore
+        // A seek before a Silo remux's start, from the app or from AVKit, Control Center and the lock
+        // screen: that part is not in the stream, so a new server session opens at the target. Armed
+        // here, not with the per-load subscriptions, because the engine can report one while a load or
+        // a reopen is still in flight, and AVPlayer then waits in the gap until someone acts.
+        gapSeekSubscription = player.timelineGapSeek
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] target in self?.handleTimelineGapSeek(target) }
     }
 
     nonisolated static func clearsSharedFontCacheOnStop(isMultiviewTile: Bool) -> Bool { !isMultiviewTile }
@@ -2360,13 +2369,6 @@ final class PlayerViewModel {
 
         // Live source replay after a reconnect (Jellyfin transcode respawn re-served from the start);
         // engine parked the session and can't recover on the same URL, so re-negotiate at the live edge.
-        // A seek before a Silo remux's start, from the app or from AVKit, Control Center and the lock
-        // screen: that part is not in the stream, so a new server session opens at the target.
-        player.timelineGapSeek
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] target in self?.reopenStream(atItemSeconds: target) }
-            .store(in: &cancellables)
-
         player.liveSourceReset
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.handleLiveSourceReset() }
@@ -3341,8 +3343,8 @@ final class PlayerViewModel {
         // first scrub frame comes from scrub-start prewarm() and update(fraction:).
     }
 
-    /// The engine's source clock, item time on every route (a remux started mid-file included, see
-    /// `loadTimelineOrigin`).
+    /// The engine's source clock. It reads item time on every route, so this is `player.sourceTime`; the
+    /// name stays because the marker, chapter and credits readers ask for item time by it.
     var itemSourceTime: Double { player.sourceTime }
 
     /// The origin a load hands the engine: the item second a stream that starts mid-file shows first.
@@ -3366,6 +3368,12 @@ final class PlayerViewModel {
         case .reopen(let item):
             reopenStream(atItemSeconds: item)
         }
+    }
+
+    /// The engine is shared by every player, so only the one playing a stream with an origin answers.
+    func handleTimelineGapSeek(_ target: Double) {
+        guard streamTimeline != nil, !isTearingDown else { return }
+        reopenStream(atItemSeconds: target)
     }
 
     /// A new server session at `item` seconds: the target is outside the stream that plays, asked for

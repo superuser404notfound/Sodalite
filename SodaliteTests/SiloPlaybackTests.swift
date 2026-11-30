@@ -1,4 +1,5 @@
 import AetherEngine
+import Combine
 import CoreGraphics
 import Foundation
 import Testing
@@ -297,6 +298,8 @@ struct SiloPlaybackTests {
         #expect(timeline.plan(seekTo: 40, producedSeconds: 0) == .reopen(itemSeconds: 40), "still growing")
         #expect(timeline.plan(seekTo: 40, producedSeconds: 90) == .seek(itemSeconds: 40))
         #expect(timeline.plan(seekTo: 20, producedSeconds: 90) == .reopen(itemSeconds: 20))
+        #expect(timeline.plan(seekTo: 31.21, producedSeconds: 90) == .seek(itemSeconds: 31.21), "the engine lands it on the origin")
+        #expect(timeline.plan(seekTo: 31.19, producedSeconds: 90) == .reopen(itemSeconds: 31.19))
         #expect(timeline.plan(seekTo: 89.5, producedSeconds: 90) == .reopen(itemSeconds: 89.5))
         let finished = StreamTimeline(origin: .milliseconds(31250), isGrowing: false, itemDuration: .seconds(90))
         #expect(finished.plan(seekTo: 89.5, producedSeconds: 90) == .seek(itemSeconds: 89.5))
@@ -944,18 +947,6 @@ struct SessionOpeningPlayerTests {
         vm.stopPlayback()
     }
 
-    /// N-7: the credits, the successor warm and the chapter readers read the engine's source clock,
-    /// which is item time under a remux too: the engine presents the stream on the item's timeline.
-    @Test func remuxMarkerAndChapterReadersUseItemTime() async throws {
-        let backend = SessionLedgerBackend()
-        let vm = try makeViewModel(backend)
-        await vm.startPlayback()
-        vm.clearError()
-        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
-        #expect(vm.itemSourceTime == vm.player.sourceTime, "no host mapping on top of the engine's item time")
-        vm.stopPlayback()
-    }
-
     /// The picture-area scan samples the item-time stills URL, so it reads the item clock and the
     /// item's length, not the remux stream's (final review F10).
     @Test func remuxPictureAreaScanReadsItemTime() async throws {
@@ -1035,16 +1026,15 @@ struct SessionOpeningPlayerTests {
     }
 
     /// A seek before the remux's start that the engine reports (AVKit, Control Center, the lock
-    /// screen) opens a new stream at the target, like the app's own scrub there. The engine's
-    /// subscriptions start with a loaded session, which this backend's address never gives, so the
-    /// test calls the path the `timelineGapSeek` sink calls.
+    /// screen) opens a new stream at the target, like the app's own scrub there. The
+    /// subscription lives as long as the player, so it answers even without a loaded session.
     @Test func engineGapSeekReopens() async throws {
         let backend = SessionLedgerBackend()
         let vm = try makeViewModel(backend)
         await vm.startPlayback()
         vm.clearError()
         vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
-        vm.reopenStream(atItemSeconds: 1200)
+        vm.player.timelineGapSeek.send(1200)
         await waitFor { backend.opens.count == 2 }
         #expect(backend.opens.last?.startPosition == .seconds(1200))
         vm.stopPlayback()
