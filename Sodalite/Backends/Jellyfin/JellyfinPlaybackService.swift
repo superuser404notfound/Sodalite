@@ -330,7 +330,7 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
     }
 
     func transcodeURL(for source: OfferedSource) -> URL? {
-        JellyfinPlaybackRoute.offeredTranscodePath(source.recipe.transcodePath).flatMap { transcodeURL(relativePath: $0) }
+        JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self)
     }
 
     func awaitRouteProof() async throws {

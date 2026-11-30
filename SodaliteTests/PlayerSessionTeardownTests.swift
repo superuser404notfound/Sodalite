@@ -285,7 +285,7 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
     /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
     var transcodeBase: String?
     func route(for source: OfferedSource) -> PlaybackRoute? { JellyfinPlaybackRoute.route(source.recipe, using: self) }
-    func transcodeURL(for source: OfferedSource) -> URL? { source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) } }
+    func transcodeURL(for source: OfferedSource) -> URL? { JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self) }
     func awaitRouteProof() async throws {}
     func transcodeURL(relativePath: String) -> URL? { transcodeBase.flatMap { URL(string: $0 + relativePath) } }
 }

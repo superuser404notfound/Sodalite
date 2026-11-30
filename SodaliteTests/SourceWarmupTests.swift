@@ -22,7 +22,7 @@ struct PlaybackStreamSelectionTests {
             return URL(string: s)
         }
         func route(for source: OfferedSource) -> PlaybackRoute? { JellyfinPlaybackRoute.route(source.recipe, using: self) }
-        func transcodeURL(for source: OfferedSource) -> URL? { source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) } }
+        func transcodeURL(for source: OfferedSource) -> URL? { JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self) }
         func awaitRouteProof() async throws {}
         func transcodeURL(relativePath: String) -> URL? {
             URL(string: "http://server" + relativePath)

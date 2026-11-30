@@ -316,7 +316,7 @@ final class NegotiationRecordingService: MediaPlaybackBackend, @unchecked Sendab
     }
 
     func transcodeURL(for source: OfferedSource) -> URL? {
-        source.recipe.transcodePath.flatMap { transcodeURL(relativePath: $0) }
+        JellyfinPlaybackRoute.transcodeURL(source.recipe, using: self)
     }
 
     func offer(_ playback: PlaybackRequest) async throws -> PlaybackOffer {

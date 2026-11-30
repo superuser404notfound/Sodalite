@@ -52,6 +52,16 @@ nonisolated struct PlaybackSessionHandle: Codable, Sendable, Hashable {
 nonisolated struct PlaybackRoute: Sendable, Hashable {
     let url: URL
     let method: PlayMethod
+    /// The session the server opened for this route. A backend that hands out a stream only once a
+    /// session starts answers with it here, and the player reports under it instead of the offer's.
+    /// nil keeps the offer's session.
+    let session: PlaybackSessionHandle?
+
+    init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil) {
+        self.url = url
+        self.method = method
+        self.session = session
+    }
 
     /// Whether this URL may be warmed before anything asks to play it.
     ///
@@ -61,6 +71,25 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// the engine plays through AVPlayer, where it issues no requests of its own and there is
     /// nothing for a later load to adopt. So the expensive one is also the useless one.
     var isWarmable: Bool { method != .transcode }
+}
+
+/// What the load asks of the session `MediaPlaybackBackend.openRoute` opens. A backend whose
+/// route needs no session ignores it.
+nonisolated struct RouteOpenOptions: Sendable, Hashable {
+    /// Where playback starts. nil is the beginning.
+    var startPosition: Duration?
+    /// The server's index of the audio track to start with. nil leaves the pick to the server.
+    var audioTrack: Int?
+    /// The server's index of a subtitle to burn in. nil burns none, the app draws its own.
+    var subtitleTrack: Int?
+    var quality: StreamingQuality
+}
+
+/// Why `MediaPlaybackBackend.openRoute` gave no route.
+nonisolated enum RouteOpenError: Error, Equatable {
+    /// The source offers nothing this app can open, or the address still may not get credentials
+    /// after its proof.
+    case noRoute
 }
 
 /// How a transcode of a source comes out, for the probe that reads which codec the server encodes in.
@@ -76,28 +105,18 @@ nonisolated enum TranscodeDelivery: Sendable, Hashable {
 /// an offer kept across a network change never hands out a URL for an address that is no longer
 /// proved (audit NET-201).
 ///
-/// The fields are the backend's own, and callers do not interpret them. The one exception is
-/// `method`, which says how the server offered to deliver the source. A caller may read it, but only
-/// the backend that made the recipe turns it into a route.
+/// `payload` is the backend's own, keyed by names only that backend knows, and callers do not read
+/// it. A stream reference scoped to one session may sit there, an account token never. The one field
+/// a caller may read is `method`, which says how the server offered to deliver the source. Only the
+/// backend that made the recipe turns it into a route.
 nonisolated struct PlaybackRouteRecipe: Sendable, Hashable {
     /// The method the server offered, nil when it offered none this app can open.
     let method: PlayMethod?
-    let itemID: String
-    let versionID: String
-    let container: String?
-    /// The server's own path for the transcode, relative to its address.
-    let transcodePath: String?
-    /// A live source's buffered tuner stream, relative to the server's address.
-    let tunerFilePath: String?
+    let payload: [String: String]
 
-    init(method: PlayMethod?, itemID: String, versionID: String, container: String?,
-         transcodePath: String?, tunerFilePath: String? = nil) {
+    init(method: PlayMethod?, payload: [String: String]) {
         self.method = method
-        self.itemID = itemID
-        self.versionID = versionID
-        self.container = container
-        self.transcodePath = transcodePath
-        self.tunerFilePath = tunerFilePath
+        self.payload = payload
     }
 }
 
@@ -128,8 +147,7 @@ nonisolated struct OfferedSource: Sendable, Identifiable {
          burnsInSubtitle: Bool = false, transcodeDelivery: TranscodeDelivery? = nil,
          liveTuner: LiveTunerHandle? = nil, liveRoute: LiveRouteFacts? = nil) {
         self.version = version
-        self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, itemID: "", versionID: version.id,
-                                                    container: version.container, transcodePath: nil)
+        self.recipe = recipe ?? PlaybackRouteRecipe(method: nil, payload: [:])
         self.requestedAudioTrack = requestedAudioTrack
         self.burnsInSubtitle = burnsInSubtitle
         self.transcodeDelivery = transcodeDelivery

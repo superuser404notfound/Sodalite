@@ -35,6 +35,11 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// and warm both come through here, so for the same address and token they open the same string
     /// (AetherEngine#551).
     func route(for source: OfferedSource) -> PlaybackRoute?
+    /// The route the load plays, opened now. A backend that hands out a stream only once a session
+    /// starts opens it here, so nothing but the load may call this: an offer, a prefetch and a warm
+    /// stay on `route(for:)`, which such a backend answers with nil. Throws
+    /// `RouteOpenError.noRoute` when the source offers nothing this app can open.
+    func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute
     /// The transcode a source offers, built now, whatever its play verdict. The codec probe and a
     /// download at a capped rung read it. nil without a transcode or before the address proof.
     func transcodeURL(for source: OfferedSource) -> URL?
@@ -47,5 +52,19 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
 }
 
 extension MediaPlaybackBackend {
+    /// The sync route, waiting for the address proof when it is not there yet. A launch from a
+    /// prefetched offer sends no request, so nothing else would wait for it. A return from the
+    /// background resets the proof, and the route stays nil until the next resolve (transcodes and
+    /// tuner files are built from the verified address only). The wait throws what a request to the
+    /// address would throw, so an address that never proves itself fails the way a fresh launch does.
+    /// For the same address and token this is the string the warm built (AetherEngine#551).
+    func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute {
+        if let route = route(for: source) { return route }
+        guard source.recipe.method != nil else { throw RouteOpenError.noRoute }
+        try await awaitRouteProof()
+        guard let route = route(for: source) else { throw RouteOpenError.noRoute }
+        return route
+    }
+
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
 }

@@ -1867,7 +1867,10 @@ final class PlayerViewModel {
         // arrived. A prefetched offer can outlive the address it was asked on (audit NET-201). The
         // warm builds it the same way, so the URL this loads and the URL that was warmed for it are
         // the same string (AetherEngine#551 adopts by exact URL).
-        guard let route = try await routeOnceProved(for: source) else {
+        let options = RouteOpenOptions(startPosition: plannedServerStart,
+                                       audioTrack: audioStreamIndex ?? startAudioIndex,
+                                       subtitleTrack: nil, quality: effectiveStreamingQuality)
+        guard let route = try await openServerRoute(for: source, options: options) else {
             // A kept offer that still builds no route after the proof gets one fresh answer, which
             // is what a launch without a prefetch would have started from.
             if offerIsKept, source.recipe.method != nil {
@@ -1877,6 +1880,7 @@ final class PlayerViewModel {
             }
             throw PlayerEngineError.noURL
         }
+        if let session = route.session { playSessionID = session.rawValue }
         activePlayMethod = route.method
         #if DEBUG
         print("[PlayerViewModel] Using \(route.method.label)")
@@ -1884,18 +1888,26 @@ final class PlayerViewModel {
         return (source, route.url)
     }
 
-    /// The route of `source`, waiting for the address proof when it is not there yet. A launch from
-    /// a prefetched offer sends no request, so nothing else would wait for it. A return from the
-    /// background resets the proof, and the route was nil until the next resolve (transcodes and
-    /// tuner files are built from the verified address only). The wait throws what a request to
-    /// the address would throw, so an address that never proves itself fails the way a fresh
-    /// launch does.
-    private func routeOnceProved(for source: OfferedSource) async throws -> PlaybackRoute? {
-        if let route = playbackService.route(for: source) { return route }
-        guard source.recipe.method != nil else { return nil }
-        try await playbackService.awaitRouteProof()
-        try throwIfSuperseded()
-        return playbackService.route(for: source)
+    /// The route the load plays, opened through the backend. The Jellyfin open waits for the
+    /// address proof when the route is not there yet, see `MediaPlaybackBackend.openRoute`. nil when
+    /// the source opens no route.
+    private func openServerRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute? {
+        do {
+            let route = try await playbackService.openRoute(for: source, options: options)
+            try throwIfSuperseded()
+            return route
+        } catch RouteOpenError.noRoute {
+            try throwIfSuperseded()
+            return nil
+        }
+    }
+
+    /// Where the server session starts, read the way `startPlayback` reads it after the resolve,
+    /// without consuming the outage override. Only a backend that opens a session per load uses it.
+    private var plannedServerStart: Duration? {
+        if let override = resumeOverrideSeconds, override > 0 { return .playhead(seconds: override) }
+        if !startFromBeginning, let position = item.userState?.position, position > .zero { return position }
+        return nil
     }
 
     /// tvOS's single "Match Content" flag. It covers Match Dynamic Range AND Match Frame Rate with no
