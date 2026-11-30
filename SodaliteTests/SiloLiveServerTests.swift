@@ -353,6 +353,80 @@ struct SiloLiveServerTests {
         try await backend.auth.revokeCurrentSession()
     }
 
+    /// Upload, list, play and delete a subtitle on the local Silo, which stores uploads under
+    /// `artwork.local_path`. Leaves the server as found: the row and the session are removed even when
+    /// an expectation fails.
+    @Test func storedSubtitleRoundTrip() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let backend = SiloBackend(client: client, serverID: "live")
+        let playback = backend.playbackService
+        let movie = try #require(try await backend.library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+        let request = PlaybackRequest(itemID: movie.id, userID: signedIn.user.id, capabilities: .aetherEngine(),
+                                      purpose: .stream)
+        let before = try #require(try await playback.offer(request).sources.first)
+        let fileID = before.id
+
+        let storedID = try await Self.uploadSubtitle(client: client, fileID: fileID, name: "Sodalite.Live.\(UUID().uuidString.prefix(6))")
+        var handle: PlaybackSessionHandle?
+        do {
+            let offer = try #require(try await playback.offer(request).sources.first)
+            let stored = (offer.tracks ?? []).filter { $0.kind == .subtitle && $0.index >= SiloStoredSubtitleIndex.base }
+            let mine = try #require(stored.first { $0.index == SiloStoredSubtitleIndex.base + (Int(storedID) ?? -1) })
+            // Once each: the watch answer does not list stored rows too.
+            #expect(stored.filter { $0.index == mine.index }.count == 1)
+            #expect((offer.tracks ?? []).filter { $0.kind == .subtitle && $0.isExternal == true }.count == stored.count)
+            #expect(mine.isExternal == true)
+
+            let route = try await playback.openRoute(for: offer, options: RouteOpenOptions(
+                startPosition: .zero, audioTrack: nil, subtitleTrack: nil, quality: .original))
+            handle = route.session
+            let sidecar = try #require(playback.subtitleURL(itemID: movie.id, versionID: fileID, track: mine, format: "srt"))
+            let (body, answer) = try await URLSession.shared.data(from: sidecar)
+            #expect((answer as? HTTPURLResponse)?.statusCode == 200)
+            #expect(String(decoding: body, as: UTF8.self).contains("Hello"))
+            print("[live] stored subtitle \(storedID) resolved in the plan: \(sidecar.path)")
+        } catch {
+            if let handle { try? await playback.stopTranscode(handle) }
+            try? await playback.deleteSubtitle(itemID: movie.id, index: SiloStoredSubtitleIndex.base + (Int(storedID) ?? 0))
+            throw error
+        }
+        if let handle { try await playback.stopTranscode(handle) }
+        try await playback.deleteSubtitle(itemID: movie.id, index: SiloStoredSubtitleIndex.base + (Int(storedID) ?? 0))
+        #expect(await playback.storedSubtitleTracks(fileID: fileID).allSatisfy { $0.index != SiloStoredSubtitleIndex.base + (Int(storedID) ?? -1) })
+        try await backend.auth.revokeCurrentSession()
+    }
+
+    /// `POST subtitles/upload`, which the app itself has no use for: the test needs a stored row.
+    private static func uploadSubtitle(client: SiloClient, fileID: String, name: String) async throws -> String {
+        let boundary = "sodalite-\(UUID().uuidString)"
+        var body = Data()
+        func field(_ key: String, _ value: String) {
+            body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(key)\"\r\n\r\n\(value)\r\n".utf8))
+        }
+        field("media_file_id", fileID)
+        field("language", "en")
+        field("release_name", name)
+        let srt = "1\n00:00:01,000 --> 00:00:03,000\nHello \(name)\n"
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"live.srt\"\r\nContent-Type: application/octet-stream\r\n\r\n\(srt)\r\n--\(boundary)--\r\n".utf8))
+        var request = URLRequest(url: try #require(client.baseURL).appendingPathComponent("api/v2/subtitles/upload"))
+        request.httpMethod = "POST"
+        request.httpBody = body
+        for (key, value) in SiloDeviceHeaders.headers(deviceID: client.deviceID) { request.setValue(value, forHTTPHeaderField: key) }
+        request.setValue("Bearer \(try #require(client.accessToken))", forHTTPHeaderField: "Authorization")
+        request.setValue(try #require(client.profileID), forHTTPHeaderField: "X-Profile-Id")
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
+        struct Uploaded: Decodable { struct Row: Decodable { let id: String }; let subtitle: Row }
+        return try JSONDecoder().decode(Uploaded.self, from: data).subtitle.id
+    }
+
     /// With MKV left off the original-file class, Silo packages the same file as HLS
     /// (`server_remux_hls`, measured). The master answers with the plan's `st`; the session is
     /// released without a sample, which writes no resume point and no history row.

@@ -27,21 +27,11 @@ struct SiloSubtitleTests {
      "timing":{"offset_ms":0}}}
     """
 
-    /// The recorded direct start with a stored subtitle added to the plan's inventory, the way a
-    /// session opened after a download lists it.
+    /// The start of the local Silo with two uploaded subtitles on file 1 (recorded, `st` and signatures
+    /// replaced): the plan lists them as `source: downloaded` rows with `stored_subtitle_id` 1 and 2 at
+    /// ordinals 1 and 2, behind the embedded track.
     nonisolated private static func startWithStoredSubtitle() -> String {
-        func row(_ id: Int, ordinal: Int) -> String {
-            """
-            ,{"track_id":"file:1:subtitle:\(ordinal)","combined_index":\(ordinal),"source":"downloaded","codec":"srt",
-              "language":"en","forced":false,"default":false,"hearing_impaired":false,"delivery":"sidecar",
-              "url":"/api/v2/stream/\(SiloPlaybackTests.sessionID)/subtitles/\(ordinal).vtt?stored_subtitle_id=\(id)",
-              "stored_subtitle_id":\(id)}
-            """
-        }
-        let plain = SiloPlaybackTests.fixture("playback-start-direct")
-        let marker = #""container_track_id": "4"\#n        }"#
-        precondition(plain.contains(marker))
-        return plain.replacingOccurrences(of: marker, with: marker + row(77, ordinal: 1) + row(78, ordinal: 2))
+        SiloPlaybackTests.fixture("playback-start-stored")
     }
 
     private func backend(_ answer: @escaping @Sendable (String, String, Int) -> (Int, String)?)
@@ -159,9 +149,9 @@ struct SiloSubtitleTests {
             itemID: SiloPlaybackTests.movieID, userID: SiloPlaybackTests.profileA,
             capabilities: .aetherEngine(), purpose: .stream)).sources[0]
         _ = try await firstPlayback.openRoute(for: firstSource, options: Self.open)
-        let second = MediaTrack(index: SiloStoredSubtitleIndex.base + 78, kind: .subtitle, codec: "srt", language: "en",
+        let second = MediaTrack(index: SiloStoredSubtitleIndex.base + 2, kind: .subtitle, codec: "srt", language: "en",
                                 isExternal: true)
-        let first = MediaTrack(index: SiloStoredSubtitleIndex.base + 77, kind: .subtitle, codec: "srt", language: "en",
+        let first = MediaTrack(index: SiloStoredSubtitleIndex.base + 1, kind: .subtitle, codec: "srt", language: "en",
                                isExternal: true)
         #expect(firstPlayback.subtitleURL(itemID: SiloPlaybackTests.movieID, versionID: "1", track: second,
                                           format: "srt") == nil)
@@ -172,8 +162,8 @@ struct SiloSubtitleTests {
                                                       format: "srt"))
         let url77 = try #require(playback.subtitleURL(itemID: SiloPlaybackTests.movieID, versionID: "1", track: first,
                                                       format: "srt"))
-        #expect(url78.query?.contains("stored_subtitle_id=78") == true)
-        #expect(url77.query?.contains("stored_subtitle_id=77") == true)
+        #expect(url78.query?.contains("downloaded_subtitle_id=2") == true)
+        #expect(url77.query?.contains("downloaded_subtitle_id=1") == true)
         #expect(url78.query?.contains("st=") == true)
     }
 
@@ -181,7 +171,7 @@ struct SiloSubtitleTests {
 
     /// The menu lists a stored subtitle under an index of its own, from the file's stored list.
     @Test func offerListsStoredSubtitles() async throws {
-        let list = #"{"subtitles":[{"id":"77","media_file_id":"1","language":"en","format":"srt","release_name":"One","hearing_impaired":false},{"id":"78","media_file_id":"1","language":"en","format":"srt","release_name":"Two","hearing_impaired":true}]}"#
+        let list = SiloPlaybackTests.fixture("stored-list")
         let (_, playback, wire) = backend(answers(extra: { m, p, _ in
             (m, p) == ("GET", "/api/v2/subtitles/1") ? (200, list) : nil
         }))
@@ -189,9 +179,18 @@ struct SiloSubtitleTests {
             itemID: SiloPlaybackTests.movieID, userID: SiloPlaybackTests.profileA,
             capabilities: .aetherEngine(), purpose: .stream)).sources[0]
         let stored = (source.tracks ?? []).filter { $0.kind == .subtitle && $0.isExternal == true }
-        #expect(stored.map(\.index) == [SiloStoredSubtitleIndex.base + 77, SiloStoredSubtitleIndex.base + 78])
-        #expect(stored.map(\.title) == ["One", "Two"])
+        #expect(stored.map(\.index) == [SiloStoredSubtitleIndex.base + 1, SiloStoredSubtitleIndex.base + 2])
+        #expect(stored.map(\.title) == ["Sodalite.Test.One", "Sodalite.Test.Two"])
         #expect(wire.sent("GET", "/api/v2/subtitles/1").count == 1)
+    }
+
+    /// Recorded on the local Silo with two uploads on the file: the watch answer lists the embedded
+    /// track only, so the stored list is the one source of stored rows and nothing shows twice.
+    @Test func watchAnswerDoesNotListStoredRows() throws {
+        let watch = try SiloItemMappingTests.decode(SiloWatchDTO.self, "watch-movie-stored")
+        let subtitles = SiloMediaMapping.versions(watch).flatMap { $0.tracks ?? [] }.filter { $0.kind == .subtitle }
+        #expect(subtitles.map(\.index) == [3])
+        #expect(subtitles.allSatisfy { $0.isExternal != true })
     }
 
     // MARK: Delete
@@ -214,42 +213,42 @@ struct SiloSubtitleTests {
     @Test func deleteReadsTheETagFirst() async throws {
         let (playback, wire) = try await openedPlayback(storedAnswers: { m, p, _ in
             switch (m, p) {
-            case ("GET", "/api/v2/subtitles/stored/77/metadata"): (200, #"{"id":"77"}"#)
-            case ("DELETE", "/api/v2/subtitles/stored/77"): (204, "")
+            case ("GET", "/api/v2/subtitles/stored/1/metadata"): (200, SiloPlaybackTests.fixture("stored-metadata"))
+            case ("DELETE", "/api/v2/subtitles/stored/1"): (204, "")
             default: nil
             }
         })
-        try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 77)
+        try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 1)
         let sent = wire.sent.map { "\($0.method) \($0.path)" }.suffix(2)
-        #expect(Array(sent) == ["GET /api/v2/subtitles/stored/77/metadata", "DELETE /api/v2/subtitles/stored/77"])
-        #expect(try #require(wire.sent("DELETE", "/api/v2/subtitles/stored/77").first).headers["If-Match"] == "\"rev-3\"")
+        #expect(Array(sent) == ["GET /api/v2/subtitles/stored/1/metadata", "DELETE /api/v2/subtitles/stored/1"])
+        #expect(try #require(wire.sent("DELETE", "/api/v2/subtitles/stored/1").first).headers["If-Match"] == "\"rev-3\"")
     }
 
     @Test func deleteRetriesOnceOnAStaleTag() async throws {
         let (playback, wire) = try await openedPlayback(storedAnswers: { m, p, attempt in
             switch (m, p) {
-            case ("GET", "/api/v2/subtitles/stored/77/metadata"): (200, #"{"id":"77"}"#)
-            case ("DELETE", "/api/v2/subtitles/stored/77"):
+            case ("GET", "/api/v2/subtitles/stored/1/metadata"): (200, SiloPlaybackTests.fixture("stored-metadata"))
+            case ("DELETE", "/api/v2/subtitles/stored/1"):
                 attempt == 1 ? (412, #"{"type":"https://siloserver.org/docs/api/v2/problems/precondition_failed","status":412}"#)
                     : (204, "")
             default: nil
             }
         })
-        try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 77)
-        #expect(wire.sent("DELETE", "/api/v2/subtitles/stored/77").count == 2)
-        #expect(wire.sent("GET", "/api/v2/subtitles/stored/77/metadata").count == 2)
+        try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 1)
+        #expect(wire.sent("DELETE", "/api/v2/subtitles/stored/1").count == 2)
+        #expect(wire.sent("GET", "/api/v2/subtitles/stored/1/metadata").count == 2)
     }
 
     @Test func deleteOfSomeoneElsesUploadIsUnsupported() async throws {
         let (playback, _) = try await openedPlayback(storedAnswers: { m, p, _ in
             switch (m, p) {
-            case ("GET", "/api/v2/subtitles/stored/77/metadata"):
+            case ("GET", "/api/v2/subtitles/stored/1/metadata"):
                 (403, #"{"type":"https://siloserver.org/docs/api/v2/problems/forbidden","status":403}"#)
             default: nil
             }
         })
         await #expect(throws: BackendFeatureUnavailable.self) {
-            try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 77)
+            try await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 1)
         }
     }
 
@@ -267,9 +266,9 @@ struct SiloSubtitleTests {
         #expect(wire.sent.count == before)
 
         // Two stored rows: the second one's id reaches the second one's route, not the first's.
-        _ = try? await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 78)
-        #expect(wire.sent("GET", "/api/v2/subtitles/stored/78/metadata").count == 1)
-        #expect(wire.sent("GET", "/api/v2/subtitles/stored/77/metadata").isEmpty)
+        _ = try? await playback.deleteSubtitle(itemID: SiloPlaybackTests.movieID, index: SiloStoredSubtitleIndex.base + 2)
+        #expect(wire.sent("GET", "/api/v2/subtitles/stored/2/metadata").count == 1)
+        #expect(wire.sent("GET", "/api/v2/subtitles/stored/1/metadata").isEmpty)
     }
 
     // MARK: Theme songs
