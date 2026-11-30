@@ -168,7 +168,7 @@ extension MergedPager {
         /// Starts past the last page.
         var ends = Set<Int>()
 
-        struct UnknownStart: Error {
+        struct UnknownStart: LocalizedError {
             let start: Int
         }
     }
