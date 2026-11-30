@@ -15,6 +15,16 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "createThemeSongPlayback": {
+    "body": [
+      "accepted_formats"
+    ],
+    "method": "POST",
+    "path": "catalog/items/{id}/themes/{theme_id}/playback",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "deleteFavorite": {
     "body": [],
     "method": "DELETE",
@@ -31,6 +41,14 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "deleteStoredSubtitle": {
+    "body": [],
+    "method": "DELETE",
+    "path": "subtitles/stored/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "dismissHomeItem": {
     "body": [
       "progress_updated_at",
@@ -40,6 +58,30 @@
     "path": "home/dismissals/{surface}/{item_id}",
     "query": [],
     "requiredBody": [],
+    "requiredQuery": []
+  },
+  "downloadSubtitle": {
+    "body": [
+      "hearing_impaired",
+      "language",
+      "media_file_id",
+      "provider",
+      "release_name",
+      "score",
+      "subtitle_id"
+    ],
+    "method": "POST",
+    "path": "subtitles/download",
+    "query": [],
+    "requiredBody": [
+      "hearing_impaired",
+      "language",
+      "media_file_id",
+      "provider",
+      "release_name",
+      "score",
+      "subtitle_id"
+    ],
     "requiredQuery": []
   },
   "getCalendar": {
@@ -148,6 +190,22 @@
     "body": [],
     "method": "GET",
     "path": "playback/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getThemeSongsCapability": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog/themes/capabilities",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getViewerSubtitleMetadata": {
+    "body": [],
+    "method": "GET",
+    "path": "subtitles/stored/{id}/metadata",
     "query": [],
     "requiredBody": [],
     "requiredQuery": []
@@ -348,6 +406,20 @@
       "still_width"
     ],
     "requiredBody": [],
+    "requiredQuery": []
+  },
+  "searchSubtitles": {
+    "body": [
+      "languages",
+      "media_file_id"
+    ],
+    "method": "POST",
+    "path": "subtitles/search",
+    "query": [],
+    "requiredBody": [
+      "languages",
+      "media_file_id"
+    ],
     "requiredQuery": []
   },
   "setRating": {

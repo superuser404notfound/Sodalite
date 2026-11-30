@@ -38,6 +38,8 @@ nonisolated struct SiloRequest: Sendable {
     /// playback report belongs to the profile its session started under (the LTM-201 rule), and one
     /// account token serves every profile, so the headers are what binds it.
     var profile: SiloProfileBinding?
+    /// Request headers beyond the device and credential ones (`If-Match`).
+    var headers: [String: String] = [:]
 
     init(
         _ path: String,
@@ -195,14 +197,29 @@ final class SiloClient: BackendConnection {
         }
     }
 
+    /// The answer and the `ETag` it came with, for a route whose next call needs it as `If-Match`.
+    func sendWithETag<T: Decodable & Sendable>(_ request: SiloRequest, as type: T.Type) async throws -> (T, String?) {
+        let (data, response) = try await performFull(request)
+        do {
+            return (try await HTTPClient.decodeValue(from: data, using: Self.decoder),
+                    response.value(forHTTPHeaderField: "ETag"))
+        } catch {
+            throw APIError.decodingError(error)
+        }
+    }
+
     /// For the routes that answer 204, or whose answer nobody reads.
     func send(_ request: SiloRequest) async throws {
         _ = try await perform(request)
     }
 
     private func perform(_ request: SiloRequest) async throws -> Data {
+        try await performFull(request).data
+    }
+
+    private func performFull(_ request: SiloRequest) async throws -> (data: Data, response: HTTPURLResponse) {
         let first = try await transmit(request)
-        if first.response.isSuccess { return first.data }
+        if first.response.isSuccess { return (first.data, first.response) }
         let problem = SiloProblem(response: first.response, data: first.data)
         guard request.scope != .public, problem.asksForRefresh else { throw Self.mapped(problem) }
 
@@ -215,7 +232,7 @@ final class SiloClient: BackendConnection {
         }
         guard identityEpoch == first.epoch else { throw Self.mapped(problem) }
         let retry = try await transmit(request)
-        if retry.response.isSuccess { return retry.data }
+        if retry.response.isSuccess { return (retry.data, retry.response) }
         // A fresh token turned away again is not proof the session is gone; only the refresh
         // route's own 401 signs out.
         throw Self.mapped(SiloProblem(response: retry.response, data: retry.data))
@@ -231,6 +248,7 @@ final class SiloClient: BackendConnection {
         let epoch = identityEpoch
         var headers = SiloDeviceHeaders.headers(deviceID: deviceID)
         headers["Accept"] = "application/json"
+        headers.merge(request.headers) { _, new in new }
         var sentToken: String?
         if request.scope != .public, let accessToken {
             headers["Authorization"] = "Bearer \(accessToken)"

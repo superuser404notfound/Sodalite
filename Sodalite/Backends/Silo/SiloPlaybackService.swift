@@ -352,12 +352,4 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         try await client.send(SiloQueryEncoding.episodesRequest(seasonID: seasonID), as: SiloEpisodeCollectionDTO.self)
             .items.map { $0.toMediaItem(seriesID: seriesID, seasonID: seasonID) }
     }
-
-    // MARK: Later in Plan 4
-
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
-        throw BackendFeatureUnavailable()
-    }
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws { throw BackendFeatureUnavailable() }
-    func deleteSubtitle(itemID: String, index: Int) async throws { throw BackendFeatureUnavailable() }
 }

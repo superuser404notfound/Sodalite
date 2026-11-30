@@ -12,4 +12,7 @@ nonisolated struct RemoteSubtitleCandidate: Sendable, Identifiable, Equatable {
     let downloads: Int?
     let isHashMatch: Bool
     let comment: String?
+    /// What the backend needs back to download this result, opaque to everything else. Jellyfin
+    /// needs only `id`, Silo wants the provider's whole answer.
+    var downloadPayload: [String: String] = [:]
 }

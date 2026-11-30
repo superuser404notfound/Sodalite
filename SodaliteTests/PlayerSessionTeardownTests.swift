@@ -276,11 +276,11 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     /// Holds `searchRemoteSubtitles` at this gate (each call passes it once) before answering `[]`.
     var searchGate: TestGate?
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         await searchGate?.pass()
         return []
     }
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     /// Where a transcode path is anchored; nil builds no transcode URL, so no transcode route.
     var transcodeBase: String?

@@ -28,10 +28,17 @@ struct SiloPlaybackTests {
     nonisolated final class Wire: HTTPClientProtocol, @unchecked Sendable {
         private let lock = NSLock()
         private var _sent: [Sent] = []
+        private var _responseHeaders: [String: String] = [:]
         private let answer: @Sendable (String, String, Int) -> (Int, String)?
 
         init(_ answer: @escaping @Sendable (_ method: String, _ path: String, _ attempt: Int) -> (Int, String)?) {
             self.answer = answer
+        }
+
+        /// Headers every answer carries (an `ETag`).
+        var responseHeaders: [String: String] {
+            get { lock.withLock { _responseHeaders } }
+            set { lock.withLock { _responseHeaders = newValue } }
         }
 
         var sent: [Sent] { lock.withLock { _sent } }
@@ -47,7 +54,7 @@ struct SiloPlaybackTests {
                 throw APIError.serverUnreachable
             }
             let response = HTTPURLResponse(url: baseURL.appendingPathComponent(endpoint.path), statusCode: status,
-                                           httpVersion: nil, headerFields: nil)!
+                                           httpVersion: nil, headerFields: responseHeaders)!
             return (Data(text.utf8), response)
         }
 
@@ -1047,8 +1054,8 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {}
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] { [] }
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {}
     func deleteSubtitle(itemID: String, index: Int) async throws {}
     func transcodeURL(relativePath: String) -> URL? { nil }
 }

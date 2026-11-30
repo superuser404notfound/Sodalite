@@ -47,6 +47,12 @@ OPERATIONS = [
     "stopPlayback",
     "getWatchTrickplay",
     "getItemMarkers",
+    "searchSubtitles",
+    "downloadSubtitle",
+    "getViewerSubtitleMetadata",
+    "deleteStoredSubtitle",
+    "getThemeSongsCapability",
+    "createThemeSongPlayback",
 ]
 
 # The start body is checked one object at a time; these are the schemas it nests.

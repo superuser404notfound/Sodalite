@@ -238,7 +238,7 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         }
     }
 
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         let found: [RemoteSubtitleInfo] = try await client.request(
             endpoint: JellyfinEndpoint.remoteSearchSubtitles(itemID: itemID, language: language),
             responseType: [RemoteSubtitleInfo].self
@@ -246,9 +246,9 @@ final class JellyfinPlaybackService: MediaPlaybackBackend {
         return found.map(RemoteSubtitleCandidate.init)
     }
 
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws {
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws {
         try await client.request(
-            endpoint: JellyfinEndpoint.downloadRemoteSubtitle(itemID: itemID, subtitleID: subtitleID)
+            endpoint: JellyfinEndpoint.downloadRemoteSubtitle(itemID: itemID, subtitleID: candidate.id)
         )
     }
 

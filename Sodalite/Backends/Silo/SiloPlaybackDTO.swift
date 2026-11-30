@@ -205,6 +205,9 @@ nonisolated struct SiloSubtitleInventoryDTO: Decodable, Sendable {
     let delivery: String?
     let url: String?
     let streamIndex: Int?
+    /// Present for a downloaded, uploaded or generated track, the one `DELETE subtitles/stored/{id}`
+    /// takes. Stable across a reordering of the inventory.
+    let storedSubtitleId: SiloFlexibleID?
 }
 
 /// `PlaybackMutation`, the receipt of a progress sample or a stop.

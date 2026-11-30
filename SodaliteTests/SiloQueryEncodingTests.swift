@@ -206,6 +206,15 @@ struct SiloQueryEncodingTests {
                 profile: Self.profile)),
             ("getWatchTrickplay", SiloPlaybackEncoding.trickplayRequest(itemID: "movie:heat-1995", fileID: "1")),
             ("getItemMarkers", SiloPlaybackEncoding.markersRequest(itemID: "episode-1")),
+            ("searchSubtitles", SiloSubtitleEncoding.searchRequest(
+                SiloSubtitleSearchBody(mediaFileId: "1", languages: ["en"]))),
+            ("downloadSubtitle", SiloSubtitleEncoding.downloadRequest(
+                SiloSubtitleDownloadBody(mediaFileId: "1", provider: "p", subtitleId: "s", language: "en",
+                                         releaseName: "r", score: 1, hearingImpaired: false))),
+            ("getViewerSubtitleMetadata", SiloSubtitleEncoding.metadataRequest(storedID: "7")),
+            ("deleteStoredSubtitle", SiloSubtitleEncoding.deleteRequest(storedID: "7", etag: "\"1\"")),
+            ("getThemeSongsCapability", SiloThemeEncoding.capabilityRequest()),
+            ("createThemeSongPlayback", SiloThemeEncoding.playbackRequest(itemID: "movie:heat-1995", themeID: "t1")),
         ]
     }
 

@@ -264,6 +264,39 @@ struct SiloLiveServerTests {
         #expect(!history.items.contains { $0.watch?.mediaItemId == movie.id })
     }
 
+    /// The test Silo has every subtitle provider disabled and no theme in its library, so the only
+    /// answers to assert are the empty and disabled ones. Search, a theme lookup and a delete of an
+    /// embedded track; nothing is downloaded and nothing changes.
+    @Test func subtitleSearchAndThemesAnswerDisabled() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let backend = SiloBackend(client: client, serverID: "live")
+        let movie = try #require(try await backend.library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.movie], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+        let offer = try await backend.playbackService.offer(PlaybackRequest(
+            itemID: movie.id, userID: signedIn.user.id, capabilities: .aetherEngine(), purpose: .stream))
+        let version = try #require(offer.sources.first).id
+
+        do {
+            let found = try await backend.playbackService.searchRemoteSubtitles(
+                itemID: movie.id, versionID: version, language: "eng")
+            print("[live] subtitle search answered \(found.count) results")
+            #expect(found.isEmpty)
+        } catch let problem as SiloProblem {
+            print("[live] subtitle search refused: \(problem.status) \(problem.code ?? "-")")
+            #expect([404, 503].contains(problem.status))
+        }
+        print("[live] theme song: \(String(describing: try await backend.themeSongs?.themeSong(userID: signedIn.user.id, itemID: movie.id)))")
+        #expect(try await backend.themeSongs?.themeSong(userID: signedIn.user.id, itemID: movie.id) == nil)
+        await #expect(throws: BackendFeatureUnavailable.self) {
+            try await backend.playbackService.deleteSubtitle(itemID: movie.id, index: 3)
+        }
+        try await backend.auth.revokeCurrentSession()
+    }
+
     /// With MKV left off the original-file class, Silo packages the same file as HLS
     /// (`server_remux_hls`, measured). The master answers with the plan's `st`; the session is
     /// released without a sample, which writes no resume point and no history row.

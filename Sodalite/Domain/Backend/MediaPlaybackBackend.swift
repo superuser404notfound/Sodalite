@@ -22,9 +22,14 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// Server-generated trickplay tile sprite (Jellyfin 10.9+ Trickplay task); a grid of thumbnails at the given rendition `width`. Nil without server/token. Present only when the server generated tiles.
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL?
     /// Searches server subtitle provider(s); `language` is 3-letter ISO 639-2. Empty = no results, throws on missing provider plugin (404/500).
-    func searchRemoteSubtitles(itemID: String, language: String) async throws -> [RemoteSubtitleCandidate]
-    /// Server downloads `subtitleID` and attaches it to `itemID` as an external stream.
-    func downloadRemoteSubtitle(itemID: String, subtitleID: String) async throws
+    /// `versionID` is the file the viewer plays. Jellyfin searches per item and ignores it, Silo per file.
+    func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate]
+    /// Server downloads `candidate` and attaches it to `itemID` as an external stream. The whole result
+    /// goes back, not just its id: a backend may need more of it than Jellyfin does.
+    func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws
+    /// True when a downloaded subtitle reaches the player only through a new session, because the
+    /// session's plan names its tracks and a running one does not list the new file.
+    var subtitleDownloadNeedsNewSession: Bool { get }
     /// Deletes external subtitle at `index`; needs subtitle-management rights.
     func deleteSubtitle(itemID: String, index: Int) async throws
     /// A transcode the server offered as a path, anchored on this server's address. nil until that
@@ -52,6 +57,8 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
 }
 
 extension MediaPlaybackBackend {
+    var subtitleDownloadNeedsNewSession: Bool { false }
+
     /// The sync route, waiting for the address proof when it is not there yet. A launch from a
     /// prefetched offer sends no request, so nothing else would wait for it. A return from the
     /// background resets the proof, and the route stays nil until the next resolve (transcodes and
