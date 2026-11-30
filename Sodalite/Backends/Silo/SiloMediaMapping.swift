@@ -98,6 +98,23 @@ nonisolated enum SiloMediaMapping {
                                   thumbnailCount: count, interval: .milliseconds(interval), bandwidth: nil)
     }
 
+    /// The plan's timeline when the stream's zero is not the file's, or the stream holds only what
+    /// the server produced so far (a copy remux, `can_seek_anywhere: false`). nil for a stream that
+    /// is the whole file.
+    static func timeline(_ plan: SiloPlanDTO) -> StreamTimeline? {
+        let offset = plan.timeline?.timelineOffsetSeconds ?? 0
+        let growing = plan.timeline?.canSeekAnywhere == false
+        guard offset != 0 || growing else { return nil }
+        return StreamTimeline(origin: .milliseconds(Int64((offset * 1000).rounded())), isGrowing: growing,
+                              itemDuration: SiloMapping.seconds(plan.source?.durationSeconds))
+    }
+
+    /// A remux carries no subtitles the engine could read out of it; the plan publishes every one
+    /// as a sidecar instead (measured on `server_remux_hls`).
+    static func servesSubtitlesAsSidecars(delivery: String?) -> Bool {
+        delivery == "server_remux_hls" || delivery == "server_remux_progressive"
+    }
+
     /// Silo's four deliveries on the app's three methods. A delivery this build does not know is
     /// still a stream the server made from the file.
     static func playMethod(delivery: String?) -> PlayMethod {

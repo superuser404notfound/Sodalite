@@ -1,3 +1,4 @@
+import AetherEngine
 import CoreGraphics
 import Foundation
 import Testing
@@ -248,6 +249,72 @@ struct SiloPlaybackTests {
         #expect(route.url.path == "/silo/api/v2/stream/\(Self.sessionID)")
     }
 
+    /// §5: a copy remux started mid-file shows the file from its resolved origin on.
+    @Test func remuxPlanCarriesItsTimeline() async throws {
+        let midFile = Self.fixture("playback-start-hls")
+            .replacingOccurrences(of: #""timeline_offset_seconds": 0"#, with: #""timeline_offset_seconds": 594.5"#)
+        let (_, playback, _) = backend { method, path, attempt in
+            if path == "/api/v2/playback/start" { return (201, midFile) }
+            return Self.recorded()(method, path, attempt)
+        }
+        let route = try await playback.openRoute(for: try await movieSource(playback), options: Self.options)
+        let timeline = try #require(route.timeline)
+        #expect(timeline.origin == .milliseconds(594_500))
+        #expect(timeline.isGrowing)
+        #expect(timeline.itemDuration == .seconds(90))
+        #expect(route.subtitlesAsSidecars)
+
+        let (_, direct, _) = backend(Self.recorded())
+        let plain = try await direct.openRoute(for: try await movieSource(direct), options: Self.options)
+        #expect(plain.timeline == nil)
+        #expect(!plain.subtitlesAsSidecars)
+    }
+
+    @Test func streamTimelineMath() {
+        let timeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: .seconds(5400))
+        #expect(timeline.plan(seekTo: 700, producedSeconds: 300) == .seek(streamSeconds: 100))
+        #expect(timeline.plan(seekTo: 950, producedSeconds: 300) == .reopen(itemSeconds: 950))
+        #expect(timeline.plan(seekTo: 500, producedSeconds: 300) == .reopen(itemSeconds: 500))
+        let whole = StreamTimeline(origin: .seconds(600), isGrowing: false, itemDuration: nil)
+        #expect(whole.plan(seekTo: 4000, producedSeconds: 0) == .seek(streamSeconds: 3400))
+        // The engine starts at the plan's player start, requested minus origin.
+        #expect(PlayerViewModel.streamStart(itemStart: 640, timeline: timeline) == 40)
+        #expect(PlayerViewModel.streamStart(itemStart: 600, timeline: timeline) == nil)
+        #expect(PlayerViewModel.streamStart(itemStart: 640, timeline: nil) == 640)
+        // The clock, and so every report, reads stream position plus origin.
+        #expect(PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: timeline) == 640)
+        #expect(PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: nil) == 40)
+        #expect(PlayerViewModel.reportedPosition(
+            playbackTime: PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: timeline), resume: .zero) == .seconds(640))
+    }
+
+    /// M-3: `st` goes only where the verified address is. An absolute link to another origin is refused.
+    @Test func absoluteLinksElsewhereAreRefused() async throws {
+        let foreign = Self.fixture("playback-start-direct")
+            .replacingOccurrences(of: #""url": "/api/v2/stream/"#, with: #""url": "https://node.example.net/api/v2/stream/"#)
+        let (_, playback, wire) = backend { method, path, attempt in
+            if path == "/api/v2/playback/start" { return (201, foreign) }
+            return Self.recorded()(method, path, attempt)
+        }
+        let source = try await movieSource(playback)
+        await #expect(throws: RouteOpenError.noRoute) {
+            _ = try await playback.openRoute(for: source, options: Self.options)
+        }
+        // The session the refused route came with is released.
+        #expect(wire.sent("DELETE", "/api/v2/playback/\(Self.sessionID)").count == 1)
+        #expect(playback.subtitleURL(itemID: Self.movieID, versionID: "1",
+                                     track: try #require(source.tracks?.first { $0.kind == .subtitle }), format: "srt") == nil)
+
+        let same = Self.fixture("playback-start-direct")
+            .replacingOccurrences(of: #""url": "/api/v2/stream/"#, with: #""url": "https://silo.example.com/api/v2/stream/"#)
+        let (_, other, _) = backend { method, path, attempt in
+            if path == "/api/v2/playback/start" { return (201, same) }
+            return Self.recorded()(method, path, attempt)
+        }
+        let route = try await other.openRoute(for: try await movieSource(other), options: Self.options)
+        #expect(route.url.host == "silo.example.com")
+    }
+
     @Test func adaptationUnavailableSurfacesServerMessage() async throws {
         let (_, playback, wire) = backend(Self.recorded(start: "playback-start-refused"))
         let source = try await movieSource(playback)
@@ -367,7 +434,7 @@ struct SiloPlaybackTests {
     @Test func endedSessionAnswersReadAsDomainErrors() async throws {
         for (status, code, expected) in [
             (410, "playback_session_paused_timeout", PlaybackSessionEnded.expired),
-            (404, "not_found", .expired),
+            (404, "not_found", .ended(message: nil)),
             (410, "playback_session_ended", .ended(message: "An administrator ended this session.")),
         ] {
             let (_, playback, _) = backend { method, path, attempt in
@@ -605,66 +672,141 @@ struct SessionOpeningPlayerTests {
         #expect(backend.released == ["session-1"])
     }
 
-    /// Review Focus 2: a session the server ended after a long pause plays on from the same second
-    /// through a reopen, with no error screen.
-    @Test func pausedTimeoutReopensAtPosition() async throws {
-        let backend = SessionLedgerBackend()
+    private func playingViewModel(_ backend: SessionLedgerBackend) async throws -> PlayerViewModel {
         let vm = try makeViewModel(backend)
         await vm.startPlayback()
         vm.clearError()
         vm.hasReportedStart = true
         vm.playbackTime = 1234
         vm.isPlaying = true
+        return vm
+    }
+
+    /// Silo's contract for `paused_timeout_v1`: the client leaves playback with its own notice and
+    /// starts no fresh session at the same position. The server kept the resume point.
+    @Test func pausedTimeoutLeavesPlaybackWithNotice() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        var closedWith: String?
+        vm.onServerEndedPlayback = { closedWith = $0 }
         backend.progressError = .expired
 
         await vm.reportProgress()
-        // Checked before the reopened load runs: this double's stream is a closed port, so that load
-        // fails and paints its own error later.
-        #expect(vm.errorMessage == nil)
-        await waitFor { backend.opens.count == 2 }
-        #expect(backend.opens.last?.startPosition == .seconds(1234))
-        vm.stopPlayback()
+        // The test host runs in the simulator's language, so the expectation reads the catalog too.
+        #expect(closedWith == String(localized: "player.notice.pausedTooLong",
+                                     defaultValue: "Paused too long, so the server ended playback."))
+        #expect(closedWith?.isEmpty == false)
+        #expect(vm.serverEndedNotice == closedWith)
+        #expect(vm.errorMessage == nil, "a notice, not the error screen")
+        #expect(vm.didStopPlayback)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(backend.opens.count == 1, "no fresh session")
     }
 
-    /// Paused when the answer lands: nothing restarts behind the viewer's back. Play reopens.
-    @Test func pausedTimeoutWhilePausedWaitsForPlay() async throws {
+    /// PiP, the lock screen, Control Center and the host call the engine's play directly. After the
+    /// 410 the engine is already stopped, so none of them can play the closed stream.
+    @Test func playAfterPausedTimeoutDoesNotPlayTheDeadStream() async throws {
         let backend = SessionLedgerBackend()
-        let vm = try makeViewModel(backend)
-        await vm.startPlayback()
-        vm.clearError()
-        vm.hasReportedStart = true
-        vm.playbackTime = 900
+        let vm = try await playingViewModel(backend)
         vm.isPlaying = false
         backend.progressError = .expired
-
         await vm.reportProgress()
-        try? await Task.sleep(for: .milliseconds(100))
-        #expect(backend.opens.count == 1)
-        #expect(vm.serverSessionExpired)
 
-        vm.togglePlayPause()
-        await waitFor { backend.opens.count == 2 }
-        #expect(backend.opens.last?.startPosition == .seconds(900))
-        #expect(!vm.serverSessionExpired)
-        vm.stopPlayback()
+        vm.player.play()
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(vm.player.state != .playing)
+        #expect(backend.opens.count == 1)
     }
 
+    /// M-5: an administrator's end closes the player with the server's words.
     @Test func endedSessionClosesWithServerMessage() async throws {
         let backend = SessionLedgerBackend()
-        let vm = try makeViewModel(backend)
-        await vm.startPlayback()
-        vm.clearError()
-        vm.hasReportedStart = true
-        vm.playbackTime = 300
-        vm.isPlaying = true
+        let vm = try await playingViewModel(backend)
+        var closedWith: String?
+        vm.onServerEndedPlayback = { closedWith = $0 }
         backend.progressError = .ended(message: "An administrator ended this session.")
 
         await vm.reportProgress()
-        #expect(vm.errorMessage == "An administrator ended this session.")
-        #expect(vm.isPlaying == false)
-        try? await Task.sleep(for: .milliseconds(100))
+        #expect(closedWith == "An administrator ended this session.")
+        #expect(vm.didStopPlayback)
         #expect(backend.opens.count == 1, "an ended session is left, not reopened")
+    }
+
+    /// Without the server's words the notice is never blank.
+    @Test func endedSessionWithoutMessageUsesTheDefault() async throws {
+        for message in [nil, "", "  "] as [String?] {
+            let backend = SessionLedgerBackend()
+            let vm = try await playingViewModel(backend)
+            var closedWith: String?
+            vm.onServerEndedPlayback = { closedWith = $0 }
+            backend.progressError = .ended(message: message)
+            await vm.reportProgress()
+            #expect(closedWith == String(localized: "player.notice.serverEnded",
+                                         defaultValue: "The server ended playback."))
+            #expect(closedWith?.trimmingCharacters(in: .whitespaces).isEmpty == false)
+        }
+    }
+
+    /// I-3: a rung, track or episode switch replaced the session while its report was on the wire.
+    /// The old session's "gone" answer says nothing about the new one.
+    @Test func staleSessionGoneDoesNotStopCurrentSession() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        var closed = false
+        vm.onServerEndedPlayback = { _ in closed = true }
+        backend.progressError = .expired
+        backend.holdsProgress = true
+        let report = Task { await vm.reportProgress() }
+        await waitFor { backend.progressCalls == 1 }
+
+        vm.resetSessionState(.sameItemReload)
+        vm.playSessionID = "session-9"
+        vm.startProgressReporting()
+        backend.holdsProgress = false
+        await report.value
+
+        #expect(!closed)
+        #expect(vm.serverEndedNotice == nil)
+        #expect(!vm.didStopPlayback)
+        #expect(vm.progressTimer != nil, "the current session's heartbeat keeps running")
         vm.stopPlayback()
+    }
+
+    /// I-4: a copy remux started at the resume point. The engine starts at the plan's player start,
+    /// and a seek before the stream's start, or past what it has produced, opens a new stream there.
+    @Test func remuxStartedMidFileSeeksThroughItsTimeline() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: .seconds(5400))
+        #expect(vm.effectiveDuration == 5400, "the item's length, not the produced part")
+
+        await vm.seekItem(to: 3000)
+        await waitFor { backend.opens.count == 2 }
+        #expect(backend.opens.last?.startPosition == .seconds(3000))
+
+        vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
+        await vm.seekItem(to: 100)
+        await waitFor { backend.opens.count == 3 }
+        #expect(backend.opens.last?.startPosition == .seconds(100))
+        vm.stopPlayback()
+    }
+
+    /// M-6: under Silo's remux every subtitle is a sidecar of the plan, embedded ones included.
+    @Test func remuxServesEmbeddedSubtitlesAsSidecars() async throws {
+        let backend = SessionLedgerBackend()
+        backend.subtitlesAsSidecars = true
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        let embedded = MediaTrack(index: 3, kind: .subtitle, codec: "subrip", language: "en", isExternal: false)
+        #expect(vm.activePlayMethod == .directStream)
+        #expect(PlayerViewModel.servedAsSidecar(embedded, playMethod: vm.subtitlePlayMethod))
+        vm.stopPlayback()
+
+        let plain = try makeViewModel(SessionLedgerBackend())
+        await plain.startPlayback()
+        #expect(!PlayerViewModel.servedAsSidecar(embedded, playMethod: plain.subtitlePlayMethod))
+        plain.stopPlayback()
     }
 }
 
@@ -675,7 +817,11 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     private var _opens: [RouteOpenOptions] = []
     private var _released: [String] = []
     var holdsOpen = false
+    var holdsProgress = false
+    var subtitlesAsSidecars = false
     var progressError: PlaybackSessionEnded?
+    private var _progressCalls = 0
+    var progressCalls: Int { lock.withLock { _progressCalls } }
 
     var opens: [RouteOpenOptions] { lock.withLock { _opens } }
     var released: [String] { lock.withLock { _released } }
@@ -693,8 +839,10 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute {
         let number = lock.withLock { _opens.append(options); return _opens.count }
         while holdsOpen { try? await Task.sleep(for: .milliseconds(10)) }
-        return PlaybackRoute(url: URL(string: "http://127.0.0.1:9/stream/\(number)")!, method: .directPlay,
-                             session: PlaybackSessionHandle(rawValue: "session-\(number)"))
+        return PlaybackRoute(url: URL(string: "http://127.0.0.1:9/stream/\(number)")!,
+                             method: subtitlesAsSidecars ? .directStream : .directPlay,
+                             session: PlaybackSessionHandle(rawValue: "session-\(number)"),
+                             subtitlesAsSidecars: subtitlesAsSidecars)
     }
 
     func transcodeURL(for source: OfferedSource) -> URL? { nil }
@@ -702,6 +850,8 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
 
     func reportStart(_ event: PlaybackEvent) async throws {}
     func reportProgress(_ event: PlaybackEvent) async throws {
+        lock.withLock { _progressCalls += 1 }
+        while holdsProgress { try? await Task.sleep(for: .milliseconds(10)) }
         if let progressError { throw progressError }
     }
     func reportStop(_ event: PlaybackEvent) async throws {}

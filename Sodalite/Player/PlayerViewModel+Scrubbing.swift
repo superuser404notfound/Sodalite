@@ -129,6 +129,11 @@ struct SeekScan: Equatable {
 extension PlayerViewModel {
 
     var effectiveDuration: Double {
+        // A stream that starts mid-file or is still being produced is not the item's length.
+        if let timeline = streamTimeline {
+            if let whole = timeline.itemDuration ?? item.runtime, whole > .zero { return whole.inSeconds }
+            if player.duration > 0 { return player.duration + timeline.origin.inSeconds }
+        }
         if player.duration > 0 { return player.duration }
         if let runtime = item.runtime, runtime > .zero {
             return runtime.inSeconds
@@ -281,7 +286,7 @@ extension PlayerViewModel {
         scrubPreview.clear()
         openSkipBackSubtitlesIfNeeded(targetTime: targetTime)
         Task {
-            await player.seek(to: targetTime)
+            await seekItem(to: targetTime)
             if thenPlay { player.play() }
             reportProgressIfNeeded()
             scheduleControlsHide()

@@ -21,10 +21,12 @@ final class SiloItemService: ItemsBackend {
     /// (the player's enrichment reads this). The two reads run side by side, and a failed watch
     /// read leaves those fields unasked, never the detail.
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
+        // The watch read and the preview manifests behind it run beside the detail read, so the page
+        // waits for the slower of the two, not for their sum.
         async let detailRead = detailDTO(itemID)
-        async let watchRead = try? watchStore.watch(itemID: itemID)
+        async let watchRead = watchAndManifests(itemID)
         var item = try await detailRead.toMediaItem()
-        guard item.kind == .movie || item.kind == .episode, let watch = await watchRead else { return item }
+        guard item.kind == .movie || item.kind == .episode, let (watch, manifests) = await watchRead else { return item }
         let versions = watch.versions?.values ?? []
         let byFile = Dictionary(versions.map { ($0.fileId.value, $0) }, uniquingKeysWith: { first, _ in first })
         if let detailVersions = item.versions, !detailVersions.isEmpty {
@@ -36,7 +38,6 @@ final class SiloItemService: ItemsBackend {
         }
         let primary = versions.first { $0.fileId.value == watch.userData?.lastFileId } ?? versions.first
         item.chapters = primary.map(SiloMediaMapping.chapters) ?? []
-        let manifests = await watchStore.manifests(itemID: itemID, watch: watch)
         let renditions = manifests.compactMapValues { SiloMediaMapping.rendition($0).map { [$0] } }
         item.trickplay = renditions.isEmpty ? nil : renditions
         return item
@@ -161,6 +162,12 @@ final class SiloItemService: ItemsBackend {
 
     /// Silo never deletes media (a non-goal of the project), and `mediaDeletion` is off.
     func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
+
+    /// nil when the watch read fails; a manifest that fails is left out.
+    private func watchAndManifests(_ itemID: String) async -> (SiloWatchDTO, [String: SiloTrickplayDTO])? {
+        guard let watch = try? await watchStore.watch(itemID: itemID) else { return nil }
+        return (watch, await watchStore.manifests(itemID: itemID, watch: watch))
+    }
 
     private func detailDTO(_ itemID: String) async throws -> SiloCatalogItemDTO {
         try await client.send(SiloQueryEncoding.itemRequest(id: itemID), as: SiloCatalogItemDTO.self)

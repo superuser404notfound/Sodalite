@@ -56,11 +56,20 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// session starts answers with it here, and the player reports under it instead of the offer's.
     /// nil keeps the offer's session.
     let session: PlaybackSessionHandle?
+    /// Where the stream sits on the item's timeline, when its zero is not the item's. nil for a
+    /// stream that is the whole item from position zero.
+    let timeline: StreamTimeline?
+    /// Every subtitle of this route, embedded ones too, is served as a file of its own, the way a
+    /// transcode serves them: the stream carries none the engine could read.
+    let subtitlesAsSidecars: Bool
 
-    init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil) {
+    init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil, timeline: StreamTimeline? = nil,
+         subtitlesAsSidecars: Bool = false) {
         self.url = url
         self.method = method
         self.session = session
+        self.timeline = timeline
+        self.subtitlesAsSidecars = subtitlesAsSidecars
     }
 
     /// Whether this URL may be warmed before anything asks to play it.
@@ -71,6 +80,37 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// the engine plays through AVPlayer, where it issues no requests of its own and there is
     /// nothing for a later load to adopt. So the expensive one is also the useless one.
     var isWarmable: Bool { method != .transcode }
+}
+
+/// A stream that shows the item from `origin` on, packaged by the server while it plays (a copy
+/// remux started at a resume point). The player reports and seeks in item time: item position =
+/// stream position + `origin`.
+nonisolated struct StreamTimeline: Sendable, Hashable {
+    /// The item position the stream's zero shows.
+    var origin: Duration
+    /// The stream holds only what the server produced so far. A seek outside that part opens a new
+    /// stream at the target instead.
+    var isGrowing: Bool
+    /// The item's whole length when the server knows it. A growing stream's own length is only the
+    /// part produced so far.
+    var itemDuration: Duration?
+
+    /// What a seek to `target` (item seconds) does on this stream, given how many seconds of it
+    /// exist so far.
+    enum SeekPlan: Equatable {
+        /// Seek the stream to this many seconds.
+        case seek(streamSeconds: Double)
+        /// The target is outside the stream: open a new one there.
+        case reopen(itemSeconds: Double)
+    }
+
+    func plan(seekTo target: Double, producedSeconds: Double) -> SeekPlan {
+        let stream = target - origin.inSeconds
+        if stream < 0 { return .reopen(itemSeconds: target) }
+        // A second of slack: the playlist's last segment is still being written.
+        if isGrowing, stream > producedSeconds - 1 { return .reopen(itemSeconds: target) }
+        return .seek(streamSeconds: stream)
+    }
 }
 
 /// What the load asks of the session `MediaPlaybackBackend.openRoute` opens. A backend whose

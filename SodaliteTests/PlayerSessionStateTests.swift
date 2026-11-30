@@ -73,7 +73,8 @@ struct PlayerSessionStateTests {
         vm.remainingSampledAt = Date()
         vm.detectedPictureArea = .fullFrame
         vm.pictureAreaScanState = .finished
-        vm.serverSessionExpired = true
+        vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
+        vm.routeSubtitleMethod = .transcode
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
 
@@ -110,7 +111,8 @@ struct PlayerSessionStateTests {
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.pictureAreaTask == nil)
         #expect(vm.currentPlaybackSession == nil)
-        #expect(vm.serverSessionExpired == false)
+        #expect(vm.streamTimeline == nil)
+        #expect(vm.routeSubtitleMethod == nil)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.
@@ -122,12 +124,12 @@ struct PlayerSessionStateTests {
         vm.detectedPictureArea = scope
         vm.pictureAreaScanState = .scanning
         vm.pictureAreaTask = Task {}
-        vm.serverSessionExpired = true
+        vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
         vm.resetSessionState(.sameItemReload)
         #expect(vm.currentPlaybackSession == nil)
-        #expect(vm.serverSessionExpired == false)
+        #expect(vm.streamTimeline == nil, "the next route brings its own")
         #expect(vm.pictureAreaTask == nil)
         #expect(vm.pictureAreaScanState == .idle)
         #expect(vm.detectedPictureArea == scope)

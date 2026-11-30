@@ -15,10 +15,10 @@ nonisolated struct PlaybackEvent: Sendable, Equatable {
 
 /// A report the server refused because the session is already over on its side.
 nonisolated enum PlaybackSessionEnded: Error, Equatable, Sendable {
-    /// The server let the session go (it stayed paused too long, or the server forgot it). A new
-    /// session at the same position picks up where this one was.
+    /// The session stayed paused longer than the server allows. The player leaves with its own notice.
     case expired
-    /// Somebody ended it on the server. The player leaves, with the server's words when it sent any.
+    /// Somebody ended it on the server, or the server no longer knows it. The player leaves, with the
+    /// server's words when it sent any.
     case ended(message: String?)
 }
 

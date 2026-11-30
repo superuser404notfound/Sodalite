@@ -118,6 +118,11 @@ struct MacPlayerScreen: View {
         .onChange(of: viewModel.isLoading) { _, loading in
             if !loading { fitWindow(to: viewModel.videoSize) }
         }
+        .onChange(of: viewModel.serverEndedNotice) { _, notice in
+            guard let notice else { return }
+            close()
+            PlayerNotice.show(notice)
+        }
         .onChange(of: controlsVisible) { _, visible in
             setWindowChromeVisible(visible)
         }

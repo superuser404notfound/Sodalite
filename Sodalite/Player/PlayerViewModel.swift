@@ -973,9 +973,18 @@ final class PlayerViewModel {
         playedWhileReportsHeld = true
     }
     var hasReportedStart = false
-    /// The server ended this session while it sat paused (Silo's 15 minute pause limit). Play opens a
-    /// new session at the same second instead of resuming a stream the server already closed.
-    var serverSessionExpired = false
+    /// What the server said when it ended this session (Silo: paused too long, or an administrator).
+    /// Set once, right before the player stops; the host closes on it and shows it as a notice.
+    var serverEndedNotice: String?
+    /// The host's close for a session the server ended, with the notice to show where the player was
+    /// opened from. The Mac player watches `serverEndedNotice` instead.
+    @ObservationIgnored var onServerEndedPlayback: ((String) -> Void)?
+    /// The route's stream when its zero is not the item's (a copy remux started at a resume point).
+    /// The clock, the reports and every seek go through it, so the rest of the player stays in item time.
+    @ObservationIgnored var streamTimeline: StreamTimeline?
+    /// `.transcode` while the route serves every subtitle as a sidecar without being a transcode
+    /// (Silo's remux): the subtitle side then behaves as it does under a transcode.
+    @ObservationIgnored var routeSubtitleMethod: PlayMethod?
     /// The newest session a route open started (Silo opens one per load), until a close takes it
     /// over. A reload that opens the next one releases this one, and so does a teardown that came
     /// while it was opening. nil on Jellyfin, whose routes open no session.
@@ -1005,7 +1014,7 @@ final class PlayerViewModel {
     /// Sodalite#81: the route that decides which subtitle tracks are sidecars. The play method for a
     /// stream; for a download, the route the FILE came from (a transcoded file keeps its text tracks
     /// only as sidecars, while it is reported and loaded as direct play).
-    var subtitlePlayMethod: PlayMethod { localSubtitleMethod ?? activePlayMethod }
+    var subtitlePlayMethod: PlayMethod { localSubtitleMethod ?? routeSubtitleMethod ?? activePlayMethod }
     /// Set only by a local session; every other session maps subtitles by its play method, as before.
     var localSubtitleMethod: PlayMethod?
     /// The rung this player session streams at (Sodalite#87). Resolved once, on the first
@@ -1641,7 +1650,7 @@ final class PlayerViewModel {
             }
             try await player.load(
                 url: url,
-                startPosition: startPos,
+                startPosition: Self.streamStart(itemStart: startPos, timeline: streamTimeline),
                 options: LoadOptions(
                     suppressDisplayCriteria: false,
                     forceDolbyVisionOnNonDVDisplay: preferences.forceDolbyVisionOnNonDVDisplay,
@@ -1889,6 +1898,8 @@ final class PlayerViewModel {
         }
         if let session = route.session { playSessionID = session.rawValue }
         activePlayMethod = route.method
+        streamTimeline = route.timeline
+        routeSubtitleMethod = route.subtitlesAsSidecars && route.method != .transcode ? .transcode : nil
         #if DEBUG
         print("[PlayerViewModel] Using \(route.method.label)")
         #endif
@@ -2355,8 +2366,8 @@ final class PlayerViewModel {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] time in
                 guard let self else { return }
-                self.playbackTime = time
-                self.closeSkipBackSubtitlesIfReached(time: time)
+                self.playbackTime = Self.itemSeconds(streamSeconds: time, timeline: self.streamTimeline)
+                self.closeSkipBackSubtitlesIfReached(time: self.playbackTime)
                 // Backstop for the volume KVO, which needs an active audio session to fire and the
                 // native path deliberately does not activate one. A float read per tick, and only
                 // while the window is open.
@@ -2365,8 +2376,8 @@ final class PlayerViewModel {
                 }
                 // Intro/outro/recap markers are absolute source-timeline values; currentTime is the AVPlayer
                 // clock (source - playlistShiftSeconds on native HLS), so compare against sourceTime.
-                self.updateSkipSegmentVisibility(time: self.player.sourceTime)
-                self.updateOutroAutoSkip(time: self.player.sourceTime)
+                self.updateSkipSegmentVisibility(time: self.itemSourceTime)
+                self.updateOutroAutoSkip(time: self.itemSourceTime)
                 let dur = self.effectiveDuration
                 let remaining = dur - time
 
@@ -2601,10 +2612,6 @@ final class PlayerViewModel {
     }
 
     func togglePlayPause() {
-        if serverSessionExpired, !isPlaying {
-            reopenAfterServerExpiry()
-            return
-        }
         if isAwaitingBackgroundReload { userToggledDuringBackgroundReload = true }
         let stateBeforePress = player.state
         player.togglePlayPause()
@@ -3295,11 +3302,48 @@ final class PlayerViewModel {
         }
     }
 
+    /// The engine's source clock in item time: a stream that starts mid-file reads its own zero.
+    var itemSourceTime: Double { Self.itemSeconds(streamSeconds: player.sourceTime, timeline: streamTimeline) }
+
+    /// Stream seconds in item time: what the clock shows, and so what every report sends (Silo's
+    /// player position plus `timeline_offset_seconds`).
+    nonisolated static func itemSeconds(streamSeconds: Double, timeline: StreamTimeline?) -> Double {
+        streamSeconds + (timeline?.origin.inSeconds ?? 0)
+    }
+
+    /// Where the engine starts in stream time for a start at `itemStart` (item seconds): the plan's
+    /// player start, `requested - origin` (Silo protocol v3, section 5).
+    nonisolated static func streamStart(itemStart: Double?, timeline: StreamTimeline?) -> Double? {
+        guard let timeline else { return itemStart }
+        let stream = (itemStart ?? 0) - timeline.origin.inSeconds
+        return stream > 0 ? stream : nil
+    }
+
+    /// Every VOD seek, in item seconds. A stream that starts mid-file is sought at `target - origin`;
+    /// a target before its start, or past what a growing stream has produced, opens a new stream at
+    /// the target, which is what Silo's protocol has a player do without a reanchor replan.
+    func seekItem(to target: Double, exact: Bool = false) async {
+        guard let timeline = streamTimeline else {
+            await player.seek(to: target, exact: exact)
+            return
+        }
+        switch timeline.plan(seekTo: target, producedSeconds: player.duration) {
+        case .seek(let stream):
+            await player.seek(to: stream, exact: exact)
+        case .reopen(let item):
+            // A target of zero is a restart; the reopen would otherwise fall back to the resume point.
+            if item <= 0 { startFromBeginning = true }
+            resumeOverrideSeconds = item
+            reopenServerSession(log: "[Seek] \(String(format: "%.1f", item))s is outside the stream", quality: nil,
+                                audioStreamIndex: playingJellyfinAudioStreamIndex)
+        }
+    }
+
     /// Seek to a chapter start. Index is into the sorted `chapters`; out-of-range no-ops.
     func selectChapter(at index: Int) {
         guard chapters.indices.contains(index) else { return }
         let target = chapters[index].start.inSeconds
-        Task { [weak self] in await self?.player.seek(to: target, exact: true) }
+        Task { [weak self] in await self?.seekItem(to: target, exact: true) }
     }
 
     /// Jump to the start of the current item and play. Live is excluded: tvOS renders LiveTransportBar
@@ -3312,7 +3356,7 @@ final class PlayerViewModel {
         resumePosition = .zero
         playbackTime = 0
         Task { [weak self] in
-            await self?.player.seek(to: 0)
+            await self?.seekItem(to: 0)
             guard let self else { return }
             if !isPlaying { player.play() }
             // Move Jellyfin's resume point to 0 now: closing the player right after the restart
@@ -3882,7 +3926,7 @@ final class PlayerViewModel {
         Task { [weak self] in
             // endSeconds is absolute source time; seek(to:) is source-PTS based and applies the clock shift itself. Exact,
             // because a keyframe landing on the AV1 software route would replay the intro tail or cut the first line.
-            await self?.player.seek(to: segment.endSeconds, exact: true)
+            await self?.seekItem(to: segment.endSeconds, exact: true)
             // Clear the lockout after a 500ms settle (absorbs post-seek jitter) so a deliberate
             // backward scrub re-offers the pill; without it the lockout persists the whole episode.
             try? await Task.sleep(for: .milliseconds(500))
@@ -3905,7 +3949,7 @@ final class PlayerViewModel {
                 await self?.playNextEpisode()
             }
         } else {
-            Task { [weak self] in await self?.player.seek(to: seg.endSeconds, exact: true) }
+            Task { [weak self] in await self?.seekItem(to: seg.endSeconds, exact: true) }
         }
     }
 

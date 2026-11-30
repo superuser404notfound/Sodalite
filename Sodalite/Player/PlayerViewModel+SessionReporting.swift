@@ -105,10 +105,13 @@ extension PlayerViewModel {
         if hasReportedStart, let state = traktScrobbleState, state.itemID == item.id, state.playing != isPlaying {
             traktScrobble(isPlaying ? .start : .pause, position: position)
         }
+        // Taken before the await: a rung, track or episode switch can replace the session while this
+        // report is on the wire, and the old one's "gone" answer is about the old one.
+        let session = playbackSession
         do {
-            try await playbackSession.progress(at: position, isPaused: !isPlaying, method: activePlayMethod)
+            try await session.progress(at: position, isPaused: !isPlaying, method: activePlayMethod)
         } catch let ended as PlaybackSessionEnded {
-            serverEndedSession(ended)
+            serverEndedSession(ended, session: session)
         } catch {
             #if DEBUG
             print("[SessionReport] Progress FAILED: \(error)")
@@ -117,35 +120,32 @@ extension PlayerViewModel {
     }
 
     /// The server answered a report with "this session is over". Silo ends a session paused longer
-    /// than its limit (15 minutes by default), which a pause, PiP or the lock screen reaches easily;
-    /// that one plays on from the same second through a new session, the reopen a rung switch takes,
-    /// and while paused it waits for Play so nothing starts behind the viewer's back. One an
-    /// administrator ended is left, with the server's words.
-    func serverEndedSession(_ ended: PlaybackSessionEnded) {
-        guard !isTearingDown, !isLiveSession, !serverSessionExpired else { return }
+    /// than its limit (15 minutes by default). Its protocol has a client that lists
+    /// `paused_timeout_v1` leave playback with its own notice and never start a fresh session at the
+    /// same position, so the player stops at once (which also leaves PiP, the lock screen and Control
+    /// Center nothing dead to resume) and the host closes with the notice. The server kept the resume
+    /// point, so Resume continues there. An administrator's end says the server's own words.
+    func serverEndedSession(_ ended: PlaybackSessionEnded, session: PlaybackSession) {
+        guard !isTearingDown, !isLiveSession, serverEndedNotice == nil else { return }
+        guard session === currentPlaybackSession else {
+            LogTap.shared.note("[Session] a replaced session was gone on the server; the current one plays on")
+            return
+        }
+        let notice: String
         switch ended {
         case .expired:
-            LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, "
-                               + (isPlaying ? "reopening" : "reopening on Play"))
-            if isPlaying {
-                reopenAfterServerExpiry()
-            } else {
-                serverSessionExpired = true
-                stopProgressReporting()
-            }
+            notice = String(localized: "player.notice.pausedTooLong",
+                            defaultValue: "Paused too long, so the server ended playback.")
         case .ended(let message):
-            LogTap.shared.note("[Session] the server ended the session")
-            stopProgressReporting()
-            player.pause()
-            isPlaying = false
-            setEnginePlaybackError(message: message ?? "")
+            let trimmed = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            notice = trimmed.isEmpty
+                ? String(localized: "player.notice.serverEnded", defaultValue: "The server ended playback.")
+                : trimmed
         }
-    }
-
-    func reopenAfterServerExpiry() {
-        serverSessionExpired = false
-        reopenServerSession(log: "[Session] reopen after the server ended the session", quality: nil,
-                            audioStreamIndex: playingJellyfinAudioStreamIndex)
+        LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
+        serverEndedNotice = notice
+        stopPlayback()
+        onServerEndedPlayback?(notice)
     }
 
     /// Sends one stop report and tells the rest of the app about it. Every session close ends here

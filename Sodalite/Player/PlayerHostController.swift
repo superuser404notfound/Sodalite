@@ -378,6 +378,14 @@ final class PlayerHostController: AVPlayerViewController {
                 self?.dismissPlayer()
             }
         }
+        // The server ended the session (Silo: paused too long, an administrator). The player already
+        // stopped; close back to where it was opened from and say why there.
+        viewModel.onServerEndedPlayback = { [weak self] notice in
+            Task { @MainActor in
+                self?.dismissPlayer()
+                PlayerNotice.show(notice)
+            }
+        }
 
         #if os(tvOS)
         viewModel.onPiPStartRequested = { [weak self] in self?.pipController.start() }

@@ -157,9 +157,16 @@ nonisolated struct SiloPlanDTO: Decodable, Sendable {
         let container: String?
     }
 
+    /// §5 of the protocol: a player position plus `timelineOffsetSeconds` is a source position.
     nonisolated struct Timeline: Decodable, Sendable {
         let timelineOffsetSeconds: Double?
+        let playerStartSeconds: Double?
         let canSeekAnywhere: Bool?
+    }
+
+    nonisolated struct Source: Decodable, Sendable {
+        /// The media's whole runtime, never shortened by a start mid-file.
+        let durationSeconds: Double?
     }
 
     nonisolated struct Track: Decodable, Sendable {
@@ -182,6 +189,7 @@ nonisolated struct SiloPlanDTO: Decodable, Sendable {
     let decisionReason: String?
     let stream: Stream?
     let timeline: Timeline?
+    let source: Source?
     let selectedTracks: SelectedTracks?
     let subtitle: Subtitle?
 }

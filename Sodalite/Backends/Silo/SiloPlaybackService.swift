@@ -97,12 +97,17 @@ final class SiloWatchStore {
     /// The manifests of every version that has previews. A version whose read fails has none.
     func manifests(itemID: String, watch: SiloWatchDTO) async -> [String: SiloTrickplayDTO] {
         let files = (watch.versions?.values ?? []).filter { $0.trickplayAvailable == true }.map(\.fileId.value)
-        var found: [String: SiloTrickplayDTO] = [:]
-        for file in files {
-            if let manifest = try? await client.send(SiloPlaybackEncoding.trickplayRequest(itemID: itemID, fileID: file),
-                                                     as: SiloTrickplayDTO.self) {
-                found[file] = manifest
+        let client = client
+        let found = await withTaskGroup(of: (String, SiloTrickplayDTO?).self) { group in
+            for file in files {
+                group.addTask {
+                    (file, try? await client.send(SiloPlaybackEncoding.trickplayRequest(itemID: itemID, fileID: file),
+                                                  as: SiloTrickplayDTO.self))
+                }
             }
+            var found: [String: SiloTrickplayDTO] = [:]
+            for await (file, manifest) in group { found[file] = manifest }
+            return found
         }
         manifests[key(itemID)] = found
         return found
@@ -215,20 +220,20 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         let handle = PlaybackSessionHandle(rawValue: sessionID)
 
         guard let url = resolve(stream.url) else {
-            // The address lost its proof between the start and now. The session is no use to anyone.
+            // The address lost its proof between the start and now, or the plan points somewhere the
+            // stream token may not go. The session is no use to anyone.
             try? await boundReporter().stopTranscode(handle)
             throw RouteOpenError.noRoute
         }
         let method = SiloMediaMapping.playMethod(delivery: plan.delivery)
+        let timeline = SiloMediaMapping.timeline(plan)
         var line = "[Silo] plan \(plan.delivery ?? "?") (\(plan.decisionReason ?? "?"))"
-        if let offset = plan.timeline?.timelineOffsetSeconds, offset != 0 {
-            // A copy remux started mid-file: its zero is not the file's. The player does not shift
-            // positions by it, so this is worth a line when a report looks off.
-            line += ", timeline offset \(offset)s"
+        if let timeline {
+            line += ", stream from \(timeline.origin.inSeconds)s" + (timeline.isGrowing ? ", growing" : "")
         }
-        if plan.timeline?.canSeekAnywhere == false { line += ", seeks inside the produced part only" }
         LogTap.shared.note(line)
-        return PlaybackRoute(url: url, method: method, session: handle)
+        return PlaybackRoute(url: url, method: method, session: handle, timeline: timeline,
+                             subtitlesAsSidecars: SiloMediaMapping.servesSubtitlesAsSidecars(delivery: plan.delivery))
     }
 
     private func start(fileID: String, profile: SiloProfileBinding, installation: String,
@@ -251,11 +256,20 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         return id
     }
 
+    /// A link of the plan, anchored on the verified address. The stream token rides in it, so an
+    /// absolute link goes only where the verified address is (same scheme, host and port); a link to
+    /// anywhere else is refused rather than handed `st`. Silo's distributed transcode nodes would
+    /// need that relaxed for the origins a plan names; the local server never sends one.
     private func resolve(_ link: String) -> URL? {
-        guard let url = URL(string: link) else { return nil }
-        if url.scheme != nil { return url }
-        guard let base = client.verifiedBaseURL else { return nil }
-        return SiloArtworkResolver.anchor(url, on: base)
+        guard let url = URL(string: link), let base = client.verifiedBaseURL else { return nil }
+        guard url.scheme != nil else { return SiloArtworkResolver.anchor(url, on: base) }
+        return Self.sameOrigin(url, base) ? url : nil
+    }
+
+    private static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
+        func port(_ url: URL) -> Int? { url.port ?? (url.scheme == "https" ? 443 : url.scheme == "http" ? 80 : nil) }
+        return a.scheme?.lowercased() == b.scheme?.lowercased() && a.host?.lowercased() == b.host?.lowercased()
+            && port(a) == port(b)
     }
 
     private static func streamToken(in link: String) -> String? {

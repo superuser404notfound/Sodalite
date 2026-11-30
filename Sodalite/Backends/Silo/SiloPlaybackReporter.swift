@@ -151,13 +151,15 @@ final class SiloPlaybackReporter: PlaybackReporting {
         return session
     }
 
-    /// Silo's answers for a session that is over. 404 is one the server lost (a restart, an idle
-    /// expiry), which a fresh session at the same position recovers from, like a long pause.
-    /// `playback_session_ended` is an administrator's end; the player leaves.
+    /// Silo's answers for a session that is over. `playback_session_paused_timeout` is the long
+    /// pause, `playback_session_ended` an administrator's end (with the server's words), 404 a session
+    /// the server no longer knows (a restart, an idle expiry). The player leaves on each; the resume
+    /// point the reports wrote stays.
     static func ended(_ problem: SiloProblem) -> PlaybackSessionEnded? {
         switch (problem.status, problem.code) {
-        case (410, "playback_session_paused_timeout"), (404, _): .expired
+        case (410, "playback_session_paused_timeout"): .expired
         case (410, _): .ended(message: problem.detail)
+        case (404, _): .ended(message: nil)
         default: nil
         }
     }
