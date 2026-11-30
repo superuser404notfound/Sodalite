@@ -26,6 +26,18 @@ OPERATIONS = [
     "listPeople",
     "getCatalogFilters",
     "getCatalogSearchCapabilities",
+    "listHomeSections",
+    "listCatalogItems",
+    "getCalendar",
+    "addFavorite",
+    "deleteFavorite",
+    "markWatched",
+    "unmarkWatched",
+    "setRating",
+    "deleteRating",
+    "clearResumePosition",
+    "dismissHomeItem",
+    "undismissHomeItem",
 ]
 
 PREFIX = "/api/v2/"

@@ -1,15 +1,18 @@
 import Foundation
 
-/// Libraries, grids and filter menus on Silo. Home's rows (resume, Next Up, Latest, genres,
-/// Upcoming) arrive with the Home step of Plan 4 and answer `BackendFeatureUnavailable` until then.
+/// Libraries, grids, filter menus and Home's rows on Silo.
 @MainActor
 final class SiloLibraryService: LibraryBackend {
     private let client: SiloClient
     private let catalog: SiloCatalog
+    private let home: SiloHomeService
+    private let userState: SiloUserStateService
 
-    init(catalog: SiloCatalog) {
+    init(catalog: SiloCatalog, userState: SiloUserStateService? = nil) {
         self.client = catalog.client
         self.catalog = catalog
+        self.home = SiloHomeService(client: catalog.client)
+        self.userState = userState ?? SiloUserStateService(client: catalog.client)
     }
 
     func getLibraries(userID: String) async throws -> [MediaLibrary] {
@@ -27,10 +30,47 @@ final class SiloLibraryService: LibraryBackend {
 
     var pagesByOffset: Bool { SiloCapabilities.value.offsetPaging }
 
-    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getGenres(userID: String) async throws -> [NamedItem] { throw BackendFeatureUnavailable() }
+    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
+        let items = try await home.resumeItems(limit: limit)
+        return Page(items: items, total: items.count)
+    }
+
+    /// Silo has no rewatching switch; a show's own Next Up is the episode its detail says to play.
+    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> {
+        guard let seriesID else {
+            let items = try await home.nextUp(limit: limit)
+            return Page(items: items, total: items.count)
+        }
+        guard let series = try await catalog.detail(id: seriesID),
+              let target = series.playTargetID, target != seriesID,
+              let episode = try await catalog.detail(id: target)
+        else { return Page(items: [], total: 0) }
+        return Page(items: [episode], total: 1)
+    }
+
+    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] {
+        guard let request = SiloHomeEncoding.latestRequest(parentID: parentID, kinds: kinds, limit: limit) else { return [] }
+        let items = try await client.send(request, as: SiloCatalogPageDTO.self).toPage().items
+        guard let kinds, !kinds.isEmpty else { return items }
+        return items.filter { kinds.contains($0.kind) }
+    }
+
+    /// Names only: Silo has no genre item, so the tiles carry no artwork of their own.
+    func getGenres(userID: String) async throws -> [NamedItem] {
+        let names = try await client.send(SiloQueryEncoding.filtersRequest(MediaQuery(fields: .minimal)),
+                                          as: SiloCatalogFiltersDTO.self).genres ?? []
+        return names.map { NamedItem(id: $0, name: $0) }
+    }
+
+    func getUpcoming(userID: String, limit: Int) async throws -> [MediaItem] {
+        let calendar = try await client.send(SiloHomeEncoding.calendarRequest(now: .now, timeZone: .current),
+                                             as: SiloCalendarDTO.self)
+        return Array(calendar.flattened.map { $0.toMediaItem() }.prefix(max(limit, 0)))
+    }
+
+    func setSeriesDropped(seriesID: String, dropped: Bool) async throws {
+        try await userState.setSeriesDropped(seriesID: seriesID, dropped: dropped)
+    }
 }
 
 /// The catalog reads both services share, and what they learned about the server.

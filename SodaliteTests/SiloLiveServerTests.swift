@@ -137,4 +137,146 @@ struct SiloLiveServerTests {
         _ = try await items.getSimilarItems(itemID: first.id, userID: signedIn.user.id, limit: 12)
         #expect(try await items.findByTmdbID(userID: signedIn.user.id, tmdbID: 603, searchTerm: nil) == nil)
     }
+
+    /// A 40 s progress sample puts an episode into Continue Watching. Playback has no app service
+    /// yet, so the session runs on the raw routes; the position is cleared again at the end, which
+    /// leaves only the history row the stop writes.
+    @Test func progressShowsInContinueWatching() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let signedIn = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password)
+        let catalog = SiloCatalog(client: client)
+        let library = SiloLibraryService(catalog: catalog)
+        let items = SiloItemService(catalog: catalog)
+
+        let show = try #require(try await library.getItems(userID: signedIn.user.id, query: MediaQuery(
+            kinds: [.series], page: .cursor(nil, limit: 10), fields: .row)).items.first)
+        let episodeID = try #require(show.playTargetID)
+        let watch = try await client.send(SiloRequest("watch/\(episodeID)", scope: .profile), as: LiveWatch.self)
+        let fileID = try #require(watch.versions.first?.fileId)
+        let installation = try await client.send(SiloRequest("playback/capabilities", scope: .profile),
+                                                 as: LiveCapabilities.self).installationId
+
+        let start = try await client.send(SiloRequest(.post, "playback/start", body: LiveStart(
+            installationId: installation, fileId: fileID, profileId: signedIn.user.id
+        ), scope: .profile), as: LiveStarted.self)
+        #expect(start.outcome == "playable")
+        let session = try #require(start.sessionId)
+        do {
+            _ = try await client.send(SiloRequest(.post, "playback/\(session)/progress", body: LiveProgress(
+                installationId: installation, sequence: 1, position: 40, isPaused: false
+            ), scope: .profile), as: LiveOutcome.self)
+            _ = try await client.send(SiloRequest(.delete, "playback/\(session)", body: LiveStop(
+                installationId: installation, stopId: UUID().uuidString.lowercased(), sequence: 2, position: 40, isPaused: true
+            ), scope: .profile), as: LiveOutcome.self)
+
+            let resume = try await library.getResumeItems(userID: signedIn.user.id, mediaType: "Video", limit: 16).items
+            let card = try #require(resume.first { $0.id == episodeID })
+            #expect(card.userState?.position == .seconds(40))
+            #expect(card.seriesId == show.id)
+            let nextUp = try await library.getNextUp(userID: signedIn.user.id, seriesID: nil, limit: 16, rewatching: false)
+            #expect(!nextUp.items.contains { $0.id == episodeID })
+        } catch {
+            try? await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: episodeID)
+            throw error
+        }
+
+        try await items.clearPlaybackPosition(userID: signedIn.user.id, itemID: episodeID)
+        let after = try await library.getResumeItems(userID: signedIn.user.id, mediaType: "Video", limit: 16).items
+        #expect(!after.contains { $0.id == episodeID })
+    }
+}
+
+// MARK: Raw playback routes for the live progress test
+
+private nonisolated struct LiveWatch: Decodable, Sendable {
+    nonisolated struct Version: Decodable, Sendable { let fileId: String }
+    let versions: [Version]
+}
+
+private nonisolated struct LiveCapabilities: Decodable, Sendable { let installationId: String }
+
+private nonisolated struct LiveStarted: Decodable, Sendable {
+    let outcome: String
+    let sessionId: String?
+}
+
+private nonisolated struct LiveOutcome: Decodable, Sendable { let outcome: String }
+
+private nonisolated struct LiveProgress: Encodable, Sendable {
+    let installationId: String
+    let sequence: Int
+    let position: Double
+    let isPaused: Bool
+}
+
+private nonisolated struct LiveStop: Encodable, Sendable {
+    let installationId: String
+    let stopId: String
+    let sequence: Int
+    let position: Double
+    let isPaused: Bool
+}
+
+/// The smallest start body the local Silo plays an H.264 MKV from over `original_http`. Silo
+/// refuses an upper-case UUID (`validation_failed`, "Expected a canonical UUID").
+private nonisolated struct LiveStart: Encodable, Sendable {
+    nonisolated struct Capabilities: Encodable, Sendable {
+        var videoEvidence = "declared"
+        var audioEvidence = "declared"
+        var codecsVideo = ["h264", "hevc"]
+        var codecsVideoHardware = ["h264", "hevc"]
+        var codecsAudio = ["aac", "ac3", "eac3"]
+        var containers = ["mp4", "mov", "mkv"]
+        var hdr = false
+    }
+    nonisolated struct Subtitles: Encodable, Sendable {
+        var embeddedText = true
+        var sidecarText = true
+        var assStyling = false
+        var embeddedBitmap = false
+        var sidecarBitmap = false
+        var fontAttachments = false
+    }
+    nonisolated struct Delivery: Encodable, Sendable {
+        var enabled = true
+        var supportedOnDevice = true
+        var containers = ["mp4", "mov", "mkv"]
+        var videoCodecs = ["h264", "hevc"]
+        var audioDecodeCodecs = ["aac", "ac3", "eac3"]
+        var audioPassthroughCodecs: [String] = []
+        var subtitles = Subtitles()
+        var features: [String] = []
+        var authHeaderRefresh = false
+        var validatedClaims: [String] = []
+        var transformations: [String] = []
+    }
+    nonisolated struct Device: Encodable, Sendable {
+        var platform = "tvOS"
+        var osVersion = "26.0"
+        var manufacturer = "Apple"
+        var model = "AppleTV14,1"
+    }
+    nonisolated struct Output: Encodable, Sendable {}
+    nonisolated struct Context: Encodable, Sendable {
+        var protocolVersion = 3
+        var formFactor = "tv"
+        var appVersion = "1.2"
+        var device = Device()
+        var output = Output()
+        var deliveries = ["original_http": Delivery()]
+    }
+
+    var protocolVersion = 3
+    let installationId: String
+    let fileId: String
+    let profileId: String
+    var playbackAttemptId = UUID().uuidString.lowercased()
+    var qualityPreference = "original"
+    var subtitleFidelityPreference = "compatible"
+    var clientFeatures: [String] = []
+    var clientCapabilities = Capabilities()
+    var clientPlaybackContext = Context()
 }

@@ -1,15 +1,17 @@
 import Foundation
 
-/// Detail, seasons, episodes, extras, similar titles, people and box sets on Silo. The viewer's
-/// own writes (favorite, watched, rating, resume) arrive with the user state step of Plan 4.
+/// Detail, seasons, episodes, extras, similar titles, people, box sets and the viewer's own writes
+/// on Silo.
 @MainActor
 final class SiloItemService: ItemsBackend {
     private let client: SiloClient
     private let catalog: SiloCatalog
+    private let userState: SiloUserStateService
 
-    init(catalog: SiloCatalog) {
+    init(catalog: SiloCatalog, userState: SiloUserStateService? = nil) {
         self.client = catalog.client
         self.catalog = catalog
+        self.userState = userState ?? SiloUserStateService(client: catalog.client)
     }
 
     func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
@@ -117,10 +119,21 @@ final class SiloItemService: ItemsBackend {
             .items.map { $0.toMediaItem() }
     }
 
-    func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setRating(userID: String, itemID: String, rating: Double?) async throws { throw BackendFeatureUnavailable() }
-    func clearPlaybackPosition(userID: String, itemID: String) async throws { throw BackendFeatureUnavailable() }
+    func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws {
+        try await userState.setFavorite(itemID: itemID, isFavorite: isFavorite)
+    }
+
+    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {
+        try await userState.setPlayed(itemID: itemID, isPlayed: isPlayed)
+    }
+
+    func setRating(userID: String, itemID: String, rating: Double?) async throws {
+        try await userState.setRating(itemID: itemID, rating: rating)
+    }
+
+    func clearPlaybackPosition(userID: String, itemID: String) async throws {
+        try await userState.clearPosition(itemID: itemID)
+    }
 
     /// Silo never deletes media (a non-goal of the project), and `mediaDeletion` is off.
     func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }

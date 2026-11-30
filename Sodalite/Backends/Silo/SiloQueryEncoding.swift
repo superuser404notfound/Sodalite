@@ -298,7 +298,7 @@ nonisolated enum SiloQueryEncoding {
 
     /// A row draws posters as cards and the focused title's backdrop behind the whole screen, so
     /// the backdrop slot gets the screen's width while the rest stays `medium`.
-    private static func imageQuery(_ size: String) -> [URLQueryItem] {
+    static func imageQuery(_ size: String) -> [URLQueryItem] {
         guard size == "medium" else { return [imageSize(size)] }
         return [imageSize(size), URLQueryItem(name: "backdrop_width", value: String(ImageWidth.fullBleed))]
     }

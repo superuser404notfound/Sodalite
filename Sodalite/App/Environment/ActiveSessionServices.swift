@@ -38,6 +38,10 @@ final class ActiveLibraryBackend: LibraryBackend {
         try await resolve().getUpcoming(userID: userID, limit: limit)
     }
 
+    func setSeriesDropped(seriesID: String, dropped: Bool) async throws {
+        try await resolve().setSeriesDropped(seriesID: seriesID, dropped: dropped)
+    }
+
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets {
         try await resolve().getFilterFacets(userID: userID, query: query)
     }

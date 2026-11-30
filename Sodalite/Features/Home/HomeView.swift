@@ -563,6 +563,9 @@ struct HomeView: View {
                         .environment(\.dropSeries, row.type == .continueWatching || row.type == .nextUp
                             ? DropSeriesAction { item in
                                 DroppedSeriesStore.drop(item, fallbackServerID: vm.serverID, scope: vm.homeScope)
+                                if let entry = DroppedSeriesStore.entry(for: item, fallbackServerID: vm.serverID) {
+                                    dependencies.sendSeriesDrop(entry, dropped: true)
+                                }
                                 withAnimation(.easeInOut(duration: 0.25)) { vm.removeDroppedSeries() }
                             }
                             : nil)

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`. Sign-in, profiles, PINs, the catalog
-/// and the detail pages are here; Home's rows, the viewer's writes and playback land in later steps
-/// of Plan 4, and until then those answer with `BackendFeatureUnavailable` instead of anything that
+/// Silo behind `MediaBackend`, speaking Silo's own `/api/v2`. Sign-in, profiles, PINs, the catalog,
+/// the detail pages, Home's rows and the viewer's writes are here; playback lands in a later step
+/// of Plan 4, and until then it answers with `BackendFeatureUnavailable` instead of anything that
 /// could pass for content.
 @MainActor
 final class SiloBackend: MediaBackend {
@@ -15,8 +15,9 @@ final class SiloBackend: MediaBackend {
     init(client: SiloClient, serverID: String) {
         self.client = client
         let catalog = SiloCatalog(client: client)
-        self.library = SiloLibraryService(catalog: catalog)
-        self.items = SiloItemService(catalog: catalog)
+        let userState = SiloUserStateService(client: client)
+        self.library = SiloLibraryService(catalog: catalog, userState: userState)
+        self.items = SiloItemService(catalog: catalog, userState: userState)
         self.playback = SiloPendingPlayback(client: client)
         self.auth = SiloAuthService(client: client, serverID: serverID)
     }

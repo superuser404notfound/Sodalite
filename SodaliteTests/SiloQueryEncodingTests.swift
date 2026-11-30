@@ -178,6 +178,19 @@ struct SiloQueryEncodingTests {
             ("getCatalogSearchCapabilities", SiloQueryEncoding.searchCapabilitiesRequest()),
             ("listPeople", SiloQueryEncoding.peopleRequest(name: "Pacino", limit: 500)),
             ("getCatalogFilters", SiloQueryEncoding.filtersRequest(MediaQuery(parent: "1", kinds: [.movie], fields: .minimal))),
+            ("listHomeSections", SiloHomeEncoding.sectionsRequest()),
+            ("listCatalogItems", SiloHomeEncoding.latestRequest(parentID: "1", kinds: [.movie], limit: 500)!),
+            ("listCatalogItems", SiloHomeEncoding.latestRequest(parentID: nil, kinds: nil, limit: 16)!),
+            ("getCalendar", SiloHomeEncoding.calendarRequest(now: .now, timeZone: .current)),
+            ("addFavorite", SiloUserStateEncoding.favoriteRequest(itemID: "movie:heat-1995", isFavorite: true)),
+            ("deleteFavorite", SiloUserStateEncoding.favoriteRequest(itemID: "movie:heat-1995", isFavorite: false)),
+            ("markWatched", SiloUserStateEncoding.watchedRequest(itemID: "movie:heat-1995", isPlayed: true)),
+            ("unmarkWatched", SiloUserStateEncoding.watchedRequest(itemID: "movie:heat-1995", isPlayed: false)),
+            ("setRating", SiloUserStateEncoding.ratingRequest(itemID: "movie:heat-1995", rating: 7.4)),
+            ("deleteRating", SiloUserStateEncoding.ratingRequest(itemID: "movie:heat-1995", rating: nil)),
+            ("clearResumePosition", SiloUserStateEncoding.clearPositionRequest(itemID: "episode-1")),
+            ("dismissHomeItem", SiloUserStateEncoding.dropRequest(seriesID: "series:severance", dropped: true)),
+            ("undismissHomeItem", SiloUserStateEncoding.dropRequest(seriesID: "series:severance", dropped: false)),
         ]
     }
 

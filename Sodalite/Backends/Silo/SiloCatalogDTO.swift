@@ -112,6 +112,8 @@ nonisolated struct SiloCatalogItemDTO: Decodable, Sendable {
     let runtime: Int?
     let durationSeconds: Double?
     let positionSeconds: Double?
+    /// On a Continue Watching card, `in_progress` or `next_up`.
+    let itemSource: String?
     let ratingImdb: Double?
     let ratingTmdb: Double?
     let ratingRtCritic: Int?

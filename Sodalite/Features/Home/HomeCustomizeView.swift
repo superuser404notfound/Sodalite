@@ -710,6 +710,7 @@ struct HomeCustomizeView: View {
         movingID = nil
         movingLibrary = nil
         DroppedSeriesStore.restore(series.id, scope: scope)
+        dependencies.sendSeriesDrop(series, dropped: false)
         withAnimation(.easeInOut(duration: 0.25)) {
             droppedSeries = DroppedSeriesStore.load(scope: scope)
         }

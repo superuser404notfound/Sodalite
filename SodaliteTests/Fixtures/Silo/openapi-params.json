@@ -1,4 +1,64 @@
 {
+  "addFavorite": {
+    "body": [],
+    "method": "PUT",
+    "path": "favorites/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "clearResumePosition": {
+    "body": [],
+    "method": "DELETE",
+    "path": "progress/{media_item_id}/position",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteFavorite": {
+    "body": [],
+    "method": "DELETE",
+    "path": "favorites/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "deleteRating": {
+    "body": [],
+    "method": "DELETE",
+    "path": "ratings/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "dismissHomeItem": {
+    "body": [
+      "progress_updated_at",
+      "series_id"
+    ],
+    "method": "PUT",
+    "path": "home/dismissals/{surface}/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "getCalendar": {
+    "body": [],
+    "method": "GET",
+    "path": "calendar",
+    "query": [
+      "end",
+      "filter",
+      "library_id",
+      "start",
+      "timezone"
+    ],
+    "requiredBody": [],
+    "requiredQuery": [
+      "end",
+      "start"
+    ]
+  },
   "getCatalogBoxSet": {
     "body": [],
     "method": "GET",
@@ -93,6 +153,60 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "listCatalogItems": {
+    "body": [],
+    "method": "GET",
+    "path": "catalog",
+    "query": [
+      "backdrop_width",
+      "collection_id",
+      "content_rating",
+      "cursor",
+      "genre",
+      "group",
+      "groups",
+      "image_size",
+      "library_id",
+      "limit",
+      "logo_width",
+      "match",
+      "name_prefix",
+      "person_id",
+      "photo_width",
+      "poster_width",
+      "q",
+      "query_limit",
+      "scope",
+      "section_id",
+      "seek",
+      "skip_total",
+      "sort",
+      "source",
+      "status",
+      "still_width",
+      "type",
+      "year_max",
+      "year_min"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "listHomeSections": {
+    "body": [],
+    "method": "GET",
+    "path": "home/sections",
+    "query": [
+      "backdrop_width",
+      "image_size",
+      "item_limit",
+      "logo_width",
+      "photo_width",
+      "poster_width",
+      "still_width"
+    ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "listPeople": {
     "body": [],
     "method": "GET",
@@ -148,6 +262,14 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "markWatched": {
+    "body": [],
+    "method": "POST",
+    "path": "watched/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "queryCatalogItems": {
     "body": [
       "collection_id",
@@ -180,6 +302,34 @@
       "poster_width",
       "still_width"
     ],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "setRating": {
+    "body": [
+      "rating"
+    ],
+    "method": "PUT",
+    "path": "ratings/{item_id}",
+    "query": [],
+    "requiredBody": [
+      "rating"
+    ],
+    "requiredQuery": []
+  },
+  "undismissHomeItem": {
+    "body": [],
+    "method": "DELETE",
+    "path": "home/dismissals/{surface}/{item_id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "unmarkWatched": {
+    "body": [],
+    "method": "DELETE",
+    "path": "watched/{id}",
+    "query": [],
     "requiredBody": [],
     "requiredQuery": []
   }

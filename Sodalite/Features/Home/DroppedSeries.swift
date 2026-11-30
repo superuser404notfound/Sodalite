@@ -2,7 +2,8 @@ import Foundation
 
 /// A show taken out of Continue Watching and Next Up from a card's menu. Jellyfin has no "hide from
 /// Next Up", so the list lives here, per profile scope like the rows, and travels in the profile's
-/// home record. Playing the show again brings it back.
+/// home record. Playing the show again brings it back. Silo keeps a list of its own, which the
+/// views tell about a drop and an undo (`DependencyContainer.sendSeriesDrop`).
 struct DroppedSeries: Codable, Equatable, Identifiable {
     let seriesID: String
     let name: String
