@@ -67,46 +67,70 @@ final class DownloadStore {
         children(of: paths.serverDirectory(serverID: serverID)).map(\.lastPathComponent)
     }
 
+    /// What one compat profile's move left in its folder.
+    struct CompatAdoption: Equatable, Sendable {
+        var unfinished: [String] = []
+        /// Finished downloads that stayed: the move failed, or the target already held the item.
+        var kept: [String] = []
+    }
+
     /// Moves a compat profile's finished downloads to the native server it became (spec 5.8): under
-    /// `profileID`, or, for a compat profile with no native namesake, into the server's holding
-    /// folder, which every profile of that server lists. They keep playing offline. Their item ids
-    /// are the compat layer's, which the native API does not know, so the compat server stays their
-    /// origin: with no session for it, the progress sync and the server recheck skip them. Returns
-    /// the ids of the unfinished ones, left in place.
+    /// `profileID`, or with nil into a holding folder under the server that no profile lists. They
+    /// keep playing offline. Their item ids are the compat layer's, which the native API does not
+    /// know, so the compat server stays their origin: with no session for it, the progress sync and
+    /// the server recheck skip them.
     @discardableResult
-    func adoptCompatDownloads(from old: ProfileKey, toServer serverID: String, profileID: String?) -> [String] {
+    func adoptCompatDownloads(from old: ProfileKey, toServer serverID: String, profileID: String?) -> CompatAdoption {
         let source = paths.profileDirectory(serverID: old.serverID, userID: old.userID)
         let targetRoot = profileID.map { paths.profileDirectory(serverID: serverID, userID: $0) }
             ?? paths.compatHoldingDirectory(serverID: serverID, compatUserID: old.userID)
-        var left: [String] = []
+        var result = CompatAdoption()
         for child in children(of: source) {
             let itemID = child.lastPathComponent
             guard var manifest = manifest(serverID: old.serverID, userID: old.userID, itemID: itemID) else { continue }
             guard manifest.state == .complete || manifest.state == .missingOnServer else {
-                left.append(manifest.itemID)
+                result.unfinished.append(manifest.itemID)
                 continue
             }
             let target = targetRoot.appendingPathComponent(DownloadPaths.component(manifest.itemID), isDirectory: true)
-            guard !fileManager.fileExists(atPath: target.path) else { continue }
+            guard !fileManager.fileExists(atPath: target.path) else {
+                result.kept.append(manifest.itemID)
+                continue
+            }
             do {
                 try fileManager.createDirectory(at: targetRoot, withIntermediateDirectories: true)
                 try fileManager.moveItem(at: child, to: target)
-                if manifest.originServerID == nil {
-                    manifest.originServerID = old.serverID
-                    manifest.originUserID = old.userID
-                }
-                manifest.compatMoveNotice = true
-                try write(manifest, to: target)
             } catch {
+                result.kept.append(manifest.itemID)
                 LogTap.shared.note("[downloads] \(manifest.itemID) could not move off the compat layer: \(Self.describe(error))")
+                continue
             }
+            if manifest.originServerID == nil {
+                manifest.originServerID = old.serverID
+                manifest.originUserID = old.userID
+            }
+            manifest.compatMoveNotice = true
+            try? write(manifest, to: target)
         }
         if let active = activeProfile, active.serverID == serverID { items = loadItems(of: active) }
-        return left
+        return result
+    }
+
+    /// After the move: unfinished downloads go, and the compat server's folder goes once nothing
+    /// finished is left in it.
+    func discardCompatLeftovers(compatServerID: String, adoptions: [String: CompatAdoption]) {
+        for (userID, adoption) in adoptions {
+            for itemID in adoption.unfinished {
+                try? removeIfPresent(paths.itemDirectory(serverID: compatServerID, userID: userID, itemID: itemID))
+            }
+        }
+        if adoptions.values.allSatisfy({ $0.kept.isEmpty }) {
+            try? removeIfPresent(paths.serverDirectory(serverID: compatServerID))
+        }
     }
 
     @discardableResult
-    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> [String] {
+    func adoptCompatDownloads(from old: ProfileKey, to new: ProfileKey) -> CompatAdoption {
         adoptCompatDownloads(from: old, toServer: new.serverID, profileID: new.userID)
     }
 
@@ -227,12 +251,8 @@ final class DownloadStore {
 
     private func loadItems(of profile: ProfileKey) -> [String: DownloadedItem] {
         let dir = paths.profileDirectory(serverID: profile.serverID, userID: profile.userID)
-        // Downloads moved off Silo's compat layer without a native namesake belong to the server.
-        let holding = children(of: paths.serverDirectory(serverID: profile.serverID))
-            .filter { $0.lastPathComponent.hasPrefix(DownloadPaths.compatHoldingPrefix) }
-        let entries = children(of: dir) + holding.flatMap { children(of: $0) }
         var result: [String: DownloadedItem] = [:]
-        for child in entries {
+        for child in children(of: dir) {
             // A directory holding neither file is not a download (a stray folder, a half-made one).
             guard let manifestData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.manifestName)),
                   let snapshotData = try? Data(contentsOf: child.appendingPathComponent(DownloadPaths.snapshotName))

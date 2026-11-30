@@ -23,9 +23,10 @@ nonisolated struct DownloadPaths: Sendable {
         serverDirectory(serverID: serverID).appendingPathComponent(Self.component(userID), isDirectory: true)
     }
 
-    /// Prefix of a folder under a server that holds downloads moved off Silo's compat layer for a
-    /// compat profile with no native namesake. Listed for every profile of that server. A real
-    /// profile id never starts with it (Jellyfin's are hex, Silo's UUIDs).
+    /// Prefix of a folder under a server that holds downloads moved off Silo's compat layer that no
+    /// profile may list (a compat profile with no namesake, moved by a child's profile). Counted in
+    /// the server's storage and removed with the server. A real profile id never starts with it
+    /// (Jellyfin's are hex, Silo's UUIDs).
     static let compatHoldingPrefix = "compat-"
 
     func compatHoldingDirectory(serverID: String, compatUserID: String) -> URL {

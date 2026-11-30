@@ -22,7 +22,8 @@ extension SiloProfileDTO {
                 blockedTags: [],
                 allowedTags: [],
                 blocksUnrated: [],
-                canDownload: account?.downloadAllowed ?? false
+                canDownload: account?.downloadAllowed ?? false,
+                isChild: isChild ?? false
             )
         )
     }

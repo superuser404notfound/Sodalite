@@ -134,6 +134,7 @@ extension DependencyContainer {
         for other in listRememberedUsers(serverID: server.id) where other.isAccountProfile && other.accountID != account.accountID {
             try? forgetUser(id: other.id, serverID: server.id, tombstone: false)
         }
+        noteSiloMoveProfiles(profiles + [signedIn.user], serverID: server.id)
         try addServer(server)
         try keychainService.save(account.refreshToken, for: KeychainKeys.siloRefreshToken(serverID: server.id))
 

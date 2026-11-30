@@ -382,8 +382,9 @@ struct SiloCompatMoveTests {
                         SiloCompatMove.NativeProfile(id: "k", name: "Kids", hasPIN: true)]
         #expect(SiloCompatMove.matchProfile(compatName: "sodalite-test#Kids", among: profiles) == "k")
         #expect(SiloCompatMove.matchProfile(compatName: "sodalite-test#kids", among: profiles) == "k")
-        // A bare account name is the account's PIN-less profile when only one is.
-        #expect(SiloCompatMove.matchProfile(compatName: "sodalite-test", among: profiles) == "a")
+        // Only a name counts. A bare account name with no namesake matches nothing, even when one
+        // profile is the only one without a PIN: in a household that is usually Kids.
+        #expect(SiloCompatMove.matchProfile(compatName: "sodalite-test", among: profiles) == nil)
         #expect(SiloCompatMove.matchProfile(compatName: "alex", among: profiles) == "a")
         #expect(SiloCompatMove.matchProfile(compatName: "acct#Nobody", among: profiles) == nil)
     }
@@ -445,8 +446,8 @@ struct SiloCompatMoveTests {
                              snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
         }
 
-        let left = store.adoptCompatDownloads(from: old, to: new)
-        #expect(left == ["half"])
+        let result = store.adoptCompatDownloads(from: old, to: new)
+        #expect(result.unfinished == ["half"])
         store.activate(new)
         let moved = try #require(store.item("done"))
         // Still the compat server's item: progress has nowhere to go, so the sync skips it.
@@ -470,63 +471,183 @@ struct SiloCompatMoveTests {
                          snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src), profile: profile)
     }
 
-    /// Dad was this device's compat profile, but a child taps Kids first in the native picker. Dad's
-    /// settings and downloads go to Dad, Kids gets nothing of his, and Guest, with no native profile
-    /// of that name, keeps its settings behind while its downloads stay listed under the server.
-    @Test func profilesMatchByNameNotByWhoIsEnteredFirst() throws {
-        let state = AppState()
-        let defaults = scratch("names")
-        let container = DependencyContainer(keychainService: InMemoryKeychain(), defaults: defaults)
+    private struct MoveFixture {
+        let container: DependencyContainer
+        let compatID: String
+        let nativeID: String
+        let native: JellyfinServer
+    }
+
+    /// A compat record signed in as `compatUser`, with `others` remembered too, a download per
+    /// compat profile, and a move armed towards a native server holding `natives`.
+    private func armedMove(_ name: String, state: AppState, compatUser: (id: String, name: String),
+                           others: [(id: String, name: String)],
+                           natives: [(user: RememberedUser, isChild: Bool)]) throws -> MoveFixture {
+        let container = DependencyContainer(keychainService: InMemoryKeychain(), defaults: scratch(name))
         container.appState = state
         let compatID = "compat-\(UUID().uuidString)", nativeID = "native-\(UUID().uuidString)"
-        defer {
-            try? container.downloadStore.deleteServer(serverID: compatID)
-            try? container.downloadStore.deleteServer(serverID: nativeID)
-        }
         let compat = JellyfinServer(id: compatID, name: "Silo", url: URL(string: "http://10.0.0.5:8096")!)
         try container.addServer(compat)
-        try container.rememberUser(RememberedUser(id: "guest-c", serverID: compatID, name: "family#Guest", imageTag: nil, token: "g"))
+        for other in others {
+            try container.rememberUser(RememberedUser(id: other.id, serverID: compatID, name: other.name, imageTag: nil, token: "c"))
+        }
         try container.saveSession(server: compat,
-                                  user: UserProfile(id: "dad-c", name: "family#Dad", serverID: compatID, hasPassword: true,
-                                                    avatar: nil, permissions: nil),
+                                  user: UserProfile(id: compatUser.id, name: compatUser.name, serverID: compatID,
+                                                    hasPassword: true, avatar: nil, permissions: nil),
                                   token: "compat-token")
-        let dadOld = ProfileKey(serverID: compatID, userID: "dad-c")
-        let guestOld = ProfileKey(serverID: compatID, userID: "guest-c")
-        container.profileSettings.settings(for: dadOld).playback.subtitleFontSize = .xlarge
-        container.profileSettings.settings(for: guestOld).playback.subtitleFontSize = .small
-        try download("dad-film", in: container.downloadStore, profile: dadOld)
-        try download("guest-film", in: container.downloadStore, profile: guestOld)
-
+        for user in [compatUser] + others {
+            let key = ProfileKey(serverID: compatID, userID: user.id)
+            container.profileSettings.settings(for: key).playback.subtitleFontSize = .xlarge
+            try download("\(user.id)-film", in: container.downloadStore, profile: key)
+        }
         let plan = SiloMovePlan(nativeURL: URL(string: "http://10.0.0.5:8080")!, nativeServerID: nativeID, name: "Silo", version: "")
         let native = container.beginSiloMove(from: compat, plan: plan)
+        // What the native account sign-in hands over: every profile, child flag included.
+        let profiles = natives.map { entry in
+            var permissions = ProfilePermissions(isAdministrator: false, canDeleteContent: false, canManageLiveTv: false,
+                                                 canTranscodeVideo: true, canTranscodeAudio: true, blockedTags: [],
+                                                 allowedTags: [], blocksUnrated: [])
+            permissions.isChild = entry.isChild
+            return UserProfile(id: entry.user.id, name: entry.user.name, serverID: nativeID,
+                               hasPassword: entry.user.pinLocked, avatar: nil, permissions: permissions)
+        }
+        container.noteSiloMoveProfiles(profiles, serverID: nativeID)
         try container.addServer(native)
-        let dad = RememberedUser(id: "dad-n", serverID: nativeID, name: "Dad", imageTag: nil, token: "t", accountID: "a")
-        let kids = RememberedUser(id: "kids-n", serverID: nativeID, name: "Kids", imageTag: nil, token: "t", accountID: "a", pinLocked: true)
-        try container.rememberUser(dad)
-        try container.rememberUser(kids)
-        try container.switchToUser(kids, server: native)
+        for entry in natives {
+            try container.rememberUser(RememberedUser(id: entry.user.id, serverID: nativeID, name: entry.user.name, imageTag: nil,
+                                                      token: "t", accountID: "a", pinLocked: entry.user.pinLocked))
+        }
+        return MoveFixture(container: container, compatID: compatID, nativeID: nativeID, native: native)
+    }
 
-        let dadNew = ProfileKey(serverID: nativeID, userID: "dad-n")
-        let kidsNew = ProfileKey(serverID: nativeID, userID: "kids-n")
-        #expect(container.profileSettings.hasValues(dadNew))
-        #expect(container.profileSettings.settings(for: dadNew).playback.subtitleFontSize == .xlarge)
-        #expect(!container.profileSettings.hasValues(kidsNew)
-                || container.profileSettings.settings(for: kidsNew).playback.subtitleFontSize != .xlarge)
+    private func cleanUp(_ fixture: MoveFixture) {
+        try? fixture.container.downloadStore.deleteServer(serverID: fixture.compatID)
+        try? fixture.container.downloadStore.deleteServer(serverID: fixture.nativeID)
+    }
 
-        container.downloadStore.activate(kidsNew)
-        #expect(container.downloadStore.item("dad-film") == nil)
-        // Guest's download has no profile to go to: listed under the server for every profile of it,
-        // playable offline, and marked as not syncing.
-        let guestFilm = try #require(container.downloadStore.item("guest-film"))
-        #expect(guestFilm.manifest.originServerID == compatID)
-        #expect(guestFilm.manifest.compatMoveNotice == true)
-        container.downloadStore.activate(dadNew)
-        #expect(container.downloadStore.item("dad-film")?.manifest.originServerID == compatID)
-        #expect(container.downloadStore.item("guest-film") != nil)
-        // And deletable.
-        try container.downloadStore.delete(itemID: "guest-film")
-        container.downloadStore.activate(kidsNew)
-        #expect(container.downloadStore.item("guest-film") == nil)
+    private func native(_ id: String, _ name: String, pin: Bool = false) -> RememberedUser {
+        RememberedUser(id: id, serverID: "", name: name, imageTag: nil, token: "t", accountID: "a", pinLocked: pin ? true : nil)
+    }
+
+    /// Dad was this device's compat profile, but a child taps Kids first in the native picker. Dad's
+    /// settings and downloads go to Dad, Kids gets nothing of his, and Guest, with no native profile
+    /// of that name, keeps its settings behind.
+    @Test func profilesMatchByNameNotByWhoIsEnteredFirst() throws {
+        let state = AppState()
+        let f = try armedMove("names", state: state, compatUser: ("dad-c", "family#Dad"), others: [("guest-c", "family#Guest")],
+                              natives: [(native("dad-n", "Dad"), false), (native("kids-n", "Kids"), true)])
+        defer { cleanUp(f) }
+        let kids = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "kids-n" }!
+        try f.container.switchToUser(kids, server: f.native)
+
+        let dadNew = ProfileKey(serverID: f.nativeID, userID: "dad-n")
+        let kidsNew = ProfileKey(serverID: f.nativeID, userID: "kids-n")
+        #expect(f.container.profileSettings.settings(for: dadNew).playback.subtitleFontSize == .xlarge)
+        #expect(!f.container.profileSettings.hasValues(kidsNew)
+                || f.container.profileSettings.settings(for: kidsNew).playback.subtitleFontSize != .xlarge)
+        f.container.downloadStore.activate(kidsNew)
+        #expect(f.container.downloadStore.items.isEmpty)
+        f.container.downloadStore.activate(dadNew)
+        #expect(f.container.downloadStore.item("dad-c-film")?.manifest.originServerID == f.compatID)
+        #expect(f.container.downloadStore.item("guest-c-film") == nil)
+    }
+
+    /// A bare account name has no namesake among a PIN-protected parent and an open Kids profile.
+    /// Nothing goes to Kids: not the settings, not the downloads.
+    @Test func noNameMeansNothingForTheOpenProfile() throws {
+        let state = AppState()
+        let f = try armedMove("bare", state: state, compatUser: ("acct-c", "family"), others: [],
+                              natives: [(native("parent-n", "Parent", pin: true), false), (native("kids-n", "Kids"), false)])
+        defer { cleanUp(f) }
+        let kids = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "kids-n" }!
+        let parent = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "parent-n" }!
+        // Entering Parent finishes the move; Kids is only looked at.
+        try f.container.switchToUser(parent, server: f.native)
+        let kidsNew = ProfileKey(serverID: f.nativeID, userID: kids.id)
+        #expect(!f.container.profileSettings.hasValues(kidsNew)
+                || f.container.profileSettings.settings(for: kidsNew).playback.subtitleFontSize != .xlarge)
+        f.container.downloadStore.activate(kidsNew)
+        #expect(f.container.downloadStore.items.isEmpty)
+    }
+
+    /// Downloads of a compat profile without a namesake go to the profile that finished the move,
+    /// and only to it.
+    @Test func unmatchedDownloadsGoToTheMoverOnly() throws {
+        let state = AppState()
+        let f = try armedMove("mover", state: state, compatUser: ("acct-c", "family"), others: [],
+                              natives: [(native("parent-n", "Parent"), false), (native("other-n", "Other"), false)])
+        defer { cleanUp(f) }
+        let parent = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "parent-n" }!
+        try f.container.switchToUser(parent, server: f.native)
+
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "parent-n"))
+        let film = try #require(f.container.downloadStore.item("acct-c-film"))
+        #expect(film.manifest.originServerID == f.compatID)
+        #expect(film.manifest.compatMoveNotice == true)
+        f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: "other-n"))
+        #expect(f.container.downloadStore.items.isEmpty)
+    }
+
+    /// A Silo child profile, or one under Sodalite's own lock, that finishes the move does not get
+    /// them either: they stay in a folder no profile lists until the server is removed.
+    @Test func childMoverNeverListsUnmatchedDownloads() throws {
+        let state = AppState()
+        let f = try armedMove("child", state: state, compatUser: ("acct-c", "family"), others: [],
+                              natives: [(native("kid-n", "Kid"), true), (native("parent-n", "Parent", pin: true), false)])
+        defer { cleanUp(f) }
+        let kid = f.container.listRememberedUsers(serverID: f.nativeID).first { $0.id == "kid-n" }!
+        try f.container.switchToUser(kid, server: f.native)
+        for id in ["kid-n", "parent-n"] {
+            f.container.downloadStore.activate(ProfileKey(serverID: f.nativeID, userID: id))
+            #expect(f.container.downloadStore.items.isEmpty, "\(id)")
+        }
+        // Still on disk, counted for the server, gone with it.
+        #expect(f.container.downloadStore.usage(serverID: f.nativeID).items == 1)
+
+        let locked = try armedMove("locked", state: AppState(), compatUser: ("acct-c", "family"), others: [],
+                                   natives: [(native("teen-n", "Teen"), false)])
+        defer { cleanUp(locked) }
+        locked.container.setLockRole(.pinToLeave, for: ProfileRef(serverID: locked.nativeID, userID: "teen-n"))
+        let teen = locked.container.listRememberedUsers(serverID: locked.nativeID).first { $0.id == "teen-n" }!
+        try locked.container.switchToUser(teen, server: locked.native)
+        locked.container.downloadStore.activate(ProfileKey(serverID: locked.nativeID, userID: "teen-n"))
+        #expect(locked.container.downloadStore.items.isEmpty)
+    }
+
+    /// A finished download whose move failed stays where it was; only unfinished ones are wiped.
+    @Test func aFailedMoveKeepsTheDownload() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SCM-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DownloadStore(paths: DownloadPaths(root: root))
+        let old = ProfileKey(serverID: Self.compatID, userID: "u")
+        let new = ProfileKey(serverID: Self.nativeID, userID: "p")
+        try download("done", in: store, profile: old)
+        store.activate(old)
+        let item = try JSONDecoder().decode(JellyfinItemDTO.self, from: Data(#"{"Id":"half","Name":"x","Type":"Movie"}"#.utf8)).toMediaItem()
+        let src = try JSONDecoder().decode(JellyfinMediaSourceDTO.self, from: Data(#"{"Id":"s"}"#.utf8)).toMediaVersion()
+        try store.create(DownloadManifest(itemID: "half", seriesID: nil, seasonID: nil, quality: .original, route: .original,
+                                          mediaSourceID: "s", audioStreamIndex: nil, playSessionID: nil, state: .queued,
+                                          createdAt: Date()),
+                         snapshot: DownloadSnapshot(item: item, series: nil, season: nil, source: src))
+        // A file where the target folder should be makes the move fail.
+        let blocked = store.paths.profileDirectory(serverID: new.serverID, userID: new.userID)
+        try FileManager.default.createDirectory(at: blocked.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: blocked)
+
+        let result = store.adoptCompatDownloads(from: old, toServer: new.serverID, profileID: new.userID)
+        #expect(result.unfinished == ["half"])
+        #expect(result.kept == ["done"])
+        store.discardCompatLeftovers(compatServerID: old.serverID, adoptions: [old.userID: result])
+        let exists = { (url: URL) in FileManager.default.fileExists(atPath: url.path) }
+        #expect(exists(store.paths.itemDirectory(serverID: old.serverID, userID: old.userID, itemID: "done")))
+        #expect(!exists(store.paths.itemDirectory(serverID: old.serverID, userID: old.userID, itemID: "half")))
+    }
+
+    @Test func tvOSBannerHasASlotOnAnEmptyHome() {
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isTV: true) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isTV: true) == .afterFirstRow)
+        #expect(SiloMoveBanner.slot(sectionCount: 0, isTV: false) == .top)
+        #expect(SiloMoveBanner.slot(sectionCount: 3, isTV: false) == .top)
     }
 }
 
@@ -594,8 +715,13 @@ struct SiloCompatMoveLiveTests {
         let profiles = try await auth.listProfiles()
         let natives = profiles.map { SiloCompatMove.NativeProfile(id: $0.id, name: $0.name, hasPIN: $0.hasPassword == true) }
         let match = SiloCompatMove.matchProfile(compatName: compatName, among: natives)
-        // A password sign-in without a profile suffix enters the same profile on both APIs.
-        #expect(match == signedIn.user.id)
+        // The test account signs in by its bare name, and no native profile carries that name: only
+        // a name carries settings, so nothing matches (the compat layer itself picks the open one).
+        if !compatName.contains("#"), !natives.contains(where: { $0.name.caseInsensitiveCompare(compatName) == .orderedSame }) {
+            #expect(match == nil)
+        } else {
+            #expect(match == signedIn.user.id)
+        }
         client.profileID = signedIn.user.id
         let backend = SiloBackend(client: client, serverID: plan.nativeServerID)
         let nativeLibraries = Set(try await backend.library.getLibraries(userID: signedIn.user.id).map(\.id))

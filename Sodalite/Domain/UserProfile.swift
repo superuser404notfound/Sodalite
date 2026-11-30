@@ -45,4 +45,6 @@ nonisolated struct ProfilePermissions: Sendable, Equatable {
     var blocksUnrated: [String]
     /// May keep titles on this device. Every Jellyfin profile may; Silo decides per account.
     var canDownload: Bool = true
+    /// A profile the server marks as a child's (Silo's `is_child`). Jellyfin has no such mark.
+    var isChild: Bool = false
 }

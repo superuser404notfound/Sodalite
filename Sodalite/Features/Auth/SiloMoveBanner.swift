@@ -13,6 +13,24 @@ struct SiloMoveBanner: View {
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
 
+    enum Slot: Equatable { case top, afterFirstRow }
+
+    /// Where Home puts the banner. On tvOS it goes under the first row, so the first row stays first
+    /// in reading order and the row Up leaves to the tab bar from. A Home without rows (all hidden,
+    /// a library with nothing yet) puts it at the top, where it is then the only focus stop, so the
+    /// move can still start.
+    static func slot(sectionCount: Int, isTV: Bool) -> Slot {
+        isTV && sectionCount > 0 ? .afterFirstRow : .top
+    }
+
+    static var isTV: Bool {
+        #if os(tvOS)
+        true
+        #else
+        false
+        #endif
+    }
+
     static func message(for verdict: SiloCompatVerdict) -> String {
         switch verdict {
         case .move(let plan):

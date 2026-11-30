@@ -253,20 +253,16 @@ nonisolated struct SiloCompatMove: Sendable {
         return String(number)
     }
 
-    /// Which native profile a compat user was. The compat layer names a user `account#profile`, or
-    /// the account alone when that is how the person signed in, which picks the profile named after
-    /// the account, else the only one without a PIN.
+    /// Which native profile a compat user was, by name only. The compat layer names a user
+    /// `account#profile`, or the account alone. A bare account name matches only a profile of that
+    /// name. The compat layer itself falls back to the only profile without a PIN, but in a
+    /// household where the parents carry PINs that is Kids, so the move does not.
     static func matchProfile(compatName: String, among profiles: [NativeProfile]) -> String? {
         func same(_ a: String, _ b: String) -> Bool {
             a.compare(b, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }
-        if let hash = compatName.firstIndex(of: "#") {
-            let profile = String(compatName[compatName.index(after: hash)...])
-            return profiles.first { same($0.name, profile) }?.id
-        }
-        if let named = profiles.first(where: { same($0.name, compatName) }) { return named.id }
-        let open = profiles.filter { !$0.hasPIN }
-        return open.count == 1 ? open[0].id : nil
+        let name = compatName.firstIndex(of: "#").map { String(compatName[compatName.index(after: $0)...]) } ?? compatName
+        return profiles.first { same($0.name, name) }?.id
     }
 
     /// A profile's home values on the native server. Compat library ids become native ones; a row,
@@ -349,6 +345,8 @@ struct PendingSiloMove {
     let plan: SiloMovePlan
     /// Every compat profile this device knows a name for, the signed-in one included.
     let compatProfiles: [(id: String, name: String)]
+    /// Native profiles the server marks as a child's, from the native sign-in.
+    var childProfileIDs: Set<String> = []
 }
 
 extension DependencyContainer {
@@ -403,6 +401,13 @@ extension DependencyContainer {
         return plan.nativeRecord(replacing: compat)
     }
 
+    /// The native sign-in lists every profile of the account; the move needs to know which are a
+    /// child's before one of them is entered.
+    func noteSiloMoveProfiles(_ profiles: [UserProfile], serverID: String) {
+        guard pendingSiloMove?.plan.nativeServerID == serverID else { return }
+        pendingSiloMove?.childProfileIDs = Set(profiles.filter { $0.permissions?.isChild == true }.map(\.id))
+    }
+
     /// Runs when a profile of the native server is entered (`saveSession`, `switchToUser`), before
     /// anything reads that profile's settings. Every compat profile is matched by name, never by
     /// who is entered first: a child tapping their own profile must not get a parent's settings and
@@ -427,17 +432,24 @@ extension DependencyContainer {
             carryCombineSettings(from: old, to: new)
         }
         // Downloads by directory, so a compat profile this device no longer names keeps its files too.
-        let compatUsers = downloadStore.profileIDs(serverID: compatID)
-        for userID in compatUsers {
+        // One without a namesake goes to the profile that finished the move, the one who signed in
+        // with the compat credentials here, unless that is a child's profile (Silo's mark or
+        // Sodalite's own pin-to-leave lock): then into a folder no profile lists, counted for the
+        // server and removed with it.
+        let moverMayHaveThem = !pending.childProfileIDs.contains(profileID)
+            && parentalControlsPreferences.role(ProfileRef(serverID: serverID, userID: profileID)) != .pinToLeave
+        var adoptions: [String: DownloadStore.CompatAdoption] = [:]
+        for userID in downloadStore.profileIDs(serverID: compatID) {
             let old = ProfileKey(serverID: compatID, userID: userID)
-            let target = pairs.first { $0.old == old }?.new
-            downloadStore.adoptCompatDownloads(from: old, toServer: serverID, profileID: target?.userID)
+            let target = pairs.first { $0.old == old }?.new.userID ?? (moverMayHaveThem ? profileID : nil)
+            adoptions[userID] = downloadStore.adoptCompatDownloads(from: old, toServer: serverID, profileID: target)
         }
-        if !compatUsers.isEmpty {
-            // What is left is unfinished, and cannot finish: the compat record and its token are going.
+        if !adoptions.isEmpty {
+            // Unfinished ones cannot finish: the compat record and its token are going. A finished
+            // one that failed to move keeps its folder.
             Task { [weak self] in
                 await self?.downloadManager?.cancelTasks(serverID: compatID, userID: nil)
-                try? self?.downloadStore.deleteServer(serverID: compatID)
+                self?.downloadStore.discardCompatLeftovers(compatServerID: compatID, adoptions: adoptions)
             }
         }
         renameServerInCombineSettings(from: compatID, to: serverID)
