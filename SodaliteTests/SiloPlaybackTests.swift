@@ -1,4 +1,5 @@
 import AetherEngine
+import Combine
 import CoreGraphics
 import Foundation
 import Testing
@@ -280,20 +281,34 @@ struct SiloPlaybackTests {
 
     @Test func streamTimelineMath() {
         let timeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: .seconds(5400))
-        #expect(timeline.plan(seekTo: 700, producedSeconds: 300) == .seek(streamSeconds: 100))
-        #expect(timeline.plan(seekTo: 950, producedSeconds: 300) == .reopen(itemSeconds: 950))
-        #expect(timeline.plan(seekTo: 500, producedSeconds: 300) == .reopen(itemSeconds: 500))
+        #expect(timeline.plan(seekTo: 700, producedSeconds: 900) == .seek(itemSeconds: 700))
+        #expect(timeline.plan(seekTo: 950, producedSeconds: 900) == .reopen(itemSeconds: 950))
+        #expect(timeline.plan(seekTo: 500, producedSeconds: 900) == .reopen(itemSeconds: 500))
         let whole = StreamTimeline(origin: .seconds(600), isGrowing: false, itemDuration: nil)
-        #expect(whole.plan(seekTo: 4000, producedSeconds: 0) == .seek(streamSeconds: 3400))
-        // The engine starts at the plan's player start, requested minus origin.
-        #expect(PlayerViewModel.streamStart(itemStart: 640, timeline: timeline) == 40)
-        #expect(PlayerViewModel.streamStart(itemStart: 600, timeline: timeline) == nil)
-        #expect(PlayerViewModel.streamStart(itemStart: 640, timeline: nil) == 640)
-        // The clock, and so every report, reads stream position plus origin.
-        #expect(PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: timeline) == 640)
-        #expect(PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: nil) == 40)
-        #expect(PlayerViewModel.reportedPosition(
-            playbackTime: PlayerViewModel.itemSeconds(streamSeconds: 40, timeline: timeline), resume: .zero) == .seconds(640))
+        #expect(whole.plan(seekTo: 4000, producedSeconds: 0) == .seek(itemSeconds: 4000))
+        // The engine gets the origin and starts at the item second asked for.
+        #expect(PlayerViewModel.loadTimelineOrigin(timeline) == 600)
+        #expect(PlayerViewModel.loadTimelineOrigin(nil) == nil)
+        #expect(PlayerViewModel.reportedPosition(playbackTime: 640, resume: .zero) == .seconds(640))
+    }
+
+    /// The seek plan on the item axis, with the origin Silo f87aae6a measured for a resume at 40 s.
+    @Test func remuxSeekPlanOnTheItemAxis() {
+        let timeline = StreamTimeline(origin: .milliseconds(31250), isGrowing: true, itemDuration: .seconds(90))
+        #expect(timeline.plan(seekTo: 40, producedSeconds: 0) == .reopen(itemSeconds: 40), "still growing")
+        #expect(timeline.plan(seekTo: 40, producedSeconds: 90) == .seek(itemSeconds: 40))
+        #expect(timeline.plan(seekTo: 20, producedSeconds: 90) == .reopen(itemSeconds: 20))
+        #expect(timeline.plan(seekTo: 31.21, producedSeconds: 90) == .seek(itemSeconds: 31.21), "the engine lands it on the origin")
+        #expect(timeline.plan(seekTo: 31.19, producedSeconds: 90) == .reopen(itemSeconds: 31.19))
+        #expect(timeline.plan(seekTo: 89.5, producedSeconds: 90) == .reopen(itemSeconds: 89.5))
+        let finished = StreamTimeline(origin: .milliseconds(31250), isGrowing: false, itemDuration: .seconds(90))
+        #expect(finished.plan(seekTo: 89.5, producedSeconds: 90) == .seek(itemSeconds: 89.5))
+    }
+
+    /// A remux that grows from zero has no origin to hand the engine, so its load stays as before.
+    @Test func zeroOffsetPassesNoOrigin() {
+        let growing = StreamTimeline(origin: .zero, isGrowing: true, itemDuration: .seconds(90))
+        #expect(PlayerViewModel.loadTimelineOrigin(growing) == nil)
     }
 
     /// M-3: `st` goes only where the verified address is. An absolute link to another origin is refused.
@@ -897,7 +912,7 @@ struct SessionOpeningPlayerTests {
         vm.isPlaying = true
         vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
 
-        vm.applyClockTick(streamTime: 900)
+        vm.applyClockTick(time: 2700)
         #expect(vm.playbackTime == 2700)
         #expect(abs(vm.progress - 0.5) < 0.001)
         #expect(vm.currentTime == vm.formatSeconds(2700))
@@ -924,35 +939,11 @@ struct SessionOpeningPlayerTests {
         vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
             from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
 
-        vm.applyClockTick(streamTime: 3000)
+        vm.applyClockTick(time: 4800)
         #expect(!vm.showNextEpisodeOverlay, "item 4800 s of 5400: outside the end window")
-        vm.applyClockTick(streamTime: 5400 - 1800 - 20)
+        vm.applyClockTick(time: 5400 - 20)
         #expect(vm.remainingSeconds == 20)
         #expect(vm.showNextEpisodeOverlay, "20 s before the item's end")
-        vm.stopPlayback()
-    }
-
-    /// N-7: the credits, the successor warm and the chapter readers outside the clock sink read item
-    /// time too. With the engine at stream 0 under an origin of 1800 s, the playhead is item 1800 s.
-    @Test func remuxMarkerAndChapterReadersUseItemTime() async throws {
-        let backend = SessionLedgerBackend()
-        let vm = try makeViewModel(backend)
-        await vm.startPlayback()
-        vm.clearError()
-        vm.hasStartedPlaying = true
-        vm.outroSegment = .seconds(1750)..<(.seconds(1900))
-        vm.chapters = [Chapter(start: .zero), Chapter(start: .seconds(1000)), Chapter(start: .seconds(2000))]
-        vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
-            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
-        #expect(!vm.hasReachedEndOfContent)
-        #expect(vm.activeChapterIndex == 0)
-
-        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
-        #expect(vm.itemSourceTime == 1800 + vm.player.sourceTime)
-        #expect(vm.hasReachedEndOfContent, "item 1800 s is past the credits at 1750 s")
-        #expect(vm.activeChapterIndex == 1)
-        vm.warmSuccessorIfDue(remainingSeconds: 3600)
-        #expect(vm.hasWarmedSuccessor, "inside the warm lead before the credits")
         vm.stopPlayback()
     }
 
@@ -963,7 +954,7 @@ struct SessionOpeningPlayerTests {
         let vm = try makeViewModel(backend)
         await vm.startPlayback()
         vm.streamTimeline = StreamTimeline(origin: .seconds(3600), isGrowing: true, itemDuration: .seconds(5400))
-        vm.applyClockTick(streamTime: 10)
+        vm.applyClockTick(time: 3610)
         #expect(vm.pictureAreaPlayhead == 3610)
         #expect(vm.pictureAreaDuration == 5400)
         vm.stopPlayback()
@@ -977,7 +968,7 @@ struct SessionOpeningPlayerTests {
         await vm.startPlayback()
         vm.clearError()
         vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
-        vm.applyClockTick(streamTime: 5)
+        vm.applyClockTick(time: 1805)
         await vm.seekRelative(by: -10)
         await waitFor { backend.opens.count == 2 }
         #expect(backend.opens.last?.startPosition == .seconds(1795))
@@ -1034,6 +1025,38 @@ struct SessionOpeningPlayerTests {
         vm.stopPlayback()
     }
 
+    /// A seek before the remux's start that the engine reports (AVKit, Control Center, the lock
+    /// screen) opens a new stream at the target, like the app's own scrub there. The
+    /// subscription lives as long as the player, so it answers even without a loaded session.
+    @Test func engineGapSeekReopens() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
+        vm.player.timelineGapSeek.send(1200)
+        await waitFor { backend.opens.count == 2 }
+        #expect(backend.opens.last?.startPosition == .seconds(1200))
+        vm.stopPlayback()
+    }
+
+    /// The reopen's plan brings its own origin, and that one is what the next load hands the engine.
+    @Test func reopenCarriesNewOrigin() async throws {
+        let backend = SessionLedgerBackend()
+        backend.timelines = [
+            StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: .seconds(5400)),
+            StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400)),
+        ]
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        #expect(vm.streamTimeline?.origin == .seconds(600))
+        await vm.seekItem(to: 1850)
+        await waitFor { backend.opens.count == 2 && vm.streamTimeline?.origin == .seconds(1800) }
+        #expect(PlayerViewModel.loadTimelineOrigin(vm.streamTimeline) == 1800)
+        vm.stopPlayback()
+    }
+
     /// M-6: under Silo's remux every subtitle is a sidecar of the plan, embedded ones included.
     @Test func remuxServesEmbeddedSubtitlesAsSidecars() async throws {
         let backend = SessionLedgerBackend()
@@ -1063,6 +1086,8 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
     /// Opens past this many throw, the way a server that cannot plan answers.
     var refusesOpensAfter: Int?
     var subtitlesAsSidecars = false
+    /// The timeline of each opened route in turn; past the list, none.
+    var timelines: [StreamTimeline?] = []
     var progressError: PlaybackSessionEnded?
     private var _progressCalls = 0
     var progressCalls: Int { lock.withLock { _progressCalls } }
@@ -1087,6 +1112,7 @@ final class SessionLedgerBackend: MediaPlaybackBackend, @unchecked Sendable {
         return PlaybackRoute(url: URL(string: "http://127.0.0.1:9/stream/\(number)")!,
                              method: subtitlesAsSidecars ? .directStream : .directPlay,
                              session: PlaybackSessionHandle(rawValue: "session-\(number)"),
+                             timeline: number <= timelines.count ? timelines[number - 1] : nil,
                              subtitlesAsSidecars: subtitlesAsSidecars)
     }
 
