@@ -25,7 +25,9 @@ final class LoginViewModel {
     // savedPassword set only for regular (non-Quick-Connect) logins; cached in keychain so Seerr can reuse it.
     var authResult: (server: JellyfinServer, user: UserProfile, token: String, savedPassword: String?)?
     /// An account sign-in (Silo): the account and every profile it holds, all remembered at once.
-    private var accountResult: (signedIn: SignedInUser, profiles: [UserProfile])?
+    private var accountResult: (signedIn: SignedInUser, profiles: [UserProfile], enter: Bool)?
+    /// The sign-in ends on the server's who's-watching picker instead of inside a profile.
+    var finishesOnProfilePicker: Bool { accountResult.map { !$0.enter } ?? false }
 
     let server: JellyfinServer
     /// This sign-in's own backend (see `DependencyContainer.makeSignInBackend`); never the live one.
@@ -65,7 +67,7 @@ final class LoginViewModel {
             let response = try await signInBackend.auth.login(username: username, password: password)
             if response.account != nil {
                 // The account's refresh token keeps it signed in, so the password is not kept.
-                try await finishAccountSignIn(response)
+                try await finishAccountSignIn(response, approved: false)
                 return
             }
             authResult = (server, enriched(response.user), response.accessToken, password)
@@ -170,7 +172,7 @@ final class LoginViewModel {
         do {
             let response = try await signInBackend.auth.authenticateWithQuickConnect(secret: secret)
             if response.account != nil {
-                try await finishAccountSignIn(response)
+                try await finishAccountSignIn(response, approved: true)
                 return
             }
             authResult = (server, enriched(response.user), response.accessToken, String?.none)
@@ -182,47 +184,29 @@ final class LoginViewModel {
         }
     }
 
-    /// An account sign-in imports every profile of the account. The profile it enters asks its PIN
-    /// first when it has one and no approver entered it already; a cancel leaves the sign-in screen
-    /// as it was.
-    private func finishAccountSignIn(_ response: SignedInUser) async throws {
+    /// An account sign-in imports every profile of the account. A password sign-in ends on the
+    /// server's who's-watching picker, where a PIN profile asks its PIN (spec 5.5). A device login
+    /// enters the profile its approver picked, who already entered its PIN there; when that proof is
+    /// missing, it ends on the picker too.
+    private func finishAccountSignIn(_ response: SignedInUser, approved: Bool) async throws {
         let profiles = try await signInBackend.auth.listProfiles()
-        var signedIn = response
-        if response.user.hasPassword == true, response.account?.profileToken == nil {
-            let proof = ProofBox()
-            let backend = signInBackend
-            let profileID = response.user.id
-            let unlocked = await dependencies.parentalGate.challengeServerPIN(
-                for: ProfileRef(serverID: server.id, userID: profileID)
-            ) { pin in
-                do {
-                    switch try await backend.auth.verifyPIN(profileID: profileID, pin: pin) {
-                    case .unlocked(let token, _):
-                        proof.token = token
-                        return .unlocked
-                    case .wrong: return .wrong
-                    case .lockedOut(let retryAfter):
-                        return .lockedOut(until: Date.now.addingTimeInterval(TimeInterval(retryAfter.components.seconds)))
-                    }
-                } catch {
-                    return .failed
-                }
-            }
-            guard unlocked else {
-                isLoading = false
-                return
-            }
-            signedIn.account?.profileToken = proof.token
-        }
-        accountResult = (signedIn, profiles)
-        authResult = (server, signedIn.user, signedIn.accessToken, String?.none)
+        let enter = Self.entersProfile(response, approved: approved)
+        accountResult = (response, profiles, enter)
+        authResult = (server, response.user, response.accessToken, String?.none)
         isLoading = false
         loginSucceeded = true
     }
 
+    /// Whether an account sign-in goes straight into `signedIn.user`: only a device login, and only
+    /// when the approver's PIN proof came with a PIN profile.
+    nonisolated static func entersProfile(_ signedIn: SignedInUser, approved: Bool) -> Bool {
+        approved && (signedIn.user.hasPassword != true || signedIn.account?.profileToken != nil)
+    }
+
     func finalizeAuth() throws {
         if let account = accountResult {
-            try dependencies.saveAccountSession(server: server, signedIn: account.signedIn, profiles: account.profiles)
+            try dependencies.saveAccountSession(server: server, signedIn: account.signedIn,
+                                                profiles: account.profiles, enter: account.enter)
             return
         }
         guard let result = authResult else { return }
@@ -233,10 +217,4 @@ final class LoginViewModel {
             password: result.savedPassword
         )
     }
-}
-
-/// Carries the profile token out of the PIN check's closure.
-@MainActor
-private final class ProofBox {
-    var token: String?
 }

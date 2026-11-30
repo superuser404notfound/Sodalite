@@ -500,6 +500,15 @@ struct LoginView: View {
         showAddURLDialog = false
         #endif
 
+        // A Silo password sign-in ends on the server's who's-watching picker: AppRouter shows it as
+        // the launch picker before any session, as a cover above a running one.
+        if viewModel?.finishesOnProfilePicker == true {
+            appState.pendingProfilePickerServerID = result.server.id
+            NotificationCenter.default.post(name: .loginDidComplete, object: nil)
+            onCompletion?()
+            return
+        }
+
         // Persistence already happened in finalizeAuth -> saveSession; old addServer/pointer writes here were no-ops.
         appState.setAuthenticated(server: result.server, user: result.user)
 

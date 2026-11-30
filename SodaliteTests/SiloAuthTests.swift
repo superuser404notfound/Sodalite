@@ -125,7 +125,8 @@ struct SiloAuthTests {
 
         let keychain = InMemoryKeychain()
         let container = DependencyContainer(keychainService: keychain)
-        try container.saveAccountSession(server: Self.server, signedIn: signedIn, profiles: profiles)
+        try container.saveAccountSession(server: Self.server, signedIn: signedIn, profiles: profiles,
+                                         enter: LoginViewModel.entersProfile(signedIn, approved: false))
 
         let remembered = container.listRememberedUsers(serverID: Self.server.id)
         #expect(remembered.count == 3)
@@ -136,13 +137,11 @@ struct SiloAuthTests {
         #expect(remembered.first { $0.name == "Guest" }?.asksServerPIN == false)
         #expect(remembered.first { $0.name == "Alex" }?.avatar == .url(URL(string: "/avatars/presets/fox.png")!, expires: nil))
         #expect(try keychain.loadString(for: KeychainKeys.siloRefreshToken(serverID: Self.server.id)) == "refresh-1")
-        #expect(try keychain.loadString(for: KeychainKeys.userID(serverID: Self.server.id)) == Self.primaryID)
-
-        let live = try #require(container.liveConnection as? SiloClient)
-        #expect(live.accessToken == "access-1")
-        #expect(live.refreshToken == "refresh-1")
-        #expect(live.profileID == Self.primaryID)
-        #expect(live.profileToken == nil)
+        // A password sign-in ends on the who's-watching picker: no profile is entered yet (spec 5.5).
+        #expect((try? keychain.loadString(for: KeychainKeys.userID(serverID: Self.server.id))) == nil)
+        #expect((try? keychain.loadString(for: KeychainKeys.accessToken(serverID: Self.server.id))) == nil)
+        #expect(container.listKnownServers().map(\.id) == [Self.server.id])
+        #expect(container.activeServer == nil)
     }
 
     /// A sign-in of a second account on the same server takes the first account's profiles with it.
@@ -150,12 +149,14 @@ struct SiloAuthTests {
         let container = DependencyContainer(keychainService: InMemoryKeychain())
         let first = SignedInUser(user: profile("p-old", "Old"), accessToken: "a-old",
                                  account: SignedInAccount(accountID: "1", refreshToken: "r-old"))
-        try container.saveAccountSession(server: Self.server, signedIn: first, profiles: [first.user])
+        try container.saveAccountSession(server: Self.server, signedIn: first, profiles: [first.user], enter: true)
         let second = SignedInUser(user: profile("p-new", "New"), accessToken: "a-new",
                                   account: SignedInAccount(accountID: "2", refreshToken: "r-new"))
-        try container.saveAccountSession(server: Self.server, signedIn: second, profiles: [second.user])
+        try container.saveAccountSession(server: Self.server, signedIn: second, profiles: [second.user], enter: true)
 
         #expect(container.listRememberedUsers(serverID: Self.server.id).map(\.id) == ["p-new"])
+        // The first account may be signed in on another device; its profiles leave only here.
+        #expect(container.listForgottenUsers(serverID: Self.server.id).isEmpty)
     }
 
     // MARK: Device sign-in
@@ -204,6 +205,8 @@ struct SiloAuthTests {
         #expect(signedIn.account?.profileToken == "pt-kids")
         #expect(client.profileID == Self.kidsID)
         #expect(client.profileToken == "pt-kids")
+        // The approver entered the PIN, so the device login goes straight into that profile.
+        #expect(LoginViewModel.entersProfile(signedIn, approved: true))
 
         await #expect(throws: APIError.self) {
             _ = try await auth.authenticateWithQuickConnect(secret: "dc-1")
@@ -385,19 +388,108 @@ struct SiloAuthTests {
         #expect(container.secondaryCredential(serverID: Self.server.id) == nil)
     }
 
+    // MARK: Review round 1
+
+    /// A server switch back to a Silo PIN profile on this device's own slot asks its PIN (I1).
+    @Test func switchToSiloPinProfileAsksPIN() throws {
+        let container = try accountSession(onlyKids: true, kidsProof: "pt-kids")
+        #expect(throws: DependencyContainer.ServerSwitchError.self) { try container.switchServer(to: Self.server.id) }
+        // Nothing was written on the way out.
+        #expect(container.activeUserID == Self.kidsID)
+    }
+
+    @Test func switchToPinlessSiloProfileStillResumes() throws {
+        let container = try accountSession()
+        try container.switchServer(to: Self.server.id)
+        #expect(container.activeUserID == Self.primaryID)
+    }
+
+    /// A cold launch on a Silo PIN profile lands on the picker, whatever proof it holds (I1).
+    @Test func coldRestoreOfSiloPinProfileAsksPIN() throws {
+        let container = try accountSession(onlyKids: true, kidsProof: "pt-kids")
+        guard case .picker(let server, _) = SessionRestorer(env: container).restore() else {
+            Issue.record("a Silo PIN profile must not be entered on launch without its PIN")
+            return
+        }
+        #expect(server.id == Self.server.id)
+    }
+
+    /// Signing out of or losing a Silo account here leaves the same account's profiles alone on
+    /// another device: nothing travels in the iCloud record (I2).
+    @Test func siloSignOutWritesNoSyncedTombstone() throws {
+        let container = try accountSession()
+        container.endAccountSession(serverID: Self.server.id, refused: false)
+        #expect(container.listForgottenUsers(serverID: Self.server.id).isEmpty)
+
+        let refused = try accountSession()
+        refused.siloSessionEnded(serverID: Self.server.id)
+        #expect(refused.listForgottenUsers(serverID: Self.server.id).isEmpty)
+        try refused.addServer(Self.server)
+        let payload = try #require(refused.collectServerPayload(serverID: Self.server.id, stamp: .now))
+        #expect(payload.forgottenUsers == nil)
+        #expect(payload.rememberedUsers.isEmpty)
+    }
+
+    /// A deliberate removal of one profile still travels, as for Jellyfin.
+    @Test func removingOneSiloProfileStillTravels() throws {
+        let container = try accountSession()
+        try container.forgetUser(id: Self.kidsID, serverID: Self.server.id)
+        #expect(container.listForgottenUsers(serverID: Self.server.id)[Self.kidsID] != nil)
+    }
+
+    /// A new login session voids the proofs of the old one, so none is kept (M1).
+    @Test func newSignInDropsOldProfileTokens() throws {
+        let container = try accountSession(kidsProof: nil)
+        let kids = try #require(container.listRememberedUsers(serverID: Self.server.id).first { $0.id == Self.kidsID })
+        var unlocked = kids
+        unlocked.profileToken = "pt-old"
+        try container.rememberUser(unlocked)
+        #expect(container.listRememberedUsers(serverID: Self.server.id).first { $0.id == Self.kidsID }?.profileToken == "pt-old")
+
+        let profiles = container.listRememberedUsers(serverID: Self.server.id).map {
+            UserProfile(id: $0.id, name: $0.name, serverID: Self.server.id, hasPassword: $0.asksServerPIN,
+                        avatar: nil, permissions: nil)
+        }
+        let again = SignedInUser(user: profiles[0], accessToken: "access-9",
+                                 account: SignedInAccount(accountID: "2", refreshToken: "refresh-9"))
+        try container.saveAccountSession(server: Self.server, signedIn: again, profiles: profiles, enter: false)
+
+        let after = container.listRememberedUsers(serverID: Self.server.id)
+        #expect(after.allSatisfy { $0.profileToken == nil })
+        #expect(Set(after.map(\.token)) == ["access-9"])
+        // The session this device held moved to the new login.
+        let live = try #require(container.liveConnection as? SiloClient)
+        #expect(live.accessToken == "access-9")
+        #expect(live.refreshToken == "refresh-9")
+        #expect(live.profileToken == nil)
+    }
+
+    @Test func passwordSignInNeverEntersAProfile() {
+        let user = UserProfile(id: "p", name: "P", serverID: "s", hasPassword: false, avatar: nil, permissions: nil)
+        let locked = UserProfile(id: "k", name: "K", serverID: "s", hasPassword: true, avatar: nil, permissions: nil)
+        let account = SignedInAccount(accountID: "2", refreshToken: "r")
+        #expect(!LoginViewModel.entersProfile(SignedInUser(user: user, accessToken: "a", account: account), approved: false))
+        #expect(LoginViewModel.entersProfile(SignedInUser(user: user, accessToken: "a", account: account), approved: true))
+        // An approved PIN profile without its proof ends on the picker, which asks.
+        #expect(!LoginViewModel.entersProfile(SignedInUser(user: locked, accessToken: "a", account: account), approved: true))
+    }
+
     // MARK: -
 
     private func profile(_ id: String, _ name: String, pin: Bool = false) -> UserProfile {
         UserProfile(id: id, name: name, serverID: Self.server.id, hasPassword: pin, avatar: nil, permissions: nil)
     }
 
-    private func accountSession(keychain: InMemoryKeychain = InMemoryKeychain()) throws -> DependencyContainer {
+    private func accountSession(keychain: InMemoryKeychain = InMemoryKeychain(), onlyKids: Bool = false,
+                                kidsProof: String? = nil) throws -> DependencyContainer {
         let container = DependencyContainer(keychainService: keychain)
         let dtos = try SiloClient.decoder.decode(SiloProfileCollectionDTO.self, from: Data(Self.fixture("profiles").utf8)).items
-        let profiles = dtos.map { $0.toProfile(serverID: Self.server.id, account: nil) }
+        var profiles = dtos.map { $0.toProfile(serverID: Self.server.id, account: nil) }
+        if onlyKids { profiles = profiles.filter { $0.id == Self.kidsID } }
         let signedIn = SignedInUser(user: profiles[0], accessToken: "access-1",
-                                    account: SignedInAccount(accountID: "2", refreshToken: "refresh-1"))
-        try container.saveAccountSession(server: Self.server, signedIn: signedIn, profiles: profiles)
+                                    account: SignedInAccount(accountID: "2", refreshToken: "refresh-1",
+                                                             profileToken: kidsProof))
+        try container.saveAccountSession(server: Self.server, signedIn: signedIn, profiles: profiles, enter: true)
         return container
     }
 }

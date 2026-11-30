@@ -84,6 +84,12 @@ struct SessionRestorer {
             return .picker(server: server, syncSeerr: false)
         }
 
+        // A Silo PIN profile asks its PIN on every launch too; its stored proof alone never enters
+        // it (review I1). The picker asks and then enters.
+        if rememberedForActive?.asksServerPIN == true {
+            return .picker(server: server, syncSeerr: true)
+        }
+
         // The avatar is optional (no custom avatar = initials). Re-stamping the canonical key from the remembered blob also covers JellySeeTV migrations predating the activeUserImageTag entry.
         let imageTag: String? = {
             guard let rememberedForActive else { return env.loadActiveUserImageTag() }

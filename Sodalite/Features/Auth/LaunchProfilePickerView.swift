@@ -139,6 +139,10 @@ struct LaunchProfilePickerView: View {
             // stranding the user on the picker until they tap the now-active card.
             .onReceive(NotificationCenter.default.publisher(for: .loginDidComplete)) { _ in
                 if context != .launch { onFinished?() }
+                // A Silo sign-in from "Add another profile" ends on this server's picker: back to
+                // it, with the account's profiles on it.
+                navigateToAddProfile = false
+                reloadProfiles()
             }
             .menuPresentation(isPresented: $showServerSwitchSheet, panel: .plain) {
                 ServerSwitchSheet(

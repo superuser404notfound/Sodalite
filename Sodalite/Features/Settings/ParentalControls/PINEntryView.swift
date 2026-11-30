@@ -40,6 +40,10 @@ struct PINEntryView: View {
     let onComplete: (Bool) -> Void
 
     private static let pinLength = 4
+    /// Silo takes a PIN of 1 to 72 bytes; its own apps set four digits, but a longer one set through
+    /// its API must be typeable here too. Such a PIN is sent with an explicit OK.
+    private static let serverPINMaxLength = 72
+    private static let serverPINDotCap = 12
 
     /// True = collecting a new PIN (setup, or post-recovery); false = verifying existing (unlock).
     @State private var collectingNewPIN: Bool
@@ -145,7 +149,7 @@ struct PINEntryView: View {
 
     private var dots: some View {
         HStack(spacing: 28) {
-            ForEach(0..<Self.pinLength, id: \.self) { i in
+            ForEach(0..<dotCount, id: \.self) { i in
                 Circle()
                     .strokeBorder(.white.opacity(0.6), lineWidth: 2)
                     .background(Circle().fill(i < entered.count ? Color.white : .clear))
@@ -209,6 +213,10 @@ struct PINEntryView: View {
             HStack(spacing: 20) {
                 DigitKey(label: "0") { append("0") }
                 DigitKey(systemImage: "delete.left") { deleteLast() }
+                if isServerPIN {
+                    DigitKey(systemImage: "checkmark") { submitServerPIN() }
+                        .accessibilityLabel(Text("common.ok"))
+                }
             }
         }
         .focusSectionCompat()
@@ -261,11 +269,28 @@ struct PINEntryView: View {
     }
 
     private func append(_ d: String) {
-        guard entered.count < Self.pinLength, lockoutRemaining == nil, !isCheckingWithServer else { return }
+        guard lockoutRemaining == nil, !isCheckingWithServer else { return }
+        if isServerPIN {
+            guard entered.utf8.count < Self.serverPINMaxLength else { return }
+            entered += d
+            return
+        }
+        guard entered.count < Self.pinLength else { return }
         entered += d
         if entered.count == Self.pinLength {
             submit()
         }
+    }
+
+    private func submitServerPIN() {
+        guard !entered.isEmpty, lockoutRemaining == nil, !isCheckingWithServer else { return }
+        submit()
+    }
+
+    /// Four dots for Sodalite's own PIN; a server PIN shows one per digit typed, at least four.
+    private var dotCount: Int {
+        guard isServerPIN else { return Self.pinLength }
+        return min(max(Self.pinLength, entered.count), Self.serverPINDotCap)
     }
 
     private func deleteLast() {

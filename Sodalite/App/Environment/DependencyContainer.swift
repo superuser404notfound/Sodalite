@@ -218,7 +218,7 @@ final class DependencyContainer {
     }
 
     /// Mutation hook: mark a server record dirty unless the write came FROM the cloud.
-    private func cloudSyncMarkServer(_ serverID: String) {
+    func cloudSyncMarkServer(_ serverID: String) {
         guard !isApplyingCloudChanges else { return }
         cloudSync?.markServerDirty(serverID: serverID)
     }
@@ -891,6 +891,14 @@ final class DependencyContainer {
         // token slot, so its remembered profile is the second, equally valid reading of "signed in
         // here" (Sodalite#74); without it the switch died on a credential the device was holding.
         let cachedToken = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: serverID))
+        // A Silo PIN profile asks its PIN whenever it is entered, a switch back to it included, so
+        // the switch goes to the server's picker instead (review I1).
+        if cachedToken != nil,
+           let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID)),
+           listRememberedUsers(serverID: serverID).first(where: { $0.id == slotUserID })?.asksServerPIN == true {
+            sessionNote("switch to \(label(for: server)) would enter a Silo PIN profile; routing to its picker.")
+            throw ServerSwitchError.missingToken
+        }
         let resumable = cachedToken == nil ? resumableProfile(serverID: serverID) : nil
         guard let token = cachedToken ?? resumable?.token else {
             let remembered = listRememberedUsers(serverID: serverID)
@@ -1130,7 +1138,9 @@ final class DependencyContainer {
     /// named it, and a tombstone so the removal travels as a removal. Called from the pickers'
     /// long-press menu and from the reconcile against the server's user table. Leaves the active
     /// session alone (`dropActiveProfile` is the path that ends one).
-    func forgetUser(id: String, serverID: String) throws {
+    /// `tombstone` false for a removal that must not travel: a Silo account signing out or ending
+    /// here says nothing about the same account on another device, whose profiles are its own.
+    func forgetUser(id: String, serverID: String, tombstone: Bool = true) throws {
         let remaining = listRememberedUsers(serverID: serverID)
             .filter { $0.id != id }
         if remaining.isEmpty {
@@ -1145,9 +1155,11 @@ final class DependencyContainer {
             )
         }
         // Record the removal, so it travels as a removal instead of as a shorter list.
-        var forgotten = listForgottenUsers(serverID: serverID)
-        forgotten[id] = .now
-        setForgottenUsers(forgotten, serverID: serverID)
+        if tombstone {
+            var forgotten = listForgottenUsers(serverID: serverID)
+            forgotten[id] = .now
+            setForgottenUsers(forgotten, serverID: serverID)
+        }
         // Drop the profile-scoped Seerr session and Jellyfin password too so a forgotten
         // user doesn't leave dangling credentials in the keychain.
         purgeUserCredentials(id: id, serverID: serverID)

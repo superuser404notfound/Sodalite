@@ -96,11 +96,12 @@ extension DependencyContainer {
             : nil
         let activeName = accountProfiles.first { $0.id == activeUserID }?.name
         sessionNote("the account on \(serverID.prefix(8)) \(refused ? "was signed out by the server" : "signed out"); removing its \(accountProfiles.count) profile(s).")
+        // No tombstones: the same account signed in on another device keeps its profiles (review I2).
         for profile in accountProfiles where profile.id != activeUserID {
-            try? forgetUser(id: profile.id, serverID: serverID)
+            try? forgetUser(id: profile.id, serverID: serverID, tombstone: false)
         }
         if let activeUserID {
-            dropActiveProfile(serverID: serverID, userID: activeUserID)
+            dropActiveProfile(serverID: serverID, userID: activeUserID, tombstone: false)
             if refused { appState?.rejectedProfileName = activeName }
             requestSessionReroute()
         } else {
@@ -115,34 +116,41 @@ extension DependencyContainer {
     // MARK: - Sign-in
 
     /// Finishes an account sign-in. Every profile of the account becomes a remembered user of the
-    /// server at once, all on the account's token, and `signedIn.user` becomes the session. A
-    /// profile with a PIN asks it when it is entered. One account per server per device, so the
-    /// profiles of another account on this server leave first.
-    func saveAccountSession(server: JellyfinServer, signedIn: SignedInUser, profiles: [UserProfile]) throws {
+    /// server at once, all on the account's token. One account per server per device, so the
+    /// profiles of another account on this server leave first (without a tombstone: that account
+    /// may be signed in on another device).
+    ///
+    /// `enter` true makes `signedIn.user` the session, which a device login does with the profile its
+    /// approver picked. False leaves the session alone, and the caller shows the server's
+    /// who's-watching picker, which is how a password sign-in ends (spec 5.5).
+    ///
+    /// A new login session voids every profile token of the earlier one, so only a proof issued with
+    /// this sign-in is kept (review M1).
+    func saveAccountSession(server: JellyfinServer, signedIn: SignedInUser, profiles: [UserProfile], enter: Bool) throws {
         guard let account = signedIn.account else {
             try saveSession(server: server, user: signedIn.user, token: signedIn.accessToken)
             return
         }
         for other in listRememberedUsers(serverID: server.id) where other.isAccountProfile && other.accountID != account.accountID {
-            try? forgetUser(id: other.id, serverID: server.id)
+            try? forgetUser(id: other.id, serverID: server.id, tombstone: false)
         }
+        try addServer(server)
         try keychainService.save(account.refreshToken, for: KeychainKeys.siloRefreshToken(serverID: server.id))
 
-        let existing = Dictionary(listRememberedUsers(serverID: server.id).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var all = profiles
         if !all.contains(where: { $0.id == signedIn.user.id }) { all.append(signedIn.user) }
         let now = Date.now
         let imported = all.enumerated().map { offset, profile in
-            let previous = existing[profile.id]
-            return RememberedUser(
+            RememberedUser(
                 id: profile.id,
                 serverID: server.id,
                 name: profile.name,
                 imageTag: Self.storedAvatar(profile.avatar),
                 token: signedIn.accessToken,
-                // The server's order, first on top: the picker sorts newest first.
-                addedAt: previous?.addedAt ?? now.addingTimeInterval(-Double(offset)),
-                profileToken: profile.id == signedIn.user.id ? (account.profileToken ?? previous?.profileToken) : previous?.profileToken,
+                // Signing in is the deliberate act that outranks an earlier removal, and the
+                // server's order stays: first on top, the picker sorts newest first.
+                addedAt: now.addingTimeInterval(-Double(offset)),
+                profileToken: enter && profile.id == signedIn.user.id ? account.profileToken : nil,
                 accountID: account.accountID,
                 pinLocked: profile.hasPassword == true ? true : nil
             )
@@ -154,7 +162,25 @@ extension DependencyContainer {
         for profile in imported { forgotten.removeValue(forKey: profile.id) }
         setForgottenUsers(forgotten, serverID: server.id)
 
-        try saveSession(server: server, user: signedIn.user, token: signedIn.accessToken)
+        if enter {
+            try saveSession(server: server, user: signedIn.user, token: signedIn.accessToken)
+            return
+        }
+        // A session this device already holds on the server moves to the new login: its own
+        // tokens and proof belong to the old one. A slot naming a profile the account no longer
+        // has is cleared.
+        if let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id)) {
+            if imported.contains(where: { $0.id == slotUserID }) {
+                siloTokensRefreshed(serverID: server.id,
+                                    tokens: RefreshedAccountTokens(accessToken: signedIn.accessToken,
+                                                                   refreshToken: account.refreshToken))
+            } else {
+                try? keychainService.delete(for: KeychainKeys.accessToken(serverID: server.id))
+                try? keychainService.delete(for: KeychainKeys.userID(serverID: server.id))
+            }
+        }
+        refreshSessionRegistry()
+        cloudSyncMarkServer(server.id)
     }
 
     // MARK: - Entering a profile
