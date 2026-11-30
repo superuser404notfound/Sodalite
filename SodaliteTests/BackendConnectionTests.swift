@@ -115,14 +115,19 @@ struct BackendConnectionTests {
         #expect(container.liveConnection.baseURL == otherC.url)
         #expect(container.liveConnection.accessToken == "tok-c")
 
-        // Another server of the same kind repoints the connection without a build.
-        container.pointLive(at: otherD, url: otherD.url, token: "tok-d")
+        // The same Silo server again repoints the connection without a build; another Silo server
+        // gets a backend of its own, since a Silo backend keeps per-server state (final review F3).
+        container.pointLive(at: otherC, url: otherC.url, token: "tok-c")
         #expect(builds() == [.silo])
+        try activate(otherD, in: container)
+        container.pointLive(at: otherD, url: otherD.url, token: "tok-d")
+        #expect(builds() == [.silo, .silo])
         #expect(container.liveConnection.baseURL == otherD.url)
+        #expect(container.liveConnection.accessToken == "tok-d")
 
         try activate(jellyfinA, in: container)
         container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
-        #expect(builds() == [.silo, .jellyfin])
+        #expect(builds() == [.silo, .silo, .jellyfin])
         #expect(container.liveBackend is JellyfinBackend)
         #expect(container.liveConnection.accessToken == "tok-a")
     }
@@ -138,9 +143,13 @@ struct BackendConnectionTests {
 
         container.pointLive(at: otherD, url: otherD.url, token: "tok-d")
 
-        let atWrite = try #require(recording.epochsAtAddressWrite.last ?? nil)
+        // Another Silo server gets a backend of its own, on the same gate (final review F3).
+        let atD = try #require(container.liveBackend as? OtherKindBackend).recording
+        #expect(atD !== recording)
+        #expect(atD.routeGate === gate)
+        let atWrite = try #require(atD.epochsAtAddressWrite.last ?? nil)
         #expect(atWrite > before)
-        #expect(recording.adopted.last == otherD)
+        #expect(atD.adopted.last == otherD)
 
         // The rebuild keeps the one live gate, so whoever waits on it keeps waiting on the right one.
         container.pointLive(at: jellyfinA, url: jellyfinA.url, token: "tok-a")
@@ -204,9 +213,8 @@ struct BackendConnectionTests {
         #expect(container.liveConnection.accessToken == "tok-a")
     }
 
-    /// Until Silo has its own backend the factory answers a Silo record with Jellyfin's. One
-    /// rebuild per change of kind, not one per `pointLive`.
-    @Test func siloRecordRebuildsOnce() throws {
+    /// One rebuild per Silo server, not one per `pointLive`.
+    @Test func siloRecordRebuildsOncePerServer() throws {
         let container = DependencyContainer(
             keychainService: InMemoryKeychain(),
             httpClient: RecordingHTTPClient(),
@@ -223,11 +231,16 @@ struct BackendConnectionTests {
         container.pointLive(at: otherC, url: otherC.url, token: nil)
         let silo = container.liveBackend
         container.pointLive(at: otherC, url: otherC.url, token: nil)
-        container.pointLive(at: otherD, url: otherD.url, token: nil)
-
         #expect(builds == 1)
         #expect(container.liveBackend === silo)
         #expect(container.sessionRegistry.participantsRevision == revision &+ 1)
+
+        container.pointLive(at: otherD, url: otherD.url, token: nil)
+        container.pointLive(at: otherD, url: otherD.url, token: nil)
+        #expect(builds == 2)
+        #expect(container.liveBackend !== silo)
+        // The old backend talks for nobody.
+        #expect(silo.connection.baseURL == nil)
     }
 
     /// Jellyfin, a Silo visit, Jellyfin again: the services the container built at launch still

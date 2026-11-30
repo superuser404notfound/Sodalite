@@ -430,11 +430,12 @@ struct SiloAuthTests {
         #expect(payload.rememberedUsers.isEmpty)
     }
 
-    /// A deliberate removal of one profile still travels, as for Jellyfin.
-    @Test func removingOneSiloProfileStillTravels() throws {
+    /// Removing one Silo profile stays on this device too: the account's profiles are device-local
+    /// like its tokens, so no removal of them travels (final review F2).
+    @Test func removingOneSiloProfileStaysLocal() throws {
         let container = try accountSession()
         try container.forgetUser(id: Self.kidsID, serverID: Self.server.id)
-        #expect(container.listForgottenUsers(serverID: Self.server.id)[Self.kidsID] != nil)
+        #expect(container.listForgottenUsers(serverID: Self.server.id)[Self.kidsID] == nil)
     }
 
     /// A new login session voids the proofs of the old one, so none is kept (M1).

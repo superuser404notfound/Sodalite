@@ -48,6 +48,10 @@ final class DependencyContainer {
     /// the factory answers a Silo record with Jellyfin's, and comparing against that rebuilt on
     /// every `pointLive`.
     @ObservationIgnored private var liveBackendKind: BackendKind = .jellyfin
+    /// The server a Silo `liveBackend` was built for. A Silo backend keeps per-server state (the
+    /// server id its profiles carry, the cached account, the installation id, the theme grant), so
+    /// another Silo server gets a backend of its own. Jellyfin's backend holds none and is reused.
+    @ObservationIgnored private var liveBackendServerID: String?
     var liveConnection: any BackendConnection { liveBackend.connection }
     /// Builds the live backend when `pointLive` meets a server of another kind. A test swaps it.
     @ObservationIgnored var makeLiveBackend: @MainActor (JellyfinServer, URL?, HTTPClientProtocol, RouteGate?, String?) -> any MediaBackend
@@ -569,13 +573,15 @@ final class DependencyContainer {
     /// kind of backend rebuilds `liveBackend`, and the active session with it, on the one live gate.
     /// The gate is reset before the address moves, as in `BackendFactory.make` (audit NET-201).
     func pointLive(at server: JellyfinServer, url: URL?, token: String?) {
-        if server.backend != liveBackendKind {
+        let keepsPerServerState = server.backend == .silo
+        if server.backend != liveBackendKind || (keepsPerServerState && server.id != liveBackendServerID) {
             let previous = liveConnection
             // A fresh backend aimed at another server gets no token that was not that server's: a
             // public address does not wait at the gate (review M6).
             let carried = server.id == activeServer?.id ? token : nil
             liveBackend = makeLiveBackend(server, url, httpClient, previous.routeGate, carried)
             liveBackendKind = server.backend
+            liveBackendServerID = server.id
             wireAccountHooks(liveConnection, serverID: nil)
             if carried != nil, let account = accountCredentials(for: server) {
                 liveConnection.adoptAccount(account)
@@ -1160,8 +1166,11 @@ final class DependencyContainer {
     /// `tombstone` false for a removal that must not travel: a Silo account signing out or ending
     /// here says nothing about the same account on another device, whose profiles are its own.
     func forgetUser(id: String, serverID: String, tombstone: Bool = true) throws {
-        let remaining = listRememberedUsers(serverID: serverID)
-            .filter { $0.id != id }
+        let remembered = listRememberedUsers(serverID: serverID)
+        // A Silo account's profiles are device-local, like its tokens: the same account signed in
+        // on another device keeps them, so their removal never travels (final review F2).
+        let isAccountProfile = remembered.contains { $0.id == id && $0.isAccountProfile }
+        let remaining = remembered.filter { $0.id != id }
         if remaining.isEmpty {
             try? keychainService.delete(
                 for: KeychainKeys.rememberedUsers(serverID: serverID)
@@ -1174,7 +1183,7 @@ final class DependencyContainer {
             )
         }
         // Record the removal, so it travels as a removal instead of as a shorter list.
-        if tombstone {
+        if tombstone, !isAccountProfile {
             var forgotten = listForgottenUsers(serverID: serverID)
             forgotten[id] = .now
             setForgottenUsers(forgotten, serverID: serverID)

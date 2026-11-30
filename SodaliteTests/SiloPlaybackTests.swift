@@ -12,6 +12,7 @@ import Testing
 @MainActor
 struct SiloPlaybackTests {
     nonisolated struct Sent: Sendable {
+        let baseURL: URL
         let method: String
         let path: String
         let query: [URLQueryItem]
@@ -46,7 +47,7 @@ struct SiloPlaybackTests {
 
         func requestData(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws -> (Data, HTTPURLResponse) {
             let attempt: Int = lock.withLock {
-                _sent.append(Sent(method: endpoint.method.rawValue, path: endpoint.path, query: endpoint.queryItems ?? [],
+                _sent.append(Sent(baseURL: baseURL, method: endpoint.method.rawValue, path: endpoint.path, query: endpoint.queryItems ?? [],
                                   headers: headers, body: endpoint.encodedBody))
                 return _sent.filter { $0.method == endpoint.method.rawValue && $0.path == endpoint.path }.count
             }
@@ -482,6 +483,48 @@ struct SiloPlaybackTests {
         let stop = try #require(wire.sent("DELETE", "/api/v2/playback/\(Self.sessionID)").first)
         #expect(stop.headers["X-Profile-Id"] == Self.profileA)
         #expect(stop.headers["X-Profile-Token"] == nil)
+    }
+
+    /// A reporter taken under one session keeps its address and account token: a switch of the
+    /// client to another server and account does not redirect its stop (final review F4).
+    @Test func reportsKeepTheAddressAndTokenTheyStartedUnder() async throws {
+        let (_, playback, wire) = backend(Self.recorded())
+        let route = try await playback.openRoute(for: try await movieSource(playback), options: Self.options)
+        let session = PlaybackSession(itemID: Self.movieID, versionID: "1", handle: route.session) { playback }
+        let underA = session.pinned(to: playback.boundReporter())
+
+        playback.client.baseURL = URL(string: "https://other-silo.example.com")!
+        playback.client.accessToken = "access-other"
+        try await underA.stop(at: .seconds(22), method: route.method, liveTuner: nil)
+
+        let stop = try #require(wire.sent("DELETE", "/api/v2/playback/\(Self.sessionID)").first)
+        #expect(stop.baseURL == URL(string: "https://silo.example.com")!)
+        #expect(stop.headers["Authorization"] == "Bearer access")
+        #expect(stop.headers["X-Profile-Id"] == Self.profileA)
+    }
+
+    /// Silo renews one account token in place. A reporter taken before the renewal sends the new one.
+    @Test func reportsFollowAnInPlaceRefresh() async throws {
+        let (_, playback, wire) = backend { method, path, attempt in
+            switch (method, path) {
+            case ("GET", "/api/v2/account/me") where attempt == 1: (401, #"{"status":401}"#)
+            case ("GET", "/api/v2/account/me"): (200, #"{"id":"2","username":"u"}"#)
+            case ("POST", "/api/v2/auth/refresh"): (200, #"{"access_token":"access-2","refresh_token":"refresh-2","expires_in":28800}"#)
+            default: Self.recorded()(method, path, attempt)
+            }
+        }
+        playback.client.refreshToken = "refresh-1"
+        let route = try await playback.openRoute(for: try await movieSource(playback), options: Self.options)
+        let session = PlaybackSession(itemID: Self.movieID, versionID: "1", handle: route.session) { playback }
+        let reporter = session.pinned(to: playback.boundReporter())
+
+        try await playback.client.send(SiloRequest("account/me", scope: .account))
+        #expect(playback.client.accessToken == "access-2")
+        try await reporter.stop(at: .seconds(22), method: route.method, liveTuner: nil)
+
+        let stop = try #require(wire.sent("DELETE", "/api/v2/playback/\(Self.sessionID)").first)
+        #expect(stop.headers["Authorization"] == "Bearer access-2")
+        #expect(wire.sent("POST", "/api/v2/auth/refresh").count == 1)
     }
 
     @Test func siloLiveSessionGetsABoundReporter() throws {

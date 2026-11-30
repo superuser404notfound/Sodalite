@@ -158,13 +158,20 @@ extension DependencyContainer {
         // sender, and a sender whose list is merely behind used to prune profiles, tokens included,
         // on every device. A removal travels as `forgottenUserIDs` instead, and the local tombstones
         // hold too: the other device may not have heard yet and its payload still lists the profile.
+        //
+        // A Silo account's profiles stay out of it: they never travel, so no record speaks for them
+        // and no tombstone takes them (final review F2).
         let localForgotten = listForgottenUsers(serverID: serverID)
-        let resolved = CloudSyncMerge.resolveRememberedUsers(
-            local: listRememberedUsers(serverID: serverID),
-            cloud: payload.rememberedUsers,
+        let localUsers = listRememberedUsers(serverID: serverID)
+        let accountProfiles = localUsers.filter { $0.isAccountProfile }
+        let accountIDs = Set(accountProfiles.map(\.id))
+        var resolved = CloudSyncMerge.resolveRememberedUsers(
+            local: localUsers.filter { !$0.isAccountProfile },
+            cloud: payload.rememberedUsers.filter { !$0.isAccountProfile && !accountIDs.contains($0.id) },
             localForgotten: localForgotten,
-            cloudForgotten: payload.forgottenUsers ?? [:]
+            cloudForgotten: (payload.forgottenUsers ?? [:]).filter { !accountIDs.contains($0.key) }
         )
+        resolved.users += accountProfiles
         let forgotten = resolved.forgotten
         if resolved.users.isEmpty {
             try? keychainService.delete(for: KeychainKeys.rememberedUsers(serverID: serverID))

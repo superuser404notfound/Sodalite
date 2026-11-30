@@ -162,9 +162,10 @@ final class SiloPlaybackService: MediaPlaybackBackend {
 
     var baseURL: URL? { client.baseURL }
 
-    /// The reporter for reports made now, bound to the profile that is active now.
+    /// The reporter for reports made now, bound to the profile, address and account token that are
+    /// active now.
     func boundReporter() -> SiloPlaybackReporter {
-        SiloPlaybackReporter(client: client, ledger: ledger, profileID: client.profileID)
+        SiloPlaybackReporter(client: client.reportSnapshot(), ledger: ledger, profileID: client.profileID)
     }
 
     // MARK: Offer and route

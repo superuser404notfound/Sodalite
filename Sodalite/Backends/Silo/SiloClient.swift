@@ -95,7 +95,9 @@ final class SiloClient: BackendConnection {
     let deviceID: String
 
     var baseURL: URL? {
-        didSet { identityMoved() }
+        // The route probe writes the address it settled on, often the one already set. That is no
+        // new session, and a refresh in flight must not be dropped for it.
+        didSet { if baseURL != oldValue { identityMoved() } }
     }
     var accessToken: String? {
         didSet {
@@ -151,6 +153,9 @@ final class SiloClient: BackendConnection {
     var onAccountSessionEnded: (() -> Void)?
 
     private let refresher = SiloTokenRefresher()
+    /// Set on a report snapshot only: the account token its live client holds now, while that is
+    /// still the session the snapshot was taken from.
+    private var currentAccountToken: (@MainActor () -> String?)?
 
     init(httpClient: HTTPClientProtocol = HTTPClient(), deviceID: String = JellyfinClient.getOrCreateDeviceID()) {
         self.httpClient = httpClient
@@ -184,6 +189,32 @@ final class SiloClient: BackendConnection {
         profileID = credentials.profileID
         profileToken = credentials.profileToken
         refreshToken = credentials.refreshToken
+    }
+
+    /// A client for reports that keeps this session's address, account token and profile, so a
+    /// report that goes out after a server or profile switch still lands in the session it started
+    /// under (the LTM-201 rule, as `snapshotPlaybackService` does for Jellyfin). Silo refreshes one
+    /// account token in place, so while only a refresh moved this client the snapshot sends the
+    /// renewed token. It holds no refresh token: two clients renewing one pair would spend it twice.
+    func reportSnapshot() -> SiloClient {
+        let snapshot = SiloClient(httpClient: httpClient, deviceID: deviceID)
+        snapshot.onAccessTokenSet = onAccessTokenSet
+        if let verified = verifiedBaseURL {
+            snapshot.baseURL = verified
+        } else {
+            // Not proved yet: it waits at this session's gate, and only for this address.
+            snapshot.baseURL = baseURL
+            snapshot.routeGate = routeGate
+        }
+        snapshot.accessToken = accessToken
+        snapshot.profileID = profileID
+        snapshot.profileToken = profileToken
+        let epoch = identityEpoch
+        snapshot.currentAccountToken = { [weak self] in
+            guard let self, self.identityEpoch == epoch else { return nil }
+            return self.accessToken
+        }
+        return snapshot
     }
 
     // MARK: Sending
@@ -263,6 +294,7 @@ final class SiloClient: BackendConnection {
         -> (data: Data, response: HTTPURLResponse, sentToken: String?, epoch: UInt64)
     {
         let base = try await admittedBaseURL()
+        if let renewed = currentAccountToken?(), renewed != accessToken { accessToken = renewed }
         let epoch = identityEpoch
         var headers = SiloDeviceHeaders.headers(deviceID: deviceID)
         headers["Accept"] = "application/json"

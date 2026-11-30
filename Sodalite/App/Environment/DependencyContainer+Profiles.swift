@@ -169,10 +169,25 @@ extension DependencyContainer {
             try await $0.auth.revokeCurrentSession()
         }
     ) async throws -> SignOutEverywhereOutcome {
-        let backend = makeSignInBackend(for: server, token: user.token)
+        // A Silo profile revokes the account's login session. Its access token lives 8 h, so the
+        // backend carries the refresh token too: a stale token renews and the logout goes out,
+        // instead of its 401 reading as "already revoked" (final review F1).
+        let backend = user.isAccountProfile
+            ? makeAccountBackend(for: server, user: user)
+            : makeSignInBackend(for: server, token: user.token)
+        let accountCanRenew = !user.isAccountProfile
+            || accountCredentials(for: server, userID: user.id)?.refreshToken != nil
+        let endsActiveAccount = user.isAccountProfile && activeServer?.id == server.id
+            && listRememberedUsers(serverID: server.id).contains { $0.isAccountProfile && $0.id == activeUserID }
         do {
             try await revoke(backend)
         } catch APIError.unauthorized {
+            // Without a refresh token a Silo 401 only says the access token expired; the login
+            // session may still be alive on the server, so nothing counts as revoked.
+            guard accountCanRenew else {
+                sessionNote("\(server.name) refused the expired token of \(user.name) and there is no refresh token to renew it; nothing removed.")
+                throw APIError.unauthorized(message: nil)
+            }
             // Only this server's 401 means the token is already gone; from anybody else it means
             // nothing was revoked, and removing the profile would leave a live token behind
             // (audit review R-ROUTE-4).
@@ -188,10 +203,9 @@ extension DependencyContainer {
 
         // A Silo profile's token is the account's: revoking it signed out every profile of it.
         if user.isAccountProfile {
-            let endsActive = activeServer?.id == server.id
-                && listRememberedUsers(serverID: server.id).contains { $0.isAccountProfile && $0.id == activeUserID }
+            // Read before the revoke: a refused refresh on the way ends the session by itself.
             endAccountSession(serverID: server.id, refused: false)
-            return endsActive ? .endedActiveSession : .forgotten
+            return endsActiveAccount ? .endedActiveSession : .forgotten
         }
 
         if isActiveProfile(ProfileRef(serverID: server.id, userID: user.id)) {
