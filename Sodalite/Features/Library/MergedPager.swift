@@ -132,28 +132,44 @@ extension MergedPager {
         }
     }
 
-    /// A server without offsets is asked for the page after the cursor its last page handed out.
-    /// The pager only counts, so a start past 0 means "the next page", and a page that named no
+    /// A server without offsets is asked by cursor. Each page that lands records the cursor of the
+    /// start right after it, so a start answers the same page however often it is asked (a retry,
+    /// a reload). A start no landed page led to is refused rather than guessed: two pages asked at
+    /// once would otherwise both follow the newest cursor (final review F7). A page that named no
     /// cursor was the last one.
     private static func cursorSource(_ source: HomeSource, query: MediaQuery) -> Source {
-        let next = CursorCarry()
+        let carry = CursorCarry()
         return Source(serverID: source.serverID, isActive: source.isActive) { start, limit in
             var request = query
             if start == 0 {
                 request.page = .cursor(nil, limit: limit)
-            } else if let cursor = next.value {
+            } else if let cursor = carry.cursors[start] {
                 request.page = .cursor(cursor, limit: limit)
-            } else {
+            } else if carry.ends.contains(start) {
                 return Page(items: [], total: nil)
+            } else {
+                throw CursorCarry.UnknownStart(start: start)
             }
             let page = try await source.libraryService.getItems(userID: source.userID, query: request)
-            next.value = page.nextCursor
+            let after = start + page.items.count
+            if let next = page.nextCursor, !page.items.isEmpty {
+                carry.cursors[after] = next
+            } else {
+                carry.ends.insert(after)
+            }
             return page
         }
     }
 
     @MainActor
     private final class CursorCarry {
-        var value: String?
+        /// The cursor that answers each start past 0.
+        var cursors: [Int: String] = [:]
+        /// Starts past the last page.
+        var ends = Set<Int>()
+
+        struct UnknownStart: Error {
+            let start: Int
+        }
     }
 }

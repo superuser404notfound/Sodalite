@@ -115,6 +115,52 @@ struct CursorPagingTests {
         #expect(pager.failedServerIDs.isEmpty)
     }
 
+    /// The first page answers slowly, so a second request can arrive before its cursor did.
+    final class SlowFirstPage: LibraryBackend, @unchecked Sendable {
+        let inner = CursorLibrary()
+        var pagesByOffset: Bool { false }
+        func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
+            if case .cursor(nil, _) = query.page { try await Task.sleep(for: .milliseconds(300)) }
+            return try await inner.getItems(userID: userID, query: query)
+        }
+        func getLibraries(userID: String) async throws -> [MediaLibrary] { [] }
+        func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { [] }
+        func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
+        func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
+        func getGenres(userID: String) async throws -> [NamedItem] { [] }
+    }
+
+    private func cursorFetch(_ library: LibraryBackend) throws -> MergedPager.Fetch {
+        let source = HomeSource(serverID: "silo", serverName: "Silo", userID: "u", libraryService: library, isActive: true)
+        return try #require(MergedPager.sources(from: [source], query: gridQuery).first).fetch
+    }
+
+    /// A start asked twice (a retry, a reload) answers the same page both times (final review F7).
+    @Test func cursorSourceAnswersARepeatedStartWithTheSamePage() async throws {
+        let library = CursorLibrary()
+        let fetch = try cursorFetch(library)
+        _ = try await fetch(0, 2)
+        let first = try await fetch(2, 2)
+        let again = try await fetch(2, 2)
+        #expect(first.items.map(\.id) == ["c", "d"])
+        #expect(again.items.map(\.id) == ["c", "d"])
+        #expect(library.requests == [.cursor(nil, limit: 2), .cursor("p2", limit: 2), .cursor("p2", limit: 2)])
+        _ = try await fetch(4, 2)
+        #expect(try await fetch(5, 2).items.isEmpty, "past the last page")
+    }
+
+    /// A start no landed page led to is refused, not answered with whatever cursor came last or
+    /// with an empty page that reads as the end.
+    @Test func cursorSourceRefusesAStartAskedBeforeItsCursorArrived() async throws {
+        let library = SlowFirstPage()
+        let fetch = try cursorFetch(library)
+        async let first = fetch(0, 2)
+        try await Task.sleep(for: .milliseconds(50))
+        await #expect(throws: (any Error).self) { try await fetch(2, 2) }
+        #expect(try await first.items.map(\.id) == ["a", "b"])
+        #expect(library.inner.requests == [.cursor(nil, limit: 2)])
+    }
+
     @Test func jellyfinGridStillUsesSparseMode() {
         for kind in [ServerKind.jellyfin, .emby] {
             let caps = JellyfinCapabilities.for(kind)
