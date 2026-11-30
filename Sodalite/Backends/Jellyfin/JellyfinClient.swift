@@ -138,7 +138,9 @@ final class JellyfinClient {
         ]
     }
 
-    private static func getOrCreateDeviceID() -> String {
+    /// The per-install id. Silo sends the same one as `X-Silo-Device-Id`, so one box is one
+    /// device to every server it talks to.
+    static func getOrCreateDeviceID() -> String {
         let key = "Sodalite_DeviceID"
         if let existing = UserDefaults.standard.string(forKey: key) {
             return existing

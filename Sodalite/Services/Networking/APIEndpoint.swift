@@ -10,6 +10,13 @@ protocol APIEndpoint: Sendable {
     var percentEncodedPath: String? { get }
     /// Per-endpoint timeout override; nil = HTTPClient default (30s). Raise for fire-and-forget writes surviving a slow CDN hiccup.
     var timeoutInterval: TimeInterval? { get }
+    /// A body already encoded as JSON, sent instead of `body`. Silo writes its members in
+    /// snake_case, which the shared encoder does not.
+    var encodedBody: Data? { get }
+    /// Hands a 4xx or 5xx back as data instead of throwing, for a client that reads the error
+    /// document itself (Silo's Problem Details: a 401 says whether a refresh will help). Logging
+    /// and the not-served signal stay the same.
+    var returnsErrorResponses: Bool { get }
 }
 
 extension APIEndpoint {
@@ -18,4 +25,6 @@ extension APIEndpoint {
     var body: (any Encodable & Sendable)? { nil }
     var requiresAuth: Bool { true }
     var timeoutInterval: TimeInterval? { nil }
+    var encodedBody: Data? { nil }
+    var returnsErrorResponses: Bool { false }
 }

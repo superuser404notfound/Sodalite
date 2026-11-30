@@ -212,6 +212,7 @@ final class HTTPClient: HTTPClientProtocol, @unchecked Sendable {
                     )
                 )
             }
+            if endpoint.returnsErrorResponses { return (data, httpResponse) }
             if httpResponse.statusCode == 401 {
                 throw APIError.unauthorized(message: APIError.extractErrorMessage(from: data))
             }
@@ -279,7 +280,10 @@ final class HTTPClient: HTTPClientProtocol, @unchecked Sendable {
             request.setValue(value, forHTTPHeaderField: key)
         }
 
-        if let body = endpoint.body {
+        if let encoded = endpoint.encodedBody {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = encoded
+        } else if let body = endpoint.body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try encoder.encode(AnyEncodable(body))
         }
