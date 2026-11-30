@@ -983,6 +983,9 @@ final class PlayerViewModel {
     @ObservationIgnored var recoversLostSession = false
     /// The viewer was paused when the server lost the session: the reopened one pauses on its first frame.
     @ObservationIgnored var pausesAfterReopen = false
+    /// Recoveries of a lost session for the item playing now, and for this player as a whole.
+    @ObservationIgnored var lostRecoveriesThisItem = 0
+    @ObservationIgnored var lostRecoveriesThisLaunch = 0
     /// The route's stream when its zero is not the item's (a copy remux started at a resume point).
     /// The clock, the reports and every seek go through it, so the rest of the player stays in item time.
     @ObservationIgnored var streamTimeline: StreamTimeline?
@@ -3367,6 +3370,16 @@ final class PlayerViewModel {
         }
     }
 
+    /// AVKit's and the remote's skip by a fixed interval, through the item-time seek, so a skip past a
+    /// remux's start or past what it has produced reopens like any other seek.
+    func skip(by seconds: Double) async {
+        guard !isLiveSession else {
+            await player.seek(to: max(0, player.currentTime + seconds))
+            return
+        }
+        await seekItem(to: max(0, playbackTime + seconds))
+    }
+
     /// Seek to a chapter start. Index is into the sorted `chapters`; out-of-range no-ops.
     func selectChapter(at index: Int) {
         guard chapters.indices.contains(index) else { return }
@@ -4701,7 +4714,7 @@ final class PlayerViewModel {
     /// seek `sourceTime` still names the frame the viewer is looking at.
     var activeChapterIndex: Int? {
         guard !chapters.isEmpty else { return nil }
-        let nowSeconds = player.sourceTime
+        let nowSeconds = itemSourceTime
         var idx = 0
         for (i, chapter) in chapters.enumerated() {
             if chapter.start.inSeconds <= nowSeconds + 0.001 { idx = i } else { break }

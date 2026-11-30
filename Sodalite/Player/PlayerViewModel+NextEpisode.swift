@@ -118,7 +118,7 @@ extension PlayerViewModel {
         guard !hasWarmedSuccessor, !isLiveSession, let next = nextEpisode else { return }
         guard NextEpisodePolicy.shouldWarmSuccessor(
             outroStartSeconds: outroSegment?.startSeconds,
-            sourceTime: player.sourceTime,
+            sourceTime: itemSourceTime,
             remainingSeconds: remainingSeconds
         ) else { return }
         hasWarmedSuccessor = true
@@ -279,6 +279,7 @@ extension PlayerViewModel {
         recoversLostSession = false
         pausesAfterReopen = false
         guard case .itemSwitch(let newItem) = scope else { return }
+        lostRecoveriesThisItem = 0
 
         item = newItem
         localDownload = downloadStore?.completedItem(newItem.id)

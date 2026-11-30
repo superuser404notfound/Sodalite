@@ -27,8 +27,7 @@ extension PlayerHostController: AVPlayerViewControllerDelegate {
         LogTap.shared.note("[NowPlaying] delegate skipToNextItem fired (+10s)")
         Task { @MainActor [weak self] in
             guard let self else { return }
-            let target = self.viewModel.player.currentTime + 10
-            await self.viewModel.player.seek(to: target)
+            await self.viewModel.skip(by: 10)
         }
     }
 
@@ -36,8 +35,7 @@ extension PlayerHostController: AVPlayerViewControllerDelegate {
         LogTap.shared.note("[NowPlaying] delegate skipToPreviousItem fired (-10s)")
         Task { @MainActor [weak self] in
             guard let self else { return }
-            let target = max(0, self.viewModel.player.currentTime - 10)
-            await self.viewModel.player.seek(to: target)
+            await self.viewModel.skip(by: -10)
         }
     }
 

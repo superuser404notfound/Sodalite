@@ -77,6 +77,8 @@ struct PlayerSessionStateTests {
         vm.routeSubtitleMethod = .transcode
         vm.recoversLostSession = true
         vm.pausesAfterReopen = true
+        vm.lostRecoveriesThisItem = 1
+        vm.lostRecoveriesThisLaunch = 2
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
 
@@ -117,6 +119,8 @@ struct PlayerSessionStateTests {
         #expect(vm.routeSubtitleMethod == nil)
         #expect(!vm.recoversLostSession)
         #expect(!vm.pausesAfterReopen)
+        #expect(vm.lostRecoveriesThisItem == 0)
+        #expect(vm.lostRecoveriesThisLaunch == 2, "the launch's budget outlives an item switch")
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.

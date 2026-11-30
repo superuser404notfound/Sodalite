@@ -882,6 +882,75 @@ struct SessionOpeningPlayerTests {
         vm.stopPlayback()
     }
 
+    /// N-7: the credits, the successor warm and the chapter readers outside the clock sink read item
+    /// time too. With the engine at stream 0 under an origin of 1800 s, the playhead is item 1800 s.
+    @Test func remuxMarkerAndChapterReadersUseItemTime() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        vm.hasStartedPlaying = true
+        vm.outroSegment = .seconds(1750)..<(.seconds(1900))
+        vm.chapters = [Chapter(start: .zero), Chapter(start: .seconds(1000)), Chapter(start: .seconds(2000))]
+        vm.nextEpisode = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"ep-2","Name":"Next","Type":"Episode"}"#.utf8))
+        #expect(!vm.hasReachedEndOfContent)
+        #expect(vm.activeChapterIndex == 0)
+
+        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
+        #expect(vm.itemSourceTime == 1800 + vm.player.sourceTime)
+        #expect(vm.hasReachedEndOfContent, "item 1800 s is past the credits at 1750 s")
+        #expect(vm.activeChapterIndex == 1)
+        vm.warmSuccessorIfDue(remainingSeconds: 3600)
+        #expect(vm.hasWarmedSuccessor, "inside the warm lead before the credits")
+        vm.stopPlayback()
+    }
+
+    /// The AVKit and remote ±10 s skip goes through the item-time seek: a skip back past the
+    /// remux's start reopens there instead of clamping at the stream's zero.
+    @Test func remuxSkipBackPastTheOriginReopens() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try makeViewModel(backend)
+        await vm.startPlayback()
+        vm.clearError()
+        vm.streamTimeline = StreamTimeline(origin: .seconds(1800), isGrowing: true, itemDuration: .seconds(5400))
+        vm.applyClockTick(streamTime: 5)
+        await vm.skip(by: -10)
+        await waitFor { backend.opens.count == 2 }
+        #expect(backend.opens.last?.startPosition == .seconds(1795))
+        vm.stopPlayback()
+    }
+
+    /// N-10: one recovery per item, three per launch. Past that the player leaves.
+    @Test func lostSessionRecoveriesAreCapped() async throws {
+        let backend = SessionLedgerBackend()
+        let vm = try await playingViewModel(backend)
+        var closedWith: String?
+        vm.onServerEndedPlayback = { closedWith = $0 }
+        backend.progressError = .lost
+
+        await vm.reportProgress()
+        await waitFor { backend.opens.count == 2 }
+        #expect(closedWith == nil)
+        vm.clearError()
+        vm.hasReportedStart = true
+        vm.playbackTime = 1300
+        vm.isPlaying = true
+        await vm.reportProgress()
+        #expect(closedWith == PlayerViewModel.serverEndedDefaultNotice, "the second loss on one item leaves")
+        #expect(backend.opens.count == 2)
+
+        let other = SessionLedgerBackend()
+        let next = try await playingViewModel(other)
+        var nextClosed: String?
+        next.onServerEndedPlayback = { nextClosed = $0 }
+        next.lostRecoveriesThisLaunch = PlayerViewModel.lostRecoveriesPerLaunch
+        other.progressError = .lost
+        await next.reportProgress()
+        #expect(nextClosed == PlayerViewModel.serverEndedDefaultNotice, "the launch's budget is spent")
+        #expect(other.opens.count == 1)
+    }
+
     /// I-4: a copy remux started at the resume point. The engine starts at the plan's player start,
     /// and a seek before the stream's start, or past what it has produced, opens a new stream there.
     @Test func remuxStartedMidFileSeeksThroughItsTimeline() async throws {

@@ -48,7 +48,7 @@ extension PlayerViewModel {
         guard !isLiveSession, hasStartedPlaying else { return false }
         return NextEpisodePolicy.isInsideTriggerWindow(
             outroStartSeconds: outroSegment?.startSeconds,
-            sourceTime: player.sourceTime,
+            sourceTime: itemSourceTime,
             remainingSeconds: effectiveDuration > 0 ? effectiveDuration - playbackTime : .infinity
         )
     }
@@ -140,6 +140,14 @@ extension PlayerViewModel {
         }
         switch ended {
         case .lost:
+            // Capped: a server that keeps forgetting sessions would otherwise get a fresh one forever.
+            guard lostRecoveriesThisItem < Self.lostRecoveriesPerItem,
+                  lostRecoveriesThisLaunch < Self.lostRecoveriesPerLaunch else {
+                leavePlayback(notice: Self.serverEndedDefaultNotice)
+                return
+            }
+            lostRecoveriesThisItem += 1
+            lostRecoveriesThisLaunch += 1
             LogTap.shared.note("[Session] the server lost the session at \(String(format: "%.1f", playbackTime))s, "
                                + "starting a new one there")
             let wasPlaying = isPlaying
@@ -156,6 +164,10 @@ extension PlayerViewModel {
             leavePlayback(notice: trimmed.isEmpty ? Self.serverEndedDefaultNotice : trimmed)
         }
     }
+
+    /// One recovery per item, three per player launch; past that the player leaves.
+    static let lostRecoveriesPerItem = 1
+    static let lostRecoveriesPerLaunch = 3
 
     static var serverEndedDefaultNotice: String {
         String(localized: "player.notice.serverEnded", defaultValue: "The server ended playback.")
