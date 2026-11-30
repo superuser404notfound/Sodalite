@@ -385,6 +385,10 @@ final class ImageCache: @unchecked Sendable {
 
 /// Where signed artwork lives, so the cache can key it by path. Filled by `SiloArtworkResolver`
 /// as it resolves links, which always happens before a view asks the cache for one.
+///
+/// Registered narrowly, never a whole host: Silo and Jellyfin can share one reverse proxy
+/// (`/silo` and `/jellyfin` on one name), and a Jellyfin image's query names its size and version,
+/// so it must stay in that image's key (final review F6).
 nonisolated enum ImageCacheKey {
     private struct Place: Hashable {
         let origin: String
@@ -393,27 +397,29 @@ nonisolated enum ImageCacheKey {
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var places = Set<Place>()
+    /// Signed links outside Silo's API (a presigned bucket, a CDN), one entry per object path.
+    nonisolated(unsafe) private static var objects = Set<String>()
 
-    /// A link on the server's own address counts only under its `/api/` path, so an image of the
-    /// same server's Jellyfin layer (`/Items/...?tag=&maxWidth=`) keeps its query in the key. A link
-    /// elsewhere (a presigned bucket, a CDN) counts for its whole host.
+    /// A link under Silo's API (`…/api/v2/artwork/…`, on the server's address or a proxy in front of
+    /// it) registers that API's path, so every signed route of it counts. Jellyfin has no `/api/v2`.
+    /// Any other link counts for its own path only.
     static func registerSignedArtwork(_ url: URL, serverBase: URL?) {
         guard let origin = origin(of: url) else { return }
-        let prefix: String
-        if let serverBase, Self.origin(of: serverBase) == origin {
-            prefix = serverBase.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                .split(separator: "/").reduce("") { $0 + "/" + $1 } + "/api/"
-        } else {
-            prefix = "/"
+        let path = url.path
+        if let api = path.range(of: "/api/v2/") {
+            let place = Place(origin: origin, pathPrefix: String(path[..<api.upperBound]))
+            _ = lock.withLock { places.insert(place) }
+        } else if url.query != nil {
+            _ = lock.withLock { objects.insert(origin + path) }
         }
-        let place = Place(origin: origin, pathPrefix: prefix)
-        _ = lock.withLock { places.insert(place) }
     }
 
     static func isSignedArtwork(_ url: URL) -> Bool {
         guard let origin = origin(of: url) else { return false }
         let path = url.path.isEmpty ? "/" : url.path
-        return lock.withLock { places.contains { $0.origin == origin && path.hasPrefix($0.pathPrefix) } }
+        return lock.withLock {
+            objects.contains(origin + path) || places.contains { $0.origin == origin && path.hasPrefix($0.pathPrefix) }
+        }
     }
 
     private static func origin(of url: URL) -> String? {

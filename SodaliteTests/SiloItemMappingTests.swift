@@ -270,6 +270,27 @@ struct SiloItemMappingTests {
         #expect(ImageFetch.signedCachedData(for: bigger, in: cache) == nil)
     }
 
+    /// Silo behind a reverse proxy that also serves Jellyfin: the Silo poster is keyed by path,
+    /// every Jellyfin image on that host keeps its query (final review F6).
+    @Test func sharedProxyHostKeepsJellyfinImageKeys() {
+        let base = URL(string: "http://10.0.0.5:8080")!
+        let poster = SiloArtworkResolver.resolve(Self.url("https://shared-proxy.example.com/silo/api/v2/artwork/p/w500.ab.webp?st=one"), base: base)!
+        let resigned = URL(string: "https://shared-proxy.example.com/silo/api/v2/artwork/p/w500.ab.webp?st=two")!
+        #expect(ImageCache.key(for: poster) == ImageCache.key(for: resigned))
+        #expect(ImageCache.key(for: poster) == URL(string: "https://shared-proxy.example.com/silo/api/v2/artwork/p/w500.ab.webp"))
+
+        let small = URL(string: "https://shared-proxy.example.com/jellyfin/Items/X/Images/Primary?tag=T&maxWidth=300")!
+        let large = URL(string: "https://shared-proxy.example.com/jellyfin/Items/X/Images/Primary?tag=T&maxWidth=1200")!
+        #expect(ImageCache.key(for: small) == small)
+        #expect(ImageCache.key(for: large) == large)
+
+        // A presigned object on the same host counts for its own path only.
+        let object = SiloArtworkResolver.resolve(Self.url("https://shared-proxy.example.com/bucket/abc.webp?X-Amz-Signature=1"), base: base)!
+        #expect(ImageCache.key(for: object) == URL(string: "https://shared-proxy.example.com/bucket/abc.webp"))
+        let neighbour = URL(string: "https://shared-proxy.example.com/bucket/other.webp?maxWidth=300")!
+        #expect(ImageCache.key(for: neighbour) == neighbour)
+    }
+
     @Test func imageCacheKeysSiloArtworkByPath() {
         let base = URL(string: "https://silo-cache.example.com")!
         let morning = SiloArtworkResolver.resolve(Self.url("/api/v2/artwork/posters/w500.cafe.webp?st=one"), base: base)!
