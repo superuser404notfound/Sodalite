@@ -54,14 +54,6 @@ A movie that belongs to a Silo box set links to it from its page. Sodalite can a
 box set and list its films, but nothing leads there yet. Silo's library grids never show box sets,
 and Jellyfin's movie pages have no such link either, so it needs a small piece of new UI.
 
-### Subtitles on a Silo stream that starts mid-file
-
-Subtitle files and the lock screen's elapsed time follow the film's own clock when Silo repackages
-a title and starts the stream in the middle. The player already maps its bar, labels and reports to
-the film's time; the subtitle cues and Now Playing still run on the stream's own clock, so a
-subtitle file can sit off by the start point. The fix belongs in AetherEngine, which should take
-that start point when it loads the stream.
-
 ## Considering
 
 ### A Home that keeps up on its own ([#117](https://github.com/superuser404notfound/Sodalite/issues/117))
