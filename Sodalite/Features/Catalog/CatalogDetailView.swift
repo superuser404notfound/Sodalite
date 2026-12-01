@@ -340,6 +340,12 @@ struct CatalogDetailView: View {
             .focusSuppressed(overviewHasFocus && openRequests.isEmpty)
         }
 
+        if dependencies.trakt.isConnected, let watchlistTarget {
+            TraktWatchlistButton(target: watchlistTarget)
+                .frame(maxWidth: isPhonePortrait ? .infinity : nil)
+                .focusSuppressed(overviewHasFocus)
+        }
+
         // Only offered while a request is actually open. Jellyseerr never revisits a request once it stops moving (its availability sync looks at available titles only), so a title pulled out of Sonarr elsewhere keeps reporting a pipeline state with no way to clear it from here.
         if !openRequests.isEmpty {
             GlassActionButton(
@@ -617,6 +623,18 @@ struct CatalogDetailView: View {
 
     private var displayYear: String? {
         movieDetail?.displayYear ?? tvDetail?.displayYear ?? media.displayYear
+    }
+
+    /// Nil until the detail has loaded, so the button never sends a title without its IMDb and TVDB ids.
+    private var watchlistTarget: TraktWatchlistTarget? {
+        guard movieDetail != nil || tvDetail != nil else { return nil }
+        return TraktWatchlistTarget(
+            seerrType: media.mediaType,
+            tmdbID: media.id,
+            externalIDs: movieDetail?.externalIds ?? tvDetail?.externalIds,
+            title: displayTitle,
+            year: displayYear.flatMap(Int.init)
+        )
     }
 
     private var overview: String? {

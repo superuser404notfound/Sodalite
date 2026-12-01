@@ -79683,6 +79683,328 @@
         }
       }
     },
+    "changelog.1_2_0.seerrWatchlist.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titul, který lze jen vyžádat přes Seerr, má nyní také tlačítko Watchlist, pokud je Trakt připojen. Film a seriál se stejným číslem TMDB se už nepočítají jako jedna položka."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel, du kun kan anmode om via Seerr, har nu også Watchlist-knappen, så længe Trakt er forbundet. En film og en serie med samme TMDB-nummer tæller ikke længere som én post."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch ein Titel, den du nur über Seerr anfragen kannst, hat jetzt den Watchlist-Knopf, solange Trakt verbunden ist. Ein Film und eine Serie mit derselben TMDB-Nummer zählen nicht mehr als ein Eintrag."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας τίτλος που μπορείτε μόνο να ζητήσετε μέσω Seerr έχει τώρα κι αυτός το κουμπί Watchlist, όσο το Trakt είναι συνδεδεμένο. Μια ταινία και μια σειρά με τον ίδιο αριθμό TMDB δεν μετρούν πια ως μία καταχώριση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title you can only request through Seerr now has the Watchlist button too, as long as Trakt is connected. A movie and a show with the same TMDB number no longer count as one watchlist entry."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un título que solo puedes solicitar a través de Seerr ahora también tiene el botón de Watchlist, mientras Trakt esté conectado. Una película y una serie con el mismo número de TMDB ya no cuentan como una sola entrada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimikkeellä, jota voit vain pyytää Seerrin kautta, on nyt myös Watchlist-painike, kun Trakt on yhdistetty. Elokuva ja sarja, joilla on sama TMDB-numero, eivät enää ole sama listan kohde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titre que vous pouvez seulement demander via Seerr a désormais aussi le bouton Watchlist, tant que Trakt est connecté. Un film et une série avec le même numéro TMDB ne comptent plus comme une seule entrée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naslov koji možete samo zatražiti putem Seerra sada također ima gumb Watchlist dok je Trakt povezan. Film i serija s istim TMDB brojem više se ne broje kao jedan unos."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy cím, amelyet csak a Seerren keresztül kérhetsz, most szintén megkapja a Watchlist gombot, amíg a Trakt csatlakoztatva van. Egy film és egy sorozat azonos TMDB-számmal már nem számít egy bejegyzésnek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche un titolo che puoi solo richiedere tramite Seerr ora ha il pulsante Watchlist, finché Trakt è collegato. Un film e una serie con lo stesso numero TMDB non contano più come un'unica voce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerrでリクエストするしかないタイトルにも、Traktに接続している間はウォッチリストボタンが表示されます。同じTMDB番号の映画と番組が、ひとつの項目として扱われることはなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerr로만 요청할 수 있는 작품에도 이제 Trakt가 연결되어 있으면 워치리스트 버튼이 표시됩니다. TMDB 번호가 같은 영화와 시리즈는 더 이상 하나의 항목으로 취급되지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tittel du bare kan be om via Seerr, har nå også Watchlist-knappen så lenge Trakt er tilkoblet. En film og en serie med samme TMDB-nummer teller ikke lenger som én oppføring."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een titel die je alleen via Seerr kunt aanvragen, heeft nu ook de Watchlist-knop, zolang Trakt gekoppeld is. Een film en een serie met hetzelfde TMDB-nummer tellen niet meer als één item."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł, o który możesz tylko poprosić przez Seerr, ma teraz także przycisk Watchlist, gdy Trakt jest połączony. Film i serial z tym samym numerem TMDB nie liczą się już jako jedna pozycja."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que você só pode pedir pelo Seerr agora também tem o botão Watchlist, enquanto o Trakt estiver conectado. Um filme e uma série com o mesmo número do TMDB não contam mais como um único item."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que só pode pedir através do Seerr passa a ter também o botão Watchlist, enquanto o Trakt estiver ligado. Um filme e uma série com o mesmo número do TMDB já não contam como uma única entrada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titlu pe care îl poți doar solicita prin Seerr are acum și butonul Watchlist, cât timp Trakt este conectat. Un film și un serial cu același număr TMDB nu mai contează ca o singură intrare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У тайтла, который можно только запросить через Seerr, теперь тоже есть кнопка Watchlist, пока Trakt подключён. Фильм и сериал с одинаковым номером TMDB больше не считаются одной записью."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titul, ktorý môžete iba vyžiadať cez Seerr, má teraz tiež tlačidlo Watchlist, kým je Trakt pripojený. Film a seriál s rovnakým číslom TMDB sa už nepočítajú ako jedna položka."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel som du bara kan begära via Seerr har nu också Watchlist-knappen, så länge Trakt är anslutet. En film och en serie med samma TMDB-nummer räknas inte längre som en post."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca Seerr üzerinden isteyebildiğin bir yapımda da artık Trakt bağlı olduğu sürece Watchlist düğmesi var. Aynı TMDB numarasına sahip bir film ve bir dizi artık tek bir kayıt sayılmıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тайтл, який можна лише запросити через Seerr, тепер теж має кнопку Watchlist, поки Trakt підключено. Фільм і серіал з однаковим номером TMDB більше не вважаються одним записом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能通过 Seerr 请求的影片现在也有待看清单按钮，前提是已连接 Trakt。TMDB 编号相同的电影和剧集不再被算作同一条目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能透過 Seerr 請求的影片現在也有待看清單按鈕，前提是已連接 Trakt。TMDB 編號相同的電影和影集不再被算作同一筆項目。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.seerrWatchlist.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt watchlist na stránkách Seerr"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-watchlist på Seerr-sider"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-Watchlist auf Seerr-Seiten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λίστα παρακολούθησης Trakt στις σελίδες Seerr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt watchlist on Seerr pages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista de Trakt en las páginas de Seerr"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-katselulista Seerr-sivuilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist Trakt sur les pages Seerr"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt watchlist na Seerr stranicama"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt watchlist a Seerr oldalakon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist di Trakt nelle pagine Seerr"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SeerrページでTraktウォッチリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerr 페이지에서 Trakt 워치리스트"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-watchlist på Seerr-sider"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-watchlist op Seerr-pagina's"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista Trakt na stronach Seerr"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist do Trakt nas páginas do Seerr"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist do Trakt nas páginas do Seerr"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist Trakt pe paginile Seerr"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список Trakt на страницах Seerr"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt watchlist na stránkach Seerr"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trakt-watchlist på Seerr-sidor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerr sayfalarında Trakt izleme listesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список Trakt на сторінках Seerr"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerr 页面上的 Trakt 待看清单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seerr 頁面上的 Trakt 待看清單"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.showAll.body" : {
       "extractionState" : "manual",
       "localizations" : {

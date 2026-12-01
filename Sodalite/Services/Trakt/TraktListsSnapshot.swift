@@ -9,6 +9,10 @@ nonisolated struct TraktListItem: Codable, Sendable, Hashable, Identifiable {
     let year: Int?
     let posterURL: URL?
 
+    func matches(_ other: TraktIDs, kind: Kind) -> Bool {
+        self.kind == kind && !Set(TraktKey.keys(other)).isDisjoint(with: TraktKey.keys(ids))
+    }
+
     var id: String { "\(kind.rawValue)-\(TraktKey.keys(ids).first ?? title ?? "?")" }
 
     init(kind: Kind, ids: TraktIDs, title: String?, year: Int?, posterURL: URL?) {
@@ -47,9 +51,10 @@ nonisolated struct TraktListsSnapshot: Codable, Sendable, Equatable {
     var watchlist: [TraktListItem] = []
     var lists: [List] = []
 
-    func isOnWatchlist(_ ids: TraktIDs) -> Bool {
-        let keys = Set(TraktKey.keys(ids))
-        return watchlist.contains { !keys.isDisjoint(with: TraktKey.keys($0.ids)) }
+    /// TMDB numbers movies and shows separately (movie 1399 is not Game of Thrones), so an entry
+    /// only counts when its kind matches too.
+    func isOnWatchlist(_ ids: TraktIDs, kind: TraktListItem.Kind) -> Bool {
+        watchlist.contains { $0.matches(ids, kind: kind) }
     }
 }
 
