@@ -170,6 +170,12 @@ enum Changelog {
                     "changelog.1_2_0.duoTabBar.body",
                     icon: "iphone"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.ipadSidebar.title",
+                    "changelog.1_2_0.ipadSidebar.body",
+                    icon: "sidebar.left"
+                ),
             ]
         ),
         // MARK: 1.1.1

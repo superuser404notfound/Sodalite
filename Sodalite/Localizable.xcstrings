@@ -78717,6 +78717,328 @@
         }
       }
     },
+    "changelog.1_2_0.ipadSidebar.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na iPadu s otevřeným postranním panelem už stránky filmů, seriálů, kolekcí a playlistů nezačínají pod ním. Název a tlačítka jsou teď vedle něj."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På iPad med sidebjælken åben starter film-, serie-, samlings- og playlistesider ikke længere under den. Titel og knapper står nu ved siden af."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPad mit offener Seitenleiste beginnen Film-, Serien-, Sammlungs- und Playlist-Seiten nicht mehr darunter. Titel und Knöpfe stehen jetzt daneben."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο iPad με ανοιχτή την πλαϊνή στήλη, οι σελίδες ταινιών, σειρών, συλλογών και λιστών αναπαραγωγής δεν ξεκινούν πια κάτω από αυτήν. Ο τίτλος και τα κουμπιά βρίσκονται τώρα δίπλα της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPad with the sidebar open, movie, show, collection and playlist pages no longer start underneath it. Their title and buttons now sit next to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el iPad con la barra lateral abierta, las páginas de películas, series, colecciones y listas ya no empiezan debajo de ella. El título y los botones quedan ahora a su lado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPadilla, kun sivupalkki on auki, elokuvien, sarjojen, kokoelmien ja soittolistojen sivut eivät enää ala sen alta. Otsikko ja painikkeet ovat nyt sen vieressä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPad avec la barre latérale ouverte, les pages de films, séries, collections et listes de lecture ne commencent plus en dessous. Le titre et les boutons se placent désormais à côté."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na iPadu s otvorenom bočnom trakom stranice filmova, serija, kolekcija i popisa za reprodukciju više ne počinju ispod nje. Naslov i gumbi sada stoje pokraj nje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPaden nyitott oldalsávval a filmek, sorozatok, gyűjtemények és lejátszási listák oldalai már nem alatta kezdődnek. A cím és a gombok most mellette vannak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su iPad con la barra laterale aperta, le pagine di film, serie, raccolte e playlist non iniziano più sotto di essa. Titolo e pulsanti ora stanno accanto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPadでサイドバーを開いているとき、映画・番組・コレクション・プレイリストのページがサイドバーの下から始まらなくなりました。タイトルとボタンはサイドバーの横に表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad에서 사이드바를 열어 두면 영화, 시리즈, 컬렉션, 재생목록 페이지가 더 이상 사이드바 아래에서 시작하지 않습니다. 제목과 버튼이 이제 사이드바 옆에 표시됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På iPad med sidefeltet åpent starter ikke lenger film-, serie-, samlings- og spillelistesider under det. Tittel og knapper står nå ved siden av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op iPad met de navigatiekolom open beginnen film-, serie-, collectie- en afspeellijstpagina’s er niet meer onder. Titel en knoppen staan er nu naast."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na iPadzie z otwartym paskiem bocznym strony filmów, seriali, kolekcji i playlist nie zaczynają się już pod nim. Tytuł i przyciski są teraz obok niego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e playlists não começam mais embaixo dela. O título e os botões agora ficam ao lado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e listas de reprodução já não começam por baixo dela. O título e os botões ficam agora ao lado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe iPad, cu bara laterală deschisă, paginile de filme, seriale, colecții și playlisturi nu mai încep sub ea. Titlul și butoanele stau acum lângă ea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На iPad с открытой боковой панелью страницы фильмов, сериалов, коллекций и плейлистов больше не начинаются под ней. Название и кнопки теперь находятся рядом."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na iPade s otvoreným bočným panelom sa stránky filmov, seriálov, kolekcií a playlistov už nezačínajú pod ním. Názov a tlačidlá sú teraz vedľa neho."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På iPad med sidofältet öppet börjar film-, serie-, samlings- och spellistesidor inte längre under det. Titel och knappar ligger nu bredvid."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad’de kenar çubuğu açıkken film, dizi, koleksiyon ve oynatma listesi sayfaları artık onun altından başlamıyor. Başlık ve düğmeler artık yanında duruyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На iPad із відкритою бічною панеллю сторінки фільмів, серіалів, колекцій і плейлистів більше не починаються під нею. Назва й кнопки тепер розташовані поруч."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPad 上打开边栏时，电影、剧集、合集和播放列表页面不再从边栏下方开始。标题和按钮现在显示在边栏旁边。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPad 上開啟側邊欄時，電影、節目、合集和播放列表頁面不再從側邊欄下方開始。標題和按鈕現在顯示在側邊欄旁邊。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.ipadSidebar.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stránky s podrobnostmi vedle postranního panelu iPadu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljesider ved siden af iPad-sidebjælken"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detailseiten neben der iPad-Seitenleiste"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σελίδες λεπτομερειών δίπλα στην πλαϊνή στήλη του iPad"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail pages beside the iPad sidebar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas de detalle junto a la barra lateral del iPad"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tietosivut iPadin sivupalkin vieressä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages de détail à côté de la barre latérale de l’iPad"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stranice s detaljima pokraj bočne trake na iPadu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Részletek oldalak az iPad oldalsávja mellett"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagine di dettaglio accanto alla barra laterale dell’iPad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPadのサイドバーの横に詳細ページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 사이드바 옆에 표시되는 상세 페이지"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljsider ved siden av iPad-sidefeltet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detailpagina’s naast de iPad-navigatiekolom"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strony szczegółów obok paska bocznego iPada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas de detalhes ao lado da barra lateral do iPad"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas de detalhe ao lado da barra lateral do iPad"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagini de detalii lângă bara laterală a iPadului"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страницы с подробностями рядом с боковой панелью iPad"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stránky s podrobnosťami vedľa bočného panela iPadu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljsidor bredvid iPad-sidofältet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntı sayfaları iPad kenar çubuğunun yanında"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінки з подробицями поруч із бічною панеллю iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情页显示在 iPad 边栏旁边"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資料頁顯示在 iPad 側邊欄旁"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.largePlaylists.body" : {
       "extractionState" : "manual",
       "localizations" : {
