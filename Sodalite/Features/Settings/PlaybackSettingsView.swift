@@ -48,7 +48,7 @@ struct PlaybackSettingsView: View {
                         icon: "arrow.turn.down.right",
                         title: "settings.playback.fallbackSubtitle",
                         subtitle: "settings.playback.fallbackSubtitle.subtitle",
-                        choices: PlaybackPreferences.fallbackSubtitleLanguageChoices,
+                        choices: PlaybackPreferences.fallbackSubtitleLanguageChoices(excluding: prefs.preferredSubtitleLanguage),
                         selection: Binding(
                             get: { prefs.fallbackSubtitleLanguage },
                             set: { prefs.fallbackSubtitleLanguage = $0 }

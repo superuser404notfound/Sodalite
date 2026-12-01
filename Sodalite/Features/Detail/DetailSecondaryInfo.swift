@@ -56,8 +56,8 @@ func jellyfinCastMembers(
     }
 }
 
-/// The detail pages' action row: one line on regular widths (tvOS, iPad), wrapping lines on compact
-/// ones. Deliberately not a horizontal scroll any more: an action past the right edge is an action
+/// The detail pages' action row. tvOS keeps one line on regular widths; iOS, iPadOS and macOS
+/// always wrap, see `wraps`. Deliberately not a horizontal scroll any more: an action past the right edge is an action
 /// nobody finds, which is exactly how the per-series spoiler button went unnoticed on the iPhone
 /// (Sodalite#50 follow-up). Wrapping also survives the next button, a scroller only hides it.
 struct DetailActionRow<Content: View>: View {

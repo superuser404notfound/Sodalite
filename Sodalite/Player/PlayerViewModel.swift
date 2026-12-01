@@ -3529,8 +3529,9 @@ final class PlayerViewModel {
     }
 
     /// Resolves which subtitle to surface for the active audio language:
-    /// 1. Explicit `preferredSubtitleLanguage` always wins, and without such a track its fallback
-    ///    language (`subtitleLanguageOrder`). Neither found means nothing changes, rule 2 included.
+    /// 1. Explicit `preferredSubtitleLanguage` always wins. Its fallback language takes over when the
+    ///    preferred language has no full track (only forced or signs, or none at all), see
+    ///    `SkipBackSubtitleWindow.bestTrack`. Neither found means nothing changes, rule 2 included.
     /// 2. Else if `autoSubtitleForForeignAudio` and audio isn't the preferred language, surface subs
     ///    in the preferred audio language (the "Netflix convention").
     /// 3. No match → leave the current selection alone (may be a manual user pick).
@@ -3544,20 +3545,23 @@ final class PlayerViewModel {
     /// question nobody asked.
     private func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
         if let explicit = preferences.preferredSubtitleLanguage {
-            var match = bestSubtitleMatch(forLanguage: explicit)
-            LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.preferredLanguage(explicit, picked: match)))
-            if match == nil, let fallback = preferences.activeFallbackSubtitleLanguage {
-                match = bestSubtitleMatch(forLanguage: fallback)
-                LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.fallbackLanguage(fallback, picked: match)))
-            }
-            if let match {
-                selectSubtitleTrack(id: match.index)
-            } else if isLiveSession,
-                      let unlabelled = SkipBackSubtitleWindow.bestUnlabelledSubtitle(streams: subtitleStreams) {
+            let preferredMatch = bestSubtitleMatch(forLanguage: explicit)
+            LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.preferredLanguage(explicit, picked: preferredMatch)))
+            // On live an untagged track is read as the broadcast's own, which the viewer asked for
+            // first, so it goes ahead of the fallback there.
+            if isLiveSession, preferredMatch == nil,
+               let unlabelled = SkipBackSubtitleWindow.bestUnlabelledSubtitle(streams: subtitleStreams) {
                 LogTap.shared.note(
                     "[LiveSubs] no track in \(explicit), taking unlabelled stream \(unlabelled)")
                 selectSubtitleTrack(id: unlabelled)
+                return
             }
+            let pick = SkipBackSubtitleWindow.bestTrack(
+                streams: subtitleStreams, languages: preferences.subtitleLanguageOrder)
+            if let fallback = preferences.activeFallbackSubtitleLanguage, pick?.language != explicit {
+                LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.fallbackLanguage(fallback, picked: pick?.track)))
+            }
+            if let pick { selectSubtitleTrack(id: pick.track.index) }
             return
         }
         guard preferences.autoSubtitleForForeignAudio else {
@@ -4221,7 +4225,7 @@ final class PlayerViewModel {
             audioLanguage: audioLanguage,
             unlabelledCountsAsHeard: isLiveSession
         ) else {
-            LogTap.shared.note("[SkipBackSubs] no track for audio=\(audioLanguage ?? "nil") preferred=\(preferences.preferredSubtitleLanguage ?? "nil")")
+            LogTap.shared.note("[SkipBackSubs] no track for audio=\(audioLanguage ?? "nil") preferred=\(preferences.preferredSubtitleLanguage ?? "nil") fallback=\(preferences.activeFallbackSubtitleLanguage ?? "nil")")
             return
         }
         LogTap.shared.note("[SkipBackSubs] open stream=\(streamIndex) from \(String(format: "%.1f", pendingOrigin))s to \(String(format: "%.1f", targetTime))s audio=\(audioLanguage ?? "nil")")

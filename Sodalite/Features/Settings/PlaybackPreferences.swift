@@ -116,10 +116,11 @@ final class PlaybackPreferences {
             + baseLanguages
     }
 
-    /// "None" first: no second choice.
-    static var fallbackSubtitleLanguageChoices: [LanguageChoice] {
+    /// "None" first, then every language except the preferred one, which would be a second choice
+    /// that is the first.
+    static func fallbackSubtitleLanguageChoices(excluding preferred: String?) -> [LanguageChoice] {
         [LanguageChoice(code: nil, short: "None", titleKey: "settings.playback.language.none")]
-            + baseLanguages
+            + baseLanguages.filter { $0.code != preferred }
     }
 
     struct LanguageChoice: Hashable, Sendable {
@@ -422,7 +423,15 @@ final class PlaybackPreferences {
     }
 
     var preferredSubtitleLanguage: String? {
-        didSet { store.set(preferredSubtitleLanguage, forKey: Keys.preferredSubtitleLanguage) }
+        didSet {
+            store.set(preferredSubtitleLanguage, forKey: Keys.preferredSubtitleLanguage)
+            // A fallback without a preferred language, or equal to it, does nothing and would sit
+            // hidden in the profile record until a later preferred language woke it up.
+            if fallbackSubtitleLanguage != nil,
+               preferredSubtitleLanguage == nil || preferredSubtitleLanguage == fallbackSubtitleLanguage {
+                fallbackSubtitleLanguage = nil
+            }
+        }
     }
 
     /// Taken when a title has no track in `preferredSubtitleLanguage` ("Swedish, else English").
