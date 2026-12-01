@@ -6,14 +6,17 @@ import UIKit
 /// Whether a YouTube trailer can be played on this device. tvOS has no web view, so it needs the
 /// YouTube app; everywhere else the embedded player always can.
 enum YouTubeTrailerPlayback {
-    @MainActor static var isAvailable: Bool {
+    /// Asked once per launch: the detail pages read it several times per redraw, and every
+    /// `canOpenURL` is a round trip to the system. A YouTube app installed meanwhile shows up on the
+    /// next launch.
+    @MainActor static let isAvailable: Bool = {
         #if os(tvOS)
         // `youtube` is listed in LSApplicationQueriesSchemes, or this always answers false.
         UIApplication.shared.canOpenURL(URL(string: "youtube://")!)
         #else
         true
         #endif
-    }
+    }()
 }
 
 extension View {
