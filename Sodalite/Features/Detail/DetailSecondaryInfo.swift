@@ -72,8 +72,12 @@ struct DetailActionRow<Content: View>: View {
     /// Every iOS width wraps, not just compact: a Pro Max in landscape reports a REGULAR width, and
     /// there an unwrapped HStack of a long resume label plus ten secondaries outgrew the screen,
     /// widened the whole page and clipped it on both sides. FlowLayout keeps one line while it fits.
+    ///
+    /// The Mac wraps for a second reason: its main window sizes itself to the content's minimum, so a
+    /// one-line row that outgrew the window (Version and Audio & Subtitles arriving with the detail)
+    /// dragged the whole window wider, and it stayed that way after the page closed.
     private var wraps: Bool {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         true
         #else
         hSizeClass == .compact
