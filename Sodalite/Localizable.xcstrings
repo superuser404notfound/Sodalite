@@ -145926,157 +145926,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na adrese %@ je jiný server Jellyfin. Zadejte adresu tohoto serveru."
+            "value" : "Na adrese %@ je jiný server. Zadejte adresu tohoto serveru."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ er en anden Jellyfin-server. Indtast en adresse til denne server."
+            "value" : "%@ er en anden server. Indtast en adresse til denne server."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter %@ läuft ein anderer Jellyfin-Server. Gib eine Adresse dieses Servers ein."
+            "value" : "Unter %@ läuft ein anderer Server. Gib eine Adresse dieses Servers ein."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η διεύθυνση %@ ανήκει σε άλλον διακομιστή Jellyfin. Εισαγάγετε μια διεύθυνση αυτού του διακομιστή."
+            "value" : "Η διεύθυνση %@ ανήκει σε άλλον διακομιστή. Εισαγάγετε μια διεύθυνση αυτού του διακομιστή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is a different Jellyfin server. Enter an address of this server."
+            "value" : "%@ is a different server. Enter an address of this server."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ es otro servidor de Jellyfin. Introduce una dirección de este servidor."
+            "value" : "%@ es otro servidor. Introduce una dirección de este servidor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ on eri Jellyfin-palvelin. Anna tämän palvelimen osoite."
+            "value" : "%@ on eri palvelin. Anna tämän palvelimen osoite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est un autre serveur Jellyfin. Saisissez une adresse de ce serveur."
+            "value" : "%@ est un autre serveur. Saisissez une adresse de ce serveur."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ je drugi Jellyfin poslužitelj. Unesite adresu ovog poslužitelja."
+            "value" : "%@ je drugi poslužitelj. Unesite adresu ovog poslužitelja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ egy másik Jellyfin-szerver. Add meg ennek a szervernek egy címét."
+            "value" : "%@ egy másik szerver. Add meg ennek a szervernek egy címét."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ è un altro server Jellyfin. Inserisci un indirizzo di questo server."
+            "value" : "%@ è un altro server. Inserisci un indirizzo di questo server."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ は別の Jellyfin サーバーです。このサーバーのアドレスを入力してください。"
+            "value" : "%@ は別のサーバーです。このサーバーのアドレスを入力してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@은(는) 다른 Jellyfin 서버입니다. 이 서버의 주소를 입력하세요."
+            "value" : "%@은(는) 다른 서버입니다. 이 서버의 주소를 입력하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ er en annen Jellyfin-server. Skriv inn en adresse til denne serveren."
+            "value" : "%@ er en annen server. Skriv inn en adresse til denne serveren."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is een andere Jellyfin-server. Voer een adres van deze server in."
+            "value" : "%@ is een andere server. Voer een adres van deze server in."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ to inny serwer Jellyfin. Wpisz adres tego serwera."
+            "value" : "%@ to inny serwer. Wpisz adres tego serwera."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ é outro servidor Jellyfin. Digite um endereço deste servidor."
+            "value" : "%@ é outro servidor. Digite um endereço deste servidor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ é outro servidor Jellyfin. Introduza um endereço deste servidor."
+            "value" : "%@ é outro servidor. Introduza um endereço deste servidor."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ este alt server Jellyfin. Introdu o adresă a acestui server."
+            "value" : "%@ este alt server. Introdu o adresă a acestui server."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По адресу %@ находится другой сервер Jellyfin. Введите адрес этого сервера."
+            "value" : "По адресу %@ находится другой сервер. Введите адрес этого сервера."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na adrese %@ je iný server Jellyfin. Zadajte adresu tohto servera."
+            "value" : "Na adrese %@ je iný server. Zadajte adresu tohto servera."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ är en annan Jellyfin-server. Ange en adress till den här servern."
+            "value" : "%@ är en annan server. Ange en adress till den här servern."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ farklı bir Jellyfin sunucusu. Bu sunucunun bir adresini girin."
+            "value" : "%@ farklı bir sunucu. Bu sunucunun bir adresini girin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За адресою %@ інший сервер Jellyfin. Введіть адресу цього сервера."
+            "value" : "За адресою %@ інший сервер. Введіть адресу цього сервера."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 是另一台 Jellyfin 服务器。请输入这台服务器的地址。"
+            "value" : "%@ 是另一台服务器。请输入这台服务器的地址。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 是另一台 Jellyfin 伺服器。請輸入這台伺服器的位址。"
+            "value" : "%@ 是另一台伺服器。請輸入這台伺服器的位址。"
           }
         }
       }
@@ -178790,157 +178790,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš server Jellyfin možná potřebuje nakonfigurovaného poskytovatele titulků."
+            "value" : "Váš server možná potřebuje nakonfigurovaného poskytovatele titulků."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din Jellyfin-server mangler muligvis en konfigureret undertekstudbyder."
+            "value" : "Din server mangler muligvis en konfigureret undertekstudbyder."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf deinem Jellyfin-Server ist möglicherweise kein Untertitel-Anbieter konfiguriert."
+            "value" : "Auf deinem Server ist möglicherweise kein Untertitel-Anbieter konfiguriert."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο διακομιστής Jellyfin σας ίσως χρειάζεται ρυθμισμένο πάροχο υπότιτλων."
+            "value" : "Ο διακομιστής σας ίσως χρειάζεται ρυθμισμένο πάροχο υπότιτλων."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Jellyfin server may need a subtitle provider configured."
+            "value" : "Your server may need a subtitle provider configured."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puede que tu servidor Jellyfin necesite un proveedor de subtítulos configurado."
+            "value" : "Puede que tu servidor necesite un proveedor de subtítulos configurado."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin-palvelimellesi ei ehkä ole määritetty tekstitysten tarjoajaa."
+            "value" : "Palvelimellesi ei ehkä ole määritetty tekstitysten tarjoajaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre serveur Jellyfin n'a peut-être aucun fournisseur de sous-titres configuré."
+            "value" : "Votre serveur n'a peut-être aucun fournisseur de sous-titres configuré."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaš Jellyfin poslužitelj možda treba konfiguriran pružatelj titlova."
+            "value" : "Vaš poslužitelj možda treba konfiguriran pružatelj titlova."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lehet, hogy a Jellyfin-kiszolgálódon nincs feliratszolgáltató beállítva."
+            "value" : "Lehet, hogy a kiszolgálódon nincs feliratszolgáltató beállítva."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo server Jellyfin potrebbe non avere un provider di sottotitoli configurato."
+            "value" : "Il tuo server potrebbe non avere un provider di sottotitoli configurato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin サーバーに字幕プロバイダーが設定されていない可能性があります。"
+            "value" : "サーバーに字幕プロバイダーが設定されていない可能性があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 서버에 자막 공급자가 구성되어 있지 않을 수 있습니다."
+            "value" : "서버에 자막 공급자가 구성되어 있지 않을 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin-serveren din mangler kanskje en konfigurert undertekstleverandør."
+            "value" : "Serveren din mangler kanskje en konfigurert undertekstleverandør."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mogelijk is op je Jellyfin-server geen ondertitelprovider geconfigureerd."
+            "value" : "Mogelijk is op je server geen ondertitelprovider geconfigureerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój serwer Jellyfin może wymagać skonfigurowanego dostawcy napisów."
+            "value" : "Twój serwer może wymagać skonfigurowanego dostawcy napisów."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talvez seu servidor Jellyfin precise de um provedor de legendas configurado."
+            "value" : "Talvez seu servidor precise de um provedor de legendas configurado."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talvez o seu servidor Jellyfin precise de um fornecedor de legendas configurado."
+            "value" : "Talvez o seu servidor precise de um fornecedor de legendas configurado."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este posibil ca serverul tău Jellyfin să aibă nevoie de un furnizor de subtitrări configurat."
+            "value" : "Este posibil ca serverul tău să aibă nevoie de un furnizor de subtitrări configurat."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Возможно, на вашем сервере Jellyfin не настроен поставщик субтитров."
+            "value" : "Возможно, на вашем сервере не настроен поставщик субтитров."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš server Jellyfin možno potrebuje nakonfigurovaného poskytovateľa titulkov."
+            "value" : "Váš server možno potrebuje nakonfigurovaného poskytovateľa titulkov."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din Jellyfin-server kanske saknar en konfigurerad undertextleverantör."
+            "value" : "Din server kanske saknar en konfigurerad undertextleverantör."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin sunucunuzda yapılandırılmış bir altyazı sağlayıcısı olmayabilir."
+            "value" : "Sunucunuzda yapılandırılmış bir altyazı sağlayıcısı olmayabilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Можливо, на вашому сервері Jellyfin не налаштовано постачальника субтитрів."
+            "value" : "Можливо, на вашому сервері не налаштовано постачальника субтитрів."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 Jellyfin 服务器可能尚未配置字幕提供程序。"
+            "value" : "您的服务器可能尚未配置字幕提供程序。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 Jellyfin 伺服器可能尚未設定字幕提供者。"
+            "value" : "您的伺服器可能尚未設定字幕提供者。"
           }
         }
       }
