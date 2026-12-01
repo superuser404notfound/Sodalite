@@ -70,7 +70,7 @@ struct TabRootView: View {
     /// bar in portrait (Sodalite#140). A gear needs no label.
     private func placement(for tab: ShellTab) -> TabPlacement {
         #if os(iOS)
-        tab == .settings && UIDevice.current.userInterfaceIdiom == .pad ? .pinned : .automatic
+        tab == .settings && ShellTab.usesIPadBar(horizontal: hSizeClass, vertical: vSizeClass) ? .pinned : .automatic
         #else
         .automatic
         #endif
@@ -117,9 +117,9 @@ struct TabRootView: View {
     /// way it drops Settings there.
     private var showsLibraryTabs: Bool {
         #if os(iOS)
-        ShellTab.supportsLibraryTabs && hSizeClass != .compact
+        ShellTab.supportsLibraryTabs(horizontal: hSizeClass, vertical: vSizeClass) && hSizeClass != .compact
         #else
-        ShellTab.supportsLibraryTabs
+        ShellTab.supportsLibraryTabs(horizontal: hSizeClass, vertical: vSizeClass)
         #endif
     }
 

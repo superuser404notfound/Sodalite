@@ -36,6 +36,8 @@ struct TabVisibilitySettingsView: View {
 
     #if os(tvOS) || os(iOS)
     @Environment(\.appState) private var appState
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.verticalSizeClass) private var vSizeClass
     /// The profile's browsable libraries in its My Media order, nil until they arrive.
     @State private var libraries: [MediaLibrary]?
     /// False when a combined secondary did not answer, so its pins are kept rather than dropped.
@@ -105,8 +107,9 @@ struct TabVisibilitySettingsView: View {
         }
         .onDisappear(perform: commit)
         #if os(tvOS) || os(iOS)
-        .task(id: draftProfile) {
-            guard ShellTab.supportsLibraryTabs else { return }
+        // Keyed on the offer too: unfolding an iPhone Duo hands this screen the iPad bar's pins.
+        .task(id: offersPins ? draftProfile : nil) {
+            guard offersPins else { return }
             await loadLibraries()
         }
         #endif
@@ -133,7 +136,7 @@ struct TabVisibilitySettingsView: View {
     /// complete on the first frame.
     private var libraryCandidates: [PinnedLibraryTab] {
         #if os(tvOS) || os(iOS)
-        guard ShellTab.supportsLibraryTabs else { return [] }
+        guard offersPins else { return [] }
         let listed = (libraries ?? []).map(PinnedLibraryTab.init(library:))
         let listedKeys = Set(listed.map(\.originKey))
         let keepsUnlisted = libraries == nil || !librariesComplete
@@ -145,6 +148,12 @@ struct TabVisibilitySettingsView: View {
         return []
         #endif
     }
+
+    #if os(tvOS) || os(iOS)
+    private var offersPins: Bool {
+        ShellTab.supportsLibraryTabs(horizontal: hSizeClass, vertical: vSizeClass)
+    }
+    #endif
 
     private func isShown(_ tab: ShellTab) -> Bool {
         switch tab {
