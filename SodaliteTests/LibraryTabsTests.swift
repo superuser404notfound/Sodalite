@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Sodalite
 
@@ -50,6 +51,18 @@ struct LibraryTabsTests {
         target.setPinnedLibraryTabs([])
         older.apply(to: target)
         #expect(target.pinnedLibraryTabs.isEmpty)
+    }
+
+    @Test("the iPad bar follows the size classes, not only the idiom (Sodalite#263)")
+    func iPadBarBySizeClass() {
+        // iPhone Duo inner display: phone idiom, regular both ways.
+        #expect(ShellTab.usesIPadBar(isPad: false, horizontal: .regular, vertical: .regular))
+        // Any iPhone upright, and a Pro Max or a Duo's outer display held sideways.
+        #expect(!ShellTab.usesIPadBar(isPad: false, horizontal: .compact, vertical: .regular))
+        #expect(!ShellTab.usesIPadBar(isPad: false, horizontal: .regular, vertical: .compact))
+        #expect(!ShellTab.usesIPadBar(isPad: false, horizontal: nil, vertical: nil))
+        // The iPad keeps it in every window, as before.
+        #expect(ShellTab.usesIPadBar(isPad: true, horizontal: .compact, vertical: .regular))
     }
 
     @Test("a library tab opens the grid its My Media tile opens")

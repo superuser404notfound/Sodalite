@@ -77107,6 +77107,328 @@
         }
       }
     },
+    "changelog.1_2_0.duoTabBar.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na vnitřním displeji můžete připnout knihovny jako panely a Nastavení je ozubené kolečko na konci lišty, stejně jako na iPadu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På den indre skærm kan du fastgøre biblioteker som faner, og Indstillinger ligger som et tandhjul for enden af linjen, som på iPad."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem inneren Display lassen sich Mediatheken als Tabs anheften, und die Einstellungen sitzen als Zahnrad am Ende der Leiste, wie auf dem iPad."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στην εσωτερική οθόνη μπορείτε να καρφιτσώσετε βιβλιοθήκες ως καρτέλες, και οι Ρυθμίσεις εμφανίζονται ως γρανάζι στο τέλος της γραμμής, όπως στο iPad."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the inner display you can pin libraries as tabs, and Settings sits as a gear at the end of the bar, as on iPad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla interior puedes fijar bibliotecas como pestañas, y Ajustes queda como un engranaje al final de la barra, como en el iPad."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisänäytöllä voit kiinnittää kirjastoja välilehdiksi, ja Asetukset on rataskuvakkeena palkin lopussa, kuten iPadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’écran intérieur, vous pouvez épingler des bibliothèques en onglets, et Réglages devient une roue dentée en bout de barre, comme sur iPad."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na unutarnjem zaslonu možete prikvačiti biblioteke kao kartice, a Postavke su zupčanik na kraju trake, kao na iPadu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A belső kijelzőn a könyvtárak lapként rögzíthetők, a Beállítások pedig fogaskerékként a sáv végén ül, mint az iPaden."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sullo schermo interno puoi fissare le librerie come pannelli, e Impostazioni diventa un ingranaggio in fondo alla barra, come su iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内側のディスプレイでライブラリをタブとして固定でき、設定はiPadと同じくバーの端の歯車になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내부 디스플레이에서 라이브러리를 탭으로 고정할 수 있고, 설정은 iPad처럼 막대 끝의 톱니바퀴로 표시됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På den indre skjermen kan du feste biblioteker som faner, og Innstillinger ligger som et tannhjul på slutten av linjen, som på iPad."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op het binnenscherm kun je bibliotheken als tabs vastzetten, en Instellingen staat als tandwiel aan het eind van de balk, zoals op de iPad."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na wewnętrznym ekranie możesz przypiąć biblioteki jako karty, a Ustawienia są kołem zębatym na końcu paska, jak na iPadzie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tela interna você pode fixar bibliotecas como abas, e Ajustes fica como uma engrenagem no fim da barra, como no iPad."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ecrã interior pode fixar bibliotecas como separadores, e Definições fica como uma roda dentada no fim da barra, como no iPad."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe ecranul interior poți fixa biblioteci ca file, iar Setările apar ca o rotiță la capătul barei, ca pe iPad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На внутреннем экране библиотеки можно закрепить как вкладки, а Настройки стоят шестерёнкой в конце панели, как на iPad."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na vnútornom displeji môžete pripnúť knižnice ako karty a Nastavenia sú ozubené koliesko na konci lišty, rovnako ako na iPade."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På den inre skärmen kan du fästa bibliotek som flikar, och Inställningar ligger som ett kugghjul i slutet av fältet, som på iPad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İç ekranda arşivleri sekme olarak sabitleyebilirsiniz; Ayarlar ise iPad’deki gibi çubuğun sonunda bir dişli olarak durur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На внутрішньому екрані бібліотеки можна закріпити як вкладки, а Налаштування стоять шестернею в кінці панелі, як на iPad."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在内屏上可以把资料库固定为标签，“设置”和 iPad 上一样以齿轮显示在标签栏末端。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在內螢幕上可以把資料庫固定為標籤，「設定」和 iPad 上一樣以齒輪顯示在標籤列末端。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.duoTabBar.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo dostane po rozložení lištu z iPadu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo får iPad-fanelinjen, når den er foldet ud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo bekommt aufgeklappt die iPad-Tableiste"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το iPhone Duo παίρνει τη γραμμή καρτελών του iPad όταν ανοίγει"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo gets the iPad tab bar when unfolded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone Duo desplegado usa la barra de pestañas del iPad"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo saa avattuna iPadin välilehtipalkin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’iPhone Duo déplié reçoit la barre d’onglets de l’iPad"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo kad je rasklopljen dobiva traku kartica s iPada"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kinyitott iPhone Duo az iPad lapsávját kapja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo aperto usa la barra dei pannelli di iPad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duoを開くとiPadのタブバーに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "펼친 iPhone Duo에서 iPad 탭 막대 사용"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo får iPad-fanelinjen når den er brettet ut"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo krijgt uitgevouwen de tabbalk van de iPad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłożony iPhone Duo dostaje pasek kart z iPada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo aberto ganha a barra de abas do iPad"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iPhone Duo aberto recebe a barra de separadores do iPad"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo desfăcut primește bara de file de pe iPad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскрытый iPhone Duo получает панель вкладок iPad"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo dostane po rozložení lištu z iPadu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo får iPads flikfält när den är utvikt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açılan iPhone Duo, iPad sekme çubuğunu alır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладений iPhone Duo отримує панель вкладок iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo 展开后使用 iPad 标签栏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo 展開後使用 iPad 標籤列"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.emby.body" : {
       "extractionState" : "manual",
       "localizations" : {

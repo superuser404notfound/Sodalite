@@ -18,15 +18,32 @@ enum ShellTab: Hashable, Sendable {
     static let profiles = ShellTab.app(.profiles)
 
     /// The iPhone bar has no room for pins, and the Mac's sidebar is not the bar they were asked for.
+    /// On iOS pins come with the iPad bar, see `usesIPadBar`.
     @MainActor
-    static var supportsLibraryTabs: Bool {
+    static func supportsLibraryTabs(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) -> Bool {
         #if os(tvOS)
         true
         #elseif os(iOS)
-        UIDevice.current.userInterfaceIdiom == .pad
+        usesIPadBar(horizontal: horizontal, vertical: vertical)
         #else
         false
         #endif
+    }
+
+    #if os(iOS)
+    /// The iPad bar (pins, Settings as a gear at the trailing end) goes to every screen with iPad
+    /// room in both directions, not only to the iPad. The iPhone Duo's inner display is a phone
+    /// idiom with regular size classes and got the iPhone bar (Sodalite#263). A large iPhone held
+    /// sideways is regular wide but compact tall, so it keeps the iPhone bar.
+    @MainActor
+    static func usesIPadBar(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) -> Bool {
+        usesIPadBar(isPad: UIDevice.current.userInterfaceIdiom == .pad, horizontal: horizontal, vertical: vertical)
+    }
+    #endif
+
+    nonisolated static func usesIPadBar(isPad: Bool, horizontal: UserInterfaceSizeClass?,
+                                        vertical: UserInterfaceSizeClass?) -> Bool {
+        isPad || (horizontal == .regular && vertical == .regular)
     }
 
     var appTab: AppTab? {

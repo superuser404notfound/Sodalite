@@ -164,6 +164,12 @@ enum Changelog {
                     "changelog.1_2_0.macWindowWidth.body",
                     icon: "macwindow"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.duoTabBar.title",
+                    "changelog.1_2_0.duoTabBar.body",
+                    icon: "iphone"
+                ),
             ]
         ),
         // MARK: 1.1.1
