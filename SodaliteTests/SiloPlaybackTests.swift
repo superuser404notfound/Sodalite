@@ -91,7 +91,10 @@ struct SiloPlaybackTests {
             case ("POST", "/api/v2/playback/\(sessionID)/progress"): (200, fixture("progress-applied"))
             case ("DELETE", "/api/v2/playback/\(sessionID)"): (200, fixture("stop-stopped"))
             case ("GET", "/api/v2/markers/items/\(episodeID)"): (200, fixture("markers"))
-            case ("GET", "/api/v2/watch/\(movieID)/trickplay"): (200, fixture("trickplay"))
+            // The captured manifest expired on 2026-12-01 04:14 UTC, and an expired one hands out no
+            // sheet, so it is served as if fresh.
+            case ("GET", "/api/v2/watch/\(movieID)/trickplay"): (200, fixture("trickplay").replacingOccurrences(
+                of: #""expires_at": "2026-12-01T04:14:00Z""#, with: #""expires_at": "2099-01-01T00:00:00Z""#))
             default: (404, #"{"type":"https://siloserver.org/docs/api/v2/problems/not_found","status":404}"#)
             }
         }

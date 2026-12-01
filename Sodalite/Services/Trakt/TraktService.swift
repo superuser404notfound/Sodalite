@@ -681,34 +681,36 @@ final class TraktService {
     // MARK: - Watchlist
 
     func isOnWatchlist(_ item: MediaItem) -> Bool {
-        guard let ids = TraktIDs(item: item) else { return false }
-        return lists.isOnWatchlist(ids)
+        TraktWatchlistTarget(item: item).map(isOnWatchlist) ?? false
+    }
+
+    func isOnWatchlist(_ target: TraktWatchlistTarget) -> Bool {
+        lists.isOnWatchlist(target.ids, kind: target.kind)
+    }
+
+    func setOnWatchlist(_ item: MediaItem, _ onList: Bool) async throws {
+        guard let target = TraktWatchlistTarget(item: item) else { throw TraktError.notConnected }
+        try await setOnWatchlist(target, onList)
     }
 
     /// Adds or removes the title. The local snapshot changes first so the button answers at once;
     /// a failure puts it back.
-    func setOnWatchlist(_ item: MediaItem, _ onList: Bool) async throws {
-        guard let client, let profile, let ids = TraktIDs(item: item) else { throw TraktError.notConnected }
+    func setOnWatchlist(_ target: TraktWatchlistTarget, _ onList: Bool) async throws {
+        guard let client, let profile else { throw TraktError.notConnected }
+        let ids = target.ids
+        let kind = target.kind
         var body = TraktSyncBody()
-        let kind: TraktListItem.Kind
-        switch item.kind {
-        case .movie:
-            body.movies = [.init(ids: ids.external)]
-            kind = .movie
-        case .series:
-            body.shows = [.init(ids: ids.external)]
-            kind = .show
-        default:
-            throw TraktError.notConnected
+        switch kind {
+        case .movie: body.movies = [.init(ids: ids.external)]
+        case .show: body.shows = [.init(ids: ids.external)]
         }
         let before = lists
-        let keys = Set(TraktKey.keys(ids))
         func change(_ snapshot: inout TraktListsSnapshot) {
             if onList {
-                let entry = TraktListItem(kind: kind, ids: ids, title: item.name, year: item.productionYear, posterURL: nil)
+                let entry = TraktListItem(kind: kind, ids: ids, title: target.title, year: target.year, posterURL: nil)
                 snapshot.watchlist.insert(entry, at: 0)
             } else {
-                snapshot.watchlist.removeAll { !keys.isDisjoint(with: TraktKey.keys($0.ids)) }
+                snapshot.watchlist.removeAll { $0.matches(ids, kind: kind) }
             }
         }
         change(&lists)
