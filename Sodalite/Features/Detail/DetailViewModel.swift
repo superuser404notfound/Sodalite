@@ -68,13 +68,10 @@ final class DetailViewModel {
 
     /// The YouTube trailers the page embeds when the server has no local one (Sodalite#195). A local
     /// trailer is usually the same film's trailer, so it wins rather than sitting beside its double.
-    /// Always empty on tvOS: it has no WebKit, and a deep link into the YouTube app did not work there.
+    /// On tvOS they open in the YouTube app, so they stay hidden where that app is not installed.
     var remoteTrailers: [YouTubeTrailer] {
-        #if os(tvOS)
-        []
-        #else
-        hasLocalTrailer ? [] : item.youTubeTrailers
-        #endif
+        guard !hasLocalTrailer, YouTubeTrailerPlayback.isAvailable else { return [] }
+        return item.youTubeTrailers
     }
 
     /// The one the Trailer button plays.

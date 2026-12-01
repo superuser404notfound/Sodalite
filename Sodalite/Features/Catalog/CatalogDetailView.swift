@@ -46,6 +46,9 @@ struct CatalogDetailView: View {
     /// TMDB collection this movie belongs to; nil for standalone movies and for every series (Sodalite#52).
     @State private var navigateToCollection: SeerrCollectionRef?
 
+    /// The trailer playing: the embedded player on iOS and macOS, the YouTube app on tvOS.
+    @State private var youTubeTrailer: YouTubeTrailer?
+
     /// The request sheet: seasons, options and the confirm, all in one panel (Sodalite#132).
     @State private var showRequestSheet = false
 
@@ -108,6 +111,7 @@ struct CatalogDetailView: View {
             )
                 .detailCoverPush()
         }
+        .youTubeTrailerPresentation($youTubeTrailer)
         .menuPresentation(isPresented: $showRequestSheet, panel: .plain) {
             SeerrRequestSheet(
                 draft: draft,
@@ -338,6 +342,16 @@ struct CatalogDetailView: View {
             )
             .frame(maxWidth: isPhonePortrait ? .infinity : nil)
             .focusSuppressed(overviewHasFocus && openRequests.isEmpty)
+        }
+
+        if let trailer {
+            GlassActionButton(
+                title: "detail.trailer",
+                systemImage: "play.rectangle",
+                action: { youTubeTrailer = trailer }
+            )
+            .frame(maxWidth: isPhonePortrait ? .infinity : nil)
+            .focusSuppressed(overviewHasFocus)
         }
 
         if dependencies.trakt.isConnected, let watchlistTarget {
@@ -623,6 +637,13 @@ struct CatalogDetailView: View {
 
     private var displayYear: String? {
         movieDetail?.displayYear ?? tvDetail?.displayYear ?? media.displayYear
+    }
+
+    /// TMDB's first YouTube trailer, or a teaser when there is none. Nil on a tvOS without the
+    /// YouTube app, which is the only way it can play there.
+    private var trailer: YouTubeTrailer? {
+        guard YouTubeTrailerPlayback.isAvailable else { return nil }
+        return (movieDetail?.relatedVideos ?? tvDetail?.relatedVideos ?? []).youTubeTrailers.first
     }
 
     /// Nil until the detail has loaded, so the button never sends a title without its IMDb and TVDB ids.

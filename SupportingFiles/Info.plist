@@ -23,6 +23,12 @@
 	<array>
 		<string>_silo._tcp</string>
 	</array>
+	<!-- tvOS hands a YouTube trailer to the YouTube app (canOpenURL needs the scheme listed here),
+	     and hides YouTube trailers when that app is not installed. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>youtube</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Trakt app id, from the TRAKT_CLIENT_ID build setting in project.yml. Public by design (the

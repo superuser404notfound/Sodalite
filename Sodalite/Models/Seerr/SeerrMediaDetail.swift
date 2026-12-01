@@ -16,6 +16,8 @@ struct SeerrMovieDetail: Codable, Sendable {
     let watchProviders: [SeerrWatchProviderRegion]?
     let releases: SeerrReleases?
     let externalIds: SeerrExternalIds?
+    /// TMDB's videos for the title: trailers, teasers, clips, on YouTube or Vimeo.
+    let relatedVideos: [SeerrVideo]?
     /// TMDB's `belongs_to_collection`, present only for movies that are part of one; drives the collection entry point.
     let collection: SeerrCollectionRef?
 
@@ -46,6 +48,8 @@ struct SeerrTVDetail: Codable, Sendable {
     let watchProviders: [SeerrWatchProviderRegion]?
     let contentRatings: SeerrContentRatings?
     let externalIds: SeerrExternalIds?
+    /// TMDB's videos for the show, as on the movie.
+    let relatedVideos: [SeerrVideo]?
     /// TMDB's next scheduled episode, nil once a show has nothing announced. Feeds the Upcoming row
     /// for series whose Jellyfin library lists no future episode (Sodalite#198).
     let nextEpisodeToAir: SeerrEpisode?
@@ -57,6 +61,29 @@ struct SeerrTVDetail: Codable, Sendable {
 
     func certification(region: String) -> String? {
         seerrCertification(tvRatings: contentRatings, region: region)
+    }
+}
+
+/// One of TMDB's videos as Seerr passes it on. Every field is optional so an odd entry never fails the
+/// whole detail.
+struct SeerrVideo: Codable, Sendable, Equatable {
+    let key: String?
+    let name: String?
+    let site: String?
+    let type: String?
+}
+
+extension [SeerrVideo] {
+    /// The YouTube trailers, then the teasers, without repeats. Clips and featurettes stay out: the
+    /// button says Trailer.
+    var youTubeTrailers: [YouTubeTrailer] {
+        var seen = Set<String>()
+        let ranked = filter { $0.type == "Trailer" } + filter { $0.type == "Teaser" }
+        return ranked.compactMap { video in
+            guard video.site == "YouTube", let key = video.key, RemoteTrailer.isVideoID(key),
+                  seen.insert(key).inserted else { return nil }
+            return YouTubeTrailer(videoID: key, title: video.name)
+        }
     }
 }
 

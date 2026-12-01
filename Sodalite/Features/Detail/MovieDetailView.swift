@@ -39,10 +39,8 @@ struct MovieDetailView: View {
     @State private var showExtra = false
     /// The local trailer or an Extras card (Sodalite#179); both are distinct server items played from the start.
     @State private var extraItem: MediaItem?
-    #if !os(tvOS)
-    /// Sodalite#195: the remote trailer playing in YouTube's embedded player.
+    /// Sodalite#195: the remote trailer playing, embedded on iOS and macOS, in the YouTube app on tvOS.
     @State private var youTubeTrailer: YouTubeTrailer?
-    #endif
     @State private var isPresentingDeleteSheet: Bool = false
     @State private var isPresentingMoreDetails = false
     @FocusState private var playButtonFocused: Bool
@@ -204,9 +202,7 @@ struct MovieDetailView: View {
                 item: item,
                 sourceID: versionSelection.preferredSourceID(for: item))
         }
-        #if !os(tvOS)
-        .sheet(item: $youTubeTrailer) { YouTubeTrailerSheet(trailer: $0) }
-        #endif
+        .youTubeTrailerPresentation($youTubeTrailer)
         .task(id: twinLookupKey) {
             guard let item = viewModel?.item, viewModel?.hasFullDetail == true else { return }
             twins = await ServerTwins.find(for: item, pageServerID: session.server?.id, on: twinSources)
@@ -704,9 +700,7 @@ struct MovieDetailView: View {
                 showExtra = true
             },
             onYouTubeSelected: { trailer in
-                #if !os(tvOS)
                 youTubeTrailer = trailer
-                #endif
             }
         )
     }
@@ -830,12 +824,10 @@ struct MovieDetailView: View {
                     title: "detail.trailer",
                     systemImage: "play.rectangle",
                     action: {
-                        #if !os(tvOS)
                         if let remote = vm.remoteTrailer {
                             youTubeTrailer = remote
                             return
                         }
-                        #endif
                         Task {
                             if let trailer = await vm.loadTrailer() {
                                 extraItem = trailer
