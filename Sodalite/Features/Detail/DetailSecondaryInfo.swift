@@ -56,8 +56,8 @@ func jellyfinCastMembers(
     }
 }
 
-/// The detail pages' action row: one line on regular widths (tvOS, iPad), wrapping lines on compact
-/// ones. Deliberately not a horizontal scroll any more: an action past the right edge is an action
+/// The detail pages' action row. tvOS keeps one line on regular widths; iOS, iPadOS and macOS
+/// always wrap, see `wraps`. Deliberately not a horizontal scroll any more: an action past the right edge is an action
 /// nobody finds, which is exactly how the per-series spoiler button went unnoticed on the iPhone
 /// (Sodalite#50 follow-up). Wrapping also survives the next button, a scroller only hides it.
 struct DetailActionRow<Content: View>: View {
@@ -72,8 +72,12 @@ struct DetailActionRow<Content: View>: View {
     /// Every iOS width wraps, not just compact: a Pro Max in landscape reports a REGULAR width, and
     /// there an unwrapped HStack of a long resume label plus ten secondaries outgrew the screen,
     /// widened the whole page and clipped it on both sides. FlowLayout keeps one line while it fits.
+    ///
+    /// The Mac wraps for a second reason: its main window sizes itself to the content's minimum, so a
+    /// one-line row that outgrew the window (Version and Audio & Subtitles arriving with the detail)
+    /// dragged the whole window wider, and it stayed that way after the page closed.
     private var wraps: Bool {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         true
         #else
         hSizeClass == .compact

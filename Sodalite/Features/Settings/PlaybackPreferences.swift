@@ -24,6 +24,7 @@ final class PlaybackPreferences {
         static let legacySkipIntervalSeconds = "playback.skipIntervalSeconds"
         static let preferredAudioLanguage = "playback.preferredAudioLanguage"
         static let preferredSubtitleLanguage = "playback.preferredSubtitleLanguage"
+        static let fallbackSubtitleLanguage = "playback.fallbackSubtitleLanguage"
         static let autoSkipIntro = "playback.autoSkipIntro"
         static let autoSkipRecap = "playback.autoSkipRecap"
         static let autoSkipOutro = "playback.autoSkipOutro"
@@ -113,6 +114,13 @@ final class PlaybackPreferences {
     static var subtitleLanguageChoices: [LanguageChoice] {
         [LanguageChoice(code: nil, short: "Auto", titleKey: "settings.playback.language.auto")]
             + baseLanguages
+    }
+
+    /// "None" first, then every language except the preferred one, which would be a second choice
+    /// that is the first.
+    static func fallbackSubtitleLanguageChoices(excluding preferred: String?) -> [LanguageChoice] {
+        [LanguageChoice(code: nil, short: "None", titleKey: "settings.playback.language.none")]
+            + baseLanguages.filter { $0.code != preferred }
     }
 
     struct LanguageChoice: Hashable, Sendable {
@@ -415,8 +423,33 @@ final class PlaybackPreferences {
     }
 
     var preferredSubtitleLanguage: String? {
-        didSet { store.set(preferredSubtitleLanguage, forKey: Keys.preferredSubtitleLanguage) }
+        didSet {
+            store.set(preferredSubtitleLanguage, forKey: Keys.preferredSubtitleLanguage)
+            // A fallback without a preferred language, or equal to it, does nothing and would sit
+            // hidden in the profile record until a later preferred language woke it up.
+            if fallbackSubtitleLanguage != nil,
+               preferredSubtitleLanguage == nil || preferredSubtitleLanguage == fallbackSubtitleLanguage {
+                fallbackSubtitleLanguage = nil
+            }
+        }
     }
+
+    /// Taken when a title has no track in `preferredSubtitleLanguage` ("Swedish, else English").
+    /// Only read while a preferred language is set; nil means no second choice.
+    var fallbackSubtitleLanguage: String? {
+        didSet { store.set(fallbackSubtitleLanguage, forKey: Keys.fallbackSubtitleLanguage) }
+    }
+
+    /// The subtitle languages to try, in order: the preferred one, then the fallback. Empty when no
+    /// preferred language is set, since a fallback alone would be a preferred language by another name.
+    var subtitleLanguageOrder: [String] {
+        guard let preferred = preferredSubtitleLanguage else { return [] }
+        guard let fallback = fallbackSubtitleLanguage, fallback != preferred else { return [preferred] }
+        return [preferred, fallback]
+    }
+
+    /// The fallback as the pick paths use it: nil while no preferred language is set or both are equal.
+    var activeFallbackSubtitleLanguage: String? { subtitleLanguageOrder.dropFirst().first }
 
     /// Auto-enable subs when audio isn't in preferred language; default ON per streaming-app convention.
     var autoSubtitleForForeignAudio: Bool {
@@ -737,6 +770,7 @@ final class PlaybackPreferences {
         self.skipBackwardSeconds = store.object(forKey: Keys.skipBackwardSeconds) as? Int ?? legacySkipInterval
         self.preferredAudioLanguage = store.string(forKey: Keys.preferredAudioLanguage)
         self.preferredSubtitleLanguage = store.string(forKey: Keys.preferredSubtitleLanguage)
+        self.fallbackSubtitleLanguage = store.string(forKey: Keys.fallbackSubtitleLanguage)
         self.autoSubtitleForForeignAudio = store.object(forKey: Keys.autoSubtitleForForeignAudio) as? Bool ?? true
         self.autoForcedSubtitles = store.object(forKey: Keys.autoForcedSubtitles) as? Bool ?? true
         self.styledASSSubtitles = store.object(forKey: Keys.styledASSSubtitles) as? Bool ?? true

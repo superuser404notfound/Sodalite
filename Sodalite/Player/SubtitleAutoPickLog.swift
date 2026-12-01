@@ -19,6 +19,8 @@ enum SubtitleAutoPickLog {
     enum RuleOutcome: Equatable {
         /// Preferred Subtitle Language is set; `picked` is nil when the title has no such track.
         case preferredLanguage(String, picked: MediaTrack?)
+        /// The preferred language had no track and Fallback Subtitle Language is set.
+        case fallbackLanguage(String, picked: MediaTrack?)
         /// The audio is not the preferred audio language; `picked` is nil without a matching track.
         case foreignAudio(audio: String, preferred: String, picked: MediaTrack?)
         /// The audio is the preferred language or carries no language tag, so the rule stays out.
@@ -56,6 +58,10 @@ enum SubtitleAutoPickLog {
             return "\(prefix) \(describe(picked)), Preferred Subtitle Language \(language)"
         case .preferredLanguage(let language, nil):
             return "\(prefix) nothing, no \(language) track for Preferred Subtitle Language"
+        case .fallbackLanguage(let language, let picked?):
+            return "\(prefix) \(describe(picked)), Fallback Subtitle Language \(language)"
+        case .fallbackLanguage(let language, nil):
+            return "\(prefix) nothing, no \(language) track for Fallback Subtitle Language either"
         case .foreignAudio(let audio, let preferred, let picked?):
             return "\(prefix) \(describe(picked)), audio \(audio) is foreign to \(preferred)"
         case .foreignAudio(let audio, let preferred, nil):

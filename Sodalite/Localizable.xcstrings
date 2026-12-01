@@ -79039,6 +79039,328 @@
         }
       }
     },
+    "changelog.1_2_0.macWindowWidth.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když stránka filmu ukázala Verzi a Zvuk a titulky, roztáhla okno do šířky a to tak zůstalo. Řada tlačítek se teď zalomí na další řádek."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en filmside viste Version og Lyd og undertekster, trak den vinduet bredere, og det blev ved med at være det. Knaprækken bryder nu om på en ny linje i stedet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigte eine Filmseite Version und Audio & Untertitel, zog sie das Fenster breiter, und es blieb so. Die Knopfreihe bricht jetzt stattdessen in eine zweite Zeile um."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν μια σελίδα ταινίας έδειχνε Έκδοση και Ήχο και υπότιτλους, το παράθυρο φάρδαινε και έμενε έτσι. Η σειρά κουμπιών τώρα αναδιπλώνεται σε δεύτερη γραμμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a movie page showed Version and Audio & Subtitles, it dragged the window wider, and it stayed that way. The button row now wraps to a second line instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando una página de película mostraba Versión y Audio y subtítulos, ensanchaba la ventana y se quedaba así. Ahora la fila de botones pasa a una segunda línea."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun elokuvan sivulla näkyivät Versio sekä Ääni ja tekstitykset, ikkuna leveni eikä palautunut. Painikerivi rivittyy nyt toiselle riville."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une page de film affichait Version et Audio et sous-titres, elle élargissait la fenêtre, qui restait ainsi. La rangée de boutons passe maintenant à la ligne."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad je stranica filma prikazala Verziju te Zvuk i titlove, prozor se proširio i ostao takav. Red gumba sada prelazi u drugi redak."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha egy filmoldalon megjelent a Verzió és a Hang és feliratok, az ablak kiszélesedett, és úgy is maradt. A gombsor most inkább új sorba törik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando la pagina di un film mostrava Versione e Audio e sottotitoli, allargava la finestra, che restava così. Ora la fila di pulsanti va a capo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映画のページにバージョンと「音声と字幕」が表示されると、ウインドウが横に広がったままになっていました。ボタンの列は2行目に折り返すようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영화 페이지에 버전과 오디오 및 자막이 나타나면 창이 넓어진 채로 남았습니다. 이제 버튼 줄이 두 번째 줄로 넘어갑니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en filmside viste Versjon og Lyd og undertekster, ble vinduet bredere og forble slik. Knappraden bryter nå heller over på en ny linje."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als een filmpagina Versie en Audio en ondertiteling toonde, werd het venster breder en bleef het zo. De knoppenrij loopt nu door op een tweede regel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy strona filmu pokazywała Wersję oraz Dźwięk i napisy, okno się poszerzało i tak zostawało. Rząd przycisków przechodzi teraz do drugiej linii."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a página de um filme mostrava Versão e Áudio e legendas, a janela ficava mais larga e continuava assim. Agora a fileira de botões quebra para uma segunda linha."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a página de um filme mostrava Versão e Áudio e legendas, a janela ficava mais larga e continuava assim. Agora a fila de botões passa para uma segunda linha."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când pagina unui film arăta Versiune și Audio și subtitrări, fereastra se lățea și rămânea așa. Acum rândul de butoane trece pe a doua linie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда на странице фильма появлялись «Версия» и «Аудио и субтитры», окно растягивалось в ширину и таким и оставалось. Теперь ряд кнопок переносится на вторую строку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď stránka filmu ukázala Verziu a Zvuk a titulky, roztiahla okno do šírky a to tak zostalo. Rad tlačidiel sa teraz zalomí na ďalší riadok."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en filmsida visade Version och Ljud och undertexter blev fönstret bredare och förblev så. Knappraden bryts nu i stället till en andra rad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir film sayfasında Sürüm ile Ses ve Altyazı göründüğünde pencere genişliyor ve öyle kalıyordu. Düğme sırası artık ikinci satıra geçiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли сторінка фільму показувала «Версія» та «Аудіо та субтитри», вікно розширювалося і таким лишалося. Тепер ряд кнопок переноситься на другий рядок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电影页面出现“版本”和“音频和字幕”时，窗口会被拉宽并一直保持。现在按钮行会换到第二行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電影頁面出現「版本」和「音訊與字幕」時，視窗會被拉寬並一直維持。現在按鈕列會換到第二行。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.macWindowWidth.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno na Macu si drží velikost"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-vinduet beholder sin størrelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-Fenster behält seine Größe"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παράθυρο στο Mac κρατά το μέγεθός του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac window keeps its size"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ventana del Mac conserva su tamaño"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macin ikkuna säilyttää kokonsa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fenêtre Mac garde sa taille"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozor na Macu zadržava veličinu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Mac-ablak megtartja a méretét"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La finestra del Mac mantiene la sua dimensione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac のウインドウサイズが変わらなくなりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 창 크기가 그대로 유지됩니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-vinduet beholder størrelsen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-venster houdt zijn formaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno na Macu zachowuje rozmiar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A janela do Mac mantém o tamanho"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A janela do Mac mantém o tamanho"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fereastra de pe Mac își păstrează dimensiunea"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно на Mac сохраняет размер"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno na Macu si drží veľkosť"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-fönstret behåller sin storlek"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac penceresi boyutunu koruyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікно на Mac зберігає розмір"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 窗口保持大小"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 視窗維持大小"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.narrowActions.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -82255,6 +82577,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "子路徑後的下載"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.subtitleFallback.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastav v Nastavení → Přehrávání druhý jazyk titulků. Když titul nemá titulky v preferovaném jazyce, zapnou se titulky v záložním, třeba švédské a jinak anglické."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg et andet undertekstsprog under Indstillinger → Afspilning. Har en titel ingen undertekster på dit foretrukne sprog, starter den med reservesproget, for eksempel svensk og ellers engelsk."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter Einstellungen → Wiedergabe gibt es jetzt eine zweite Untertitelsprache. Hat ein Titel keine Untertitel in deiner bevorzugten Sprache, startet er mit der Ausweichsprache, zum Beispiel Schwedisch und sonst Englisch."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ορίστε μια δεύτερη γλώσσα υποτίτλων στις Ρυθμίσεις → Αναπαραγωγή. Αν ένας τίτλος δεν έχει υπότιτλους στην προτιμώμενη γλώσσα, ξεκινά με την εναλλακτική, για παράδειγμα σουηδικά αλλιώς αγγλικά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings → Playback now has a second subtitle language. When a title has no subtitles in your preferred language, it starts with the fallback instead, for example Swedish, else English."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Reproducción tiene ahora un segundo idioma de subtítulos. Si un título no tiene subtítulos en tu idioma preferido, empieza con el alternativo, por ejemplo sueco y si no, inglés."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asetukset → Toisto sisältää nyt toisen tekstityskielen. Jos nimikkeessä ei ole tekstityksiä ensisijaisella kielellä, se alkaa varakielellä, esimerkiksi ruotsi ja muuten englanti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages → Lecture propose maintenant une deuxième langue de sous-titres. Si un titre n’a pas de sous-titres dans votre langue préférée, il démarre avec celle de secours, par exemple le suédois, sinon l’anglais."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke → Reprodukcija sada imaju drugi jezik titlova. Ako naslov nema titlove na preferiranom jeziku, kreće sa zamjenskim, na primjer švedski, a inače engleski."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Beállítások → Lejátszás alatt most megadhatsz egy második feliratnyelvet. Ha egy címhez nincs felirat az előnyben részesített nyelven, a tartalék nyelvvel indul, például svéd, különben angol."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni → Riproduzione ha ora una seconda lingua dei sottotitoli. Se un titolo non ha sottotitoli nella lingua preferita, parte con quella alternativa, per esempio svedese, altrimenti inglese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 再生 で2つ目の字幕言語を選べるようになりました。優先言語の字幕がない作品は、代わりに代替言語で始まります（例：スウェーデン語、なければ英語）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 → 재생에서 두 번째 자막 언어를 고를 수 있습니다. 작품에 선호 언어 자막이 없으면 대체 언어로 시작합니다(예: 스웨덴어, 없으면 영어)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innstillinger → Avspilling har nå et andre undertekstspråk. Har en tittel ingen undertekster på det foretrukne språket, starter den med reservespråket, for eksempel svensk og ellers engelsk."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen → Afspelen heeft nu een tweede ondertitelingstaal. Heeft een titel geen ondertitels in je voorkeurstaal, dan start hij met de reservetaal, bijvoorbeeld Zweeds en anders Engels."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Ustawienia → Odtwarzanie jest teraz drugi język napisów. Gdy tytuł nie ma napisów w preferowanym języku, startuje z zapasowym, na przykład szwedzkim, a w przeciwnym razie angielskim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Reprodução agora tem um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, ele começa com o alternativo, por exemplo sueco e, se não houver, inglês."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições → Reprodução tem agora um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, começa com o alternativo, por exemplo sueco e, se não houver, inglês."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setări → Redare are acum o a doua limbă de subtitrare. Când un titlu nu are subtitrări în limba preferată, pornește cu cea de rezervă, de exemplu suedeză, altfel engleză."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Настройках → Воспроизведение появился второй язык субтитров. Если у фильма нет субтитров на предпочитаемом языке, он начнётся с запасного, например шведский, а иначе английский."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Nastavenia → Prehrávanie je teraz druhý jazyk titulkov. Keď titul nemá titulky v preferovanom jazyku, spustí sa so záložným, napríklad švédsky a inak anglicky."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inställningar → Uppspelning har nu ett andra undertextspråk. Saknar en titel undertexter på ditt föredragna språk startar den med reservspråket, till exempel svenska och annars engelska."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar → Oynatma artık ikinci bir altyazı dili sunuyor. Bir içerikte tercih ettiğin dilde altyazı yoksa yedek dille başlar, örneğin İsveççe, yoksa İngilizce."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Налаштуваннях → Відтворення з’явилася друга мова субтитрів. Якщо фільм не має субтитрів бажаною мовою, він почнеться із запасною, наприклад шведською, а інакше англійською."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 → 播放 现在可以选第二种字幕语言。影片没有首选语言的字幕时，会改用备用语言，例如瑞典语，没有就用英语。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 播放 現在可以選第二種字幕語言。影片沒有偏好語言的字幕時，會改用備用語言，例如瑞典語，沒有就用英語。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.subtitleFallback.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záložní jazyk titulků"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve-undertekstsprog"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausweich-Untertitelsprache"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εναλλακτική γλώσσα υποτίτλων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallback subtitle language"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de subtítulos alternativo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varatekstityskieli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue des sous-titres de secours"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamjenski jezik titlova"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartalék feliratnyelv"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua sottotitoli alternativa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代替字幕言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대체 자막 언어"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve-undertekstspråk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservetaal voor ondertiteling"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapasowy język napisów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de legendas alternativo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de legendas alternativo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limbă de subtitrare de rezervă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запасной язык субтитров"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záložný jazyk titulkov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservspråk för undertexter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedek altyazı dili"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запасна мова субтитрів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备用字幕语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備用字幕語言"
           }
         }
       }
@@ -219302,6 +219946,328 @@
         }
       }
     },
+    "settings.playback.fallbackSubtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záložní jazyk titulků"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve-undertekstsprog"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausweich-Untertitelsprache"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εναλλακτική γλώσσα υποτίτλων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallback Subtitle Language"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de subtítulos alternativo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varatekstityskieli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue des sous-titres de secours"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamjenski jezik titlova"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartalék feliratnyelv"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua sottotitoli alternativa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代替字幕言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대체 자막 언어"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve-undertekstspråk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservetaal ondertiteling"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapasowy język napisów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de legendas alternativo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma de legendas alternativo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limbă subtitrare de rezervă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запасной язык субтитров"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záložný jazyk titulkov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservspråk för undertexter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedek Altyazı Dili"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запасна мова субтитрів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备用字幕语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備用字幕語言"
+          }
+        }
+      }
+    },
+    "settings.playback.fallbackSubtitle.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použije se, když titul nemá titulky v preferovaném jazyce."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruges, når en titel ikke har undertekster på det foretrukne sprog."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt zum Zug, wenn ein Titel keine Untertitel in der bevorzugten Sprache hat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιείται όταν ο τίτλος δεν έχει υπότιτλους στην προτιμώμενη γλώσσα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used when a title has no subtitles in your preferred language."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa cuando el título no tiene subtítulos en tu idioma preferido."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetään, kun nimikkeessä ei ole tekstityksiä ensisijaisella kielellä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée quand le titre n’a pas de sous-titres dans votre langue préférée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi se kada naslov nema titlove na preferiranom jeziku."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkor lép életbe, ha a címhez nincs felirat az előnyben részesített nyelven."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usata quando il titolo non ha sottotitoli nella lingua preferita."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作品に優先言語の字幕がない場合に使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작품에 선호 언어 자막이 없을 때 사용합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukes når tittelen ikke har undertekster på det foretrukne språket."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikt als een titel geen ondertitels in je voorkeurstaal heeft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używany, gdy tytuł nie ma napisów w preferowanym języku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado quando o título não tem legendas no seu idioma preferido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado quando o título não tem legendas no seu idioma preferido."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosită când titlul nu are subtitrări în limba preferată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется, если у фильма нет субтитров на предпочитаемом языке."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použije sa, keď titul nemá titulky v preferovanom jazyku."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Används när titeln saknar undertexter på ditt föredragna språk."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir içerikte tercih ettiğin dilde altyazı yoksa kullanılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується, якщо фільм не має субтитрів бажаною мовою."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影片没有首选语言的字幕时使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影片沒有偏好語言的字幕時使用。"
+          }
+        }
+      }
+    },
     "settings.playback.forceDolbyVision" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -223173,6 +224139,167 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "荷蘭語"
+          }
+        }
+      }
+    },
+    "settings.playback.language.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádný"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καμία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei mitään"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nijedan"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niciuna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadny"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
           }
         }
       }
