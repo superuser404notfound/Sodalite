@@ -46,12 +46,13 @@ nonisolated struct RemoteTrailer: Codable, Sendable, Hashable {
 
     /// YouTube ids are 11 characters of the URL-safe base64 alphabet. Checking that keeps a stray
     /// value out of the embed page, which interpolates it.
-    private static func isVideoID(_ id: String) -> Bool {
+    static func isVideoID(_ id: String) -> Bool {
         id.count == 11 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
     }
 }
 
-/// A remote trailer the detail page opens in YouTube's own embedded player (Sodalite#195).
+/// A remote trailer. iOS, iPadOS and macOS play it in YouTube's own embedded player (Sodalite#195),
+/// tvOS hands it to the YouTube app.
 struct YouTubeTrailer: Identifiable, Hashable {
     let videoID: String
     let title: String?
@@ -59,6 +60,13 @@ struct YouTubeTrailer: Identifiable, Hashable {
 
     var watchURL: URL {
         URL(string: "https://www.youtube.com/watch?v=\(videoID)")!
+    }
+
+    /// The link the tvOS YouTube app opens at this video. Measured on tvOS 26 against the YouTube app:
+    /// only the full path form starts the video. `youtube://<id>` and `youtube://watch?v=<id>` open
+    /// the app's home screen, and an https link opens nothing.
+    var appURL: URL {
+        URL(string: "youtube://www.youtube.com/watch?v=\(videoID)")!
     }
 
     /// The 1280x720 still, which older or low-resolution uploads lack.

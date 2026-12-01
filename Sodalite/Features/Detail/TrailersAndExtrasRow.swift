@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The detail page's 16:9 row of trailers and extras (Sodalite#179, trailers since #195). Trailers
-/// lead, local ones on every platform and YouTube ones where the page can embed them, then the
-/// extras. The heading names what is actually in it.
+/// lead, local ones first, then YouTube ones (embedded on iOS and macOS, opened in the YouTube app on
+/// tvOS), then the extras. The heading names what is actually in it.
 ///
 /// Its own row rather than `HorizontalMediaRow` because a YouTube trailer is not a server item: it
 /// has no id the server knows, no user data, and its still comes from YouTube.

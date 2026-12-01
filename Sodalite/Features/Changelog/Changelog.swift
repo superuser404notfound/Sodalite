@@ -52,6 +52,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.youTubeTrailers.title",
+                    "changelog.1_2_0.youTubeTrailers.body",
+                    icon: "play.rectangle"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.smartFill.title",
                     "changelog.1_2_0.smartFill.body",
                     icon: "rectangle.expand.vertical"

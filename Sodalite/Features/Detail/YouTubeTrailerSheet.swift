@@ -4,7 +4,7 @@ import WebKit
 
 /// Plays a remote trailer through the official IFrame Player in a web view, the one way YouTube's
 /// terms allow: the player is YouTube's, with its own controls and nothing drawn over it. tvOS has
-/// no WebKit, so this does not exist there and the Trailer button stays local-only.
+/// no WebKit, so it hands the trailer to the YouTube app instead (`youTubeTrailerPresentation`).
 ///
 /// When the embed refuses (the owner disabled embedding, the video is gone, or no network), the
 /// sheet says so and offers the watch page, which opens the YouTube app or the browser.
