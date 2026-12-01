@@ -186,11 +186,18 @@ extension View {
     /// view's detail column there, so only the vertical edges are given up: the page still runs
     /// under the toolbar, and its title and buttons stay out from under the sidebar. The backdrop
     /// keeps its own unconditional `.ignoresSafeArea()` and still extends beneath it.
+    ///
+    /// The same goes for iOS wherever the shell can show its sidebar (`ShellTab.usesIPadBar`): the
+    /// iPadOS 26 sidebar floats over the page and reports its width as the leading inset, so a page
+    /// that gave that edge up put its title under the sidebar (Sodalite#264). An iPhone keeps all
+    /// edges; its horizontal inset in landscape is the Dynamic Island, not a sidebar.
     @ViewBuilder
     func ignoresSafeArea(when active: Bool, edges: Edge.Set = .all) -> some View {
         if active {
             #if os(macOS)
             ignoresSafeArea(edges: edges.intersection(.vertical))
+            #elseif os(iOS)
+            modifier(DetailSafeAreaIgnore(edges: edges))
             #else
             ignoresSafeArea(edges: edges)
             #endif
@@ -417,3 +424,16 @@ extension View {
         #endif
     }
 }
+
+#if os(iOS)
+private struct DetailSafeAreaIgnore: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.verticalSizeClass) private var vSizeClass
+    let edges: Edge.Set
+
+    func body(content: Content) -> some View {
+        let sidebarRoom = ShellTab.usesIPadBar(horizontal: hSizeClass, vertical: vSizeClass)
+        content.ignoresSafeArea(edges: sidebarRoom ? edges.intersection(.vertical) : edges)
+    }
+}
+#endif
