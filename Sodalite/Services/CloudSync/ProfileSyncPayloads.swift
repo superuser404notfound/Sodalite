@@ -81,6 +81,9 @@ struct ProfilePlaybackPayload: Codable, Equatable {
     var playPrerolls: Bool?
     /// Sodalite#251. Optional for the same reason; nil keeps the local value.
     var showPlayerClock: Bool?
+    /// Optional for the same reason, so nil keeps the local value. "" is "no fallback", which a nil
+    /// could not say.
+    var fallbackSubtitleLanguage: String?
 }
 
 extension ProfilePlaybackPayload {
@@ -123,7 +126,8 @@ extension ProfilePlaybackPayload {
             autoSkipCommercials: p.autoSkipCommercials,
             musicNormalization: p.musicNormalization.rawValue,
             playPrerolls: p.playPrerolls,
-            showPlayerClock: p.showPlayerClock
+            showPlayerClock: p.showPlayerClock,
+            fallbackSubtitleLanguage: p.fallbackSubtitleLanguage ?? ""
         )
     }
 
@@ -168,6 +172,9 @@ extension ProfilePlaybackPayload {
         if let mode = musicNormalization.flatMap(MusicNormalization.init(rawValue:)) { p.musicNormalization = mode }
         if let playPrerolls { p.playPrerolls = playPrerolls }
         if let showPlayerClock { p.showPlayerClock = showPlayerClock }
+        if let fallbackSubtitleLanguage {
+            p.fallbackSubtitleLanguage = fallbackSubtitleLanguage.isEmpty ? nil : fallbackSubtitleLanguage
+        }
     }
 }
 

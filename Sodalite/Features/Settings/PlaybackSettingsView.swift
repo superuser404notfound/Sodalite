@@ -43,6 +43,19 @@ struct PlaybackSettingsView: View {
                     )
                 )
 
+                if prefs.preferredSubtitleLanguage != nil {
+                    languageRow(
+                        icon: "arrow.turn.down.right",
+                        title: "settings.playback.fallbackSubtitle",
+                        subtitle: "settings.playback.fallbackSubtitle.subtitle",
+                        choices: PlaybackPreferences.fallbackSubtitleLanguageChoices,
+                        selection: Binding(
+                            get: { prefs.fallbackSubtitleLanguage },
+                            set: { prefs.fallbackSubtitleLanguage = $0 }
+                        )
+                    )
+                }
+
                 boolRow(
                     icon: "captions.bubble.fill",
                     title: "settings.playback.autoSubtitleForeign",

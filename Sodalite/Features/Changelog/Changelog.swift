@@ -63,6 +63,12 @@ enum Changelog {
                     icon: "rectangle.expand.vertical"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.subtitleFallback.title",
+                    "changelog.1_2_0.subtitleFallback.body",
+                    icon: "captions.bubble"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.cardTilt.title",
                     "changelog.1_2_0.cardTilt.body",
@@ -151,6 +157,12 @@ enum Changelog {
                     "changelog.1_2_0.liveReconnect.title",
                     "changelog.1_2_0.liveReconnect.body",
                     icon: "antenna.radiowaves.left.and.right"
+                ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.macWindowWidth.title",
+                    "changelog.1_2_0.macWindowWidth.body",
+                    icon: "macwindow"
                 ),
             ]
         ),

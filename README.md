@@ -266,6 +266,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Audio track switcher**: change language or mix while you watch. At a lower streaming quality the server converts one audio track, so a new pick restarts the stream at the same second.
 - **Pick tracks before Play**: the Audio & Subtitles button next to Version on a movie or episode page picks the audio and subtitles of the version Play starts. The pick plays from the first second and is remembered like one made in the player. Untouched, it says Automatic and the player chooses as usual.
 - **Subtitles always on**: set Settings → Playback → Preferred Subtitle Language, and every title that has a track in that language starts with it on, whatever the audio (a track you picked yourself for that title or series still wins). Left on Auto, subtitles only come on by themselves for foreign audio, if that switch is on.
+- **A second subtitle language**: once a preferred subtitle language is set, Fallback Subtitle Language below it says what to show when a title has none in the first one, for example Swedish, else English. Subtitles on skip back, in picture in picture and on AirPlay follow the same order.
 - **Remembered tracks**: your audio and subtitle choice comes back for that movie, or for the whole series. Matched by language and type, not track number, and synced with your profile. A remembered track plays from the first second, even when the file has another track in the same language before it.
 
 ### Player controls

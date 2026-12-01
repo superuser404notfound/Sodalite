@@ -122,16 +122,18 @@ enum SkipBackSubtitleWindow {
         return coverage * 4 + isBitmap * 2 + (descriptor == 1 ? 1 : 0)
     }
 
-    /// Preferred subtitle language first, then the language being heard. A preferred language with no
+    /// Preferred subtitle language first, then its fallback, then the language being heard. A preferred language with no
     /// matching track falls through rather than giving up: the point of the window is reading back the
     /// dialogue that just played. Nothing matching resolves to nil, never to an arbitrary first track.
     ///
     /// `unlabelledCountsAsHeard` is the live exception, see `bestUnlabelledSubtitle`.
     static func resolveTrack(streams: [MediaTrack], preferredSubtitleLanguage: String?,
+                             fallbackSubtitleLanguage: String? = nil,
                              audioLanguage: String?, unlabelledCountsAsHeard: Bool = false) -> Int? {
-        if let preferred = preferredSubtitleLanguage,
-           let match = bestSubtitle(streams: streams, language: preferred, rank: readBackRank) {
-            return match
+        for language in [preferredSubtitleLanguage, fallbackSubtitleLanguage].compactMap({ $0 }) {
+            if let match = bestSubtitle(streams: streams, language: language, rank: readBackRank) {
+                return match
+            }
         }
         if let audioLanguage,
            let match = bestSubtitle(streams: streams, language: audioLanguage, rank: readBackRank) {

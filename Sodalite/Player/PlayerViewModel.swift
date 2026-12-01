@@ -1694,7 +1694,7 @@ final class PlayerViewModel {
                     // track to render) and exposes it as nativeSubtitleDefaultOrdinal.
                     prepareNativeSubtitles: true,
                     eagerNativeSubtitleReaders: true,
-                    nativeSubtitlePreferredLanguages: preferences.preferredSubtitleLanguage.map { [$0] } ?? [],
+                    nativeSubtitlePreferredLanguages: preferences.subtitleLanguageOrder,
                     probesize: probeBudget.probesize,
                     maxAnalyzeDuration: probeBudget.maxAnalyzeDuration,
                     preferredAudioLanguages: preferredAudio.map { [$0] } ?? [],
@@ -3529,7 +3529,8 @@ final class PlayerViewModel {
     }
 
     /// Resolves which subtitle to surface for the active audio language:
-    /// 1. Explicit `preferredSubtitleLanguage` always wins.
+    /// 1. Explicit `preferredSubtitleLanguage` always wins, and without such a track its fallback
+    ///    language (`subtitleLanguageOrder`). Neither found means nothing changes, rule 2 included.
     /// 2. Else if `autoSubtitleForForeignAudio` and audio isn't the preferred language, surface subs
     ///    in the preferred audio language (the "Netflix convention").
     /// 3. No match → leave the current selection alone (may be a manual user pick).
@@ -3543,8 +3544,12 @@ final class PlayerViewModel {
     /// question nobody asked.
     private func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
         if let explicit = preferences.preferredSubtitleLanguage {
-            let match = bestSubtitleMatch(forLanguage: explicit)
+            var match = bestSubtitleMatch(forLanguage: explicit)
             LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.preferredLanguage(explicit, picked: match)))
+            if match == nil, let fallback = preferences.activeFallbackSubtitleLanguage {
+                match = bestSubtitleMatch(forLanguage: fallback)
+                LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.fallbackLanguage(fallback, picked: match)))
+            }
             if let match {
                 selectSubtitleTrack(id: match.index)
             } else if isLiveSession,
@@ -4212,6 +4217,7 @@ final class PlayerViewModel {
         guard let streamIndex = SkipBackSubtitleWindow.resolveTrack(
             streams: subtitleStreams,
             preferredSubtitleLanguage: preferences.preferredSubtitleLanguage,
+            fallbackSubtitleLanguage: preferences.activeFallbackSubtitleLanguage,
             audioLanguage: audioLanguage,
             unlabelledCountsAsHeard: isLiveSession
         ) else {
@@ -4282,6 +4288,7 @@ final class PlayerViewModel {
             streams: subtitleStreams,
             requestedLanguage: request.language,
             preferredSubtitleLanguage: preferences.preferredSubtitleLanguage,
+            fallbackSubtitleLanguage: preferences.activeFallbackSubtitleLanguage,
             preferredLanguage: effectivePreferredAudioLanguage(),
             audioLanguage: audioLanguage,
             unlabelledCountsAsHeard: isLiveSession
