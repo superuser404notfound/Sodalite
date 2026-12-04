@@ -33,6 +33,9 @@ final class DetailViewModel {
     /// Season list still loading (no tabs yet); drives the skeleton season bar + episode row so the structure paints at the snapshot deadline instead of a blank gap on a slow CDN.
     var isLoadingSeasons = false
     var collectionItems: [MediaItem] = []
+    /// What a collection's Play and Shuffle queue: its films, with each show standing for its
+    /// episodes (Sodalite#266). Empty until the members, and for a show its episodes, have loaded.
+    var collectionPlayQueue: [MediaItem] = []
     var currentEpisodeID: String?
     /// Full next-up episode, populated when getNextUp lands; lets the play button render "S1E5 · 12:34" + resume bar before loadEpisodes fills `episodes` (else a flicker on the first focused tile).
     var nextUpEpisode: MediaItem?
@@ -520,6 +523,7 @@ final class DetailViewModel {
         if var next = nextUpEpisode { patch(&next); nextUpEpisode = next }
         for index in episodes.indices { patch(&episodes[index]) }
         for index in collectionItems.indices { patch(&collectionItems[index]) }
+        for index in collectionPlayQueue.indices { patch(&collectionPlayQueue[index]) }
         for (key, var list) in episodesCache {
             for index in list.indices { patch(&list[index]) }
             episodesCache[key] = list
@@ -575,6 +579,7 @@ final class DetailViewModel {
         if var next = nextUpEpisode { swap(&next); nextUpEpisode = next }
         for index in episodes.indices { swap(&episodes[index]) }
         for index in collectionItems.indices { swap(&collectionItems[index]) }
+        for index in collectionPlayQueue.indices { swap(&collectionPlayQueue[index]) }
         for (key, var list) in episodesCache {
             for index in list.indices { swap(&list[index]) }
             episodesCache[key] = list
@@ -676,22 +681,37 @@ final class DetailViewModel {
     func loadCollectionItems() async {
         guard item.kind == .boxSet else { return }
 
-        do {
-            var query = CollectionMembers.query(collectionID: item.id)
-            // The first page paints at once; a long collection fills in behind it.
-            var members: [MediaItem] = []
-            var seen = Set<String>()
-            while true {
-                query.page = .offset(start: members.count, limit: CollectionMembers.pageSize)
-                let page = try await itemService.getCollectionItems(userID: userID, query: query).items
-                let fresh = page.filter { seen.insert($0.id).inserted }
-                members += fresh
-                collectionItems = members
-                // A page of nothing new is a server ignoring StartIndex: stop rather than spin.
-                if fresh.isEmpty || CollectionMembers.isLastPage(received: page.count, loaded: members.count) { break }
-            }
-        } catch {
+        // The first page paints at once and Play works from it; a long collection fills in behind.
+        // A page that fails keeps what had landed, list and queue alike.
+        let members = (try? await pageCollection(CollectionMembers.query(collectionID: item.id), onPage: {
+            self.collectionItems = $0
+            self.collectionPlayQueue = CollectionPlaybackQueue.playable($0)
+        })) ?? collectionItems
+
+        // Until the episodes land, and if they never do, Play has the films.
+        guard CollectionPlaybackQueue.expandsShows(members),
+              let expanded = try? await pageCollection(CollectionMembers.playbackQuery(collectionID: item.id))
+        else { return }
+        collectionPlayQueue = CollectionPlaybackQueue.inShowOrder(CollectionPlaybackQueue.playable(expanded))
+    }
+
+    /// Pages a collection query to its end. `onPage` sees the list after every page.
+    private func pageCollection(
+        _ base: MediaQuery, onPage: ([MediaItem]) -> Void = { _ in }
+    ) async throws -> [MediaItem] {
+        var query = base
+        var items: [MediaItem] = []
+        var seen = Set<String>()
+        while true {
+            query.page = .offset(start: items.count, limit: CollectionMembers.pageSize)
+            let page = try await itemService.getCollectionItems(userID: userID, query: query).items
+            let fresh = page.filter { seen.insert($0.id).inserted }
+            items += fresh
+            onPage(items)
+            // A page of nothing new is a server ignoring StartIndex: stop rather than spin.
+            if fresh.isEmpty || CollectionMembers.isLastPage(received: page.count, loaded: items.count) { break }
         }
+        return items
     }
 
     func loadPlaylistItems() async {

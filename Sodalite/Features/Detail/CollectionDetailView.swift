@@ -99,8 +99,8 @@ struct CollectionDetailView: View {
         // flips at a 500ms snapshot deadline and hasFullDetail can take 10s+ on a slow library, so
         // gating the view on either would reinstate the wait Sodalite#15 removed.
         //
-        // The list shows every member while Play filters to playable leaves, so focus follows the
-        // list's first row, not the queue's.
+        // The list shows every member while Play has its own queue (films, and each show as its
+        // episodes), so focus follows the list's first row, not the queue's.
         .task(id: viewModel?.collectionItems.count) {
             #if os(tvOS)
             guard !didFocusFirstRow, let first = viewModel?.collectionItems.first else { return }
@@ -211,10 +211,10 @@ struct CollectionDetailView: View {
         }
     }
 
-    /// Plays the first unfinished film and queues the rest behind it. Until Sodalite#53 this
+    /// Plays the first unfinished entry and queues the rest behind it. Until Sodalite#53 this
     /// navigated to the first item's detail page, duplicating its own first list row.
     private func primaryActionButton(vm: DetailViewModel) -> some View {
-        let queue = playableItems(vm: vm)
+        let queue = vm.collectionPlayQueue
         let start = CollectionPlaybackQueue.startIndex(
             playedFlags: queue.map { vm.isPlayed($0) }
         )
@@ -236,19 +236,13 @@ struct CollectionDetailView: View {
         .focused($playButtonFocused)
     }
 
-    /// Members already loaded; filtered to playable leaf types so a nested series can't seed an
-    /// unplayable queue entry.
-    private func playableItems(vm: DetailViewModel) -> [MediaItem] {
-        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
-    }
-
     @ViewBuilder
     private func secondaryActionButtons(vm: DetailViewModel) -> some View {
         GlassActionButton(
             title: "action.shuffle",
             systemImage: "shuffle",
             action: {
-                let queue = playableItems(vm: vm).shuffled()
+                let queue = vm.collectionPlayQueue.shuffled()
                 guard let first = queue.first else { return }
                 playItem = first
                 playQueue = queue

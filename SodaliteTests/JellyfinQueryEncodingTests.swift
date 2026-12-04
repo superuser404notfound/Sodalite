@@ -231,6 +231,15 @@ struct JellyfinQueryEncodingTests {
         ])
     }
 
+    /// Play on a collection that holds a show follows the show down to its episodes (Sodalite#266).
+    @Test func collectionPlaybackFollowsShows() {
+        #expect(Self.wire(CollectionMembers.playbackQuery(collectionID: "set")) == [
+            "ParentId=set", "IncludeItemTypes=Movie,Episode", "SortBy=PremiereDate,ProductionYear,SortName",
+            "SortOrder=Ascending", "Limit=50", "IsMissing=false", "Fields=\(Self.detailFields)", "Recursive=true",
+            "CollapseBoxSetItems=false",
+        ])
+    }
+
     /// Every Home row that goes through `/Items`, driven through `HomeViewModel.loadRow`. The two
     /// date bounds depend on the clock and are pinned by the release and upcoming tests above.
     @Test func homeRowsAsBefore() async throws {

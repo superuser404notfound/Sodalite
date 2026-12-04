@@ -106,4 +106,15 @@ enum CollectionMembers {
         query.recursive = false
         return query
     }
+
+    /// What Play and Shuffle queue when the collection holds a show: every film and episode below it,
+    /// in the same release order, so a show's episodes sit between the films by air date. Recursive on
+    /// purpose, the one query here that wants to follow a show down to its episodes.
+    static func playbackQuery(collectionID: String) -> MediaQuery {
+        var query = query(collectionID: collectionID)
+        query.kinds = [.movie, .episode]
+        query.isMissing = false
+        query.recursive = true
+        return query
+    }
 }

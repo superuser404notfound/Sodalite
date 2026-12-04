@@ -76147,157 +76147,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seriál přidaný do kolekce se v ní opět zobrazuje jako seriál, ne jako dlouhý seznam jeho epizod."
+            "value" : "Seriál přidaný do kolekce se v ní opět zobrazuje jako seriál, ne jako dlouhý seznam jeho epizod. Přehrát a Náhodně dál přehrávají jeho epizody, mezi filmy podle data vysílání."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En serie, du har føjet til en samling, vises igen som serien og ikke som en lang liste af dens afsnit."
+            "value" : "En serie, du har føjet til en samling, vises igen som serien og ikke som en lang liste af dens afsnit. Afspil og Bland afspiller stadig dens afsnit, mellem filmene efter sendedato."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Serie in einer Sammlung erscheint dort wieder als Serie und nicht als lange Liste ihrer Folgen."
+            "value" : "Eine Serie in einer Sammlung erscheint dort wieder als Serie und nicht als lange Liste ihrer Folgen. Abspielen und Zufallswiedergabe spielen weiter ihre Folgen, nach Ausstrahlung zwischen den Filmen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μια σειρά που προσθέσατε σε συλλογή εμφανίζεται ξανά ως σειρά και όχι ως μεγάλη λίστα με τα επεισόδιά της."
+            "value" : "Μια σειρά που προσθέσατε σε συλλογή εμφανίζεται ξανά ως σειρά και όχι ως μεγάλη λίστα με τα επεισόδιά της. Η Αναπαραγωγή και η Τυχαία σειρά παίζουν ακόμα τα επεισόδιά της, ανάμεσα στις ταινίες κατά ημερομηνία προβολής."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A show you added to a collection is listed as the show again, not as a long list of its episodes."
+            "value" : "A show you added to a collection is listed as the show again, not as a long list of its episodes. Play and Shuffle still play its episodes, between the films by air date."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una serie añadida a una colección vuelve a aparecer como la serie, no como una larga lista de sus episodios."
+            "value" : "Una serie añadida a una colección vuelve a aparecer como la serie, no como una larga lista de sus episodios. Reproducir y Aleatorio siguen reproduciendo sus episodios, entre las películas por fecha de emisión."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokoelmaan lisätty sarja näkyy taas sarjana eikä pitkänä listana sen jaksoja."
+            "value" : "Kokoelmaan lisätty sarja näkyy taas sarjana eikä pitkänä listana sen jaksoja. Toista ja Sekoita toistavat edelleen sen jaksot elokuvien välissä esityspäivän mukaan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une série ajoutée à une collection y apparaît de nouveau comme la série, et non comme une longue liste de ses épisodes."
+            "value" : "Une série ajoutée à une collection y apparaît de nouveau comme la série, et non comme une longue liste de ses épisodes. Lecture et Aléatoire lisent toujours ses épisodes, entre les films selon leur date de diffusion."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serija dodana u kolekciju ponovno se prikazuje kao serija, a ne kao dugi popis njezinih epizoda."
+            "value" : "Serija dodana u kolekciju ponovno se prikazuje kao serija, a ne kao dugi popis njezinih epizoda. Reproduciraj i Nasumično i dalje reproduciraju njezine epizode, između filmova prema datumu emitiranja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gyűjteményhez adott sorozat ismét sorozatként jelenik meg, nem az epizódjai hosszú listájaként."
+            "value" : "A gyűjteményhez adott sorozat ismét sorozatként jelenik meg, nem az epizódjai hosszú listájaként. A Lejátszás és a Keverés továbbra is lejátssza az epizódjait, a filmek közé a vetítés dátuma szerint."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una serie aggiunta a una raccolta torna a comparire come serie, non come un lungo elenco dei suoi episodi."
+            "value" : "Una serie aggiunta a una raccolta torna a comparire come serie, non come un lungo elenco dei suoi episodi. Riproduci e Casuale continuano a riprodurne gli episodi, tra i film in ordine di messa in onda."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コレクションに追加した番組が、エピソードの長い一覧ではなく、再び番組として表示されます。"
+            "value" : "コレクションに追加した番組が、エピソードの長い一覧ではなく、再び番組として表示されます。再生とシャッフルでは、引き続きそのエピソードが放送日順に映画の間で再生されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "컬렉션에 추가한 시리즈가 긴 에피소드 목록이 아니라 다시 시리즈로 표시됩니다."
+            "value" : "컬렉션에 추가한 시리즈가 긴 에피소드 목록이 아니라 다시 시리즈로 표시됩니다. 재생과 셔플은 여전히 방영일 순서대로 영화 사이에 에피소드를 재생합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En serie du har lagt til i en samling, vises igjen som serien og ikke som en lang liste med episodene."
+            "value" : "En serie du har lagt til i en samling, vises igjen som serien og ikke som en lang liste med episodene. Spill av og Tilfeldig spiller fortsatt episodene, mellom filmene etter sendedato."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een serie die je aan een collectie hebt toegevoegd, staat er weer als serie in en niet als een lange lijst afleveringen."
+            "value" : "Een serie die je aan een collectie hebt toegevoegd, staat er weer als serie in en niet als een lange lijst afleveringen. Afspelen en Shuffle spelen nog steeds de afleveringen af, tussen de films op uitzenddatum."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serial dodany do kolekcji znów widać jako serial, a nie jako długą listę jego odcinków."
+            "value" : "Serial dodany do kolekcji znów widać jako serial, a nie jako długą listę jego odcinków. Odtwórz i Losowo nadal odtwarzają jego odcinki, między filmami według daty emisji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma série adicionada a uma coleção volta a aparecer como a série, e não como uma longa lista de episódios."
+            "value" : "Uma série adicionada a uma coleção volta a aparecer como a série, e não como uma longa lista de episódios. Reproduzir e Aleatório continuam tocando os episódios, entre os filmes pela data de exibição."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma série adicionada a uma coleção volta a aparecer como a série, e não como uma longa lista de episódios."
+            "value" : "Uma série adicionada a uma coleção volta a aparecer como a série, e não como uma longa lista de episódios. Reproduzir e Aleatório continuam a reproduzir os episódios, entre os filmes pela data de emissão."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un serial adăugat într-o colecție apare din nou ca serial, nu ca o listă lungă cu episoadele sale."
+            "value" : "Un serial adăugat într-o colecție apare din nou ca serial, nu ca o listă lungă cu episoadele sale. Redare și Amestecare îi redau în continuare episoadele, printre filme după data difuzării."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сериал, добавленный в коллекцию, снова отображается как сериал, а не как длинный список его серий."
+            "value" : "Сериал, добавленный в коллекцию, снова отображается как сериал, а не как длинный список его серий. «Воспроизвести» и «Перемешать» по-прежнему играют его серии, между фильмами по дате выхода."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seriál pridaný do kolekcie sa v nej opäť zobrazuje ako seriál, nie ako dlhý zoznam jeho epizód."
+            "value" : "Seriál pridaný do kolekcie sa v nej opäť zobrazuje ako seriál, nie ako dlhý zoznam jeho epizód. Prehrať a Náhodne ďalej prehrávajú jeho epizódy, medzi filmami podľa dátumu vysielania."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En serie som du har lagt till i en samling visas igen som serien och inte som en lång lista med dess avsnitt."
+            "value" : "En serie som du har lagt till i en samling visas igen som serien och inte som en lång lista med dess avsnitt. Spela upp och Blanda spelar fortfarande dess avsnitt, mellan filmerna efter sändningsdatum."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir koleksiyona eklediğiniz dizi, bölümlerinin uzun bir listesi olarak değil, yeniden dizi olarak görünür."
+            "value" : "Bir koleksiyona eklediğiniz dizi, bölümlerinin uzun bir listesi olarak değil, yeniden dizi olarak görünür. Oynat ve Karıştır, bölümlerini yayın tarihine göre filmlerin arasında oynatmaya devam eder."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Серіал, доданий до колекції, знову показується як серіал, а не як довгий список його серій."
+            "value" : "Серіал, доданий до колекції, знову показується як серіал, а не як довгий список його серій. «Відтворити» й «Перемішати» і далі відтворюють його серії, між фільмами за датою виходу."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加到合集中的剧集会重新显示为剧集本身，而不是一长串单集。"
+            "value" : "添加到合集中的剧集会重新显示为剧集本身，而不是一长串单集。播放和随机播放仍会按播出日期把各集排在电影之间播放。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入收藏的影集會重新顯示為影集本身，而不是一長串單集。"
+            "value" : "加入收藏的影集會重新顯示為影集本身，而不是一長串單集。播放和隨機播放仍會依播出日期把各集排在電影之間播放。"
           }
         }
       }
