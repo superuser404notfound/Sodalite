@@ -18,6 +18,8 @@ struct CollectionPlayQueueTests {
         var members: [MediaItem] = []
         var leaves: [MediaItem] = []
         var leavesFail = false
+        /// Member pages from this start on fail.
+        var membersFailFrom: Int?
         var queries: [MediaQuery] = []
 
         func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
@@ -28,6 +30,7 @@ struct CollectionPlayQueueTests {
                 if leavesFail { throw Down() }
                 return Page(items: Array(leaves.dropFirst(start).prefix(limit)), total: leaves.count)
             }
+            if let fail = membersFailFrom, start >= fail { throw Down() }
             return Page(items: Array(members.dropFirst(start).prefix(limit)), total: members.count)
         }
         func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw NotUsed() }
@@ -51,6 +54,13 @@ struct CollectionPlayQueueTests {
 
     private func item(_ id: String, _ type: String) throws -> MediaItem {
         try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(id)","Name":"\#(id)","Type":"\#(type)"}"#.utf8))
+    }
+
+    private func episode(_ id: String, series: String, season: Int?, number: Int?) throws -> MediaItem {
+        var fields = #""Id":"\#(id)","Name":"\#(id)","Type":"Episode","SeriesId":"\#(series)""#
+        if let season { fields += #","ParentIndexNumber":\#(season)"# }
+        if let number { fields += #","IndexNumber":\#(number)"# }
+        return try JSONDecoder().decodeJellyfinItem(from: Data("{\(fields)}".utf8))
     }
 
     private func makeViewModel(_ service: MockItemService) throws -> DetailViewModel {
@@ -113,5 +123,46 @@ struct CollectionPlayQueueTests {
 
         #expect(vm.collectionPlayQueue.count == 120)
         #expect(service.queries.filter(\.recursive).map { Self.start($0.page) } == [0, 50, 100])
+    }
+
+    @Test("a season in a collection plays as its episodes too")
+    func seasonExpands() async throws {
+        let service = MockItemService()
+        service.members = [try item("film", "Movie"), try item("s2", "Season")]
+        service.leaves = [try item("film", "Movie"), try item("e1", "Episode")]
+        let vm = try makeViewModel(service)
+
+        await vm.loadCollectionItems()
+
+        #expect(vm.collectionPlayQueue.map(\.id) == ["film", "e1"])
+    }
+
+    @Test("a member page that fails keeps the pages before it playable")
+    func partialMembersStayPlayable() async throws {
+        let service = MockItemService()
+        service.members = try (0..<120).map { try item("m\($0)", "Movie") }
+        service.membersFailFrom = 50
+        let vm = try makeViewModel(service)
+
+        await vm.loadCollectionItems()
+
+        #expect(vm.collectionItems.count == 50)
+        #expect(vm.collectionPlayQueue.count == 50)
+    }
+
+    @Test("a show's episodes take its places in season and episode order, films and specials stay")
+    func showOrder() throws {
+        let queue = [
+            try episode("undated-s1e3", series: "a", season: 1, number: 3),
+            try item("film", "Movie"),
+            try episode("s1e1", series: "a", season: 1, number: 1),
+            try episode("special", series: "a", season: 0, number: 1),
+            try episode("s1e2", series: "a", season: 1, number: 2),
+            try episode("b-s2e1", series: "b", season: 2, number: 1),
+            try episode("b-s1e1", series: "b", season: 1, number: 1),
+        ]
+        #expect(CollectionPlaybackQueue.inShowOrder(queue).map(\.id) == [
+            "s1e1", "film", "s1e2", "special", "undated-s1e3", "b-s1e1", "b-s2e1",
+        ])
     }
 }

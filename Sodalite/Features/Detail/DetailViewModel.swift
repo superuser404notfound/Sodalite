@@ -681,18 +681,18 @@ final class DetailViewModel {
     func loadCollectionItems() async {
         guard item.kind == .boxSet else { return }
 
-        // The first page paints at once; a long collection fills in behind it.
-        guard let members = try? await pageCollection(CollectionMembers.query(collectionID: item.id), onPage: {
+        // The first page paints at once and Play works from it; a long collection fills in behind.
+        // A page that fails keeps what had landed, list and queue alike.
+        let members = (try? await pageCollection(CollectionMembers.query(collectionID: item.id), onPage: {
             self.collectionItems = $0
-        }) else { return }
+            self.collectionPlayQueue = CollectionPlaybackQueue.playable($0)
+        })) ?? collectionItems
 
-        guard CollectionPlaybackQueue.expandsShows(members) else {
-            collectionPlayQueue = CollectionPlaybackQueue.playable(members)
-            return
-        }
-        // A failed expansion still plays the films.
-        let expanded = try? await pageCollection(CollectionMembers.playbackQuery(collectionID: item.id))
-        collectionPlayQueue = CollectionPlaybackQueue.playable(expanded ?? members)
+        // Until the episodes land, and if they never do, Play has the films.
+        guard CollectionPlaybackQueue.expandsShows(members),
+              let expanded = try? await pageCollection(CollectionMembers.playbackQuery(collectionID: item.id))
+        else { return }
+        collectionPlayQueue = CollectionPlaybackQueue.inShowOrder(CollectionPlaybackQueue.playable(expanded))
     }
 
     /// Pages a collection query to its end. `onPage` sees the list after every page.
