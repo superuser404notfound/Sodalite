@@ -82,8 +82,7 @@ struct SiloCatalogServiceTests {
         #expect(SiloBoxSetID(boxSet.id) == SiloBoxSetID(id: "3", libraryID: "12"))
 
         // The box set page asks for its members the way `DetailViewModel.loadCollectionItems` does.
-        var query = MediaQuery(parent: boxSet.id, sort: [.premiereDate, .productionYear, .title], direction: .ascending,
-                               page: .first(CollectionMembers.pageSize), fields: .detail)
+        var query = CollectionMembers.query(collectionID: boxSet.id)
         query.page = .offset(start: 0, limit: CollectionMembers.pageSize)
         let members = try await backend.items.getCollectionItems(userID: "u", query: query)
         #expect(members.items.map(\.id) == ["movie-tmdb-348", "movie-tmdb-679"])

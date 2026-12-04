@@ -85,4 +85,25 @@ enum CollectionMembers {
     static func isLastPage(received: Int, loaded: Int) -> Bool {
         received < pageSize || loaded >= memberCap
     }
+
+    /// The members of a collection, oldest first: franchise box sets read in release order, and
+    /// SortName would put "Avengers" before "Iron Man". PremiereDate is the original release date.
+    ///
+    /// Not recursive. Asked recursively, Jellyfin 12 follows a linked show down to its seasons and
+    /// episodes and lists each of them as a member, so a collection of shows read as loose episodes
+    /// (Sodalite#266). Flat, it answers the linked items themselves, as jellyfin-web asks for them.
+    ///
+    /// The detail field set on purpose: Play and Shuffle queue these members verbatim, and the player
+    /// reads chapters, trickplay and media sources off the queue entry with no re-fetch (Sodalite#68).
+    static func query(collectionID: String) -> MediaQuery {
+        var query = MediaQuery(
+            parent: collectionID,
+            sort: [.premiereDate, .productionYear, .title],
+            direction: .ascending,
+            page: .first(pageSize),
+            fields: .detail
+        )
+        query.recursive = false
+        return query
+    }
 }

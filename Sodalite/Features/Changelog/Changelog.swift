@@ -176,6 +176,12 @@ enum Changelog {
                     "changelog.1_2_0.ipadSidebar.body",
                     icon: "sidebar.left"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.collectionShows.title",
+                    "changelog.1_2_0.collectionShows.body",
+                    icon: "rectangle.stack"
+                ),
             ]
         ),
         // MARK: 1.1.1
