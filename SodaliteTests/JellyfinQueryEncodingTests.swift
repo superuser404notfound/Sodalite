@@ -220,6 +220,17 @@ struct JellyfinQueryEncodingTests {
         #expect(grid("playlists") == ["IncludeItemTypes=Playlist", "SortBy=SortName", "SortOrder=Ascending", "Limit=200", fields, "Recursive=true", "CollapseBoxSetItems=false"])
     }
 
+    /// A collection's members are asked flat. Recursive, Jellyfin 12 lists a linked show's seasons
+    /// and episodes as members of their own (Sodalite#266).
+    @Test func collectionMembersAreNotRecursive() {
+        var query = CollectionMembers.query(collectionID: "set")
+        query.page = .offset(start: 50, limit: CollectionMembers.pageSize)
+        #expect(Self.wire(query) == [
+            "ParentId=set", "SortBy=PremiereDate,ProductionYear,SortName", "SortOrder=Ascending",
+            "Limit=50", "StartIndex=50", "Fields=\(Self.detailFields)", "Recursive=false", "CollapseBoxSetItems=false",
+        ])
+    }
+
     /// Every Home row that goes through `/Items`, driven through `HomeViewModel.loadRow`. The two
     /// date bounds depend on the clock and are pinned by the release and upcoming tests above.
     @Test func homeRowsAsBefore() async throws {
