@@ -211,7 +211,7 @@ struct CollectionDetailView: View {
         }
     }
 
-    /// Plays the first unfinished film and queues the rest behind it. Until Sodalite#53 this
+    /// Plays the first unfinished entry and queues the rest behind it. Until Sodalite#53 this
     /// navigated to the first item's detail page, duplicating its own first list row.
     private func primaryActionButton(vm: DetailViewModel) -> some View {
         let queue = playableItems(vm: vm)
@@ -236,10 +236,9 @@ struct CollectionDetailView: View {
         .focused($playButtonFocused)
     }
 
-    /// Members already loaded; filtered to playable leaf types so a nested series can't seed an
-    /// unplayable queue entry.
+    /// The films and episodes the collection plays, with each show expanded (Sodalite#266).
     private func playableItems(vm: DetailViewModel) -> [MediaItem] {
-        vm.collectionItems.filter { CollectionPlaybackQueue.playableTypes.contains($0.kind) }
+        vm.collectionPlayQueue
     }
 
     @ViewBuilder

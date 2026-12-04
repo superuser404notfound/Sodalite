@@ -9,4 +9,14 @@ enum CollectionPlaybackQueue {
     static func startIndex(playedFlags: [Bool]) -> Int {
         playedFlags.firstIndex(of: false) ?? 0
     }
+
+    static func playable(_ items: [MediaItem]) -> [MediaItem] {
+        items.filter { playableTypes.contains($0.kind) }
+    }
+
+    /// A show in the collection plays as its episodes (Sodalite#266), which the flat member list does
+    /// not hold, so the queue needs a request of its own. A collection of films plays its members.
+    static func expandsShows(_ members: [MediaItem]) -> Bool {
+        members.contains { $0.kind == .series }
+    }
 }
