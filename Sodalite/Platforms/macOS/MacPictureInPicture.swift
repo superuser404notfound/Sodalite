@@ -104,7 +104,9 @@ final class MacPictureInPicture: NSObject {
     }
 
     private func setActive(_ active: Bool) {
-        viewModel?.player.pictureInPictureActive = active
+        if viewModel?.player.pictureInPictureActive != active {
+            viewModel?.player.pictureInPictureActive = active
+        }
         if active {
             window()?.orderOut(nil)
         } else {
@@ -123,6 +125,13 @@ extension MacPictureInPicture: @preconcurrency AVPictureInPictureControllerDeleg
                                     failedToStartPictureInPictureWithError error: Error) {
         LogTap.shared.note("[PiP] mac failedToStart: \(error.localizedDescription)")
         setActive(false)
+    }
+
+    func pictureInPictureControllerWillStopPictureInPicture(_ c: AVPictureInPictureController) {
+        LogTap.shared.note("[PiP] mac willStop")
+        // Clearing the flag gives the software layer its full-view size back. Landing in didStop,
+        // that resize hits the PiP window while PIPAgent frees it, and PIPAgent crashes (AE#1201).
+        viewModel?.player.pictureInPictureActive = false
     }
 
     func pictureInPictureController(
