@@ -53,6 +53,11 @@ final class DetailViewModel {
     var selectedSeasonID: String? {
         didSet { loadSelectedSeasonExtras() }
     }
+    /// The show's seasons as Seerr (TMDB) lists them; empty without Seerr, a TMDB id or an answer.
+    private(set) var seerrSeasons: [SeerrSeason] = []
+    /// Seerr's episodes per season number, filled when a season is first shown.
+    private(set) var seerrEpisodes: [Int: [SeerrEpisode]] = [:]
+    @ObservationIgnored private var seerrEpisodesInFlight: Set<Int> = []
     /// A season's own extras, from the `extras` folder inside its folder (Sodalite#243), keyed by season id.
     /// Filled per season on first selection; a failed fetch leaves no entry, so the next selection retries.
     private(set) var seasonExtras: [String: [MediaItem]] = [:]
@@ -90,6 +95,34 @@ final class DetailViewModel {
     /// Season the tab bar currently has selected; the season synopsis box reads its overview.
     var selectedSeason: MediaItem? {
         selectedSeasonID.flatMap { id in seasons.first(where: { $0.id == id }) }
+    }
+
+    /// The season bar: the library's seasons plus those only Seerr knows.
+    var seasonTabs: [SeasonTabEntry] {
+        SeerrSeasonSchedule.tabs(library: seasons, seerr: seerrSeasons)
+    }
+
+    /// The tab on screen, library season or not.
+    var selectedSeasonTab: SeasonTabEntry? {
+        selectedSeasonID.flatMap { id in seasonTabs.first(where: { $0.id == id }) }
+    }
+
+    /// The season number on screen, read off the library season or the Seerr tab.
+    private var selectedSeasonNumber: Int? {
+        guard let tab = selectedSeasonTab else { return nil }
+        return tab.announcedSeasonNumber ?? tab.librarySeason?.indexNumber
+    }
+
+    /// Seerr's episodes for the season on screen that the library does not hold, as cards.
+    func extraEpisodes(now: Date = Date(), calendar: Calendar = .current) -> [(item: MediaItem, still: URL?)] {
+        guard let tab = selectedSeasonTab, let number = selectedSeasonNumber,
+              let listed = seerrEpisodes[number] else { return [] }
+        // A held season's list is only final once its library episodes are in.
+        if !tab.isAnnounced, isLoadingEpisodes { return [] }
+        return SeerrSeasonSchedule.extraEpisodes(
+            seerr: listed, library: tab.isAnnounced ? [] : episodes,
+            isAnnouncedSeason: tab.isAnnounced, now: now, calendar: calendar
+        ).map { (SeerrSeasonSchedule.item(for: $0, seasonNumber: number, series: item), SeerrSeasonSchedule.stillURL(for: $0)) }
     }
 
     /// Extras of the season on screen; empty while they load and for a season without any.
@@ -204,6 +237,9 @@ final class DetailViewModel {
             // carries no ProviderIds, and the TMDB id is read off the fetched detail rather than off
             // self.item so it cannot race the outer assignment.
             let detail = await detailTask.value
+            if itemType == .series {
+                Task { [weak self] in await self?.loadSeerrSeasons(tmdbID: detail?.tmdbID ?? snapshotTmdbID) }
+            }
             await self.loadCatalogSimilar(
                 tmdbID: detail?.tmdbID ?? snapshotTmdbID,
                 itemType: itemType,
@@ -328,6 +364,47 @@ final class DetailViewModel {
         await MainActor.run { self.catalogSimilar = result }
     }
 
+    /// Seerr's season list, then the episodes of the season on screen. Inert without the catalog
+    /// service (not connected, or the Catalog tab hidden as a parental measure) or a TMDB id.
+    private func loadSeerrSeasons(tmdbID: Int?) async {
+        guard let seerrMediaService, let tmdbID,
+              let detail = try? await seerrMediaService.tvDetail(tmdbID: tmdbID) else { return }
+        await MainActor.run { seerrSeasons = detail.seasons ?? [] }
+        await loadSeerrEpisodesForSelection()
+    }
+
+    /// Fetches Seerr's episodes for the season on screen once; a failure leaves no entry, so the
+    /// next selection asks again.
+    func loadSeerrEpisodesForSelection() async {
+        guard let seerrMediaService, let tmdbID = item.tmdbID, !seerrSeasons.isEmpty,
+              let number = selectedSeasonNumber,
+              seerrSeasons.contains(where: { $0.seasonNumber == number }),
+              seerrEpisodes[number] == nil, !seerrEpisodesInFlight.contains(number) else { return }
+        seerrEpisodesInFlight.insert(number)
+        let season = try? await seerrMediaService.tvSeasonDetail(tmdbID: tmdbID, seasonNumber: number)
+        await MainActor.run {
+            seerrEpisodesInFlight.remove(number)
+            if let season { seerrEpisodes[number] = season.episodes ?? [] }
+        }
+    }
+
+    /// A tab of the season bar was picked. A library season loads from the server, one only Seerr
+    /// knows from Seerr.
+    func selectSeasonTab(_ tab: SeasonTabEntry) async {
+        if let season = tab.librarySeason {
+            await loadEpisodes(seasonID: season.id)
+            return
+        }
+        selectedSeasonID = tab.id
+        episodes = []
+        isLoadingEpisodes = seerrEpisodes[tab.announcedSeasonNumber ?? -1] == nil
+        await loadSeerrEpisodesForSelection()
+        if selectedSeasonID == tab.id { isLoadingEpisodes = false }
+    }
+
+    /// True while the tab on screen is a season the library does not hold.
+    var isAnnouncedSeasonSelected: Bool { selectedSeasonTab?.isAnnounced == true }
+
     private static func seerrMediaType(for type: MediaKind) -> SeerrMediaType? {
         switch type {
         case .movie: .movie
@@ -446,7 +523,7 @@ final class DetailViewModel {
             // Series Play resumes the next-up/current EPISODE, so position lives on the episode's user state. Refresh next-up + the on-screen season + drop the episode detail cache so an open panel re-enriches fresh.
             let nextUp = try? await libraryService?.getNextUp(userID: userID, seriesID: item.id, limit: 1)
             let seasonEpisodes: (seasonID: String, items: [MediaItem])?
-            if let seasonID = selectedSeasonID,
+            if let seasonID = selectedSeasonID, !isAnnouncedSeasonSelected,
                let response = try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID) {
                 seasonEpisodes = (seasonID, response.items)
             } else {
@@ -622,6 +699,7 @@ final class DetailViewModel {
 
     func loadEpisodes(seasonID: String) async {
         selectedSeasonID = seasonID
+        Task { [weak self] in await self?.loadSeerrEpisodesForSelection() }
 
         if let cached = episodesCache[seasonID] {
             episodes = cached

@@ -8,6 +8,8 @@ struct SeasonTab: View {
     let id: String
     let name: String
     let isSelected: Bool
+    /// A season only Seerr knows; marked so the bar says it holds nothing to play.
+    var isAnnounced: Bool = false
     var focusedID: FocusState<String?>.Binding
     let action: () -> Void
 
@@ -15,7 +17,13 @@ struct SeasonTab: View {
 
     var body: some View {
         Button { action() } label: {
-            Text(name)
+            HStack(spacing: 8) {
+                if isAnnounced {
+                    Image(systemName: "calendar")
+                        .font(.caption)
+                }
+                Text(name)
+            }
                 .font(.subheadline)
                 .fontWeight(isSelected ? .bold : .regular)
                 .foregroundStyle(isSelected ? .primary : .secondary)
@@ -170,6 +178,9 @@ struct EpisodeLandscapeCard: View {
     /// `isPlayed` and the only one that may hide the resume indicator (`DetailViewModel.wasMarkedPlayedInSession`).
     var justMarkedPlayed: Bool = false
 
+    /// Set for an episode only Seerr knows: the artwork dims and a label says why it cannot play.
+    var seerrBadge: SeerrEpisodeBadge?
+
     @Environment(\.appearanceTheme) private var appearanceTheme
     @Environment(\.dependencies) private var dependencies
     @Environment(\.appState) private var appState
@@ -211,6 +222,7 @@ struct EpisodeLandscapeCard: View {
                 // eats the focus stroke. Progress bar and badges stay sharp, they are the user's
                 // own state rather than content.
                 .spoilerVeil(for: episode, style: .image)
+                .opacity(seerrBadge == nil ? 1 : 0.45)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(
                     // Outer stroke (MediaCard pattern): no inner bite, leaves the progress bar fully visible.
@@ -233,6 +245,16 @@ struct EpisodeLandscapeCard: View {
                     posterWidth: LayoutMetrics.current(hSizeClass).posterSize.width
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+
+                if let seerrBadge {
+                    Label(seerrBadge.title, systemImage: seerrBadge.systemImage)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.Theme.scrim))
+                        .padding(12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
             }
             .frame(width: artworkSize.width, height: artworkSize.height)
             .focusTilt(isFocused: isFocused, cornerRadius: 12)
@@ -310,6 +332,28 @@ struct EpisodeLandscapeCard: View {
     }
 
     private var strokeWidth: CGFloat { stroke.lineWidth }
+}
+
+/// Why an episode card from Seerr cannot be played.
+enum SeerrEpisodeBadge {
+    /// Airs today or later, or has no date yet.
+    case upcoming
+    /// Aired, but its season is not in the library.
+    case notInLibrary
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .upcoming: "home.upcoming"
+        case .notInLibrary: "detail.episode.notInLibrary"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .upcoming: "calendar"
+        case .notInLibrary: "tray.and.arrow.down"
+        }
+    }
 }
 
 /// The episode card's second line: its length and the day it aired, `45m · Mar 12, 2024`.

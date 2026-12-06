@@ -213,6 +213,7 @@
 		11E852706E2B76F8A508A45E /* CertificateTrustPromptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E9945D8F314B35B5FCF63E8 /* CertificateTrustPromptTests.swift */; };
 		11EFF1D83ECC44327568355F /* EpisodeMetadataFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B19E021DA509D66BA25B68 /* EpisodeMetadataFormatter.swift */; };
 		11F74A148FB10E9FF7EBE7B5 /* SiloSubtitleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FE67154852D7E60B8871ED /* SiloSubtitleService.swift */; };
+		11FFB23AC4E431718493F580 /* SeerrSeasonSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD4D17A7B8AA010626E90C4 /* SeerrSeasonSchedule.swift */; };
 		1200E82B1FA3F3D83D76B1C7 /* UserState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B84C6E37D434E8BA0BD163 /* UserState.swift */; };
 		1208A98BAD0F51088F73309D /* GuideGenreController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9467AC244E958BB5E8082F48 /* GuideGenreController.swift */; };
 		120BBF3534BEA8B7D956587B /* ClientDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3420509799824A8259DC51B7 /* ClientDevice.swift */; };
@@ -672,6 +673,7 @@
 		3641821E8FD3F46E17397E62 /* MusicHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466FF1007CC23C8934BA9FD7 /* MusicHomeView.swift */; };
 		364FF35CD33087D1DB9572DB /* NeutralLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81FAB94B2753F4D099D4088 /* NeutralLevel.swift */; };
 		3669E2C67CF333A48E7DF67A /* PlayerTrackDropdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8630F13AD6A7B6C4F5C33E /* PlayerTrackDropdown.swift */; };
+		36BD70720A274C2F7C2437CC /* SeerrSeasonSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD4D17A7B8AA010626E90C4 /* SeerrSeasonSchedule.swift */; };
 		36EFF4A704EA7ED4B03A495E /* CatalogDiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD9ABED7A1DFC74DB2CBB3A /* CatalogDiscoverView.swift */; };
 		3703CE09687BB2C44D6A61A9 /* CombinedGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CF9006BE8E7B33CE827CFC /* CombinedGridTests.swift */; };
 		370F4B31DF0452A1A1229F0F /* SeerrEndpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0420563C7BECFF47B75D4ED /* SeerrEndpoints.swift */; };
@@ -2456,6 +2458,7 @@
 		CEE4F399F4267AB60982F85B /* PlayerOrientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65078FEBC5D0CDB0C24799C4 /* PlayerOrientation.swift */; };
 		CF07B5AE0EF4E6652273E802 /* SeerrRequestOptionsForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6830A3E115B8115485AA5ACB /* SeerrRequestOptionsForm.swift */; };
 		CF29C03063AC09CB0A6D5955 /* AppActivityNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6FF875EAE37B6450F32055 /* AppActivityNotifications.swift */; };
+		CF4871DD6050FD0146E2ED76 /* SeerrSeasonScheduleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9630DE01EB5F4408D16352AF /* SeerrSeasonScheduleTests.swift */; };
 		CF4EC28EDB43B31A93892C1A /* BackgroundPickerLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588112BFC0A31A2AA0D4CD08 /* BackgroundPickerLayoutTests.swift */; };
 		CF593F423036E409A91FFC3C /* playback-start-direct.json in Resources */ = {isa = PBXBuildFile; fileRef = DA17D42AE31AA4F25B50CABC /* playback-start-direct.json */; };
 		CF6B3F546C65B28C72F9CF40 /* SourceOutageWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 442B310F29B45D8FE16B9A9C /* SourceOutageWatchdog.swift */; };
@@ -2574,6 +2577,7 @@
 		D9040C6BD6681876B812E297 /* SeerrRequestEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17821D029EC7EA102611CED0 /* SeerrRequestEditSheet.swift */; };
 		D927FB5F27338A1AB6ED3D1D /* CloudSyncForwardCompat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7BD8B6E3869668E8D374D2B /* CloudSyncForwardCompat.swift */; };
 		D93F02E13268F5A424DBCF3E /* FrameRateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9168ACBDD7A5FFCC967AC480 /* FrameRateFormat.swift */; };
+		D94BB8C2DB2C4169A7CADB0A /* SeerrSeasonSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD4D17A7B8AA010626E90C4 /* SeerrSeasonSchedule.swift */; };
 		D961FA96E833F65B65E2DF1F /* PlayerHostController+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49AC01AA0DF14478E75DBC10 /* PlayerHostController+Keyboard.swift */; };
 		D96B6773AE1A675F695A7E65 /* CombinedProviderMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C48B785FD580495676E681E /* CombinedProviderMatchTests.swift */; };
 		D9796E686A4200EBD5B681C4 /* ShelfLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79671834EDC391064802B7A /* ShelfLog.swift */; };
@@ -3957,6 +3961,7 @@
 		95C972EA4C9CDCA93F0675DE /* AppTabDownloadsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTabDownloadsTests.swift; sourceTree = "<group>"; };
 		961E6A3B7932ED4F14791880 /* SeerrLibraryDedupeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrLibraryDedupeTests.swift; sourceTree = "<group>"; };
 		9623313C1149761C270A5552 /* HDR10PlusProbeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HDR10PlusProbeStore.swift; sourceTree = "<group>"; };
+		9630DE01EB5F4408D16352AF /* SeerrSeasonScheduleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrSeasonScheduleTests.swift; sourceTree = "<group>"; };
 		964D87B3751E5E786DE9A1A7 /* LibraryGridFieldsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryGridFieldsTests.swift; sourceTree = "<group>"; };
 		9652B0763657EACE177EC3C1 /* branding.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = branding.json; sourceTree = "<group>"; };
 		96958141AD23861647A57338 /* JellyfinCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinCapabilities.swift; sourceTree = "<group>"; };
@@ -4225,6 +4230,7 @@
 		C9E1CB9A23CFFEFFC88B21BC /* silo-people.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "silo-people.json"; sourceTree = "<group>"; };
 		C9E811C4DA491D4F9E2A59E4 /* ErrorTextCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorTextCoverageTests.swift; sourceTree = "<group>"; };
 		CAADD5BBE3D5CF1E9115437D /* ExternalPlaybackPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalPlaybackPresentationTests.swift; sourceTree = "<group>"; };
+		CAD4D17A7B8AA010626E90C4 /* SeerrSeasonSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrSeasonSchedule.swift; sourceTree = "<group>"; };
 		CAF1EF61657FF4B7F229BEB8 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		CB3FFF4A2D9FA4711127D78C /* LibraryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryRow.swift; sourceTree = "<group>"; };
 		CC0C5262F5963EF5C89A22A1 /* StatusPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusPill.swift; sourceTree = "<group>"; };
@@ -5311,6 +5317,7 @@
 				F0E29D328FF87134F2616923 /* SeerrRequestEditModelTests.swift */,
 				F50568950874ADE4F7B451F0 /* SeerrRequestServiceTests.swift */,
 				858FD35746608DEC6503223B /* SeerrSearchResultsTests.swift */,
+				9630DE01EB5F4408D16352AF /* SeerrSeasonScheduleTests.swift */,
 				6548D8DD49567DD87516003D /* SeerrSeasonStatusResolverTests.swift */,
 				7E12F75585D71E894E4FF376 /* SeerrSessionRejectionTests.swift */,
 				D9DB71A7963AD51AE0E9C87B /* SelectHoldTests.swift */,
@@ -6522,6 +6529,7 @@
 				EC08EF0EAD172AC8712C2435 /* PlayActionState.swift */,
 				ECB2F471C812F74E010AFA5F /* PlaylistDetailView.swift */,
 				6A377CDB4D5AD8C205148883 /* ResumeTimeFormatter.swift */,
+				CAD4D17A7B8AA010626E90C4 /* SeerrSeasonSchedule.swift */,
 				540616280719D6E5695E427C /* SeriesDetailView.swift */,
 				AFE6C742E02EBBE1CB83F652 /* ServerTwins.swift */,
 				86FA53AB1E646D7053FE76D0 /* ThemeSongClaim.swift */,
@@ -7475,6 +7483,7 @@
 				B8C51EADA1DE518FF2A7DB97 /* SeerrSearchResults.swift in Sources */,
 				87E8464699A6B39DA36B8BCA /* SeerrSearchService.swift in Sources */,
 				85566FF0CAC2AF7D4E620358 /* SeerrSeasonRow.swift in Sources */,
+				36BD70720A274C2F7C2437CC /* SeerrSeasonSchedule.swift in Sources */,
 				75B93833B7E3175DADB1F0E1 /* SeerrSeasonStatusResolver.swift in Sources */,
 				4516E8B0CBA386F09905E1B8 /* SeerrServer.swift in Sources */,
 				32408ED649259BE6E3D845CB /* SeerrServerDiscoveryService.swift in Sources */,
@@ -8266,6 +8275,7 @@
 				03AB2C8A89A4DA81B8ADF7C7 /* SeerrSearchResults.swift in Sources */,
 				5F3336B11EDE4E4E8650DB6A /* SeerrSearchService.swift in Sources */,
 				F73E9DEAEA5201E870029FAE /* SeerrSeasonRow.swift in Sources */,
+				11FFB23AC4E431718493F580 /* SeerrSeasonSchedule.swift in Sources */,
 				31F521511C61A50E406ACB43 /* SeerrSeasonStatusResolver.swift in Sources */,
 				EAE8B943BB09D49866DD75C3 /* SeerrServer.swift in Sources */,
 				17B4816C897BAD6C66C7EBE2 /* SeerrServerDiscoveryService.swift in Sources */,
@@ -8946,6 +8956,7 @@
 				B75489B1D963C9DEE92A00C8 /* SeerrRequestEditModelTests.swift in Sources */,
 				9AFD51D8A8A07F3AF6D1417B /* SeerrRequestServiceTests.swift in Sources */,
 				7D8F28F594B0CA4BFA2DD7E4 /* SeerrSearchResultsTests.swift in Sources */,
+				CF4871DD6050FD0146E2ED76 /* SeerrSeasonScheduleTests.swift in Sources */,
 				3AE2270E21FB3AEDFFB57BCE /* SeerrSeasonStatusResolverTests.swift in Sources */,
 				103E853A1A15ABC38BDDE033 /* SeerrSessionRejectionTests.swift in Sources */,
 				9BD0E3AB481D3FCCFF99828A /* SelectHoldTests.swift in Sources */,
@@ -9662,6 +9673,7 @@
 				BF5BABB06279EA9FE4F86A81 /* SeerrSearchResults.swift in Sources */,
 				489CFDD0BC34132ED43BC78C /* SeerrSearchService.swift in Sources */,
 				CDAADDC1BBE969F0CCA06BCF /* SeerrSeasonRow.swift in Sources */,
+				D94BB8C2DB2C4169A7CADB0A /* SeerrSeasonSchedule.swift in Sources */,
 				81A3558F68870E645B927771 /* SeerrSeasonStatusResolver.swift in Sources */,
 				4D0C2882C3D6B0443E961F02 /* SeerrServer.swift in Sources */,
 				95FAC5286E2786F5832BDBD7 /* SeerrServerDiscoveryService.swift in Sources */,

@@ -1362,7 +1362,7 @@ struct SeriesDetailView: View {
             if !isShowingEpisode,
                appState.isSeerrConnected,
                let tmdbID = vm.item.tmdbID,
-               shouldShowSeerrRequest(for: vm.item) {
+               (shouldShowSeerrRequest(for: vm.item) || vm.seasonTabs.contains(where: \.isAnnounced)) {
                 GlassActionButton(
                     title: "detail.requestInSeerr",
                     systemImage: "tray.and.arrow.down",
@@ -1729,7 +1729,36 @@ struct SeriesDetailView: View {
 
     /// Where a move down into the episode row lands. Every entry path (the focus bridge, the one-shot redirect below it, the return from the player) reads this one resolver so they cannot aim at different cards.
     private func episodeEntryTarget(vm: DetailViewModel) -> String? {
-        episodeAim.target(in: vm.episodes.map(\.id), currentEpisodeID: vm.currentEpisodeID)
+        let ids = vm.episodes.map(\.id) + vm.extraEpisodes().map(\.item.id)
+        return episodeAim.target(in: ids, currentEpisodeID: vm.currentEpisodeID)
+    }
+
+    /// A card for an episode only Seerr knows: focusable, so its synopsis can be read and the row
+    /// stays walkable, but it plays nothing and has no menu.
+    private func seerrEpisodeColumn(_ episode: MediaItem, still: URL?, vm: DetailViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {} label: {
+                EpisodeLandscapeCard(
+                    episode: episode,
+                    imageURL: still,
+                    isFocused: focusedEpisodeID == episode.id,
+                    seerrBadge: SeerrSeasonSchedule.isUpcoming(episode, now: Date(), calendar: .current)
+                        ? .upcoming : .notInLibrary
+                )
+            }
+            .buttonStyle(EpisodeCardButtonStyle())
+            .focused($focusedEpisodeID, equals: episode.id)
+            #if os(tvOS)
+            .onMoveCommand { direction in
+                if direction == .up { focusUpFromEpisodeRow(vm: vm) }
+            }
+            #endif
+
+            EpisodeSynopsisBox(
+                episode: episode,
+                text: episode.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            )
+        }
     }
 
     /// Up out of the episode row. It used to go straight to the season bar, which skipped the season synopsis sitting between the two (reachable downwards, unreachable upwards). Now the synopsis takes the first stop when there is one, and its own up-move carries on to the season bar.
@@ -1752,18 +1781,19 @@ struct SeriesDetailView: View {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
-                            ForEach(vm.seasons) { season in
+                            ForEach(vm.seasonTabs) { tab in
                                 SeasonTab(
-                                    id: season.id,
-                                    name: season.name,
-                                    isSelected: vm.selectedSeasonID == season.id,
+                                    id: tab.id,
+                                    name: tab.name,
+                                    isSelected: vm.selectedSeasonID == tab.id,
+                                    isAnnounced: tab.isAnnounced,
                                     focusedID: $focusedSeasonID,
                                     action: {
                                         // Don't reset the hero to series root here: flipping the short episode panel to the taller series panel while focus is on the season bar makes tvOS follow the tab and scroll the page down. "Serie anzeigen" resets the hero explicitly.
-                                        Task { await vm.loadEpisodes(seasonID: season.id) }
+                                        Task { await vm.selectSeasonTab(tab) }
                                     }
                                 )
-                                .id(season.id)
+                                .id(tab.id)
                                 // Up out of the first section below the fold has to be REDIRECTED, not
                                 // merely resolved, exactly as on the movie page. The secondaries are out
                                 // of the focus engine while focus is not in the action row, so Play is
@@ -1775,7 +1805,9 @@ struct SeriesDetailView: View {
                                 // also catch the up-moves out of the episode row and the season
                                 // synopsis, which have their own, nearer destinations.
                                 .onFocusMoveUp(active: true) { playButtonFocused = true }
-                                .contextMenu { seasonActions(season, vm: vm) }
+                                .contextMenu {
+                                    if let season = tab.librarySeason { seasonActions(season, vm: vm) }
+                                }
                             }
                         }
                         // Focus scale 1.05 needs vertical slack or the halo clips against the scroll-view edges.
@@ -1879,9 +1911,12 @@ struct SeriesDetailView: View {
                 }
             #endif
 
+            // What Seerr knows beyond the library: unaired episodes of this season, or every episode
+            // of a season the library does not hold. Computed once per render for the whole row.
+            let extraEpisodes = vm.extraEpisodes()
             if vm.episodes.isEmpty && vm.isLoadingEpisodes {
                 episodeSkeletonRow(vm: vm)
-            } else if !vm.episodes.isEmpty {
+            } else if !vm.episodes.isEmpty || !extraEpisodes.isEmpty {
                 // Resolved once for the row: the ring reads the same target the Play button acts on, so the two cannot name different episodes.
                 let playTargetID = playTarget(vm: vm)?.id
                 ScrollViewReader { episodeProxy in
@@ -1920,6 +1955,10 @@ struct SeriesDetailView: View {
                                     )
                                 }
                                 .id(episode.id)
+                            }
+                            ForEach(extraEpisodes, id: \.item.id) { extra in
+                                seerrEpisodeColumn(extra.item, still: extra.still, vm: vm)
+                                    .id(extra.item.id)
                             }
                         }
                         .padding(.horizontal, metrics.rowInset)
@@ -2006,13 +2045,14 @@ struct SeriesDetailView: View {
                 selection: Binding(
                     get: { vm.selectedSeasonID },
                     set: { id in
-                        guard let id, id != vm.selectedSeasonID else { return }
-                        Task { await vm.loadEpisodes(seasonID: id) }
+                        guard let id, id != vm.selectedSeasonID,
+                              let tab = vm.seasonTabs.first(where: { $0.id == id }) else { return }
+                        Task { await vm.selectSeasonTab(tab) }
                     }
                 )
             ) {
-                ForEach(vm.seasons) { season in
-                    Text(season.name).tag(Optional(season.id))
+                ForEach(vm.seasonTabs) { tab in
+                    Text(tab.name).tag(Optional(tab.id))
                 }
             } label: {
                 EmptyView()
@@ -2023,7 +2063,7 @@ struct SeriesDetailView: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Text(vm.selectedSeason?.name ?? "")
+                Text(vm.selectedSeasonTab?.name ?? "")
                     .font(.title3.weight(.semibold))
                 Image(systemName: "chevron.down")
                     .font(.subheadline.weight(.semibold))
