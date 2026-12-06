@@ -105,6 +105,13 @@ enum SeerrSeasonSchedule {
         )
     }
 
+    /// Seerr's "available" for a season the library holds none of is stale, so it reads as
+    /// deleted and can be asked for again.
+    static func requestStatus(seerr: SeerrMediaStatus?, libraryHoldsSeason: Bool) -> SeerrMediaStatus? {
+        if seerr == .available || seerr == .partiallyAvailable, !libraryHoldsSeason { return .deleted }
+        return seerr
+    }
+
     /// TMDB's still for the card, nil without one (the card then draws its placeholder).
     static func stillURL(for episode: SeerrEpisode) -> URL? {
         SeerrImageURL.backdrop(path: episode.stillPath, size: .w780)

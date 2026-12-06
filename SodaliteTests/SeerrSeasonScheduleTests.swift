@@ -89,4 +89,13 @@ struct SeerrSeasonScheduleTests {
         #expect(SeerrSeasonSchedule.isUpcoming(card, now: now, calendar: calendar))
         #expect(SeerrSeasonSchedule.stillURL(for: source)?.absoluteString == "https://image.tmdb.org/t/p/w780/still.jpg")
     }
+
+    @Test("Seerr's available reads as deleted when the library holds none of the season")
+    func requestStatus() {
+        #expect(SeerrSeasonSchedule.requestStatus(seerr: .available, libraryHoldsSeason: false) == .deleted)
+        #expect(SeerrSeasonSchedule.requestStatus(seerr: .partiallyAvailable, libraryHoldsSeason: false) == .deleted)
+        #expect(SeerrSeasonSchedule.requestStatus(seerr: .available, libraryHoldsSeason: true) == .available)
+        #expect(SeerrSeasonSchedule.requestStatus(seerr: .pending, libraryHoldsSeason: false) == .pending)
+        #expect(SeerrSeasonSchedule.requestStatus(seerr: nil, libraryHoldsSeason: false) == nil)
+    }
 }

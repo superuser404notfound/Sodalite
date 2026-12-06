@@ -53,8 +53,10 @@ final class DetailViewModel {
     var selectedSeasonID: String? {
         didSet { loadSelectedSeasonExtras() }
     }
-    /// The show's seasons as Seerr (TMDB) lists them; empty without Seerr, a TMDB id or an answer.
-    private(set) var seerrSeasons: [SeerrSeason] = []
+    /// The show as Seerr (TMDB) knows it; nil without Seerr, a TMDB id or an answer.
+    private(set) var seerrTVDetail: SeerrTVDetail?
+    /// The show's seasons as Seerr lists them.
+    var seerrSeasons: [SeerrSeason] { seerrTVDetail?.seasons ?? [] }
     /// Seerr's episodes per season number, filled when a season is first shown.
     private(set) var seerrEpisodes: [Int: [SeerrEpisode]] = [:]
     @ObservationIgnored private var seerrEpisodesInFlight: Set<Int> = []
@@ -369,9 +371,29 @@ final class DetailViewModel {
     private func loadSeerrSeasons(tmdbID: Int?) async {
         guard let seerrMediaService, let tmdbID,
               let detail = try? await seerrMediaService.tvDetail(tmdbID: tmdbID) else { return }
-        await MainActor.run { seerrSeasons = detail.seasons ?? [] }
+        await MainActor.run { seerrTVDetail = detail }
         await loadSeerrEpisodesForSelection()
     }
+
+    /// After a request: Seerr's season states moved, the seasons and episodes did not.
+    func refreshSeerrDetail() async {
+        guard let seerrMediaService, let tmdbID = item.tmdbID,
+              let detail = try? await seerrMediaService.tvDetail(tmdbID: tmdbID) else { return }
+        await MainActor.run { seerrTVDetail = detail }
+    }
+
+    /// A season's request state for the request panel. Seerr's "available" for a season the
+    /// library holds none of is stale (the files are gone), so it reads as deleted and can be asked
+    /// for again, the same reconcile the catalog page makes.
+    func seerrSeasonStatus(_ seasonNumber: Int) -> SeerrMediaStatus? {
+        SeerrSeasonSchedule.requestStatus(
+            seerr: SeerrSeasonStatusResolver.status(seasonNumber: seasonNumber, mediaInfo: seerrTVDetail?.mediaInfo),
+            libraryHoldsSeason: seasons.contains(where: { $0.indexNumber == seasonNumber })
+        )
+    }
+
+    /// The seasons a request can name: Seerr's, without specials.
+    var requestableSeerrSeasons: [SeerrSeason] { seerrSeasons.filter { $0.seasonNumber > 0 } }
 
     /// Fetches Seerr's episodes for the season on screen once; a failure leaves no entry, so the
     /// next selection asks again.
@@ -395,11 +417,21 @@ final class DetailViewModel {
             await loadEpisodes(seasonID: season.id)
             return
         }
+        if !isAnnouncedSeasonSelected, !episodes.isEmpty { playFallbackEpisodes = episodes }
         selectedSeasonID = tab.id
         episodes = []
         isLoadingEpisodes = seerrEpisodes[tab.announcedSeasonNumber ?? -1] == nil
         await loadSeerrEpisodesForSelection()
         if selectedSeasonID == tab.id { isLoadingEpisodes = false }
+    }
+
+    /// The library episodes Play falls back on while a Seerr-only season is on screen, so the
+    /// button keeps a target instead of spinning.
+    private(set) var playFallbackEpisodes: [MediaItem] = []
+
+    /// The episodes Play may pick from: the season on screen, or the last library season shown.
+    var playableEpisodes: [MediaItem] {
+        isAnnouncedSeasonSelected ? playFallbackEpisodes : episodes
     }
 
     /// True while the tab on screen is a season the library does not hold.

@@ -18,6 +18,9 @@ struct SeriesDetailView: View {
     @State private var navigateToItem: MediaItem?
     @State private var navigateToPerson: PersonRoute?
     @State private var navigateToSeerrRequest: SeerrMedia?
+    /// The request panel's state, kept for the page so its Sonarr options load once.
+    @State private var seerrRequestDraft: SeerrRequestDraft?
+    @State private var showSeerrRequestSheet = false
     @State private var backdropURL: URL?
     @State private var tallBackdropURL: URL?
     @State private var showPlayer = false
@@ -491,6 +494,22 @@ struct SeriesDetailView: View {
                 sourceTMDBID: route.sourceTMDBID
             )
                 .detailCoverPush()
+        }
+        .menuPresentation(isPresented: $showSeerrRequestSheet, panel: .plain) {
+            if let draft = seerrRequestDraft, let vm = viewModel {
+                SeerrRequestSheet(
+                    draft: draft,
+                    title: vm.item.name,
+                    subtitle: vm.item.productionYear.map(String.init),
+                    status: { vm.seerrSeasonStatus($0) },
+                    onSubmitted: {
+                        showSeerrRequestSheet = false
+                        NotificationCenter.default.post(name: .seerrRequestsDidChange, object: nil)
+                        Task { await vm.refreshSeerrDetail() }
+                    },
+                    onCancel: { showSeerrRequestSheet = false }
+                )
+            }
         }
         .navigationDestination(item: $navigateToSeerrRequest) { media in
             CatalogDetailView(media: media)
@@ -1367,7 +1386,7 @@ struct SeriesDetailView: View {
                     title: "detail.requestInSeerr",
                     systemImage: "tray.and.arrow.down",
                     action: {
-                        navigateToSeerrRequest = .stub(tmdbID: tmdbID, mediaType: .tv)
+                        openSeerrRequest(tmdbID: tmdbID, season: nil, vm: vm)
                     }
                 )
                 .focused($focusedAction, equals: .request)
@@ -1492,11 +1511,11 @@ struct SeriesDetailView: View {
     private func playTarget(vm: DetailViewModel) -> MediaItem? {
         if let selectedEpisode { return selectedEpisode }
         if let id = vm.currentEpisodeID,
-           let match = vm.episodes.first(where: { $0.id == id }) {
+           let match = vm.playableEpisodes.first(where: { $0.id == id }) {
             return match
         }
         if let next = vm.nextUpEpisode { return next }
-        return vm.episodes.first
+        return vm.playableEpisodes.first
     }
 
     /// Sodalite#146: the label is the state, and on a fresh target it also names the episode, which
@@ -1733,11 +1752,41 @@ struct SeriesDetailView: View {
         return episodeAim.target(in: ids, currentEpisodeID: vm.currentEpisodeID)
     }
 
+    /// Opens the request panel over this page, the same one the catalog page uses. A tap on an
+    /// episode card names its season: that season alone starts ticked when it is worth asking for,
+    /// otherwise the panel's own choice stands.
+    private func openSeerrRequest(tmdbID: Int, season: Int?, vm: DetailViewModel) {
+        let draft: SeerrRequestDraft
+        if let existing = seerrRequestDraft, existing.tmdbID == tmdbID {
+            draft = existing
+        } else {
+            draft = SeerrRequestDraft(mediaType: .tv, tmdbID: tmdbID)
+            seerrRequestDraft = draft
+            Task {
+                await draft.options.load(service: dependencies.seerrServiceConfigService, mediaType: .tv)
+            }
+        }
+        let seasons = vm.requestableSeerrSeasons
+        if !seasons.isEmpty {
+            draft.seed(seasons: seasons, status: { vm.seerrSeasonStatus($0) })
+        }
+        if let season, SeerrRequestDraft.isWorthRequesting(vm.seerrSeasonStatus(season)),
+           seasons.contains(where: { $0.seasonNumber == season }) {
+            draft.clearSelection()
+            draft.toggle(season)
+        }
+        draft.error = nil
+        showSeerrRequestSheet = true
+    }
+
     /// A card for an episode only Seerr knows: focusable, so its synopsis can be read and the row
-    /// stays walkable, but it plays nothing and has no menu.
+    /// stays walkable. It plays nothing; a press opens the request for its season.
     private func seerrEpisodeColumn(_ episode: MediaItem, still: URL?, vm: DetailViewModel) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Button {} label: {
+            Button {
+                guard let tmdbID = vm.item.tmdbID else { return }
+                openSeerrRequest(tmdbID: tmdbID, season: episode.parentIndexNumber, vm: vm)
+            } label: {
                 EpisodeLandscapeCard(
                     episode: episode,
                     imageURL: still,
