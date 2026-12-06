@@ -152,4 +152,21 @@ struct ServerShapedCollectionsTests {
         #expect(sections.count == 1)
         #expect(sections[0].items.map(\.id) == ["s", "m"])
     }
+
+    /// Sodalite#269: the grid's first row is built eagerly so focus can reach it below the fold.
+    @Test func firstRowTakesOneRowOfColumns() {
+        #expect(CollectionMembers.columnCount(width: 1660, minimum: 220, spacing: 40) == 6)
+        #expect(CollectionMembers.columnCount(width: 0, minimum: 220, spacing: 40) == 1)
+        #expect(CollectionMembers.columnCount(width: 100, minimum: 220, spacing: 40) == 1)
+
+        let members = (0..<30).map { item("m\($0)", type: "Movie", ratio: 0.67) }
+        let split = CollectionMembers.firstRowSplit(members, columns: 6)
+        #expect(split.head.map(\.id) == ["m0", "m1", "m2", "m3", "m4", "m5"])
+        #expect(split.tail.count == 24)
+        #expect(split.tail.first?.id == "m6")
+
+        let short = CollectionMembers.firstRowSplit(Array(members.prefix(3)), columns: 6)
+        #expect(short.head.count == 3)
+        #expect(short.tail.isEmpty)
+    }
 }

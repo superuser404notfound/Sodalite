@@ -35,6 +35,19 @@ enum CollectionMembers {
             || gridSections(items, filter: .all).contains { $0.style != .poster }
     }
 
+    /// Columns an adaptive grid would lay out: as many `minimum`-wide columns as fit with `spacing`
+    /// between them, at least one.
+    static func columnCount(width: CGFloat, minimum: CGFloat, spacing: CGFloat) -> Int {
+        guard width > 0, minimum > 0 else { return 1 }
+        return max(1, Int(((width + spacing) / (minimum + spacing)).rounded(.down)))
+    }
+
+    /// The first row, built eagerly so focus can reach it below the fold, and the lazy rest.
+    static func firstRowSplit(_ items: [MediaItem], columns: Int) -> (head: [MediaItem], tail: [MediaItem]) {
+        let count = min(max(columns, 1), items.count)
+        return (Array(items.prefix(count)), Array(items.dropFirst(count)))
+    }
+
     /// The Movies / Shows filter only where there is something to tell apart.
     static func offersFilter(_ items: [MediaItem]) -> Bool {
         items.contains { $0.kind == .movie } && items.contains { $0.kind == .series }
