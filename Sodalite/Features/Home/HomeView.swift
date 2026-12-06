@@ -145,20 +145,7 @@ struct HomeView: View {
             }
             .environment(\.cardMenuWillOpen) { focusLeavesForMenu = true }
             .detailCover(item: $selectedFilter) { filter in
-                FilteredGridView(
-                    title: filter.title,
-                    query: filter.query,
-                    smartProviderID: filter.smartProviderID,
-                    smartProviderRegion: filter.smartProviderRegion,
-                    cacheScope: filter.cacheScope,
-                    sortScope: filter.sortScope,
-                    defaultSort: filter.defaultSort,
-                    hidesAudioPlaylists: filter.hidesAudioPlaylists,
-                    hidesVirtualItems: filter.hidesVirtualItems,
-                    sources: filter.sources
-                )
-                // A My Media tile from a combined Home's secondary browses that server (Sodalite#85).
-                .environment(\.serverSession, filter.serverID.map { dependencies.sessionRegistry.session(forServerID: $0) })
+                FilterDestinationGrid(destination: filter)
             }
         }
         .onAppear {
@@ -795,8 +782,7 @@ struct HomeView: View {
     private var gridRoutes: LibraryGridRoutes {
         LibraryGridRoutes(
             sources: viewModel?.sources ?? [],
-            cacheIdentity: viewModel?.cacheIdentity ?? appState.cacheIdentity
-                ?? CacheIdentity(serverID: "", userID: ""),
+            cacheIdentity: viewModel?.cacheIdentity ?? appState.cacheIdentity,
             sortScope: sortScopeID
         )
     }

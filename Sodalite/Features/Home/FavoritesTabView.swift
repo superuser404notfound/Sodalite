@@ -10,16 +10,7 @@ struct FavoritesTabView: View {
     var body: some View {
         let destination = LibraryGridRoutes.active(dependencies: dependencies, appState: appState).favorites()
         ThemeNavigationStack {
-            FilteredGridView(
-                title: destination.title,
-                query: destination.query,
-                cacheScope: destination.cacheScope,
-                sortScope: destination.sortScope,
-                defaultSort: destination.defaultSort,
-                sources: destination.sources,
-                isTabRoot: true,
-                reloadsOn: .homeFavoritesDidChange
-            )
+            FilteredGridView(destination: destination, isTabRoot: true, reloadsOn: .homeFavoritesDidChange)
             .reservesShellChrome()
         }
     }
@@ -31,7 +22,7 @@ extension LibraryGridRoutes {
         let userID = appState.activeUser?.id ?? ""
         return LibraryGridRoutes(
             sources: userID.isEmpty ? [] : dependencies.homeSources(activeUserID: userID),
-            cacheIdentity: appState.cacheIdentity ?? CacheIdentity(serverID: "", userID: userID),
+            cacheIdentity: appState.cacheIdentity,
             sortScope: appState.profileKey?.storageScope
         )
     }

@@ -135,6 +135,8 @@ struct FilteredGridView: View {
     private var usesSparseGrid: Bool { paging == .sparse }
     /// Set while a grid pages forward by cursor; nil on every other grid.
     @State private var cursorPager: CursorGridPager?
+    /// The key the cursor pager was built under, so a reload under the same key refills the grid.
+    @State private var cursorPagerKey: ReloadKey?
     /// One level of a folder tree (Sodalite#180): only `MyMediaLibraries.folderQuery` asks non-recursively.
     private var browsesFolders: Bool { !query.recursive }
     /// Home videos are 16:9 stills, so a folder grid lays out wide cards. Anything else takes the
@@ -946,7 +948,12 @@ struct FilteredGridView: View {
         )
 
         if paging == .cursor {
-            await loadFirstCursorPage(query: watchAndSortQuery, userID: userID, generation: generation)
+            // Same key: a reload in place (a favorite changed, the page came back). A cursor cannot
+            // start mid-list, so it reads as many items again as the grid held, or an unfavorite in
+            // the Favorites tab threw a grid scrolled five pages deep back to its first page.
+            let refill = cursorPagerKey == reloadKey ? items.count : 0
+            cursorPagerKey = reloadKey
+            await loadFirstCursorPage(query: watchAndSortQuery, userID: userID, generation: generation, refill: refill)
             return
         }
 
@@ -1148,7 +1155,7 @@ struct FilteredGridView: View {
 
     /// A server without offsets: the first page now, the rest as the grid scrolls. Nothing is
     /// cached, and a reappear reads the list again from its start.
-    private func loadFirstCursorPage(query: MediaQuery, userID: String, generation: Int) async {
+    private func loadFirstCursorPage(query: MediaQuery, userID: String, generation: Int, refill: Int = 0) async {
         // The seed init put into the store paints until the first page lands.
         if items.isEmpty, !store.loadedItems.isEmpty { items = store.loadedItems }
         guard let narrowed = menuNarrowed(query, serverID: serverKey) else {
@@ -1161,10 +1168,14 @@ struct FilteredGridView: View {
         cursorPager = pager
         do {
             let first = try await pager.nextVisiblePage(filter: browsable)
+            var loaded = first
+            while loaded.count < refill, pager.hasMore, !Task.isCancelled {
+                loaded += try await pager.nextVisiblePage(filter: browsable)
+            }
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = false
-            didPaginate = false
-            items = first
+            didPaginate = loaded.count > first.count
+            items = loaded
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = items.isEmpty

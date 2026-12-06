@@ -10,21 +10,42 @@ struct MyMediaTabView: View {
     @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
 
-    /// The browsable libraries, hidden ones included (they decide the "All" tiles and how a
-    /// collection library is scoped). nil until the first answer.
+    /// The browsable libraries, hidden ones included (they decide the "All" tiles). nil until the
+    /// first answer.
     @State private var libraries: [MediaLibrary]?
     @State private var loadFailed = false
     @State private var selectedFilter: FilterDestination?
 
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
-    private var routes: LibraryGridRoutes { .active(dependencies: dependencies, appState: appState) }
-    private var scope: String { appState.profileKey?.storageScope ?? "" }
 
-    /// The tiles in the profile's order, hidden ones left out, the way Home's row draws them.
-    private var tiles: [MediaLibrary] {
-        guard let libraries else { return [] }
-        return LibraryLayout.load(scope: scope)
-            .visible(MyMediaLibraries.tiles(libraries), fallbackServerID: routes.sources.first?.serverID ?? "")
+    /// What one pass draws, built once per body: the routes walk the session registry and the layout
+    /// decodes its stored JSON, and a focus move on tvOS redraws the page.
+    private struct Snapshot {
+        let routes: LibraryGridRoutes
+        /// The tiles in the profile's order, hidden ones left out, the way Home's row draws them.
+        let tiles: [MediaLibrary]
+        /// The visible libraries, the list Home's tiles open against (`HomeViewModel.myMediaLibraries`),
+        /// so a collection library is scoped the same way from either and they share a cache slot.
+        let visible: [MediaLibrary]
+    }
+
+    private var snapshot: Snapshot {
+        let routes = LibraryGridRoutes.active(dependencies: dependencies, appState: appState)
+        guard let libraries else { return Snapshot(routes: routes, tiles: [], visible: []) }
+        let layout = LibraryLayout.load(scope: appState.profileKey?.storageScope ?? "")
+        let fallback = routes.sources.first?.serverID ?? ""
+        return Snapshot(
+            routes: routes,
+            tiles: layout.visible(MyMediaLibraries.tiles(libraries), fallbackServerID: fallback),
+            visible: layout.visible(libraries, fallbackServerID: fallback)
+        )
+    }
+
+    /// The list is fetched again when the profile changes and when the combined servers change, the
+    /// signals Home reloads on: a tile of a server that left Combine would open on the wrong session.
+    private struct LoadKey: Equatable {
+        let profile: ProfileKey?
+        let participants: UInt64
     }
 
     var body: some View {
@@ -32,20 +53,12 @@ struct MyMediaTabView: View {
             content
                 .reservesShellChrome()
                 .detailCover(item: $selectedFilter) { filter in
-                    FilteredGridView(
-                        title: filter.title,
-                        query: filter.query,
-                        cacheScope: filter.cacheScope,
-                        sortScope: filter.sortScope,
-                        defaultSort: filter.defaultSort,
-                        hidesAudioPlaylists: filter.hidesAudioPlaylists,
-                        sources: filter.sources
-                    )
-                    // A tile of a combined secondary browses that server (Sodalite#85).
-                    .environment(\.serverSession, filter.serverID.map { dependencies.sessionRegistry.session(forServerID: $0) })
+                    FilterDestinationGrid(destination: filter)
                 }
         }
-        .task(id: appState.profileKey) { await load() }
+        .task(id: LoadKey(profile: appState.profileKey, participants: dependencies.sessionRegistry.participantsRevision)) {
+            await load()
+        }
     }
 
     /// The width comes from a GeometryReader around the scroll view, which takes the space it is
@@ -53,7 +66,8 @@ struct MyMediaTabView: View {
     /// caught mid-transition on tvOS (up to 1785pt for 1760) sized the tiles, the tiles widened the
     /// scroll view, and the page stayed 24pt too wide.
     private var content: some View {
-        GeometryReader { geometry in
+        let snapshot = snapshot
+        return GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("home.myMedia")
@@ -67,10 +81,10 @@ struct MyMediaTabView: View {
                     if libraries == nil && !loadFailed {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 400)
-                    } else if tiles.isEmpty {
+                    } else if snapshot.tiles.isEmpty {
                         emptyState
                     } else {
-                        grid(width: geometry.size.width)
+                        grid(snapshot, width: geometry.size.width)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,20 +106,21 @@ struct MyMediaTabView: View {
         return (CGSize(width: tileWidth, height: (tileWidth * row.height / row.width).rounded()), columns)
     }
 
-    private func grid(width: CGFloat) -> some View {
+    private func grid(_ snapshot: Snapshot, width: CGFloat) -> some View {
         let (size, columns) = tileLayout(width: width)
         let libraries = libraries ?? []
+        let routes = snapshot.routes
         return LazyVGrid(
             columns: Array(repeating: GridItem(.fixed(size.width), spacing: metrics.gridSpacing), count: columns),
             spacing: metrics.gridSpacing
         ) {
-            ForEach(tiles, id: \.originKey) { library in
+            ForEach(snapshot.tiles, id: \.originKey) { library in
                 LibraryTile(
                     library: library,
                     label: CustomizeLibraryList.serverLabel(for: library, in: libraries, sources: routes.sources),
                     fixedSize: size
                 ) {
-                    selectedFilter = routes.library(library, among: MyMediaLibraries.browsable(libraries))
+                    selectedFilter = routes.library(library, among: snapshot.visible)
                 }
             }
         }
@@ -147,11 +162,18 @@ struct MyMediaTabView: View {
 
     /// Home's last feed paints the tiles at once on a combined or single server alike; the fetch
     /// then brings the current list, with a secondary that does not answer in four seconds left out.
+    /// That feed holds the visible libraries only, so until the fetch lands an "All" tile can be
+    /// missing where hidden libraries count towards it, the same first paint Home's row has.
     private func load() async {
+        let routes = LibraryGridRoutes.active(dependencies: dependencies, appState: appState)
         let sources = routes.sources
-        guard !sources.isEmpty else { return }
-        if libraries == nil, let cached = FilterCache.shared.homeFeed(identity: routes.feedIdentity)?.libraries,
-           !cached.isEmpty {
+        guard !sources.isEmpty else {
+            // No profile yet: the empty state, not a spinner that waits for nothing.
+            libraries = libraries ?? []
+            return
+        }
+        if libraries == nil, let identity = routes.feedIdentity,
+           let cached = FilterCache.shared.homeFeed(identity: identity)?.libraries, !cached.isEmpty {
             libraries = cached
         }
         loadFailed = false

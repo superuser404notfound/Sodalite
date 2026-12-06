@@ -28,6 +28,8 @@ enum PhoneTabBar {
 /// The More tab's list: one row per tab that did not fit, opening it in this slot.
 struct PhoneMoreList: View {
     let tabs: [ShellTab]
+    /// A row's count, the one its tab would wear on the bar (Catalog's pending approvals).
+    let badge: (ShellTab) -> Int?
     let onSelect: (ShellTab) -> Void
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -54,6 +56,14 @@ struct PhoneMoreList: View {
                                 .font(.body)
                                 .fontWeight(.medium)
                             Spacer()
+                            if let count = badge(tab) {
+                                Text(count, format: .number)
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(Capsule().fill(Color.Theme.destructive))
+                            }
                             Image(systemName: "chevron.right")
                                 .font(.caption)
                                 .foregroundStyle(.tertiary)

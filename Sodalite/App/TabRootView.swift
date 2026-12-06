@@ -142,7 +142,14 @@ struct TabRootView: View {
     /// The iPhone bar's items and the tabs behind its More slot (`PhoneTabBar`). Everywhere else
     /// every tab is on the bar.
     private var phoneSplit: (bar: [ShellTab], overflow: [ShellTab]) {
-        hSizeClass == .compact ? PhoneTabBar.split(tabsOnScreen) : (tabsOnScreen, [])
+        usesPhoneBar ? PhoneTabBar.split(tabsOnScreen) : (tabsOnScreen, [])
+    }
+
+    /// The iPhone's five-item bar: every screen without iPad room in both directions, so a phone
+    /// that is wide but short (a Pro Max held sideways on a system that calls it regular) is in too.
+    /// In the iOS 27 simulator that phone reported compact, but the size class is the system's call.
+    private var usesPhoneBar: Bool {
+        !ShellTab.usesIPadBar(horizontal: hSizeClass, vertical: vSizeClass)
     }
 
     /// The page the More slot shows, nil for its list.
@@ -204,6 +211,8 @@ struct TabRootView: View {
                     } label: {
                         tabLabel(tab)
                     }
+                    // Catalog's pending-approval count follows it behind More.
+                    .badge(phoneSplit.overflow.contains(.catalog) ? catalogBadgeCount(.catalog) ?? 0 : 0)
                 } else {
                     barTab(tab)
                 }
@@ -244,7 +253,7 @@ struct TabRootView: View {
             tabContent(for: page)
                 .environment(\.shellPageIsShown, selectedTab == page)
         } else {
-            PhoneMoreList(tabs: phoneSplit.overflow) { selectedTab = $0 }
+            PhoneMoreList(tabs: phoneSplit.overflow, badge: catalogBadgeCount) { selectedTab = $0 }
                 .environment(\.shellChromeTopInset, Self.gearChromeHeight)
                 .environment(\.shellPageIsShown, selectedTab == .more)
                 .background {
@@ -459,7 +468,7 @@ struct TabRootView: View {
                 current: selectedTab, tabs: new.tabs, landsOnHome: result.landsOnHome)
             #if os(iOS)
             // The More list is no tab of the layout. It stays while the new bar still has a More slot.
-            if selectedTab == .more, !result.landsOnHome, hSizeClass == .compact,
+            if selectedTab == .more, !result.landsOnHome, usesPhoneBar,
                !PhoneTabBar.split(new.tabs).overflow.isEmpty {
                 landing = .more
             }

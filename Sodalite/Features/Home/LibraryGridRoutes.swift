@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// Where a My Media tile and the favorites list open, for Home's rows and for the Favorites and My
 /// Media tabs (Sodalite#270). One place, so a tile opens the same grid with the same cache slot and
@@ -6,29 +6,31 @@ import Foundation
 struct LibraryGridRoutes {
     /// The profile's servers, active first, as `DependencyContainer.homeSources` lists them.
     let sources: [HomeSource]
-    /// The active server and profile.
-    let cacheIdentity: CacheIdentity
+    /// The active server and profile; nil before a session exists, and then a single server's grids
+    /// stay uncached rather than caching under a guess.
+    let cacheIdentity: CacheIdentity?
     /// The profile scope sort choices are filed under; nil before a session exists.
     let sortScope: String?
 
     var combinedSources: [HomeSource]? { sources.count > 1 ? sources : nil }
 
     /// The combined slot when servers are combined, so a grid and Home's precompute agree on one.
-    var feedIdentity: CacheIdentity {
+    var feedIdentity: CacheIdentity? {
         sources.count > 1
-            ? HomeViewModel.combinedIdentity(for: sources, userID: cacheIdentity.userID)
+            ? HomeViewModel.combinedIdentity(for: sources, userID: cacheIdentity?.userID ?? "")
             : cacheIdentity
     }
 
-    func tileScope(_ key: String) -> FilterCacheScope {
-        FilterCacheScope(key: key, identity: feedIdentity)
+    func tileScope(_ key: String) -> FilterCacheScope? {
+        feedIdentity.map { FilterCacheScope(key: key, identity: $0) }
     }
 
-    /// A library of a combined secondary caches under that server's identity.
+    /// A library of a combined secondary caches under that server's identity. The empty fallback is
+    /// the one Home's library tiles always had.
     func gridIdentity(forLibrary library: MediaLibrary) -> CacheIdentity {
         guard let owner = library.serverID,
               let source = sources.first(where: { $0.serverID == owner }), !source.isActive
-        else { return cacheIdentity }
+        else { return cacheIdentity ?? CacheIdentity(serverID: "", userID: "") }
         return CacheIdentity(serverID: source.serverID, userID: source.userID)
     }
 
@@ -92,5 +94,39 @@ struct LibraryGridRoutes {
             defaultSort: grid.defaultSort,
             sources: combinedSources
         )
+    }
+}
+
+extension FilteredGridView {
+    /// Every field of a destination, in one place: the three places that open one spelled the init
+    /// out by hand and had already started to drop fields.
+    init(destination: FilterDestination, isTabRoot: Bool = false, reloadsOn: Notification.Name? = nil) {
+        self.init(
+            title: destination.title,
+            query: destination.query,
+            smartProviderID: destination.smartProviderID,
+            smartProviderRegion: destination.smartProviderRegion,
+            cacheScope: destination.cacheScope,
+            sortScope: destination.sortScope,
+            defaultSort: destination.defaultSort,
+            hidesAudioPlaylists: destination.hidesAudioPlaylists,
+            hidesVirtualItems: destination.hidesVirtualItems,
+            sources: destination.sources,
+            isTabRoot: isTabRoot,
+            reloadsOn: reloadsOn
+        )
+    }
+}
+
+/// A destination's grid on the server it belongs to: a My Media tile from a combined Home's
+/// secondary browses that server (Sodalite#85).
+struct FilterDestinationGrid: View {
+    let destination: FilterDestination
+
+    @Environment(\.dependencies) private var dependencies
+
+    var body: some View {
+        FilteredGridView(destination: destination)
+            .environment(\.serverSession, destination.serverID.map { dependencies.sessionRegistry.session(forServerID: $0) })
     }
 }
