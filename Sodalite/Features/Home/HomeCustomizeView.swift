@@ -22,6 +22,9 @@ struct HomeCustomizeView: View {
     /// Ids of the server rows a server listed just now. Others (a section the server dropped, a row
     /// synced from a device on another server) stay out of the list.
     @State private var offeredServerRows: Set<String> = []
+    /// Which movie and show libraries the server's own Home shows (`ServerHomeLatest`). Feeds
+    /// Reset and "Match server"; empty for a server without the setting.
+    @State private var shownOnServer: [String: Bool] = [:]
 
     private var scope: String {
         appState.profileKey?.storageScope ?? ""
@@ -84,13 +87,17 @@ struct HomeCustomizeView: View {
         libraries = MyMediaLibraries.tiles(result.libraries)
         // A server missing from the list would retire its per-library rows for good.
         guard result.complete else { return }
-        let offered = await ServerSectionOffers.fetch(sources, secondaryDeadline: .seconds(4))
+        async let offeredFetch = ServerSectionOffers.fetch(sources, secondaryDeadline: .seconds(4))
+        async let shownFetch = ServerHomeLatest.fetch(sources, libraries: result.libraries, secondaryDeadline: .seconds(4))
+        let (offered, shown) = await (offeredFetch, shownFetch)
         guard scope == self.scope else { return }
         offeredServerRows = ServerSectionOffers.rowIDs(offered)
+        shownOnServer = shown
         let reconciled = HomeRowConfig.reconciled(
             stored: configs,
             libraries: result.libraries,
             serverSections: offered,
+            shownOnServer: shown,
             isFreshInstall: !HomeRowConfig.hasStoredConfig(scope: scope)
         )
         if reconciled != configs {
@@ -117,27 +124,55 @@ struct HomeCustomizeView: View {
 
             Spacer()
 
-            FocusableTile(action: {
-                movingID = nil
-                movingLibrary = nil
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    configs = HomeRowConfig.resetToDefault(current: configs)
-                    layout = LibraryLayout(entries: [])
+            // Stacked, so a phone-width header keeps room for the title beside them.
+            VStack(alignment: .trailing, spacing: 10) {
+                headerButton("home.customize.resetDefaults", systemImage: "arrow.counterclockwise") {
+                    movingID = nil
+                    movingLibrary = nil
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        configs = HomeRowConfig.resetToDefault(current: configs, shownOnServer: shownOnServer)
+                        layout = LibraryLayout(entries: [])
+                    }
+                    LibraryLayout.reset(scope: scope)
+                    save()
                 }
-                LibraryLayout.reset(scope: scope)
-                save()
-            }) { isFocused in
-                Label("home.customize.resetDefaults", systemImage: "arrow.counterclockwise")
-                    .font(.subheadline)
-                    .foregroundStyle(isFocused ? .primary : .secondary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule().fill(isFocused ? Color.Theme.focusFill : .white.opacity(0.05))
-                    )
+                if HomeRowConfig.canMatchServerHome(configs, shownOnServer: shownOnServerHere) {
+                    headerButton("home.customize.matchServer", systemImage: "server.rack") {
+                        movingID = nil
+                        movingLibrary = nil
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            configs = HomeRowConfig.matchingServerHome(configs, shownOnServer: shownOnServerHere)
+                        }
+                        save()
+                    }
+                }
             }
         }
         .padding(.horizontal, hInset)
+    }
+
+    /// The server's pick for Match server, minus libraries hidden in My Media here: their row
+    /// never renders, so switching to it would leave the type without a row. Reset clears the
+    /// layout, so it takes the plain pick.
+    private var shownOnServerHere: [String: Bool] {
+        var shown = shownOnServer
+        for id in shown.keys where layout.hidesLatestRow(libraryID: id) { shown[id] = false }
+        return shown
+    }
+
+    private func headerButton(
+        _ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void
+    ) -> some View {
+        FocusableTile(action: action) { isFocused in
+            Label(title, systemImage: systemImage)
+                .font(.subheadline)
+                .foregroundStyle(isFocused ? .primary : .secondary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule().fill(isFocused ? Color.Theme.focusFill : Color.Theme.restFillFaint)
+                )
+        }
     }
 
     // MARK: - Banner

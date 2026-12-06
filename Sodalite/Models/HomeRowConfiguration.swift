@@ -231,32 +231,31 @@ extension HomeRowConfig {
         }
     }
 
-    /// Merge `stored` with server `libraries`: existing rows keep enabled/sortOrder, add a `.libraryLatest` per movies/tvshows lib (refresh name/type), drop vanished ones. Per-library rows are opt-in: they are appended disabled so a fresh install matches `resetToDefault` (aggregated latestMovies/latestShows on, per-library rows off) regardless of library count.
+    /// Merge `stored` with server `libraries`: existing rows keep enabled/sortOrder, add a `.libraryLatest` per movies/tvshows lib (refresh name/type), drop vanished ones. On a saved layout a new per-library row arrives switched off, so nothing on an existing Home moves.
     ///
-    /// A per-library row is only offered where its type has more than one library. With a single
-    /// one it splits nothing off: it runs the same query as the aggregated row and renders the same
-    /// tiles under the library's name (device report, 2026-08-23). A row that loses that reason
-    /// (second library removed, or it predates this rule) is retired, and if the user had it on,
-    /// the aggregated row is switched on in its place rather than leaving them one shelf short.
+    /// Every movie and show library gets a row of its own, also the only one of its type: that is
+    /// how a library the server builds from a catalog list gets a shelf, with Show All behind it
+    /// (Discord, 2026-12-06). A collection library gets one only where there are several, since a
+    /// single one is exactly the aggregated Collections row. A collection row that loses that
+    /// reason is retired, and if the user had it on, Collections is switched on in its place.
     ///
     /// `isFreshInstall` (nothing stored for the scope yet) lays the result out with
-    /// `applyingSplitDefault`, the same rule Reset applies, so the two still land on one page.
+    /// `applyingDefaultLayout`, the same rule Reset applies, so the two still land on one page.
+    /// `shownOnServer` is what the server's own Home shows (`ServerHomeLatest`); only that layout
+    /// reads it.
     static func reconciled(
         stored: [HomeRowConfig],
         libraries: [MediaLibrary],
         serverSections: [String: [ServerSection]] = [:],
+        shownOnServer: [String: Bool] = [:],
         isFreshInstall: Bool = false
     ) -> [HomeRowConfig] {
         let latestLibs = libraries.filter {
             perLibraryLatestTypes.contains($0.type)
         }
         let liveIDs = Set(latestLibs.map(\.id))
-        let splitTypes = Set(
-            Dictionary(grouping: latestLibs) { $0.type }
-                .filter { $0.value.count > 1 }
-                .keys
-        )
-        let splitLibs = latestLibs.filter { splitTypes.contains($0.type) }
+        let collectionLibraryCount = latestLibs.filter { $0.type == .boxsets }.count
+        let splitLibs = latestLibs.filter { $0.type != .boxsets || collectionLibraryCount > 1 }
         let splitIDs = Set(splitLibs.map(\.id))
         let hadCollectionRows = stored.contains { $0.type == .libraryLatest && $0.libraryType == .boxsets }
 
@@ -321,14 +320,14 @@ extension HomeRowConfig {
             result[index].isEnabled = true
         }
 
-        if isFreshInstall { return applyingSplitDefault(result) }
+        if isFreshInstall { return applyingDefaultLayout(result, shownOnServer: shownOnServer) }
         // Collection shelves arrive split even on a saved layout, the first time they appear, while
         // the user has Collections on: the one aggregated row is the layout the server did NOT ask
         // for, and finding the fix behind Reset is not a reasonable ask. Latest rows stay opt-in.
         let collectionsOn = result.contains { $0.type == .collections && $0.isEnabled }
         if !hadCollectionRows, collectionsOn,
            result.contains(where: { $0.type == .libraryLatest && $0.libraryType == .boxsets }) {
-            return applyingSplitDefault(result, only: [.boxsets])
+            return applyingDefaultLayout(result, only: [.boxsets])
         }
         return result
     }
@@ -367,42 +366,106 @@ extension HomeRowConfig {
         return result
     }
 
-    /// The default for a type with several libraries: each library gets its own "Latest in X" row,
-    /// standing where the aggregated row stood, and the aggregated row goes off. Mixing a second
-    /// library into one shelf is what hid a TMDB Trending library inside Latest Movies (Discord,
-    /// 2026-10-16). Only a fresh install and Reset apply it; a saved layout keeps its rows.
-    static func applyingSplitDefault(_ configs: [HomeRowConfig], only types: Set<LibraryType>? = nil) -> [HomeRowConfig] {
+    /// Where the per-library rows of a type stand and which are on, for a fresh install, Reset and
+    /// "Match server". A saved layout never gets it behind its back.
+    ///
+    /// Where the server says which libraries its own Home shows (`shownOnServer`, Jellyfin's and
+    /// Emby's "Display on home screen"), exactly those rows go on and the aggregated row goes off,
+    /// also for a single library. Otherwise a type with several libraries gets every row on, and a
+    /// single library keeps the aggregated row: mixing a second library into one shelf is what hid
+    /// a TMDB Trending library inside Latest Movies (Discord, 2026-10-16). Collection libraries
+    /// never follow the server, which shows no Latest row for them, and a server that shows none
+    /// of a type's libraries does not count either, so a reset never leaves a type without a row.
+    /// The rows stand where the aggregated row stood.
+    ///
+    /// `serverOnly` is the "Match server" button: it touches only the types the server answered
+    /// for, and only their switches, so the order the user set stays.
+    static func applyingDefaultLayout(
+        _ configs: [HomeRowConfig],
+        shownOnServer: [String: Bool] = [:],
+        only types: Set<LibraryType>? = nil,
+        serverOnly: Bool = false
+    ) -> [HomeRowConfig] {
         let perLibrary = configs.filter { $0.type == .libraryLatest }
         // Grouped by the stored string, not the enum: two unknown collection types stay apart, as
         // they always did. Only the three types with an aggregated row ever split anyway.
-        let splitTypes = Dictionary(grouping: perLibrary) { $0.collectionType ?? "" }
-            .filter { group in
-                group.value.count > 1
-                    && (types?.contains(LibraryType(jellyfinCollectionType: group.key) ?? .unknown) ?? true)
-            }
-            .keys
-        guard !splitTypes.isEmpty else { return configs }
+        let groups = Dictionary(grouping: perLibrary) { $0.collectionType ?? "" }
 
         var ordered = configs.sorted { $0.sortOrder < $1.sortOrder }
-        for collectionType in splitTypes.sorted() {
+        var changed = false
+        for (collectionType, rows) in groups.sorted(by: { $0.key < $1.key }) {
             guard let libraryType = LibraryType(jellyfinCollectionType: collectionType),
+                  types?.contains(libraryType) ?? true,
                   let aggregate = aggregatedLatestRow(for: libraryType) else { continue }
-            let isSplitRow = { (config: HomeRowConfig) in
+            let serverPick = serverPick(rows, libraryType: libraryType, shownOnServer: shownOnServer)
+            if serverOnly {
+                guard let serverPick else { continue }
+                for index in ordered.indices {
+                    if ordered[index].type == aggregate {
+                        ordered[index].isEnabled = false
+                    } else if ordered[index].type == .libraryLatest,
+                              ordered[index].collectionType == collectionType,
+                              let shown = ordered[index].libraryID.flatMap({ serverPick[$0] }) {
+                        ordered[index].isEnabled = shown
+                    }
+                }
+                continue
+            }
+            guard serverPick != nil || rows.count > 1 else { continue }
+
+            let isTypeRow = { (config: HomeRowConfig) in
                 config.type == .libraryLatest && config.collectionType == collectionType
             }
-            var split = ordered.filter(isSplitRow)
-            ordered.removeAll(where: isSplitRow)
-            guard let anchor = ordered.firstIndex(where: { $0.type == aggregate }) else { continue }
+            var split = ordered.filter(isTypeRow)
+            ordered.removeAll(where: isTypeRow)
+            guard let anchor = ordered.firstIndex(where: { $0.type == aggregate }) else {
+                ordered.append(contentsOf: split)
+                continue
+            }
             ordered[anchor].isEnabled = false
-            for index in split.indices { split[index].isEnabled = true }
+            for index in split.indices {
+                split[index].isEnabled = serverPick?[split[index].libraryID ?? ""] ?? true
+            }
             ordered.insert(contentsOf: split, at: anchor + 1)
+            changed = true
         }
+        if serverOnly {
+            // Switches only: hand back the input order with its sortOrders untouched.
+            let byID = Dictionary(ordered.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return configs.map { byID[$0.id] ?? $0 }
+        }
+        guard changed else { return configs }
         for index in ordered.indices { ordered[index].sortOrder = index }
         return ordered
     }
 
-    /// Reset static rows to default order/enabled state and keep the discovered `.libraryLatest` rows, laid out by `applyingSplitDefault` exactly as a fresh install lays them out.
-    static func resetToDefault(current: [HomeRowConfig]) -> [HomeRowConfig] {
+    /// The server's word on each row of one type, or nil when it did not give one for all of them
+    /// or shows none of them.
+    private static func serverPick(
+        _ rows: [HomeRowConfig], libraryType: LibraryType, shownOnServer: [String: Bool]
+    ) -> [String: Bool]? {
+        guard libraryType != .boxsets else { return nil }
+        var pick: [String: Bool] = [:]
+        for row in rows {
+            guard let id = row.libraryID, let shown = shownOnServer[id] else { return nil }
+            pick[id] = shown
+        }
+        return pick.values.contains(true) ? pick : nil
+    }
+
+    /// "Match server" in Customize: the server's own Home choice laid over a saved layout. Rows of
+    /// a type the server said nothing about stay as they are.
+    static func matchingServerHome(_ configs: [HomeRowConfig], shownOnServer: [String: Bool]) -> [HomeRowConfig] {
+        applyingDefaultLayout(configs, shownOnServer: shownOnServer, serverOnly: true)
+    }
+
+    /// Whether "Match server" would change anything, so the button never shows to do nothing.
+    static func canMatchServerHome(_ configs: [HomeRowConfig], shownOnServer: [String: Bool]) -> Bool {
+        matchingServerHome(configs, shownOnServer: shownOnServer) != configs
+    }
+
+    /// Reset static rows to default order/enabled state and keep the discovered `.libraryLatest` rows, laid out by `applyingDefaultLayout` exactly as a fresh install lays them out.
+    static func resetToDefault(current: [HomeRowConfig], shownOnServer: [String: Bool] = [:]) -> [HomeRowConfig] {
         var result = defaultConfig()
         var order = result.count
         for config in current where config.type == .libraryLatest {
@@ -426,6 +489,6 @@ extension HomeRowConfig {
             result.append(kept)
             order += 1
         }
-        return applyingSplitDefault(result)
+        return applyingDefaultLayout(result, shownOnServer: shownOnServer)
     }
 }

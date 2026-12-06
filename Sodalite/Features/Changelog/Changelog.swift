@@ -46,6 +46,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.homeLibraries.title",
+                    "changelog.1_2_0.homeLibraries.body",
+                    icon: "rectangle.stack"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.seerrWatchlist.title",
                     "changelog.1_2_0.seerrWatchlist.body",
                     icon: "bookmark"

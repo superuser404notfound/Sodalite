@@ -15,6 +15,14 @@ final class JellyfinLibraryService: LibraryBackend {
         return response.items.map(MediaLibrary.init(view:))
     }
 
+    func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>? {
+        let user = try await client.request(
+            endpoint: JellyfinEndpoint.signedInUser(userID: userID, kind: client.serverKind),
+            responseType: JellyfinUserConfigurationDTO.self
+        )
+        return user.latestItemsExcludes.map(Set.init)
+    }
+
     func getItems(userID: String, query mediaQuery: MediaQuery) async throws -> Page<MediaItem> {
         let query = ItemQuery(mediaQuery)
         guard let studioNames = query.studioNames, !studioNames.isEmpty else {

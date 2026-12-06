@@ -79683,6 +79683,328 @@
         }
       }
     },
+    "changelog.1_2_0.homeLibraries.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každá knihovna filmů a seriálů teď může mít vlastní řádek Nové, i když je jediná svého druhu. První nastavení a Obnovit výchozí zapnou knihovny, které váš server Jellyfin nebo Emby ukazuje na své domovské obrazovce, a Jako na serveru v úpravách domovské obrazovky udělá totéž pro vaše stávající rozvržení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert film- og seriebibliotek kan nu have sin egen Nyeste-række, også når det er det eneste af sin slags. Første opsætning og Gendan standardindstillinger slår de biblioteker til, som din Jellyfin- eller Emby-server viser på sin egen startskærm, og Som på serveren under Tilpas start gør det samme for dit nuværende layout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Film- und Serienmediathek kann jetzt eine eigene Neu-in-Reihe haben, auch wenn sie die einzige ihrer Art ist. Die Ersteinrichtung und Standard wiederherstellen schalten die Mediatheken ein, die dein Jellyfin- oder Emby-Server auf seiner eigenen Startseite zeigt, und Wie auf dem Server unter Startseite anpassen macht das auch für deine bestehende Anordnung."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε βιβλιοθήκη ταινιών και σειρών μπορεί πλέον να έχει δική της σειρά Νέα, ακόμη κι αν είναι η μόνη του είδους της. Η πρώτη ρύθμιση και η Επαναφορά προεπιλογών ενεργοποιούν τις βιβλιοθήκες που δείχνει ο διακομιστής Jellyfin ή Emby στη δική του αρχική οθόνη, και το Όπως στον διακομιστή στην προσαρμογή της αρχικής κάνει το ίδιο για την υπάρχουσα διάταξή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every movie and show library can have its own Latest row now, also when it is the only one of its kind. A first setup and Restore Defaults turn on the libraries your Jellyfin or Emby server shows on its own home screen, and Match Server in Customize Home does the same for the layout you already have."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada biblioteca de películas y series puede tener ahora su propia fila de novedades, aunque sea la única de su tipo. La primera configuración y Restaurar valores predeterminados activan las bibliotecas que tu servidor Jellyfin o Emby muestra en su propia pantalla de inicio, y Como en el servidor en Personalizar inicio hace lo mismo con tu diseño actual."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jokaisella elokuva- ja sarjakirjastolla voi nyt olla oma Uusimmat-rivi, vaikka se olisi lajinsa ainoa. Ensiasennus ja Palauta oletukset ottavat käyttöön kirjastot, jotka Jellyfin- tai Emby-palvelimesi näyttää omalla aloitusnäytöllään, ja Kuten palvelimella aloitusnäytön muokkauksessa tekee saman nykyiselle asettelullesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque bibliothèque de films et de séries peut désormais avoir sa propre rangée Nouveautés, même si elle est la seule de son type. La première configuration et Rétablir les réglages par défaut activent les bibliothèques que votre serveur Jellyfin ou Emby affiche sur son propre écran d'accueil, et Comme sur le serveur dans Personnaliser l'accueil fait de même pour votre disposition actuelle."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka biblioteka filmova i serija sada može imati vlastiti red Novo, čak i kad je jedina svoje vrste. Prvo postavljanje i Vrati zadano uključuju biblioteke koje vaš Jellyfin ili Emby poslužitelj prikazuje na svom početnom zaslonu, a Kao na poslužitelju u prilagodbi početnog zaslona čini isto za vaš postojeći raspored."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minden film- és sorozatkönyvtárnak lehet most saját Legújabb sora, akkor is, ha az egyetlen a fajtájából. Az első beállítás és az Alapértékek visszaállítása azokat a könyvtárakat kapcsolja be, amelyeket a Jellyfin vagy Emby szervered a saját kezdőképernyőjén mutat, az Ahogy a szerveren gomb pedig a kezdőlap testreszabásában ugyanezt teszi a meglévő elrendezéseddel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni libreria di film e serie ora può avere la sua riga Novità, anche quando è l'unica del suo tipo. La prima configurazione e Ripristina impostazioni predefinite attivano le librerie che il tuo server Jellyfin o Emby mostra nella sua schermata Home, e Come sul server in Personalizza Home fa lo stesso con la disposizione che hai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映画とシリーズの各ライブラリに、同じ種類がひとつしかない場合でも、専用の新着列を置けるようになりました。初回設定と「デフォルトに戻す」では、JellyfinまたはEmbyサーバーが自身のホーム画面に表示しているライブラリがオンになり、ホームのカスタマイズにある「サーバーに合わせる」は今のレイアウトにも同じことをします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영화와 시리즈 라이브러리마다 이제 그 종류의 유일한 라이브러리라도 자체 최신 행을 가질 수 있습니다. 처음 설정과 기본값 복원은 Jellyfin 또는 Emby 서버가 자체 홈 화면에 표시하는 라이브러리를 켜고, 홈 사용자화의 서버와 동일하게는 지금 레이아웃에도 같은 작업을 합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert film- og seriebibliotek kan nå ha sin egen Nyeste-rad, også når det er det eneste av sitt slag. Første oppsett og Gjenopprett standard slår på bibliotekene Jellyfin- eller Emby-serveren din viser på sin egen startskjerm, og Som på serveren under Tilpass start gjør det samme for oppsettet du allerede har."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke film- en seriebibliotheek kan nu een eigen rij Nieuw hebben, ook als het de enige van zijn soort is. De eerste installatie en Standaard herstellen zetten de bibliotheken aan die je Jellyfin- of Emby-server op zijn eigen beginscherm toont, en Zoals op de server bij Startscherm aanpassen doet hetzelfde voor je huidige indeling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda biblioteka filmów i seriali może teraz mieć własny rząd Nowości, także gdy jest jedyną w swoim rodzaju. Pierwsza konfiguracja i Przywróć domyślne włączają biblioteki, które serwer Jellyfin lub Emby pokazuje na swoim ekranie głównym, a Jak na serwerze w dostosowaniu strony głównej robi to samo z obecnym układem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada biblioteca de filmes e séries agora pode ter sua própria fileira de novidades, mesmo quando é a única do tipo. A primeira configuração e Restaurar padrões ativam as bibliotecas que o seu servidor Jellyfin ou Emby mostra na própria tela inicial, e Igual ao servidor em Personalizar início faz o mesmo com o layout que você já tem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada biblioteca de filmes e séries pode agora ter a sua própria fila de novidades, mesmo quando é a única do género. A primeira configuração e Restaurar padrões ativam as bibliotecas que o seu servidor Jellyfin ou Emby mostra no próprio ecrã inicial, e Igual ao servidor em Personalizar início faz o mesmo com a disposição que já tem."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiecare bibliotecă de filme și seriale poate avea acum propriul rând Noutăți, chiar dacă este singura de felul ei. Prima configurare și Restabilește valorile implicite activează bibliotecile pe care serverul tău Jellyfin sau Emby le arată pe propriul ecran principal, iar Ca pe server din personalizarea ecranului principal face același lucru pentru aranjamentul pe care îl ai deja."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У каждой медиатеки фильмов и сериалов теперь может быть свой ряд «Новое», даже если она единственная такого типа. Первая настройка и «Сбросить по умолчанию» включают медиатеки, которые ваш сервер Jellyfin или Emby показывает на своём главном экране, а «Как на сервере» в настройке главного экрана делает то же для уже настроенного вида."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každá knižnica filmov a seriálov teraz môže mať vlastný riadok Nové, aj keď je jediná svojho druhu. Prvé nastavenie a Obnoviť predvolené zapnú knižnice, ktoré váš server Jellyfin alebo Emby zobrazuje na svojej domovskej obrazovke, a Ako na serveri v úprave domovskej obrazovky urobí to isté pre vaše súčasné rozloženie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje film- och seriebibliotek kan nu ha en egen Senaste-rad, även när det är det enda av sitt slag. Första konfigurationen och Återställ standard slår på de bibliotek som din Jellyfin- eller Emby-server visar på sin egen startskärm, och Som på servern under Anpassa hem gör samma sak för den layout du redan har."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her film ve dizi kütüphanesi artık türünün tek örneği olsa bile kendi En Yeniler satırına sahip olabilir. İlk kurulum ve Varsayılanları Geri Yükle, Jellyfin veya Emby sunucunun kendi ana ekranında gösterdiği kütüphaneleri açar; Ana Ekranı Özelleştir'deki Sunucudaki gibi düğmesi aynısını mevcut düzenin için yapar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожна медіатека фільмів і серіалів тепер може мати власний ряд «Нове», навіть якщо вона єдина такого типу. Перше налаштування і «Відновити за замовчуванням» вмикають медіатеки, які ваш сервер Jellyfin або Emby показує на своєму головному екрані, а «Як на сервері» в налаштуванні головного екрана робить те саме для вже налаштованого вигляду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个电影和剧集媒体库现在都可以有自己的最新行，即使它是同类中唯一的一个。首次设置和“恢复默认设置”会打开 Jellyfin 或 Emby 服务器在自己主屏幕上显示的媒体库，自定义主页中的“与服务器一致”会对你现有的布局做同样的事。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個電影和影集媒體庫現在都可以有自己的最新列，即使它是同類中唯一的一個。首次設定和「還原預設值」會開啟 Jellyfin 或 Emby 伺服器在自己主畫面上顯示的媒體庫，自訂主頁中的「與伺服器一致」會對你現有的版面做同樣的事。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.homeLibraries.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řádek pro každou knihovnu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En række til hvert bibliotek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Reihe für jede Mediathek"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια σειρά για κάθε βιβλιοθήκη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Home row for every library"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una fila para cada biblioteca"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oma rivi jokaiselle kirjastolle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une rangée pour chaque bibliothèque"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red za svaku biblioteku"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saját sor minden könyvtárnak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una riga per ogni libreria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリごとにホームの列"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브러리마다 홈 행"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rad for hvert bibliotek"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een rij voor elke bibliotheek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rząd dla każdej biblioteki"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma fileira para cada biblioteca"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma fila para cada biblioteca"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rând pentru fiecare bibliotecă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряд для каждой медиатеки"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riadok pre každú knižnicu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rad för varje bibliotek"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kütüphane için bir satır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряд для кожної медіатеки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个媒体库一行"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個媒體庫一列"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.ipadSidebar.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -117993,6 +118315,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的媒體中磚塊的順序與顯示。隱藏的媒體庫也會從其最新列中消失。"
+          }
+        }
+      }
+    },
+    "home.customize.matchServer" : {
+      "comment" : "Home Customize: button that switches the per-library Latest rows on and off the way the server's own Home shows them (Jellyfin and Emby \"Display on home screen\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako na serveru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som på serveren"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie auf dem Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όπως στον διακομιστή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match Server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como en el servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuten palvelimella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme sur le serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kao na poslužitelju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahogy a szerveren"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come sul server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーに合わせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버와 동일하게"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som på serveren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoals op de server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak na serwerze"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual ao servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual ao servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca pe server"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как на сервере"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako na serveri"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som på servern"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucudaki gibi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як на сервері"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与服务器一致"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與伺服器一致"
           }
         }
       }
