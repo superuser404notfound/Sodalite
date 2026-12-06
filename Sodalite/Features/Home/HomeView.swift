@@ -785,23 +785,19 @@ struct HomeView: View {
         return shown[0].id
     }
 
-    /// Every movie or every series on every combined server, alphabetical. The grid behind both the
-    /// rows' Show All and My Media's "All" tiles (Sodalite#240), so the two share one cache slot and
-    /// one remembered sort.
+    /// Every movie or every series on every combined server, alphabetical (`LibraryGridRoutes`).
     private func allItemsFilter(_ type: MediaKind) -> FilterDestination {
-        let rowType: HomeRowType = type == .movie ? .allMovies : .allSeries
-        return FilterDestination(
-            title: String(localized: type == .movie ? "home.allMovies" : "home.allSeries"),
-            query: MediaQuery(
-                kinds: [type],
-                sort: [.title],
-                direction: .ascending,
-                page: .first(50),
-                fields: .row
-            ),
-            cacheScope: homeTileScope(FilterCacheKey.Home.row(rowType.rawValue)),
-            sortScope: sortScopeID.map { LibrarySortScope.homeRow(rowType.rawValue, scope: $0) },
-            sources: combinedSources
+        gridRoutes.allItems(type)
+    }
+
+    /// The My Media tiles and the favorites list open through the same routes as the Favorites and
+    /// My Media tabs (Sodalite#270).
+    private var gridRoutes: LibraryGridRoutes {
+        LibraryGridRoutes(
+            sources: viewModel?.sources ?? [],
+            cacheIdentity: viewModel?.cacheIdentity ?? appState.cacheIdentity
+                ?? CacheIdentity(serverID: "", userID: ""),
+            sortScope: sortScopeID
         )
     }
 
@@ -846,24 +842,7 @@ struct HomeView: View {
     }
 
     private func makeLibraryFilter(for library: MediaLibrary) -> FilterDestination {
-        if let type = MyMediaLibraries.aggregateType(library) { return allItemsFilter(type) }
-        let grouping = HomeRowConfig.collectionGrouping(scope: appState.profileKey?.storageScope ?? "")
-        let query = MyMediaLibraries.gridQuery(
-            for: library, grouping: grouping,
-            scopesCollections: MyMediaLibraries.scopesCollections(library, among: viewModel?.myMediaLibraries ?? [])
-        )
-        return FilterDestination(
-            title: library.name,
-            query: query,
-            cacheScope: FilterCacheScope(
-                key: FilterCacheKey.Home.library(id: library.id, grouping: grouping),
-                identity: viewModel?.gridIdentity(forLibrary: library) ?? appState.cacheIdentity
-                    ?? CacheIdentity(serverID: "", userID: "")
-            ),
-            sortScope: sortScopeID.map { LibrarySortScope.library(id: library.id, scope: $0) },
-            hidesAudioPlaylists: MyMediaLibraries.hidesAudioPlaylists(library.type),
-            serverID: viewModel?.sources.first(where: { $0.serverID == library.serverID && !$0.isActive })?.serverID
-        )
+        gridRoutes.library(library, among: viewModel?.myMediaLibraries ?? [])
     }
 
     /// Profile scope the sort choice is filed under; nil only before a session exists, which is also

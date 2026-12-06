@@ -92,6 +92,7 @@ final class AppearancePreferences {
         static let spoilerHideEpisodeTitles = "appearance.spoilerHideEpisodeTitles"
         static let hiddenTabs = "appearance.hiddenTabs"
         static let hiddenTabsFromNewerBuilds = "appearance.hiddenTabs.newerBuilds"
+        static let enabledTabs = "appearance.enabledTabs"
         static let navigationStyle = "appearance.navigationStyle"
         static let pinnedLibraryTabs = "appearance.pinnedLibraryTabs"
         static let tabOrder = "appearance.tabOrder"
@@ -235,6 +236,29 @@ final class AppearancePreferences {
         didSet { store.set(hiddenTabs.map(\.rawValue).sorted(), forKey: Keys.hiddenTabs) }
     }
 
+    /// Sodalite#270. The opt-in tabs the viewer switched on, by raw name. Names this build does not
+    /// know stay in the list, so a tab a newer build turned on is still on after this device syncs.
+    var enabledTabNames: [String] {
+        didSet { store.set(enabledTabNames.isEmpty ? nil : enabledTabNames, forKey: Keys.enabledTabs) }
+    }
+
+    var enabledTabs: Set<AppTab> {
+        Set(enabledTabNames.compactMap(AppTab.init(rawValue:)).filter(\.isOptIn))
+    }
+
+    /// One assignment for the whole set, like `setHiddenTabs`.
+    func setEnabledTabs(_ tabs: Set<AppTab>) {
+        let unknown = enabledTabNames.filter { AppTab(rawValue: $0) == nil }
+        setEnabledTabNames(tabs.filter(\.isOptIn).map(\.rawValue) + unknown)
+    }
+
+    /// The synced form goes in as it came, unknown names included.
+    func setEnabledTabNames(_ names: [String]) {
+        let next = Array(Set(names)).sorted()
+        guard next != enabledTabNames else { return }
+        enabledTabNames = next
+    }
+
     /// Sodalite#140. Read only by the tvOS shell; switching it rebuilds the TabView, so the
     /// settings screen commits it on the way out rather than under the focused row.
     var navigationStyle: NavigationStyle {
@@ -270,7 +294,7 @@ final class AppearancePreferences {
     }
 
     func isTabHidden(_ tab: AppTab) -> Bool {
-        hiddenTabs.contains(tab)
+        tab.isOptIn ? !enabledTabs.contains(tab) : hiddenTabs.contains(tab)
     }
 
     /// Hidden tabs a synced record named that this build does not have. Kept and written back with
@@ -295,7 +319,8 @@ final class AppearancePreferences {
     /// One assignment for a whole set, so the settings screen's deferred commit rebuilds the tab
     /// bar once instead of once per row.
     func setHiddenTabs(_ tabs: Set<AppTab>) {
-        let filtered = tabs.filter(\.isHideable)
+        // An opt-in tab is off by its absence from `enabledTabs`, never by a hidden entry.
+        let filtered = tabs.filter { $0.isHideable && !$0.isOptIn }
         guard filtered != hiddenTabs else { return }
         hiddenTabs = filtered
     }
@@ -352,7 +377,8 @@ final class AppearancePreferences {
         // would show here while still being published as hidden. Written straight to the defaults,
         // past `onWrite`: the synced form is the same before and after, so this is no edit.
         let fromNewer = store.array(forKey: Keys.hiddenTabsFromNewerBuilds) as? [String] ?? []
-        self.hiddenTabs = Set((storedTabs + fromNewer).compactMap(AppTab.init(rawValue:)).filter(\.isHideable))
+        self.hiddenTabs = Set((storedTabs + fromNewer).compactMap(AppTab.init(rawValue:)).filter { $0.isHideable && !$0.isOptIn })
+        self.enabledTabNames = store.array(forKey: Keys.enabledTabs) as? [String] ?? []
         if fromNewer.contains(where: { AppTab(rawValue: $0) != nil }) {
             let unknown = fromNewer.filter { AppTab(rawValue: $0) == nil }.sorted()
             store.defaults.set(unknown.isEmpty ? nil : unknown, forKey: store.fullKey(Keys.hiddenTabsFromNewerBuilds))

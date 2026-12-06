@@ -341,6 +341,8 @@ Every feature is free. Settings are named as they appear in the app.
 - **Tab bar or sidebar** (Apple TV): navigate from the bar at the top or from a sidebar that carries your accent color.
 - **Tabs**: choose which tabs show and in what order. Turning off Catalog also hides Seerr results in Search, for a family setup.
 - **Libraries as tabs** (Apple TV, iPad, iPhone Duo unfolded): pin a library like Movies as its own tab, anywhere between Home and Settings.
+- **Favorites and My Media as tabs**: turn them on under Settings > Tabs and each gets a tab right after Home, on every device. A tab loads when you first open it.
+- **More on iPhone**: the iPhone bar holds five tabs. The ones that do not fit go into More, where each opens with its own back button and keeps its place when you switch tabs.
 - **Profiles**: keep several sign-ins per server and switch without a password. The picker can come back after the app was in the background. Sign out on all devices revokes a sign-in on the server.
 - **Settings per profile**: each profile has its own playback and appearance settings, tabs, Home rows and sorts, synced through iCloud. Settings that describe the device (buffers, audio output, Dialogue Boost, Night Mode, Audio Delay, Top Shelf) stay with the device, and the settings screens say which is which.
 - **Parental controls**: a Guardian PIN, and per profile: opens freely, needs a PIN to open, or needs the PIN to leave. A profile can have its own PIN. The Guardian PIN protects logging out, servers, tabs, Seerr, iCloud and the parental settings.

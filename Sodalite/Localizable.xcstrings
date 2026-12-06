@@ -78717,6 +78717,328 @@
         }
       }
     },
+    "changelog.1_2_0.favoriteTabs.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni je v Nastavení > Karty a tvoje oblíbené i tvoje knihovny dostanou vlastní kartu hned za Domů. Karta se načte až ve chvíli, kdy ji otevřeš. Na iPhonu se karty, které se do lišty nevejdou, přesunou pod Více."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå dem til under Indstillinger > Faner, så får dine favoritter og dine biblioteker hver deres fane lige efter Hjem. En fane indlæses først, når du åbner den. På iPhone flytter de faner, der ikke kan være i bjælken, ind under Mere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte sie unter Einstellungen > Tabs ein, dann bekommen deine Favoriten und deine Mediatheken je einen Tab direkt nach der Startseite. Ein Tab lädt erst, wenn du ihn öffnest. Auf dem iPhone wandern die Tabs, die nicht mehr in die Leiste passen, unter Mehr."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποίησέ τα στις Ρυθμίσεις > Καρτέλες και τα αγαπημένα σου και οι βιβλιοθήκες σου αποκτούν δική τους καρτέλα αμέσως μετά την Αρχική. Μια καρτέλα φορτώνει μόνο όταν την ανοίξεις. Στο iPhone οι καρτέλες που δεν χωρούν στη γραμμή μετακινούνται στο Περισσότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn them on under Settings > Tabs, and your favorites and your libraries each get a tab right after Home. A tab only loads once you open it. On iPhone, the tabs that no longer fit the bar move into More."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívalas en Ajustes > Pestañas y tus favoritos y tus bibliotecas tendrán cada uno su pestaña justo después de Inicio. Una pestaña solo se carga cuando la abres. En el iPhone, las pestañas que ya no caben en la barra pasan a Más."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota ne käyttöön kohdassa Asetukset > Välilehdet, niin suosikkisi ja kirjastosi saavat kumpikin oman välilehden heti Kodin jälkeen. Välilehti latautuu vasta, kun avaat sen. iPhonessa välilehdet, jotka eivät enää mahdu palkkiin, siirtyvät kohtaan Lisää."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active-les dans Réglages > Onglets : tes favoris et tes bibliothèques ont chacun leur onglet juste après Accueil. Un onglet ne se charge qu'à son ouverture. Sur iPhone, les onglets qui ne tiennent plus dans la barre passent dans Plus."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uključi ih u Postavke > Kartice i tvoji favoriti i tvoje biblioteke dobit će svaki svoju karticu odmah iza Početne. Kartica se učitava tek kad je otvoriš. Na iPhoneu kartice koje više ne stanu u traku prelaze pod Više."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsold be őket a Beállítások > Lapok alatt, és a kedvenceid és a könyvtáraid saját lapot kapnak közvetlenül a Kezdőlap után. Egy lap csak akkor töltődik be, amikor megnyitod. iPhone-on a sávba már nem férő lapok az Egyebek alá kerülnek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivale in Impostazioni > Schede e i tuoi preferiti e le tue librerie avranno ciascuno una scheda subito dopo Home. Una scheda si carica solo quando la apri. Su iPhone le schede che non stanno più nella barra finiscono in Altro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 > タブでオンにすると、お気に入りとライブラリがそれぞれホームのすぐ後ろにタブとして並びます。タブは開いたときに初めて読み込まれます。iPhoneでは、バーに収まらないタブは「その他」に移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 > 탭에서 켜면 즐겨찾기와 보관함이 홈 바로 뒤에 각각 탭으로 생깁니다. 탭은 처음 열 때 불러옵니다. iPhone에서는 막대에 들어가지 않는 탭이 더 보기로 옮겨집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå dem på under Innstillinger > Faner, så får favorittene og bibliotekene dine hver sin fane rett etter Hjem. En fane lastes først når du åpner den. På iPhone flyttes fanene som ikke lenger får plass i linjen, inn under Mer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet ze aan via Instellingen > Tabbladen, dan krijgen je favorieten en je bibliotheken elk een tabblad direct na Home. Een tabblad laadt pas als je het opent. Op de iPhone gaan de tabbladen die niet meer in de balk passen naar Meer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz je w Ustawienia > Karty, a ulubione i biblioteki dostaną własne karty tuż za Główną. Karta wczytuje się dopiero po otwarciu. Na iPhonie karty, które nie mieszczą się już na pasku, trafiają do Więcej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative-as em Configurações > Abas e seus favoritos e suas bibliotecas ganham cada um uma aba logo depois de Início. Uma aba só carrega quando você a abre. No iPhone, as abas que não cabem mais na barra vão para Mais."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativa-os em Definições > Separadores e os teus favoritos e as tuas bibliotecas ficam cada um com um separador logo a seguir a Início. Um separador só carrega quando o abres. No iPhone, os separadores que já não cabem na barra passam para Mais."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activează-le din Setări > File, iar favoritele și bibliotecile tale primesc fiecare câte o filă imediat după Acasă. O filă se încarcă abia când o deschizi. Pe iPhone, filele care nu mai încap în bară trec la Mai multe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите их в Настройки > Вкладки, и избранное и ваши медиатеки получат по вкладке сразу после Главной. Вкладка загружается, только когда вы её открываете. На iPhone вкладки, которые не помещаются на панели, переходят в Ещё."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni ich v Nastavenia > Karty a tvoje obľúbené aj tvoje knižnice dostanú vlastnú kartu hneď za Domov. Karta sa načíta až vtedy, keď ju otvoríš. Na iPhone sa karty, ktoré sa už nezmestia do lišty, presunú pod Viac."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på dem under Inställningar > Flikar så får dina favoriter och dina bibliotek var sin flik direkt efter Hem. En flik laddas först när du öppnar den. På iPhone flyttas flikarna som inte längre får plats i fältet till Mer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar > Sekmeler bölümünden açtığında favorilerin ve kütüphanelerin Ana Sayfa'nın hemen ardından kendi sekmelerine kavuşur. Bir sekme ancak onu açtığında yüklenir. iPhone'da çubuğa artık sığmayan sekmeler Diğer'in altına taşınır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкніть їх у Налаштування > Вкладки, і улюблене та ваші медіатеки отримають по вкладці одразу після Головної. Вкладка завантажується лише тоді, коли ви її відкриваєте. На iPhone вкладки, що не вміщуються на панелі, переходять у Більше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“设置 > 标签页”中打开后，你的收藏和媒体库会各自成为紧跟在首页之后的标签页。标签页只在你打开时才加载。在 iPhone 上，放不下的标签页会移到“更多”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「設定 > 標籤頁」中開啟後，你的最愛和媒體庫會各自成為緊接在首頁之後的標籤頁。標籤頁只在你打開時才載入。在 iPhone 上，放不下的標籤頁會移到「更多」中。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.favoriteTabs.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oblíbené a Moje média jako karty"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritter og Mine medier som faner"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten und Meine Medien als Tabs"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγαπημένα και Τα πολυμέσα μου ως καρτέλες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites and My Media as tabs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos y Mi contenido como pestañas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suosikit ja Oma media välilehtinä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris et Ma médiathèque en onglets"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriti i Moji mediji kao kartice"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kedvencek és Saját média lapként"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferiti e I miei contenuti come schede"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りとマイメディアをタブに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기와 내 미디어를 탭으로"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritter og Mine medier som faner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorieten en Mijn media als tabbladen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione i Moje multimedia jako karty"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos e Minha mídia como abas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos e A minha biblioteca como separadores"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite și Media mea ca file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избранное и Моя медиатека во вкладках"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obľúbené a Moje médiá ako karty"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriter och Mina media som flikar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriler ve Medyam sekme olarak"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Улюблене та Моя медіатека як вкладки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏和我的媒体可作为标签页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最愛和我的媒體可作為標籤頁"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.filterSearch.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -81933,6 +82255,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "資料庫按鈕適配 iPhone"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.phoneGrid.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakáty v mřížce knihovny už nenarážejí do sebe vedle abecední lišty a bez lišty už stránka neujíždí za levý okraj."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakaterne i et biblioteksgitter støder ikke længere ind i hinanden ved bogstavlisten, og uden listen glider siden ikke længere ud over venstre kant."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Poster in einem Mediathek-Raster stoßen neben der Buchstabenleiste nicht mehr aneinander, und ohne die Leiste rutscht die Seite nicht mehr über den linken Rand."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι αφίσες σε ένα πλέγμα βιβλιοθήκης δεν πέφτουν πια η μία πάνω στην άλλη δίπλα στη στήλη γραμμάτων, και χωρίς τη στήλη η σελίδα δεν γλιστράει πια έξω από την αριστερή άκρη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The posters in a library grid no longer run into each other beside the letter rail, and without the rail the page no longer slides past the left edge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pósteres de una cuadrícula de biblioteca ya no chocan entre sí junto a la barra de letras y, sin la barra, la página ya no se sale por el borde izquierdo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjastoruudukon julisteet eivät enää törmää toisiinsa kirjainpalkin vieressä, eikä sivu ilman palkkia enää liu'u vasemman reunan yli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les affiches d'une grille de bibliothèque ne se touchent plus à côté de la barre des lettres, et sans la barre la page ne déborde plus du bord gauche."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakati u mreži biblioteke više se ne sudaraju pokraj trake sa slovima, a bez trake stranica više ne klizi preko lijevog ruba."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A könyvtárrács poszterei már nem érnek egymásba a betűsáv mellett, és sáv nélkül az oldal már nem csúszik ki a bal szélen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le locandine in una griglia della libreria non si toccano più accanto alla barra delle lettere e, senza la barra, la pagina non scivola più oltre il bordo sinistro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリのグリッドで、文字インデックスの横のポスターが重ならなくなりました。インデックスがないときも、ページが左端からはみ出しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 그리드의 포스터가 글자 색인 옆에서 더 이상 겹치지 않고, 색인이 없을 때도 페이지가 왼쪽 가장자리 밖으로 밀리지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakatene i et biblioteksrutenett støter ikke lenger borti hverandre ved bokstavlisten, og uten listen glir ikke siden lenger ut over venstre kant."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De posters in een bibliotheekraster botsen niet meer tegen elkaar naast de letterbalk, en zonder de balk schuift de pagina niet meer over de linkerrand."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakaty w siatce biblioteki nie nachodzą już na siebie obok paska liter, a bez paska strona nie wysuwa się już poza lewą krawędź."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os pôsteres de uma grade de biblioteca não se encostam mais ao lado da barra de letras e, sem a barra, a página não escorrega mais pela borda esquerda."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os cartazes de uma grelha da biblioteca já não se tocam ao lado da barra de letras e, sem a barra, a página já não desliza para fora da margem esquerda."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afișele dintr-o grilă a bibliotecii nu se mai lovesc unele de altele lângă bara de litere, iar fără bară pagina nu mai alunecă peste marginea din stânga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постеры в сетке медиатеки больше не наезжают друг на друга рядом с алфавитной полосой, а без полосы страница больше не уезжает за левый край."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plagáty v mriežke knižnice už nenarážajú do seba vedľa abecednej lišty a bez lišty už stránka neuteká za ľavý okraj."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affischerna i ett biblioteksrutnät stöter inte längre ihop bredvid bokstavslisten, och utan listen glider sidan inte längre ut över vänsterkanten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kütüphane ızgarasındaki afişler harf çubuğunun yanında artık birbirine değmiyor; çubuk olmadığında da sayfa artık sol kenardan taşmıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постери в сітці медіатеки більше не наїжджають один на одного біля алфавітної смуги, а без смуги сторінка більше не з'їжджає за лівий край."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒体库网格中的海报在字母索引旁不再挤在一起；没有索引时，页面也不会再滑出左边缘。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒體庫網格中的海報在字母索引旁不再擠在一起；沒有索引時，頁面也不會再滑出左邊緣。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.phoneGrid.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mřížky knihoven se vejdou na iPhone"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteksgitre passer til iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediathek-Raster passen auf das iPhone"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα πλέγματα βιβλιοθήκης χωρούν στο iPhone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library grids fit the iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cuadrículas de biblioteca caben en el iPhone"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjastoruudukot mahtuvat iPhoneen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les grilles de bibliothèque tiennent sur l'iPhone"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mreže biblioteka stanu na iPhone"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A könyvtárrácsok kiférnek az iPhone-on"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le griglie delle librerie stanno sull'iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリのグリッドがiPhoneに収まるように"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 그리드가 iPhone 화면에 맞게 표시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteksrutenett passer på iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheekrasters passen op de iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siatki bibliotek mieszczą się na iPhonie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As grades de biblioteca cabem no iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As grelhas da biblioteca cabem no iPhone"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grilele bibliotecii încap pe iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сетки медиатек помещаются на iPhone"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mriežky knižníc sa zmestia na iPhone"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteksrutnät får plats på iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütüphane ızgaraları iPhone'a sığıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сітки медіатек вміщуються на iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒体库网格适配 iPhone 屏幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒體庫網格符合 iPhone 螢幕"
           }
         }
       }
@@ -267095,6 +267739,168 @@
         }
       }
     },
+    "settings.tabs.favorites.subtitle" : {
+      "comment" : "Tab visibility setting: what the Favorites tab holds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oblíbené filmy, seriály a kolekce v jedné mřížce"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine favoritfilm, -serier og -samlinger i ét gitter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lieblingsfilme, -serien und -sammlungen in einem Raster"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι αγαπημένες σου ταινίες, σειρές και συλλογές σε ένα πλέγμα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your favorite movies, shows and collections in one grid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus películas, series y colecciones favoritas en una cuadrícula"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suosikkielokuvasi, -sarjasi ja -kokoelmasi yhdessä ruudukossa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes films, séries et collections favoris dans une grille"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omiljeni filmovi, serije i kolekcije u jednoj mreži"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kedvenc filmjeid, sorozataid és gyűjteményeid egy rácsban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi film, serie e raccolte preferiti in un'unica griglia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りの映画、番組、コレクションをひとつのグリッドに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾는 영화, 프로그램, 컬렉션을 하나의 그리드로"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorittfilmene, -seriene og -samlingene dine i ett rutenett"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je favoriete films, series en collecties in één raster"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione filmy, seriale i kolekcje w jednej siatce"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus filmes, séries e coleções favoritos em uma grade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus filmes, séries e coleções favoritos numa grelha"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmele, serialele și colecțiile tale preferate într-o grilă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избранные фильмы, сериалы и коллекции в одной сетке"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obľúbené filmy, seriály a kolekcie v jednej mriežke"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina favoritfilmer, -serier och -samlingar i ett rutnät"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favori filmlerin, dizilerin ve koleksiyonların tek bir ızgarada"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Улюблені фільми, серіали та колекції в одній сітці"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏的电影、剧集和合集，集中在一个网格中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最愛的電影、影集和合集，集中在一個網格中"
+          }
+        }
+      }
+    },
     "settings.tabs.footer" : {
       "comment" : "Footer note on the tab visibility screen",
       "extractionState" : "manual",
@@ -267739,6 +268545,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的音樂庫。僅在伺服器有音樂庫時顯示。"
+          }
+        }
+      }
+    },
+    "settings.tabs.myMedia.subtitle" : {
+      "comment" : "Tab visibility setting: what the My Media tab holds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje knihovny jako dlaždice, jako řádek Moje média na stránce Domů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine biblioteker som felter, som rækken Mine medier på Hjem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Bibliotheken als Kacheln, wie die Reihe Meine Medien auf der Startseite"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι βιβλιοθήκες σου ως πλακίδια, όπως η σειρά Τα πολυμέσα μου στην Αρχική"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your libraries as tiles, like the My Media row on Home"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus bibliotecas como mosaicos, como la fila Mi contenido en Inicio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjastosi ruutuina, kuten Oma media -rivi Koti-sivulla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes bibliothèques en vignettes, comme la rangée Ma médiathèque de l'accueil"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje biblioteke kao pločice, kao red Moji mediji na početnoj"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A könyvtáraid csempékként, mint a Kezdőlap Saját média sora"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue librerie come riquadri, come la riga I miei contenuti nella Home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリをタイル表示。ホームの「マイメディア」行と同じです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함을 타일로 표시합니다. 홈의 내 미디어 행과 같습니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotekene dine som fliser, som raden Mine medier på Hjem"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bibliotheken als tegels, zoals de rij Mijn media op Home"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje biblioteki jako kafelki, jak wiersz Moje multimedia na stronie Główna"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas bibliotecas como blocos, como a fileira Minha mídia no Início"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas bibliotecas como mosaicos, como a fila A minha biblioteca no Início"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecile tale ca dale, ca rândul Media mea de pe Acasă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши медиатеки плитками, как строка «Моя медиатека» на главной"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje knižnice ako dlaždice, ako riadok Moje médiá na stránke Domov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina bibliotek som rutor, som raden Mina media på Hem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütüphanelerin kutucuk olarak, Ana Sayfa'daki Medyam satırı gibi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші медіатеки плитками, як рядок «Моя медіатека» на головній"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以磁贴显示你的媒体库，和首页的“我的媒体”一行相同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以圖塊顯示你的媒體庫，和首頁的「我的媒體」一列相同"
           }
         }
       }
@@ -277949,6 +278917,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直播電視"
+          }
+        }
+      }
+    },
+    "tab.more" : {
+      "comment" : "iPhone tab bar: the last slot, holding the tabs that do not fit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Více"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περισσότερα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Više"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyebek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai multe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viac"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
           }
         }
       }

@@ -14,18 +14,20 @@ struct TabVisibilityTests {
         return store
     }
 
-    @Test("Home and Settings are not hideable, the other four are")
+    @Test("Home and Settings are not hideable, the others are")
     func hideableCases() {
-        #expect(AppTab.hideableCases == [.liveTV, .music, .catalog, .search])
+        #expect(AppTab.hideableCases == [.favorites, .myMedia, .liveTV, .music, .catalog, .search])
         #expect(AppTab.home.isHideable == false)
         #expect(AppTab.settings.isHideable == false)
     }
 
-    @Test("nothing is hidden by default")
+    @Test("nothing is hidden by default, except the opt-in tabs")
     func defaultValue() {
         let prefs = AppearancePreferences(store: defaults("defaults"))
         #expect(prefs.hiddenTabs.isEmpty)
-        #expect(AppTab.allCases.allSatisfy { !prefs.isTabHidden($0) })
+        #expect(AppTab.allCases.filter { !$0.isOptIn }.allSatisfy { !prefs.isTabHidden($0) })
+        #expect(prefs.isTabHidden(.favorites))
+        #expect(prefs.isTabHidden(.myMedia))
     }
 
     @Test("hiding writes through to the store and survives a reload")

@@ -22,6 +22,9 @@ struct MediaCard: View {
     let showsSeriesArtwork: Bool
     /// Server name for a same-name collection or playlist from another server (Sodalite#85).
     let serverLabel: String?
+    /// A grid's column width. The card never grows past its tier size, but it shrinks into a
+    /// narrower column instead of spilling over it (see `fitted`).
+    let fitWidth: CGFloat?
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.appState) private var appState
@@ -32,7 +35,15 @@ struct MediaCard: View {
 
     private var cardSize: CGSize {
         let base = LayoutMetrics.current(hSizeClass).size(for: style)
-        return CGSize(width: base.width * scale, height: base.height * scale)
+        return Self.fitted(CGSize(width: base.width * scale, height: base.height * scale), into: fitWidth)
+    }
+
+    /// `size`, scaled down as a whole when `width` is narrower. A 120pt poster in a 112pt column
+    /// (a 402pt iPhone, three columns) pushed every row past the screen edge, and the grid's whole
+    /// page slid sideways with it; beside the alphabet rail the cards ran into each other instead.
+    static func fitted(_ size: CGSize, into width: CGFloat?) -> CGSize {
+        guard let width, width > 0, width < size.width else { return size }
+        return CGSize(width: width, height: (size.height * width / size.width).rounded())
     }
     private var cardWidth: CGFloat { cardSize.width }
 
@@ -52,7 +63,8 @@ struct MediaCard: View {
         style: MediaCardStyle = .poster,
         isFocused: Bool = false,
         showsSeriesArtwork: Bool = false,
-        serverLabel: String? = nil
+        serverLabel: String? = nil,
+        fitWidth: CGFloat? = nil
     ) {
         self.item = item
         self.imageURL = imageURL
@@ -61,6 +73,7 @@ struct MediaCard: View {
         self.isFocused = isFocused
         self.showsSeriesArtwork = showsSeriesArtwork
         self.serverLabel = serverLabel
+        self.fitWidth = fitWidth
     }
 
     var body: some View {

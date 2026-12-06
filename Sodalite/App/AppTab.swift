@@ -2,6 +2,10 @@ import SwiftUI
 
 enum AppTab: String, CaseIterable, Sendable {
     case home
+    /// Sodalite#270. The favorites grid and the library tiles of Home's two rows, as tabs of their
+    /// own. Off until the viewer turns them on (`isOptIn`).
+    case favorites
+    case myMedia
     case liveTV
     case music
     case catalog
@@ -18,8 +22,15 @@ enum AppTab: String, CaseIterable, Sendable {
     var isHideable: Bool {
         switch self {
         case .home, .settings, .profiles: false
-        case .liveTV, .catalog, .search, .music, .downloads: true
+        case .favorites, .myMedia, .liveTV, .catalog, .search, .music, .downloads: true
         }
+    }
+
+    /// Tabs a viewer switches on rather than off. Every other tab shows until it is hidden, these
+    /// stay away until they are shown (`AppearancePreferences.enabledTabs`), so an update does not
+    /// drop two new tabs into everyone's bar.
+    var isOptIn: Bool {
+        self == .favorites || self == .myMedia
     }
 
     /// The switchable tabs, in the order the settings screen lists them.
@@ -34,6 +45,8 @@ enum AppTab: String, CaseIterable, Sendable {
     var labelKey: LocalizedStringKey {
         switch self {
         case .home: "tab.home"
+        case .favorites: "home.favorites"
+        case .myMedia: "home.myMedia"
         case .liveTV: "tab.liveTV"
         case .catalog: "tab.catalog"
         case .search: "tab.search"
@@ -47,6 +60,8 @@ enum AppTab: String, CaseIterable, Sendable {
     var systemImage: String {
         switch self {
         case .home: "house"
+        case .favorites: "heart"
+        case .myMedia: "rectangle.grid.2x2"
         case .liveTV: "tv"
         case .catalog: "film.stack"
         case .search: "magnifyingglass"
@@ -65,9 +80,10 @@ enum AppTab: String, CaseIterable, Sendable {
 /// completion, outage recovery) each carried their own copy of the same assembly and drifted
 /// apart (Sodalite#141).
 extension AppTab {
-    /// The tabs every server has. The probed set is built by inserting into this.
+    /// The tabs every server has. The probed set is built by inserting into this. The opt-in tabs
+    /// are not part of it: they join at display time (`withOptInTabs`), like Downloads.
     static var baseTabs: [AppTab] {
-        allCases.filter { $0 != .music && $0 != .liveTV && $0 != .downloads && $0 != .profiles }
+        allCases.filter { $0 != .music && $0 != .liveTV && $0 != .downloads && $0 != .profiles && !$0.isOptIn }
     }
 
     /// Order: Home, [Live TV,] [Music,] Catalog, Search, [Downloads,] Settings. The media tabs sit
@@ -94,6 +110,17 @@ extension AppTab {
         #else
         return tabs
         #endif
+    }
+
+    /// Sodalite#270. Favorites and My Media right after Home, where their rows sit on Home. Inserted
+    /// at display time, because they are no server property and the probe sites never see them.
+    /// Whether one is shown is the hidden-tab filter's call, which reads `enabledTabs` for them.
+    static func withOptInTabs(_ tabs: [AppTab]) -> [AppTab] {
+        let missing = allCases.filter { $0.isOptIn && !tabs.contains($0) }
+        guard !missing.isEmpty else { return tabs }
+        var tabs = tabs
+        tabs.insert(contentsOf: missing, at: tabs.firstIndex(of: .home).map { $0 + 1 } ?? 0)
+        return tabs
     }
 
     /// Appended at display time like Downloads: the remembered-profile count is not a server

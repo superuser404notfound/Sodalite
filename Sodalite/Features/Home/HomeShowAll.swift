@@ -70,7 +70,7 @@ enum HomeShowAll {
         case .topRatedShows:
             return list([.series], sort: .highestRated)
         case .favorites:
-            return list([.movie, .series, .boxSet], sort: .default, offersSort: true, isFavorite: true)
+            return favoritesGrid
         case .favoriteEpisodes:
             return list([.episode], sort: LibrarySort(key: .episodeOrder, descending: false), isFavorite: true)
         case .collections:
@@ -86,6 +86,17 @@ enum HomeShowAll {
              .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists:
             return nil
         }
+    }
+
+    /// The Favorites row's list, also the Favorites tab (Sodalite#270).
+    static var favoritesGrid: Grid {
+        Grid(
+            query: MediaQuery(
+                kinds: [.movie, .series, .boxSet], page: .first(pageSize), favoriteOnly: true, fields: .row
+            ),
+            defaultSort: .default,
+            offersSort: true
+        )
     }
 
     /// The grid's heading for a row without a custom title, the row's own. `HomeRowType.localizedTitle`

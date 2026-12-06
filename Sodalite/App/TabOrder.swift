@@ -12,13 +12,14 @@ enum TabOrder {
         switch tab {
         case .app(let app): key(for: app)
         case .library(let pin): "library:\(pin.originKey)"
+        case .more: nil
         }
     }
 
     static func key(for tab: AppTab) -> String? {
         switch tab {
         case .home, .settings, .profiles: nil
-        case .liveTV, .music, .catalog, .search, .downloads: tab.rawValue
+        case .favorites, .myMedia, .liveTV, .music, .catalog, .search, .downloads: tab.rawValue
         }
     }
 
