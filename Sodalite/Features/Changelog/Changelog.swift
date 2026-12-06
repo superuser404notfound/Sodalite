@@ -194,6 +194,12 @@ enum Changelog {
                     "changelog.1_2_0.collectionGrid.body",
                     icon: "square.grid.3x3"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.topShelfOverPage.title",
+                    "changelog.1_2_0.topShelfOverPage.body",
+                    icon: "tv"
+                ),
             ]
         ),
         // MARK: 1.1.1

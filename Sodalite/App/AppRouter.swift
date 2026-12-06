@@ -544,6 +544,16 @@ struct AppRouter: View {
         PlayerModalDismisser.dismissActive(logPrefix: "[AppRouter]")
         // Let UIKit finish the dismiss before the new fullScreenCover, else it races and SwiftUI warns "presenting from a VC that is being dismissed" or the modal never lands.
         try? await Task.sleep(for: .milliseconds(250))
+        // A detail cover a tab page opened (a playlist, say) holds the host, so the router's cover
+        // waited behind it and landed, playing, on the Back press that closed that page. Close them
+        // the way the reprompt does.
+        if PlayerModalDismisser.isModalPresented || deepLinkPresentation != nil || nowPlaying.isPresented {
+            deepLinkPresentation = nil
+            nowPlaying.dismiss()
+            NotificationCenter.default.post(name: .closeDetailCovers, object: nil)
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled else { return }
+        }
 
         let item = await fetchDeepLinkItem(id: id, serverID: appState.pendingDeepLinkServerID, activeUserID: user.id)
         guard !Task.isCancelled else { return }
@@ -722,7 +732,7 @@ struct AppRouter: View {
             if closeRouterCovers {
                 deepLinkPresentation = nil
                 nowPlaying.dismiss()
-                NotificationCenter.default.post(name: .closeDetailCoversForReprompt, object: nil)
+                NotificationCenter.default.post(name: .closeDetailCovers, object: nil)
             }
             if closeRouterCovers || panelUp || closeProfileCover {
                 try? await Task.sleep(for: .milliseconds(450))
