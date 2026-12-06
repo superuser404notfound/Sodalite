@@ -3,7 +3,9 @@ import Foundation
 extension SiloProfileDTO {
     /// A Silo profile as the app's user. The profile is who watches, so its id is the user id and
     /// the profile key is `serverID:profileID`. Rights come from the account: Silo has no
-    /// admin-only feature Sodalite offers, and nothing on a profile grants deletion or Live TV.
+    /// admin-only feature Sodalite offers but the metadata editor, and nothing on a profile grants
+    /// deletion or Live TV. The editor's right belongs to the account and only its primary profile
+    /// acts with it: Silo's admin docs say a secondary profile does not inherit the account's authority.
     func toProfile(serverID: String, account: SiloAccountDTO?) -> UserProfile {
         UserProfile(
             id: id,
@@ -24,7 +26,8 @@ extension SiloProfileDTO {
                 blocksUnrated: [],
                 canDownload: account?.downloadAllowed ?? false,
                 isChild: isChild ?? false,
-                isPrimary: isPrimary ?? false
+                isPrimary: isPrimary ?? false,
+                canEditMetadata: (isPrimary ?? false) && (account?.mayCurateMetadata ?? false)
             )
         )
     }
@@ -45,5 +48,13 @@ nonisolated enum SiloProfileMapping {
         let primary = profiles.first { $0.isPrimary == true } ?? profiles.first
         if let primary, primary.hasPin != true { return primary }
         return profiles.first { $0.hasPin != true } ?? primary
+    }
+}
+
+extension SiloAccountDTO {
+    /// The item metadata edit, refresh and match routes take `metadata_curation`, which the admin
+    /// role holds implicitly.
+    var mayCurateMetadata: Bool {
+        role == "admin" || (permissions ?? []).contains("metadata_curation")
     }
 }

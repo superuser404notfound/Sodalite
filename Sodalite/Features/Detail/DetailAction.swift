@@ -27,5 +27,6 @@ enum DetailAction: Hashable {
     case goToShow
     case request
     case moreDetails
+    case editMetadata
     case delete
 }

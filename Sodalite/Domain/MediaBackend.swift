@@ -19,6 +19,8 @@ protocol MediaBackend: AnyObject {
     var auth: AuthBackend { get }
     /// nil for a backend without theme songs; a detail page then plays none.
     var themeSongs: ThemeSongBackend? { get }
+    /// nil for a backend that cannot correct metadata; the detail page then offers no editor.
+    var metadata: MetadataBackend? { get }
     var baseURL: URL? { get }
     /// What an image request to this server may carry, nil while the address has not proved
     /// itself or there is no token.
@@ -37,6 +39,7 @@ protocol MediaBackend: AnyObject {
 
 extension MediaBackend {
     var downloadAvailability: DownloadAvailability { .offered }
+    var metadata: MetadataBackend? { nil }
 }
 
 /// The credential an image request carries, as a header.

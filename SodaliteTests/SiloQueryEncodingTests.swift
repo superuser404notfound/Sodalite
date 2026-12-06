@@ -233,8 +233,34 @@ struct SiloQueryEncodingTests {
             ("syncProgress", SiloDownloadEncoding.syncProgressRequest(
                 SiloProgressSyncBody(items: [SiloProgressSyncItem(mediaItemId: "m", positionMs: 1, durationMs: 2, updatedAt: .now)]),
                 profile: Self.profile)),
+            ("updateAdminItemMetadata", SiloMetadataRequests.update(id: "movie-tmdb-949", body: SiloMetadataMapping.patch(
+                Self.editedDraft, over: MetadataDraft(), kind: .movie, currentLocks: [6]))),
+            ("searchAdminItemMatches", SiloMetadataRequests.search(id: "movie-tmdb-949", title: "Heat", year: 1995)),
+            ("searchAdminItemMatches", SiloMetadataRequests.search(id: "movie-tmdb-949", title: "Heat", year: nil)),
+            ("applyAdminItemMatch", SiloMetadataRequests.apply(id: "local-1", providerIDs: ["tmdb": "949"])),
+            ("refreshAdminItemMetadata", SiloMetadataRequests.refresh(id: "movie-tmdb-949", mode: .missing)),
+            ("refreshAdminItemMetadata", SiloMetadataRequests.refresh(id: "movie-tmdb-949", mode: .replaceAll)),
         ]
     }
+
+    /// Every field changed, so the update above sends every member the editor can write.
+    private static let editedDraft: MetadataDraft = {
+        var draft = MetadataDraft()
+        draft.title = "Heat"
+        draft.originalTitle = "Heat"
+        draft.sortTitle = "Heat"
+        draft.year = 1995
+        draft.releaseDate = MetadataDay(iso: "1995-12-15")
+        draft.overview = "A crew."
+        draft.tagline = "A Los Angeles crime saga"
+        draft.genres = ["Crime"]
+        draft.studios = ["Forward Pass"]
+        draft.contentRating = "R"
+        draft.tmdbID = "949"
+        draft.imdbID = "tt0113277"
+        draft.tvdbID = "1"
+        return draft
+    }()
 
     private static let profile = SiloProfileBinding(id: "p1", token: nil)
 

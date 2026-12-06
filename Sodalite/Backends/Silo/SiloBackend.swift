@@ -24,6 +24,7 @@ final class SiloBackend: MediaBackend {
         self.playback = playback
         self.auth = SiloAuthService(client: client, serverID: serverID)
         self.themeSongs = SiloThemeSongService(client: client)
+        self.metadata = SiloMetadataService(client: client)
         self.downloadAccess = SiloDownloadAccess(client: client)
     }
 
@@ -37,6 +38,7 @@ final class SiloBackend: MediaBackend {
     var liveTV: LiveTVBackend? { nil }
     var music: MusicBackend? { nil }
     let themeSongs: ThemeSongBackend?
+    let metadata: MetadataBackend?
     var baseURL: URL? { client.baseURL }
 
     /// Silo's images are presigned links, so an image request carries no credential at all.

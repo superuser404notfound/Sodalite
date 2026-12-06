@@ -88,7 +88,10 @@ extension JellyfinUserDTO.Policy {
             maxParentalRating: maxParentalRating,
             blockedTags: blockedTags ?? [],
             allowedTags: allowedTags ?? [],
-            blocksUnrated: blockUnratedItems ?? []
+            blocksUnrated: blockUnratedItems ?? [],
+            // Item updates, Identify and refresh all sit behind Jellyfin's RequiresElevation
+            // policy, which only an administrator passes. Emby has the same rule.
+            canEditMetadata: isAdministrator
         )
     }
 }
