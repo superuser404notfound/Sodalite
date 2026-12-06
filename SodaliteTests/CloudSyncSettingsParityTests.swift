@@ -63,10 +63,10 @@ struct CloudSyncSettingsParityTests {
     @Test func everyAppearanceSettingIsInThePayload() {
         let defaults = scratchDefaults("appearance")
         let device = storedSettingNames(of: DevicePreferences(store: defaults))
-        // `pinnedLibraryTabs`, `uprightArtwork`, `showPosterRating` and `tabOrder` postdate the
-        // legacy record and travel in the profile record alone.
+        // `pinnedLibraryTabs`, `uprightArtwork`, `showPosterRating`, `tabOrder` and `enabledTabNames`
+        // (Sodalite#270) postdate the legacy record and travel in the profile record alone.
         let profile = storedSettingNames(of: AppearancePreferences(store: defaults))
-            .subtracting(["pinnedLibraryTabs", "uprightArtwork", "showPosterRating", "tabOrder"])
+            .subtracting(["pinnedLibraryTabs", "uprightArtwork", "showPosterRating", "tabOrder", "enabledTabNames"])
         let payload = payloadFieldNames(.appearance)
         #expect(profile.isDisjoint(with: device))
         #expect(profile.union(device.intersection(payload)) == payload)
