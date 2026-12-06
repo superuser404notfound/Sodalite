@@ -478,6 +478,30 @@ final class DetailViewModel {
         }
     }
 
+    /// After a metadata edit: takes the server's new values while the page keeps standing.
+    func reloadAfterMetadataEdit() async {
+        guard let detail = try? await itemService.getItemDetail(userID: userID, itemID: item.id) else { return }
+        await MainActor.run { item = detail }
+    }
+
+    /// The episode as the server has it after a metadata edit, with the season's list read again
+    /// so its row shows the new title too. nil when the read failed.
+    func reloadEpisodeAfterMetadataEdit(_ episode: MediaItem) async -> MediaItem? {
+        let detail = try? await itemService.getItemDetail(userID: userID, itemID: episode.id)
+        var list: Page<MediaItem>?
+        if let seasonID = episode.seasonId {
+            list = try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID)
+        }
+        await MainActor.run {
+            episodeDetailCache[episode.id] = detail
+            if let seasonID = episode.seasonId, let list {
+                episodesCache[seasonID] = list.items
+                if selectedSeasonID == seasonID { episodes = list.items }
+            }
+        }
+        return detail
+    }
+
     /// Takes favourite, watched and rating from a fetched detail unless a write of ours overtook the
     /// request. Fresh watched data also retires the mark this page made on the item itself.
     private func applyFetchedUserState(_ detail: MediaItem, favoriteWrites favoriteStamp: Int, playedWrites playedStamp: Int) {

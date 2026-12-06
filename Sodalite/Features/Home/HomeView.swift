@@ -1,6 +1,11 @@
+import Combine
 import SwiftUI
 
 struct HomeView: View {
+    /// A deletion or a metadata edit on a detail page.
+    private static let itemsChanged = NotificationCenter.default.publisher(for: .homeItemDidDelete)
+        .merge(with: NotificationCenter.default.publisher(for: .itemMetadataDidChange))
+
     @Environment(\.appState) private var appState
     @Environment(\.dependencies) private var dependencies
     @Environment(\.scenePhase) private var scenePhase
@@ -270,8 +275,9 @@ struct HomeView: View {
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .homeItemDidDelete)) { _ in
-            // Reload so the deleted item drops out immediately instead of lingering until the next stale refresh.
+        .onReceive(Self.itemsChanged) { _ in
+            // Reload so a deleted item drops out, and an edited one shows its new title, at once
+            // instead of with the next stale refresh.
             Task { @MainActor in
                 if homeIsHidden {
                     viewModel?.markDirty()

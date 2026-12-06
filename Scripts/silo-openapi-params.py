@@ -65,6 +65,10 @@ OPERATIONS = [
     "getDownloadSubtitle",
     "getDownloadArtwork",
     "syncProgress",
+    "updateAdminItemMetadata",
+    "searchAdminItemMatches",
+    "applyAdminItemMatch",
+    "refreshAdminItemMetadata",
 ]
 
 # The start body is checked one object at a time; these are the schemas it nests.

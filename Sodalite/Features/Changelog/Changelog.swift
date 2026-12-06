@@ -69,6 +69,12 @@ enum Changelog {
                     icon: "captions.bubble"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.metadataEditor.title",
+                    "changelog.1_2_0.metadataEditor.body",
+                    icon: "pencil"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.cardTilt.title",
                     "changelog.1_2_0.cardTilt.body",

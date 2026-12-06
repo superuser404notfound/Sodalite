@@ -10,6 +10,9 @@ nonisolated struct SiloAccountDTO: Decodable, Sendable, Equatable {
     let username: String?
     let role: String?
     let downloadAllowed: Bool?
+    /// Assignable permissions such as `metadata_curation`. An admin lists only the ones assigned
+    /// by hand, since the role grants every one of them.
+    let permissions: [String]?
 }
 
 /// `TokenPair` with the account it belongs to. The refresh route answers the same pair without

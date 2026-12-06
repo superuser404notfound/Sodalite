@@ -42,6 +42,7 @@ struct MovieDetailView: View {
     /// Sodalite#195: the remote trailer playing, embedded on iOS and macOS, in the YouTube app on tvOS.
     @State private var youTubeTrailer: YouTubeTrailer?
     @State private var isPresentingDeleteSheet: Bool = false
+    @State private var metadataEditorTarget: MetadataEditorTarget?
     @State private var isPresentingMoreDetails = false
     @FocusState private var playButtonFocused: Bool
     /// Which control in the action row holds focus, nil while focus is anywhere else on the page.
@@ -368,6 +369,9 @@ struct MovieDetailView: View {
                 )
             }
         }
+        .menuPresentation(item: $metadataEditorTarget, panel: .plain) { target in
+            metadataEditor(target)
+        }
         .menuPresentation(isPresented: $isPresentingDeleteSheet, panel: .plain, onDismiss: {
             if popAfterSheetDismiss {
                 popAfterSheetDismiss = false
@@ -401,6 +405,36 @@ struct MovieDetailView: View {
                     }
                 )
             }
+        }
+    }
+
+    @ViewBuilder
+    private func metadataEditor(_ target: MetadataEditorTarget) -> some View {
+        if let editor = session.metadataEditor(activeUser: appState.activeUser), let userID = sessionUserID {
+            MetadataEditorSheet(
+                model: MetadataEditorModel(itemID: target.id, kind: target.kind, displayTitle: target.title,
+                                           backend: editor, userID: userID),
+                onFinished: handleMetadataEdit
+            )
+        }
+    }
+
+    private func handleMetadataEdit(_ outcome: MetadataEditOutcome) {
+        let serverID = session.server?.id ?? appState.activeServer?.id
+        guard let vm = viewModel else { return }
+        // A Silo Identify can move the title to another id. The page, its version pick and its
+        // route all name the old one, so it closes and Home lists the title under the new id.
+        if case .matched(let itemID) = outcome, itemID != vm.item.id {
+            MetadataEditAftermath.announce(serverID: serverID)
+            dismiss()
+            return
+        }
+        Task {
+            if case .refreshQueued = outcome {
+                try? await Task.sleep(for: MetadataEditAftermath.refreshSettleDelay)
+            }
+            MetadataEditAftermath.announce(serverID: serverID)
+            await vm.reloadAfterMetadataEdit()
         }
     }
 
@@ -909,6 +943,18 @@ struct MovieDetailView: View {
                 }
             )
             .focused($focusedAction, equals: .moreDetails)
+
+            // An admin tool, so it sits with Delete at the far end of the row.
+            if session.offersMetadataEditor(for: vm.item.kind, activeUser: appState.activeUser) {
+                GlassActionButton(
+                    title: "detail.editMetadata",
+                    systemImage: "pencil",
+                    action: {
+                        metadataEditorTarget = MetadataEditorTarget(id: vm.item.id, kind: vm.item.kind, title: vm.item.name)
+                    }
+                )
+                .focused($focusedAction, equals: .editMetadata)
+            }
 
             // Episodes only reach here via DetailRouterView's no-parent-series fallback; per-episode deletion isn't supported (delete lives on series detail, matching SeriesDetailView's !isShowingEpisode guard).
             if canDelete(vm.item) && vm.item.kind != .episode {

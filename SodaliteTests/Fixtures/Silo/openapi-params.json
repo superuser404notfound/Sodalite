@@ -7,6 +7,19 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "applyAdminItemMatch": {
+    "body": [
+      "library_id",
+      "provider_ids"
+    ],
+    "method": "POST",
+    "path": "admin/items/{id}/match/apply",
+    "query": [],
+    "requiredBody": [
+      "provider_ids"
+    ],
+    "requiredQuery": []
+  },
   "clearResumePosition": {
     "body": [],
     "method": "DELETE",
@@ -508,6 +521,16 @@
     "requiredBody": [],
     "requiredQuery": []
   },
+  "refreshAdminItemMetadata": {
+    "body": [
+      "mode"
+    ],
+    "method": "POST",
+    "path": "admin/items/{id}/refresh-metadata",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
   "reportDownloadStatus": {
     "body": [
       "revision",
@@ -522,6 +545,23 @@
       "status",
       "updated_at"
     ],
+    "requiredQuery": []
+  },
+  "searchAdminItemMatches": {
+    "body": [
+      "imdb_id",
+      "library_id",
+      "limit",
+      "provider_ids",
+      "title",
+      "tmdb_id",
+      "tvdb_id",
+      "year"
+    ],
+    "method": "POST",
+    "path": "admin/items/{id}/match/search",
+    "query": [],
+    "requiredBody": [],
     "requiredQuery": []
   },
   "searchSubtitles": {
@@ -635,6 +675,44 @@
     "body": [],
     "method": "DELETE",
     "path": "watched/{id}",
+    "query": [],
+    "requiredBody": [],
+    "requiredQuery": []
+  },
+  "updateAdminItemMetadata": {
+    "body": [
+      "air_date",
+      "air_time",
+      "air_timezone",
+      "content_rating",
+      "countries",
+      "episode_number",
+      "first_air_date",
+      "genres",
+      "imdb_id",
+      "last_air_date",
+      "locked_fields",
+      "networks",
+      "original_title",
+      "overview",
+      "rating_imdb",
+      "rating_rt_audience",
+      "rating_rt_critic",
+      "rating_tmdb",
+      "release_date",
+      "runtime",
+      "season_number",
+      "sort_title",
+      "status",
+      "studios",
+      "tagline",
+      "title",
+      "tmdb_id",
+      "tvdb_id",
+      "year"
+    ],
+    "method": "PATCH",
+    "path": "admin/items/{id}/metadata",
     "query": [],
     "requiredBody": [],
     "requiredQuery": []

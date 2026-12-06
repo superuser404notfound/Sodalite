@@ -20,6 +20,9 @@ extension Notification.Name {
     static let playbackProgressDidChange = Notification.Name("playbackProgressDidChange")
     /// Posted by detail views after a deletion so HomeView reloads and the item disappears immediately.
     static let homeItemDidDelete = Notification.Name("homeItemDidDelete")
+    /// Posted by the metadata editor after the server took an edit, a match or a refresh, so Home
+    /// reloads and shows the new title and artwork.
+    static let itemMetadataDidChange = Notification.Name("itemMetadataDidChange")
     /// Fires after LoginView completes; ProfileSettingsView pops its "Add another profile" branch, else the success screen hangs (already authenticated, AppRouter doesn't tear down TabRootView).
     static let loginDidComplete = Notification.Name("loginDidComplete")
     /// Posted whenever the set of Seerr requests changed (submitted, or removed from the catalog detail / by a cascading deletion) so CatalogView refreshes loaded request lists. Without it the list keeps its stale rows until an app restart.

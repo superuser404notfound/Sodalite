@@ -64,6 +64,7 @@ struct SeriesDetailView: View {
     /// away). See `DetailAction`.
     @FocusState private var focusedAction: DetailAction?
     @State private var isPresentingDeleteSheet: Bool = false
+    @State private var metadataEditorTarget: MetadataEditorTarget?
     @State private var isPresentingMoreDetails = false
     /// Sodalite#146 round 3: Watched on a SERIES is the one control on the page that cannot be
     /// undone by pressing it again. The server cascades the mark to every episode and drops the
@@ -601,6 +602,45 @@ struct SeriesDetailView: View {
             }
         }) {
             if let vm = viewModel { deletionSheet(vm: vm) }
+        }
+        .menuPresentation(item: $metadataEditorTarget, panel: .plain) { target in
+            metadataEditor(target)
+        }
+    }
+
+    @ViewBuilder
+    private func metadataEditor(_ target: MetadataEditorTarget) -> some View {
+        if let editor = session.metadataEditor(activeUser: appState.activeUser), let userID = sessionUserID {
+            MetadataEditorSheet(
+                model: MetadataEditorModel(itemID: target.id, kind: target.kind, displayTitle: target.title,
+                                           backend: editor, userID: userID),
+                onFinished: { handleMetadataEdit($0, target: target) }
+            )
+        }
+    }
+
+    private func handleMetadataEdit(_ outcome: MetadataEditOutcome, target: MetadataEditorTarget) {
+        let serverID = session.server?.id ?? appState.activeServer?.id
+        guard let vm = viewModel else { return }
+        // See MovieDetailView: a Silo Identify that moved the show closes its page.
+        if case .matched(let itemID) = outcome, itemID != target.id {
+            MetadataEditAftermath.announce(serverID: serverID)
+            dismiss()
+            return
+        }
+        Task {
+            if case .refreshQueued = outcome {
+                try? await Task.sleep(for: MetadataEditAftermath.refreshSettleDelay)
+            }
+            MetadataEditAftermath.announce(serverID: serverID)
+            if target.kind == .episode {
+                guard let episode = selectedEpisode, episode.id == target.id,
+                      let fresh = await vm.reloadEpisodeAfterMetadataEdit(episode),
+                      selectedEpisode?.id == fresh.id else { return }
+                selectedEpisode = fresh
+            } else {
+                await vm.reloadAfterMetadataEdit()
+            }
         }
     }
 
@@ -1351,6 +1391,19 @@ struct SeriesDetailView: View {
                 }
             )
             .focused($focusedAction, equals: .moreDetails)
+
+            // The show's metadata, or the open episode's.
+            if session.offersMetadataEditor(for: displayItem.kind, activeUser: appState.activeUser) {
+                GlassActionButton(
+                    title: "detail.editMetadata",
+                    systemImage: "pencil",
+                    action: {
+                        metadataEditorTarget = MetadataEditorTarget(
+                            id: displayItem.id, kind: displayItem.kind, title: displayItem.name)
+                    }
+                )
+                .focused($focusedAction, equals: .editMetadata)
+            }
 
             // Delete last, matching MovieDetailView, so the destructive action sits furthest from Play.
             if canDelete(displayItem) && !isShowingEpisode {

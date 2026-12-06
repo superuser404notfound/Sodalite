@@ -14,6 +14,7 @@ final class JellyfinBackend: MediaBackend {
     let music: MusicBackend?
     let auth: AuthBackend
     let themeSongs: ThemeSongBackend?
+    let metadata: MetadataBackend?
 
     init(client: JellyfinClient) {
         self.client = client
@@ -25,6 +26,7 @@ final class JellyfinBackend: MediaBackend {
         self.music = JellyfinMusicService(client: client, libraryService: library)
         self.auth = JellyfinAuthService(client: client)
         self.themeSongs = JellyfinThemeSongService(client: client)
+        self.metadata = JellyfinMetadataService(client: client)
     }
 
     var kind: BackendKind { client.serverKind.backend }

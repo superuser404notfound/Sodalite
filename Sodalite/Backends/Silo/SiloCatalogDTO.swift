@@ -144,6 +144,9 @@ nonisolated struct SiloCatalogItemDTO: Decodable, Sendable {
     let tmdbId: String?
     let imdbId: String?
     let tvdbId: String?
+    /// The `MetadataField` numbers a refresh keeps (`SiloMetadataMapping.Lock`). The metadata editor
+    /// adds to them and sends the whole list back.
+    let lockedFields: [Int]?
 
     let userState: SiloUserStateDTO?
     let userData: SiloWatchRollupDTO?

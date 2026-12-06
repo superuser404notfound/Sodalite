@@ -18,6 +18,8 @@ nonisolated struct UserProfile: Sendable, Identifiable, Equatable {
     var canTranscodeVideo: Bool { permissions?.canTranscodeVideo ?? true }
     var canTranscodeAudio: Bool { permissions?.canTranscodeAudio ?? true }
     var canDownload: Bool { permissions?.canDownload ?? true }
+    /// False while unloaded: the editor is an admin tool, and the server refuses it anyway.
+    var canEditMetadata: Bool { permissions?.canEditMetadata ?? false }
 
     /// Nothing in the permissions keeps library items from this user: every folder, no rating ceiling,
     /// no tag filter. A server answers 404 for an item the user may not see exactly as for one that is
@@ -49,4 +51,7 @@ nonisolated struct ProfilePermissions: Sendable, Equatable {
     var isChild: Bool = false
     /// The account's main profile, when the server has accounts with several (Silo's `is_primary`).
     var isPrimary: Bool = false
+    /// May correct titles, descriptions and matches on the server. A Jellyfin or Emby administrator;
+    /// on Silo the primary profile of an account with the admin role or `metadata_curation`.
+    var canEditMetadata: Bool = false
 }
