@@ -182,6 +182,12 @@ enum Changelog {
                     "changelog.1_2_0.collectionShows.body",
                     icon: "rectangle.stack"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.collectionGrid.title",
+                    "changelog.1_2_0.collectionGrid.body",
+                    icon: "square.grid.3x3"
+                ),
             ]
         ),
         // MARK: 1.1.1

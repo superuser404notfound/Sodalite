@@ -30,6 +30,8 @@ struct CollectionDetailView: View {
     /// every return from a film or a pushed detail page.
     @State private var didFocusFirstRow = false
     @State private var memberFilter: CollectionMembers.Filter = .all
+    /// Width the member grid lays out in, for its column count.
+    @State private var gridWidth: CGFloat = 0
 
     let item: MediaItem
 
@@ -294,42 +296,77 @@ struct CollectionDetailView: View {
         }
     }
 
+    /// Each section's first row is built eagerly, the rest stays lazy (Sodalite#269). The grid starts
+    /// at the fold, so a lazy grid there had not built a single card when the page opened, and the
+    /// focus engine found nothing below the buttons: Down did nothing and the opening focus push fell
+    /// back to Play. The real row gives it a target; the lazy rest keeps a 600-member list from
+    /// loading every poster at once.
     private func collectionGrid(_ sections: [CollectionMembers.GridSection], correctsUpMove: Bool) -> some View {
         let scale = dependencies.appearancePreferences.cardScale
+        let spacing = metrics.gridSpacing
         return VStack(alignment: .leading, spacing: 32) {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
+                let columnCount = CollectionMembers.columnCount(
+                    width: gridWidth,
+                    minimum: metrics.gridColumnMinimum(for: section.style, cardScale: scale),
+                    spacing: spacing
+                )
+                let split = CollectionMembers.firstRowSplit(section.items, columns: columnCount)
                 VStack(alignment: .leading, spacing: 16) {
                     if let title = section.title {
                         Text(title)
                             .font(.headline)
                             .foregroundStyle(.secondary)
                     }
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: metrics.gridColumnMinimum(for: section.style, cardScale: scale)),
-                                           spacing: metrics.gridSpacing)],
-                        spacing: metrics.gridSpacing
-                    ) {
-                        ForEach(Array(section.items.enumerated()), id: \.element.id) { index, member in
-                            Button { selectedItem = member } label: {
-                                MediaCard(
-                                    item: member,
-                                    imageURL: dependencies.artworkService.posterURL(
-                                        for: member, maxWidth: ArtworkShape.imageWidth(for: section.style)),
-                                    style: section.style,
-                                    isFocused: focusedItemID == member.id
-                                )
+                    VStack(spacing: spacing) {
+                        HStack(alignment: .top, spacing: spacing) {
+                            ForEach(Array(split.head.enumerated()), id: \.element.id) { index, member in
+                                gridCard(member, style: section.style,
+                                         correctsUpMove: correctsUpMove && sectionIndex == 0 && index == 0)
+                                    .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(GridCardButtonStyle())
-                            .focused($focusedItemID, equals: member.id)
-                            .onFocusMoveUp(active: correctsUpMove && sectionIndex == 0 && index == 0) {
-                                playButtonFocused = true
+                            // Empty slots keep a short first row on the lazy rows' column widths.
+                            ForEach(split.head.count..<columnCount, id: \.self) { _ in
+                                Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                            }
+                        }
+                        if !split.tail.isEmpty {
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: columnCount),
+                                spacing: spacing
+                            ) {
+                                ForEach(split.tail) { member in
+                                    gridCard(member, style: section.style, correctsUpMove: false)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            gridWidth = width
+        }
         .padding(.horizontal, metrics.rowInset)
+    }
+
+    private func gridCard(_ member: MediaItem, style: MediaCardStyle, correctsUpMove: Bool) -> some View {
+        Button { selectedItem = member } label: {
+            MediaCard(
+                item: member,
+                imageURL: dependencies.artworkService.posterURL(
+                    for: member, maxWidth: ArtworkShape.imageWidth(for: style)),
+                style: style,
+                isFocused: focusedItemID == member.id
+            )
+        }
+        .buttonStyle(GridCardButtonStyle())
+        .focused($focusedItemID, equals: member.id)
+        .onFocusMoveUp(active: correctsUpMove) {
+            playButtonFocused = true
+        }
     }
 
     /// `correctsUpMove` sends the first row's up-move back to Play; only set when no overview box

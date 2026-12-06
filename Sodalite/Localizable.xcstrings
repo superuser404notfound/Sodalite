@@ -76141,6 +76141,328 @@
         }
       }
     },
+    "changelog.1_2_0.collectionGrid.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV se kolekce s více než dvanácti tituly opět otevře na prvním titulu a ovladač dosáhne na každý z nich. Dříve zůstal výběr na tlačítkách a tituly byly nedostupné."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV åbner en samling med mere end tolv titler igen på sin første titel, og fjernbetjeningen kan nå hver eneste af dem. Før blev fokus på knapperne, og titlerne kunne ikke nås."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Apple TV öffnet eine Sammlung mit mehr als zwölf Titeln wieder auf ihrem ersten Titel, und die Fernbedienung erreicht jeden davon. Vorher blieb der Fokus auf den Tasten und die Titel waren nicht erreichbar."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο Apple TV μια συλλογή με περισσότερους από δώδεκα τίτλους ανοίγει ξανά στον πρώτο της τίτλο και το τηλεχειριστήριο φτάνει σε όλους. Πριν, η εστίαση έμενε στα κουμπιά και οι τίτλοι δεν ήταν προσβάσιμοι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Apple TV a collection with more than twelve titles opens on its first title again, and the remote reaches every one of them. Before, focus stayed on the buttons and the titles were out of reach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple TV, una colección con más de doce títulos vuelve a abrirse en su primer título y el mando llega a todos ellos. Antes, el foco se quedaba en los botones y los títulos no eran accesibles."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV:ssä yli kahdentoista nimikkeen kokoelma avautuu taas ensimmäiseen nimikkeeseensä, ja kaukosäätimellä pääsee jokaiseen. Aiemmin kohdistus jäi painikkeisiin eikä nimikkeisiin päässyt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’Apple TV, une collection de plus de douze titres s’ouvre de nouveau sur son premier titre, et la télécommande les atteint tous. Avant, le focus restait sur les boutons et les titres étaient inaccessibles."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV-u kolekcija s više od dvanaest naslova ponovno se otvara na prvom naslovu, a daljinski doseže svaki od njih. Prije je fokus ostajao na gumbima i naslovi nisu bili dostupni."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV-n a tizenkettőnél több címet tartalmazó gyűjtemény ismét az első címén nyílik meg, és a távirányító mindegyiket eléri. Korábban a fókusz a gombokon ragadt, a címek elérhetetlenek voltak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Apple TV una raccolta con più di dodici titoli si apre di nuovo sul primo titolo e il telecomando li raggiunge tutti. Prima il focus restava sui pulsanti e i titoli erano irraggiungibili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV で 12 本を超えるコレクションが再び最初のタイトルにフォーカスした状態で開き、リモコンですべてのタイトルに移動できます。以前はフォーカスがボタンに留まり、タイトルを選べませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV에서 12개가 넘는 타이틀이 있는 컬렉션이 다시 첫 번째 타이틀에서 열리고, 리모컨으로 모든 타이틀에 이동할 수 있습니다. 이전에는 포커스가 버튼에 머물러 타이틀에 닿을 수 없었습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV åpner en samling med mer enn tolv titler igjen på den første tittelen, og fjernkontrollen når hver eneste av dem. Før ble fokuset værende på knappene, og titlene kunne ikke nås."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de Apple TV opent een collectie met meer dan twaalf titels weer op de eerste titel, en de afstandsbediening bereikt ze allemaal. Eerder bleef de focus op de knoppen en waren de titels onbereikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV kolekcja z ponad dwunastoma tytułami znów otwiera się na pierwszym tytule, a pilot dociera do każdego z nich. Wcześniej fokus zostawał na przyciskach i tytuły były nieosiągalne."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple TV, uma coleção com mais de doze títulos volta a abrir no primeiro título, e o controle alcança todos eles. Antes, o foco ficava nos botões e os títulos não podiam ser alcançados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple TV, uma coleção com mais de doze títulos volta a abrir no primeiro título e o comando chega a todos eles. Antes, o foco ficava nos botões e os títulos não eram alcançáveis."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe Apple TV, o colecție cu peste douăsprezece titluri se deschide din nou pe primul titlu, iar telecomanda ajunge la fiecare dintre ele. Înainte, focusul rămânea pe butoane și titlurile nu puteau fi atinse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Apple TV коллекция с более чем двенадцатью названиями снова открывается на первом из них, и пульт доходит до каждого. Раньше фокус оставался на кнопках, и до названий нельзя было добраться."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV sa kolekcia s viac ako dvanástimi titulmi opäť otvorí na prvom titule a ovládač dosiahne na každý z nich. Predtým zostal výber na tlačidlách a tituly boli nedostupné."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV öppnas en samling med fler än tolv titlar åter på sin första titel, och fjärrkontrollen når var och en av dem. Tidigare stannade fokus på knapparna och titlarna gick inte att nå."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV’de on ikiden fazla başlık içeren bir koleksiyon yeniden ilk başlığında açılıyor ve kumanda hepsine ulaşıyor. Önceden odak düğmelerde kalıyor, başlıklara ulaşılamıyordu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Apple TV колекція з понад дванадцятьма назвами знову відкривається на першій із них, і пульт дістається до кожної. Раніше фокус залишався на кнопках, і до назв не можна було дістатися."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Apple TV 上，超过十二部作品的合集重新从第一部作品打开，遥控器可以选到其中每一部。此前焦点停留在按钮上，作品无法选中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Apple TV 上，超過十二部作品的合集重新從第一部作品開啟，遙控器可以選到其中每一部。此前焦點停留在按鈕上，作品無法選取。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.collectionGrid.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlouhé kolekce"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange samlinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Sammlungen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μεγάλες συλλογές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long collections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecciones largas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pitkät kokoelmat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longues collections"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duge kolekcije"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hosszú gyűjtemények"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccolte lunghe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長いコレクション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴 컬렉션"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange samlinger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange collecties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długie kolekcje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleções longas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleções longas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecții lungi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длинные коллекции"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlhé kolekcie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Långa samlingar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun koleksiyonlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Довгі колекції"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长合集"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長合集"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.collectionShows.body" : {
       "extractionState" : "manual",
       "localizations" : {
