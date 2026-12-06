@@ -8,6 +8,8 @@ struct JellyfinUserDTO: Codable, Sendable, Identifiable, Equatable {
     let primaryImageTag: String?
     /// Server-side policy; omitted by sparse responses (`/Users/Public`), populated by `/Users/Me` and `/Users/{id}`.
     let policy: Policy?
+    /// The user's own settings, read only for the Home layout. Same sparse rule as `policy`.
+    var configuration: Configuration? = nil
 
     enum CodingKeys: String, CodingKey {
         case id = "Id"
@@ -16,6 +18,17 @@ struct JellyfinUserDTO: Codable, Sendable, Identifiable, Equatable {
         case hasPassword = "HasPassword"
         case primaryImageTag = "PrimaryImageTag"
         case policy = "Policy"
+        case configuration = "Configuration"
+    }
+
+    struct Configuration: Codable, Sendable, Equatable {
+        /// Libraries unticked under "Display on home screen" (Jellyfin) or "Latest media" (Emby):
+        /// the server's own Home shows no Latest row for them.
+        var latestItemsExcludes: [String]?
+
+        enum CodingKeys: String, CodingKey {
+            case latestItemsExcludes = "LatestItemsExcludes"
+        }
     }
 
     struct Policy: Codable, Sendable, Equatable {

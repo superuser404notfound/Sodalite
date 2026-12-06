@@ -526,11 +526,17 @@ final class HomeViewModel {
                     // gone, and retire its per-library rows for good (Sodalite#85).
                     guard complete else { break }
                     let offered = await ServerSectionOffers.fetch(sources, secondaryDeadline: secondaryDeadline)
+                    let isFreshInstall = !HomeRowConfig.hasStoredConfig(scope: homeScope)
+                    // Only a first layout reads the server's own Home; a saved one keeps its rows.
+                    let shownOnServer = isFreshInstall
+                        ? await ServerHomeLatest.fetch(sources, libraries: libraries, secondaryDeadline: secondaryDeadline)
+                        : [:]
                     let reconciled = HomeRowConfig.reconciled(
                         stored: rowConfigs,
                         libraries: libraries,
                         serverSections: offered,
-                        isFreshInstall: !HomeRowConfig.hasStoredConfig(scope: homeScope)
+                        shownOnServer: shownOnServer,
+                        isFreshInstall: isFreshInstall
                     )
                     guard reconciled != rowConfigs else { break }
                     rowConfigs = reconciled

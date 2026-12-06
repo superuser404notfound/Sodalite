@@ -22,6 +22,9 @@ protocol LibraryBackend: Sendable {
     func serverSections() async throws -> [ServerSection]
     /// One of those rows. Its `total` says how many titles the server holds in it.
     func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem>
+    /// The libraries the user took off the server's own Home Latest rows. Nil for a server
+    /// without such a setting; Home then lays its rows out by its own rule.
+    func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>?
 }
 
 extension LibraryBackend {
@@ -35,6 +38,9 @@ extension LibraryBackend {
     func setSeriesDropped(seriesID: String, dropped: Bool) async throws {}
 
     func serverSections() async throws -> [ServerSection] { [] }
+
+    /// Silo composes its Home itself (`serverSections`) and test doubles say nothing.
+    func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>? { nil }
 
     func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
 

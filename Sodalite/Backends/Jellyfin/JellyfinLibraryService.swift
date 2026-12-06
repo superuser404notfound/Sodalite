@@ -15,6 +15,16 @@ final class JellyfinLibraryService: LibraryBackend {
         return response.items.map(MediaLibrary.init(view:))
     }
 
+    /// Emby answers /Users/Me with 500, so it reads the user by id like `getCurrentUser`.
+    func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>? {
+        let user = try await client.request(
+            endpoint: client.serverKind == .emby ? JellyfinEndpoint.userByID(userID: userID) : JellyfinEndpoint.currentUser,
+            responseType: JellyfinUserDTO.self
+        )
+        guard let configuration = user.configuration else { return nil }
+        return Set(configuration.latestItemsExcludes ?? [])
+    }
+
     func getItems(userID: String, query mediaQuery: MediaQuery) async throws -> Page<MediaItem> {
         let query = ItemQuery(mediaQuery)
         guard let studioNames = query.studioNames, !studioNames.isEmpty else {
