@@ -91,12 +91,64 @@ struct DetailActionRow<Content: View>: View {
                     content()
                 }
             } else {
-                HStack(spacing: spacing) {
+                FittingActionRowLayout(spacing: spacing) {
                     content()
                 }
+                .environment(\.actionLabelMaySqueeze, true)
             }
         }
         .collapsesActionButtonLabel()
+    }
+}
+
+/// The tvOS action row: one line that never grows past the width it is offered. A focused pill
+/// opens its label, and with a dozen pills in the row (a series with trailers, rating, spoiler,
+/// request, edit and delete) that took the row past the screen; the overflow widened the whole
+/// page and shifted it sideways. Now the open labels give up what does not fit, the widest first,
+/// and the first pill (Play) never does. With room to spare the row is the plain HStack it was.
+struct FittingActionRowLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widths = Self.widths(available: proposal.width, subviews: subviews, spacing: spacing)
+        let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+        return CGSize(width: Self.total(widths, spacing: spacing), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = Self.widths(available: proposal.width, subviews: subviews, spacing: spacing)
+        var x = bounds.minX
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: widths[index], height: nil))
+            x += widths[index] + spacing
+        }
+    }
+
+    private static func total(_ widths: [CGFloat], spacing: CGFloat) -> CGFloat {
+        widths.reduce(0, +) + spacing * CGFloat(max(0, widths.count - 1))
+    }
+
+    static func widths(available: CGFloat?, subviews: Subviews, spacing: CGFloat) -> [CGFloat] {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+        guard let available, available.isFinite else { return ideal }
+        let floors = subviews.map { $0.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width }
+        return squeeze(ideal: ideal, floors: floors, available: available, spacing: spacing)
+    }
+
+    /// Takes the overflow out of what each pill could give up (ideal minus floor), widest first,
+    /// never from the first pill.
+    static func squeeze(ideal: [CGFloat], floors: [CGFloat], available: CGFloat, spacing: CGFloat) -> [CGFloat] {
+        var widths = ideal
+        var overflow = total(ideal, spacing: spacing) - available
+        guard overflow > 0 else { return widths }
+        let order = ideal.indices.dropFirst().sorted { (ideal[$0] - floors[$0]) > (ideal[$1] - floors[$1]) }
+        for index in order where overflow > 0 {
+            let give = min(max(0, ideal[index] - floors[index]), overflow)
+            widths[index] -= give
+            overflow -= give
+        }
+        return widths
     }
 }
 

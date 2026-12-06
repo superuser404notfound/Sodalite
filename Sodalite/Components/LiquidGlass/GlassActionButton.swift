@@ -68,6 +68,10 @@ private struct GlassActionButtonLabel: View {
     let contentColor: Color
 
     @Environment(\.isFocused) private var isFocused
+    /// Set by the tvOS action row, which may hand an open label less than its width.
+    @Environment(\.actionLabelMaySqueeze) private var maySqueeze
+    /// The label's visible width, to fade its end when the row cut it short.
+    @State private var visibleLabelWidth: CGFloat = 0
     /// Measured intrinsic width of the trailing title/subtitle (leading gap baked in); the visible copy animates its frame 0→this so text fades in step with the growing width.
     @State private var labelWidth: CGFloat = 0
 
@@ -94,6 +98,10 @@ private struct GlassActionButtonLabel: View {
     private var labelFrameWidth: CGFloat? {
         guard showsLabel else { return 0 }
         return labelWidth > 0 ? labelWidth : nil
+    }
+
+    private var isCutShort: Bool {
+        showsLabel && labelWidth > 0 && visibleLabelWidth > 0 && visibleLabelWidth < labelWidth - 1
     }
 
     /// Collapsible trailing content (title + optional subtitle); leading-glyph gap baked in so the measured width accounts for it.
@@ -131,15 +139,36 @@ private struct GlassActionButtonLabel: View {
                     .font(.body)
             }
 
-            labelInner
-                .frame(width: labelFrameWidth, alignment: .leading)
-                .opacity(showsLabel ? 1 : 0)
-                .clipped()
+            if maySqueeze {
+                // The row proposes less than the label's width when it would leave the screen
+                // otherwise; the label then takes what it gets and fades out at its end.
+                labelInner
+                    .frame(width: labelFrameWidth, alignment: .leading)
+                    .frame(minWidth: 0, maxWidth: labelFrameWidth, alignment: .leading)
+                    .opacity(showsLabel ? 1 : 0)
+                    .clipped()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { visibleLabelWidth = $0 }
+                    .mask {
+                        if isCutShort {
+                            LinearGradient(stops: [.init(color: .black, location: 0),
+                                                   .init(color: .black, location: 0.82),
+                                                   .init(color: .clear, location: 1)],
+                                           startPoint: .leading, endPoint: .trailing)
+                        } else {
+                            Rectangle()
+                        }
+                    }
+            } else {
+                labelInner
+                    .frame(width: labelFrameWidth, alignment: .leading)
+                    .opacity(showsLabel ? 1 : 0)
+                    .clipped()
+            }
         }
         // Tighter padding for icon-only pills so they read as compact circles, not wide capsules.
         .padding(.horizontal, showsLabel ? 24 : 18)
         .padding(.vertical, 12)
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: !maySqueeze, vertical: false)
         // Hidden full-size copy in a background (never stretches its primary) measures the true intrinsic width even while the visible copy is clipped to zero.
         .background(alignment: .leading) {
             labelInner
@@ -208,6 +237,10 @@ extension EnvironmentValues {
         get { self[CollapsesActionButtonLabelKey.self] }
         set { self[CollapsesActionButtonLabelKey.self] = newValue }
     }
+
+    /// The tvOS action row's promise that it only squeezes an open label when the row would
+    /// otherwise leave the screen. Off everywhere else, where the pills keep their full width.
+    @Entry var actionLabelMaySqueeze: Bool = false
 }
 
 extension View {

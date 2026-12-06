@@ -75,6 +75,12 @@ enum Changelog {
                     icon: "pencil"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.episodeAirDates.title",
+                    "changelog.1_2_0.episodeAirDates.body",
+                    icon: "calendar"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.cardTilt.title",
                     "changelog.1_2_0.cardTilt.body",

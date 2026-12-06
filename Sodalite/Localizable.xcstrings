@@ -78395,6 +78395,328 @@
         }
       }
     },
+    "changelog.1_2_0.episodeAirDates.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každá karta epizody ukazuje den, kdy epizoda běžela. S připojeným Seerr stránka seriálu ukazuje i epizody, které teprve přijdou, a řady, které ve vaší knihovně chybí, i s daty, takže vidíte, co požádat, bez otevírání katalogu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert afsnitskort viser den dag, afsnittet blev sendt. Med Seerr tilsluttet viser en series side også de kommende afsnit og de sæsoner, dit bibliotek mangler, med datoer, så du kan se, hvad du kan anmode om uden at åbne kataloget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Episodenkarte zeigt, an welchem Tag die Folge ausgestrahlt wurde. Mit verbundenem Seerr listet die Seite einer Serie auch die noch kommenden Folgen und die Staffeln, die deiner Mediathek fehlen, mit ihren Daten. So siehst du, was du anfragen kannst, ohne den Katalog zu öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε κάρτα επεισοδίου δείχνει την ημέρα που προβλήθηκε. Με συνδεδεμένο το Seerr, η σελίδα μιας σειράς δείχνει επίσης τα επεισόδια που έρχονται και τις σεζόν που λείπουν από τη βιβλιοθήκη σας, με ημερομηνίες, ώστε να βλέπετε τι να ζητήσετε χωρίς να ανοίξετε τον κατάλογο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each episode card shows the day the episode aired. With Seerr connected, a show's page also lists the episodes still to come and the seasons your library does not have yet, with their dates, so you can see what to request without opening the catalog."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarjeta de episodio muestra el día en que se emitió. Con Seerr conectado, la página de una serie también muestra los episodios por venir y las temporadas que faltan en tu biblioteca, con sus fechas, para ver qué solicitar sin abrir el catálogo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jokainen jaksokortti näyttää jakson esityspäivän. Kun Seerr on yhdistetty, sarjan sivu näyttää myös tulevat jaksot ja kirjastostasi puuttuvat kaudet päivämäärineen, joten näet mitä pyytää avaamatta katalogia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque carte d'épisode affiche le jour de sa diffusion. Avec Seerr connecté, la page d'une série liste aussi les épisodes à venir et les saisons absentes de votre bibliothèque, avec leurs dates, pour voir quoi demander sans ouvrir le catalogue."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka kartica epizode prikazuje dan kada je epizoda emitirana. Uz povezan Seerr stranica serije prikazuje i epizode koje tek dolaze te sezone koje nedostaju u vašoj biblioteci, s datumima, pa vidite što zatražiti bez otvaranja kataloga."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minden epizódkártya mutatja, melyik napon adták le az epizódot. Csatlakoztatott Seerr mellett a sorozat oldala a még érkező epizódokat és a könyvtáradból hiányzó évadokat is listázza dátummal, így a katalógus megnyitása nélkül látod, mit kérhetsz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni scheda episodio mostra il giorno in cui è andato in onda. Con Seerr collegato, la pagina di una serie elenca anche gli episodi in arrivo e le stagioni che mancano nella tua libreria, con le date, così vedi cosa richiedere senza aprire il catalogo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各エピソードのカードに放送日が表示されます。Seerr を接続していると、シリーズのページに今後のエピソードとライブラリにないシーズンも日付付きで表示されるので、カタログを開かずにリクエストできるものが分かります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 에피소드 카드에 방영일이 표시됩니다. Seerr를 연결하면 시리즈 페이지에 앞으로 나올 에피소드와 라이브러리에 없는 시즌도 날짜와 함께 표시되어, 카탈로그를 열지 않고도 요청할 항목을 알 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert episodekort viser dagen episoden ble sendt. Med Seerr tilkoblet viser en series side også episodene som kommer og sesongene biblioteket ditt mangler, med datoer, så du ser hva du kan be om uten å åpne katalogen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke afleveringskaart toont de dag waarop de aflevering werd uitgezonden. Met Seerr gekoppeld toont de pagina van een serie ook de komende afleveringen en de seizoenen die je bibliotheek mist, met hun data, zodat je ziet wat je kunt aanvragen zonder de catalogus te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda karta odcinka pokazuje dzień emisji. Z połączonym Seerr strona serialu pokazuje też nadchodzące odcinki i sezony, których brakuje w bibliotece, wraz z datami, więc widzisz, o co poprosić, bez otwierania katalogu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cartão de episódio mostra o dia em que foi ao ar. Com o Seerr conectado, a página de uma série também lista os episódios que ainda vêm e as temporadas que faltam na sua biblioteca, com as datas, para ver o que pedir sem abrir o catálogo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cartão de episódio mostra o dia em que foi emitido. Com o Seerr ligado, a página de uma série também lista os episódios que ainda vêm e as temporadas que faltam na sua biblioteca, com as datas, para ver o que pedir sem abrir o catálogo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiecare card de episod arată ziua în care a fost difuzat. Cu Seerr conectat, pagina unui serial arată și episoadele care urmează și sezoanele care lipsesc din bibliotecă, cu datele lor, ca să vezi ce poți cere fără să deschizi catalogul."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая карточка эпизода показывает день выхода в эфир. С подключённым Seerr страница сериала также показывает будущие эпизоды и сезоны, которых нет в медиатеке, с датами, так что видно, что запросить, не открывая каталог."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každá karta epizódy ukazuje deň, keď epizóda bežala. S pripojeným Seerr stránka seriálu ukazuje aj epizódy, ktoré ešte prídu, a série, ktoré vo vašej knižnici chýbajú, aj s dátumami, takže vidíte, o čo požiadať, bez otvárania katalógu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje avsnittskort visar dagen avsnittet sändes. Med Seerr anslutet visar en series sida också kommande avsnitt och de säsonger ditt bibliotek saknar, med datum, så att du ser vad du kan begära utan att öppna katalogen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her bölüm kartı, bölümün yayınlandığı günü gösteriyor. Seerr bağlıyken bir dizinin sayfası gelecek bölümleri ve kitaplığında olmayan sezonları da tarihleriyle listeliyor; böylece kataloğu açmadan neyi isteyebileceğini görüyorsun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожна картка епізоду показує день виходу в ефір. З підключеним Seerr сторінка серіалу також показує майбутні епізоди та сезони, яких немає в медіатеці, з датами, тож видно, що запросити, не відкриваючи каталог."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每张剧集卡片都会显示该集的播出日期。连接 Seerr 后，剧集页面还会列出即将推出的剧集以及媒体库中缺少的季，并附上日期，无需打开目录即可看到可以请求的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每張劇集卡片都會顯示該集的播出日期。連接 Seerr 後，劇集頁面還會列出即將推出的劇集以及媒體庫中缺少的季，並附上日期，無需開啟目錄即可看到可以請求的內容。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.episodeAirDates.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data vysílání a nadcházející epizody"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendedatoer og kommende afsnit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausstrahlungsdaten und kommende Folgen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ημερομηνίες προβολής και επερχόμενα επεισόδια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Air dates and coming episodes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechas de emisión y próximos episodios"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esityspäivät ja tulevat jaksot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates de diffusion et épisodes à venir"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datumi emitiranja i nadolazeće epizode"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adásnapok és érkező epizódok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date di messa in onda e prossimi episodi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放送日と今後のエピソード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방영일과 예정된 에피소드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendedatoer og kommende episoder"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitzenddata en komende afleveringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daty emisji i nadchodzące odcinki"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datas de exibição e próximos episódios"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datas de emissão e próximos episódios"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date de difuzare și episoade viitoare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даты выхода и будущие эпизоды"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dátumy vysielania a nadchádzajúce epizódy"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sändningsdatum och kommande avsnitt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yayın tarihleri ve gelecek bölümler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дати виходу та майбутні епізоди"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播出日期和即将推出的剧集"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播出日期和即將推出的劇集"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.filterSearch.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -93370,6 +93692,167 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯中繼資料"
+          }
+        }
+      }
+    },
+    "detail.episode.notInLibrary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není v knihovně"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke i biblioteket"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in der Mediathek"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όχι στη βιβλιοθήκη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in library"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en la biblioteca"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei kirjastossa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absent de la bibliothèque"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije u biblioteci"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs a könyvtárban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non in libreria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリにありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브러리에 없음"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke i biblioteket"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet in bibliotheek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak w bibliotece"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está na biblioteca"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está na biblioteca"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu e în bibliotecă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет в медиатеке"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie je v knižnici"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte i biblioteket"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitaplıkta yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає в медіатеці"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在媒体库中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在媒體庫中"
           }
         }
       }

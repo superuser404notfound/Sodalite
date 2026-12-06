@@ -18,6 +18,11 @@ struct SeriesDetailView: View {
     @State private var navigateToItem: MediaItem?
     @State private var navigateToPerson: PersonRoute?
     @State private var navigateToSeerrRequest: SeerrMedia?
+    /// The request panel's state. A fresh draft per opening, so a submitted selection never comes
+    /// back ticked; the Sonarr options are kept for the page so they load once.
+    @State private var seerrRequestDraft: SeerrRequestDraft?
+    @State private var seerrRequestOptions: (tmdbID: Int, options: SeerrRequestOptions)?
+    @State private var showSeerrRequestSheet = false
     @State private var backdropURL: URL?
     @State private var tallBackdropURL: URL?
     @State private var showPlayer = false
@@ -491,6 +496,22 @@ struct SeriesDetailView: View {
                 sourceTMDBID: route.sourceTMDBID
             )
                 .detailCoverPush()
+        }
+        .menuPresentation(isPresented: $showSeerrRequestSheet, panel: .plain) {
+            if let draft = seerrRequestDraft, let vm = viewModel {
+                SeerrRequestSheet(
+                    draft: draft,
+                    title: vm.item.name,
+                    subtitle: vm.item.productionYear.map(String.init),
+                    status: { vm.seerrSeasonStatus($0) },
+                    onSubmitted: {
+                        showSeerrRequestSheet = false
+                        NotificationCenter.default.post(name: .seerrRequestsDidChange, object: nil)
+                        Task { await vm.refreshSeerrDetail() }
+                    },
+                    onCancel: { showSeerrRequestSheet = false }
+                )
+            }
         }
         .navigationDestination(item: $navigateToSeerrRequest) { media in
             CatalogDetailView(media: media)
@@ -1362,12 +1383,12 @@ struct SeriesDetailView: View {
             if !isShowingEpisode,
                appState.isSeerrConnected,
                let tmdbID = vm.item.tmdbID,
-               shouldShowSeerrRequest(for: vm.item) {
+               (shouldShowSeerrRequest(for: vm.item) || vm.seasonTabs.contains(where: \.isAnnounced)) {
                 GlassActionButton(
                     title: "detail.requestInSeerr",
                     systemImage: "tray.and.arrow.down",
                     action: {
-                        navigateToSeerrRequest = .stub(tmdbID: tmdbID, mediaType: .tv)
+                        openSeerrRequest(tmdbID: tmdbID, season: nil, vm: vm)
                     }
                 )
                 .focused($focusedAction, equals: .request)
@@ -1492,11 +1513,11 @@ struct SeriesDetailView: View {
     private func playTarget(vm: DetailViewModel) -> MediaItem? {
         if let selectedEpisode { return selectedEpisode }
         if let id = vm.currentEpisodeID,
-           let match = vm.episodes.first(where: { $0.id == id }) {
+           let match = vm.playableEpisodes.first(where: { $0.id == id }) {
             return match
         }
         if let next = vm.nextUpEpisode { return next }
-        return vm.episodes.first
+        return vm.playableEpisodes.first
     }
 
     /// Sodalite#146: the label is the state, and on a fresh target it also names the episode, which
@@ -1729,7 +1750,70 @@ struct SeriesDetailView: View {
 
     /// Where a move down into the episode row lands. Every entry path (the focus bridge, the one-shot redirect below it, the return from the player) reads this one resolver so they cannot aim at different cards.
     private func episodeEntryTarget(vm: DetailViewModel) -> String? {
-        episodeAim.target(in: vm.episodes.map(\.id), currentEpisodeID: vm.currentEpisodeID)
+        let ids = vm.episodes.map(\.id) + vm.extraEpisodes().map(\.item.id)
+        return episodeAim.target(in: ids, currentEpisodeID: vm.currentEpisodeID)
+    }
+
+    /// Opens the request panel over this page, the same one the catalog page uses. A tap on an
+    /// episode card names its season: that season alone starts ticked when it is worth asking for,
+    /// otherwise the panel's own choice stands.
+    private func openSeerrRequest(tmdbID: Int, season: Int?, vm: DetailViewModel) {
+        let seasons = vm.requestableSeerrSeasons
+        // Without Seerr's season list here (the Catalog tab hidden, or Seerr not answered yet) the
+        // panel would open with nothing to tick; the catalog page loads its own.
+        guard !seasons.isEmpty else {
+            navigateToSeerrRequest = .stub(tmdbID: tmdbID, mediaType: .tv)
+            return
+        }
+        let options: SeerrRequestOptions
+        if let kept = seerrRequestOptions, kept.tmdbID == tmdbID {
+            options = kept.options
+        } else {
+            options = SeerrRequestOptions()
+            seerrRequestOptions = (tmdbID, options)
+            Task { await options.load(service: dependencies.seerrServiceConfigService, mediaType: .tv) }
+        }
+        let draft = SeerrRequestDraft(mediaType: .tv, tmdbID: tmdbID, options: options)
+        seerrRequestDraft = draft
+        draft.seed(seasons: seasons, status: { vm.seerrSeasonStatus($0) })
+        if let season, SeerrRequestDraft.isWorthRequesting(vm.seerrSeasonStatus(season)),
+           seasons.contains(where: { $0.seasonNumber == season }) {
+            draft.clearSelection()
+            draft.toggle(season)
+        }
+        draft.error = nil
+        showSeerrRequestSheet = true
+    }
+
+    /// A card for an episode only Seerr knows: focusable, so its synopsis can be read and the row
+    /// stays walkable. It plays nothing; a press opens the request for its season.
+    private func seerrEpisodeColumn(_ episode: MediaItem, still: URL?, vm: DetailViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                guard let tmdbID = vm.item.tmdbID else { return }
+                openSeerrRequest(tmdbID: tmdbID, season: episode.parentIndexNumber, vm: vm)
+            } label: {
+                EpisodeLandscapeCard(
+                    episode: episode,
+                    imageURL: still,
+                    isFocused: focusedEpisodeID == episode.id,
+                    seerrBadge: SeerrSeasonSchedule.isUpcoming(episode, now: Date(), calendar: .current)
+                        ? .upcoming : .notInLibrary
+                )
+            }
+            .buttonStyle(EpisodeCardButtonStyle())
+            .focused($focusedEpisodeID, equals: episode.id)
+            #if os(tvOS)
+            .onMoveCommand { direction in
+                if direction == .up { focusUpFromEpisodeRow(vm: vm) }
+            }
+            #endif
+
+            EpisodeSynopsisBox(
+                episode: episode,
+                text: episode.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            )
+        }
     }
 
     /// Up out of the episode row. It used to go straight to the season bar, which skipped the season synopsis sitting between the two (reachable downwards, unreachable upwards). Now the synopsis takes the first stop when there is one, and its own up-move carries on to the season bar.
@@ -1752,18 +1836,19 @@ struct SeriesDetailView: View {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
-                            ForEach(vm.seasons) { season in
+                            ForEach(vm.seasonTabs) { tab in
                                 SeasonTab(
-                                    id: season.id,
-                                    name: season.name,
-                                    isSelected: vm.selectedSeasonID == season.id,
+                                    id: tab.id,
+                                    name: tab.name,
+                                    isSelected: vm.selectedSeasonID == tab.id,
+                                    isAnnounced: tab.isAnnounced,
                                     focusedID: $focusedSeasonID,
                                     action: {
                                         // Don't reset the hero to series root here: flipping the short episode panel to the taller series panel while focus is on the season bar makes tvOS follow the tab and scroll the page down. "Serie anzeigen" resets the hero explicitly.
-                                        Task { await vm.loadEpisodes(seasonID: season.id) }
+                                        Task { await vm.selectSeasonTab(tab) }
                                     }
                                 )
-                                .id(season.id)
+                                .id(tab.id)
                                 // Up out of the first section below the fold has to be REDIRECTED, not
                                 // merely resolved, exactly as on the movie page. The secondaries are out
                                 // of the focus engine while focus is not in the action row, so Play is
@@ -1775,7 +1860,9 @@ struct SeriesDetailView: View {
                                 // also catch the up-moves out of the episode row and the season
                                 // synopsis, which have their own, nearer destinations.
                                 .onFocusMoveUp(active: true) { playButtonFocused = true }
-                                .contextMenu { seasonActions(season, vm: vm) }
+                                .contextMenu {
+                                    if let season = tab.librarySeason { seasonActions(season, vm: vm) }
+                                }
                             }
                         }
                         // Focus scale 1.05 needs vertical slack or the halo clips against the scroll-view edges.
@@ -1879,9 +1966,12 @@ struct SeriesDetailView: View {
                 }
             #endif
 
+            // What Seerr knows beyond the library: unaired episodes of this season, or every episode
+            // of a season the library does not hold. Computed once per render for the whole row.
+            let extraEpisodes = vm.extraEpisodes()
             if vm.episodes.isEmpty && vm.isLoadingEpisodes {
                 episodeSkeletonRow(vm: vm)
-            } else if !vm.episodes.isEmpty {
+            } else if !vm.episodes.isEmpty || !extraEpisodes.isEmpty {
                 // Resolved once for the row: the ring reads the same target the Play button acts on, so the two cannot name different episodes.
                 let playTargetID = playTarget(vm: vm)?.id
                 ScrollViewReader { episodeProxy in
@@ -1920,6 +2010,10 @@ struct SeriesDetailView: View {
                                     )
                                 }
                                 .id(episode.id)
+                            }
+                            ForEach(extraEpisodes, id: \.item.id) { extra in
+                                seerrEpisodeColumn(extra.item, still: extra.still, vm: vm)
+                                    .id(extra.item.id)
                             }
                         }
                         .padding(.horizontal, metrics.rowInset)
@@ -2006,13 +2100,14 @@ struct SeriesDetailView: View {
                 selection: Binding(
                     get: { vm.selectedSeasonID },
                     set: { id in
-                        guard let id, id != vm.selectedSeasonID else { return }
-                        Task { await vm.loadEpisodes(seasonID: id) }
+                        guard let id, id != vm.selectedSeasonID,
+                              let tab = vm.seasonTabs.first(where: { $0.id == id }) else { return }
+                        Task { await vm.selectSeasonTab(tab) }
                     }
                 )
             ) {
-                ForEach(vm.seasons) { season in
-                    Text(season.name).tag(Optional(season.id))
+                ForEach(vm.seasonTabs) { tab in
+                    Text(tab.name).tag(Optional(tab.id))
                 }
             } label: {
                 EmptyView()
@@ -2023,7 +2118,7 @@ struct SeriesDetailView: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Text(vm.selectedSeason?.name ?? "")
+                Text(vm.selectedSeasonTab?.name ?? "")
                     .font(.title3.weight(.semibold))
                 Image(systemName: "chevron.down")
                     .font(.subheadline.weight(.semibold))

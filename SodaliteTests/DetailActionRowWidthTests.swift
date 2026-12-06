@@ -123,6 +123,51 @@ struct DetailActionRowWidthTests {
                                               isProminent: true, action: {}))
         #expect(withStamp > without, "stamp added \(withStamp - without) pt")
     }
+
+    // MARK: - Squeeze
+
+    /// A series row with every action a show can carry, the Audio & Subtitles pill held open.
+    private func crowdedSeriesRow() -> some View {
+        DetailActionRow {
+            GlassActionButton(title: "detail.playAgain", systemImage: "play.fill",
+                              isProminent: true, subtitle: "S1, E1", action: {})
+            GlassActionButton(title: "detail.tracks.button", systemImage: "captions.bubble",
+                              subtitle: "Automatic · Subtitles English (SDH)", action: {})
+                .environment(\.collapsesActionButtonLabel, false)
+            ForEach(["shuffle", "play.tv", "play.rectangle", "heart", "checkmark.circle", "star",
+                     "eye.slash", "tray.and.arrow.down", "info.circle", "pencil", "trash"], id: \.self) { glyph in
+                GlassActionButton(title: "detail.favorite", systemImage: glyph, action: {})
+            }
+        }
+    }
+
+    /// Offered the screen's width, the row stays inside it however wide the open label is. It used
+    /// to take what it needed, which widened the whole page and shifted it sideways.
+    @Test func aCrowdedRowStaysInsideTheWidthItIsOffered() {
+        let host = UIHostingController(rootView: crowdedSeriesRow())
+        let unbounded = host.sizeThatFits(in: CGSize(width: CGFloat.greatestFiniteMagnitude,
+                                                     height: CGFloat.greatestFiniteMagnitude)).width
+        #expect(unbounded > budget, "the fixture must overflow to test anything, it is \(unbounded)")
+        let offered = host.sizeThatFits(in: CGSize(width: budget, height: CGFloat.greatestFiniteMagnitude)).width
+        #expect(offered <= budget + 0.5, "row is \(offered) pt of \(budget)")
+    }
+
+    @Test func theSqueezeTakesFromTheWidestOpenLabelAndNeverFromTheFirst() {
+        let widths = FittingActionRowLayout.squeeze(
+            ideal: [300, 400, 60, 200], floors: [300, 60, 60, 60], available: 900, spacing: 10)
+        // 960 + 30 spacing = 990, 90 over: all of it from the 400 pill, which can give the most.
+        #expect(widths == [300, 310, 60, 200])
+        let tight = FittingActionRowLayout.squeeze(
+            ideal: [300, 400, 60, 200], floors: [300, 60, 60, 60], available: 500, spacing: 10)
+        #expect(tight[0] == 300)
+        #expect(tight[1] == 60)
+    }
+
+    @Test func withRoomToSpareTheRowIsUntouched() {
+        let widths = FittingActionRowLayout.squeeze(
+            ideal: [300, 400], floors: [300, 60], available: 2000, spacing: 10)
+        #expect(widths == [300, 400])
+    }
 }
 
 /// The row's other geometry: the focus lift is a SCALE, so the distance it moves an edge grows with

@@ -8,6 +8,8 @@ struct SeasonTab: View {
     let id: String
     let name: String
     let isSelected: Bool
+    /// A season only Seerr knows; marked so the bar says it holds nothing to play.
+    var isAnnounced: Bool = false
     var focusedID: FocusState<String?>.Binding
     let action: () -> Void
 
@@ -15,7 +17,13 @@ struct SeasonTab: View {
 
     var body: some View {
         Button { action() } label: {
-            Text(name)
+            HStack(spacing: 8) {
+                if isAnnounced {
+                    Image(systemName: "calendar")
+                        .font(.caption)
+                }
+                Text(name)
+            }
                 .font(.subheadline)
                 .fontWeight(isSelected ? .bold : .regular)
                 .foregroundStyle(isSelected ? .primary : .secondary)
@@ -170,10 +178,14 @@ struct EpisodeLandscapeCard: View {
     /// `isPlayed` and the only one that may hide the resume indicator (`DetailViewModel.wasMarkedPlayedInSession`).
     var justMarkedPlayed: Bool = false
 
+    /// Set for an episode only Seerr knows: the artwork dims and a label says why it cannot play.
+    var seerrBadge: SeerrEpisodeBadge?
+
     @Environment(\.appearanceTheme) private var appearanceTheme
     @Environment(\.dependencies) private var dependencies
     @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.locale) private var locale
     private var spoilerPolicy: SpoilerPolicy {
         dependencies.spoilerPolicy(userID: appState.activeUser?.id)
     }
@@ -210,6 +222,7 @@ struct EpisodeLandscapeCard: View {
                 // eats the focus stroke. Progress bar and badges stay sharp, they are the user's
                 // own state rather than content.
                 .spoilerVeil(for: episode, style: .image)
+                .opacity(seerrBadge == nil ? 1 : 0.45)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(
                     // Outer stroke (MediaCard pattern): no inner bite, leaves the progress bar fully visible.
@@ -232,6 +245,16 @@ struct EpisodeLandscapeCard: View {
                     posterWidth: LayoutMetrics.current(hSizeClass).posterSize.width
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+
+                if let seerrBadge {
+                    Label(seerrBadge.title, systemImage: seerrBadge.systemImage)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.Theme.scrim))
+                        .padding(12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
             }
             .frame(width: artworkSize.width, height: artworkSize.height)
             .focusTilt(isFocused: isFocused, cornerRadius: 12)
@@ -261,13 +284,17 @@ struct EpisodeLandscapeCard: View {
                     }
                 }
 
-                if let runtime = episode.runtime {
-                    // The total stays on a started episode too (Sodalite#193): the badge on the
-                    // artwork is the time left, this line is the episode's length, and the badge
-                    // drops out where the locale's label does not fit beside the track.
-                    Text(runtime.durationDisplay)
+                // The total stays on a started episode too (Sodalite#193): the badge on the
+                // artwork is the time left, this line is the episode's length, and the badge
+                // drops out where the locale's label does not fit beside the track.
+                if let detail = EpisodeAirDate.detailLine(
+                    runtime: episode.runtime?.durationDisplay,
+                    airDate: EpisodeAirDate.label(for: episode.premiereDay, locale: locale)
+                ) {
+                    Text(verbatim: detail)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
+                        .lineLimit(1)
                 }
             }
             // Inset with the artwork above it, so the episode number still starts on its left edge.
@@ -305,6 +332,49 @@ struct EpisodeLandscapeCard: View {
     }
 
     private var strokeWidth: CGFloat { stroke.lineWidth }
+}
+
+/// Why an episode card from Seerr cannot be played.
+enum SeerrEpisodeBadge {
+    /// Airs today or later, or has no date yet.
+    case upcoming
+    /// Aired, but its season is not in the library.
+    case notInLibrary
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .upcoming: "home.upcoming"
+        case .notInLibrary: "detail.episode.notInLibrary"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .upcoming: "calendar"
+        case .notInLibrary: "tray.and.arrow.down"
+        }
+    }
+}
+
+/// The episode card's second line: its length and the day it aired, `45m · Mar 12, 2024`.
+enum EpisodeAirDate {
+    /// The day as the server wrote it. Built in a calendar of the device's own zone and printed in
+    /// that same zone, so Jellyfin's UTC midnight never shows a day early west of UTC.
+    static func label(for day: DateComponents?, locale: Locale, calendar: Calendar = .current) -> String? {
+        guard let day, day.year != nil, day.month != nil, day.day != nil else { return nil }
+        var calendar = calendar
+        calendar.locale = locale
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        else { return nil }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
+    static func detailLine(runtime: String?, airDate: String?) -> String? {
+        let parts = [runtime, airDate].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 }
 
 // MARK: - Episode Synopsis Box
