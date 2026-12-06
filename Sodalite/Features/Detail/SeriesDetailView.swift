@@ -621,23 +621,26 @@ struct SeriesDetailView: View {
 
     private func handleMetadataEdit(_ outcome: MetadataEditOutcome, target: MetadataEditorTarget) {
         let serverID = session.server?.id ?? appState.activeServer?.id
-        MetadataEditAftermath.announce(serverID: serverID)
         guard let vm = viewModel else { return }
+        // See MovieDetailView: a Silo Identify that moved the show closes its page.
+        if case .matched(let itemID) = outcome, itemID != target.id {
+            MetadataEditAftermath.announce(serverID: serverID)
+            dismiss()
+            return
+        }
         Task {
             if case .refreshQueued = outcome {
                 try? await Task.sleep(for: MetadataEditAftermath.refreshSettleDelay)
             }
+            MetadataEditAftermath.announce(serverID: serverID)
             if target.kind == .episode {
                 guard let episode = selectedEpisode, episode.id == target.id,
                       let fresh = await vm.reloadEpisodeAfterMetadataEdit(episode),
                       selectedEpisode?.id == fresh.id else { return }
                 selectedEpisode = fresh
-            } else if case .matched(let itemID) = outcome {
-                await vm.reloadAfterMetadataEdit(newItemID: itemID)
             } else {
                 await vm.reloadAfterMetadataEdit()
             }
-            if case .refreshQueued = outcome { MetadataEditAftermath.announce(serverID: serverID) }
         }
     }
 

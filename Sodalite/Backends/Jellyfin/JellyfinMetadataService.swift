@@ -31,6 +31,11 @@ final class JellyfinMetadataService: MetadataBackend {
     }
 
     var offersImageReplacement: Bool { true }
+    var canClearYear: Bool { true }
+
+    func canEdit(_ kind: MediaKind) -> Bool {
+        [.movie, .series, .season, .episode, .video, .boxSet].contains(kind)
+    }
 
     func canIdentify(_ kind: MediaKind) -> Bool {
         JellyfinMetadataMapping.searchType(for: kind) != nil

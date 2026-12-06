@@ -141747,6 +141747,168 @@
         }
       }
     },
+    "metadata.error.yearRequired" : {
+      "comment" : "Metadata editor: input error on a server that cannot remove a year (Silo)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server nedokáže rok odebrat. Zadejte místo toho jiný."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne server kan ikke fjerne et år. Angiv et i stedet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server kann kein Jahr entfernen. Gib stattdessen eines ein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο διακομιστής δεν μπορεί να αφαιρέσει το έτος. Εισαγάγετε ένα έτος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server can't remove a year. Enter one instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor no puede quitar el año. Escribe uno en su lugar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä palvelin ei voi poistaa vuotta. Anna sen sijaan vuosi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur ne peut pas supprimer l'année. Saisissez-en une à la place."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj poslužitelj ne može ukloniti godinu. Umjesto toga unesite godinu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a szerver nem tudja törölni az évet. Adj meg helyette egyet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server non può rimuovere l'anno. Inseriscine uno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーでは年を削除できません。代わりに年を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버에서는 연도를 지울 수 없습니다. 대신 연도를 입력하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne serveren kan ikke fjerne et år. Skriv inn et i stedet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server kan geen jaar verwijderen. Voer in plaats daarvan een jaar in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten serwer nie może usunąć roku. Zamiast tego wpisz rok."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor não consegue remover o ano. Digite um ano no lugar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor não consegue remover o ano. Introduza um ano em vez disso."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest server nu poate elimina anul. Introdu unul în schimb."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер не может удалить год. Введите год."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server nedokáže rok odstrániť. Zadajte namiesto toho rok."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här servern kan inte ta bort ett år. Ange ett i stället."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucu yılı kaldıramaz. Bunun yerine bir yıl girin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер не може видалити рік. Введіть рік."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器无法删除年份，请改为输入一个年份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器無法移除年份，請改為輸入一個年份。"
+          }
+        }
+      }
+    },
     "metadata.field.contentRating" : {
       "comment" : "Metadata editor field: the age rating such as PG-13",
       "extractionState" : "manual",
@@ -144987,6 +145149,168 @@
         }
       }
     },
+    "metadata.identify.replaceImages.detail" : {
+      "comment" : "Identify page: explanation under the Replace images switch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový záznam přinese vlastní plakát a pozadí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det nye match bringer sin egen plakat og baggrund."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der neue Treffer bringt sein eigenes Poster und Hintergrundbild mit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η νέα αντιστοίχιση φέρνει τη δική της αφίσα και εικόνα φόντου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new match brings its own poster and backdrop."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nueva coincidencia trae su propio póster y fondo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusi osuma tuo oman julisteensa ja taustakuvansa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle correspondance apporte sa propre affiche et son propre fond."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo podudaranje donosi vlastiti plakat i pozadinu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az új találat saját posztert és háttérképet hoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuova corrispondenza porta il proprio poster e sfondo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい一致項目のポスターと背景画像を使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 일치한 항목의 포스터와 배경 이미지를 사용합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det nye treffet tar med sin egen plakat og bakgrunn."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nieuwe match brengt een eigen poster en achtergrond mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe dopasowanie wnosi własny plakat i tło."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A nova correspondência traz seu próprio pôster e fundo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A nova correspondência traz o seu próprio cartaz e fundo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noua potrivire aduce propriul afiș și fundal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое совпадение приносит свой постер и фон."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová zhoda prinesie vlastný plagát a pozadie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den nya träffen tar med sin egen affisch och bakgrund."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni eşleşme kendi posterini ve arka planını getirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий збіг приносить власний постер і фон."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新匹配项会带来自己的海报和背景图。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的相符項目會帶來自己的海報和背景圖。"
+          }
+        }
+      }
+    },
     "metadata.identify.search" : {
       "comment" : "Identify page: search button",
       "extractionState" : "manual",
@@ -145156,157 +145480,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole, která změníte, se uzamknou, takže pozdější obnovení vaši úpravu zachová."
+            "value" : "Název, popis, žánry, studia a věková hranice, které změníte, se uzamknou, takže je obnovení zachová. Nahrazení všech metadat může ostatní pole stále změnit."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felter, du ændrer, låses, så en senere opdatering bevarer din ændring."
+            "value" : "Titel, resumé, genrer, studier og aldersgrænse, du ændrer, låses, så en opdatering bevarer dem. Hvis du erstatter alle metadata, kan de øvrige felter stadig ændres."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geänderte Felder werden gesperrt, damit eine spätere Aktualisierung deine Änderung behält."
+            "value" : "Geänderte Titel, Handlung, Genres, Studios und Altersfreigabe werden gesperrt, damit eine Aktualisierung sie behält. Alle Metadaten ersetzen kann die übrigen Felder trotzdem ändern."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα πεδία που αλλάζετε κλειδώνονται, ώστε μια μεταγενέστερη ανανέωση να διατηρεί την αλλαγή σας."
+            "value" : "Ο τίτλος, η περίληψη, τα είδη, τα στούντιο και η καταλληλότητα που αλλάζετε κλειδώνονται, ώστε μια ανανέωση να τα διατηρεί. Η αντικατάσταση όλων των μεταδεδομένων μπορεί να αλλάξει τα υπόλοιπα πεδία."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fields you change are locked, so a later refresh keeps your edit."
+            "value" : "The title, overview, genres, studios and age rating you change are locked, so a refresh keeps them. Replacing all metadata can still change the other fields."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los campos que cambies se bloquean, así una actualización posterior conserva tu cambio."
+            "value" : "El título, la sinopsis, los géneros, los estudios y la clasificación que cambies se bloquean, así una actualización los conserva. Reemplazar todos los metadatos puede cambiar los demás campos."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muuttamasi kentät lukitaan, joten myöhempi päivitys säilyttää muutoksesi."
+            "value" : "Muuttamasi nimi, juoni, lajityypit, studiot ja ikäraja lukitaan, joten päivitys säilyttää ne. Kaikkien metatietojen korvaaminen voi silti muuttaa muita kenttiä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les champs modifiés sont verrouillés, une actualisation ultérieure conserve donc votre modification."
+            "value" : "Le titre, le synopsis, les genres, les studios et la classification que vous modifiez sont verrouillés, une actualisation les conserve donc. Remplacer toutes les métadonnées peut encore modifier les autres champs."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polja koja promijenite zaključavaju se pa kasnije osvježavanje zadržava vašu izmjenu."
+            "value" : "Naslov, sažetak, žanrovi, studiji i dobna oznaka koje promijenite zaključavaju se pa ih osvježavanje zadržava. Zamjena svih metapodataka i dalje može promijeniti ostala polja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A módosított mezők zárolódnak, így egy későbbi frissítés megtartja a változtatást."
+            "value" : "A módosított cím, ismertető, műfajok, stúdiók és korhatár zárolódnak, így egy frissítés megtartja őket. Az összes metaadat cseréje a többi mezőt továbbra is módosíthatja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I campi modificati vengono bloccati, così un aggiornamento successivo mantiene la modifica."
+            "value" : "Titolo, trama, generi, studi e classificazione che modifichi vengono bloccati, così un aggiornamento li mantiene. Sostituire tutti i metadati può comunque cambiare gli altri campi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更した項目はロックされ、後で更新しても編集内容は保持されます。"
+            "value" : "変更したタイトル、あらすじ、ジャンル、スタジオ、年齢制限はロックされ、更新しても保持されます。すべてのメタデータを置き換えると、その他の項目は変わる場合があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변경한 항목은 잠기므로 나중에 새로 고쳐도 수정 내용이 유지됩니다."
+            "value" : "변경한 제목, 줄거리, 장르, 스튜디오, 연령 등급은 잠기므로 새로 고쳐도 유지됩니다. 모든 메타데이터를 교체하면 나머지 항목은 바뀔 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felt du endrer, låses, så en senere oppdatering beholder endringen."
+            "value" : "Tittel, sammendrag, sjangre, studioer og aldersgrense du endrer, låses, så en oppdatering beholder dem. Erstatter du alle metadata, kan de andre feltene fortsatt endres."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gewijzigde velden worden vergrendeld, zodat een latere vernieuwing je wijziging behoudt."
+            "value" : "Gewijzigde titel, samenvatting, genres, studio's en leeftijdsclassificatie worden vergrendeld, zodat een vernieuwing ze behoudt. Alle metadata vervangen kan de overige velden nog steeds wijzigen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmienione pola zostają zablokowane, więc późniejsze odświeżenie zachowa Twoją zmianę."
+            "value" : "Zmieniony tytuł, opis fabuły, gatunki, studia i kategoria wiekowa zostają zablokowane, więc odświeżenie je zachowa. Zastąpienie wszystkich metadanych może nadal zmienić pozostałe pola."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os campos alterados ficam bloqueados, assim uma atualização posterior mantém sua edição."
+            "value" : "Título, sinopse, gêneros, estúdios e classificação alterados ficam bloqueados, assim uma atualização os mantém. Substituir todos os metadados ainda pode mudar os outros campos."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os campos alterados ficam bloqueados, pelo que uma atualização posterior mantém a sua edição."
+            "value" : "O título, a sinopse, os géneros, os estúdios e a classificação que alterar ficam bloqueados, pelo que uma atualização os mantém. Substituir todos os metadados ainda pode alterar os restantes campos."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câmpurile modificate sunt blocate, astfel încât o reîmprospătare ulterioară păstrează modificarea."
+            "value" : "Titlul, rezumatul, genurile, studiourile și ratingul de vârstă pe care le modifici sunt blocate, astfel încât o reîmprospătare le păstrează. Înlocuirea tuturor metadatelor poate schimba în continuare celelalte câmpuri."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменённые поля блокируются, поэтому последующее обновление сохранит вашу правку."
+            "value" : "Изменённые название, сюжет, жанры, студии и возрастной рейтинг блокируются, поэтому обновление их сохранит. Замена всех метаданных всё же может изменить остальные поля."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polia, ktoré zmeníte, sa uzamknú, takže neskoršie obnovenie vašu úpravu zachová."
+            "value" : "Názov, opis deja, žánre, štúdiá a veková hranica, ktoré zmeníte, sa uzamknú, takže ich obnovenie zachová. Nahradenie všetkých metadát môže ostatné polia stále zmeniť."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fält du ändrar låses, så att en senare uppdatering behåller din ändring."
+            "value" : "Titel, handling, genrer, studior och åldersgräns som du ändrar låses, så att en uppdatering behåller dem. Om du ersätter alla metadata kan övriga fält fortfarande ändras."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değiştirdiğiniz alanlar kilitlenir, böylece sonraki bir yenileme düzenlemenizi korur."
+            "value" : "Değiştirdiğiniz başlık, özet, türler, stüdyolar ve yaş sınırı kilitlenir, böylece yenileme bunları korur. Tüm meta verileri değiştirmek diğer alanları yine de değiştirebilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Змінені поля блокуються, тож подальше оновлення збереже вашу правку."
+            "value" : "Змінені назва, сюжет, жанри, студії та віковий рейтинг блокуються, тож оновлення їх збереже. Заміна всіх метаданих усе ж може змінити інші поля."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你修改的字段会被锁定，之后刷新也会保留你的修改。"
+            "value" : "你修改的标题、剧情简介、类型、制片公司和年龄分级会被锁定，刷新时会保留。替换全部元数据仍可能更改其他字段。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你修改的欄位會被鎖定，之後重新整理也會保留你的修改。"
+            "value" : "你修改的標題、劇情簡介、類型、製片公司和年齡分級會被鎖定，重新整理時會保留。取代全部中繼資料仍可能變更其他欄位。"
           }
         }
       }

@@ -10,6 +10,12 @@ protocol MetadataBackend {
     /// Writes the fields that differ from `original` and locks them, so the next refresh keeps the
     /// hand edit. Fields left alone are not sent.
     func saveMetadata(userID: String, itemID: String, from original: MetadataDraft, to edited: MetadataDraft) async throws
+    /// Whether the editor opens for this kind of item on this server. Silo curates movies, shows,
+    /// seasons and episodes only; an extra or a trailer has nothing to edit there.
+    func canEdit(_ kind: MediaKind) -> Bool
+    /// Whether a year can be removed. Silo reads a missing year as "keep", so there the editor asks
+    /// for one instead of pretending the year went.
+    var canClearYear: Bool { get }
     /// Whether Apply can be told to replace the item's artwork. Silo picks the artwork of a new match
     /// by its own rules, so there the editor shows no switch.
     var offersImageReplacement: Bool { get }

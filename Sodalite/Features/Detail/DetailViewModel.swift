@@ -478,16 +478,8 @@ final class DetailViewModel {
         }
     }
 
-    /// After a metadata edit: takes the server's new values while the page keeps standing. An
-    /// Identify on Silo can move the item to another id (`newItemID`); the page then loads in full
-    /// under that id, since its seasons and episodes moved with it.
-    func reloadAfterMetadataEdit(newItemID: String? = nil) async {
-        if let newItemID, newItemID != item.id {
-            guard let detail = try? await itemService.getItemDetail(userID: userID, itemID: newItemID) else { return }
-            await MainActor.run { item = detail }
-            await loadFullDetail()
-            return
-        }
+    /// After a metadata edit: takes the server's new values while the page keeps standing.
+    func reloadAfterMetadataEdit() async {
         guard let detail = try? await itemService.getItemDetail(userID: userID, itemID: item.id) else { return }
         await MainActor.run { item = detail }
     }

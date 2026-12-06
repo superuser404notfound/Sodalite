@@ -66,6 +66,41 @@ struct MetadataEditingTests {
         #expect(draft?.genres == ["Drama"])
     }
 
+    /// A name with a comma in it survives a form nobody touched; only typed text is split.
+    @Test func untouchedListKeepsNamesWithCommas() {
+        var original = MetadataDraft()
+        original.title = "Heat"
+        original.studios = ["Foo Films, Inc.", "Regency"]
+        var texts = MetadataEditorModel.texts(from: original)
+        let untouched = try? MetadataEditorModel.draft(from: texts, over: original, fields: MetadataField.allCases).get()
+        #expect(untouched?.studios == original.studios)
+        #expect(untouched?.changedFields(from: original).isEmpty == true)
+        texts[.studios] = "Foo Films, Regency"
+        let typed = try? MetadataEditorModel.draft(from: texts, over: original, fields: MetadataField.allCases).get()
+        #expect(typed?.studios == ["Foo Films", "Regency"])
+    }
+
+    /// On a server that cannot remove a year the form says so instead of saving nothing.
+    @Test func emptiedYearIsRefusedWhereTheServerCannotClearIt() {
+        var original = MetadataDraft()
+        original.title = "Heat"
+        original.year = 1995
+        var texts = MetadataEditorModel.texts(from: original)
+        texts[.year] = ""
+        #expect(MetadataEditorModel.draft(from: texts, over: original, fields: MetadataField.allCases,
+                                          canClearYear: false) == .failure(.yearRequired))
+        #expect((try? MetadataEditorModel.draft(from: texts, over: original, fields: MetadataField.allCases,
+                                                canClearYear: true).get())?.year == nil)
+    }
+
+    @Test func siloEditsOnlyWhatItCurates() {
+        let silo = SiloMetadataService(client: SiloClient())
+        #expect(silo.canEdit(.movie) && silo.canEdit(.series) && silo.canEdit(.episode))
+        #expect(!silo.canEdit(.video))
+        #expect(!silo.canClearYear)
+        #expect(JellyfinMetadataService(client: JellyfinClient()).canEdit(.video))
+    }
+
     // MARK: - Jellyfin and Emby
 
     private static func jellyfinItem() throws -> [String: JSONValue] {

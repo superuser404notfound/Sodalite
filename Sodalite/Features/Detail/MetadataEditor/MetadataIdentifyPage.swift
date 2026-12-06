@@ -19,8 +19,15 @@ struct MetadataIdentifyPage: View {
             searchBar
 
             if model.offersImageReplacement {
-                MetadataToggleRow(title: "metadata.identify.replaceImages", isOn: $model.replacesImages)
-                    .disabled(model.isBusy)
+                ValuePickerRow(
+                    icon: "photo.on.rectangle",
+                    title: "metadata.identify.replaceImages",
+                    subtitle: "metadata.identify.replaceImages.detail",
+                    options: [false, true],
+                    selection: $model.replacesImages,
+                    label: { $0 ? String(localized: "common.on") : String(localized: "common.off") }
+                )
+                .disabled(model.isBusy)
             }
 
             if let error = model.identifyError {
@@ -163,45 +170,6 @@ private struct MetadataMatchRow: View {
             if isEnabled { action() }
         }
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// An on/off row in the editor's style.
-struct MetadataToggleRow: View {
-    let title: LocalizedStringKey
-    @Binding var isOn: Bool
-
-    @FocusState private var focused: Bool
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
-                .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.white.opacity(0.5)))
-            Text(title)
-                .font(.callout)
-                .fontWeight(.medium)
-                .foregroundStyle(.white)
-            Spacer(minLength: 12)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(focused ? AnyShapeStyle(TintShapeStyle.tint.opacity(0.18)) : AnyShapeStyle(Color.Theme.restFill))
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 16))
-        .focusStroke(cornerRadius: 16, isFocused: focused)
-        .focusResponse(.inline.withShadow(opacity: 0.25, radius: 10, y: 5), isFocused: focused)
-        .focusableSurface(isEnabled)
-        .focused($focused)
-        .opacity(isEnabled ? 1 : 0.5)
-        .stableTap(isFocused: focused) {
-            if isEnabled { isOn.toggle() }
-        }
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(isOn ? Text("common.on") : Text("common.off"))
     }
 }
 

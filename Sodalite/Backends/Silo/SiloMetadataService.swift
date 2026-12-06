@@ -33,6 +33,11 @@ final class SiloMetadataService: MetadataBackend {
     }
 
     var offersImageReplacement: Bool { false }
+    var canClearYear: Bool { false }
+
+    func canEdit(_ kind: MediaKind) -> Bool {
+        !SiloMetadataMapping.fields(for: kind).isEmpty
+    }
 
     func canIdentify(_ kind: MediaKind) -> Bool {
         kind == .movie || kind == .series
@@ -69,9 +74,10 @@ nonisolated enum SiloMetadataRequests {
                     body: SiloMatchSearchBody(title: title, year: year, limit: 50), scope: .profile, timeout: 90)
     }
 
+    /// Apply runs the whole metadata pipeline before it answers, which for a large show takes minutes.
     static func apply(id: String, providerIDs: [String: String]) -> SiloRequest {
         SiloRequest(.post, "admin/items/\(id)/match/apply",
-                    body: SiloMatchApplyBody(providerIds: providerIDs), scope: .profile, timeout: 90)
+                    body: SiloMatchApplyBody(providerIds: providerIDs), scope: .profile, timeout: 300)
     }
 
     /// `quick` fills from the providers and keeps what they leave out. `complete` rebuilds a movie

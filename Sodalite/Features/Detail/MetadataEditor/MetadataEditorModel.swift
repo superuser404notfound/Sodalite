@@ -63,7 +63,7 @@ final class MetadataEditorModel {
     var canIdentify: Bool { backend.canIdentify(kind) }
     var offersImageReplacement: Bool { backend.offersImageReplacement }
 
-    var isBusy: Bool { isSaving || applyingMatchID != nil || refreshingMode != nil }
+    var isBusy: Bool { isSaving || isSearching || applyingMatchID != nil || refreshingMode != nil }
 
     var hasChanges: Bool {
         guard case .ready = phase, case .success(let draft) = parsedDraft() else { return false }
@@ -173,8 +173,8 @@ final class MetadataEditorModel {
             case .releaseDate: draft.releaseDate?.isoString ?? ""
             case .overview: draft.overview
             case .tagline: draft.tagline
-            case .genres: draft.genres.joined(separator: ", ")
-            case .studios: draft.studios.joined(separator: ", ")
+            case .genres: listText(draft.genres)
+            case .studios: listText(draft.studios)
             case .contentRating: draft.contentRating
             case .tmdbID: draft.tmdbID
             case .imdbID: draft.imdbID
@@ -186,11 +186,11 @@ final class MetadataEditorModel {
 
     /// The texts as a draft over the original, so a field this server does not list keeps its value.
     func parsedDraft() -> Result<MetadataDraft, MetadataInputProblem> {
-        Self.draft(from: texts, over: original, fields: fields)
+        Self.draft(from: texts, over: original, fields: fields, canClearYear: backend.canClearYear)
     }
 
     static func draft(from texts: [MetadataField: String], over original: MetadataDraft,
-                      fields: [MetadataField]) -> Result<MetadataDraft, MetadataInputProblem> {
+                      fields: [MetadataField], canClearYear: Bool = true) -> Result<MetadataDraft, MetadataInputProblem> {
         var draft = original
         for field in fields {
             let text = (texts[field] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -202,6 +202,7 @@ final class MetadataEditorModel {
             case .sortTitle: draft.sortTitle = text
             case .year:
                 if text.isEmpty {
+                    if original.year != nil && !canClearYear { return .failure(.yearRequired) }
                     draft.year = nil
                 } else if let year = Int(text), isPlausibleYear(year) {
                     draft.year = year
@@ -218,8 +219,10 @@ final class MetadataEditorModel {
                 }
             case .overview: draft.overview = text
             case .tagline: draft.tagline = text
-            case .genres: draft.genres = list(text)
-            case .studios: draft.studios = list(text)
+            // A name with a comma in it ("Foo Films, Inc.") would split on the way back, so a list
+            // whose text nobody touched keeps its entries as they were.
+            case .genres: draft.genres = text == listText(original.genres) ? original.genres : list(text)
+            case .studios: draft.studios = text == listText(original.studios) ? original.studios : list(text)
             case .contentRating: draft.contentRating = text
             case .tmdbID: draft.tmdbID = text
             case .imdbID: draft.imdbID = text
@@ -227,6 +230,10 @@ final class MetadataEditorModel {
             }
         }
         return .success(draft)
+    }
+
+    private static func listText(_ list: [String]) -> String {
+        list.joined(separator: ", ")
     }
 
     private static func list(_ text: String) -> [String] {
@@ -240,12 +247,14 @@ final class MetadataEditorModel {
 
 /// Input the editor refuses before anything goes to the server.
 nonisolated enum MetadataInputProblem: LocalizedError, Equatable {
-    case title, year, date
+    case title, year, yearRequired, date
 
     var message: String {
         switch self {
         case .title: String(localized: "metadata.error.title", defaultValue: "The title can't be empty.")
         case .year: String(localized: "metadata.error.year", defaultValue: "Enter the year as four digits.")
+        case .yearRequired: String(localized: "metadata.error.yearRequired",
+                                   defaultValue: "This server can't remove a year. Enter one instead.")
         case .date: String(localized: "metadata.error.date", defaultValue: "Enter the date as YYYY-MM-DD.")
         }
     }

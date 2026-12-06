@@ -62,11 +62,12 @@ enum JellyfinMetadataEndpoint: APIEndpoint {
     /// last save.
     var bypassesResponseCache: Bool { true }
 
-    /// Search asks every provider, and Apply waits for the refresh behind it, so either can outlast
-    /// the default 30 s.
+    /// Search asks every provider, so it can outlast the default 30 s. Apply waits for the full
+    /// refresh behind it, which on a show with many seasons and new artwork takes minutes.
     var timeoutInterval: TimeInterval? {
         switch self {
-        case .applyMatch, .remoteSearch: 90
+        case .remoteSearch: 90
+        case .applyMatch: 300
         default: nil
         }
     }

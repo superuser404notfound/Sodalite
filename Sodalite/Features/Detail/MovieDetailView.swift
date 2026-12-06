@@ -421,19 +421,20 @@ struct MovieDetailView: View {
 
     private func handleMetadataEdit(_ outcome: MetadataEditOutcome) {
         let serverID = session.server?.id ?? appState.activeServer?.id
-        MetadataEditAftermath.announce(serverID: serverID)
         guard let vm = viewModel else { return }
+        // A Silo Identify can move the title to another id. The page, its version pick and its
+        // route all name the old one, so it closes and Home lists the title under the new id.
+        if case .matched(let itemID) = outcome, itemID != vm.item.id {
+            MetadataEditAftermath.announce(serverID: serverID)
+            dismiss()
+            return
+        }
         Task {
-            switch outcome {
-            case .saved:
-                await vm.reloadAfterMetadataEdit()
-            case .matched(let itemID):
-                await vm.reloadAfterMetadataEdit(newItemID: itemID)
-            case .refreshQueued:
+            if case .refreshQueued = outcome {
                 try? await Task.sleep(for: MetadataEditAftermath.refreshSettleDelay)
-                await vm.reloadAfterMetadataEdit()
-                MetadataEditAftermath.announce(serverID: serverID)
             }
+            MetadataEditAftermath.announce(serverID: serverID)
+            await vm.reloadAfterMetadataEdit()
         }
     }
 
