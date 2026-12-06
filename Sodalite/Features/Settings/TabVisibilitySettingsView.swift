@@ -20,6 +20,9 @@ struct TabVisibilitySettingsView: View {
     /// Settings tab, which threw the user back to the settings root on every single toggle.
     @State private var draft: Set<AppTab>?
 
+    /// Sodalite#270. The opt-in tabs switched on, held back with the hidden ones.
+    @State private var draftEnabled: Set<AppTab>?
+
     /// Sodalite#235. Held back for the same reason: a new order rebuilds the bar.
     @State private var draftOrder: [String]?
 
@@ -93,6 +96,7 @@ struct TabVisibilitySettingsView: View {
             if draftProfile != dependencies.activeProfileKey {
                 draftProfile = dependencies.activeProfileKey
                 draft = nil
+                draftEnabled = nil
                 draftOrder = nil
                 draftNavigationStyle = nil
                 moving = nil
@@ -102,6 +106,7 @@ struct TabVisibilitySettingsView: View {
                 #endif
             }
             if draft == nil { draft = appearance.hiddenTabs }
+            if draftEnabled == nil { draftEnabled = appearance.enabledTabs }
             if draftOrder == nil { draftOrder = appearance.tabOrder }
             if draftNavigationStyle == nil { draftNavigationStyle = appearance.navigationStyle }
         }
@@ -118,6 +123,8 @@ struct TabVisibilitySettingsView: View {
     // MARK: - Model
 
     private var editedTabs: Set<AppTab> { draft ?? appearance.hiddenTabs }
+
+    private var editedEnabled: Set<AppTab> { draftEnabled ?? appearance.enabledTabs }
 
     private var editedOrder: [String] { draftOrder ?? appearance.tabOrder }
 
@@ -158,7 +165,7 @@ struct TabVisibilitySettingsView: View {
     private func isShown(_ tab: ShellTab) -> Bool {
         switch tab {
         case .app(let app):
-            return !editedTabs.contains(app)
+            return app.isOptIn ? editedEnabled.contains(app) : !editedTabs.contains(app)
         case .library(let pin):
             #if os(tvOS) || os(iOS)
             return editedPins.contains(pin.originKey)
@@ -166,6 +173,8 @@ struct TabVisibilitySettingsView: View {
             _ = pin
             return false
             #endif
+        case .more:
+            return false
         }
     }
 
@@ -201,6 +210,10 @@ struct TabVisibilitySettingsView: View {
                 draftOrder = show ? shownKeys + [key] : shownKeys
             }
             switch tab {
+            case .app(let app) where app.isOptIn:
+                var next = editedEnabled
+                if show { next.insert(app) } else { next.remove(app) }
+                draftEnabled = next
             case .app(let app):
                 var next = editedTabs
                 if show { next.remove(app) } else { next.insert(app) }
@@ -213,6 +226,8 @@ struct TabVisibilitySettingsView: View {
                 #else
                 _ = pin
                 #endif
+            case .more:
+                break
             }
         }
     }
@@ -232,6 +247,7 @@ struct TabVisibilitySettingsView: View {
         commitPins()
         #endif
         if let draftOrder { appearance.setTabOrder(draftOrder) }
+        if let draftEnabled { appearance.setEnabledTabs(draftEnabled) }
         guard let draft else { return }
         appearance.setHiddenTabs(draft)
     }
@@ -412,8 +428,11 @@ struct TabVisibilitySettingsView: View {
     private func subtitleKey(for tab: ShellTab) -> LocalizedStringKey {
         switch tab {
         case .library: "settings.tabs.library.opensGrid"
+        case .more: ""
         case .app(let app):
             switch app {
+            case .favorites: "settings.tabs.favorites.subtitle"
+            case .myMedia: "settings.tabs.myMedia.subtitle"
             case .liveTV: "settings.tabs.liveTV.subtitle"
             case .catalog: "settings.tabs.catalog.subtitle"
             case .search: "settings.tabs.search.subtitle"

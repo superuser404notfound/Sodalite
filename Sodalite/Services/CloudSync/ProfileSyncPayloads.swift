@@ -284,6 +284,9 @@ struct ProfileAppearancePayload: Codable, Equatable {
     var showPosterRating: Bool? = nil
     /// nil from a build without tab reordering (Sodalite#235), unapplied for the same reason.
     var tabOrder: [String]? = nil
+    /// nil from a build without the opt-in Favorites and My Media tabs (Sodalite#270), unapplied for
+    /// the same reason.
+    var enabledTabNames: [String]? = nil
 }
 
 extension ProfileAppearancePayload {
@@ -315,7 +318,8 @@ extension ProfileAppearancePayload {
             pinnedLibraryTabs: a.pinnedLibraryTabs,
             uprightArtwork: a.uprightArtwork.rawValue,
             showPosterRating: a.showPosterRating,
-            tabOrder: a.tabOrder
+            tabOrder: a.tabOrder,
+            enabledTabNames: a.enabledTabNames
         )
     }
 
@@ -346,6 +350,7 @@ extension ProfileAppearancePayload {
         }
         if let showPosterRating { a.showPosterRating = showPosterRating }
         if let tabOrder { a.setTabOrder(tabOrder) }
+        if let enabledTabNames { a.setEnabledTabNames(enabledTabNames) }
     }
 }
 

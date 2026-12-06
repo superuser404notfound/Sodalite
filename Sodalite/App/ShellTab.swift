@@ -6,9 +6,14 @@ import SwiftUI
 enum ShellTab: Hashable, Sendable {
     case app(AppTab)
     case library(PinnedLibraryTab)
+    /// The iPhone bar's own More slot, holding the tabs that do not fit (`PhoneTabBar`). Never stored,
+    /// never ordered, and never on tvOS, the iPad or the Mac.
+    case more
 
     // So the shells and their policies keep writing `.home` and `.settings`.
     static let home = ShellTab.app(.home)
+    static let favorites = ShellTab.app(.favorites)
+    static let myMedia = ShellTab.app(.myMedia)
     static let liveTV = ShellTab.app(.liveTV)
     static let music = ShellTab.app(.music)
     static let catalog = ShellTab.app(.catalog)
@@ -54,6 +59,7 @@ enum ShellTab: Hashable, Sendable {
         switch self {
         case .app(let tab): tab.systemImage
         case .library(let library): library.systemImage
+        case .more: "ellipsis"
         }
     }
 
@@ -61,6 +67,7 @@ enum ShellTab: Hashable, Sendable {
         switch self {
         case .app(let tab): Text(tab.labelKey)
         case .library(let library): Text(verbatim: library.name)
+        case .more: Text("tab.more")
         }
     }
 }

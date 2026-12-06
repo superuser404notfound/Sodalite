@@ -14,7 +14,7 @@ struct CloudSyncNewerBuildValuesTests {
 
     @Test func aHiddenTabThisBuildDoesNotKnowIsWrittenBack() {
         let store = appearance("tabs")
-        let hideable = AppTab.allCases.first(where: \.isHideable)!
+        let hideable = AppTab.allCases.first(where: { $0.isHideable && !$0.isOptIn })!
 
         store.applySyncedHiddenTabs([hideable.rawValue, "podcasts"])
 
@@ -64,7 +64,7 @@ extension CloudSyncNewerBuildValuesTests {
     @Test func aTabThisBuildLearnsJoinsTheKnownOnes() {
         let suite = "newerValues.learned.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
-        let hideable = AppTab.allCases.first(where: \.isHideable)!
+        let hideable = AppTab.allCases.first(where: { $0.isHideable && !$0.isOptIn })!
         defaults.set([hideable.rawValue, "podcasts"], forKey: "appearance.hiddenTabs.newerBuilds")
 
         let store = AppearancePreferences(store: defaults)

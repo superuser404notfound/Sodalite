@@ -4,6 +4,8 @@ import SwiftUI
 struct PlaceholderCard: View {
     let style: MediaCardStyle
     let isFocused: Bool
+    /// The grid's column width, as on `MediaCard`.
+    var fitWidth: CGFloat? = nil
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -11,7 +13,7 @@ struct PlaceholderCard: View {
     private var size: CGSize {
         let base = LayoutMetrics.current(hSizeClass).size(for: style)
         let scale = dependencies.appearancePreferences.cardScale
-        return CGSize(width: base.width * scale, height: base.height * scale)
+        return MediaCard.fitted(CGSize(width: base.width * scale, height: base.height * scale), into: fitWidth)
     }
 
     var body: some View {

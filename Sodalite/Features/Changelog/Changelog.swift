@@ -52,6 +52,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.favoriteTabs.title",
+                    "changelog.1_2_0.favoriteTabs.body",
+                    icon: "heart"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.seerrWatchlist.title",
                     "changelog.1_2_0.seerrWatchlist.body",
                     icon: "bookmark"
@@ -181,6 +187,12 @@ enum Changelog {
                     "changelog.1_2_0.macWindowWidth.title",
                     "changelog.1_2_0.macWindowWidth.body",
                     icon: "macwindow"
+                ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.phoneGrid.title",
+                    "changelog.1_2_0.phoneGrid.body",
+                    icon: "square.grid.3x3"
                 ),
                 ChangelogHighlight(
                     .fix,

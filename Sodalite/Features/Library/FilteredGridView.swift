@@ -119,6 +119,11 @@ struct FilteredGridView: View {
     /// The root of a pinned library's tab (tvOS) rather than a screen opened from Home: the shell
     /// bar stays, and there is nothing to go back to.
     let isTabRoot: Bool
+    /// A notification that changes what this grid lists: the Favorites tab reloads on a favorite
+    /// added or removed anywhere (Sodalite#270). The reload keeps the grid and its focus, it runs the
+    /// same load as a return to the page.
+    let reloadsOn: Notification.Name?
+    @State private var externalReloads = 0
     @State private var mergedGrid = MergedGridState()
     /// A combined provider grid whose secondary dropped out this round: shown, never cached.
     @State private var combinedIncomplete = false
@@ -130,6 +135,8 @@ struct FilteredGridView: View {
     private var usesSparseGrid: Bool { paging == .sparse }
     /// Set while a grid pages forward by cursor; nil on every other grid.
     @State private var cursorPager: CursorGridPager?
+    /// The key the cursor pager was built under, so a reload under the same key refills the grid.
+    @State private var cursorPagerKey: ReloadKey?
     /// One level of a folder tree (Sodalite#180): only `MyMediaLibraries.folderQuery` asks non-recursively.
     private var browsesFolders: Bool { !query.recursive }
     /// Home videos are 16:9 stills, so a folder grid lays out wide cards. Anything else takes the
@@ -160,9 +167,11 @@ struct FilteredGridView: View {
         hidesAudioPlaylists: Bool = false,
         hidesVirtualItems: Bool = false,
         sources: [HomeSource]? = nil,
-        isTabRoot: Bool = false
+        isTabRoot: Bool = false,
+        reloadsOn: Notification.Name? = nil
     ) {
         self.isTabRoot = isTabRoot
+        self.reloadsOn = reloadsOn
         self.title = title
         self.query = query
         self.smartProviderID = smartProviderID
@@ -199,7 +208,10 @@ struct FilteredGridView: View {
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
 
     var body: some View {
-        Group {
+        // The page width for the cards' fit comes from here: a GeometryReader takes the space it is
+        // offered and never grows with what it holds, so a width caught mid-transition cannot size
+        // the cards, widen the scroll view and keep itself (see `MyMediaTabView.content`).
+        GeometryReader { geometry in
             ScrollView {
                 VStack {
                     Text(title)
@@ -317,7 +329,8 @@ struct FilteredGridView: View {
                                         item: item,
                                         imageURL: gridImageURL(for: item, style: style),
                                         style: style,
-                                        isFocused: focusedItemID == item.originKey
+                                        isFocused: focusedItemID == item.originKey,
+                                        fitWidth: cardFitWidth
                                     )
                                 }
                                 .buttonStyle(GridCardButtonStyle())
@@ -366,6 +379,7 @@ struct FilteredGridView: View {
                 .hidesSystemScrollIndex(showsRail)
             }
             .scrollPosition($scrollPosition)
+            .onChange(of: geometry.size.width, initial: true) { _, width in pageWidth = width }
             .overlay(alignment: .trailing) {
                 if showsRail { rail }
             }
@@ -511,7 +525,10 @@ struct FilteredGridView: View {
                 }
             }
         }
-        .task(id: reloadKey) {
+        .onReceive(NotificationCenter.default.publisher(for: reloadsOn ?? Self.neverPosted)) { _ in
+            externalReloads &+= 1
+        }
+        .task(id: LoadTrigger(key: reloadKey, external: externalReloads)) {
             await loadItems()
             // No forced first-item focus: the Picker (always rendered) plus each state's own focusable anchor means back never closes the app. Nudging to item 0 was harmful: a Picker switch clears items, dropping focusedItemID to nil, and this keyed task would yank focus off the Picker mid-browse.
         }
@@ -537,6 +554,20 @@ struct FilteredGridView: View {
             mode: paging, capabilities: session.capabilities, sortKey: sort.key,
             total: usesSparseGrid ? store.slots.count : items.count
         )
+    }
+
+    /// The page's width, from the GeometryReader around the scroll view, never read off the grid:
+    /// a grid whose cards spill over their columns grows, and a width measured on it would keep
+    /// the spill.
+    @State private var pageWidth: CGFloat = 0
+
+    /// What one column of the grid is wide, the `.adaptive` rule over the width the paddings leave.
+    /// nil before the page is measured.
+    private var cardFitWidth: CGFloat? {
+        let width = pageWidth - 2 * metrics.gridInset - (showsRail ? Self.railClearance : 0)
+        let columns = GridScrollGeometry.columns(width: width, minimum: columnMinimum, spacing: metrics.gridSpacing)
+        guard columns > 0 else { return nil }
+        return ((width - CGFloat(columns - 1) * metrics.gridSpacing) / CGFloat(columns)).rounded(.down)
     }
 
     /// Measured against the grid's own width, which already excludes the rail's clearance, so the
@@ -702,14 +733,15 @@ struct FilteredGridView: View {
                     item: item,
                     imageURL: gridImageURL(for: item, style: style),
                     style: style,
-                    isFocused: focusedSlot == index
+                    isFocused: focusedSlot == index,
+                    fitWidth: cardFitWidth
                 )
             }
             .buttonStyle(GridCardButtonStyle())
             .focused($focusedSlot, equals: index)
             .mediaContextMenu(for: item) { open($0) }
         } else {
-            Button {} label: { PlaceholderCard(style: style, isFocused: focusedSlot == index) }
+            Button {} label: { PlaceholderCard(style: style, isFocused: focusedSlot == index, fitWidth: cardFitWidth) }
                 .buttonStyle(GridCardButtonStyle())
                 .focused($focusedSlot, equals: index)
         }
@@ -757,6 +789,15 @@ struct FilteredGridView: View {
     }
 
     private var reloadKey: ReloadKey { ReloadKey(filter: watchFilter, menu: filterSelection, sort: sort) }
+
+    /// The keyed load's id: a new `reloadKey` resets the grid, an external reload under the same key
+    /// revalidates it in place (the same path as a return to the page).
+    private struct LoadTrigger: Equatable {
+        let key: ReloadKey
+        let external: Int
+    }
+
+    private static let neverPosted = Notification.Name("FilteredGridView.neverPosted")
 
     /// The single-server grid's key into `facets.byServer`.
     private var serverKey: String { session.server?.id ?? "" }
@@ -907,7 +948,12 @@ struct FilteredGridView: View {
         )
 
         if paging == .cursor {
-            await loadFirstCursorPage(query: watchAndSortQuery, userID: userID, generation: generation)
+            // Same key: a reload in place (a favorite changed, the page came back). A cursor cannot
+            // start mid-list, so it reads as many items again as the grid held, or an unfavorite in
+            // the Favorites tab threw a grid scrolled five pages deep back to its first page.
+            let refill = cursorPagerKey == reloadKey ? items.count : 0
+            cursorPagerKey = reloadKey
+            await loadFirstCursorPage(query: watchAndSortQuery, userID: userID, generation: generation, refill: refill)
             return
         }
 
@@ -1109,7 +1155,7 @@ struct FilteredGridView: View {
 
     /// A server without offsets: the first page now, the rest as the grid scrolls. Nothing is
     /// cached, and a reappear reads the list again from its start.
-    private func loadFirstCursorPage(query: MediaQuery, userID: String, generation: Int) async {
+    private func loadFirstCursorPage(query: MediaQuery, userID: String, generation: Int, refill: Int = 0) async {
         // The seed init put into the store paints until the first page lands.
         if items.isEmpty, !store.loadedItems.isEmpty { items = store.loadedItems }
         guard let narrowed = menuNarrowed(query, serverID: serverKey) else {
@@ -1122,10 +1168,14 @@ struct FilteredGridView: View {
         cursorPager = pager
         do {
             let first = try await pager.nextVisiblePage(filter: browsable)
+            var loaded = first
+            while loaded.count < refill, pager.hasMore, !Task.isCancelled {
+                loaded += try await pager.nextVisiblePage(filter: browsable)
+            }
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = false
-            didPaginate = false
-            items = first
+            didPaginate = loaded.count > first.count
+            items = loaded
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = items.isEmpty

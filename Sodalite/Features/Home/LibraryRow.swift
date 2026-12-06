@@ -40,9 +40,11 @@ struct LibraryRow: View {
     }
 }
 
-private struct LibraryTile: View {
+struct LibraryTile: View {
     let library: MediaLibrary
     let label: String?
+    /// A grid's own tile size (the My Media tab, Sodalite#270); nil is the row's.
+    var fixedSize: CGSize? = nil
     let action: () -> Void
 
     /// The server is in the corner badge, so the name stays the library's own.
@@ -52,7 +54,7 @@ private struct LibraryTile: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     // The shared 16:9 tile size (see LayoutMetrics.landscapeSize).
     private var size: CGSize {
-        LayoutMetrics.current(hSizeClass)
+        fixedSize ?? LayoutMetrics.current(hSizeClass)
             .tileSize(cardScale: dependencies.appearancePreferences.cardScale)
     }
 
