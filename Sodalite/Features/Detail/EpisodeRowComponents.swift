@@ -174,6 +174,7 @@ struct EpisodeLandscapeCard: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.locale) private var locale
     private var spoilerPolicy: SpoilerPolicy {
         dependencies.spoilerPolicy(userID: appState.activeUser?.id)
     }
@@ -261,13 +262,17 @@ struct EpisodeLandscapeCard: View {
                     }
                 }
 
-                if let runtime = episode.runtime {
-                    // The total stays on a started episode too (Sodalite#193): the badge on the
-                    // artwork is the time left, this line is the episode's length, and the badge
-                    // drops out where the locale's label does not fit beside the track.
-                    Text(runtime.durationDisplay)
+                // The total stays on a started episode too (Sodalite#193): the badge on the
+                // artwork is the time left, this line is the episode's length, and the badge
+                // drops out where the locale's label does not fit beside the track.
+                if let detail = EpisodeAirDate.detailLine(
+                    runtime: episode.runtime?.durationDisplay,
+                    airDate: EpisodeAirDate.label(for: episode.premiereDay, locale: locale)
+                ) {
+                    Text(verbatim: detail)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
+                        .lineLimit(1)
                 }
             }
             // Inset with the artwork above it, so the episode number still starts on its left edge.
@@ -305,6 +310,27 @@ struct EpisodeLandscapeCard: View {
     }
 
     private var strokeWidth: CGFloat { stroke.lineWidth }
+}
+
+/// The episode card's second line: its length and the day it aired, `45m · Mar 12, 2024`.
+enum EpisodeAirDate {
+    /// The day as the server wrote it. Built in a calendar of the device's own zone and printed in
+    /// that same zone, so Jellyfin's UTC midnight never shows a day early west of UTC.
+    static func label(for day: DateComponents?, locale: Locale, calendar: Calendar = .current) -> String? {
+        guard let day, day.year != nil, day.month != nil, day.day != nil else { return nil }
+        var calendar = calendar
+        calendar.locale = locale
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        else { return nil }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
+    static func detailLine(runtime: String?, airDate: String?) -> String? {
+        let parts = [runtime, airDate].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 }
 
 // MARK: - Episode Synopsis Box
