@@ -87,11 +87,11 @@ struct HomeCustomizeView: View {
         libraries = MyMediaLibraries.tiles(result.libraries)
         // A server missing from the list would retire its per-library rows for good.
         guard result.complete else { return }
-        let offered = await ServerSectionOffers.fetch(sources, secondaryDeadline: .seconds(4))
+        async let offeredFetch = ServerSectionOffers.fetch(sources, secondaryDeadline: .seconds(4))
+        async let shownFetch = ServerHomeLatest.fetch(sources, libraries: result.libraries, secondaryDeadline: .seconds(4))
+        let (offered, shown) = await (offeredFetch, shownFetch)
         guard scope == self.scope else { return }
         offeredServerRows = ServerSectionOffers.rowIDs(offered)
-        let shown = await ServerHomeLatest.fetch(sources, libraries: result.libraries, secondaryDeadline: .seconds(4))
-        guard scope == self.scope else { return }
         shownOnServer = shown
         let reconciled = HomeRowConfig.reconciled(
             stored: configs,
@@ -136,12 +136,12 @@ struct HomeCustomizeView: View {
                     LibraryLayout.reset(scope: scope)
                     save()
                 }
-                if HomeRowConfig.canMatchServerHome(configs, shownOnServer: shownOnServer) {
+                if HomeRowConfig.canMatchServerHome(configs, shownOnServer: shownOnServerHere) {
                     headerButton("home.customize.matchServer", systemImage: "server.rack") {
                         movingID = nil
                         movingLibrary = nil
                         withAnimation(.easeInOut(duration: 0.25)) {
-                            configs = HomeRowConfig.matchingServerHome(configs, shownOnServer: shownOnServer)
+                            configs = HomeRowConfig.matchingServerHome(configs, shownOnServer: shownOnServerHere)
                         }
                         save()
                     }
@@ -149,6 +149,15 @@ struct HomeCustomizeView: View {
             }
         }
         .padding(.horizontal, hInset)
+    }
+
+    /// The server's pick for Match server, minus libraries hidden in My Media here: their row
+    /// never renders, so switching to it would leave the type without a row. Reset clears the
+    /// layout, so it takes the plain pick.
+    private var shownOnServerHere: [String: Bool] {
+        var shown = shownOnServer
+        for id in shown.keys where layout.hidesLatestRow(libraryID: id) { shown[id] = false }
+        return shown
     }
 
     private func headerButton(
@@ -161,7 +170,7 @@ struct HomeCustomizeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(
-                    Capsule().fill(isFocused ? Color.Theme.focusFill : .white.opacity(0.05))
+                    Capsule().fill(isFocused ? Color.Theme.focusFill : Color.Theme.restFillFaint)
                 )
         }
     }

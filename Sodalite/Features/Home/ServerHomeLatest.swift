@@ -25,7 +25,9 @@ enum ServerHomeLatest {
         for library in libraries {
             guard let serverID = library.serverID ?? fallbackServerID,
                   let excluded = normalized[serverID] else { continue }
-            result[library.id] = !excluded.contains(key(library.id))
+            // Two servers can mint the same id for the same path (Sodalite#85), and the row then
+            // covers both, so it is on when either server shows it.
+            result[library.id] = (result[library.id] ?? false) || !excluded.contains(key(library.id))
         }
         return result
     }

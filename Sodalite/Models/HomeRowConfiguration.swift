@@ -374,10 +374,12 @@ extension HomeRowConfig {
     /// also for a single library. Otherwise a type with several libraries gets every row on, and a
     /// single library keeps the aggregated row: mixing a second library into one shelf is what hid
     /// a TMDB Trending library inside Latest Movies (Discord, 2026-10-16). Collection libraries
-    /// never follow the server, which shows no Latest row for them. Either way the rows stand where
-    /// the aggregated row stood.
+    /// never follow the server, which shows no Latest row for them, and a server that shows none
+    /// of a type's libraries does not count either, so a reset never leaves a type without a row.
+    /// The rows stand where the aggregated row stood.
     ///
-    /// `serverOnly` touches only the types the server answered for (the "Match server" button).
+    /// `serverOnly` is the "Match server" button: it touches only the types the server answered
+    /// for, and only their switches, so the order the user set stays.
     static func applyingDefaultLayout(
         _ configs: [HomeRowConfig],
         shownOnServer: [String: Bool] = [:],
@@ -396,7 +398,20 @@ extension HomeRowConfig {
                   types?.contains(libraryType) ?? true,
                   let aggregate = aggregatedLatestRow(for: libraryType) else { continue }
             let serverPick = serverPick(rows, libraryType: libraryType, shownOnServer: shownOnServer)
-            guard serverPick != nil || (!serverOnly && rows.count > 1) else { continue }
+            if serverOnly {
+                guard let serverPick else { continue }
+                for index in ordered.indices {
+                    if ordered[index].type == aggregate {
+                        ordered[index].isEnabled = false
+                    } else if ordered[index].type == .libraryLatest,
+                              ordered[index].collectionType == collectionType,
+                              let shown = ordered[index].libraryID.flatMap({ serverPick[$0] }) {
+                        ordered[index].isEnabled = shown
+                    }
+                }
+                continue
+            }
+            guard serverPick != nil || rows.count > 1 else { continue }
 
             let isTypeRow = { (config: HomeRowConfig) in
                 config.type == .libraryLatest && config.collectionType == collectionType
@@ -414,12 +429,18 @@ extension HomeRowConfig {
             ordered.insert(contentsOf: split, at: anchor + 1)
             changed = true
         }
+        if serverOnly {
+            // Switches only: hand back the input order with its sortOrders untouched.
+            let byID = Dictionary(ordered.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return configs.map { byID[$0.id] ?? $0 }
+        }
         guard changed else { return configs }
         for index in ordered.indices { ordered[index].sortOrder = index }
         return ordered
     }
 
-    /// The server's word on each row of one type, or nil when it did not give one for all of them.
+    /// The server's word on each row of one type, or nil when it did not give one for all of them
+    /// or shows none of them.
     private static func serverPick(
         _ rows: [HomeRowConfig], libraryType: LibraryType, shownOnServer: [String: Bool]
     ) -> [String: Bool]? {
@@ -429,7 +450,7 @@ extension HomeRowConfig {
             guard let id = row.libraryID, let shown = shownOnServer[id] else { return nil }
             pick[id] = shown
         }
-        return pick
+        return pick.values.contains(true) ? pick : nil
     }
 
     /// "Match server" in Customize: the server's own Home choice laid over a saved layout. Rows of
@@ -438,12 +459,9 @@ extension HomeRowConfig {
         applyingDefaultLayout(configs, shownOnServer: shownOnServer, serverOnly: true)
     }
 
-    /// Whether "Match server" has anything to go on: some movie or show row the server spoke for.
+    /// Whether "Match server" would change anything, so the button never shows to do nothing.
     static func canMatchServerHome(_ configs: [HomeRowConfig], shownOnServer: [String: Bool]) -> Bool {
-        configs.contains { config in
-            config.type == .libraryLatest && config.libraryType != .boxsets
-                && config.libraryID.flatMap { shownOnServer[$0] } != nil
-        }
+        matchingServerHome(configs, shownOnServer: shownOnServer) != configs
     }
 
     /// Reset static rows to default order/enabled state and keep the discovered `.libraryLatest` rows, laid out by `applyingDefaultLayout` exactly as a fresh install lays them out.

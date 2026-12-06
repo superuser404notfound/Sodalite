@@ -48,7 +48,7 @@ final class JellyfinAuthService: AuthBackend {
     /// /Users/Me, preferred over /Users/{id} because it needs no admin permission, resolves to whoever the token represents.
     func getCurrentUser(userID: String) async throws -> UserProfile {
         try await client.request(
-            endpoint: client.serverKind == .emby ? JellyfinEndpoint.userByID(userID: userID) : JellyfinEndpoint.currentUser,
+            endpoint: JellyfinEndpoint.signedInUser(userID: userID, kind: client.serverKind),
             responseType: JellyfinUserDTO.self
         ).toProfile()
     }

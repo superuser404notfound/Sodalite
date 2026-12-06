@@ -915,3 +915,9 @@ private struct QuickConnectAuthBody: Encodable, Sendable {
         case secret = "Secret"
     }
 }
+extension JellyfinEndpoint {
+    /// The signed-in user. Emby answers /Users/Me with 500, so there it is the user by id.
+    static func signedInUser(userID: String, kind: ServerKind) -> JellyfinEndpoint {
+        kind == .emby ? .userByID(userID: userID) : .currentUser
+    }
+}

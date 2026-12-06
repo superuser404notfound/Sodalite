@@ -155,6 +155,35 @@ struct HomeRowConfigTests {
         #expect(matched.first { $0.libraryID == "t1" }?.isEnabled == false)
         #expect(matched.first { $0.type == .favorites }?.isEnabled == saved[favorites].isEnabled)
         #expect(HomeRowConfig.matchingServerHome(matched, shownOnServer: shown) == matched)
+        // Nothing left to do, so the button goes away.
+        #expect(!HomeRowConfig.canMatchServerHome(matched, shownOnServer: shown))
+    }
+
+    /// Match server flips switches only; a row the user moved stays where it is.
+    @Test func matchServerKeepsTheOrderTheUserSet() {
+        let libraries = [library("m1", "Kids", "movies")]
+        var saved = HomeRowConfig.reconciled(stored: HomeRowConfig.defaultConfig(), libraries: libraries)
+        let kids = saved.firstIndex { $0.libraryID == "m1" }!
+        saved[kids].sortOrder = -1
+
+        let matched = HomeRowConfig.matchingServerHome(saved, shownOnServer: ["m1": true])
+
+        #expect(matched.map(\.id) == saved.map(\.id))
+        #expect(matched.map(\.sortOrder) == saved.map(\.sortOrder))
+        #expect(matched.first { $0.libraryID == "m1" }?.isEnabled == true)
+    }
+
+    /// A server that shows none of a type's libraries does not count: Reset keeps that type's
+    /// aggregated row instead of leaving Home without one.
+    @Test func aServerThatShowsNoneOfATypeLeavesTheAggregateOn() {
+        let libraries = [library("m1", "A", "movies")]
+        let shown = ["m1": false]
+        let fresh = HomeRowConfig.reconciled(
+            stored: HomeRowConfig.defaultConfig(), libraries: libraries,
+            shownOnServer: shown, isFreshInstall: true
+        )
+        #expect(fresh.first { $0.type == .latestMovies }?.isEnabled == true)
+        #expect(!HomeRowConfig.canMatchServerHome(fresh, shownOnServer: shown))
     }
 
     @Test func matchServerIsOfferedOnlyWithAWordFromTheServer() {
@@ -181,12 +210,27 @@ struct HomeRowConfigTests {
         #expect(shown == [a.id: false, b.id: true])
     }
 
+    /// Two Combine servers can mint one id for the same path; the row is on when either shows it.
+    @Test func aSharedLibraryIDIsShownWhenEitherServerShowsIt() {
+        var a = library("same", "A", "movies")
+        a.serverID = "s1"
+        var b = library("same", "B", "movies")
+        b.serverID = "s2"
+        let shown = ServerHomeLatest.shown(
+            [a, b], excludedByServer: ["s1": ["same"], "s2": []], fallbackServerID: "s1"
+        )
+        #expect(shown == ["same": true])
+    }
+
     @Test func theUserConfigurationDecodesTheExcludes() throws {
-        let json = #"{"Id":"u","Name":"n","ServerId":"s","Configuration":{"LatestItemsExcludes":["a","b"],"OrderedViews":[]}}"#
-        let user = try JSONDecoder().decode(JellyfinUserDTO.self, from: Data(json.utf8))
-        #expect(user.configuration?.latestItemsExcludes == ["a", "b"])
-        let sparse = try JSONDecoder().decode(JellyfinUserDTO.self, from: Data(#"{"Id":"u","Name":"n","ServerId":"s"}"#.utf8))
-        #expect(sparse.configuration == nil)
+        func decode(_ json: String) throws -> [String]? {
+            try JSONDecoder().decode(JellyfinUserConfigurationDTO.self, from: Data(json.utf8)).latestItemsExcludes
+        }
+        #expect(try decode(#"{"Id":"u","Configuration":{"LatestItemsExcludes":["a","b"],"OrderedViews":[]}}"#) == ["a", "b"])
+        #expect(try decode(#"{"Id":"u"}"#) == nil)
+        // A shape it does not expect costs the hint, never the decode.
+        #expect(try decode(#"{"Id":"u","Configuration":{"LatestItemsExcludes":[1,2]}}"#) == nil)
+        #expect(try decode(#"{"Id":"u","Configuration":"odd"}"#) == nil)
     }
 
     /// A saved layout that meets a second library gets the new row switched off, so nothing on an
