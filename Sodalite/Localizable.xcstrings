@@ -84513,6 +84513,328 @@
         }
       }
     },
+    "changelog.1_2_0.topShelfOverPage.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výběr titulu v Top Shelf, když měl Sodalite ještě otevřenou stránku (například playlist), znovu ukázal tuto stránku a titul se spustil až dalším stiskem Zpět. Nyní se stránka zavře a titul se otevře hned."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgte man en titel i Top Shelf, mens Sodalite stadig havde en side åben (fx en playliste), viste den siden igen, og titlen startede først ved næste tryk på Tilbage. Nu lukker siden, og titlen åbner med det samme."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer einen Titel im Top Shelf wählte, während in Sodalite noch eine Seite offen war (etwa eine Playlist), sah wieder diese Seite, und der Titel startete erst beim nächsten Druck auf Zurück. Jetzt schließt sich die Seite und der Titel öffnet sofort."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η επιλογή τίτλου στο Top Shelf ενώ το Sodalite είχε ακόμη ανοιχτή μια σελίδα (π.χ. μια λίστα αναπαραγωγής) έδειχνε ξανά αυτή τη σελίδα, και ο τίτλος ξεκινούσε μόνο με το επόμενο πάτημα του Πίσω. Τώρα η σελίδα κλείνει και ο τίτλος ανοίγει αμέσως."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picking a title on the Top Shelf while Sodalite still had a page open (a playlist, say) showed that page again, and the title only started on the next Back press. The page now closes and the title opens right away."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al elegir un título en el Top Shelf con una página aún abierta en Sodalite (por ejemplo, una lista de reproducción), volvía a aparecer esa página y el título solo empezaba al pulsar Atrás. Ahora la página se cierra y el título se abre al instante."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun Top Shelfistä valitsi nimikkeen Sodaliten sivun ollessa vielä auki (esimerkiksi soittolista), näkyviin tuli taas sama sivu ja nimike alkoi vasta seuraavalla Takaisin-painalluksella. Nyt sivu sulkeutuu ja nimike avautuu heti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un titre dans le Top Shelf alors qu'une page était encore ouverte dans Sodalite (une playlist, par exemple) réaffichait cette page, et le titre ne démarrait qu'au prochain appui sur Retour. La page se ferme désormais et le titre s'ouvre aussitôt."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odabir naslova na Top Shelfu dok je Sodalite još imao otvorenu stranicu (npr. popis za reprodukciju) ponovno je prikazivao tu stranicu, a naslov bi krenuo tek na sljedeći pritisak tipke Natrag. Sada se stranica zatvara i naslov se odmah otvara."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a Top Shelfen választottál címet, miközben a Sodalite-ban még nyitva volt egy oldal (például egy lejátszási lista), újra az az oldal jelent meg, és a cím csak a következő Vissza gombnyomásra indult. Most az oldal bezárul, és a cím azonnal megnyílik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegliendo un titolo dal Top Shelf mentre Sodalite aveva ancora una pagina aperta (ad esempio una playlist) ricompariva quella pagina, e il titolo partiva solo alla successiva pressione di Indietro. Ora la pagina si chiude e il titolo si apre subito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite でページ（プレイリストなど）を開いたまま Top Shelf でタイトルを選ぶと、そのページが再び表示され、次に戻るを押すまでタイトルが再生されませんでした。現在はページが閉じ、タイトルがすぐに開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite에 페이지(예: 재생 목록)가 열려 있는 상태에서 Top Shelf의 항목을 고르면 그 페이지가 다시 표시되고, 다음에 뒤로를 눌러야 항목이 재생되었습니다. 이제 페이지가 닫히고 항목이 바로 열립니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgte du en tittel i Top Shelf mens Sodalite fortsatt hadde en side åpen (for eksempel en spilleliste), ble den siden vist igjen, og tittelen startet først ved neste trykk på Tilbake. Nå lukkes siden og tittelen åpnes med en gang."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koos je een titel in de Top Shelf terwijl Sodalite nog een pagina open had (bijvoorbeeld een afspeellijst), dan verscheen die pagina weer en startte de titel pas bij de volgende druk op Terug. Nu sluit de pagina en opent de titel meteen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybranie tytułu w Top Shelf, gdy w Sodalite była jeszcze otwarta strona (na przykład playlista), pokazywało ponownie tę stronę, a tytuł startował dopiero po kolejnym naciśnięciu Wstecz. Teraz strona się zamyka, a tytuł otwiera się od razu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher um título no Top Shelf enquanto o Sodalite ainda tinha uma página aberta (uma playlist, por exemplo) mostrava essa página de novo, e o título só começava no próximo toque em Voltar. Agora a página fecha e o título abre na hora."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher um título no Top Shelf enquanto o Sodalite ainda tinha uma página aberta (uma playlist, por exemplo) voltava a mostrar essa página, e o título só começava ao premir novamente Voltar. Agora a página fecha e o título abre de imediato."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alegerea unui titlu din Top Shelf în timp ce Sodalite mai avea o pagină deschisă (de exemplu, o listă de redare) afișa din nou acea pagină, iar titlul pornea abia la următoarea apăsare pe Înapoi. Acum pagina se închide și titlul se deschide imediat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если выбрать фильм или серию в Top Shelf, пока в Sodalite была открыта страница (например, плейлист), снова показывалась эта страница, а воспроизведение начиналось только после следующего нажатия «Назад». Теперь страница закрывается, и выбранное открывается сразу."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výber titulu v Top Shelf, keď mal Sodalite ešte otvorenú stránku (napríklad playlist), znova ukázal túto stránku a titul sa spustil až ďalším stlačením Späť. Teraz sa stránka zavrie a titul sa otvorí hneď."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valde man en titel i Top Shelf medan Sodalite fortfarande hade en sida öppen (till exempel en spellista) visades den sidan igen, och titeln startade först vid nästa tryck på Tillbaka. Nu stängs sidan och titeln öppnas direkt."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite'ta bir sayfa (örneğin bir oynatma listesi) hâlâ açıkken Top Shelf'ten bir içerik seçmek o sayfayı yeniden gösteriyordu ve içerik ancak bir sonraki Geri basışında başlıyordu. Artık sayfa kapanıyor ve içerik hemen açılıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо вибрати фільм або серію в Top Shelf, поки в Sodalite була відкрита сторінка (наприклад, плейлист), знову показувалася ця сторінка, а відтворення починалося лише після наступного натискання «Назад». Тепер сторінка закривається, і вибране відкривається одразу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 中仍打开着某个页面（例如播放列表）时，从 Top Shelf 选择影片会再次显示该页面，直到再按一次返回才开始播放。现在页面会关闭，所选影片会立即打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodalite 中仍開啟著某個頁面（例如播放清單）時，從 Top Shelf 選擇影片會再次顯示該頁面，直到再按一次返回才開始播放。現在頁面會關閉，所選影片會立即開啟。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.topShelfOverPage.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf nad otevřenou stránkou"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf over en åben side"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf über einer offenen Seite"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf πάνω από ανοιχτή σελίδα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf over an open page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf sobre una página abierta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf avoimen sivun päällä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf par-dessus une page ouverte"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf preko otvorene stranice"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf egy nyitott oldal fölött"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf sopra una pagina aperta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いたページ上の Top Shelf"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열린 페이지 위의 Top Shelf"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf over en åpen side"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf boven een open pagina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf nad otwartą stroną"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf sobre uma página aberta"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf sobre uma página aberta"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf peste o pagină deschisă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf поверх открытой страницы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf nad otvorenou stránkou"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf över en öppen sida"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık bir sayfanın üzerinde Top Shelf"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Shelf поверх відкритої сторінки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在打开的页面上使用 Top Shelf"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在開啟的頁面上使用 Top Shelf"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.traditionalChinese.body" : {
       "extractionState" : "manual",
       "localizations" : {

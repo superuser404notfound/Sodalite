@@ -6,6 +6,19 @@ import AetherEngine
 /// Shared deep-link teardown for the UIKit player modal (SodaliteApp URL handler + AppRouter resolver). Used because the SwiftUI binding-only dismiss proved unreliable across the scene-foreground transition (a TopShelf resume from a paused player didn't always reach UIKit fast enough for the new cover to present on top).
 @MainActor
 enum PlayerModalDismisser {
+    /// True while anything is presented over the active scene's root, a detail cover included.
+    static var isModalPresented: Bool {
+        #if os(macOS)
+        false
+        #else
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState != .background }?
+            .windows.first { $0.isKeyWindow }?
+            .rootViewController?.presentedViewController != nil
+        #endif
+    }
+
     /// Walks the active scene's modal chain and dismisses PlayerHostController if presented (dismissing the direct presenter leaves other modal levels alone). Logged via EngineLog with `logPrefix` for TestFlight overlay confirmation.
     static func dismissActive(logPrefix: String) {
         #if os(macOS)
