@@ -25,7 +25,13 @@ final class DetailViewModel {
     /// Rating overrides keyed by episode ID, for the same reason; an inner nil is a cleared rating.
     var ratingOverrides: [String: Double?] = [:]
     var seasons: [MediaItem] = [] {
-        didSet { loadSelectedSeasonExtras() }
+        didSet {
+            loadSelectedSeasonExtras()
+            rebuildSeasonTabs()
+            // The first season's list can land before the seasons do, and only now does its tab
+            // know its number.
+            Task { [weak self] in await self?.loadSeerrEpisodesForSelection() }
+        }
     }
     var episodes: [MediaItem] = []
     /// Cache-miss episode fetch for the selected season in flight; drives the skeleton row instead of a blank ("grey then everything at once" slow-CDN symptom).
@@ -54,7 +60,12 @@ final class DetailViewModel {
         didSet { loadSelectedSeasonExtras() }
     }
     /// The show as Seerr (TMDB) knows it; nil without Seerr, a TMDB id or an answer.
-    private(set) var seerrTVDetail: SeerrTVDetail?
+    private(set) var seerrTVDetail: SeerrTVDetail? {
+        didSet { rebuildSeasonTabs() }
+    }
+    /// The TMDB id `seerrTVDetail` was read for. The page's own item can still be the Home snapshot
+    /// without provider ids when Seerr answers.
+    @ObservationIgnored private var seerrTMDBID: Int?
     /// The show's seasons as Seerr lists them.
     var seerrSeasons: [SeerrSeason] { seerrTVDetail?.seasons ?? [] }
     /// Seerr's episodes per season number, filled when a season is first shown.
@@ -99,9 +110,12 @@ final class DetailViewModel {
         selectedSeasonID.flatMap { id in seasons.first(where: { $0.id == id }) }
     }
 
-    /// The season bar: the library's seasons plus those only Seerr knows.
-    var seasonTabs: [SeasonTabEntry] {
-        SeerrSeasonSchedule.tabs(library: seasons, seerr: seerrSeasons)
+    /// The season bar: the library's seasons plus those only Seerr knows. Stored, because a
+    /// render reads it from half a dozen places.
+    private(set) var seasonTabs: [SeasonTabEntry] = []
+
+    private func rebuildSeasonTabs() {
+        seasonTabs = SeerrSeasonSchedule.tabs(library: seasons, seerr: seerrSeasons)
     }
 
     /// The tab on screen, library season or not.
@@ -226,6 +240,13 @@ final class DetailViewModel {
 
         // Similar items sit below the fold; fire without awaiting so they don't gate isLoading flipping false. Row appears progressively when the response lands.
         let snapshotTmdbID = item.tmdbID
+        // Seerr's seasons wait only for the detail (for its TMDB id), not for the similar row.
+        if itemType == .series {
+            Task { [weak self] in
+                let detail = await detailTask.value
+                await self?.loadSeerrSeasons(tmdbID: detail?.tmdbID ?? snapshotTmdbID)
+            }
+        }
         Task { [weak self] in
             guard let self else { return }
             // With "external content in suggestions" on, the server mixes guide programs and channel trailers
@@ -239,9 +260,6 @@ final class DetailViewModel {
             // carries no ProviderIds, and the TMDB id is read off the fetched detail rather than off
             // self.item so it cannot race the outer assignment.
             let detail = await detailTask.value
-            if itemType == .series {
-                Task { [weak self] in await self?.loadSeerrSeasons(tmdbID: detail?.tmdbID ?? snapshotTmdbID) }
-            }
             await self.loadCatalogSimilar(
                 tmdbID: detail?.tmdbID ?? snapshotTmdbID,
                 itemType: itemType,
@@ -371,13 +389,16 @@ final class DetailViewModel {
     private func loadSeerrSeasons(tmdbID: Int?) async {
         guard let seerrMediaService, let tmdbID,
               let detail = try? await seerrMediaService.tvDetail(tmdbID: tmdbID) else { return }
-        await MainActor.run { seerrTVDetail = detail }
+        await MainActor.run {
+            seerrTMDBID = tmdbID
+            seerrTVDetail = detail
+        }
         await loadSeerrEpisodesForSelection()
     }
 
     /// After a request: Seerr's season states moved, the seasons and episodes did not.
     func refreshSeerrDetail() async {
-        guard let seerrMediaService, let tmdbID = item.tmdbID,
+        guard let seerrMediaService, let tmdbID = seerrTMDBID,
               let detail = try? await seerrMediaService.tvDetail(tmdbID: tmdbID) else { return }
         await MainActor.run { seerrTVDetail = detail }
     }
@@ -398,7 +419,7 @@ final class DetailViewModel {
     /// Fetches Seerr's episodes for the season on screen once; a failure leaves no entry, so the
     /// next selection asks again.
     func loadSeerrEpisodesForSelection() async {
-        guard let seerrMediaService, let tmdbID = item.tmdbID, !seerrSeasons.isEmpty,
+        guard let seerrMediaService, let tmdbID = seerrTMDBID, !seerrSeasons.isEmpty,
               let number = selectedSeasonNumber,
               seerrSeasons.contains(where: { $0.seasonNumber == number }),
               seerrEpisodes[number] == nil, !seerrEpisodesInFlight.contains(number) else { return }
@@ -407,6 +428,8 @@ final class DetailViewModel {
         await MainActor.run {
             seerrEpisodesInFlight.remove(number)
             if let season { seerrEpisodes[number] = season.episodes ?? [] }
+            // A Seerr-only season shows its skeleton until this answer, whoever asked for it.
+            if isAnnouncedSeasonSelected, selectedSeasonNumber == number { isLoadingEpisodes = false }
         }
     }
 
@@ -422,7 +445,11 @@ final class DetailViewModel {
         episodes = []
         isLoadingEpisodes = seerrEpisodes[tab.announcedSeasonNumber ?? -1] == nil
         await loadSeerrEpisodesForSelection()
-        if selectedSeasonID == tab.id { isLoadingEpisodes = false }
+        // A fetch of this season already in flight clears the skeleton when it lands.
+        if selectedSeasonID == tab.id, let number = tab.announcedSeasonNumber,
+           !seerrEpisodesInFlight.contains(number) {
+            isLoadingEpisodes = false
+        }
     }
 
     /// The library episodes Play falls back on while a Seerr-only season is on screen, so the

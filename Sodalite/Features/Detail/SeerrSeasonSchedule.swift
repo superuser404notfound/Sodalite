@@ -12,10 +12,6 @@ struct SeasonTabEntry: Identifiable, Equatable {
     var isAnnounced: Bool { announcedSeasonNumber != nil }
 
     static func announcedID(seasonNumber: Int) -> String { "seerr-season:\(seasonNumber)" }
-
-    static func == (lhs: SeasonTabEntry, rhs: SeasonTabEntry) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.announcedSeasonNumber == rhs.announcedSeasonNumber
-    }
 }
 
 /// What Seerr (TMDB) knows about a show beyond what the library holds: seasons the library has
@@ -70,19 +66,15 @@ enum SeerrSeasonSchedule {
     ) -> [SeerrEpisode] {
         let sorted = seerr.sorted { $0.episodeNumber < $1.episodeNumber }
         guard !isAnnouncedSeason else { return sorted }
-        let held = Set(library.flatMap(heldNumbers))
+        // A double episode file (E01-E02) reaches the Domain with its first number only; the second
+        // stays out by the date filter, since it has aired.
+        let held = Set(library.compactMap(\.indexNumber))
         return sorted.filter { episode in
             guard !held.contains(episode.episodeNumber) else { return false }
             guard let day = DateComponents(calendarDayOf: episode.airDate) else { return true }
             guard let days = HomeUpcoming.daysUntil(day: day, now: now, calendar: calendar) else { return true }
             return days >= 0
         }
-    }
-
-    /// A double episode file (E01-E02) holds both numbers. Only the first reaches the Domain, so
-    /// the second stays out by the date filter alone, which is enough: it has aired.
-    private static func heldNumbers(_ episode: MediaItem) -> [Int] {
-        episode.indexNumber.map { [$0] } ?? []
     }
 
     /// A Seerr episode as a card the row can draw. Virtual, so nothing plays it; the id is

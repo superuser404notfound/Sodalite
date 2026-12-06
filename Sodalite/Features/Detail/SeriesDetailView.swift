@@ -18,8 +18,10 @@ struct SeriesDetailView: View {
     @State private var navigateToItem: MediaItem?
     @State private var navigateToPerson: PersonRoute?
     @State private var navigateToSeerrRequest: SeerrMedia?
-    /// The request panel's state, kept for the page so its Sonarr options load once.
+    /// The request panel's state. A fresh draft per opening, so a submitted selection never comes
+    /// back ticked; the Sonarr options are kept for the page so they load once.
     @State private var seerrRequestDraft: SeerrRequestDraft?
+    @State private var seerrRequestOptions: (tmdbID: Int, options: SeerrRequestOptions)?
     @State private var showSeerrRequestSheet = false
     @State private var backdropURL: URL?
     @State private var tallBackdropURL: URL?
@@ -1756,20 +1758,24 @@ struct SeriesDetailView: View {
     /// episode card names its season: that season alone starts ticked when it is worth asking for,
     /// otherwise the panel's own choice stands.
     private func openSeerrRequest(tmdbID: Int, season: Int?, vm: DetailViewModel) {
-        let draft: SeerrRequestDraft
-        if let existing = seerrRequestDraft, existing.tmdbID == tmdbID {
-            draft = existing
-        } else {
-            draft = SeerrRequestDraft(mediaType: .tv, tmdbID: tmdbID)
-            seerrRequestDraft = draft
-            Task {
-                await draft.options.load(service: dependencies.seerrServiceConfigService, mediaType: .tv)
-            }
-        }
         let seasons = vm.requestableSeerrSeasons
-        if !seasons.isEmpty {
-            draft.seed(seasons: seasons, status: { vm.seerrSeasonStatus($0) })
+        // Without Seerr's season list here (the Catalog tab hidden, or Seerr not answered yet) the
+        // panel would open with nothing to tick; the catalog page loads its own.
+        guard !seasons.isEmpty else {
+            navigateToSeerrRequest = .stub(tmdbID: tmdbID, mediaType: .tv)
+            return
         }
+        let options: SeerrRequestOptions
+        if let kept = seerrRequestOptions, kept.tmdbID == tmdbID {
+            options = kept.options
+        } else {
+            options = SeerrRequestOptions()
+            seerrRequestOptions = (tmdbID, options)
+            Task { await options.load(service: dependencies.seerrServiceConfigService, mediaType: .tv) }
+        }
+        let draft = SeerrRequestDraft(mediaType: .tv, tmdbID: tmdbID, options: options)
+        seerrRequestDraft = draft
+        draft.seed(seasons: seasons, status: { vm.seerrSeasonStatus($0) })
         if let season, SeerrRequestDraft.isWorthRequesting(vm.seerrSeasonStatus(season)),
            seasons.contains(where: { $0.seasonNumber == season }) {
             draft.clearSelection()
