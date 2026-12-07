@@ -208,6 +208,7 @@ struct PlayerOverlayView: View {
                     liveRoute: viewModel.liveRoute,
                     liveStreamID: viewModel.activeLiveTuner?.rawValue,
                     playMethod: viewModel.activePlayMethod,
+                    isOnPlexRelay: viewModel.playsOverPlexRelay,
                     onClose: { viewModel.showStatsOverlay = false }
                 )
             }

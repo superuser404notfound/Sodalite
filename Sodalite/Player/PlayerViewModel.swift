@@ -720,6 +720,13 @@ final class PlayerViewModel {
     /// a Combine secondary was rebuilt. Held for the session, so a server that leaves Combine
     /// mid-session keeps its pictures. nil for a test double.
     let mediaBackend: (any MediaBackend)?
+    /// Stats for Nerds names Plex's relay, but only for a session that runs on the live connection,
+    /// the one the route pass measured; a Combine secondary has its own route.
+    var playsOverPlexRelay: Bool {
+        let container = DependencyContainer.shared
+        guard container.isOnPlexRelay, let mediaBackend else { return false }
+        return mediaBackend.connection === container.liveConnection
+    }
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
     let itemService: ItemsBackend?

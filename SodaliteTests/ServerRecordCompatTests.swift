@@ -34,6 +34,29 @@ struct ServerRecordCompatTests {
         #expect(back == server)
     }
 
+    /// The Plex fields (`plexConnections`, `owned`, `sourceTitle`) are left out while nil, so a
+    /// Jellyfin, Emby or Silo record is exactly what the builds before Plex wrote.
+    @Test func jellyfinAndSiloRecordBytesUnchanged() throws {
+        let jellyfin = JellyfinServer(
+            id: "a", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"),
+            externalURL: URL(string: "https://jf.example.org"), version: "10.11.2", kind: .emby)
+        let silo = JellyfinServer(
+            id: "b", name: "Silo", internalURL: nil, externalURL: URL(string: "https://silo.example.org"),
+            version: "f87aae6a", backend: .silo)
+        let expected = [
+            #"{"id":"a","name":"Home","internalURL":"http:\/\/10.0.0.2:8096","externalURL":"https:\/\/jf.example.org","url":"http:\/\/10.0.0.2:8096","version":"10.11.2","kind":"emby"}"#,
+            #"{"id":"b","name":"Silo","externalURL":"https:\/\/silo.example.org","url":"https:\/\/silo.example.org","version":"f87aae6a","kind":"jellyfin","backend":"silo"}"#,
+        ]
+        for (server, json) in zip([jellyfin, silo], expected) {
+            let written = try JSONSerialization.jsonObject(with: JSONEncoder().encode(server)) as? NSDictionary
+            let old = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary
+            #expect(written == old)
+            let back = try JSONDecoder().decode(JellyfinServer.self, from: Data(json.utf8))
+            #expect(back == server)
+            #expect(back.plexConnections == nil && back.owned == nil && back.sourceTitle == nil)
+        }
+    }
+
     @Test func unknownServerKindDecodesAsJellyfin() throws {
         #expect(try JSONDecoder().decode(ServerKind.self, from: Data(#""plex""#.utf8)) == .jellyfin)
         #expect(try JSONDecoder().decode(ServerKind.self, from: Data(#""emby""#.utf8)) == .emby)

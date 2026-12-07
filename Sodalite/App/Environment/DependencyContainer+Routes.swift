@@ -240,10 +240,8 @@ extension DependencyContainer {
         let optimistic = preferredURL(for: server)
         // Not once the gate settled: a late probe must not rewind a proved address.
         if !(gate?.isSettled ?? false) { connection.baseURL = optimistic }
-        guard let resolved = await ServerRouteResolver.resolve(
-            internalURL: server.internalURL,
-            externalURL: server.externalURL,
-            lastKnown: serverRouteStore.lastRoute(serverID: server.id),
+        guard let resolved = await resolveRoute(
+            for: server,
             probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
@@ -287,9 +285,10 @@ extension DependencyContainer {
     private func resolveJellyfinRoute(generation: UInt64) async {
         let gate = liveConnection.routeGate
         let epoch = gate?.epoch ?? 0
-        guard let server = activeServer else {
+        guard var server = activeServer else {
             activeJellyfinRoute = nil
             isOnVerifiedHomeNetwork = false
+            isOnPlexRelay = false
             // Nothing to be reachable or not: a signed-out session must not keep the last server's
             // verdict standing behind the login screen.
             appState?.serverReachability = .unknown
@@ -297,12 +296,19 @@ extension DependencyContainer {
             return
         }
         let probe = verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
-        guard let resolved = await ServerRouteResolver.resolve(
-            internalURL: server.internalURL,
-            externalURL: server.externalURL,
-            lastKnown: serverRouteStore.lastRoute(serverID: server.id),
-            probe: probe
-        ) else {
+        var resolution = await resolveRoute(for: server, probe: probe)
+        // Plex: none of the stored connections answered, so plex.tv may know newer ones (a new
+        // public address, a relay). Asked once per pass.
+        if server.backend == .plex, resolution?.isReachable != true, let refresh = plexConnectionRefresh {
+            let fresh = await refresh(server)
+            guard isCurrentRoutePass(generation) else { return }
+            if let fresh, !fresh.isEmpty, fresh != server.plexConnections {
+                let stored = listKnownServers().first { $0.id == server.id } ?? server
+                server = storePlexRecord(stored.withPlexConnections(fresh))
+                resolution = await resolveRoute(for: server, probe: probe)
+            }
+        }
+        guard let resolved = resolution else {
             gate?.settle(epoch: epoch)
             return
         }
@@ -319,6 +325,8 @@ extension DependencyContainer {
         }
         publishReachability(url: resolved.url, isReachable: isReachable, server: server)
         isOnVerifiedHomeNetwork = resolved.route == .internal && isReachable
+        isOnPlexRelay = server.backend == .plex && PlexRoutePlanner.isRelay(resolved.url, in: server.plexConnections ?? [])
+        if isReachable, server.backend == .plex { notePlexWinner(resolved, serverID: server.id) }
 
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
         activeJellyfinRoute = resolved.route
@@ -389,7 +397,9 @@ extension DependencyContainer {
         let verdict = ServerReachability.classify(
             probedURL: url,
             answered: isReachable,
-            hasAlternateSlot: server.internalURL != nil && server.externalURL != nil,
+            hasAlternateSlot: server.backend == .plex
+                ? server.routeCandidates.count > 1
+                : server.internalURL != nil && server.externalURL != nil,
             pathIsSatisfied: reading?.isSatisfied,
             isAttachedToALocalNetwork: reading?.isAttachedToALocalNetwork,
             isOnAForeignLocalNetwork: !isReachable && isLANAddress && ServerHomeNetworks.isForeign(
@@ -516,6 +526,47 @@ extension DependencyContainer {
             LogTap.shared.note("[network] recheck watch stopped")
             self?.reachabilityWatchTask = nil
         }
+    }
+
+    /// One route resolve for `server`: Plex's ranked connection list, the two slots for every other
+    /// backend (unchanged).
+    func resolveRoute(
+        for server: JellyfinServer, probe: @escaping @Sendable (URL) async -> Bool
+    ) async -> ServerRouteResolver.Resolved? {
+        let lastRoute = serverRouteStore.lastRoute(serverID: server.id)
+        guard server.backend == .plex else {
+            return await ServerRouteResolver.resolve(
+                internalURL: server.internalURL, externalURL: server.externalURL, lastKnown: lastRoute, probe: probe)
+        }
+        return await ServerRouteResolver.resolve(
+            candidates: server.routeCandidates,
+            lastKnown: lastRoute.flatMap(server.url(for:)),
+            probe: probe,
+            route: { server.plexRoute(for: $0) })
+    }
+
+    /// A Plex record's slots follow the last local and remote connection that won, so everything
+    /// that reads `internalURL` / `externalURL` (the launch's first guess, the server row) names an
+    /// address that worked. Device-local: another device's network says nothing about this one, so
+    /// this does not mark the record for iCloud.
+    func notePlexWinner(_ resolved: ServerRouteResolver.Resolved, serverID: String) {
+        // The stored record, not the pass's copy: an iCloud apply may have landed meanwhile.
+        guard let server = listKnownServers().first(where: { $0.id == serverID }), server.backend == .plex
+        else { return }
+        let updated = resolved.route == .internal
+            ? server.withPlexRoute(local: resolved.url, remote: nil)
+            : server.withPlexRoute(local: nil, remote: resolved.url)
+        guard updated != server else { return }
+        storePlexRecord(updated)
+    }
+
+    /// Writes a Plex record in place, and into AppState when it is the active one, so a later
+    /// `addServer` from AppState's copy does not write the old one back (Sodalite#45).
+    @discardableResult
+    func storePlexRecord(_ server: JellyfinServer) -> JellyfinServer {
+        try? updateKnownServer(server)
+        appState?.updateActiveServer(server)
+        return server
     }
 
     /// Jellyfin and Seerr ids live in the same store; prefix avoids collisions.

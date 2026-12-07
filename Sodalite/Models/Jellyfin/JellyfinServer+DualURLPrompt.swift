@@ -31,7 +31,10 @@ extension JellyfinServer {
             externalURL: externalURL ?? previous.externalURL,
             version: version,
             kind: kind,
-            backend: backend
+            backend: backend,
+            plexConnections: plexConnections ?? previous.plexConnections,
+            owned: owned ?? previous.owned,
+            sourceTitle: sourceTitle ?? previous.sourceTitle
         )
     }
 }

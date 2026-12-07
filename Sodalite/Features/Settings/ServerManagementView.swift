@@ -289,6 +289,12 @@ private struct ServerManagementRow: View {
                 }
                 #endif
                 address
+                // Plex's relay caps at about 2 Mbit/s, which explains a stalling stream at once.
+                if isActive, dependencies.isOnPlexRelay {
+                    Text("plex.relay.limitedBandwidth", bundle: .main)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text("multiServer.row.userCount \(userCount)", bundle: .main)
                     .font(.caption)
                     .foregroundStyle(.tertiary)

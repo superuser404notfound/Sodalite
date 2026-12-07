@@ -17,6 +17,14 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// Which backend talks to it. Stored under `backend` only when it is not Jellyfin, so a Jellyfin
     /// or Emby record keeps the exact shape older builds read; absent reads as Jellyfin.
     let backend: BackendKind
+    /// Plex only, nil everywhere else and left out of the JSON while nil, so a Jellyfin, Emby or
+    /// Silo record keeps the bytes older builds wrote. Every way plex.tv listed to reach the server;
+    /// `internalURL` / `externalURL` hold the last local and remote one that won a route pass.
+    let plexConnections: [PlexConnection]?
+    /// Plex only: whether the signed-in plex.tv account owns the server, and for a shared one the
+    /// owner's name ("Shared by Anna").
+    let owned: Bool?
+    let sourceTitle: String?
 
     /// Primary URL for display and single-URL call sites; live routing goes
     /// through ServerRouteResolver instead.
@@ -24,7 +32,8 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
 
     init(
         id: String, name: String, internalURL: URL?, externalURL: URL?, version: String? = nil,
-        kind: ServerKind = .jellyfin, backend: BackendKind? = nil
+        kind: ServerKind = .jellyfin, backend: BackendKind? = nil,
+        plexConnections: [PlexConnection]? = nil, owned: Bool? = nil, sourceTitle: String? = nil
     ) {
         precondition(internalURL != nil || externalURL != nil, "server needs at least one URL")
         self.id = id
@@ -34,6 +43,24 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.version = version
         self.kind = kind
         self.backend = backend ?? kind.backend
+        self.plexConnections = plexConnections
+        self.owned = owned
+        self.sourceTitle = sourceTitle
+    }
+
+    /// A Plex server from plex.tv's `resources`. Nil for a server plex.tv lists without a single
+    /// connection we would try, since a record needs an address. The slots start on the best local
+    /// and the best remote candidate; the route pass moves them to whatever wins.
+    init?(plexResource resource: PlexResource) {
+        let connections = resource.connections.map(PlexConnection.init)
+        let candidates = PlexRoutePlanner.candidates(connections)
+        let local = candidates.first { PlexRoutePlanner.isLocal($0, in: connections) }
+        let remote = candidates.first { !PlexRoutePlanner.isLocal($0, in: connections) }
+        guard local != nil || remote != nil else { return nil }
+        self.init(
+            id: resource.clientIdentifier, name: resource.name, internalURL: local, externalURL: remote,
+            version: resource.productVersion, kind: .jellyfin, backend: .plex,
+            plexConnections: connections, owned: resource.owned, sourceTitle: resource.sourceTitle)
     }
 
     /// Legacy convenience: classifies the single address into the matching slot.
@@ -51,7 +78,51 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// backend, and both read back as Jellyfin.
     func with(kind: ServerKind, backend: BackendKind? = nil) -> JellyfinServer {
         JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version,
-                       kind: kind, backend: backend ?? self.backend)
+                       kind: kind, backend: backend ?? self.backend,
+                       plexConnections: plexConnections, owned: owned, sourceTitle: sourceTitle)
+    }
+
+    /// A copy with other URL slots, everything else kept.
+    func with(internalURL: URL?, externalURL: URL?) -> JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL,
+                       version: version, kind: kind, backend: backend,
+                       plexConnections: plexConnections, owned: owned, sourceTitle: sourceTitle)
+    }
+
+    /// A copy whose slots hold the last local and remote connection that won; nil keeps a slot.
+    func withPlexRoute(local: URL?, remote: URL?) -> JellyfinServer {
+        with(internalURL: local ?? internalURL, externalURL: remote ?? externalURL)
+    }
+
+    /// A copy with a fresh connection list from plex.tv.
+    func withPlexConnections(_ connections: [PlexConnection]?) -> JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version,
+                       kind: kind, backend: backend,
+                       plexConnections: connections, owned: owned, sourceTitle: sourceTitle)
+    }
+
+    func withPlexOwnership(owned: Bool?, sourceTitle: String?) -> JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: internalURL, externalURL: externalURL, version: version,
+                       kind: kind, backend: backend,
+                       plexConnections: plexConnections, owned: owned, sourceTitle: sourceTitle)
+    }
+
+    /// Whether a Plex candidate reaches the server on its own network.
+    func plexRoute(for url: URL) -> ServerRoute {
+        if let plexConnections, !plexConnections.isEmpty, PlexRoutePlanner.candidates(plexConnections).contains(url) {
+            return PlexRoutePlanner.isLocal(url, in: plexConnections) ? .internal : .external
+        }
+        return url == internalURL ? .internal : .external
+    }
+
+    /// The addresses the route pass tries, best first: the ranked connection list for Plex, and for
+    /// a Plex record that lost its list (an older build re-saved it) the two slots.
+    var routeCandidates: [URL] {
+        if let plexConnections, !plexConnections.isEmpty {
+            let ranked = PlexRoutePlanner.candidates(plexConnections)
+            if !ranked.isEmpty { return ranked }
+        }
+        return [internalURL, externalURL].compactMap { $0 }
     }
 
     func url(for route: ServerRoute) -> URL? {
@@ -68,7 +139,7 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, url, internalURL, externalURL, version, kind, backend
+        case id, name, url, internalURL, externalURL, version, kind, backend, plexConnections, owned, sourceTitle
     }
 
     init(from decoder: Decoder) throws {
@@ -88,6 +159,16 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
             let legacy = try container.decode(URL.self, forKey: .url)
             self.init(id: id, name: name, url: legacy, version: version, kind: kind, backend: backend)
         }
+        // Read leniently: a connection this build cannot read drops itself, never the server list.
+        let connections = container.lossyList(PlexConnection.self, forKey: .plexConnections)
+        let owned = container.lenient(Bool.self, forKey: .owned)
+        let sourceTitle = container.lenient(String.self, forKey: .sourceTitle)
+        if connections != nil || owned != nil || sourceTitle != nil {
+            self = JellyfinServer(
+                id: self.id, name: self.name, internalURL: self.internalURL, externalURL: self.externalURL,
+                version: self.version, kind: self.kind, backend: self.backend,
+                plexConnections: connections, owned: owned, sourceTitle: sourceTitle)
+        }
     }
 
     func encode(to encoder: Encoder) throws {
@@ -100,6 +181,9 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
         try container.encodeIfPresent(version, forKey: .version)
         try container.encode(kind, forKey: .kind)
         if backend != .jellyfin { try container.encode(backend, forKey: .backend) }
+        try container.encodeIfPresent(plexConnections, forKey: .plexConnections)
+        try container.encodeIfPresent(owned, forKey: .owned)
+        try container.encodeIfPresent(sourceTitle, forKey: .sourceTitle)
     }
 }
 

@@ -51,10 +51,8 @@ extension DependencyContainer {
         guard let server = session.server else { return }
         let gate = session.connection.routeGate
         let epoch = gate?.epoch ?? 0
-        guard let resolved = await ServerRouteResolver.resolve(
-            internalURL: server.internalURL,
-            externalURL: server.externalURL,
-            lastKnown: serverRouteStore.lastRoute(serverID: server.id),
+        guard let resolved = await resolveRoute(
+            for: server,
             probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
@@ -62,6 +60,7 @@ extension DependencyContainer {
         }
         guard isCurrentRoutePass(generation) else { return }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
+        if resolved.isReachable, server.backend == .plex { notePlexWinner(resolved, serverID: server.id) }
         sessionRegistry.updateRoute(resolved.url, for: session)
         await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }

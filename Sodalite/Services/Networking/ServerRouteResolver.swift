@@ -58,6 +58,48 @@ enum ServerRouteResolver {
         }
     }
 
+    /// A ranked list instead of two slots (Plex, whose server lists every way to reach it).
+    ///
+    /// Every candidate is probed at once, and the best-ranked one that answered wins, not the fastest:
+    /// a relay that answers first must not beat the LAN. The pass returns as soon as every candidate
+    /// ranked above an answered one has failed; the rest are cancelled. When nothing answers it falls
+    /// back to `lastKnown` (or the first candidate), unreachable, like the two-slot resolve.
+    ///
+    /// `route` says which candidates count as internal; by default the same host rule the slots use.
+    static func resolve(
+        candidates: [URL],
+        lastKnown: URL?,
+        probe: @escaping @Sendable (URL) async -> Bool,
+        route: (URL) -> ServerRoute = { ServerURLClassifier.isInternal($0) ? .internal : .external }
+    ) async -> Resolved? {
+        var unique: [URL] = []
+        for url in candidates where !unique.contains(url) { unique.append(url) }
+        guard let first = unique.first else { return nil }
+        let winner: URL? = await withTaskGroup(of: (Int, Bool).self) { group in
+            for (rank, url) in unique.enumerated() {
+                group.addTask { (rank, await probe(url)) }
+            }
+            var answers = [Bool?](repeating: nil, count: unique.count)
+            while let (rank, answered) = await group.next() {
+                answers[rank] = answered
+                // The best rank still open decides: an answer below it has to wait for it.
+                for (index, answer) in answers.enumerated() {
+                    guard let answer else { break }
+                    if answer {
+                        group.cancelAll()
+                        return unique[index]
+                    }
+                }
+            }
+            return nil
+        }
+        if let winner {
+            return Resolved(url: winner, route: route(winner), isReachable: true)
+        }
+        let fallback = lastKnown.flatMap { unique.contains($0) ? $0 : nil } ?? first
+        return Resolved(url: fallback, route: route(fallback), isReachable: false)
+    }
+
     /// The slots a Seerr route may choose between.
     ///
     /// Seerr has no endpoint that names one installation (`api/v1/status` reports a version), so an

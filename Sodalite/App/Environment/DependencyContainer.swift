@@ -209,6 +209,13 @@ final class DependencyContainer {
     /// cancelling it (audit review R-ROUTE-21).
     var routePassesRunning = 0
     var activeJellyfinRoute: ServerRoute?
+    /// The active Plex server is reached through Plex's relay, which caps at about 2 Mbit/s. The
+    /// server row in Settings and Stats for Nerds say so.
+    var isOnPlexRelay = false
+    /// Asks plex.tv for a Plex server's current connections, for a route pass in which none of the
+    /// stored ones answered. Nil answers nothing new. Wired once plex.tv accounts are stored
+    /// (`PlexAccountClient.servers` with the active profile's account token); a seam for tests.
+    var plexConnectionRefresh: (@MainActor (JellyfinServer) async -> [PlexConnection]?)?
     /// Jellyfin's internal address answered its identity probe in the last resolve, which is what
     /// lets Seerr use its own internal address (`ServerRouteResolver.seerrSlots`).
     var isOnVerifiedHomeNetwork = false
@@ -724,7 +731,7 @@ final class DependencyContainer {
     }
 
     /// In-place update preserving list order (unlike addServer) so a background version refresh doesn't reshuffle the picker. No-op if id unknown.
-    private func updateKnownServer(_ server: JellyfinServer) throws {
+    func updateKnownServer(_ server: JellyfinServer) throws {
         var servers = listKnownServers()
         guard let idx = servers.firstIndex(where: { $0.id == server.id }) else { return }
         servers[idx] = server
@@ -740,15 +747,7 @@ final class DependencyContainer {
         var servers = listKnownServers()
         guard let idx = servers.firstIndex(where: { $0.id == serverID }) else { return }
         let current = servers[idx]
-        let updated = JellyfinServer(
-            id: current.id,
-            name: current.name,
-            internalURL: internalURL,
-            externalURL: externalURL,
-            version: current.version,
-            kind: current.kind,
-            backend: current.backend
-        )
+        let updated = current.with(internalURL: internalURL, externalURL: externalURL)
         servers[idx] = updated
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
@@ -784,7 +783,10 @@ final class DependencyContainer {
             externalURL: server.externalURL,
             version: info.version,
             kind: info.kind,
-            backend: server.backend
+            backend: server.backend,
+            plexConnections: server.plexConnections,
+            owned: server.owned,
+            sourceTitle: server.sourceTitle
         )
         try? updateKnownServer(updated)
         // A server stored before Emby support carries no kind; the first answer that names one wins.
