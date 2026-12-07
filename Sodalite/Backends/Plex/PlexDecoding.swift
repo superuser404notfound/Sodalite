@@ -13,12 +13,17 @@ nonisolated struct PlexContainer<Content: Decodable & Sendable>: Decodable, Send
 nonisolated extension KeyedDecodingContainer {
     func lenientInt(forKey key: Key) -> Int? {
         if let value = try? decodeIfPresent(Int.self, forKey: key) { return value }
-        if let value = try? decodeIfPresent(Double.self, forKey: key), value.isFinite { return Int(value) }
+        if let value = try? decodeIfPresent(Double.self, forKey: key) { return Self.int(from: value) }
         if let text = try? decodeIfPresent(String.self, forKey: key) {
-            return Int(text.trimmingCharacters(in: .whitespaces))
-                ?? Double(text).flatMap { $0.isFinite ? Int($0) : nil }
+            let trimmed = text.trimmingCharacters(in: .whitespaces)
+            return Int(trimmed) ?? Double(trimmed).flatMap(Self.int(from:))
         }
         return nil
+    }
+
+    /// nil for NaN, infinity and anything outside Int's range, where `Int(_:)` would trap.
+    private static func int(from value: Double) -> Int? {
+        Int(exactly: value.rounded(.towardZero))
     }
 
     func lenientBool(forKey key: Key) -> Bool? {

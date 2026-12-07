@@ -572,7 +572,8 @@ final class DependencyContainer {
     /// kind of backend rebuilds `liveBackend`, and the active session with it, on the one live gate.
     /// The gate is reset before the address moves, as in `BackendFactory.make` (audit NET-201).
     func pointLive(at server: JellyfinServer, url: URL?, token: String?) {
-        let keepsPerServerState = server.backend == .silo
+        // Silo and Plex backends hold per-server state (server id, cached account), Jellyfin's does not.
+        let keepsPerServerState = server.backend != .jellyfin
         if server.backend != liveBackendKind || (keepsPerServerState && server.id != liveBackendServerID) {
             let previous = liveConnection
             // A fresh backend aimed at another server gets no token that was not that server's: a

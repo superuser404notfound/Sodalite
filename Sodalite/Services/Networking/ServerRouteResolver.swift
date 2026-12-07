@@ -142,7 +142,7 @@ enum ServerProbe {
 
     /// Readiness alone, for a caller that already knows who is there (the player's outage watch).
     static func ready(_ base: URL, backend: BackendKind) async -> Bool {
-        readinessFailure(await liveFetch(base.appending(path: readinessPath(for: backend)), timeout), backend: backend) == nil
+        readinessFailure(await liveFetch(for: backend)(base.appending(path: readinessPath(for: backend)), timeout), backend: backend) == nil
     }
 
     /// What one address said about itself, in two halves that answer different questions.
@@ -173,7 +173,18 @@ enum ServerProbe {
     /// One GET with a cap. A seam so the requests each backend sends can be pinned without a network.
     typealias Fetch = @Sendable (URL, TimeInterval) async -> ProbeOutcome
 
-    static let liveFetch: Fetch = { await outcome(at: $0, timeout: $1) }
+    /// The real network fetch. The backend only decides the request's headers (`probeRequest`).
+    static func liveFetch(for backend: BackendKind) -> Fetch {
+        { await outcome(at: $0, timeout: $1, backend: backend) }
+    }
+
+    /// A Plex server answers its identity as XML unless asked for JSON; the other backends' probes
+    /// stay exactly as they were.
+    static func probeRequest(_ url: URL, backend: BackendKind) -> URLRequest {
+        var request = URLRequest(url: url)
+        if backend == .plex { request.setValue("application/json", forHTTPHeaderField: "Accept") }
+        return request
+    }
 
     /// Readiness plus identity, for a probe whose winner becomes the session's address.
     ///
@@ -184,15 +195,20 @@ enum ServerProbe {
     /// belongs to. A server stored without an id (discovery tolerates one) has nothing to compare
     /// against.
     static func answer(
-        _ base: URL, backend: BackendKind, expectedServerID: String, fetch: Fetch = liveFetch
+        _ base: URL, backend: BackendKind, expectedServerID: String, fetch: Fetch? = nil
     ) async -> Answer {
+        let fetch = fetch ?? liveFetch(for: backend)
         let readinessPath = readinessPath(for: backend)
+        let identityPath = identityPath(for: backend)
         async let ready = fetch(base.appending(path: readinessPath), timeout)
         var identity = Identity.matches
         var failure: String?
         if !expectedServerID.isEmpty {
-            let judged = judge(await fetch(base.appending(path: identityPath(for: backend)), timeout),
-                               backend: backend, expectedServerID: expectedServerID)
+            // Plex answers both questions from one route, so one request serves both.
+            let identityOutcome = readinessPath == identityPath
+                ? await ready
+                : await fetch(base.appending(path: identityPath), timeout)
+            let judged = judge(identityOutcome, backend: backend, expectedServerID: expectedServerID)
             identity = judged.0
             failure = judged.1
         }
@@ -206,9 +222,10 @@ enum ServerProbe {
     /// The identity half alone, with `timeout` instead of the route probe's two second cap.
     static func identity(
         _ base: URL, backend: BackendKind, expectedServerID: String,
-        timeout: TimeInterval = identityPatience, fetch: Fetch = liveFetch
+        timeout: TimeInterval = identityPatience, fetch: Fetch? = nil
     ) async -> Identity {
         guard !expectedServerID.isEmpty else { return .matches }
+        let fetch = fetch ?? liveFetch(for: backend)
         let judged = judge(
             await fetch(base.appending(path: identityPath(for: backend)), timeout),
             backend: backend, expectedServerID: expectedServerID)
@@ -324,7 +341,7 @@ enum ServerProbe {
         case failed(String)
     }
 
-    private static func outcome(at url: URL, timeout: TimeInterval = timeout) async -> ProbeOutcome {
+    private static func outcome(at url: URL, timeout: TimeInterval = timeout, backend: BackendKind = .jellyfin) async -> ProbeOutcome {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = timeout
@@ -333,13 +350,7 @@ enum ServerProbe {
             configuration: config, delegate: ServerTrustDelegate.shared, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {
-            var request = URLRequest(url: url)
-            // A Plex server answers `/identity` as XML unless asked for JSON. The other backends'
-            // probes stay exactly as they were.
-            if url.path.hasSuffix("/" + identityPath(for: .plex)), !url.path.contains("/api/") {
-                request.setValue("application/json", forHTTPHeaderField: "Accept")
-            }
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await session.data(for: Self.probeRequest(url, backend: backend))
             guard let http = response as? HTTPURLResponse else {
                 return .failed("no HTTP response")
             }

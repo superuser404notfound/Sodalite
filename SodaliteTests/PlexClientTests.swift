@@ -78,26 +78,34 @@ struct PlexClientTests {
     }
 
     @Test func plexIdentityReadsMachineIdentifier() async throws {
-        let stub = PathStub(body: try ServerProbeBackendTests.fixture("identity"))
+        let stub = PathStub(body: try ServerProbeBackendTests.fixture("plex-identity"))
 
         let answer = await ServerProbe.answer(lan, backend: .plex, expectedServerID: Self.machineID, fetch: stub.fetch)
         #expect(answer == .ready)
+        // Readiness and identity are one route, so one request answers both.
+        #expect(stub.paths == ["/identity"])
         let upper = await ServerProbe.identity(
             lan, backend: .plex, expectedServerID: Self.machineID.uppercased(), fetch: stub.fetch)
         #expect(upper == .matches)
-        #expect(Set(stub.paths) == ["/identity"])
         #expect(ServerProbe.identityPath(for: .plex) == "identity")
         #expect(ServerProbe.readinessPath(for: .plex) == "identity")
         #expect(ServerProbe.isSameServer("ABC", "abc", backend: .plex))
     }
 
     @Test func plexProbeIgnoresOtherServersID() async throws {
-        let stub = PathStub(body: try ServerProbeBackendTests.fixture("identity"))
+        let stub = PathStub(body: try ServerProbeBackendTests.fixture("plex-identity"))
         let answer = await ServerProbe.answer(lan, backend: .plex, expectedServerID: "ffffffff", fetch: stub.fetch)
         #expect(answer.identity == .otherServer)
         #expect(!answer.isReady)
         let identity = await ServerProbe.identity(lan, backend: .plex, expectedServerID: "ffffffff", fetch: stub.fetch)
         #expect(identity == .otherServer)
+    }
+
+    @Test func plexIdentityRequestAsksForJSON() {
+        let url = URL(string: "https://host.example.com/proxy/api/identity")!
+        #expect(ServerProbe.probeRequest(url, backend: .plex).value(forHTTPHeaderField: "Accept") == "application/json")
+        #expect(ServerProbe.probeRequest(url, backend: .jellyfin).value(forHTTPHeaderField: "Accept") == nil)
+        #expect(ServerProbe.probeRequest(url, backend: .silo).value(forHTTPHeaderField: "Accept") == nil)
     }
 
     // MARK: Records
@@ -135,7 +143,7 @@ struct PlexClientTests {
     // MARK: Requests
 
     @Test func everyRequestCarriesClientHeaders() async throws {
-        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("identity"))
+        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("plex-identity"))
         let client = client(http)
 
         _ = try await client.send(PlexRequest("/identity"), as: Identity.self)
@@ -156,7 +164,7 @@ struct PlexClientTests {
     }
 
     @Test func tokenTravelsInHeaderNotQuery() async throws {
-        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("identity"))
+        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("plex-identity"))
         let client = client(http)
 
         _ = try await client.send(
@@ -171,7 +179,7 @@ struct PlexClientTests {
     }
 
     @Test func noRequestBeforeGateAdmits() async throws {
-        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("identity"))
+        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("plex-identity"))
         let gate = RouteGate(isEnforced: true)
         gate.reset()
         let client = client(http, gate: gate)
@@ -190,7 +198,7 @@ struct PlexClientTests {
     }
 
     @Test func aLANAddressThatNeverProvedItselfGetsNothing() async throws {
-        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("identity"))
+        let http = StubHTTP(body: try ServerProbeBackendTests.fixture("plex-identity"))
         let gate = RouteGate(isEnforced: true)
         gate.reset()
         let client = client(http, gate: gate)
@@ -234,7 +242,7 @@ struct PlexClientTests {
     }
 
     @Test func containerEnvelopeUnwraps() async throws {
-        let client = client(StubHTTP(body: try ServerProbeBackendTests.fixture("identity")))
+        let client = client(StubHTTP(body: try ServerProbeBackendTests.fixture("plex-identity")))
         let identity = try await client.send(PlexRequest("/identity"), as: Identity.self)
         #expect(identity.machineIdentifier == Self.machineID)
         #expect(identity.size == 0)
@@ -251,6 +259,10 @@ struct PlexClientTests {
                 e = k.lenientString(forKey: .e); f = k.lenientInt(forKey: .f)
             }
         }
+        let huge = try JSONDecoder().decode(Row.self, from: Data(#"{"a":"1e30","b":1e300,"f":" 42 "}"#.utf8))
+        #expect(huge.a == nil)
+        #expect(huge.b == nil)
+        #expect(huge.f == 42)
         let row = try JSONDecoder().decode(Row.self, from: Data(#"{"a":"42","b":7.0,"c":1,"d":"false","e":12}"#.utf8))
         #expect(row.a == 42)
         #expect(row.b == 7)
