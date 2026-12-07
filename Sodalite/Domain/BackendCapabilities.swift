@@ -22,6 +22,9 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     var letterIndex: Bool
     /// Keeps playlists of its own. Without it Home offers no Playlists row for this server.
     var playlists: Bool
+    /// Has a favorites list. Without it the favorite action, the Favorites row and the Favorites
+    /// tab stay away for this server.
+    var favorites: Bool
 }
 
 /// Which detail-page filters a backend applies when asked.

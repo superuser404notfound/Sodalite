@@ -1,0 +1,449 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": true,
+  "identifier": "com.plexapp.plugins.library",
+  "Hub": [
+   {
+    "hubKey": "/library/metadata/6",
+    "key": "/hubs/continueWatching/items",
+    "title": "Continue Watching",
+    "type": "mixed",
+    "hubIdentifier": "continueWatching",
+    "context": "hub.continueWatching",
+    "size": 1,
+    "more": false,
+    "style": "hero",
+    "Metadata": [
+     {
+      "ratingKey": "6",
+      "key": "/library/metadata/6",
+      "parentRatingKey": "4",
+      "grandparentRatingKey": "3",
+      "guid": "plex://episode/5e6b19d24a9324003e3ce875",
+      "parentGuid": "plex://season/602e774791bd55002cf99cf3",
+      "grandparentGuid": "plex://show/5df46a38237002001dce338d",
+      "grandparentSlug": "the-test-1",
+      "type": "episode",
+      "title": "Trust in the Plan",
+      "grandparentKey": "/library/metadata/3",
+      "parentKey": "/library/metadata/4",
+      "librarySectionTitle": "Shows",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "grandparentTitle": "The Test",
+      "parentTitle": "Season 1",
+      "contentRating": "TV-14",
+      "summary": "There is a renewed focus on 'character over cover drives' as Justin Langer and the team head to the UAE to face the mercurial Pakistan.",
+      "index": 2,
+      "parentIndex": 1,
+      "lastViewedAt": 1796677204,
+      "includedAt": 1796677204,
+      "year": 2020,
+      "thumb": "/library/metadata/6/thumb/1796677111",
+      "art": "/library/metadata/3/art/1796677111",
+      "parentThumb": "/library/metadata/4/thumb/1796677111",
+      "grandparentThumb": "/library/metadata/3/thumb/1796677111",
+      "grandparentArt": "/library/metadata/3/art/1796677111",
+      "duration": 90023,
+      "originallyAvailableAt": "2020-03-12",
+      "addedAt": 1796670387,
+      "updatedAt": 1796677111,
+      "chapterSource": "media",
+      "Media": [
+       {
+        "id": 4,
+        "duration": 90023,
+        "bitrate": 1188,
+        "width": 1280,
+        "height": 720,
+        "aspectRatio": 1.78,
+        "audioChannels": 2,
+        "audioCodec": "aac",
+        "videoCodec": "h264",
+        "videoResolution": "720",
+        "container": "mkv",
+        "videoFrameRate": "24p",
+        "audioProfile": "lc",
+        "videoProfile": "high",
+        "Part": [
+         {
+          "id": 4,
+          "key": "/library/parts/4/1796670387/file.mkv",
+          "duration": 90023,
+          "file": "/Volumes/Dev/Plex/media/Shows/Test Show (2020)/Season 01/Test Show S01E02.mkv",
+          "size": 13373086,
+          "audioProfile": "lc",
+          "container": "mkv",
+          "videoProfile": "high",
+          "Stream": [
+           {
+            "id": 13,
+            "streamType": 1,
+            "codec": "h264",
+            "index": 0,
+            "bitrate": 1188,
+            "language": "English",
+            "languageTag": "en",
+            "languageCode": "eng",
+            "bitDepth": 8,
+            "chromaLocation": "left",
+            "chromaSubsampling": "4:2:0",
+            "codedHeight": 720,
+            "codedWidth": 1280,
+            "colorRange": "tv",
+            "frameRate": 24.0,
+            "hasScalingMatrix": false,
+            "height": 720,
+            "level": 31,
+            "profile": "high",
+            "refFrames": 4,
+            "scanType": "progressive",
+            "width": 1280,
+            "displayTitle": "720p",
+            "extendedDisplayTitle": "720p (H.264)"
+           },
+           {
+            "id": 14,
+            "streamType": 2,
+            "selected": true,
+            "default": true,
+            "codec": "aac",
+            "index": 1,
+            "channels": 2,
+            "language": "English",
+            "languageTag": "en",
+            "languageCode": "eng",
+            "audioChannelLayout": "stereo",
+            "profile": "lc",
+            "samplingRate": 44100,
+            "displayTitle": "English (AAC Stereo)",
+            "extendedDisplayTitle": "English (AAC Stereo)"
+           },
+           {
+            "id": 15,
+            "streamType": 2,
+            "codec": "aac",
+            "index": 2,
+            "channels": 2,
+            "language": "Deutsch",
+            "languageTag": "de",
+            "languageCode": "deu",
+            "audioChannelLayout": "stereo",
+            "profile": "lc",
+            "samplingRate": 44100,
+            "displayTitle": "Deutsch (AAC Stereo)",
+            "extendedDisplayTitle": "Deutsch (AAC Stereo)"
+           },
+           {
+            "id": 16,
+            "streamType": 3,
+            "codec": "srt",
+            "index": 3,
+            "language": "English",
+            "languageTag": "en",
+            "languageCode": "eng",
+            "displayTitle": "English",
+            "extendedDisplayTitle": "English (SRT)"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Trust in the Plan",
+        "type": "coverPoster",
+        "url": "/library/metadata/3/thumb/1796677111"
+       },
+       {
+        "alt": "Trust in the Plan",
+        "type": "snapshot",
+        "url": "/library/metadata/6/thumb/1796677111"
+       },
+       {
+        "alt": "Trust in the Plan",
+        "type": "background",
+        "url": "/library/metadata/3/art/1796677111"
+       },
+       {
+        "alt": "Trust in the Plan",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/3/squareArt/1796677111"
+       }
+      ],
+      "UltraBlurColors": {
+       "topLeft": "4b1e17",
+       "topRight": "953e37",
+       "bottomRight": "295d79",
+       "bottomLeft": "94421b"
+      },
+      "Guid": [
+       {
+        "id": "imdb://tt11347742"
+       },
+       {
+        "id": "tmdb://2186978"
+       },
+       {
+        "id": "tvdb://7465302"
+       }
+      ],
+      "Rating": [
+       {
+        "image": "imdb://image.rating",
+        "value": 8.2,
+        "type": "audience"
+       }
+      ],
+      "Director": [
+       {
+        "id": 102,
+        "filter": "director=102",
+        "tag": "Adrian Brown",
+        "tagKey": "5e3d5a00024f96003fb52994"
+       }
+      ],
+      "Role": [
+       {
+        "id": 109,
+        "filter": "actor=109",
+        "tag": "Justin Langer",
+        "tagKey": "5d776bcaad5437001f7aa3e5",
+        "role": "Self",
+        "thumb": "https://metadata-static.plex.tv/6/people/6bca9b4b30eb17abd2ae4e8b296e3e2b.jpg"
+       },
+       {
+        "id": 110,
+        "filter": "actor=110",
+        "tag": "Tim Paine",
+        "tagKey": "5e6b19d04a9324003e3ce726",
+        "role": "Self"
+       },
+       {
+        "id": 111,
+        "filter": "actor=111",
+        "tag": "Aaron Finch",
+        "tagKey": "5e6b19d04a9324003e3ce748",
+        "role": "Self"
+       },
+       {
+        "id": 160,
+        "filter": "actor=160",
+        "tag": "Simon Allport",
+        "tagKey": "5e6b19d04a9324003e3ce740",
+        "role": "Self"
+       },
+       {
+        "id": 161,
+        "filter": "actor=161",
+        "tag": "David Beakley",
+        "tagKey": "5e6b19d04a9324003e3ce742",
+        "role": "Self"
+       },
+       {
+        "id": 162,
+        "filter": "actor=162",
+        "tag": "Allan Border",
+        "tagKey": "5d776847f59e58002189ad14",
+        "role": "Self"
+       },
+       {
+        "id": 84,
+        "filter": "actor=84",
+        "tag": "Brendan Cowell",
+        "tagKey": "5d77682ae6d55c002040b5c0",
+        "role": "Narrator",
+        "thumb": "https://metadata-static.plex.tv/5/people/56384d1719816eaf6c6ad7294c14c307.jpg"
+       },
+       {
+        "id": 116,
+        "filter": "actor=116",
+        "tag": "Pat Cummins",
+        "tagKey": "5e6b19d04a9324003e3ce72a",
+        "role": "Self"
+       },
+       {
+        "id": 123,
+        "filter": "actor=123",
+        "tag": "Frank Dimasi",
+        "tagKey": "5e6b19d04a9324003e3ce72e",
+        "role": "Self"
+       },
+       {
+        "id": 124,
+        "filter": "actor=124",
+        "tag": "Gavin Dovey",
+        "tagKey": "5e6b19d04a9324003e3ce730",
+        "role": "Self"
+       },
+       {
+        "id": 126,
+        "filter": "actor=126",
+        "tag": "Brad Haddin",
+        "tagKey": "5e6b19d04a9324003e3ce732",
+        "role": "Self"
+       },
+       {
+        "id": 128,
+        "filter": "actor=128",
+        "tag": "Travis Head",
+        "tagKey": "5e6b19d04a9324003e3ce74c",
+        "role": "Self",
+        "thumb": "https://metadata-static.plex.tv/iva/person/16667266/bdf68d41a64136bb01799e47b48b8ce5.jpg"
+       },
+       {
+        "id": 129,
+        "filter": "actor=129",
+        "tag": "Graeme Hick",
+        "tagKey": "5e6b19d04a9324003e3ce734",
+        "role": "Self"
+       },
+       {
+        "id": 130,
+        "filter": "actor=130",
+        "tag": "Dene Hills",
+        "tagKey": "5e6b19d04a9324003e3ce736",
+        "role": "Self"
+       },
+       {
+        "id": 163,
+        "filter": "actor=163",
+        "tag": "Mike Hussey",
+        "tagKey": "5d776847f59e58002189ad15",
+        "role": "Self"
+       },
+       {
+        "id": 132,
+        "filter": "actor=132",
+        "tag": "Aaron Kellett",
+        "tagKey": "5e6b19d04a9324003e3ce738",
+        "role": "Self"
+       },
+       {
+        "id": 117,
+        "filter": "actor=117",
+        "tag": "Usman Khawaja",
+        "tagKey": "5e6b19d04a9324003e3ce72c",
+        "role": "Self",
+        "thumb": "https://metadata-static.plex.tv/2/people/2b557bd2fb0d315978ba0cad4a8d810e.jpg"
+       },
+       {
+        "id": 164,
+        "filter": "actor=164",
+        "tag": "Marnus Labuschagne",
+        "tagKey": "5e6b19d04a9324003e3ce754",
+        "role": "Self",
+        "thumb": "https://metadata-static.plex.tv/d/people/dfce76cb959a105a84551df85a1c75d3.jpg"
+       },
+       {
+        "id": 133,
+        "filter": "actor=133",
+        "tag": "Peter Lalor",
+        "tagKey": "5d776bcaad5437001f7aa3e4",
+        "role": "Self"
+       },
+       {
+        "id": 136,
+        "filter": "actor=136",
+        "tag": "Michael Lloyd",
+        "tagKey": "5e6b19d04a9324003e3ce73c",
+        "role": "Self"
+       },
+       {
+        "id": 112,
+        "filter": "actor=112",
+        "tag": "Nathan Lyon",
+        "tagKey": "684ee0c4a43fd908f91e80d9",
+        "role": "Self"
+       },
+       {
+        "id": 165,
+        "filter": "actor=165",
+        "tag": "Mitch Marsh",
+        "tagKey": "5e6b19d04a9324003e3ce756",
+        "role": "Self"
+       },
+       {
+        "id": 137,
+        "filter": "actor=137",
+        "tag": "Shaun Marsh",
+        "tagKey": "5e6b19d04a9324003e3ce74e",
+        "role": "Self"
+       },
+       {
+        "id": 142,
+        "filter": "actor=142",
+        "tag": "David Saker",
+        "tagKey": "5e1655f654420c003c2249ff",
+        "role": "Self"
+       },
+       {
+        "id": 166,
+        "filter": "actor=166",
+        "tag": "Richard Saw",
+        "tagKey": "5e6b19d04a9324003e3ce744",
+        "role": "Self"
+       },
+       {
+        "id": 143,
+        "filter": "actor=143",
+        "tag": "Peter Siddle",
+        "tagKey": "5e6b19d04a9324003e3ce746",
+        "role": "Self",
+        "thumb": "https://metadata-static.plex.tv/a/people/a11366c1c0fc4dfa46b5f39d5a878225.jpg"
+       },
+       {
+        "id": 144,
+        "filter": "actor=144",
+        "tag": "Sridharan Sriram",
+        "tagKey": "5e6b19d04a9324003e3ce73e",
+        "role": "Self"
+       },
+       {
+        "id": 148,
+        "filter": "actor=148",
+        "tag": "Gerard Whateley",
+        "tagKey": "5d776d89ad5437001f7d8a3e",
+        "role": "Self"
+       }
+      ],
+      "Producer": [
+       {
+        "id": 149,
+        "filter": "producer=149",
+        "tag": "Dan Allan",
+        "tagKey": "5f3fd311bf3e560040b16f04"
+       },
+       {
+        "id": 150,
+        "filter": "producer=150",
+        "tag": "Mish Armstrong",
+        "tagKey": "5dcfc6d6e2bf56001ecf36bb"
+       },
+       {
+        "id": 151,
+        "filter": "producer=151",
+        "tag": "Adelle Boglis",
+        "tagKey": "5f3fd31086422500427c13d4"
+       },
+       {
+        "id": 152,
+        "filter": "producer=152",
+        "tag": "Adrian Brown",
+        "tagKey": "5e3d5a00024f96003fb52994"
+       },
+       {
+        "id": 153,
+        "filter": "producer=153",
+        "tag": "Dan Colless",
+        "tagKey": "5f404df25a76a80042da9409"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

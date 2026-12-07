@@ -1,0 +1,95 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": true,
+  "art": "/:/resources/show-fanart.jpg",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": 2,
+  "librarySectionTitle": "Shows",
+  "librarySectionUUID": "126f4e3f-16b2-4c03-a5db-5d5cd08ad7e7",
+  "nocache": true,
+  "thumb": "/:/resources/show.png",
+  "title1": "Shows",
+  "title2": "All Shows",
+  "viewGroup": "show",
+  "viewMode": 65592,
+  "Metadata": [
+   {
+    "ratingKey": "3",
+    "key": "/library/metadata/3/children",
+    "guid": "plex://show/5df46a38237002001dce338d",
+    "slug": "the-test-1",
+    "studio": "CA Film",
+    "type": "show",
+    "title": "The Test",
+    "titleSort": "Test",
+    "originalTitle": "The Test: A New Era for Australia's Team",
+    "contentRating": "TV-14",
+    "summary": "Australian Cricket has suffered the most significant crisis in living memory when team members are suspended after being caught cheating. New coach Justin Langer is charged with rebuilding the team's culture and regain their place on top of the cricket world.",
+    "index": 1,
+    "audienceRating": 7.7,
+    "viewCount": 1,
+    "lastViewedAt": 1796677204,
+    "year": 2020,
+    "tagline": "A New Era for Australia's Team",
+    "thumb": "/library/metadata/3/thumb/1796677111",
+    "art": "/library/metadata/3/art/1796677111",
+    "duration": 2580000,
+    "originallyAvailableAt": "2020-03-10",
+    "leafCount": 6,
+    "viewedLeafCount": 1,
+    "childCount": 2,
+    "addedAt": 1796677109,
+    "updatedAt": 1796677111,
+    "audienceRatingImage": "themoviedb://image.rating",
+    "Image": [
+     {
+      "alt": "The Test",
+      "type": "coverPoster",
+      "url": "/library/metadata/3/thumb/1796677111"
+     },
+     {
+      "alt": "The Test",
+      "type": "background",
+      "url": "/library/metadata/3/art/1796677111"
+     },
+     {
+      "alt": "The Test",
+      "type": "backgroundSquare",
+      "url": "/library/metadata/3/squareArt/1796677111"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "4b1e17",
+     "topRight": "953e37",
+     "bottomRight": "295d79",
+     "bottomLeft": "94421b"
+    },
+    "Genre": [
+     {
+      "tag": "Documentary"
+     },
+     {
+      "tag": "Drama"
+     }
+    ],
+    "Country": [
+     {
+      "tag": "Australia"
+     }
+    ],
+    "Role": [
+     {
+      "tag": "Justin Langer"
+     },
+     {
+      "tag": "Tim Paine"
+     },
+     {
+      "tag": "Nathan Lyon"
+     }
+    ]
+   }
+  ]
+ }
+}

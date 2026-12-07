@@ -147,6 +147,25 @@ nonisolated enum LogRedaction {
             ?? encodedPayloadRange(in: bytes, at: index, decodes: &decodes)
             ?? userInfoSecretRange(in: bytes, at: index)
             ?? xtreamPathSecretRange(in: bytes, at: index)
+            ?? plexDirectHashRange(in: bytes, at: index)
+    }
+
+    // MARK: plex.direct
+
+    private static let plexDirectSuffix = Array(".plex.direct".utf8)
+
+    /// Sodalite-only: the 32 hex digits in `192-168-1-5.<hash>.plex.direct`. The hash is the server's
+    /// own certificate name, so in a shared log it points at one server; the dashed IP stays, since
+    /// that is what a connection bug is read from. It has no key, hence its own shape.
+    private static func plexDirectHashRange(in bytes: [UInt8], at index: Int) -> Range<Int>? {
+        let hashLength = 32
+        guard index > 0, bytes[index - 1] == UInt8(ascii: "."),
+              index + hashLength + plexDirectSuffix.count <= bytes.count,
+              hexValue(bytes[index]) != nil else { return nil }
+        for offset in 1 ..< hashLength where hexValue(bytes[index + offset]) == nil { return nil }
+        for (offset, byte) in plexDirectSuffix.enumerated()
+            where lowercased(bytes[index + hashLength + offset]) != byte { return nil }
+        return index ..< index + hashLength
     }
 
     /// Every logical character of a line once, escapes followed through `%25` layers by

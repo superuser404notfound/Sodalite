@@ -126,6 +126,7 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: "System/Info/Public"
         case .silo: "api/v2/system/identity"
+        case .plex: "identity"
         }
     }
 
@@ -135,6 +136,7 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: jellyfinReadinessPath
         case .silo: "api/v2/system/info"
+        case .plex: "identity"
         }
     }
 
@@ -223,6 +225,7 @@ enum ServerProbe {
         case .answered(_, let response) where !answers(statusCode: response.statusCode):
             return "HTTP \(response.statusCode)"
         case .answered(let data, let response):
+            if backend == .plex { return (200...299).contains(response.statusCode) ? nil : "HTTP \(response.statusCode)" }
             guard backend == .silo else { return nil }
             guard (200...299).contains(response.statusCode) else { return "HTTP \(response.statusCode)" }
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -265,11 +268,18 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: "Id"
         case .silo: "server_id"
+        case .plex: "machineIdentifier"
         }
     }
 
-    private static func answeredID(_ body: Data, backend: BackendKind) -> String {
+    /// Plex wraps every answer in `MediaContainer`; the others answer at the top level.
+    private static func identityObject(_ body: Data, backend: BackendKind) -> [String: Any]? {
         let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+        return backend == .plex ? object?["MediaContainer"] as? [String: Any] : object
+    }
+
+    private static func answeredID(_ body: Data, backend: BackendKind) -> String {
+        let object = identityObject(body, backend: backend)
         return (object?[idKey(for: backend)] as? String).map { String($0.prefix(8)) } ?? "(no \(idKey(for: backend)))"
     }
 
@@ -277,7 +287,7 @@ enum ServerProbe {
     /// compared without case or dashes so a server that formats it as a UUID still matches. Silo's
     /// `server_id` is a UUID, compared without case.
     static func identifies(_ body: Data, as expectedServerID: String, backend: BackendKind = .jellyfin) -> Bool {
-        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+        guard let object = identityObject(body, backend: backend),
               let id = object[idKey(for: backend)] as? String
         else { return false }
         return isSameServer(id, expectedServerID, backend: backend)
@@ -286,7 +296,7 @@ enum ServerProbe {
     nonisolated static func isSameServer(_ id: String, _ other: String, backend: BackendKind = .jellyfin) -> Bool {
         switch backend {
         case .jellyfin: normalizedServerID(id) == normalizedServerID(other)
-        case .silo: id.lowercased() == other.lowercased()
+        case .silo, .plex: id.lowercased() == other.lowercased()
         }
     }
 
@@ -323,7 +333,13 @@ enum ServerProbe {
             configuration: config, delegate: ServerTrustDelegate.shared, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {
-            let (data, response) = try await session.data(from: url)
+            var request = URLRequest(url: url)
+            // A Plex server answers `/identity` as XML unless asked for JSON. The other backends'
+            // probes stay exactly as they were.
+            if url.path.hasSuffix("/" + identityPath(for: .plex)), !url.path.contains("/api/") {
+                request.setValue("application/json", forHTTPHeaderField: "Accept")
+            }
+            let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else {
                 return .failed("no HTTP response")
             }

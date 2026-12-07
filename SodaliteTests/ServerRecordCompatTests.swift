@@ -44,10 +44,10 @@ struct ServerRecordCompatTests {
     /// The keychain holds every server in one array, so one record a newer build wrote must not
     /// take the others down with it.
     @Test func unknownBackendDecodesAsJellyfinWithoutLosingTheList() throws {
-        #expect(try JSONDecoder().decode(BackendKind.self, from: Data(#""plex""#.utf8)) == .jellyfin)
+        #expect(try JSONDecoder().decode(BackendKind.self, from: Data(#""kodi""#.utf8)) == .jellyfin)
         let list = #"""
         [{"id":"a","name":"Home","url":"http:\/\/10.0.0.2:8096","kind":"jellyfin"},
-         {"id":"b","name":"Cabin","url":"https:\/\/cabin.example.org","kind":"weird","backend":"plex"}]
+         {"id":"b","name":"Cabin","url":"https:\/\/cabin.example.org","kind":"weird","backend":"kodi"}]
         """#
         let servers = try JSONDecoder().decode([JellyfinServer].self, from: Data(list.utf8))
         #expect(servers.map(\.id) == ["a", "b"])

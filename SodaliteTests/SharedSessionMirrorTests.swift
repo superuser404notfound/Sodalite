@@ -27,11 +27,11 @@ struct SharedSessionMirrorTests {
     /// blank the shelf. (The reverse, an old extension reading a new slot, is plain Codable
     /// ignoring the extra key.)
     @Test func unknownBackendStillDecodesAsJellyfin() throws {
-        let json = #"{"accessToken":"t","backend":"plex","serverURL":"http://x.lan:1","userID":"u"}"#
+        let json = #"{"accessToken":"t","backend":"kodi","serverURL":"http://x.lan:1","userID":"u"}"#
         let session = try #require(SharedSession.decode(Data(json.utf8)))
         #expect(session.backend == .jellyfin)
 
-        let member = #"{"activeUserID":"u","secondaries":[{"accessToken":"t","backend":"plex","serverID":"s","serverURL":"http://y.lan:1","userID":"u2"}]}"#
+        let member = #"{"activeUserID":"u","secondaries":[{"accessToken":"t","backend":"kodi","serverID":"s","serverURL":"http://y.lan:1","userID":"u2"}]}"#
         let participants = try JSONDecoder().decode(ShelfParticipants.self, from: Data(member.utf8))
         let sessions = ShelfSessions(active: session, participants: participants)
         #expect(sessions.secondaries.first?.backend == .jellyfin)

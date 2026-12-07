@@ -20,6 +20,7 @@ nonisolated enum SiloCapabilities {
         skipSegments: [.intro, .recap],
         offsetPaging: false,
         letterIndex: false,
-        playlists: false
+        playlists: false,
+        favorites: true
     )
 }

@@ -106,6 +106,9 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             case .success(let found): return Self.result(for: found)
             case .failure(let error): return .failure(error)
             }
+        case .plex:
+            // A Plex server is found through plex.tv, never by an address typed in.
+            return .failure(.serverUnreachable)
         }
     }
 

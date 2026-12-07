@@ -19,6 +19,8 @@ enum BackendFactory {
             JellyfinBackend(client: JellyfinClient(httpClient: httpClient))
         case .silo:
             SiloBackend(client: SiloClient(httpClient: httpClient), serverID: server.id)
+        case .plex:
+            PlexBackend(client: PlexClient(httpClient: httpClient), serverID: server.id)
         }
         // Silo's client hands its refresh and profile tokens to the same hook.
         backend.connection.onAccessTokenSet = { LogSecrets.register($0) }
