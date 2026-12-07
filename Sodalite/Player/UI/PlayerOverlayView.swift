@@ -834,6 +834,11 @@ private extension PlayerOverlayView {
             }
             Spacer()
         }
+        #if os(tvOS)
+        // The title ignores the safe area and pads itself to 80/60. Without this the column got the
+        // tvOS safe area on top of the same padding and sat 60 pt lower and 80 pt further in.
+        .ignoresSafeArea()
+        #endif
         .animation(.easeInOut(duration: 0.2), value: viewModel.activeSpeedIndex)
         .animation(.easeInOut(duration: 0.2), value: viewModel.announcedVideoFormat)
         .allowsHitTesting(false)
