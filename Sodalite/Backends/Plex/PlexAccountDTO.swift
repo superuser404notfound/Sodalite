@@ -143,8 +143,11 @@ nonisolated struct PlexHomeUser: Decodable, Sendable, Equatable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        guard let id = c.lenientString(forKey: .id), let uuid = c.lenientString(forKey: .uuid) else {
-            throw DecodingError.keyNotFound(CodingKeys.uuid, .init(codingPath: c.codingPath, debugDescription: "home user without id"))
+        guard let id = c.lenientString(forKey: .id) else {
+            throw DecodingError.keyNotFound(CodingKeys.id, .init(codingPath: c.codingPath, debugDescription: "home user without id"))
+        }
+        guard let uuid = c.lenientString(forKey: .uuid) else {
+            throw DecodingError.keyNotFound(CodingKeys.uuid, .init(codingPath: c.codingPath, debugDescription: "home user without uuid"))
         }
         self.id = id
         self.uuid = uuid

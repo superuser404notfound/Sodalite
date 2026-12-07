@@ -66,11 +66,23 @@ struct PlexAccountClientTests {
     }
 
     private nonisolated final class MemoryKeyStore: PlexDeviceKeyStore, @unchecked Sendable {
+        struct Failure: Error {}
         private let lock = NSLock()
         private var stored: Data?
+        private var readFails = false
+        private var writeFails = false
+        init(stored: Data? = nil, readFails: Bool = false, writeFails: Bool = false) {
+            self.stored = stored
+            self.readFails = readFails
+            self.writeFails = writeFails
+        }
         var data: Data? { lock.withLock { stored } }
-        func loadKey() -> Data? { lock.withLock { stored } }
-        func saveKey(_ data: Data) { lock.withLock { stored = data } }
+        func loadKey() throws -> Data? {
+            try lock.withLock { if readFails { throw Failure() }; return stored }
+        }
+        func saveKey(_ data: Data) throws {
+            try lock.withLock { if writeFails { throw Failure() }; stored = data }
+        }
     }
 
     private nonisolated static let deviceID = "4C1D9A55-7E21-4F0B-9C3E-2B8A0D6F1E77"
@@ -141,7 +153,7 @@ struct PlexAccountClientTests {
         #expect(jwk["alg"] == "EdDSA")
         #expect(jwk["use"] == "sig")
         #expect(jwk["d"] == nil)
-        let key = PlexDeviceKey.loadOrCreate(store: store)
+        let key = try PlexDeviceKey.loadOrCreate(store: store)
         #expect(jwk["x"] == PlexJWT.base64URL(key.publicKey.rawRepresentation))
         // RFC 7638: SHA-256 over the required members in lexical order, no whitespace.
         let thumbprintInput = "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"\(jwk["x"]!)\"}"
@@ -185,7 +197,7 @@ struct PlexAccountClientTests {
         let parts = deviceJWT.split(separator: ".").map(String.init)
         #expect(parts.count == 3)
 
-        let key = PlexDeviceKey.loadOrCreate(store: store)
+        let key = try PlexDeviceKey.loadOrCreate(store: store)
         let signature = try #require(PlexJWT.base64URLDecode(parts[2]))
         #expect(key.publicKey.isValidSignature(signature, for: Data((parts[0] + "." + parts[1]).utf8)))
 
@@ -243,7 +255,7 @@ struct PlexAccountClientTests {
         let exchanges = stub.sent.filter { $0.path == "auth/token" }
         #expect(stub.sent.map(\.path) == ["auth/nonce", "auth/token", "auth/nonce", "auth/token"])
         #expect(stub.sent.allSatisfy { $0.headers["X-Plex-Token"] == nil })
-        let key = PlexDeviceKey.loadOrCreate(store: store)
+        let key = try PlexDeviceKey.loadOrCreate(store: store)
         for (index, exchange) in exchanges.enumerated() {
             #expect(exchange.method == "POST")
             let body = try Self.body(of: exchange, as: [String: String].self)
@@ -419,8 +431,13 @@ struct PlexAccountClientTests {
     @Test func otherForbiddenIsNotAWrongPIN() async throws {
         let body = Self.json(["errors": [["code": 1068, "message": "This action is not available for this device.", "status": 403]]])
         let stub = RouteStub { _, _ in .init(status: 403, body: body) }
-        await #expect(throws: (any Error).self) {
+        do {
             _ = try await client(stub).switchUser(uuid: "ca3f1c7f9bacea4a", pin: "0000", token: "account-token")
+            Issue.record("a 403 without code 1041 must throw")
+        } catch APIError.httpError(let status, _) {
+            #expect(status == 403)
+        } catch {
+            Issue.record("expected httpError(403), got \(error)")
         }
     }
 
@@ -428,6 +445,18 @@ struct PlexAccountClientTests {
         let stub = RouteStub { _, _ in .init(status: 429, headers: ["Retry-After": "120"]) }
         let result = try await client(stub).switchUser(uuid: "ca3f1c7f9bacea4a", pin: "0000", token: "account-token")
         #expect(result == .lockedOut(retryAfter: .seconds(120)))
+    }
+
+    @Test func lockoutReadsAnHTTPDateRetryAfter() async throws {
+        let now = Date(timeIntervalSince1970: 1_796_681_098)
+        let later = now.addingTimeInterval(90)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+        let stub = RouteStub { _, _ in .init(status: 429, headers: ["Retry-After": formatter.string(from: later)]) }
+        let result = try await client(stub, now: now).switchUser(uuid: "ca3f1c7f9bacea4a", pin: "0000", token: "account-token")
+        #expect(result == .lockedOut(retryAfter: .seconds(90)))
     }
 
     // MARK: Device key
@@ -451,10 +480,32 @@ struct PlexAccountClientTests {
     @Test func keychainStoreUsesTheDeviceKeyItem() throws {
         let keychain = MockKeychainForPlex()
         let store = KeychainPlexDeviceKeyStore(keychain: keychain)
-        let key = PlexDeviceKey.loadOrCreate(store: store)
+        let key = try PlexDeviceKey.loadOrCreate(store: store)
         #expect(keychain.items[KeychainKeys.plexDeviceKey] == key.privateKeyData)
-        #expect(PlexDeviceKey.loadOrCreate(store: store).jwk == key.jwk)
-        #expect(KeychainKeys.plexAccount(accountID: "plex:910126640") == "plexAccount_plex:910126640")
+        #expect(try PlexDeviceKey.loadOrCreate(store: store).jwk == key.jwk)
+        // Keyed by the bare plex.tv user id, the same value as `PlexAccountToken.accountID`.
+        #expect(KeychainKeys.plexAccount(accountID: "910126640") == "plexAccount_910126640")
+    }
+
+    @Test func readFailureDoesNotReplaceKey() async throws {
+        let original = Curve25519.Signing.PrivateKey().rawRepresentation
+        let store = MemoryKeyStore(stored: original, readFails: true)
+        let stub = RouteStub { _, _ in .init(status: 201, body: try! Self.fixture("plex-pin-new")) }
+        await #expect(throws: (any Error).self) { _ = try await client(stub, store: store).startSignIn() }
+        #expect(store.data == original)
+        #expect(stub.sent.isEmpty)
+    }
+
+    @Test func saveFailureFailsSignIn() async throws {
+        let store = MemoryKeyStore(writeFails: true)
+        let stub = RouteStub { _, _ in .init(status: 201, body: try! Self.fixture("plex-pin-new")) }
+        await #expect(throws: (any Error).self) { _ = try await client(stub, store: store).startSignIn() }
+        #expect(store.data == nil)
+        #expect(stub.sent.isEmpty)
+    }
+
+    @Test func bytesThatAreNotAKeyAreRefused() {
+        #expect(PlexDeviceKey(privateKeyData: Data([1, 2, 3])) == nil)
     }
 }
 

@@ -4,19 +4,21 @@ import Foundation
 /// Where the install's private key lives. The app's store is the keychain item
 /// `KeychainKeys.plexDeviceKey`; tests hand in one of their own.
 nonisolated protocol PlexDeviceKeyStore: Sendable {
-    func loadKey() -> Data?
-    func saveKey(_ data: Data)
+    /// nil only when no key is stored. A store that could not be read throws, because a key that
+    /// is there but unread must never be replaced: plex.tv knows only the registered one.
+    func loadKey() throws -> Data?
+    func saveKey(_ data: Data) throws
 }
 
 nonisolated struct KeychainPlexDeviceKeyStore: PlexDeviceKeyStore {
     let keychain: KeychainServiceProtocol
 
-    func loadKey() -> Data? {
-        (try? keychain.loadData(for: KeychainKeys.plexDeviceKey)) ?? nil
+    func loadKey() throws -> Data? {
+        try keychain.loadData(for: KeychainKeys.plexDeviceKey)
     }
 
-    func saveKey(_ data: Data) {
-        try? keychain.save(data, for: KeychainKeys.plexDeviceKey)
+    func saveKey(_ data: Data) throws {
+        try keychain.save(data, for: KeychainKeys.plexDeviceKey)
     }
 }
 
@@ -37,11 +39,17 @@ nonisolated struct PlexDeviceKey: Sendable {
     let privateKeyData: Data
 
     var privateKey: Curve25519.Signing.PrivateKey {
-        // The data was produced by `rawRepresentation` or checked in `loadOrCreate`.
+        // The initializer only takes data that makes a key.
         try! Curve25519.Signing.PrivateKey(rawRepresentation: privateKeyData)
     }
 
     var publicKey: Curve25519.Signing.PublicKey { privateKey.publicKey }
+
+    /// nil for bytes that are not an Ed25519 private key.
+    init?(privateKeyData: Data) {
+        guard (try? Curve25519.Signing.PrivateKey(rawRepresentation: privateKeyData)) != nil else { return nil }
+        self.privateKeyData = privateKeyData
+    }
 
     var jwk: PlexJWK {
         let x = PlexJWT.base64URL(publicKey.rawRepresentation)
@@ -51,14 +59,16 @@ nonisolated struct PlexDeviceKey: Sendable {
         return PlexJWK(kty: "OKP", crv: "Ed25519", x: x, kid: kid, alg: "EdDSA", use: "sig")
     }
 
-    /// The stored key, or a new one written to the store. An unreadable item is replaced: the old
-    /// key is lost either way, and the next refresh then asks for a new sign-in.
-    static func loadOrCreate(store: any PlexDeviceKeyStore) -> PlexDeviceKey {
-        if let data = store.loadKey(), (try? Curve25519.Signing.PrivateKey(rawRepresentation: data)) != nil {
-            return PlexDeviceKey(privateKeyData: data)
+    /// The stored key, or a new one written to the store when none is there. A failed read throws
+    /// and never makes a new key, and so does a failed write: a key plex.tv learned but this
+    /// install could not keep would end the account at the next refresh. Stored bytes that are not
+    /// a key are replaced, since plex.tv cannot know a key that does not exist.
+    static func loadOrCreate(store: any PlexDeviceKeyStore) throws -> PlexDeviceKey {
+        if let data = try store.loadKey(), let key = PlexDeviceKey(privateKeyData: data) {
+            return key
         }
         let data = Curve25519.Signing.PrivateKey().rawRepresentation
-        store.saveKey(data)
-        return PlexDeviceKey(privateKeyData: data)
+        try store.saveKey(data)
+        return PlexDeviceKey(privateKeyData: data)!
     }
 }

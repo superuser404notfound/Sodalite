@@ -63,7 +63,16 @@ final class PlexAccountClient {
     let deviceID: String
     private let keyStore: any PlexDeviceKeyStore
     private let now: () -> Date
-    private lazy var deviceKey = PlexDeviceKey.loadOrCreate(store: keyStore)
+    private var loadedKey: PlexDeviceKey?
+
+    /// Read once per client. Throws when the keychain cannot be read or written, so a sign-in
+    /// fails instead of registering a key this install will not have next launch.
+    private func deviceKey() throws -> PlexDeviceKey {
+        if let loadedKey { return loadedKey }
+        let key = try PlexDeviceKey.loadOrCreate(store: keyStore)
+        loadedKey = key
+        return key
+    }
 
     init(
         httpClient: HTTPClientProtocol = HTTPClient(),
@@ -81,7 +90,7 @@ final class PlexAccountClient {
 
     /// A new 4-character code for plex.tv/link. Without `strong` plex.tv gives the short code.
     func startSignIn() async throws -> PlexSignInCode {
-        let body = try JSONEncoder().encode(["jwk": deviceKey.jwk])
+        let body = try JSONEncoder().encode(["jwk": try deviceKey().jwk])
         let pin: PlexPinDTO = try await decode(send(.post, "pins", body: body))
         guard !pin.code.isEmpty else { throw PlexAccountError.unexpectedAnswer }
         return PlexSignInCode(id: pin.id, code: pin.code, qrURL: pin.qr, expiresAt: pin.expiresAt)
@@ -90,7 +99,7 @@ final class PlexAccountClient {
     /// nil while nobody entered the code. Measured: a poll without `deviceJWT` gets a legacy token
     /// instead of a Plex JWT, so the poll is always signed.
     func pollSignIn(_ code: PlexSignInCode) async throws -> PlexAccountToken? {
-        let deviceJWT = try PlexJWT.sign(claims: .init(clientIdentifier: deviceID, now: now()), key: deviceKey)
+        let deviceJWT = try PlexJWT.sign(claims: .init(clientIdentifier: deviceID, now: now()), key: try deviceKey())
         let data: Data
         do {
             data = try await send(.get, "pins/\(code.id)", query: [URLQueryItem(name: "deviceJWT", value: deviceJWT)])
@@ -126,7 +135,7 @@ final class PlexAccountClient {
     /// the key to the client identifier the token was issued to. A key it already has answers 422,
     /// which is what was asked for.
     func registerDeviceKey(token: String) async throws {
-        let body = try JSONEncoder().encode(["jwk": deviceKey.jwk])
+        let body = try JSONEncoder().encode(["jwk": try deviceKey().jwk])
         do {
             _ = try await send(.post, "auth/jwk", token: token, body: body)
         } catch APIError.httpError(let status, _) where status == 422 {
@@ -136,7 +145,7 @@ final class PlexAccountClient {
 
     private func exchange(accountID: String) async throws -> PlexAccountToken {
         let nonce: PlexNonceDTO = try await decode(send(.get, "auth/nonce"))
-        let jwt = try PlexJWT.sign(claims: .init(clientIdentifier: deviceID, now: now(), nonce: nonce.nonce), key: deviceKey)
+        let jwt = try PlexJWT.sign(claims: .init(clientIdentifier: deviceID, now: now(), nonce: nonce.nonce), key: try deviceKey())
         let body = try JSONEncoder().encode(["jwt": jwt])
         let answer: PlexAuthTokenDTO
         do {
@@ -183,8 +192,7 @@ final class PlexAccountClient {
         case 403 where PlexErrorsDTO.codes(in: data).contains(Self.wrongPINCode):
             return .wrongPIN
         case 429:
-            let seconds = (response.value(forHTTPHeaderField: "Retry-After")).flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
-            return .lockedOut(retryAfter: seconds.map { .seconds($0) })
+            return .lockedOut(retryAfter: Self.retryAfter(response.value(forHTTPHeaderField: "Retry-After"), now: now()))
         default:
             let answer: PlexSwitchDTO = try await decode(Self.checked(data, response))
             guard let userToken = answer.authToken, !userToken.isEmpty else { throw PlexAccountError.unexpectedAnswer }
@@ -193,6 +201,18 @@ final class PlexAccountClient {
     }
 
     static let wrongPINCode = 1041
+
+    /// `Retry-After` is either seconds or an HTTP date (RFC 9110). A date in the past reads as zero.
+    static func retryAfter(_ value: String?, now: Date) -> Duration? {
+        guard let text = value?.trimmingCharacters(in: .whitespaces), !text.isEmpty else { return nil }
+        if let seconds = Int(text) { return .seconds(max(0, seconds)) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        guard let date = formatter.date(from: text) else { return nil }
+        return .seconds(max(0, Int(date.timeIntervalSince(now).rounded(.up))))
+    }
 
     // MARK: Sending
 

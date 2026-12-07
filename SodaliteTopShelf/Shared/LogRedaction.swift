@@ -39,11 +39,13 @@ nonisolated enum LogRedaction {
     /// `st`, Silo's stream token, which rides in the query of every Silo media, HLS and sidecar URL.
     /// It is usually a JWT the payload matcher catches anyway, but the name does not promise that.
     /// Like the other short keys it fires only on a boundary, so `list=` and `first=` stay.
+    /// Sodalite-only as well: `pin`, the Plex Home PIN that plex.tv's switch route takes in its
+    /// query. On a boundary only, so `spinner=` and `pinned=` stay.
     private static let keys: [[UInt8]] = [
         "x-mediabrowser-token", "mediabrowsertoken", "x-emby-token", "access_token", "accesstoken",
         "refreshtoken", "sessiontoken", "auth_token", "authtoken", "connect.sid", "session_id",
         "sessionid", "signature", "password", "api_key", "api-key", "apikey", "passwd", "secret",
-        "cookie", "token", "pwd", "pw", "st",
+        "cookie", "token", "pwd", "pw", "pin", "st",
     ].map { Array($0.utf8) }
 
     private static let connectSID = Array("connect.sid".utf8)
