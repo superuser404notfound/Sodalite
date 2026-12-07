@@ -10,7 +10,7 @@ import Foundation
 ///    `plex.direct` names to a private address (DNS rebinding protection), and plex.tv rarely lists
 ///    the http one. A twin is a LAN address, so it gets no token before `/identity` named this
 ///    server.
-/// 3. Listed local `http`.
+/// 3. Listed local `http`, only on a LAN address (same rule as the twin).
 /// 4. Remote `https`.
 /// 5. Relay.
 ///
@@ -34,6 +34,16 @@ nonisolated enum PlexRoutePlanner {
         return urls
     }
 
+    /// How many different ways the candidates reach the server: on its network, remotely, through
+    /// the relay. A plex.direct name and its own http twin are one way, so a server listed with
+    /// only those has no alternate to fall back on.
+    static func routeClassCount(_ connections: [PlexConnection]) -> Int {
+        Set(candidates(connections).map { url -> Int in
+            if isLocal(url, in: connections) { return 0 }
+            return isRelay(url, in: connections) ? 2 : 1
+        }).count
+    }
+
     /// Whether `url` is one of the relay connections.
     static func isRelay(_ url: URL, in connections: [PlexConnection]) -> Bool {
         connections.contains { $0.isRelay && $0.uri == url }
@@ -50,7 +60,10 @@ nonisolated enum PlexRoutePlanner {
         case (true, _, true): return 4
         case (true, _, false): return nil
         case (false, true, true): return 0
-        case (false, true, false): return 2
+        // Plain http only on a LAN address, which waits at the gate for `/identity`. plex.tv also
+        // flags global IPv6, CGNAT/Tailscale and public interfaces as local; those would get the
+        // token in the clear without any proof.
+        case (false, true, false): return RouteGate.needsProof(connection.uri) ? 2 : nil
         case (false, false, true): return 3
         case (false, false, false): return nil
         }

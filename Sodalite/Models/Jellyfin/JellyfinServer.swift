@@ -107,6 +107,16 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
                        plexConnections: plexConnections, owned: owned, sourceTitle: sourceTitle)
     }
 
+    /// Whether the route pass has another way to the server than the one it is on: for Plex the
+    /// distinct kinds of candidate (local, remote, relay), for the others both slots set.
+    var hasAlternateRoute: Bool {
+        if backend == .plex, let plexConnections, !plexConnections.isEmpty,
+           !PlexRoutePlanner.candidates(plexConnections).isEmpty {
+            return PlexRoutePlanner.routeClassCount(plexConnections) > 1
+        }
+        return internalURL != nil && externalURL != nil
+    }
+
     /// Whether a Plex candidate reaches the server on its own network.
     func plexRoute(for url: URL) -> ServerRoute {
         if let plexConnections, !plexConnections.isEmpty, PlexRoutePlanner.candidates(plexConnections).contains(url) {

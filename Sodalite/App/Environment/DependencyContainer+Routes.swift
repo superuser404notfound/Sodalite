@@ -297,6 +297,13 @@ extension DependencyContainer {
         }
         let probe = verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         var resolution = await resolveRoute(for: server, probe: probe)
+        // The second chance below, taken first for Plex, so a slow link does not ask plex.tv on
+        // every pass.
+        if server.backend == .plex, let first = resolution, !first.isReachable {
+            let answered = await probe(first.url)
+            guard isCurrentRoutePass(generation) else { return }
+            if answered { resolution = .init(url: first.url, route: first.route, isReachable: true) }
+        }
         // Plex: none of the stored connections answered, so plex.tv may know newer ones (a new
         // public address, a relay). Asked once per pass.
         if server.backend == .plex, resolution?.isReachable != true, let refresh = plexConnectionRefresh {
@@ -309,6 +316,7 @@ extension DependencyContainer {
             }
         }
         guard let resolved = resolution else {
+            isOnPlexRelay = false
             gate?.settle(epoch: epoch)
             return
         }
@@ -325,7 +333,8 @@ extension DependencyContainer {
         }
         publishReachability(url: resolved.url, isReachable: isReachable, server: server)
         isOnVerifiedHomeNetwork = resolved.route == .internal && isReachable
-        isOnPlexRelay = server.backend == .plex && PlexRoutePlanner.isRelay(resolved.url, in: server.plexConnections ?? [])
+        isOnPlexRelay = isReachable && server.backend == .plex
+            && PlexRoutePlanner.isRelay(resolved.url, in: server.plexConnections ?? [])
         if isReachable, server.backend == .plex { notePlexWinner(resolved, serverID: server.id) }
 
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
@@ -397,9 +406,7 @@ extension DependencyContainer {
         let verdict = ServerReachability.classify(
             probedURL: url,
             answered: isReachable,
-            hasAlternateSlot: server.backend == .plex
-                ? server.routeCandidates.count > 1
-                : server.internalURL != nil && server.externalURL != nil,
+            hasAlternateSlot: server.hasAlternateRoute,
             pathIsSatisfied: reading?.isSatisfied,
             isAttachedToALocalNetwork: reading?.isAttachedToALocalNetwork,
             isOnAForeignLocalNetwork: !isReachable && isLANAddress && ServerHomeNetworks.isForeign(

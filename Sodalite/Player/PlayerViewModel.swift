@@ -722,11 +722,9 @@ final class PlayerViewModel {
     let mediaBackend: (any MediaBackend)?
     /// Stats for Nerds names Plex's relay, but only for a session that runs on the live connection,
     /// the one the route pass measured; a Combine secondary has its own route.
-    var playsOverPlexRelay: Bool {
-        let container = DependencyContainer.shared
-        guard container.isOnPlexRelay, let mediaBackend else { return false }
-        return mediaBackend.connection === container.liveConnection
-    }
+    /// A reader, like `serverReachability`: the route pass may move to or off the relay mid-session.
+    let plexRelayReader: () -> Bool
+    var playsOverPlexRelay: Bool { plexRelayReader() }
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
     let itemService: ItemsBackend?
@@ -1242,6 +1240,7 @@ final class PlayerViewModel {
         zapFilter: GuideFilter = .default,
         serverName: String = "",
         serverReachability: @escaping () -> ServerReachability = { .unknown },
+        playsOverPlexRelay: (() -> Bool)? = nil,
         localDownload: DownloadedItem? = nil,
         downloadStore: DownloadStore? = nil,
         engine: AetherEngine? = nil,
@@ -1253,7 +1252,12 @@ final class PlayerViewModel {
         self.sharedOutputRole = sharedOutputRole
         self.startFromBeginning = startFromBeginning
         self.playbackService = playbackService
-        self.mediaBackend = mediaBackend ?? container.backend(serving: playbackService)
+        let resolvedBackend = mediaBackend ?? container.backend(serving: playbackService)
+        self.mediaBackend = resolvedBackend
+        self.plexRelayReader = playsOverPlexRelay ?? { [weak container] in
+            guard let container, container.isOnPlexRelay, let resolvedBackend else { return false }
+            return resolvedBackend.connection === container.liveConnection
+        }
         self.userID = userID
         self.preferences = preferences
         self.itemService = itemService

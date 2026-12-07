@@ -35,8 +35,9 @@ struct ServerRecordCompatTests {
     }
 
     /// The Plex fields (`plexConnections`, `owned`, `sourceTitle`) are left out while nil, so a
-    /// Jellyfin, Emby or Silo record is exactly what the builds before Plex wrote.
-    @Test func jellyfinAndSiloRecordBytesUnchanged() throws {
+    /// Jellyfin, Emby or Silo record writes the same keys and values the builds before Plex wrote.
+    /// Compared as parsed JSON, not as bytes: the encoder's key order is not part of the format.
+    @Test func jellyfinAndSiloRecordKeysAndValuesUnchanged() throws {
         let jellyfin = JellyfinServer(
             id: "a", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"),
             externalURL: URL(string: "https://jf.example.org"), version: "10.11.2", kind: .emby)

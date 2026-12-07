@@ -69,6 +69,25 @@ struct PlexRouteTests {
         #expect(PlexRoutePlanner.candidates([publicLocal]) == [remote])
     }
 
+    /// plex.tv flags more than the LAN as local: a global IPv6 address, a CGNAT/Tailscale one, a
+    /// server's public interface. Plain http there would get the token with no proof at all.
+    @Test func noPlainHttpToAnUngovernedLocalAddress() {
+        let globalIPv6 = PlexConnection(uri: URL(string: "http://[2001:db8::5]:32400")!, isLocal: true, isRelay: false,
+                                        isIPv6: true, address: "2001:db8::5", port: 32400)
+        let tailscale = PlexConnection(uri: URL(string: "http://100.101.102.103:32400")!, isLocal: true,
+                                       isRelay: false, isIPv6: false, address: "100.101.102.103", port: 32400)
+        #expect(PlexRoutePlanner.candidates([globalIPv6, tailscale]).isEmpty)
+        #expect(PlexRoutePlanner.candidates([globalIPv6, tailscale, listedLocalHTTP]) == [URL(string: "http://10.20.20.220:32400")!])
+    }
+
+    /// A plex.direct name and its own twin are one way to the server; a relay beside them is a second.
+    @Test func alternateRouteCountsKindsNotCandidates() throws {
+        let server = try #require(JellyfinServer(plexResource: try Self.ownerResource()))
+        #expect(server.routeCandidates.count == 2)
+        #expect(!server.hasAlternateRoute)
+        #expect(server.withPlexConnections([localTLS(), relayTLS]).hasAlternateRoute)
+    }
+
     /// The measured resource: one LAN https connection. Its twin follows it.
     @Test func measuredResourceYieldsPlexDirectThenItsTwin() throws {
         let resource = try Self.ownerResource()
@@ -275,6 +294,8 @@ struct PlexRouteTests {
         let container = try container(http: http, connections: [localTLS()]) { url in
             url == fresh ? Self.ready : Self.silent
         }
+        // The pass the sign-in started ran without the seam; only the pass below may ask.
+        await settle(container)
         let calls = CallCounter()
         let remoteTLS = remoteTLS
         container.plexConnectionRefresh = { server in
@@ -285,12 +306,35 @@ struct PlexRouteTests {
         await container.scheduleRouteResolve().value
         await settle(container)
 
-        #expect(calls.count >= 1)
+        #expect(calls.count == 1)
         #expect(container.liveConnection.baseURL == remote)
         let stored = try #require(container.activeServer)
         #expect(stored.plexConnections == [remoteTLS])
         #expect(stored.externalURL == remote)
         #expect(container.activeJellyfinRoute == .external)
+    }
+
+    /// A slow link: the best address misses the two second cap but answers the second probe. That is
+    /// the server answering, so plex.tv is not asked.
+    @Test func aSecondProbeAnswerAsksPlexTVNothing() async throws {
+        let http = RecordingHTTPClient()
+        let tries = CallCounter()
+        let container = try container(http: http, connections: [localTLS()]) { _ in Self.silent }
+        await settle(container)
+        let local = plexDirect
+        container.serverAnswer = { url, _, _ in
+            guard url == local else { return Self.silent }
+            tries.increment()
+            return tries.count >= 2 ? Self.ready : Self.silent
+        }
+        let calls = CallCounter()
+        container.plexConnectionRefresh = { _ in
+            calls.increment()
+            return nil
+        }
+        await container.scheduleRouteResolve().value
+        #expect(calls.count == 0)
+        #expect(container.liveConnection.baseURL == plexDirect)
     }
 
     /// Once per pass: a refresh that brings nothing that answers is not asked again in that pass.
@@ -317,6 +361,11 @@ struct PlexRouteTests {
         await settle(container)
         #expect(container.liveConnection.baseURL == relay)
         #expect(container.isOnPlexRelay)
+
+        // A relay that stops answering is a fallback, not a relay session.
+        container.serverAnswer = { _, _, _ in Self.silent }
+        await container.scheduleRouteResolve().value
+        #expect(!container.isOnPlexRelay)
 
         // Back home the relay flag goes.
         let local = plexDirect
@@ -345,9 +394,9 @@ struct PlexRouteTests {
 
 }
 
-private final class CallCounter: @unchecked Sendable {
+private nonisolated final class CallCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var value = 0
-    var count: Int { lock.withLock { value } }
-    func increment() { lock.withLock { value += 1 } }
+    nonisolated var count: Int { lock.withLock { value } }
+    nonisolated func increment() { lock.withLock { value += 1 } }
 }
