@@ -166,7 +166,7 @@ struct PlexCombineTests {
     /// goes there. At home the twin outranks the relay that also answers, as for the live server.
     @Test func plexSecondaryRunsRankedRoutePass() async throws {
         let twin = lanTwin, relay = relay
-        
+
         let away = Wire(accepts: ["srv1-a"])
         let foreign = try routedContainer(away) { url in
             switch url {
@@ -202,6 +202,45 @@ struct PlexCombineTests {
         #expect(atHome.sessionRegistry.secondary(serverID: D.serverOne) === homeSession)
         #expect(homeSession.server?.internalURL == twin)
         #expect(homeSession.connection.routeGate?.allows(twin) == true)
+
+        // A new name is not the app's own write: the session is built again.
+        let stored = try #require(atHome.listKnownServers().first { $0.id == D.serverOne })
+        try atHome.updateKnownServer(JellyfinServer(
+            id: stored.id, name: "Renamed", internalURL: stored.internalURL, externalURL: stored.externalURL,
+            version: stored.version, kind: stored.kind, backend: stored.backend,
+            plexConnections: stored.plexConnections, owned: stored.owned, sourceTitle: stored.sourceTitle))
+        atHome.refreshSessionRegistry()
+        let renamed = try #require(atHome.sessionRegistry.secondary(serverID: D.serverOne))
+        #expect(renamed !== homeSession)
+        #expect(renamed.server?.name == "Renamed")
+    }
+
+    /// Only the fields the app writes into a Plex record (the two winner slots and plex.tv's
+    /// connection list) keep a session. Every change to a Jellyfin or Silo record, its addresses
+    /// included, rebuilds it as before.
+    @Test func onlyAppWrittenRoutesKeepASession() {
+        let a = URL(string: "http://10.0.0.5:8096")!, b = URL(string: "https://media.example.com")!
+        let jellyfin = JellyfinServer(id: "jf", name: "Jelly", internalURL: a, externalURL: nil)
+        let movedJellyfin = JellyfinServer(id: "jf", name: "Jelly", internalURL: b, externalURL: nil)
+        #expect(ServerSessionRegistry.isSameSession(jellyfin, jellyfin))
+        #expect(!ServerSessionRegistry.isSameSession(jellyfin, movedJellyfin))
+
+        let silo = JellyfinServer(id: "silo", name: "Silo", internalURL: a, externalURL: nil, backend: .silo)
+        let movedSilo = JellyfinServer(id: "silo", name: "Silo", internalURL: a, externalURL: b, backend: .silo)
+        #expect(!ServerSessionRegistry.isSameSession(silo, movedSilo))
+
+        let connection = PlexConnection(uri: b, isLocal: false, isRelay: false, isIPv6: false)
+        let plex = JellyfinServer(id: "px", name: "Plex", internalURL: a, externalURL: nil, backend: .plex,
+                                  plexConnections: [], owned: true)
+        let routed = JellyfinServer(id: "px", name: "Plex", internalURL: nil, externalURL: b, backend: .plex,
+                                    plexConnections: [connection], owned: true)
+        #expect(ServerSessionRegistry.isSameSession(plex, routed))
+        let renamed = JellyfinServer(id: "px", name: "Other", internalURL: a, externalURL: nil, backend: .plex,
+                                     plexConnections: [], owned: true)
+        #expect(!ServerSessionRegistry.isSameSession(plex, renamed))
+        let shared = JellyfinServer(id: "px", name: "Plex", internalURL: a, externalURL: nil, backend: .plex,
+                                    plexConnections: [], owned: false, sourceTitle: "Anna")
+        #expect(!ServerSessionRegistry.isSameSession(plex, shared))
     }
 
     nonisolated static let ready = ServerProbe.Answer(identity: .matches, isReady: true)

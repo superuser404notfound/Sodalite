@@ -79,12 +79,9 @@ final class ServerSessionRegistry {
 
     /// A Plex record's slots and connection list are written by the app itself (the route pass's
     /// winner, plex.tv's refresh), and the connection adopts them in place. Rebuilding the session
-    /// for those would throw away its proved route after every pass.
-    private static func isSameSession(_ held: JellyfinServer, _ wanted: JellyfinServer) -> Bool {
-        guard held != wanted else { return true }
-        guard held.backend == .plex, wanted.backend == .plex else { return false }
-        return held.id == wanted.id && held.name == wanted.name && held.version == wanted.version
-            && held.kind == wanted.kind && held.owned == wanted.owned && held.sourceTitle == wanted.sourceTitle
+    /// for those would throw away its proved route after every pass. Any other change rebuilds it.
+    static func isSameSession(_ held: JellyfinServer, _ wanted: JellyfinServer) -> Bool {
+        held.differsOnlyInAppWrittenRoutes(from: wanted)
     }
 
     /// A secondary that refused its token sits out until it has a new one; a re-auth prompt for a

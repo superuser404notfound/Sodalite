@@ -191,8 +191,6 @@ nonisolated enum PlexMapping {
         }
     }
 
-    /// One version per `Media`; its tracks are its first part's streams (a multi-part file is rare
-    /// and plays part by part, which Plan 1 does not do).
     /// The scrub previews of every version that has them, nil when none does.
     static func trickplayRenditions(_ media: [PlexMediaDTO]) -> [String: [TrickplayRendition]]? {
         var all: [String: [TrickplayRendition]] = [:]
@@ -204,6 +202,8 @@ nonisolated enum PlexMapping {
         return all.isEmpty ? nil : all
     }
 
+    /// One version per `Media`; its tracks are its first part's streams (a multi-part file is rare
+    /// and plays part by part, which Plan 1 does not do).
     static func version(_ media: PlexMediaDTO) -> MediaVersion? {
         guard let id = nonEmpty(media.id) else { return nil }
         let first = media.parts.first

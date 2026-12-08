@@ -34,6 +34,22 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// Plex record routes over plex.tv's connection list and only shows the last winners there.
     var hasEditableAddresses: Bool { backend != .plex }
 
+    /// Whether `other` is this record apart from what the app writes into a record whose addresses
+    /// are not the viewer's (`hasEditableAddresses` false): the two slots the route pass fills with
+    /// its winners and the connection list plex.tv refreshes. Every other field, a new one included,
+    /// still has to match. False for records whose addresses the viewer edits.
+    func differsOnlyInAppWrittenRoutes(from other: JellyfinServer) -> Bool {
+        guard !hasEditableAddresses, !other.hasEditableAddresses else { return self == other }
+        return withoutAppWrittenRoutes == other.withoutAppWrittenRoutes
+    }
+
+    private var withoutAppWrittenRoutes: JellyfinServer {
+        JellyfinServer(id: id, name: name, internalURL: Self.routePlaceholder, externalURL: nil, version: version,
+                       kind: kind, backend: backend, plexConnections: nil, owned: owned, sourceTitle: sourceTitle)
+    }
+
+    private static let routePlaceholder = URL(string: "about:blank")!
+
     /// The owner of a server shared with the signed-in Plex account ("Shared by Anna").
     var sharedBy: String? {
         guard owned != true, let sourceTitle, !sourceTitle.isEmpty else { return nil }
