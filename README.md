@@ -147,7 +147,7 @@ Sign in with your Silo account, or with a code you approve in the Silo app or on
 | Subtitle search and download, theme songs | ✓, when the server has them turned on |
 | Server scrub images (trickplay) | ✓ |
 | Downloads on iPhone and iPad | ✓, Silo prepares the file. Hidden when the server has downloads turned off |
-| Combine servers | ✓, also together with Jellyfin and Emby. A profile with a Silo PIN stays out of a combined Home |
+| Combine servers | ✓, also together with Jellyfin, Emby and Plex. A profile with a Silo PIN stays out of a combined Home |
 | Edit metadata, Identify, refresh | ✓, on the main profile of an admin account or one with the metadata curation right. Identify keeps Silo's own artwork choice |
 | Live TV, music, playlists, pre-rolls, deleting from the app | no, Silo offers none of them |
 | A to Z rail | not yet. Silo grids load page by page without it |

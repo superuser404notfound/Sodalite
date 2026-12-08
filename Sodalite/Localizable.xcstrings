@@ -249,157 +249,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše knihovna Jellyfin a Seerr společně na každé obrazovce Apple."
+            "value" : "Vaše knihovna médií a Seerr společně na každé obrazovce Apple."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit Jellyfin-bibliotek og Seerr samlet på hver Apple-skærm."
+            "value" : "Dit mediebibliotek og Seerr samlet på hver Apple-skærm."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Jellyfin-Bibliothek und Seerr zusammen auf jedem Apple-Bildschirm."
+            "value" : "Deine Medienbibliothek und Seerr zusammen auf jedem Apple-Bildschirm."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η βιβλιοθήκη σας Jellyfin και το Seerr μαζί σε κάθε οθόνη Apple."
+            "value" : "Η βιβλιοθήκη πολυμέσων σας και το Seerr μαζί σε κάθε οθόνη Apple."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Jellyfin library and Seerr, together on every Apple screen."
+            "value" : "Your media library and Seerr, together on every Apple screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu biblioteca de Jellyfin y Seerr, juntos en cada pantalla de Apple."
+            "value" : "Tu biblioteca multimedia y Seerr, juntos en cada pantalla de Apple."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin-kirjastosi ja Seerr yhdessä jokaisella Apple-näytöllä."
+            "value" : "Mediakirjastosi ja Seerr yhdessä jokaisella Apple-näytöllä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre bibliothèque Jellyfin et Seerr, réunies sur chaque écran Apple."
+            "value" : "Votre médiathèque et Seerr, réunies sur chaque écran Apple."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaša Jellyfin biblioteka i Seerr zajedno na svakom Apple zaslonu."
+            "value" : "Vaša medijska biblioteka i Seerr zajedno na svakom Apple zaslonu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Jellyfin-könyvtárad és a Seerr együtt, minden Apple-képernyőn."
+            "value" : "A médiakönyvtárad és a Seerr együtt, minden Apple-képernyőn."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua libreria Jellyfin e Seerr, insieme su ogni schermo Apple."
+            "value" : "La tua libreria multimediale e Seerr, insieme su ogni schermo Apple."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JellyfinライブラリとSeerrを、すべてのAppleの画面でひとつに。"
+            "value" : "メディアライブラリとSeerrを、すべてのAppleの画面でひとつに。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 라이브러리와 Seerr를 모든 Apple 화면에서 함께."
+            "value" : "미디어 라이브러리와 Seerr를 모든 Apple 화면에서 함께."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin-biblioteket ditt og Seerr samlet på hver Apple-skjerm."
+            "value" : "Mediebiblioteket ditt og Seerr samlet på hver Apple-skjerm."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je Jellyfin-bibliotheek en Seerr samen op elk Apple-scherm."
+            "value" : "Je mediabibliotheek en Seerr samen op elk Apple-scherm."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja biblioteka Jellyfin i Seerr razem na każdym ekranie Apple."
+            "value" : "Twoja biblioteka multimediów i Seerr razem na każdym ekranie Apple."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua biblioteca do Jellyfin e o Seerr juntos em todas as telas Apple."
+            "value" : "Sua biblioteca de mídia e o Seerr juntos em todas as telas Apple."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua biblioteca Jellyfin e o Seerr juntos em todos os ecrãs Apple."
+            "value" : "A sua biblioteca multimédia e o Seerr juntos em todos os ecrãs Apple."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biblioteca ta Jellyfin și Seerr, împreună pe fiecare ecran Apple."
+            "value" : "Biblioteca ta media și Seerr, împreună pe fiecare ecran Apple."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваша медиатека Jellyfin и Seerr вместе на каждом экране Apple."
+            "value" : "Ваша медиатека и Seerr вместе на каждом экране Apple."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaša knižnica Jellyfin a Seerr spolu na každej obrazovke Apple."
+            "value" : "Vaša knižnica médií a Seerr spolu na každej obrazovke Apple."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditt Jellyfin-bibliotek och Seerr tillsammans på varje Apple-skärm."
+            "value" : "Ditt mediebibliotek och Seerr tillsammans på varje Apple-skärm."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin kütüphaneniz ve Seerr, her Apple ekranında bir arada."
+            "value" : "Medya kütüphaneniz ve Seerr, her Apple ekranında bir arada."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваша медіатека Jellyfin і Seerr разом на кожному екрані Apple."
+            "value" : "Ваша медіатека і Seerr разом на кожному екрані Apple."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Jellyfin 媒体库与 Seerr，汇聚于每一块 Apple 屏幕。"
+            "value" : "你的媒体库与 Seerr，汇聚于每一块 Apple 屏幕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Jellyfin 媒體庫與 Seerr，匯聚於每一個 Apple 螢幕。"
+            "value" : "你的媒體庫與 Seerr，匯聚於每一個 Apple 螢幕。"
           }
         }
       }
@@ -10614,157 +10614,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadejte adresu svého serveru Jellyfin, Emby nebo Silo"
+            "value" : "Zadejte adresu svého serveru Jellyfin, Emby, Silo nebo Plex"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indtast adressen på din Jellyfin-, Emby- eller Silo-server"
+            "value" : "Indtast adressen på din Jellyfin-, Emby-, Silo- eller Plex-server"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib die Adresse deines Jellyfin-, Emby- oder Silo-Servers ein"
+            "value" : "Gib die Adresse deines Jellyfin-, Emby-, Silo- oder Plex-Servers ein"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εισαγάγετε τη διεύθυνση του διακομιστή Jellyfin, Emby ή Silo σας"
+            "value" : "Εισαγάγετε τη διεύθυνση του διακομιστή Jellyfin, Emby, Silo ή Plex σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the address of your Jellyfin, Emby or Silo server"
+            "value" : "Enter the address of your Jellyfin, Emby, Silo or Plex server"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la dirección de tu servidor Jellyfin, Emby o Silo"
+            "value" : "Introduce la dirección de tu servidor Jellyfin, Emby, Silo o Plex"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syötä Jellyfin-, Emby- tai Silo-palvelimesi osoite"
+            "value" : "Syötä Jellyfin-, Emby-, Silo- tai Plex-palvelimesi osoite"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrez l'adresse de votre serveur Jellyfin, Emby ou Silo"
+            "value" : "Entrez l'adresse de votre serveur Jellyfin, Emby, Silo ou Plex"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unesite adresu svog Jellyfin, Emby ili Silo servera"
+            "value" : "Unesite adresu svog Jellyfin, Emby, Silo ili Plex servera"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add meg a Jellyfin, Emby vagy Silo szervered címét"
+            "value" : "Add meg a Jellyfin, Emby, Silo vagy Plex szervered címét"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci l'indirizzo del tuo server Jellyfin, Emby o Silo"
+            "value" : "Inserisci l'indirizzo del tuo server Jellyfin, Emby, Silo o Plex"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin、Emby、またはSiloサーバーのアドレスを入力してください"
+            "value" : "Jellyfin、Emby、Silo、またはPlexサーバーのアドレスを入力してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin, Emby 또는 Silo 서버 주소를 입력하세요"
+            "value" : "Jellyfin, Emby, Silo 또는 Plex 서버 주소를 입력하세요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv inn adressen til Jellyfin-, Emby- eller Silo-serveren din"
+            "value" : "Skriv inn adressen til Jellyfin-, Emby-, Silo- eller Plex-serveren din"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer het adres van je Jellyfin-, Emby- of Silo-server in"
+            "value" : "Voer het adres van je Jellyfin-, Emby-, Silo- of Plex-server in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wprowadź adres serwera Jellyfin, Emby lub Silo"
+            "value" : "Wprowadź adres serwera Jellyfin, Emby, Silo lub Plex"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insira o endereço do seu servidor Jellyfin, Emby ou Silo"
+            "value" : "Insira o endereço do seu servidor Jellyfin, Emby, Silo ou Plex"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza o endereço do seu servidor Jellyfin, Emby ou Silo"
+            "value" : "Introduza o endereço do seu servidor Jellyfin, Emby, Silo ou Plex"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introdu adresa serverului tău Jellyfin, Emby sau Silo"
+            "value" : "Introdu adresa serverului tău Jellyfin, Emby, Silo sau Plex"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите адрес вашего сервера Jellyfin, Emby или Silo"
+            "value" : "Введите адрес вашего сервера Jellyfin, Emby, Silo или Plex"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadajte adresu vášho servera Jellyfin, Emby alebo Silo"
+            "value" : "Zadajte adresu vášho servera Jellyfin, Emby, Silo alebo Plex"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange adressen till din Jellyfin-, Emby- eller Silo-server"
+            "value" : "Ange adressen till din Jellyfin-, Emby-, Silo- eller Plex-server"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin, Emby veya Silo sunucunuzun adresini girin"
+            "value" : "Jellyfin, Emby, Silo veya Plex sunucunuzun adresini girin"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть адресу вашого сервера Jellyfin, Emby або Silo"
+            "value" : "Введіть адресу вашого сервера Jellyfin, Emby, Silo або Plex"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入您的 Jellyfin、Emby 或 Silo 服务器地址"
+            "value" : "输入您的 Jellyfin、Emby、Silo 或 Plex 服务器地址"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入您的 Jellyfin、Emby 或 Silo 伺服器位址"
+            "value" : "輸入您的 Jellyfin、Emby、Silo 或 Plex 伺服器位址"
           }
         }
       }
@@ -11746,157 +11746,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začněte připojením svého serveru Jellyfin, Emby nebo Silo."
+            "value" : "Začněte připojením svého serveru Jellyfin, Emby, Silo nebo Plex."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbind din Jellyfin-, Emby- eller Silo-server for at komme i gang."
+            "value" : "Forbind din Jellyfin-, Emby-, Silo- eller Plex-server for at komme i gang."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde deinen Jellyfin-, Emby- oder Silo-Server, um loszulegen."
+            "value" : "Verbinde deinen Jellyfin-, Emby-, Silo- oder Plex-Server, um loszulegen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συνδέστε τον διακομιστή Jellyfin, Emby ή Silo σας για να ξεκινήσετε."
+            "value" : "Συνδέστε τον διακομιστή Jellyfin, Emby, Silo ή Plex σας για να ξεκινήσετε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect your Jellyfin, Emby or Silo server to get started."
+            "value" : "Connect your Jellyfin, Emby, Silo or Plex server to get started."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta tu servidor de Jellyfin, Emby o Silo para empezar."
+            "value" : "Conecta tu servidor de Jellyfin, Emby, Silo o Plex para empezar."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aloita yhdistämällä Jellyfin-, Emby- tai Silo-palvelimesi."
+            "value" : "Aloita yhdistämällä Jellyfin-, Emby-, Silo- tai Plex-palvelimesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez votre serveur Jellyfin, Emby ou Silo pour commencer."
+            "value" : "Connectez votre serveur Jellyfin, Emby, Silo ou Plex pour commencer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povežite svoj Jellyfin, Emby ili Silo poslužitelj za početak."
+            "value" : "Povežite svoj Jellyfin, Emby, Silo ili Plex poslužitelj za početak."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A kezdéshez csatlakoztassa a Jellyfin-, Emby- vagy Silo-szerverét."
+            "value" : "A kezdéshez csatlakoztassa a Jellyfin-, Emby-, Silo- vagy Plex-szerverét."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega il tuo server Jellyfin, Emby o Silo per iniziare."
+            "value" : "Collega il tuo server Jellyfin, Emby, Silo o Plex per iniziare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin、Emby、またはSiloサーバーに接続して始めましょう。"
+            "value" : "Jellyfin、Emby、Silo、またはPlexサーバーに接続して始めましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하려면 Jellyfin, Emby 또는 Silo 서버를 연결하세요."
+            "value" : "시작하려면 Jellyfin, Emby, Silo 또는 Plex 서버를 연결하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koble til Jellyfin-, Emby- eller Silo-serveren din for å komme i gang."
+            "value" : "Koble til Jellyfin-, Emby-, Silo- eller Plex-serveren din for å komme i gang."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbind je Jellyfin-, Emby- of Silo-server om te beginnen."
+            "value" : "Verbind je Jellyfin-, Emby-, Silo- of Plex-server om te beginnen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz swój serwer Jellyfin, Emby lub Silo, aby zacząć."
+            "value" : "Połącz swój serwer Jellyfin, Emby, Silo lub Plex, aby zacząć."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte seu servidor Jellyfin, Emby ou Silo para começar."
+            "value" : "Conecte seu servidor Jellyfin, Emby, Silo ou Plex para começar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue o seu servidor Jellyfin, Emby ou Silo para começar."
+            "value" : "Ligue o seu servidor Jellyfin, Emby, Silo ou Plex para começar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectează serverul Jellyfin, Emby sau Silo pentru a începe."
+            "value" : "Conectează serverul Jellyfin, Emby, Silo sau Plex pentru a începe."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите свой сервер Jellyfin, Emby или Silo, чтобы начать."
+            "value" : "Подключите свой сервер Jellyfin, Emby, Silo или Plex, чтобы начать."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začnite pripojením svojho servera Jellyfin, Emby alebo Silo."
+            "value" : "Začnite pripojením svojho servera Jellyfin, Emby, Silo alebo Plex."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anslut din Jellyfin-, Emby- eller Silo-server för att komma igång."
+            "value" : "Anslut din Jellyfin-, Emby-, Silo- eller Plex-server för att komma igång."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlamak için Jellyfin, Emby veya Silo sunucunuzu bağlayın."
+            "value" : "Başlamak için Jellyfin, Emby, Silo veya Plex sunucunuzu bağlayın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підключіть свій сервер Jellyfin, Emby або Silo, щоб почати."
+            "value" : "Підключіть свій сервер Jellyfin, Emby, Silo або Plex, щоб почати."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "连接你的 Jellyfin、Emby 或 Silo 服务器即可开始。"
+            "value" : "连接你的 Jellyfin、Emby、Silo 或 Plex 服务器即可开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連接你的 Jellyfin、Emby 或 Silo 伺服器即可開始。"
+            "value" : "連接你的 Jellyfin、Emby、Silo 或 Plex 伺服器即可開始。"
           }
         }
       }
@@ -92267,157 +92267,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soubor bude trvale odstraněn ze serveru Jellyfin."
+            "value" : "Soubor bude trvale odstraněn ze serveru."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filen fjernes permanent fra din Jellyfin-server."
+            "value" : "Filen fjernes permanent fra din server."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datei wird dauerhaft vom Jellyfin-Server entfernt."
+            "value" : "Die Datei wird dauerhaft vom Server entfernt."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το αρχείο θα διαγραφεί οριστικά από τον διακομιστή Jellyfin."
+            "value" : "Το αρχείο θα διαγραφεί οριστικά από τον διακομιστή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This will permanently remove the file from your Jellyfin server."
+            "value" : "This will permanently remove the file from your server."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo se eliminará permanentemente del servidor Jellyfin."
+            "value" : "El archivo se eliminará permanentemente del servidor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiedosto poistetaan pysyvästi Jellyfin-palvelimelta."
+            "value" : "Tiedosto poistetaan pysyvästi palvelimelta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier sera supprimé définitivement de votre serveur Jellyfin."
+            "value" : "Le fichier sera supprimé définitivement de votre serveur."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datoteka će biti trajno uklonjena s vašeg Jellyfin poslužitelja."
+            "value" : "Datoteka će biti trajno uklonjena s vašeg poslužitelja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A fájl véglegesen törlődik a Jellyfin-kiszolgálóról."
+            "value" : "A fájl véglegesen törlődik a kiszolgálóról."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file verrà rimosso definitivamente dal server Jellyfin."
+            "value" : "Il file verrà rimosso definitivamente dal server."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinサーバーからファイルが完全に削除されます。"
+            "value" : "サーバーからファイルが完全に削除されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin 서버에서 파일이 영구적으로 삭제됩니다."
+            "value" : "서버에서 파일이 영구적으로 삭제됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filen blir permanent fjernet fra Jellyfin-serveren."
+            "value" : "Filen blir permanent fjernet fra serveren."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het bestand wordt permanent van je Jellyfin-server verwijderd."
+            "value" : "Het bestand wordt permanent van je server verwijderd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plik zostanie trwale usunięty z serwera Jellyfin."
+            "value" : "Plik zostanie trwale usunięty z serwera."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O arquivo será removido permanentemente do servidor Jellyfin."
+            "value" : "O arquivo será removido permanentemente do servidor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O ficheiro será removido permanentemente do servidor Jellyfin."
+            "value" : "O ficheiro será removido permanentemente do servidor."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fișierul va fi eliminat definitiv de pe serverul Jellyfin."
+            "value" : "Fișierul va fi eliminat definitiv de pe server."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл будет навсегда удалён с сервера Jellyfin."
+            "value" : "Файл будет навсегда удалён с сервера."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Súbor bude trvalo odstránený zo servera Jellyfin."
+            "value" : "Súbor bude trvalo odstránený zo servera."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filen tas bort permanent från Jellyfin-servern."
+            "value" : "Filen tas bort permanent från servern."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dosya Jellyfin sunucusundan kalıcı olarak silinecek."
+            "value" : "Dosya sunucudan kalıcı olarak silinecek."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл буде назавжди видалено з сервера Jellyfin."
+            "value" : "Файл буде назавжди видалено з сервера."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "该文件将从 Jellyfin 服务器永久删除。"
+            "value" : "该文件将从服务器永久删除。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該檔案將從 Jellyfin 伺服器永久刪除。"
+            "value" : "該檔案將從伺服器永久刪除。"
           }
         }
       }
@@ -93077,157 +93077,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odstraněno z Jellyfin, ale záznam v Radarr / Sonarr nešlo odstranit."
+            "value" : "Odstraněno ze serveru, ale záznam v Radarr / Sonarr nešlo odstranit."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fjernet fra Jellyfin, men Radarr / Sonarr-posten kunne ikke fjernes."
+            "value" : "Fjernet fra din server, men Radarr / Sonarr-posten kunne ikke fjernes."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus Jellyfin entfernt, aber der Eintrag in Radarr / Sonarr konnte nicht entfernt werden."
+            "value" : "Vom Server entfernt, aber der Eintrag in Radarr / Sonarr konnte nicht entfernt werden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαιρέθηκε από το Jellyfin, αλλά η καταχώρηση στο Radarr / Sonarr δεν μπόρεσε να αφαιρεθεί."
+            "value" : "Αφαιρέθηκε από τον διακομιστή, αλλά η καταχώρηση στο Radarr / Sonarr δεν μπόρεσε να αφαιρεθεί."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removed from Jellyfin, but the Radarr / Sonarr entry could not be removed."
+            "value" : "Removed from your server, but the Radarr / Sonarr entry could not be removed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminó de Jellyfin, pero no se pudo eliminar la entrada en Radarr / Sonarr."
+            "value" : "Se eliminó del servidor, pero no se pudo eliminar la entrada en Radarr / Sonarr."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poistettu Jellyfinistä, mutta Radarr / Sonarr -merkintää ei voitu poistaa."
+            "value" : "Poistettu palvelimelta, mutta Radarr / Sonarr -merkintää ei voitu poistaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimé de Jellyfin, mais l'entrée Radarr / Sonarr n'a pas pu être supprimée."
+            "value" : "Supprimé de votre serveur, mais l'entrée Radarr / Sonarr n'a pas pu être supprimée."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uklonjeno iz Jellyfina, ali unos u Radarr / Sonarr nije se mogao ukloniti."
+            "value" : "Uklonjeno s poslužitelja, ali unos u Radarr / Sonarr nije se mogao ukloniti."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eltávolítva a Jellyfinből, de a Radarr / Sonarr bejegyzést nem sikerült törölni."
+            "value" : "Eltávolítva a kiszolgálóról, de a Radarr / Sonarr bejegyzést nem sikerült törölni."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimosso da Jellyfin, ma non è stato possibile rimuovere la voce in Radarr / Sonarr."
+            "value" : "Rimosso dal server, ma non è stato possibile rimuovere la voce in Radarr / Sonarr."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinからは削除しましたが、Radarr / Sonarrのエントリは削除できませんでした。"
+            "value" : "サーバーからは削除しましたが、Radarr / Sonarrのエントリは削除できませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin에서 제거되었지만 Radarr / Sonarr 항목은 제거할 수 없습니다."
+            "value" : "서버에서 제거되었지만 Radarr / Sonarr 항목은 제거할 수 없습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fjernet fra Jellyfin, men Radarr / Sonarr-oppføringen kunne ikke fjernes."
+            "value" : "Fjernet fra serveren, men Radarr / Sonarr-oppføringen kunne ikke fjernes."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijderd uit Jellyfin, maar de Radarr / Sonarr-vermelding kon niet worden verwijderd."
+            "value" : "Verwijderd van je server, maar de Radarr / Sonarr-vermelding kon niet worden verwijderd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięto z Jellyfin, ale nie udało się usunąć wpisu w Radarr / Sonarr."
+            "value" : "Usunięto z serwera, ale nie udało się usunąć wpisu w Radarr / Sonarr."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido do Jellyfin, mas a entrada no Radarr / Sonarr não pôde ser removida."
+            "value" : "Removido do servidor, mas a entrada no Radarr / Sonarr não pôde ser removida."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido do Jellyfin, mas não foi possível remover a entrada no Radarr / Sonarr."
+            "value" : "Removido do servidor, mas não foi possível remover a entrada no Radarr / Sonarr."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminat din Jellyfin, dar intrarea din Radarr / Sonarr nu a putut fi eliminată."
+            "value" : "Eliminat de pe server, dar intrarea din Radarr / Sonarr nu a putut fi eliminată."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалено из Jellyfin, но запись в Radarr / Sonarr удалить не удалось."
+            "value" : "Удалено с сервера, но запись в Radarr / Sonarr удалить не удалось."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odstránené z Jellyfin, ale záznam v Radarr / Sonarr sa nepodarilo odstrániť."
+            "value" : "Odstránené zo servera, ale záznam v Radarr / Sonarr sa nepodarilo odstrániť."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borttagen från Jellyfin, men Radarr / Sonarr-posten kunde inte tas bort."
+            "value" : "Borttagen från servern, men Radarr / Sonarr-posten kunde inte tas bort."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin'den kaldırıldı, ancak Radarr / Sonarr kaydı kaldırılamadı."
+            "value" : "Sunucudan kaldırıldı, ancak Radarr / Sonarr kaydı kaldırılamadı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалено з Jellyfin, але запис у Radarr / Sonarr видалити не вдалося."
+            "value" : "Видалено з сервера, але запис у Radarr / Sonarr видалити не вдалося."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已从 Jellyfin 中移除,但无法移除 Radarr / Sonarr 中的条目。"
+            "value" : "已从服务器中移除,但无法移除 Radarr / Sonarr 中的条目。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已從 Jellyfin 中移除,但無法移除 Radarr / Sonarr 中的項目。"
+            "value" : "已從伺服器中移除,但無法移除 Radarr / Sonarr 中的項目。"
           }
         }
       }
@@ -93239,157 +93239,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odstraněno z Jellyfin. Přihlaste se do Seerr v Nastavení, abyste mohli také odebrat záznam z Radarr / Sonarr."
+            "value" : "Odstraněno ze serveru. Přihlaste se do Seerr v Nastavení, abyste mohli také odebrat záznam z Radarr / Sonarr."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fjernet fra Jellyfin. Log ind på Seerr i Indstillinger for også at fjerne Radarr / Sonarr-posten."
+            "value" : "Fjernet fra din server. Log ind på Seerr i Indstillinger for også at fjerne Radarr / Sonarr-posten."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus Jellyfin entfernt. Melde dich bei Seerr an, um den Radarr / Sonarr-Eintrag mit zu entfernen."
+            "value" : "Vom Server entfernt. Melde dich bei Seerr an, um den Radarr / Sonarr-Eintrag mit zu entfernen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αφαιρέθηκε από το Jellyfin. Συνδεθείτε στο Seerr στις Ρυθμίσεις για να αφαιρέσετε και την καταχώρηση στο Radarr / Sonarr."
+            "value" : "Αφαιρέθηκε από τον διακομιστή. Συνδεθείτε στο Seerr στις Ρυθμίσεις για να αφαιρέσετε και την καταχώρηση στο Radarr / Sonarr."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removed from Jellyfin. Sign in to Seerr in Settings to also clean up the Radarr / Sonarr entry."
+            "value" : "Removed from your server. Sign in to Seerr in Settings to also clean up the Radarr / Sonarr entry."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminado de Jellyfin. Inicia sesión en Seerr en Ajustes para limpiar también la entrada de Radarr / Sonarr."
+            "value" : "Eliminado del servidor. Inicia sesión en Seerr en Ajustes para limpiar también la entrada de Radarr / Sonarr."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poistettu Jellyfinistä. Kirjaudu Seerriin Asetuksissa poistaaksesi myös Radarr / Sonarr -merkinnän."
+            "value" : "Poistettu palvelimelta. Kirjaudu Seerriin Asetuksissa poistaaksesi myös Radarr / Sonarr -merkinnän."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimé de Jellyfin. Connectez-vous à Seerr dans Réglages pour supprimer également l'entrée Radarr / Sonarr."
+            "value" : "Supprimé de votre serveur. Connectez-vous à Seerr dans Réglages pour supprimer également l'entrée Radarr / Sonarr."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uklonjeno iz Jellyfina. Prijavite se u Seerr u Postavkama kako biste uklonili i unos u Radarr / Sonarr."
+            "value" : "Uklonjeno s poslužitelja. Prijavite se u Seerr u Postavkama kako biste uklonili i unos u Radarr / Sonarr."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eltávolítva a Jellyfinből. Jelentkezz be a Seerrbe a Beállításokban a Radarr / Sonarr bejegyzés eltávolításához is."
+            "value" : "Eltávolítva a kiszolgálóról. Jelentkezz be a Seerrbe a Beállításokban a Radarr / Sonarr bejegyzés eltávolításához is."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimosso da Jellyfin. Accedi a Seerr nelle Impostazioni per rimuovere anche la voce in Radarr / Sonarr."
+            "value" : "Rimosso dal server. Accedi a Seerr nelle Impostazioni per rimuovere anche la voce in Radarr / Sonarr."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinから削除しました。設定でSeerrにサインインして、Radarr / Sonarrのエントリも削除してください。"
+            "value" : "サーバーから削除しました。設定でSeerrにサインインして、Radarr / Sonarrのエントリも削除してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin에서 제거되었습니다. Radarr / Sonarr 항목도 정리하려면 설정에서 Seerr에 로그인하세요."
+            "value" : "서버에서 제거되었습니다. Radarr / Sonarr 항목도 정리하려면 설정에서 Seerr에 로그인하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fjernet fra Jellyfin. Logg inn på Seerr i Innstillinger for å også fjerne Radarr / Sonarr-oppføringen."
+            "value" : "Fjernet fra serveren. Logg inn på Seerr i Innstillinger for å også fjerne Radarr / Sonarr-oppføringen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijderd uit Jellyfin. Log in bij Seerr in Instellingen om ook de Radarr / Sonarr-vermelding op te ruimen."
+            "value" : "Verwijderd van je server. Log in bij Seerr in Instellingen om ook de Radarr / Sonarr-vermelding op te ruimen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięto z Jellyfin. Zaloguj się do Seerr w Ustawieniach, aby usunąć także wpis w Radarr / Sonarr."
+            "value" : "Usunięto z serwera. Zaloguj się do Seerr w Ustawieniach, aby usunąć także wpis w Radarr / Sonarr."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido do Jellyfin. Faça login no Seerr em Configurações para também limpar a entrada no Radarr / Sonarr."
+            "value" : "Removido do servidor. Faça login no Seerr em Configurações para também limpar a entrada no Radarr / Sonarr."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido do Jellyfin. Inicie sessão no Seerr nas Definições para também remover a entrada no Radarr / Sonarr."
+            "value" : "Removido do servidor. Inicie sessão no Seerr nas Definições para também remover a entrada no Radarr / Sonarr."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminat din Jellyfin. Conectează-te la Seerr din Setări pentru a elimina și intrarea din Radarr / Sonarr."
+            "value" : "Eliminat de pe server. Conectează-te la Seerr din Setări pentru a elimina și intrarea din Radarr / Sonarr."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалено из Jellyfin. Войдите в Seerr в Настройках, чтобы также удалить запись в Radarr / Sonarr."
+            "value" : "Удалено с сервера. Войдите в Seerr в Настройках, чтобы также удалить запись в Radarr / Sonarr."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odstránené z Jellyfin. Prihláste sa do Seerr v Nastaveniach, aby ste mohli odstrániť aj záznam v Radarr / Sonarr."
+            "value" : "Odstránené zo servera. Prihláste sa do Seerr v Nastaveniach, aby ste mohli odstrániť aj záznam v Radarr / Sonarr."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borttagen från Jellyfin. Logga in på Seerr i Inställningar för att även rensa Radarr / Sonarr-posten."
+            "value" : "Borttagen från servern. Logga in på Seerr i Inställningar för att även rensa Radarr / Sonarr-posten."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin'den kaldırıldı. Radarr / Sonarr kaydını da temizlemek için Ayarlar'dan Seerr'e giriş yapın."
+            "value" : "Sunucudan kaldırıldı. Radarr / Sonarr kaydını da temizlemek için Ayarlar'dan Seerr'e giriş yapın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалено з Jellyfin. Увійдіть у Seerr у Налаштуваннях, щоб також видалити запис у Radarr / Sonarr."
+            "value" : "Видалено з сервера. Увійдіть у Seerr у Налаштуваннях, щоб також видалити запис у Radarr / Sonarr."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已从 Jellyfin 中移除。请在设置中登录 Seerr 以同时清理 Radarr / Sonarr 中的条目。"
+            "value" : "已从服务器中移除。请在设置中登录 Seerr 以同时清理 Radarr / Sonarr 中的条目。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已從 Jellyfin 中移除。請在設定中登入 Seerr 以同時清理 Radarr / Sonarr 中的項目。"
+            "value" : "已從伺服器中移除。請在設定中登入 Seerr 以同時清理 Radarr / Sonarr 中的項目。"
           }
         }
       }
@@ -117672,157 +117672,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Při procházení knihovny zobrazí sbírku jako jedinou dlaždici. Výchozí nastavení serveru se řídí Jellyfinem."
+            "value" : "Při procházení knihovny zobrazí sbírku jako jedinou dlaždici. Výchozí nastavení serveru se řídí vlastním nastavením serveru."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viser en samling som ét felt, når du gennemser et bibliotek. Serverstandard følger Jellyfin."
+            "value" : "Viser en samling som ét felt, når du gennemser et bibliotek. Serverstandard følger serverens egen indstilling."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt eine Sammlung beim Durchsuchen einer Bibliothek als eine einzige Kachel. Serverstandard richtet sich nach Jellyfin."
+            "value" : "Zeigt eine Sammlung beim Durchsuchen einer Bibliothek als eine einzige Kachel. Serverstandard richtet sich nach der Einstellung des Servers."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εμφανίζει μια συλλογή ως ένα πλακίδιο κατά την περιήγηση σε βιβλιοθήκη. Η προεπιλογή διακομιστή ακολουθεί το Jellyfin."
+            "value" : "Εμφανίζει μια συλλογή ως ένα πλακίδιο κατά την περιήγηση σε βιβλιοθήκη. Η προεπιλογή διακομιστή ακολουθεί τη ρύθμιση του ίδιου του διακομιστή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows a collection as a single tile when browsing a library. Server default follows the Jellyfin server setting."
+            "value" : "Shows a collection as a single tile when browsing a library. Server default follows the server's own setting."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra una colección como una sola tarjeta al explorar una biblioteca. «Según el servidor» sigue el ajuste de Jellyfin."
+            "value" : "Muestra una colección como una sola tarjeta al explorar una biblioteca. «Según el servidor» sigue el ajuste del propio servidor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Näyttää kokoelman yhtenä ruutuna kirjastoa selatessa. Palvelimen oletus noudattaa Jellyfinin asetusta."
+            "value" : "Näyttää kokoelman yhtenä ruutuna kirjastoa selatessa. Palvelimen oletus noudattaa palvelimen omaa asetusta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche une collection sous forme d’une seule vignette lors de la navigation dans une médiathèque. Le réglage du serveur suit Jellyfin."
+            "value" : "Affiche une collection sous forme d’une seule vignette lors de la navigation dans une médiathèque. Le réglage du serveur suit celui défini sur le serveur."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prikazuje zbirku kao jednu pločicu pri pregledu knjižnice. „Prema poslužitelju“ slijedi postavku Jellyfina."
+            "value" : "Prikazuje zbirku kao jednu pločicu pri pregledu knjižnice. „Prema poslužitelju“ slijedi vlastitu postavku poslužitelja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egy gyűjteményt egyetlen csempeként jelenít meg a könyvtár böngészésekor. A „Kiszolgáló szerint“ a Jellyfin beállítását követi."
+            "value" : "Egy gyűjteményt egyetlen csempeként jelenít meg a könyvtár böngészésekor. A „Kiszolgáló szerint“ a kiszolgáló saját beállítását követi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra una raccolta come un unico riquadro sfogliando una libreria. «Predefinito del server» segue l’impostazione di Jellyfin."
+            "value" : "Mostra una raccolta come un unico riquadro sfogliando una libreria. «Predefinito del server» segue l’impostazione del server stesso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ライブラリを見るとき、コレクションを 1 つのタイルとして表示します。「サーバー既定」は Jellyfin の設定に従います。"
+            "value" : "ライブラリを見るとき、コレクションを 1 つのタイルとして表示します。「サーバー既定」はサーバー側の設定に従います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "라이브러리를 탐색할 때 컬렉션을 하나의 타일로 표시합니다. ‘서버 기본값’은 Jellyfin 설정을 따릅니다."
+            "value" : "라이브러리를 탐색할 때 컬렉션을 하나의 타일로 표시합니다. ‘서버 기본값’은 서버 자체 설정을 따릅니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viser en samling som én rute når du blar i et bibliotek. Serverstandard følger Jellyfin."
+            "value" : "Viser en samling som én rute når du blar i et bibliotek. Serverstandard følger serverens egen innstilling."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont een collectie als één tegel bij het bladeren door een bibliotheek. Serverstandaard volgt Jellyfin."
+            "value" : "Toont een collectie als één tegel bij het bladeren door een bibliotheek. Serverstandaard volgt de eigen instelling van de server."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podczas przeglądania biblioteki pokazuje kolekcję jako jeden kafelek. „Ustawienie serwera“ podąża za ustawieniem Jellyfina."
+            "value" : "Podczas przeglądania biblioteki pokazuje kolekcję jako jeden kafelek. „Ustawienie serwera“ podąża za własnym ustawieniem serwera."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra uma coleção como um único bloco ao navegar por uma biblioteca. «Padrão do servidor» segue a configuração do Jellyfin."
+            "value" : "Mostra uma coleção como um único bloco ao navegar por uma biblioteca. «Padrão do servidor» segue a configuração do próprio servidor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra uma coleção como um único mosaico ao navegar numa biblioteca. «Predefinição do servidor» segue a definição do Jellyfin."
+            "value" : "Mostra uma coleção como um único mosaico ao navegar numa biblioteca. «Predefinição do servidor» segue a definição do próprio servidor."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afișează o colecție ca o singură plăcuță la parcurgerea unei biblioteci. „Implicit server“ urmează setarea Jellyfin."
+            "value" : "Afișează o colecție ca o singură plăcuță la parcurgerea unei biblioteci. „Implicit server“ urmează setarea proprie a serverului."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает коллекцию одной плиткой при просмотре медиатеки. «Как на сервере» следует настройке Jellyfin."
+            "value" : "Показывает коллекцию одной плиткой при просмотре медиатеки. «Как на сервере» следует собственной настройке сервера."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pri prehliadaní knižnice zobrazí zbierku ako jednu dlaždicu. „Podľa servera“ sa riadi nastavením Jellyfinu."
+            "value" : "Pri prehliadaní knižnice zobrazí zbierku ako jednu dlaždicu. „Podľa servera“ sa riadi vlastným nastavením servera."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visar en samling som en enda ruta när du bläddrar i ett bibliotek. Serverstandard följer Jellyfin."
+            "value" : "Visar en samling som en enda ruta när du bläddrar i ett bibliotek. Serverstandard följer serverns egen inställning."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir kitaplığa göz atarken koleksiyonu tek bir kutucuk olarak gösterir. «Sunucu varsayılanı» Jellyfin ayarını izler."
+            "value" : "Bir kitaplığa göz atarken koleksiyonu tek bir kutucuk olarak gösterir. «Sunucu varsayılanı» sunucunun kendi ayarını izler."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує колекцію однією плиткою під час перегляду медіатеки. «Як на сервері» дотримується налаштування Jellyfin."
+            "value" : "Показує колекцію однією плиткою під час перегляду медіатеки. «Як на сервері» дотримується власного налаштування сервера."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "浏览媒体库时将合集显示为单个磁贴。“服务器默认”遵循 Jellyfin 的设置。"
+            "value" : "浏览媒体库时将合集显示为单个磁贴。“服务器默认”遵循服务器自身的设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "瀏覽媒體庫時將合輯顯示為單一圖磚。「伺服器預設」依循 Jellyfin 的設定。"
+            "value" : "瀏覽媒體庫時將合輯顯示為單一圖磚。「伺服器預設」依循伺服器本身的設定。"
           }
         }
       }
@@ -153985,157 +153985,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte své servery Jellyfin, Emby a Silo"
+            "value" : "Spravujte své servery"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer dine Jellyfin-, Emby- og Silo-servere"
+            "value" : "Administrer dine servere"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwalte deine Jellyfin-, Emby- und Silo-Server"
+            "value" : "Verwalte deine Server"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διαχείριση των διακομιστών Jellyfin, Emby και Silo σας"
+            "value" : "Διαχείριση των διακομιστών σας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage your Jellyfin, Emby and Silo servers"
+            "value" : "Manage your servers"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestiona tus servidores de Jellyfin, Emby y Silo"
+            "value" : "Gestiona tus servidores"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallinnoi Jellyfin-, Emby- ja Silo-palvelimiasi"
+            "value" : "Hallinnoi palvelimiasi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gérez vos serveurs Jellyfin, Emby et Silo"
+            "value" : "Gérez vos serveurs"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljajte svojim Jellyfin, Emby i Silo poslužiteljima"
+            "value" : "Upravljajte svojim poslužiteljima"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kezeld a Jellyfin-, Emby- és Silo-kiszolgálóidat"
+            "value" : "Kezeld a kiszolgálóidat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestisci i tuoi server Jellyfin, Emby e Silo"
+            "value" : "Gestisci i tuoi server"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin、Emby、Silo のサーバーを管理"
+            "value" : "サーバーを管理"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin, Emby 및 Silo 서버 관리"
+            "value" : "서버 관리"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrer Jellyfin-, Emby- og Silo-serverne dine"
+            "value" : "Administrer serverne dine"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beheer je Jellyfin-, Emby- en Silo-servers"
+            "value" : "Beheer je servers"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzaj swoimi serwerami Jellyfin, Emby i Silo"
+            "value" : "Zarządzaj swoimi serwerami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerencie seus servidores Jellyfin, Emby e Silo"
+            "value" : "Gerencie seus servidores"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faça a gestão dos seus servidores Jellyfin, Emby e Silo"
+            "value" : "Faça a gestão dos seus servidores"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestionează serverele tale Jellyfin, Emby și Silo"
+            "value" : "Gestionează serverele tale"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управляйте своими серверами Jellyfin, Emby и Silo"
+            "value" : "Управляйте своими серверами"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spravujte svoje servery Jellyfin, Emby a Silo"
+            "value" : "Spravujte svoje servery"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hantera dina Jellyfin-, Emby- och Silo-servrar"
+            "value" : "Hantera dina servrar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin, Emby ve Silo sunucularını yönet"
+            "value" : "Sunucularını yönet"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Керуйте своїми серверами Jellyfin, Emby і Silo"
+            "value" : "Керуйте своїми серверами"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin、Emby 和 Silo 服务器"
+            "value" : "管理你的服务器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理你的 Jellyfin、Emby 和 Silo 伺服器"
+            "value" : "管理你的伺服器"
           }
         }
       }
@@ -155425,7 +155425,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://jellyfin.example.com"
+            "value" : "https://media.example.com"
           }
         }
       },
@@ -161420,157 +161420,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro nastavení nového PINu potvrďte heslo Jellyfin nechráněného účtu."
+            "value" : "Pro nastavení nového PINu potvrďte serverové heslo nechráněného účtu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekræft Jellyfin-adgangskoden for en ubeskyttet konto for at angive en ny PIN-kode."
+            "value" : "Bekræft serveradgangskoden for en ubeskyttet konto for at angive en ny PIN-kode."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestätige das Jellyfin-Passwort eines ungeschützten Kontos, um eine neue PIN festzulegen."
+            "value" : "Bestätige das Serverpasswort eines ungeschützten Kontos, um eine neue PIN festzulegen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επιβεβαιώστε τον κωδικό Jellyfin ενός μη προστατευμένου λογαριασμού για να ορίσετε νέο PIN."
+            "value" : "Επιβεβαιώστε τον κωδικό διακομιστή ενός μη προστατευμένου λογαριασμού για να ορίσετε νέο PIN."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm an unprotected account's Jellyfin password to set a new PIN."
+            "value" : "Confirm the server password of an unprotected account to set a new PIN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirma la contraseña de Jellyfin de una cuenta sin protección para establecer un nuevo PIN."
+            "value" : "Confirma la contraseña del servidor de una cuenta sin protección para establecer un nuevo PIN."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vahvista suojaamattoman tilin Jellyfin-salasana asettaaksesi uuden PIN-koodin."
+            "value" : "Vahvista suojaamattoman tilin palvelimen salasana asettaaksesi uuden PIN-koodin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmez le mot de passe Jellyfin d'un compte non protégé pour définir un nouveau code PIN."
+            "value" : "Confirmez le mot de passe du serveur d'un compte non protégé pour définir un nouveau code PIN."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potvrdite Jellyfin lozinku nezaštićenog računa da biste postavili novi PIN."
+            "value" : "Potvrdite lozinku poslužitelja nezaštićenog računa da biste postavili novi PIN."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erősítsd meg egy nem védett fiók Jellyfin-jelszavát egy új PIN-kód beállításához."
+            "value" : "Erősítsd meg egy nem védett fiók szerverjelszavát egy új PIN-kód beállításához."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conferma la password Jellyfin di un account non protetto per impostare un nuovo PIN."
+            "value" : "Conferma la password del server di un account non protetto per impostare un nuovo PIN."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいPINを設定するには、保護されていないアカウントのJellyfinパスワードを確認してください。"
+            "value" : "新しいPINを設定するには、保護されていないアカウントのサーバーのパスワードを確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 PIN을 설정하려면 보호되지 않은 계정의 Jellyfin 비밀번호를 확인하세요."
+            "value" : "새 PIN을 설정하려면 보호되지 않은 계정의 서버 비밀번호를 확인하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekreft Jellyfin-passordet til en ubeskyttet konto for å angi en ny PIN-kode."
+            "value" : "Bekreft serverpassordet til en ubeskyttet konto for å angi en ny PIN-kode."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bevestig het Jellyfin-wachtwoord van een onbeveiligd account om een nieuwe pincode in te stellen."
+            "value" : "Bevestig het serverwachtwoord van een onbeveiligd account om een nieuwe pincode in te stellen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdź hasło Jellyfin niechronionego konta, aby ustawić nowy PIN."
+            "value" : "Potwierdź hasło serwera niechronionego konta, aby ustawić nowy PIN."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirme a senha do Jellyfin de uma conta não protegida para definir um novo PIN."
+            "value" : "Confirme a senha do servidor de uma conta não protegida para definir um novo PIN."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirme a palavra-passe do Jellyfin de uma conta não protegida para definir um novo PIN."
+            "value" : "Confirme a palavra-passe do servidor de uma conta não protegida para definir um novo PIN."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmă parola Jellyfin a unui cont neprotejat pentru a seta un nou cod PIN."
+            "value" : "Confirmă parola de server a unui cont neprotejat pentru a seta un nou cod PIN."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подтвердите пароль Jellyfin незащищённой учётной записи, чтобы задать новый PIN-код."
+            "value" : "Подтвердите пароль сервера незащищённой учётной записи, чтобы задать новый PIN-код."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potvrďte heslo Jellyfin nechráneného účtu na nastavenie nového PINu."
+            "value" : "Potvrďte serverové heslo nechráneného účtu na nastavenie nového PINu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekräfta Jellyfin-lösenordet för ett oskyddat konto för att ange en ny PIN-kod."
+            "value" : "Bekräfta serverlösenordet för ett oskyddat konto för att ange en ny PIN-kod."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni bir PIN belirlemek için korumasız bir hesabın Jellyfin şifresini doğrulayın."
+            "value" : "Yeni bir PIN belirlemek için korumasız bir hesabın sunucu şifresini doğrulayın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підтвердьте пароль Jellyfin незахищеного облікового запису, щоб установити новий PIN-код."
+            "value" : "Підтвердьте пароль сервера незахищеного облікового запису, щоб установити новий PIN-код."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "确认未受保护账户的 Jellyfin 密码以设置新的 PIN 码。"
+            "value" : "确认未受保护账户的 服务器密码以设置新的 PIN 码。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認未受保護帳戶的 Jellyfin 密碼以設定新的 PIN 碼。"
+            "value" : "確認未受保護帳戶的 伺服器密碼以設定新的 PIN 碼。"
           }
         }
       }
@@ -170944,157 +170944,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk tohoto kanálu je %@, který umí převést jen server, a tento účet Jellyfin nemá povoleno překódovávat zvuk. Správce to může povolit v nastavení přehrávání účtu."
+            "value" : "Zvuk tohoto kanálu je %@, který umí převést jen server, a tento účet nemá povoleno překódovávat zvuk. Správce to může povolit v nastavení přehrávání účtu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne kanals lyd er %@, som kun serveren kan konvertere, og denne Jellyfin-konto må ikke omkode lyd. En administrator kan tillade det i kontoens afspilningsindstillinger."
+            "value" : "Denne kanals lyd er %@, som kun serveren kan konvertere, og denne konto må ikke omkode lyd. En administrator kan tillade det i kontoens afspilningsindstillinger."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Ton dieses Senders ist %@, den nur der Server umwandeln kann, und dieses Jellyfin-Konto darf keinen Ton transkodieren. Ein Administrator kann das in den Wiedergabe-Einstellungen des Kontos erlauben."
+            "value" : "Der Ton dieses Senders ist %@, den nur der Server umwandeln kann, und dieses Konto darf keinen Ton transkodieren. Ein Administrator kann das in den Wiedergabe-Einstellungen des Kontos erlauben."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο ήχος αυτού του καναλιού είναι %@, τον οποίο μπορεί να μετατρέψει μόνο ο διακομιστής, και αυτός ο λογαριασμός Jellyfin δεν επιτρέπεται να διακωδικοποιεί ήχο. Ένας διαχειριστής μπορεί να το επιτρέψει στις ρυθμίσεις αναπαραγωγής του λογαριασμού."
+            "value" : "Ο ήχος αυτού του καναλιού είναι %@, τον οποίο μπορεί να μετατρέψει μόνο ο διακομιστής, και αυτός ο λογαριασμός δεν επιτρέπεται να διακωδικοποιεί ήχο. Ένας διαχειριστής μπορεί να το επιτρέψει στις ρυθμίσεις αναπαραγωγής του λογαριασμού."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This channel's audio is %@, which only the server can convert, and this Jellyfin account is not allowed to transcode audio. An administrator can allow it in the account's playback settings."
+            "value" : "This channel's audio is %@, which only the server can convert, and this account is not allowed to transcode audio. An administrator can allow it in the account's playback settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El audio de este canal es %@, que solo el servidor puede convertir, y esta cuenta de Jellyfin no tiene permiso para transcodificar audio. Un administrador puede permitirlo en los ajustes de reproducción de la cuenta."
+            "value" : "El audio de este canal es %@, que solo el servidor puede convertir, y esta cuenta no tiene permiso para transcodificar audio. Un administrador puede permitirlo en los ajustes de reproducción de la cuenta."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämän kanavan ääni on %@, jonka vain palvelin voi muuntaa, eikä tällä Jellyfin-tilillä ole lupaa transkoodata ääntä. Ylläpitäjä voi sallia sen tilin toistoasetuksissa."
+            "value" : "Tämän kanavan ääni on %@, jonka vain palvelin voi muuntaa, eikä tällä tilillä ole lupaa transkoodata ääntä. Ylläpitäjä voi sallia sen tilin toistoasetuksissa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'audio de cette chaîne est en %@, que seul le serveur peut convertir, et ce compte Jellyfin n'est pas autorisé à transcoder l'audio. Un administrateur peut l'autoriser dans les réglages de lecture du compte."
+            "value" : "L'audio de cette chaîne est en %@, que seul le serveur peut convertir, et ce compte n'est pas autorisé à transcoder l'audio. Un administrateur peut l'autoriser dans les réglages de lecture du compte."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk ovog kanala je %@, koji može pretvoriti samo poslužitelj, a ovaj Jellyfin račun nema dopuštenje za transkodiranje zvuka. Administrator to može dopustiti u postavkama reprodukcije računa."
+            "value" : "Zvuk ovog kanala je %@, koji može pretvoriti samo poslužitelj, a ovaj račun nema dopuštenje za transkodiranje zvuka. Administrator to može dopustiti u postavkama reprodukcije računa."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A csatorna hangja %@, amelyet csak a szerver tud átalakítani, és ennek a Jellyfin-fióknak nincs engedélye a hang átkódolására. Egy rendszergazda engedélyezheti a fiók lejátszási beállításaiban."
+            "value" : "A csatorna hangja %@, amelyet csak a szerver tud átalakítani, és ennek a fióknak nincs engedélye a hang átkódolására. Egy rendszergazda engedélyezheti a fiók lejátszási beállításaiban."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'audio di questo canale è %@, che solo il server può convertire, e questo account Jellyfin non è autorizzato a transcodificare l'audio. Un amministratore può consentirlo nelle impostazioni di riproduzione dell'account."
+            "value" : "L'audio di questo canale è %@, che solo il server può convertire, e questo account non è autorizzato a transcodificare l'audio. Un amministratore può consentirlo nelle impostazioni di riproduzione dell'account."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このチャンネルの音声は %@ で、サーバーでしか変換できませんが、この Jellyfin アカウントには音声のトランスコードが許可されていません。管理者がアカウントの再生設定で許可できます。"
+            "value" : "このチャンネルの音声は %@ で、サーバーでしか変換できませんが、このアカウントには音声のトランスコードが許可されていません。管理者がアカウントの再生設定で許可できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 채널의 오디오는 %@이며 서버에서만 변환할 수 있지만, 이 Jellyfin 계정은 오디오 트랜스코딩이 허용되지 않습니다. 관리자가 계정의 재생 설정에서 허용할 수 있습니다."
+            "value" : "이 채널의 오디오는 %@이며 서버에서만 변환할 수 있지만, 이 계정은 오디오 트랜스코딩이 허용되지 않습니다. 관리자가 계정의 재생 설정에서 허용할 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lyden på denne kanalen er %@, som bare serveren kan konvertere, og denne Jellyfin-kontoen har ikke lov til å omkode lyd. En administrator kan tillate det i kontoens avspillingsinnstillinger."
+            "value" : "Lyden på denne kanalen er %@, som bare serveren kan konvertere, og denne kontoen har ikke lov til å omkode lyd. En administrator kan tillate det i kontoens avspillingsinnstillinger."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De audio van dit kanaal is %@, wat alleen de server kan omzetten, en dit Jellyfin-account mag geen audio transcoderen. Een beheerder kan dit toestaan in de afspeelinstellingen van het account."
+            "value" : "De audio van dit kanaal is %@, wat alleen de server kan omzetten, en dit account mag geen audio transcoderen. Een beheerder kan dit toestaan in de afspeelinstellingen van het account."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dźwięk tego kanału to %@, który może przekonwertować tylko serwer, a to konto Jellyfin nie ma uprawnień do transkodowania dźwięku. Administrator może na to zezwolić w ustawieniach odtwarzania konta."
+            "value" : "Dźwięk tego kanału to %@, który może przekonwertować tylko serwer, a to konto nie ma uprawnień do transkodowania dźwięku. Administrator może na to zezwolić w ustawieniach odtwarzania konta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O áudio deste canal é %@, que só o servidor consegue converter, e esta conta do Jellyfin não tem permissão para transcodificar áudio. Um administrador pode permitir isso nas configurações de reprodução da conta."
+            "value" : "O áudio deste canal é %@, que só o servidor consegue converter, e esta conta não tem permissão para transcodificar áudio. Um administrador pode permitir isso nas configurações de reprodução da conta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O áudio deste canal é %@, que só o servidor consegue converter, e esta conta Jellyfin não tem permissão para transcodificar áudio. Um administrador pode permiti-lo nas definições de reprodução da conta."
+            "value" : "O áudio deste canal é %@, que só o servidor consegue converter, e esta conta não tem permissão para transcodificar áudio. Um administrador pode permiti-lo nas definições de reprodução da conta."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sunetul acestui canal este %@, pe care doar serverul îl poate converti, iar acest cont Jellyfin nu are permisiunea de a transcoda sunetul. Un administrator îl poate permite în setările de redare ale contului."
+            "value" : "Sunetul acestui canal este %@, pe care doar serverul îl poate converti, iar acest cont nu are permisiunea de a transcoda sunetul. Un administrator îl poate permite în setările de redare ale contului."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звук этого канала в формате %@, который может преобразовать только сервер, а этой учётной записи Jellyfin не разрешено перекодировать звук. Администратор может разрешить это в настройках воспроизведения учётной записи."
+            "value" : "Звук этого канала в формате %@, который может преобразовать только сервер, а этой учётной записи не разрешено перекодировать звук. Администратор может разрешить это в настройках воспроизведения учётной записи."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk tohto kanála je %@, ktorý dokáže previesť iba server, a tento účet Jellyfin nemá povolené prekódovať zvuk. Správca to môže povoliť v nastaveniach prehrávania účtu."
+            "value" : "Zvuk tohto kanála je %@, ktorý dokáže previesť iba server, a tento účet nemá povolené prekódovať zvuk. Správca to môže povoliť v nastaveniach prehrávania účtu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kanalens ljud är %@, som bara servern kan konvertera, och det här Jellyfin-kontot får inte omkoda ljud. En administratör kan tillåta det i kontots uppspelningsinställningar."
+            "value" : "Kanalens ljud är %@, som bara servern kan konvertera, och det här kontot får inte omkoda ljud. En administratör kan tillåta det i kontots uppspelningsinställningar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kanalın sesi %@ biçiminde; bunu yalnızca sunucu dönüştürebilir ve bu Jellyfin hesabının sesi dönüştürme izni yok. Bir yönetici bunu hesabın oynatma ayarlarından etkinleştirebilir."
+            "value" : "Bu kanalın sesi %@ biçiminde; bunu yalnızca sunucu dönüştürebilir ve bu hesabın sesi dönüştürme izni yok. Bir yönetici bunu hesabın oynatma ayarlarından etkinleştirebilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звук цього каналу у форматі %@, який може перетворити лише сервер, а цьому обліковому запису Jellyfin не дозволено перекодовувати звук. Адміністратор може дозволити це в налаштуваннях відтворення облікового запису."
+            "value" : "Звук цього каналу у форматі %@, який може перетворити лише сервер, а цьому обліковому запису не дозволено перекодовувати звук. Адміністратор може дозволити це в налаштуваннях відтворення облікового запису."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此频道的音频为 %@，只有服务器能转换，而此 Jellyfin 账户无权转码音频。管理员可以在该账户的播放设置中允许。"
+            "value" : "此频道的音频为 %@，只有服务器能转换，而此账户无权转码音频。管理员可以在该账户的播放设置中允许。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此頻道的音訊為 %@，只有伺服器能轉換，而此 Jellyfin 帳號無權轉碼音訊。管理員可以在該帳號的播放設定中允許。"
+            "value" : "此頻道的音訊為 %@，只有伺服器能轉換，而此帳號無權轉碼音訊。管理員可以在該帳號的播放設定中允許。"
           }
         }
       }
@@ -226922,157 +226922,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když film doběhne do konce bez hodnocení, zeptá se na vaše. Ukládá se v Jellyfinu, takže ho mohou použít nástroje jako Scrob."
+            "value" : "Když film doběhne do konce bez hodnocení, zeptá se na vaše. Ukládá se na serveru, takže ho mohou použít nástroje jako Scrob."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Når en film er spillet til ende uden bedømmelse, bliver du spurgt om din. Den gemmes i Jellyfin, så værktøjer som Scrob kan bruge den."
+            "value" : "Når en film er spillet til ende uden bedømmelse, bliver du spurgt om din. Den gemmes på din server, så værktøjer som Scrob kan bruge den."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Läuft ein Film ohne Bewertung bis zum Ende, wird nach deiner gefragt. Sie wird in Jellyfin gespeichert, damit Tools wie Scrob sie nutzen können."
+            "value" : "Läuft ein Film ohne Bewertung bis zum Ende, wird nach deiner gefragt. Sie wird auf deinem Server gespeichert, damit Tools wie Scrob sie nutzen können."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όταν μια ταινία παίξει ως το τέλος χωρίς βαθμολογία, σας ζητείται η δική σας. Αποθηκεύεται στο Jellyfin, ώστε να τη χρησιμοποιούν εργαλεία όπως το Scrob."
+            "value" : "Όταν μια ταινία παίξει ως το τέλος χωρίς βαθμολογία, σας ζητείται η δική σας. Αποθηκεύεται στον διακομιστή σας, ώστε να τη χρησιμοποιούν εργαλεία όπως το Scrob."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When a movie plays to its end without a rating, ask for yours. It is saved in Jellyfin, so tools like Scrob can use it."
+            "value" : "When a movie plays to its end without a rating, ask for yours. It is saved on your server, so tools like Scrob can use it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando una película termina sin valoración, te pide la tuya. Se guarda en Jellyfin, así que herramientas como Scrob pueden usarla."
+            "value" : "Cuando una película termina sin valoración, te pide la tuya. Se guarda en tu servidor, así que herramientas como Scrob pueden usarla."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kun elokuva on katsottu loppuun ilman arviota, sinulta kysytään arviotasi. Se tallennetaan Jellyfiniin, joten Scrobin kaltaiset työkalut voivat käyttää sitä."
+            "value" : "Kun elokuva on katsottu loppuun ilman arviota, sinulta kysytään arviotasi. Se tallennetaan palvelimellesi, joten Scrobin kaltaiset työkalut voivat käyttää sitä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand un film va jusqu'au bout sans note, votre note est demandée. Elle est enregistrée dans Jellyfin, pour que des outils comme Scrob puissent l'utiliser."
+            "value" : "Quand un film va jusqu'au bout sans note, votre note est demandée. Elle est enregistrée sur votre serveur, pour que des outils comme Scrob puissent l'utiliser."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad film odigra do kraja bez ocjene, traži se vaša. Sprema se u Jellyfin pa je mogu koristiti alati poput Scroba."
+            "value" : "Kad film odigra do kraja bez ocjene, traži se vaša. Sprema se na vaš poslužitelj pa je mogu koristiti alati poput Scroba."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha egy film értékelés nélkül a végéig lefut, rákérdez a te értékelésedre. A Jellyfinben tárolódik, így a Scrobhoz hasonló eszközök is használhatják."
+            "value" : "Ha egy film értékelés nélkül a végéig lefut, rákérdez a te értékelésedre. A szervereden tárolódik, így a Scrobhoz hasonló eszközök is használhatják."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando un film arriva alla fine senza valutazione, ti chiede la tua. Viene salvata in Jellyfin, così strumenti come Scrob possono usarla."
+            "value" : "Quando un film arriva alla fine senza valutazione, ti chiede la tua. Viene salvata sul tuo server, così strumenti come Scrob possono usarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "評価のない映画を最後まで再生したら、評価を尋ねます。評価はJellyfinに保存され、Scrobなどのツールでも使えます。"
+            "value" : "評価のない映画を最後まで再生したら、評価を尋ねます。評価はサーバーに保存され、Scrobなどのツールでも使えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "평가하지 않은 영화를 끝까지 보면 평가를 요청합니다. 평가는 Jellyfin에 저장되어 Scrob 같은 도구에서도 사용할 수 있습니다."
+            "value" : "평가하지 않은 영화를 끝까지 보면 평가를 요청합니다. 평가는 서버에 저장되어 Scrob 같은 도구에서도 사용할 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Når en film er spilt til slutt uten vurdering, blir du spurt om din. Den lagres i Jellyfin, så verktøy som Scrob kan bruke den."
+            "value" : "Når en film er spilt til slutt uten vurdering, blir du spurt om din. Den lagres på serveren din, så verktøy som Scrob kan bruke den."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als een film zonder beoordeling tot het einde speelt, wordt om de jouwe gevraagd. Die wordt in Jellyfin opgeslagen, zodat tools als Scrob hem kunnen gebruiken."
+            "value" : "Als een film zonder beoordeling tot het einde speelt, wordt om de jouwe gevraagd. Die wordt op je server opgeslagen, zodat tools als Scrob hem kunnen gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy film bez oceny zostanie odtworzony do końca, pojawi się prośba o Twoją ocenę. Jest zapisywana w Jellyfin, więc mogą z niej korzystać narzędzia takie jak Scrob."
+            "value" : "Gdy film bez oceny zostanie odtworzony do końca, pojawi się prośba o Twoją ocenę. Jest zapisywana na Twoim serwerze, więc mogą z niej korzystać narzędzia takie jak Scrob."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando um filme sem avaliação termina, pede a sua. Ela fica salva no Jellyfin, então ferramentas como o Scrob podem usá-la."
+            "value" : "Quando um filme sem avaliação termina, pede a sua. Ela fica salva no seu servidor, então ferramentas como o Scrob podem usá-la."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando um filme sem avaliação chega ao fim, pede a sua. Fica guardada no Jellyfin, para que ferramentas como o Scrob a possam usar."
+            "value" : "Quando um filme sem avaliação chega ao fim, pede a sua. Fica guardada no seu servidor, para que ferramentas como o Scrob a possam usar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Când un film rulează până la final fără evaluare, ți-o cere pe a ta. Este salvată în Jellyfin, astfel încât instrumente precum Scrob o pot folosi."
+            "value" : "Când un film rulează până la final fără evaluare, ți-o cere pe a ta. Este salvată pe serverul tău, astfel încât instrumente precum Scrob o pot folosi."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда фильм без оценки досмотрен до конца, приложение спросит вашу. Она сохраняется в Jellyfin, поэтому её могут использовать инструменты вроде Scrob."
+            "value" : "Когда фильм без оценки досмотрен до конца, приложение спросит вашу. Она сохраняется на вашем сервере, поэтому её могут использовать инструменты вроде Scrob."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď film dobehne do konca bez hodnotenia, opýta sa na vaše. Ukladá sa v Jellyfine, takže ho môžu použiť nástroje ako Scrob."
+            "value" : "Keď film dobehne do konca bez hodnotenia, opýta sa na vaše. Ukladá sa na serveri, takže ho môžu použiť nástroje ako Scrob."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "När en film spelats till slutet utan betyg tillfrågas du om ditt. Det sparas i Jellyfin, så att verktyg som Scrob kan använda det."
+            "value" : "När en film spelats till slutet utan betyg tillfrågas du om ditt. Det sparas på din server, så att verktyg som Scrob kan använda det."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puanlanmamış bir film sonuna kadar oynatıldığında puanınız sorulur. Puan Jellyfin'de saklanır, böylece Scrob gibi araçlar da kullanabilir."
+            "value" : "Puanlanmamış bir film sonuna kadar oynatıldığında puanınız sorulur. Puan sunucunuzda saklanır, böylece Scrob gibi araçlar da kullanabilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли фільм без оцінки переглянуто до кінця, застосунок запитає вашу. Вона зберігається в Jellyfin, тож її можуть використовувати інструменти на кшталт Scrob."
+            "value" : "Коли фільм без оцінки переглянуто до кінця, застосунок запитає вашу. Вона зберігається на вашому сервері, тож її можуть використовувати інструменти на кшталт Scrob."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未评分的电影播放结束后询问你的评分。评分保存在 Jellyfin 中，Scrob 等工具也能使用。"
+            "value" : "未评分的电影播放结束后询问你的评分。评分保存在你的服务器上，Scrob 等工具也能使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未評分的電影播放結束後詢問你的評分。評分儲存在 Jellyfin 中，Scrob 等工具也能使用。"
+            "value" : "未評分的電影播放結束後詢問你的評分。評分儲存在你的伺服器上，Scrob 等工具也能使用。"
           }
         }
       }
@@ -243059,157 +243059,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přehrává skladby s hlasitostí, kterou změřil Jellyfin, takže tiché i hlasité nahrávky zní stejně nahlas. Vyžaduje skenování LUFS v hudební knihovně."
+            "value" : "Přehrává skladby s hlasitostí, kterou změřil váš server, takže tiché i hlasité nahrávky zní stejně nahlas. Na Jellyfinu to vyžaduje skenování LUFS v hudební knihovně."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afspiller musik med den lydstyrke, Jellyfin har målt, så stille og høje numre ligger på samme niveau. Kræver LUFS-scanning af musikbiblioteket."
+            "value" : "Afspiller musik med den lydstyrke, din server har målt, så stille og høje numre ligger på samme niveau. På Jellyfin kræver det LUFS-scanning af musikbiblioteket."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spielt Musik in der Lautheit, die Jellyfin gemessen hat, damit leise und laute Titel gleich laut klingen. Braucht den LUFS-Scan der Musikbibliothek."
+            "value" : "Spielt Musik in der Lautheit, die dein Server gemessen hat, damit leise und laute Titel gleich laut klingen. Unter Jellyfin braucht das den LUFS-Scan der Musikbibliothek."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αναπαράγει τη μουσική στην ένταση που μέτρησε το Jellyfin, ώστε ήσυχα και δυνατά κομμάτια να ακούγονται στο ίδιο επίπεδο. Απαιτεί σάρωση LUFS στη βιβλιοθήκη μουσικής."
+            "value" : "Αναπαράγει τη μουσική στην ένταση που μέτρησε ο διακομιστής σας, ώστε ήσυχα και δυνατά κομμάτια να ακούγονται στο ίδιο επίπεδο. Στο Jellyfin απαιτεί σάρωση LUFS στη βιβλιοθήκη μουσικής."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plays music at the loudness Jellyfin measured, so quiet and loud tracks sit at one level. Needs the LUFS scan on the music library."
+            "value" : "Plays music at the loudness your server measured, so quiet and loud tracks sit at one level. On Jellyfin this needs the LUFS scan on the music library."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduce la música con la sonoridad que midió Jellyfin, para que las pistas suaves y fuertes suenen al mismo nivel. Requiere el análisis LUFS en la biblioteca de música."
+            "value" : "Reproduce la música con la sonoridad que midió tu servidor, para que las pistas suaves y fuertes suenen al mismo nivel. En Jellyfin requiere el análisis LUFS en la biblioteca de música."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toistaa musiikin Jellyfinin mittaamalla äänekkyydellä, joten hiljaiset ja kovat kappaleet soivat samalla tasolla. Vaatii musiikkikirjaston LUFS-skannauksen."
+            "value" : "Toistaa musiikin palvelimesi mittaamalla äänekkyydellä, joten hiljaiset ja kovat kappaleet soivat samalla tasolla. Jellyfinissä tämä vaatii musiikkikirjaston LUFS-skannauksen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit la musique au niveau sonore mesuré par Jellyfin, pour que les pistes calmes et fortes soient au même niveau. Nécessite l’analyse LUFS de la bibliothèque musicale."
+            "value" : "Lit la musique au niveau sonore mesuré par votre serveur, pour que les pistes calmes et fortes soient au même niveau. Sur Jellyfin, cela nécessite l’analyse LUFS de la bibliothèque musicale."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproducira glazbu glasnoćom koju je izmjerio Jellyfin, pa tihe i glasne pjesme zvuče jednako glasno. Potrebno je LUFS skeniranje glazbene biblioteke."
+            "value" : "Reproducira glazbu glasnoćom koju je izmjerio vaš poslužitelj, pa tihe i glasne pjesme zvuče jednako glasno. Na Jellyfinu je za to potrebno LUFS skeniranje glazbene biblioteke."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A zenét a Jellyfin által mért hangosságon játssza le, így a halk és hangos számok egy szinten szólnak. A zenei könyvtár LUFS-vizsgálata szükséges."
+            "value" : "A zenét a szervered által mért hangosságon játssza le, így a halk és hangos számok egy szinten szólnak. Jellyfinen ehhez a zenei könyvtár LUFS-vizsgálata szükséges."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduce la musica al volume misurato da Jellyfin, così i brani deboli e forti suonano allo stesso livello. Richiede la scansione LUFS della libreria musicale."
+            "value" : "Riproduce la musica al volume misurato dal tuo server, così i brani deboli e forti suonano allo stesso livello. Su Jellyfin richiede la scansione LUFS della libreria musicale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfinが測定したラウドネスで再生し、静かな曲と大きな曲の音量をそろえます。音楽ライブラリのLUFSスキャンが必要です。"
+            "value" : "サーバーが測定したラウドネスで再生し、静かな曲と大きな曲の音量をそろえます。Jellyfinでは音楽ライブラリのLUFSスキャンが必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jellyfin이 측정한 라우드니스로 음악을 재생해 조용한 곡과 큰 곡의 음량을 맞춥니다. 음악 라이브러리의 LUFS 스캔이 필요합니다."
+            "value" : "서버가 측정한 라우드니스로 음악을 재생해 조용한 곡과 큰 곡의 음량을 맞춥니다. Jellyfin에서는 음악 라이브러리의 LUFS 스캔이 필요합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spiller musikk med lydstyrken Jellyfin har målt, så stille og høye spor ligger på samme nivå. Krever LUFS-skanning av musikkbiblioteket."
+            "value" : "Spiller musikk med lydstyrken serveren din har målt, så stille og høye spor ligger på samme nivå. På Jellyfin krever det LUFS-skanning av musikkbiblioteket."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speelt muziek af op de luidheid die Jellyfin heeft gemeten, zodat zachte en harde nummers even luid klinken. Vereist de LUFS-scan van de muziekbibliotheek."
+            "value" : "Speelt muziek af op de luidheid die je server heeft gemeten, zodat zachte en harde nummers even luid klinken. Op Jellyfin vereist dit de LUFS-scan van de muziekbibliotheek."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwarza muzykę z głośnością zmierzoną przez Jellyfin, więc ciche i głośne utwory brzmią na jednym poziomie. Wymaga skanowania LUFS biblioteki muzycznej."
+            "value" : "Odtwarza muzykę z głośnością zmierzoną przez Twój serwer, więc ciche i głośne utwory brzmią na jednym poziomie. W Jellyfin wymaga to skanowania LUFS biblioteki muzycznej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduz a música no volume medido pelo Jellyfin, para que faixas baixas e altas fiquem no mesmo nível. Requer a análise LUFS da biblioteca de música."
+            "value" : "Reproduz a música no volume medido pelo seu servidor, para que faixas baixas e altas fiquem no mesmo nível. No Jellyfin, requer a análise LUFS da biblioteca de música."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduz a música no volume medido pelo Jellyfin, para que faixas baixas e altas fiquem ao mesmo nível. Requer a análise LUFS da biblioteca de música."
+            "value" : "Reproduz a música no volume medido pelo seu servidor, para que faixas baixas e altas fiquem ao mesmo nível. No Jellyfin, requer a análise LUFS da biblioteca de música."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redă muzica la intensitatea măsurată de Jellyfin, astfel încât piesele încete și cele puternice să sune la același nivel. Necesită scanarea LUFS a bibliotecii de muzică."
+            "value" : "Redă muzica la intensitatea măsurată de serverul tău, astfel încât piesele încete și cele puternice să sune la același nivel. Pe Jellyfin necesită scanarea LUFS a bibliotecii de muzică."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Воспроизводит музыку с громкостью, измеренной Jellyfin, чтобы тихие и громкие треки звучали на одном уровне. Требуется сканирование LUFS музыкальной библиотеки."
+            "value" : "Воспроизводит музыку с громкостью, измеренной вашим сервером, чтобы тихие и громкие треки звучали на одном уровне. В Jellyfin для этого требуется сканирование LUFS музыкальной библиотеки."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prehráva hudbu s hlasitosťou, ktorú zmeral Jellyfin, takže tiché aj hlasné skladby znejú rovnako nahlas. Vyžaduje skenovanie LUFS v hudobnej knižnici."
+            "value" : "Prehráva hudbu s hlasitosťou, ktorú zmeral váš server, takže tiché aj hlasné skladby znejú rovnako nahlas. Na Jellyfine to vyžaduje skenovanie LUFS v hudobnej knižnici."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spelar musik med den ljudstyrka Jellyfin har mätt, så tysta och starka spår ligger på samma nivå. Kräver LUFS-skanning av musikbiblioteket."
+            "value" : "Spelar musik med den ljudstyrka din server har mätt, så tysta och starka spår ligger på samma nivå. På Jellyfin kräver det LUFS-skanning av musikbiblioteket."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Müziği Jellyfin’in ölçtüğü ses yüksekliğinde çalar, böylece sessiz ve yüksek parçalar aynı seviyede duyulur. Müzik arşivinde LUFS taraması gerekir."
+            "value" : "Müziği sunucunuzun ölçtüğü ses yüksekliğinde çalar, böylece sessiz ve yüksek parçalar aynı seviyede duyulur. Jellyfin’de bunun için müzik arşivinde LUFS taraması gerekir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відтворює музику з гучністю, яку виміряв Jellyfin, тож тихі й гучні треки звучать на одному рівні. Потрібне сканування LUFS музичної бібліотеки."
+            "value" : "Відтворює музику з гучністю, яку виміряв ваш сервер, тож тихі й гучні треки звучать на одному рівні. У Jellyfin для цього потрібне сканування LUFS музичної бібліотеки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按 Jellyfin 测得的响度播放音乐，让安静和响亮的曲目处于同一音量。需要在音乐库中启用 LUFS 扫描。"
+            "value" : "按服务器测得的响度播放音乐，让安静和响亮的曲目处于同一音量。在 Jellyfin 上需要在音乐库中启用 LUFS 扫描。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依 Jellyfin 測得的響度播放音樂，讓安靜與響亮的曲目處於同一音量。需要在音樂資料庫中啟用 LUFS 掃描。"
+            "value" : "依伺服器測得的響度播放音樂，讓安靜與響亮的曲目處於同一音量。在 Jellyfin 上需要在音樂資料庫中啟用 LUFS 掃描。"
           }
         }
       }
@@ -262564,157 +262564,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Která verze titulu se zobrazí první a přehraje se jako výchozí. Pořadí serveru zachová pořadí z Jellyfinu, například jazyk na prvním místě."
+            "value" : "Která verze titulu se zobrazí první a přehraje se jako výchozí. Pořadí serveru zachová pořadí ze serveru, například jazyk na prvním místě."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvilken version af en titel der vises først og afspilles som standard. Serverens rækkefølge beholder rækkefølgen fra Jellyfin, f.eks. et sprog først."
+            "value" : "Hvilken version af en titel der vises først og afspilles som standard. Serverens rækkefølge beholder rækkefølgen fra serveren, f.eks. et sprog først."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welche Version eines Titels zuerst steht und standardmäßig abgespielt wird. Die Serverreihenfolge übernimmt die Reihenfolge aus Jellyfin, etwa eine Sprache zuerst."
+            "value" : "Welche Version eines Titels zuerst steht und standardmäßig abgespielt wird. Die Serverreihenfolge übernimmt die Reihenfolge des Servers, etwa eine Sprache zuerst."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ποια έκδοση ενός τίτλου εμφανίζεται πρώτη και αναπαράγεται από προεπιλογή. Η σειρά του διακομιστή διατηρεί τη σειρά του Jellyfin, π.χ. μια γλώσσα πρώτη."
+            "value" : "Ποια έκδοση ενός τίτλου εμφανίζεται πρώτη και αναπαράγεται από προεπιλογή. Η σειρά του διακομιστή διατηρεί τη σειρά που δίνει ο διακομιστής, π.χ. μια γλώσσα πρώτη."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which version of a title is listed first and plays by default. Server order keeps the order Jellyfin gives, for example a language first."
+            "value" : "Which version of a title is listed first and plays by default. Server order keeps the order the server gives, for example a language first."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué versión de un título aparece primero y se reproduce por defecto. El orden del servidor mantiene el orden de Jellyfin, por ejemplo un idioma primero."
+            "value" : "Qué versión de un título aparece primero y se reproduce por defecto. El orden del servidor mantiene el orden que da el servidor, por ejemplo un idioma primero."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikä nimikkeen versio näytetään ensin ja toistetaan oletuksena. Palvelimen järjestys säilyttää Jellyfinin järjestyksen, esimerkiksi kielen ensimmäisenä."
+            "value" : "Mikä nimikkeen versio näytetään ensin ja toistetaan oletuksena. Palvelimen järjestys säilyttää palvelimen antaman järjestyksen, esimerkiksi kielen ensimmäisenä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelle version d'un titre apparaît en premier et est lue par défaut. L'ordre du serveur conserve l'ordre de Jellyfin, par exemple une langue en premier."
+            "value" : "Quelle version d'un titre apparaît en premier et est lue par défaut. L'ordre du serveur conserve l'ordre donné par le serveur, par exemple une langue en premier."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koja se verzija naslova prikazuje prva i reproducira prema zadanim postavkama. Redoslijed poslužitelja zadržava redoslijed iz Jellyfina, npr. jezik na prvom mjestu."
+            "value" : "Koja se verzija naslova prikazuje prva i reproducira prema zadanim postavkama. Redoslijed poslužitelja zadržava redoslijed s poslužitelja, npr. jezik na prvom mjestu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egy cím melyik verziója áll elöl és indul alapértelmezésként. A szerver sorrendje megtartja a Jellyfin sorrendjét, például egy nyelvet előre."
+            "value" : "Egy cím melyik verziója áll elöl és indul alapértelmezésként. A szerver sorrendje megtartja a szerver által adott sorrendet, például egy nyelvet előre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quale versione di un titolo appare per prima e viene riprodotta di default. L'ordine del server mantiene l'ordine di Jellyfin, ad esempio una lingua per prima."
+            "value" : "Quale versione di un titolo appare per prima e viene riprodotta di default. L'ordine del server mantiene l'ordine dato dal server, ad esempio una lingua per prima."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイトルのどのバージョンを最初に表示し、既定で再生するか。サーバーの順序では、言語を先頭にするなど Jellyfin の並びをそのまま使います。"
+            "value" : "タイトルのどのバージョンを最初に表示し、既定で再生するか。サーバーの順序では、言語を先頭にするなど サーバーの並びをそのまま使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "타이틀의 어떤 버전을 먼저 표시하고 기본으로 재생할지 정합니다. 서버 순서는 특정 언어를 먼저 두는 등 Jellyfin의 순서를 그대로 따릅니다."
+            "value" : "타이틀의 어떤 버전을 먼저 표시하고 기본으로 재생할지 정합니다. 서버 순서는 특정 언어를 먼저 두는 등 서버가 정한 순서를 그대로 따릅니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvilken versjon av en tittel som vises først og spilles av som standard. Serverrekkefølge beholder rekkefølgen fra Jellyfin, for eksempel et språk først."
+            "value" : "Hvilken versjon av en tittel som vises først og spilles av som standard. Serverrekkefølge beholder rekkefølgen fra serveren, for eksempel et språk først."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welke versie van een titel als eerste staat en standaard wordt afgespeeld. Servervolgorde houdt de volgorde van Jellyfin aan, bijvoorbeeld een taal eerst."
+            "value" : "Welke versie van een titel als eerste staat en standaard wordt afgespeeld. Servervolgorde houdt de volgorde van de server aan, bijvoorbeeld een taal eerst."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Która wersja tytułu jest wyświetlana jako pierwsza i odtwarzana domyślnie. Kolejność serwera zachowuje kolejność z Jellyfin, np. język na pierwszym miejscu."
+            "value" : "Która wersja tytułu jest wyświetlana jako pierwsza i odtwarzana domyślnie. Kolejność serwera zachowuje kolejność z serwera, np. język na pierwszym miejscu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual versão de um título aparece primeiro e é reproduzida por padrão. A ordem do servidor mantém a ordem do Jellyfin, por exemplo um idioma primeiro."
+            "value" : "Qual versão de um título aparece primeiro e é reproduzida por padrão. A ordem do servidor mantém a ordem dada pelo servidor, por exemplo um idioma primeiro."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que versão de um título aparece primeiro e é reproduzida por predefinição. A ordem do servidor mantém a ordem do Jellyfin, por exemplo um idioma primeiro."
+            "value" : "Que versão de um título aparece primeiro e é reproduzida por predefinição. A ordem do servidor mantém a ordem dada pelo servidor, por exemplo um idioma primeiro."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce versiune a unui titlu apare prima și este redată implicit. Ordinea serverului păstrează ordinea din Jellyfin, de exemplu o limbă pe primul loc."
+            "value" : "Ce versiune a unui titlu apare prima și este redată implicit. Ordinea serverului păstrează ordinea dată de server, de exemplu o limbă pe primul loc."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какая версия фильма или серии показывается первой и воспроизводится по умолчанию. Порядок сервера сохраняет порядок из Jellyfin, например язык на первом месте."
+            "value" : "Какая версия фильма или серии показывается первой и воспроизводится по умолчанию. Порядок сервера сохраняет порядок, заданный сервером, например язык на первом месте."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ktorá verzia titulu sa zobrazí prvá a prehrá sa predvolene. Poradie servera zachová poradie z Jellyfinu, napríklad jazyk na prvom mieste."
+            "value" : "Ktorá verzia titulu sa zobrazí prvá a prehrá sa predvolene. Poradie servera zachová poradie zo servera, napríklad jazyk na prvom mieste."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vilken version av en titel som visas först och spelas upp som standard. Serverns ordning behåller ordningen från Jellyfin, till exempel ett språk först."
+            "value" : "Vilken version av en titel som visas först och spelas upp som standard. Serverns ordning behåller ordningen från servern, till exempel ett språk först."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir başlığın hangi sürümünün önce listeleneceği ve varsayılan olarak oynatılacağı. Sunucu sırası, örneğin bir dili öne alarak Jellyfin'in sırasını korur."
+            "value" : "Bir başlığın hangi sürümünün önce listeleneceği ve varsayılan olarak oynatılacağı. Sunucu sırası, örneğin bir dili öne alarak sunucunun verdiği sırayı korur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Яка версія фільму чи серії показується першою та відтворюється за замовчуванням. Порядок сервера зберігає порядок із Jellyfin, наприклад мову на першому місці."
+            "value" : "Яка версія фільму чи серії показується першою та відтворюється за замовчуванням. Порядок сервера зберігає порядок, заданий сервером, наприклад мову на першому місці."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "标题的哪个版本排在最前并默认播放。服务器顺序沿用 Jellyfin 的排列，例如让某种语言排在最前。"
+            "value" : "标题的哪个版本排在最前并默认播放。服务器顺序沿用服务器的排列，例如让某种语言排在最前。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標題的哪個版本排在最前並預設播放。伺服器順序沿用 Jellyfin 的排列，例如讓某種語言排在最前。"
+            "value" : "標題的哪個版本排在最前並預設播放。伺服器順序沿用伺服器的排列，例如讓某種語言排在最前。"
           }
         }
       }

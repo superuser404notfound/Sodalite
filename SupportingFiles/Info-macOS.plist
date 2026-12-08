@@ -9,7 +9,7 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Sodalite reaches Jellyfin and AetherEngine media servers on your local network. Required for direct play of media from a server in your home.</string>
+	<string>Sodalite finds and reaches your Jellyfin, Emby, Silo and Plex servers on your local network. Required for direct play of media from a server in your home.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_silo._tcp</string>
