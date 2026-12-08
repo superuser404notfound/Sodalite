@@ -13,9 +13,15 @@ extension PlayerViewModel {
                                            track: stream, format: stream.codec ?? "srt") == nil
     }
 
-    /// True when the pick was handled here: the burned track came back after its reload, or the pick
-    /// reopened the session.
-    func handleBurnedSubtitlePick(id: Int?, userInitiated: Bool) -> Bool {
+    /// True when the pick was handled here: the burned track came back after its reload, the pick
+    /// reopened the session, or a transient pick was refused.
+    func handleBurnedSubtitlePick(id: Int?, userInitiated: Bool, transient: Bool = false) -> Bool {
+        // The skip-back and system caption windows last seconds; a transcoder restart for them costs
+        // more than they give. They leave a running burn alone and never open a burn-only track.
+        if transient, !userInitiated {
+            let burns = id.flatMap { id in subtitleStreams.first { $0.index == id } }.map(needsBurnIn) ?? false
+            if burnedSubtitleIndex != nil || burns { return true }
+        }
         if let id, id == burnedSubtitleIndex, servesOneAudioPerTranscode {
             if userInitiated, let key = memoryScopeKey,
                let stream = subtitleStreams.first(where: { $0.index == id }) {
@@ -50,41 +56,51 @@ extension PlayerViewModel {
         return true
     }
 
-    /// An automatic pick (the remembered track, the language rule, a reload's carry) of a subtitle
-    /// the server must burn. The menu shows it at once and nothing is remembered. Mid-play the
-    /// session reopens with it; during a load the reopen waits for `reopenForAutomaticBurnIfPending`,
-    /// because the load still has its start report and observers to run for the session it opened.
+    /// An automatic pick (the remembered track, the language rule, a reload's carry) that starts or
+    /// ends a burn: a subtitle the server must burn, or a track with a file or Off while one burns.
+    /// The menu shows it at once and nothing is remembered. Mid-play the session reopens; during a
+    /// load the reopen waits for `reopenForAutomaticBurnIfPending`, because the load still has its
+    /// start report and observers to run for the session it opened.
     private func handleAutomaticBurn(id: Int?) -> Bool {
-        guard let id, id != burnedSubtitleIndex,
-              let stream = subtitleStreams.first(where: { $0.index == id }), needsBurnIn(stream) else { return false }
-        burnedSubtitleIndex = id
+        let stream = id.flatMap { id in subtitleStreams.first { $0.index == id } }
+        let burns = stream.map(needsBurnIn) ?? false
+        let previous = burnedSubtitleIndex
+        if burns {
+            guard id != previous else { return false }
+        } else {
+            guard previous != nil else { return false }
+        }
+        burnedSubtitleIndex = burns ? id : nil
         forcedSubtitleFallback = .none
         activeSubtitleIndex = id
-        activeSubtitleCodec = stream.codec?.lowercased()
+        activeSubtitleCodec = stream?.codec?.lowercased()
+        // Until the reopen lands the stream still carries the old burn, so the new pick draws
+        // nothing yet; the reload's carry loads a sidecar.
         subtitleCues = []
         deactivateASSRendering()
         player.clearSubtitle()
+        let change = "\(previous.map(String.init) ?? "none") -> \(burnedSubtitleIndex.map(String.init) ?? "none")"
         if hostLoadActive {
             burnReopenAfterLoad = true
-            LogTap.shared.note("[Subtitles] burn-in \(id) picked during the load; reopening once it finished")
+            LogTap.shared.note("[Subtitles] burn-in \(change) picked during the load; reopening once it finished")
         } else {
-            reopenServerSession(log: "[Subtitles] burn-in none -> \(id) (automatic)", quality: nil,
+            reopenServerSession(log: "[Subtitles] burn-in \(change) (automatic)", quality: nil,
                                 audioStreamIndex: playingJellyfinAudioStreamIndex)
         }
         return true
     }
 
-    /// Called once a load resolved its tracks. True when an automatic pick asked for a burn the
-    /// session that just opened does not carry: the load then hands over to one reopen with it, at
-    /// the position the load started from, and must stop.
+    /// Called once a load resolved its tracks. True when an automatic pick started or ended a burn
+    /// the session that just opened does not match: the load then hands over to one reopen, at the
+    /// position the load started from, and must stop.
     func reopenForAutomaticBurnIfPending() -> Bool {
         guard burnReopenAfterLoad else { return false }
         burnReopenAfterLoad = false
-        guard burnedSubtitleIndex != nil, servesOneAudioPerTranscode else { return false }
+        guard servesOneAudioPerTranscode else { return false }
         if resumeOverrideSeconds == nil, resumePosition > .zero { resumeOverrideSeconds = resumePosition.inSeconds }
         // The audio the session just opened with, so a pick the page or the start rule made stays;
         // the sink that would say so is not armed yet.
-        reopenServerSession(log: "[Subtitles] burn-in none -> \(burnedSubtitleIndex.map(String.init) ?? "none") (automatic, at load)",
+        reopenServerSession(log: "[Subtitles] burn-in -> \(burnedSubtitleIndex.map(String.init) ?? "none") (automatic, at load)",
                             quality: nil, audioStreamIndex: transcodedAudioStreamIndex)
         return true
     }

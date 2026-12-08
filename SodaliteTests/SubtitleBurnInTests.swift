@@ -24,7 +24,7 @@ struct SubtitleBurnInTests {
 
     /// The Plex test movie (an mkv the engine is told it cannot open) playing as a copy into HLS, with
     /// its embedded SRT (index 3, stream 4) and an external SRT (stream 7).
-    private func plexRig() throws -> Rig {
+    private func plexRig(memory: TrackSelectionMemory? = nil) throws -> Rig {
         let stub = PlexTVStub { sent in
             switch sent.path {
             case "/library/metadata/1": Self.fixture("plex-movie-detail")
@@ -66,7 +66,8 @@ struct SubtitleBurnInTests {
             from: Data(#"{"Id":"1","Name":"Test Movie One","Type":"Movie","RunTimeTicks":900230000}"#.utf8))
         let vm = PlayerViewModel(
             item: item, startFromBeginning: false, playbackService: service, userID: "u",
-            preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.burnin.\(UUID().uuidString)")!))
+            preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.burnin.\(UUID().uuidString)")!),
+            trackMemory: memory)
         vm.streamingQuality = .original
         vm.activePlaybackSource = source
         vm.mediaSourceID = source.id
@@ -244,6 +245,116 @@ struct SubtitleBurnInTests {
         rig.vm.selectSubtitleTrack(id: 3)
         rig.vm.resetSessionState(.sameItemReload)
         #expect(!rig.vm.reopenForAutomaticBurnIfPending())
+    }
+
+    private func memory() -> TrackSelectionMemory {
+        TrackSelectionMemory(store: UserDefaults(suiteName: "test.burnin.memory.\(UUID().uuidString)")!)
+    }
+
+    /// The language rule (or a carry) landing on a track with a file while a burn runs ends the burn
+    /// like a viewer's pick, and remembers nothing.
+    @Test func anAutomaticSidecarPickEndsTheBurn() async throws {
+        let memory = memory()
+        let rig = try plexRig(memory: memory)
+        defer { rig.vm.stopPlayback() }
+        rig.vm.preferences.rememberTrackSelections = true
+        let external = try #require(PlexExternalSubtitleIndex.index(forStreamID: 7))
+        rig.vm.burnedSubtitleIndex = 3
+        rig.vm.activeSubtitleIndex = 3
+        rig.vm.selectSubtitleTrack(id: external, userInitiated: false)
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == external, "the reload loads it as the active sidecar")
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(decisions(rig.stub).count == 1)
+        #expect(memory.entries.isEmpty)
+    }
+
+    @Test func anAutomaticOffEndsTheBurn() async throws {
+        let memory = memory()
+        let rig = try plexRig(memory: memory)
+        defer { rig.vm.stopPlayback() }
+        rig.vm.preferences.rememberTrackSelections = true
+        rig.vm.burnedSubtitleIndex = 3
+        rig.vm.activeSubtitleIndex = 3
+        rig.vm.selectSubtitleTrack(id: nil, userInitiated: false)
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        #expect(rig.vm.activeSubtitleIndex == nil)
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(decisions(rig.stub).count == 1)
+        #expect(memory.entries.isEmpty)
+    }
+
+    /// Ending a burn during a load waits for the load like adding one does.
+    @Test func anAutomaticUnburnDuringALoadReopensOnceItFinished() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        let external = try #require(PlexExternalSubtitleIndex.index(forStreamID: 7))
+        rig.vm.hostLoadActive = true
+        rig.vm.hasReportedStart = false
+        rig.vm.burnedSubtitleIndex = 3
+        rig.vm.activeSubtitleIndex = 3
+        rig.vm.selectSubtitleTrack(id: external, userInitiated: false)
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        #expect(rig.vm.activeSubtitleIndex == external)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(decisions(rig.stub).isEmpty, "nothing reopens under the running load")
+
+        #expect(rig.vm.reopenForAutomaticBurnIfPending())
+        #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == external)
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
+        #expect(!rig.vm.reopenForAutomaticBurnIfPending(), "only once")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(decisions(rig.stub).count == 1)
+    }
+
+    /// The subtitles shown for a few seconds after a skip back never cost a transcoder start: a
+    /// track only a burn could show is not opened, and closing never touches a running burn.
+    @Test func skipBackWindowNeverReopensABurn() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.preferences.subtitlesOnSkipBack = true
+        rig.vm.preferences.preferredSubtitleLanguage = "eng"
+        rig.vm.pendingSkipBackOrigin = 40
+        rig.vm.openSkipBackSubtitlesIfNeeded(targetTime: 30)
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        #expect(rig.vm.activeSubtitleIndex == nil)
+        #expect(rig.vm.skipBackSubtitleWindow == nil)
+
+        rig.vm.burnedSubtitleIndex = 3
+        rig.vm.activeSubtitleIndex = 3
+        rig.vm.skipBackSubtitleWindow = SkipBackSubtitleWindow.State(origin: 40, landing: 30, streamIndex: 3)
+        rig.vm.openSkipBackSubtitlesIfNeeded(targetTime: 50)
+        #expect(rig.vm.skipBackSubtitleWindow == nil)
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(decisions(rig.stub).isEmpty)
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.activeSubtitleIndex == 3)
+    }
+
+    /// The same for the window that answers the system's caption request on muted playback.
+    @Test func systemCaptionWindowNeverReopens() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.preferences.preferredSubtitleLanguage = "eng"
+        rig.vm.openSystemCaptionWindow(for: SystemCaptionRequest(language: "eng"), volume: 0)
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        #expect(rig.vm.activeSubtitleIndex == nil)
+        #expect(rig.vm.systemCaptionWindow == nil)
+
+        rig.vm.burnedSubtitleIndex = 3
+        rig.vm.activeSubtitleIndex = 3
+        rig.vm.systemCaptionWindow = SystemCaptionWindow.State(streamIndex: 3)
+        rig.vm.closeSystemCaptionWindowIfAudible(volume: 1)
+        #expect(rig.vm.systemCaptionWindow == nil)
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(decisions(rig.stub).isEmpty)
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.activeSubtitleIndex == 3)
     }
 
     /// An audio pick under a Plex copy into HLS reopens the session, and the reopen stores the new

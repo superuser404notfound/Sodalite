@@ -4108,11 +4108,13 @@ final class PlayerViewModel {
         player.setRate(Self.speedOptions[clamped])
     }
 
-    func selectSubtitleTrack(id: Int?, userInitiated: Bool = false) {
+    /// `transient` marks the short-lived automatic windows (skip back, system captions), which
+    /// never start or end a server burn.
+    func selectSubtitleTrack(id: Int?, userInitiated: Bool = false, transient: Bool = false) {
         // The rebuild rides the same defer as the change hook so it runs on every exit of this
         // function, including the early ones, and always AFTER the engine select it depends on.
         defer { onSubtitleSelectionChanged?(); rebuildForReceiverSubtitleIfNeeded() }
-        if handleBurnedSubtitlePick(id: id, userInitiated: userInitiated) { return }
+        if handleBurnedSubtitlePick(id: id, userInitiated: userInitiated, transient: transient) { return }
         // Sodalite#156: while the picture is on a receiver, a pick is applied by REBUILDING the
         // session rather than by moving the selection under a running one.
         //
@@ -4286,7 +4288,8 @@ final class PlayerViewModel {
 
         // userInitiated stays false: this is an automatic pick, and recording it would bake a
         // temporary track into the remembered selection (Sodalite#46).
-        selectSubtitleTrack(id: streamIndex)
+        selectSubtitleTrack(id: streamIndex, transient: true)
+        guard activeSubtitleIndex == streamIndex else { return }
         skipBackSubtitleWindow = SkipBackSubtitleWindow.State(
             origin: pendingOrigin, landing: targetTime, streamIndex: streamIndex)
     }
@@ -4336,6 +4339,10 @@ final class PlayerViewModel {
         if let jump = lastBackwardJumpAt,
            Date().timeIntervalSince(jump) < Self.systemCaptionSkipBackGrace { return }
         guard let volume = Self.systemOutputVolume else { return }
+        openSystemCaptionWindow(for: request, volume: volume)
+    }
+
+    func openSystemCaptionWindow(for request: SystemCaptionRequest, volume: Float) {
         guard SystemCaptionWindow.shouldOpen(
             subtitlesActive: activeSubtitleIndex != nil,
             volume: volume
@@ -4354,7 +4361,8 @@ final class PlayerViewModel {
 
         // userInitiated stays false: an automatic pick, and recording it would bake a temporary
         // track into the remembered selection (Sodalite#46).
-        selectSubtitleTrack(id: streamIndex)
+        selectSubtitleTrack(id: streamIndex, transient: true)
+        guard activeSubtitleIndex == streamIndex else { return }
         systemCaptionWindow = SystemCaptionWindow.State(streamIndex: streamIndex)
         LogTap.shared.note(
             "[PlayerVM] system caption request (lang=\(request.language ?? "none"), volume="
@@ -4380,7 +4388,7 @@ final class PlayerViewModel {
             // Only ever switch off the track this window switched on; anything else belongs to
             // someone else, and selecting nil would drop their pick with it.
             guard self.activeSubtitleIndex == window.streamIndex else { return }
-            self.selectSubtitleTrack(id: nil)
+            self.selectSubtitleTrack(id: nil, transient: true)
         }
     }
 
@@ -4411,7 +4419,7 @@ final class PlayerViewModel {
             // Only ever switch off the track this window switched on; anything else belongs to
             // someone else, and selecting nil would drop their pick with it.
             guard self.activeSubtitleIndex == window.streamIndex else { return }
-            self.selectSubtitleTrack(id: nil)
+            self.selectSubtitleTrack(id: nil, transient: true)
         }
     }
 
