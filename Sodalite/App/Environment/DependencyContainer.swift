@@ -595,6 +595,8 @@ final class DependencyContainer {
             liveBackendKind = server.backend
             liveBackendServerID = server.id
             wireAccountHooks(liveConnection, serverID: nil)
+            // A Plex backend is rebuilt for every server, so its client belongs to this one.
+            if let plex = liveConnection as? PlexClient { wirePlexHooks(plex, serverID: server.id) }
             if carried != nil, let account = accountCredentials(for: server) {
                 liveConnection.adoptAccount(account)
             }

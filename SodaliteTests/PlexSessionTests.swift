@@ -14,16 +14,41 @@ struct PlexSessionTests {
     nonisolated final class PMS: HTTPClientProtocol, @unchecked Sendable {
         private let lock = NSLock()
         private var _accepts: Set<String>
-        private var _sent: [(path: String, token: String?)] = []
+        private var _sent: [(path: String, token: String?, base: URL)] = []
+        private var _holdToken: String?
+        private var held: CheckedContinuation<Void, Never>?
 
         init(accepts: Set<String>) { _accepts = accepts }
 
-        var sent: [(path: String, token: String?)] { lock.withLock { _sent } }
+        var sent: [(path: String, token: String?, base: URL)] { lock.withLock { _sent } }
+        var isHolding: Bool { lock.withLock { held != nil } }
+
+        /// The next request with this token waits for `release()` before it is answered: a 401
+        /// that lands after the client changed hands.
+        func hold(_ token: String) { lock.withLock { _holdToken = token } }
+
+        func release() {
+            let continuation = lock.withLock { () -> CheckedContinuation<Void, Never>? in
+                defer { held = nil }
+                return held
+            }
+            continuation?.resume()
+        }
 
         func requestData(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws -> (Data, HTTPURLResponse) {
             let token = headers["X-Plex-Token"]
+            let holds = lock.withLock { () -> Bool in
+                guard let token, token == _holdToken else { return false }
+                _holdToken = nil
+                return true
+            }
+            if holds {
+                await withCheckedContinuation { continuation in
+                    lock.withLock { held = continuation }
+                }
+            }
             let accepted = lock.withLock {
-                _sent.append((endpoint.path, token))
+                _sent.append((endpoint.path, token, baseURL))
                 return token.map { _accepts.contains($0) } ?? false
             }
             let (status, body): (Int, String) = switch endpoint.path {
@@ -173,6 +198,78 @@ struct PlexSessionTests {
 
         #expect(user == nil)
         #expect(container.listRememberedUsers(serverID: D.serverOne).isEmpty)
+    }
+
+    /// plex.tv repeats the refused token: that proves nothing about the profile, so it stays and
+    /// nothing is resent (R17).
+    @Test func plexTVRepeatingTheRefusedTokenKeepsTheProfile() async throws {
+        let pms = PMS(accepts: [])
+        let container = makeContainer(pms, plexTV { _ in .some("srv1-old") })
+        try seed(container, token: "srv1-old")
+
+        try container.switchServer(to: D.serverOne)
+        await #expect(throws: APIError.self) { try await container.probeActiveUser() }
+
+        #expect(container.listRememberedUsers(serverID: D.serverOne).map(\.token) == ["srv1-old"])
+        #expect(pms.sent.filter { $0.path == "/library/sections" }.count == 1)
+    }
+
+    // MARK: R17
+
+    /// A 401 that lands on the Plex server's client after a switch to a second Plex server: the old
+    /// client asks nothing and resends nothing, and the second server's token never goes to the
+    /// first server's address.
+    @Test func lateRefusalOnAnOldServerClientSendsNoOtherServersToken() async throws {
+        let pms = PMS(accepts: ["srv2-a"])
+        let stub = plexTV { _ in .some("srv2-new") }
+        let container = makeContainer(pms, stub)
+        try seed(container, token: "srv1-a")
+        let two = JellyfinServer(id: D.serverTwo, name: "Two", url: URL(string: "https://two.example.com:32400")!, backend: .plex)
+        try container.addServer(two)
+        try container.rememberUser(RememberedUser(
+            id: D.accountA, serverID: D.serverTwo, name: "sodaliteplexa", imageTag: nil, token: "srv2-a",
+            accountID: PlexAccountRecord.profileAccountID(D.accountA)))
+        try container.keychainService.save("srv2-a", for: KeychainKeys.accessToken(serverID: D.serverTwo))
+        try container.keychainService.save(D.accountA, for: KeychainKeys.userID(serverID: D.serverTwo))
+
+        try container.switchServer(to: D.serverOne)
+        let old = container.liveBackend
+        pms.hold("srv1-a")
+        let late = Task { try await old.auth.getCurrentUser(userID: D.accountA) }
+        while !pms.isHolding { await Task.yield() }
+        try container.switchServer(to: D.serverTwo)
+        pms.release()
+        _ = await late.result
+
+        #expect(stub.sent.isEmpty)
+        #expect(!pms.sent.contains { $0.base.host() == Self.plex.url.host() && $0.token != "srv1-a" })
+        #expect(container.listRememberedUsers(serverID: D.serverTwo).first?.token == "srv2-a")
+    }
+
+    /// A 401 for profile A that lands after a switch to Guest on the same server is not resent
+    /// under Guest's token.
+    @Test func refusalAfterProfileSwitchIsNotResentUnderTheNewProfile() async throws {
+        let pms = PMS(accepts: ["srv1-guest"])
+        let stub = plexTV { _ in .some("srv1-new") }
+        let container = makeContainer(pms, stub)
+        try seed(container, token: "srv1-a")
+        let guest = RememberedUser(id: "910148790", serverID: D.serverOne, name: "Guest", imageTag: nil,
+                                   token: "srv1-guest", accountID: PlexAccountRecord.profileAccountID(D.accountA))
+        try container.rememberUser(guest)
+
+        try container.switchServer(to: D.serverOne)
+        let backend = container.liveBackend
+        pms.hold("srv1-a")
+        let late = Task { try await backend.auth.getCurrentUser(userID: D.accountA) }
+        while !pms.isHolding { await Task.yield() }
+        try container.switchToUser(guest, server: Self.plex)
+        pms.release()
+        let result = await late.result
+
+        #expect((try? result.get()) == nil)
+        #expect(pms.sent.filter { $0.path == "/library/sections" }.map(\.token) == ["srv1-a"])
+        #expect(stub.sent.isEmpty)
+        #expect(container.liveConnection.accessToken == "srv1-guest")
     }
 
     /// plex.tv cannot be asked: nothing was learned, so the profile stays and the switch rolls back.

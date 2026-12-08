@@ -65,6 +65,9 @@ final class PlexClient: BackendConnection {
     var rememberedProfile: (@MainActor (_ userID: String) -> UserProfile?)?
     /// One plex.tv round trip per refused token, however many requests hit the 401 at once.
     private var tokenRefetch: (token: String, task: Task<PlexTokenRefetch, Never>)?
+    /// Refused token to the one plex.tv handed out for the same profile, so a request that was
+    /// refused under the old token retries under its successor and under nothing else.
+    private var renewals: [String: String] = [:]
 
     init(httpClient: HTTPClientProtocol = HTTPClient(), deviceID: String = JellyfinClient.getOrCreateDeviceID()) {
         self.httpClient = httpClient
@@ -175,23 +178,30 @@ final class PlexClient: BackendConnection {
             return try Self.checked(data, response)
         }
         switch await refetchedToken(after: sentToken, using: onServerTokenRejected) {
-        case .renewed:
-            let (retryData, retryResponse, _) = try await sendOnce(request)
+        case .renewed(let fresh):
+            // The client may speak for someone else by now (a profile switch, or a server switch
+            // that emptied it). A request made for one profile is never re-sent under another's.
+            let (retryData, retryResponse, _) = try await sendOnce(request, onlyWith: fresh)
             return try Self.checked(retryData, retryResponse)
         case .refused:
             throw APIError.unauthorized(message: nil)
         case .unavailable:
             throw APIError.serverUnreachable
+        case nil:
+            // Refused under an identity this client no longer holds: the request is superseded.
+            throw CancellationError()
         }
     }
 
-    private func sendOnce(_ request: PlexRequest) async throws -> (Data, HTTPURLResponse, String?) {
+    /// `onlyWith` set: the request goes out with that token or not at all (a retry after a refetch).
+    private func sendOnce(_ request: PlexRequest, onlyWith required: String? = nil) async throws -> (Data, HTTPURLResponse, String?) {
         // The token is read after the wait, when the request actually goes out.
         let base = try await admittedBaseURL()
         var headers = PlexClientHeaders.headers(deviceID: deviceID)
         headers["Accept"] = "application/json"
         headers.merge(request.headers) { _, new in new }
         let token = verifiedAccessToken
+        if let required, token != required { throw CancellationError() }
         if let token { headers["X-Plex-Token"] = token }
         let endpoint = PlexEndpoint(
             path: request.path,
@@ -205,15 +215,22 @@ final class PlexClient: BackendConnection {
 
     private func refetchedToken(
         after rejected: String, using hook: @escaping @MainActor (String) async -> PlexTokenRefetch
-    ) async -> PlexTokenRefetch {
-        // Another request's refetch already brought a new one.
-        if let current = accessToken, current != rejected { return .renewed(current) }
+    ) async -> PlexTokenRefetch? {
+        if accessToken != rejected {
+            // Another request's refetch already renewed this profile's token, or the client was
+            // pointed at another profile or emptied since the send: then nothing is asked.
+            if let fresh = renewals[rejected], accessToken == fresh { return .renewed(fresh) }
+            return nil
+        }
         if let running = tokenRefetch, running.token == rejected { return await running.task.value }
         let task = Task { await hook(rejected) }
         tokenRefetch = (rejected, task)
         let outcome = await task.value
         if tokenRefetch?.token == rejected { tokenRefetch = nil }
-        if case .renewed(let fresh) = outcome, accessToken == rejected { accessToken = fresh }
+        if case .renewed(let fresh) = outcome {
+            renewals[rejected] = fresh
+            if accessToken == rejected { accessToken = fresh }
+        }
         return outcome
     }
 

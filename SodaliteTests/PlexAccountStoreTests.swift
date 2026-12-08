@@ -41,6 +41,9 @@ struct PlexAccountStoreTests {
                 return .init(body: D.json(["id": Int(D.accountA)!, "title": accountName, "username": accountName]))
             case "POST home/users/guest-uuid/switch":
                 return .init(body: D.json(["authToken": "plextv-guest"]))
+            case "POST home/users/b-uuid/switch":
+                // B is a member of A's Home too; switching to B gives B's own plex.tv token.
+                return .init(body: D.json(["authToken": "plextv-\(D.accountB)"]))
             case "POST home/users/kids-uuid/switch":
                 let pin = sent.query.first { $0.name == "pin" }?.value
                 guard pin == "4321" else {
@@ -89,7 +92,8 @@ struct PlexAccountStoreTests {
     private var homeOfA: [PlexHomeUser] {
         [D.homeUser(id: D.accountA, uuid: "a-uuid", title: "sodaliteplexa", admin: true),
          D.homeUser(id: "910148790", uuid: "guest-uuid", title: "Guest"),
-         D.homeUser(id: "910148789", uuid: "kids-uuid", title: "Kids", protected: true)]
+         D.homeUser(id: "910148789", uuid: "kids-uuid", title: "Kids", protected: true),
+         D.homeUser(id: D.accountB, uuid: "b-uuid", title: "sodaliteplexb")]
     }
 
     private func profiles(_ container: DependencyContainer, _ serverID: String) -> [String: RememberedUser] {
@@ -265,7 +269,9 @@ struct PlexAccountStoreTests {
         #expect(held["sodaliteplexa"]?.accountID == "plex:\(D.accountA)")
         #expect(held["Guest"]?.accountID == "plex:\(D.accountA)")
         #expect(held["Kids"]?.accountID == "plex:\(D.accountA)")
+        // B's own profile is B's, with B's own server token, even though A held it first.
         #expect(held["sodaliteplexb"]?.accountID == "plex:\(D.accountB)")
+        #expect(held["sodaliteplexb"]?.token == "srv1-b")
         #expect(held["Guest"]?.token == "srv1-guest")
 
         container.signOutPlexAccount(D.accountB)
@@ -294,10 +300,11 @@ struct PlexAccountStoreTests {
     private func importOneHome(_ container: DependencyContainer) async throws {
         let one = [D.resource(id: D.serverOne, name: "One", token: "srv1-a")]
         try await container.importPlexAccount(token: D.token(D.accountA), servers: one, homeUsers: homeOfA)
-        let homeOfB = homeOfA + [D.homeUser(id: D.accountB, uuid: "b-uuid", title: "sodaliteplexb")]
+        // A's import already made a profile for B under A, since B is in A's Home.
+        #expect(profiles(container, D.serverOne)["sodaliteplexb"]?.accountID == "plex:\(D.accountA)")
         try await container.importPlexAccount(token: D.token(D.accountB),
                                               servers: [D.resource(id: D.serverOne, name: "One", token: "srv1-b")],
-                                              homeUsers: homeOfB)
+                                              homeUsers: homeOfA)
     }
 
     @Test func refusedRefreshEndsOnlyThatAccount() async throws {
