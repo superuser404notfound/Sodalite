@@ -36,7 +36,7 @@
 
 ## What it is
 
-Sodalite plays your [Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Silo](https://siloserver.org) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
+Sodalite plays your [Jellyfin](https://jellyfin.org), [Emby](https://emby.media), [Silo](https://siloserver.org) or [Plex](https://www.plex.tv) library on Apple TV, iPhone, iPad and Mac. It is one universal app: the same library, the same player and the same settings on every device.
 
 It plays your files directly, in the quality they were made in, so your server rarely has to convert anything. And it has [Seerr](https://github.com/seerr-team/seerr) built in: when something is missing, you request it from inside the app.
 
@@ -88,6 +88,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
 | Silo server | API v2 (tested against build `f87aae6a`) |
+| Plex Media Server | tested against 1.43.6 |
 | Seerr (optional) | 2.0 or later |
 
 An Apple TV HD runs the app too, but 4K HDR needs the 4K model. iPhone and iPad show HDR on their own screen.
@@ -163,14 +164,44 @@ Sodalite was tested against Silo build `f87aae6a`, API contract digest `d822beee
 
 **Added your Silo before 1.2?** Then Sodalite knows it as a Jellyfin server on port 8096, Silo's compatibility layer. Once that address has proved it is your server, Home shows a banner that moves it to the direct connection. You sign in with your Silo account, and each profile's settings, Sodalite's own profile locks and finished downloads move to the Silo profile of the same name. The old entry goes away on that device only, and your other devices offer the same move.
 
+## Plex servers
+
+Sodalite talks to Plex Media Server through Plex's own API. You sign in through plex.tv. Sodalite shows a four-character code and a QR code, you approve it at plex.tv/link, and every server of your account shows up. A server on your network also shows up by itself, and it opens the same sign-in.
+
+Every Plex Home user becomes a profile in the profile picker, and a Home user with a PIN asks for it. One device can hold several plex.tv accounts.
+
+| | On Plex |
+|---|---|
+| Home rows, libraries, filters, search, A to Z rail, Top Shelf | ✓ |
+| The server's own Home rows | ✓, add them under Customize Home → From your server |
+| Playback, resume, watched, your own rating | ✓. What the device cannot play, and every quality below Original, goes through Plex's transcoder |
+| Skip Intro, Skip Commercial, the countdown on the credits | ✓, when the server found the markers (that needs Plex Pass on the server) |
+| Subtitle search and download | ✓, through the server |
+| Server scrub images (trickplay) | ✓, when the server made preview thumbnails |
+| Downloads on iPhone and iPad | ✓, the server prepares the file. A user whose share does not allow downloads gets the same refusal as on Jellyfin |
+| Music | ✓, albums and tracks |
+| Live TV and recordings | need Plex Pass on the server and a tuner, not tested on a real tuner yet |
+| Combine servers | ✓, also together with Jellyfin, Emby and Silo. A Home user with a PIN stays out of a combined Home |
+| Edit metadata, Identify, refresh | ✓, on the server owner's own profile |
+| Favorites | no, Plex has none |
+| Playlists, pre-rolls, theme songs, deleting from the app | no |
+
+**Away from home, video needs Plex Pass.** Since September 2026 a Plex server refuses video outside your home network unless the server owner or the viewer has Plex Pass (or a Remote Watch Pass). Sodalite cannot see that in advance. When the server says no, the player closes with a short notice instead of retrying. Music is exempt. At home everything plays without Plex Pass.
+
+A few more things behave the Plex way:
+
+- **Embedded subtitles are drawn by the server during a transcode.** Plex has no file for them, so Sodalite asks the server to burn the picked subtitle into the picture. A subtitle file next to the video still comes as its own track.
+- **The relay is slow.** When only Plex's relay reaches your server, Settings → Servers and Stats for Nerds in the player say so. The relay carries about 2 Mbit/s, so pick a lower quality there.
+- **Your sign-in stays with your server.** A local address gets your token only after it proved it is your server, by its certificate or by answering with its own id.
+
 ## Features
 
 Every feature is free. Settings are named as they appear in the app.
 
 ### Browse and discover
 
-- **Finds your server**: Jellyfin, Emby and Silo servers on your network are found automatically, or you type the address.
-- **Several servers**: keep more than one Jellyfin, Emby or Silo server and switch without logging out (Settings → Servers).
+- **Finds your server**: Jellyfin, Emby, Silo and Plex servers on your network are found automatically, or you type the address.
+- **Several servers**: keep more than one Jellyfin, Emby, Silo or Plex server and switch without logging out (Settings → Servers).
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.
@@ -386,7 +417,7 @@ Pick the `Sodalite-tvOS` or `Sodalite-iOS` scheme and a matching destination, th
 - To work on the engine too, clone [AetherEngine](https://github.com/superuser404notfound/AetherEngine) next to this repo and point the package reference at your local copy.
 - The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). The generated project is committed, so a plain checkout builds. After changing `project.yml`, run `Scripts/generate-project.sh`.
 - AetherEngine has a macOS command line tool for testing playback without a device: see its [CLI docs](https://github.com/superuser404notfound/AetherEngine/blob/main/docs/cli.md).
-- Jellyfin, Emby and Silo all meet one set of backend tests (`SodaliteTests/BackendContractTests.swift`). They run against fakes on every test run, and against a real server when you name one, for example `TEST_RUNNER_SODALITE_SILO_URL`, `_USER` and `_PASSWORD` (`JELLYFIN` and `EMBY` work the same way). A live run marks one movie played and favorite and back, plays it for 15 seconds, and leaves the server as it found it.
+- Jellyfin, Emby, Silo and Plex all meet one set of backend tests (`SodaliteTests/BackendContractTests.swift`). They run against fakes on every test run, and against a real server when you name one, for example `TEST_RUNNER_SODALITE_SILO_URL`, `_USER` and `_PASSWORD` (`JELLYFIN` and `EMBY` work the same way, Plex takes `TEST_RUNNER_SODALITE_PLEX_URL` and `_PLEX_TOKEN`). A live run marks one movie played and favorite and back, plays it for 15 seconds, and leaves the server as it found it.
 - The App Store screenshots are rendered by a small Node + Playwright pipeline in [`Tools/appstore-shots/`](Tools/appstore-shots/README.md).
 
 ## Open source

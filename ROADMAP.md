@@ -29,12 +29,6 @@ The search field itself is settled. On Apple TV the tab runs on the system searc
 Store and the Apple TV app use), with dictation, the system keyboard and system focus handling, so
 the browse screen goes into the empty space under its keyboard.
 
-### Plex servers ([#51](https://github.com/superuser404notfound/Sodalite/issues/51))
-
-Sodalite gets Plex as a third kind of server next to Jellyfin, Emby and Silo. It is the larger
-piece, because Plex's API shares nothing with the others, so it gets a backend of its own like Silo
-did in 1.2.
-
 ### Pinning a Silo server's certificate
 
 Sodalite remembers the TLS key a Silo server showed the first time and refuses a different one
