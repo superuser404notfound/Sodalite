@@ -54,9 +54,13 @@ enum ResumeBarFile {
     /// FNV-1a over the path: Silo's paths run past the 48 characters a name part keeps, and the part
     /// that tells two pictures apart is the tail. `hashValue` is seeded per process, so it cannot name
     /// a file the other process looks for.
+    ///
+    /// A Plex picture comes through the server's image transcoder, whose path is the same for every
+    /// picture, so the picture's own path in the `url` parameter stands in. Never the query: it
+    /// carries the server token.
     nonisolated static func pathDigest(_ remote: URL) -> String {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in remote.path.utf8 {
+        for byte in (PlexShelfLink.picturePath(of: remote) ?? remote.path).utf8 {
             hash ^= UInt64(byte)
             hash = hash &* 0x0000_0100_0000_01B3
         }

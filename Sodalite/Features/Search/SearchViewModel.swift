@@ -83,7 +83,8 @@ final class SearchViewModel {
         isSearching = false
 
         // Connection failure vs "no results": Jellyfin is the primary signal; only its error + every list empty means network problem. Seerr alone can't trigger this (may be intentionally disconnected).
-        if jfResult.error != nil && jellyfinResults.isEmpty && seerrResults.isEmpty && peopleResults.isEmpty {
+        if let error = jfResult.error, !ErrorText.isCancellation(error),
+           jellyfinResults.isEmpty, seerrResults.isEmpty, peopleResults.isEmpty {
             errorMessage = String(
                 localized: "search.error.connection",
                 defaultValue: "Couldn't reach your server. Check the connection and try again."

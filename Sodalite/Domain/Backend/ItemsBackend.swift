@@ -15,7 +15,7 @@ protocol ItemsBackend: MovieCatalogQuerying {
     func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem>
     func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws
     func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws
-    /// The viewer's own rating, 0 to 10; nil clears it.
+    /// The viewer's own rating, 0 to 10; nil clears it. A backend may round (Plex: whole points, 0 clears).
     func setRating(userID: String, itemID: String, rating: Double?) async throws
     /// Forgets the resume position, which takes the item out of Continue Watching; played state stays.
     func clearPlaybackPosition(userID: String, itemID: String) async throws

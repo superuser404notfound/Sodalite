@@ -181,11 +181,13 @@ private struct MediaContextMenu: View {
             }
         }
 
-        Button(
-            isFavorite ? "contextMenu.unfavorite" : "contextMenu.favorite",
-            systemImage: isFavorite ? "heart.slash" : "heart"
-        ) {
-            setFavorite(!isFavorite)
+        if FavoritesAvailability.offersAction(dependencies.capabilities(for: item)) {
+            Button(
+                isFavorite ? "contextMenu.unfavorite" : "contextMenu.favorite",
+                systemImage: isFavorite ? "heart.slash" : "heart"
+            ) {
+                setFavorite(!isFavorite)
+            }
         }
 
         if hasPosition, offersWatched {

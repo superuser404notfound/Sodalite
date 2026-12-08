@@ -14,6 +14,7 @@ nonisolated enum ShelfAPIs {
         switch session.backend {
         case .silo: SiloShelfAPI(session: session, limit: limit)
         case .jellyfin: JellyfinShelfAPI(session: session, limit: limit)
+        case .plex: PlexShelfAPI(session: session, limit: limit)
         }
     }
 

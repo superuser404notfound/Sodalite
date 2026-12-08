@@ -1,0 +1,19 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "DownloadQueueItem": [
+   {
+    "id": 2,
+    "queueId": 1,
+    "key": "/library/metadata/2",
+    "status": "available",
+    "DecisionResult": {
+     "generalDecisionCode": 1000,
+     "generalDecisionText": "Direct play OK.",
+     "directPlayDecisionCode": 1000,
+     "directPlayDecisionText": "Direct play OK."
+    }
+   }
+  ]
+ }
+}

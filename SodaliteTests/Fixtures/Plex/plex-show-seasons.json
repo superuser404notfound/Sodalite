@@ -1,0 +1,129 @@
+{
+ "MediaContainer": {
+  "size": 3,
+  "allowSync": true,
+  "art": "/library/metadata/3/art/1796677111",
+  "identifier": "com.plexapp.plugins.library",
+  "key": "3",
+  "librarySectionID": 2,
+  "librarySectionTitle": "Shows",
+  "librarySectionUUID": "126f4e3f-16b2-4c03-a5db-5d5cd08ad7e7",
+  "nocache": true,
+  "parentIndex": 1,
+  "parentTitle": "The Test",
+  "parentYear": 2020,
+  "summary": "Australian Cricket has suffered the most significant crisis in living memory when team members are suspended after being caught cheating. New coach Justin Langer is charged with rebuilding the team's culture and regain their place on top of the cricket world.",
+  "thumb": "/library/metadata/3/thumb/1796677111",
+  "title1": "Shows",
+  "title2": "The Test",
+  "viewGroup": "season",
+  "viewMode": 65593,
+  "Directory": [
+   {
+    "leafCount": 6,
+    "thumb": "/library/metadata/3/thumb/1796677111",
+    "viewedLeafCount": 1,
+    "key": "/library/metadata/3/allLeaves",
+    "title": "All episodes"
+   }
+  ],
+  "Metadata": [
+   {
+    "ratingKey": "4",
+    "key": "/library/metadata/4/children",
+    "parentRatingKey": "3",
+    "guid": "plex://season/602e774791bd55002cf99cf3",
+    "parentGuid": "plex://show/5df46a38237002001dce338d",
+    "parentSlug": "the-test-1",
+    "parentStudio": "CA Film",
+    "type": "season",
+    "title": "Season 1",
+    "parentKey": "/library/metadata/3",
+    "parentTitle": "The Test",
+    "summary": "",
+    "index": 1,
+    "parentIndex": 1,
+    "viewCount": 1,
+    "lastViewedAt": 1796677204,
+    "parentYear": 2020,
+    "thumb": "/library/metadata/4/thumb/1796677111",
+    "art": "/library/metadata/3/art/1796677111",
+    "parentThumb": "/library/metadata/3/thumb/1796677111",
+    "leafCount": 3,
+    "viewedLeafCount": 1,
+    "addedAt": 1796677109,
+    "updatedAt": 1796677111,
+    "Image": [
+     {
+      "alt": "Season 1",
+      "type": "coverPoster",
+      "url": "/library/metadata/4/thumb/1796677111"
+     },
+     {
+      "alt": "Season 1",
+      "type": "background",
+      "url": "/library/metadata/3/art/1796677111"
+     },
+     {
+      "alt": "Season 1",
+      "type": "backgroundSquare",
+      "url": "/library/metadata/3/squareArt/1796677111"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "4b1e17",
+     "topRight": "953e37",
+     "bottomRight": "295d79",
+     "bottomLeft": "94421b"
+    }
+   },
+   {
+    "ratingKey": "8",
+    "key": "/library/metadata/8/children",
+    "parentRatingKey": "3",
+    "guid": "plex://season/6390967bf589a88ebaaa011c",
+    "parentGuid": "plex://show/5df46a38237002001dce338d",
+    "parentSlug": "the-test-1",
+    "parentStudio": "CA Film",
+    "type": "season",
+    "title": "Season 2",
+    "parentKey": "/library/metadata/3",
+    "parentTitle": "The Test",
+    "summary": "The Test returns for a second season with the journey of the Australian Men’s Cricket Team after the exits of Captain Tim Paine and the subsequent departure of Coach Justin Langer. Navigating their way through scandal, discontent and an uncertain world, the players pull back the curtain to the inner-workings of the team.",
+    "index": 2,
+    "parentIndex": 1,
+    "parentYear": 2020,
+    "thumb": "/library/metadata/8/thumb/1796677111",
+    "art": "/library/metadata/3/art/1796677111",
+    "parentThumb": "/library/metadata/3/thumb/1796677111",
+    "leafCount": 3,
+    "viewedLeafCount": 0,
+    "addedAt": 1796677110,
+    "updatedAt": 1796677111,
+    "Image": [
+     {
+      "alt": "Season 2",
+      "type": "coverPoster",
+      "url": "/library/metadata/8/thumb/1796677111"
+     },
+     {
+      "alt": "Season 2",
+      "type": "background",
+      "url": "/library/metadata/3/art/1796677111"
+     },
+     {
+      "alt": "Season 2",
+      "type": "backgroundSquare",
+      "url": "/library/metadata/3/squareArt/1796677111"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "4b1e17",
+     "topRight": "953e37",
+     "bottomRight": "295d79",
+     "bottomLeft": "94421b"
+    }
+   }
+  ]
+ }
+}

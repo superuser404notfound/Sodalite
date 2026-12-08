@@ -1,0 +1,132 @@
+{
+ "MediaContainer": {
+  "size": 2,
+  "allowSync": true,
+  "art": "/:/resources/movie-fanart.jpg",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": 1,
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "thumb": "/:/resources/movie.png",
+  "title1": "Movies",
+  "title2": "Recently Added",
+  "viewGroup": "movie",
+  "viewMode": 65592,
+  "Metadata": [
+   {
+    "ratingKey": "1",
+    "key": "/library/metadata/1",
+    "guid": "local://1",
+    "type": "movie",
+    "title": "Test Movie One",
+    "summary": "",
+    "year": 2021,
+    "thumb": "/library/metadata/1/thumb/1796677109",
+    "art": "/library/metadata/1/art/1796677109",
+    "duration": 90023,
+    "addedAt": 1796670387,
+    "updatedAt": 1796677109,
+    "chapterSource": "media",
+    "Media": [
+     {
+      "id": 1,
+      "duration": 90023,
+      "bitrate": 1188,
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": 1.78,
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "videoCodec": "h264",
+      "videoResolution": "720",
+      "container": "mkv",
+      "videoFrameRate": "24p",
+      "audioProfile": "lc",
+      "videoProfile": "high",
+      "Part": [
+       {
+        "id": 1,
+        "key": "/library/parts/1/1796670387/file.mkv",
+        "duration": 90023,
+        "file": "/Volumes/Dev/Plex/media/Movies/Test Movie One (2021)/Test Movie One (2021).mkv",
+        "size": 13373090,
+        "audioProfile": "lc",
+        "container": "mkv",
+        "videoProfile": "high"
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Test Movie One",
+      "type": "coverPoster",
+      "url": "/library/metadata/1/thumb/1796677109"
+     },
+     {
+      "alt": "Test Movie One",
+      "type": "background",
+      "url": "/library/metadata/1/art/1796677109"
+     }
+    ]
+   },
+   {
+    "ratingKey": "2",
+    "key": "/library/metadata/2",
+    "guid": "local://2",
+    "type": "movie",
+    "title": "Test Movie Two",
+    "summary": "",
+    "year": 2023,
+    "thumb": "/library/metadata/2/thumb/1796677109",
+    "art": "/library/metadata/2/art/1796677109",
+    "duration": 90023,
+    "addedAt": 1796670387,
+    "updatedAt": 1796677109,
+    "chapterSource": "media",
+    "Media": [
+     {
+      "id": 2,
+      "duration": 90023,
+      "bitrate": 1188,
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": 1.78,
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "videoCodec": "h264",
+      "videoResolution": "720",
+      "container": "mkv",
+      "videoFrameRate": "24p",
+      "audioProfile": "lc",
+      "videoProfile": "high",
+      "Part": [
+       {
+        "id": 2,
+        "key": "/library/parts/2/1796670387/file.mkv",
+        "duration": 90023,
+        "file": "/Volumes/Dev/Plex/media/Movies/Test Movie Two (2023)/Test Movie Two (2023).mkv",
+        "size": 13373090,
+        "audioProfile": "lc",
+        "container": "mkv",
+        "videoProfile": "high"
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Test Movie Two",
+      "type": "coverPoster",
+      "url": "/library/metadata/2/thumb/1796677109"
+     },
+     {
+      "alt": "Test Movie Two",
+      "type": "background",
+      "url": "/library/metadata/2/art/1796677109"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -485,6 +485,19 @@ struct SiloAuthTests {
         #expect(open.combinedServerStatus(Self.server) == .contributes(userName: "Alex"))
     }
 
+    /// Only the slot's profile speaks for a Silo server in the Combine list; the pinned-or-only-card
+    /// fallback is Plex's, so a Silo server whose slot names nobody still reads as not signed in.
+    @Test func siloStatusReadsOnlyTheSlot() throws {
+        let jellyfin = JellyfinServer(id: "jf-1", name: "Home", url: URL(string: "https://jf.example.com")!)
+        let viewer = UserProfile(id: "u-jf", name: "Vincent", serverID: "jf-1", hasPassword: nil, avatar: nil, permissions: nil)
+        let container = try accountSession(onlyKids: true)
+        try container.saveSession(server: jellyfin, user: viewer, token: "jf-token")
+        container.setCombiningServers(true)
+        #expect(container.combinedServerStatus(Self.server) == .pinLocked(userName: "Kids"))
+        try container.keychainService.delete(for: KeychainKeys.userID(serverID: Self.server.id))
+        #expect(container.combinedServerStatus(Self.server) == .noSession)
+    }
+
     @Test func passwordSignInNeverEntersAProfile() {
         let user = UserProfile(id: "p", name: "P", serverID: "s", hasPassword: false, avatar: nil, permissions: nil)
         let locked = UserProfile(id: "k", name: "K", serverID: "s", hasPassword: true, avatar: nil, permissions: nil)

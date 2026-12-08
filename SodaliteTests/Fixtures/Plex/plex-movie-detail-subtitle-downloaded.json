@@ -1,0 +1,194 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": true,
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": 1,
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "Metadata": [
+   {
+    "ratingKey": "1",
+    "key": "/library/metadata/1",
+    "guid": "local://1",
+    "type": "movie",
+    "title": "Test Movie One",
+    "librarySectionTitle": "Movies",
+    "librarySectionID": 1,
+    "librarySectionKey": "/library/sections/1",
+    "summary": "",
+    "viewOffset": 65000,
+    "lastViewedAt": 1796717099,
+    "year": 2021,
+    "thumb": "/library/metadata/1/thumb/1796677109",
+    "art": "/library/metadata/1/art/1796677109",
+    "duration": 90023,
+    "addedAt": 1796670387,
+    "updatedAt": 1796677109,
+    "chapterSource": "media",
+    "Media": [
+     {
+      "id": 1,
+      "duration": 90023,
+      "bitrate": 1188,
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": 1.78,
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "videoCodec": "h264",
+      "videoResolution": "720",
+      "container": "mkv",
+      "videoFrameRate": "24p",
+      "audioProfile": "lc",
+      "videoProfile": "high",
+      "Part": [
+       {
+        "id": 1,
+        "key": "/library/parts/1/1796670387/file.mkv",
+        "duration": 90023,
+        "file": "/Volumes/Dev/Plex/media/Movies/Test Movie One (2021)/Test Movie One (2021).mkv",
+        "size": 13373090,
+        "audioProfile": "lc",
+        "container": "mkv",
+        "indexes": "sd",
+        "videoProfile": "high",
+        "Stream": [
+         {
+          "id": 1,
+          "streamType": 1,
+          "codec": "h264",
+          "index": 0,
+          "bitrate": 1188,
+          "language": "English",
+          "languageTag": "en",
+          "languageCode": "eng",
+          "bitDepth": 8,
+          "chromaLocation": "left",
+          "chromaSubsampling": "4:2:0",
+          "codedHeight": 720,
+          "codedWidth": 1280,
+          "colorRange": "tv",
+          "frameRate": 24.0,
+          "hasScalingMatrix": false,
+          "height": 720,
+          "level": 31,
+          "profile": "high",
+          "refFrames": 4,
+          "scanType": "progressive",
+          "width": 1280,
+          "displayTitle": "720p",
+          "extendedDisplayTitle": "720p (H.264)"
+         },
+         {
+          "id": 2,
+          "streamType": 2,
+          "selected": true,
+          "default": true,
+          "codec": "aac",
+          "index": 1,
+          "channels": 2,
+          "language": "English",
+          "languageTag": "en",
+          "languageCode": "eng",
+          "audioChannelLayout": "stereo",
+          "profile": "lc",
+          "samplingRate": 44100,
+          "displayTitle": "English (AAC Stereo)",
+          "extendedDisplayTitle": "English (AAC Stereo)"
+         },
+         {
+          "id": 3,
+          "streamType": 2,
+          "codec": "aac",
+          "index": 2,
+          "channels": 2,
+          "language": "Deutsch",
+          "languageTag": "de",
+          "languageCode": "deu",
+          "audioChannelLayout": "stereo",
+          "profile": "lc",
+          "samplingRate": 44100,
+          "displayTitle": "Deutsch (AAC Stereo)",
+          "extendedDisplayTitle": "Deutsch (AAC Stereo)"
+         },
+         {
+          "id": 4,
+          "streamType": 3,
+          "codec": "srt",
+          "index": 3,
+          "language": "English",
+          "languageTag": "en",
+          "languageCode": "eng",
+          "displayTitle": "English",
+          "extendedDisplayTitle": "English (SRT)"
+         },
+         {
+          "id": 53,
+          "key": "/library/streams/53",
+          "streamType": 3,
+          "selected": true,
+          "codec": "srt",
+          "language": "English",
+          "languageTag": "eng",
+          "languageCode": "eng",
+          "format": "srt",
+          "providerTitle": "OpenSubtitles",
+          "score": "341",
+          "sourceKey": "/library/streams/7836215",
+          "title": "Le test (2021)",
+          "transient": "1",
+          "userID": "1",
+          "displayTitle": "English",
+          "extendedDisplayTitle": "Le test (2021) (English SRT OpenSubtitles)"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Test Movie One",
+      "type": "coverPoster",
+      "url": "/library/metadata/1/thumb/1796677109"
+     },
+     {
+      "alt": "Test Movie One",
+      "type": "background",
+      "url": "/library/metadata/1/art/1796677109"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "480506",
+     "topRight": "0304fa",
+     "bottomRight": "0404f6",
+     "bottomLeft": "2325e3"
+    },
+    "Chapter": [
+     {
+      "id": 4,
+      "filter": "thumb=4",
+      "tag": "Intro",
+      "index": 1,
+      "startTimeOffset": 0,
+      "endTimeOffset": 20000,
+      "thumb": "/library/media/1/chapterImages/1"
+     },
+     {
+      "id": 5,
+      "filter": "thumb=5",
+      "tag": "Main",
+      "index": 2,
+      "startTimeOffset": 20000,
+      "endTimeOffset": 90000,
+      "thumb": "/library/media/1/chapterImages/2"
+     }
+    ],
+    "Extras": {
+     "size": 0
+    }
+   }
+  ]
+ }
+}

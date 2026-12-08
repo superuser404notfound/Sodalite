@@ -35,6 +35,8 @@ struct StatsOverlayView: View {
     /// How Jellyfin is delivering a VOD session (direct play, direct stream, transcode). Live says the same
     /// thing with its route instead.
     let playMethod: PlayMethod?
+    /// The session reaches its Plex server through Plex's relay (about 2 Mbit/s).
+    var isOnPlexRelay = false
     /// iOS touch close (X in the header); tvOS leaves it nil (dismissed via the info chip / Menu).
     var onClose: (() -> Void)? = nil
 
@@ -287,6 +289,9 @@ struct StatsOverlayView: View {
             // against either. Live omits it, its route says the same thing more precisely.
             if !isLiveSession, let playMethod {
                 row("player.stats.playMethod", value: playMethod.label)
+            }
+            if isOnPlexRelay {
+                row("player.stats.route", value: String(localized: "plex.relay.limitedBandwidth"))
             }
             // What libavformat OPENED, which under a transcode is not what the library holds. The file
             // section below still names the library's container, and the two differing is the point.

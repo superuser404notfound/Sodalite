@@ -324,8 +324,11 @@ final class PlayerViewModel {
     }
 
     /// A transcoded download keeps one audio track in its file, and live has its own retune path.
+    /// A copy into a server-written playlist (`servesHLSPlaylist`) is a direct stream that carries one
+    /// audio just the same.
     var servesOneAudioPerTranscode: Bool {
-        activePlayMethod == .transcode && !isLiveSession && !isLocalSession && !isPlayingPreroll
+        (activePlayMethod == .transcode || lastRouteServesHLSPlaylist)
+            && !isLiveSession && !isLocalSession && !isPlayingPreroll
     }
 
     /// The Jellyfin index of the audio the transcode carries (`servedAudioStreamIndex`).
@@ -720,6 +723,11 @@ final class PlayerViewModel {
     /// a Combine secondary was rebuilt. Held for the session, so a server that leaves Combine
     /// mid-session keeps its pictures. nil for a test double.
     let mediaBackend: (any MediaBackend)?
+    /// Stats for Nerds names Plex's relay, but only for a session that runs on the live connection,
+    /// the one the route pass measured; a Combine secondary has its own route.
+    /// A reader, like `serverReachability`: the route pass may move to or off the relay mid-session.
+    let plexRelayReader: () -> Bool
+    var playsOverPlexRelay: Bool { plexRelayReader() }
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
     let itemService: ItemsBackend?
@@ -994,10 +1002,27 @@ final class PlayerViewModel {
     /// `.transcode` while the route serves every subtitle as a sidecar without being a transcode
     /// (Silo's remux): the subtitle side then behaves as it does under a transcode.
     @ObservationIgnored var routeSubtitleMethod: PlayMethod?
+    /// The subtitle the server burns into this item's stream (ruling R21): a pick with no sidecar URL
+    /// under a transcode or a server-written playlist. Every same-item reload asks for it again; a
+    /// route that is neither, an item switch, or the viewer turning it off drops it.
+    @ObservationIgnored var burnedSubtitleIndex: Int?
+    /// An automatic pick during the load asked for a burn; the load reopens with it once its tracks
+    /// resolved (`reopenForAutomaticBurnIfPending`).
+    @ObservationIgnored var burnReopenAfterLoad = false
     /// The newest session a route open started (Silo opens one per load), until a close takes it
     /// over. A reload that opens the next one releases this one, and so does a teardown that came
     /// while it was opening. nil on Jellyfin, whose routes open no session.
     @ObservationIgnored var openedRouteSession: PlaybackSession?
+    /// The route the current load opened, so a refusal of its stream can be read for what it means
+    /// on this backend (`MediaPlaybackBackend.notice(forRefusal:of:)`).
+    @ObservationIgnored var openedRoute: PlaybackRoute? {
+        didSet { if let openedRoute { lastRouteServesHLSPlaylist = openedRoute.servesHLSPlaylist } }
+    }
+    /// Kept like `activePlayMethod` while a reload has cleared `openedRoute`. Read off `openedRoute`,
+    /// an audio pick that landed between the reopen and the new route went to the engine, which has
+    /// one audio to offer, and the server was never asked for the pick. Kept across a same-item
+    /// reload for that reason; an item switch clears it (`resetSessionState`).
+    @ObservationIgnored var lastRouteServesHLSPlaylist = false
     /// The last play/pause state sent to Trakt, keyed by item so an auto-advance starts clean.
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false
@@ -1235,6 +1260,7 @@ final class PlayerViewModel {
         zapFilter: GuideFilter = .default,
         serverName: String = "",
         serverReachability: @escaping () -> ServerReachability = { .unknown },
+        playsOverPlexRelay: (() -> Bool)? = nil,
         localDownload: DownloadedItem? = nil,
         downloadStore: DownloadStore? = nil,
         engine: AetherEngine? = nil,
@@ -1246,7 +1272,12 @@ final class PlayerViewModel {
         self.sharedOutputRole = sharedOutputRole
         self.startFromBeginning = startFromBeginning
         self.playbackService = playbackService
-        self.mediaBackend = mediaBackend ?? container.backend(serving: playbackService)
+        let resolvedBackend = mediaBackend ?? container.backend(serving: playbackService)
+        self.mediaBackend = resolvedBackend
+        self.plexRelayReader = playsOverPlexRelay ?? { [weak container] in
+            guard let container, container.isOnPlexRelay, let resolvedBackend else { return false }
+            return resolvedBackend.connection === container.liveConnection
+        }
         self.userID = userID
         self.preferences = preferences
         self.itemService = itemService
@@ -1433,6 +1464,7 @@ final class PlayerViewModel {
         // A launch cancelled before it ran (stop, remove or zap in the same turn) must not undo that stop.
         guard !Task.isCancelled else { return }
         sessionGeneration += 1
+        let loadGeneration = sessionGeneration
         isTearingDown = false
         didStopPlayback = false
         // Music holds the same engine; it is told before the load, not left to infer it from a backend
@@ -1680,8 +1712,10 @@ final class PlayerViewModel {
                     audioBridgeMode: preferences.audioBridgeMode,
                     objectAudioRendering: preferences.objectAudioRendering,
                     // A transcode is a Jellyfin HLS master (Sodalite#87): AVPlayer plays it directly,
-                    // no probe of a playlist the demuxer would only hand back.
-                    nativeRemoteHLS: activePlayMethod == .transcode || loadOrigin != nil,
+                    // no probe of a playlist the demuxer would only hand back. So is any route the
+                    // backend says is a server-written playlist (Plex copies into HLS as well).
+                    nativeRemoteHLS: activePlayMethod == .transcode || loadOrigin != nil
+                        || openedRoute?.servesHLSPlaylist == true,
                     // A Silo remux started mid-file: the engine presents it on the item's timeline, so
                     // AVPlayer, Now Playing and the engine-drawn sidecar cues read item time.
                     timelineOrigin: loadOrigin,
@@ -1739,6 +1773,7 @@ final class PlayerViewModel {
                 resolveInitialTracks(audioLanguage: heardAudioLanguage)
             }
             applyForcedSubtitleFallback()
+            if reopenForAutomaticBurnIfPending() { return }
 
             hostLoadActive = false
             isPlaying = true
@@ -1772,6 +1807,20 @@ final class PlayerViewModel {
             // rapid channel zap / dismiss during spin-up). The successor owns the engine + UI; an error
             // here would clobber it. Still release any tuner THIS load opened.
             releaseLiveTunerIfNeeded()
+        } catch RouteOpenError.refused(let message) {
+            // A refusal for a load the viewer already left, or one a newer load or an item switch
+            // replaced, belongs to nobody: closing now would end the session that replaced it.
+            guard !Task.isCancelled, !isTearingDown, loadGeneration == sessionGeneration else { return }
+            // The server will not deliver this source (Plex's decision answered an error code). No
+            // retry or replaced-item lookup changes that, so the player closes with its words.
+            recoversLostSession = false
+            pausesAfterReopen = false
+            hostLoadActive = false
+            let trimmed = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            leavePlayback(notice: trimmed.isEmpty
+                ? String(localized: "player.error.generic.title", defaultValue: "Couldn't start playback")
+                : trimmed,
+                log: "[Session] the server refused to deliver the stream, leaving")
         } catch {
             // The one new attempt after the server lost the session could not open: leave, as for an end.
             if recoversLostSession, !isLiveSession {
@@ -1791,6 +1840,10 @@ final class PlayerViewModel {
             LogTap.shared.note(
                 PlayerEngineErrorPresentation.logLine(for: engineInfo, engineMessage: error.localizedDescription)
             )
+            if !isLiveSession, leavesForRefusedStream(status: Self.refusedStatus(engineInfo: engineInfo)) {
+                hostLoadActive = false
+                return
+            }
             if isLiveSession, (error as? PlayerEngineError)?.isLiveAudioRefusal == true {
                 // Refused before the engine was asked, so there is no classification to read and
                 // "the channel's source may be offline" would be a lie: it is on the air and we
@@ -1825,6 +1878,8 @@ final class PlayerViewModel {
 
     private func resolveServerSource(allowingPrefetch: Bool = true) async throws -> (source: OfferedSource, url: URL) {
         var offer: PlaybackOffer
+        // A refusal is read against the route this load opens, never one an earlier load left.
+        openedRoute = nil
         // Only a source id the server gave out is pinned: a guessed one that matches no source makes
         // Jellyfin answer with none.
         let switchSourceID = pendingMediaSourceID
@@ -1918,7 +1973,7 @@ final class PlayerViewModel {
         // the same string (AetherEngine#551 adopts by exact URL).
         let options = RouteOpenOptions(startPosition: plannedServerStart,
                                        audioTrack: audioStreamIndex ?? startAudioIndex,
-                                       subtitleTrack: nil, quality: effectiveStreamingQuality)
+                                       subtitleTrack: burnedSubtitleIndex, quality: effectiveStreamingQuality)
         guard let route = try await openServerRoute(for: source, options: options) else {
             // A kept offer that still builds no route after the proof gets one fresh answer, which
             // is what a launch without a prefetch would have started from.
@@ -1930,11 +1985,14 @@ final class PlayerViewModel {
             throw PlayerEngineError.noURL
         }
         if let session = route.session { playSessionID = session.rawValue }
+        openedRoute = route
         activePlayMethod = route.method
         streamTimeline = route.timeline
         // The recovery's new session is open; a load that fails from here is an ordinary failure.
         recoversLostSession = false
         routeSubtitleMethod = route.subtitlesAsSidecars && route.method != .transcode ? .transcode : nil
+        // A direct play reads the subtitle out of the file itself.
+        if route.method != .transcode && !route.servesHLSPlaylist { burnedSubtitleIndex = nil }
         #if DEBUG
         print("[PlayerViewModel] Using \(route.method.label)")
         #endif
@@ -2334,6 +2392,8 @@ final class PlayerViewModel {
                         // surfaces a friendly error once attempts are exhausted.
                         LogTap.shared.note("[Live] route=retune reason=engine_error_mid_session(\(msg))")
                         self.handleLiveSourceReset()
+                    } else if self.leavesForRefusedStream(status: Self.refusedStatus(engineInfo: info)) {
+                        // A refusal no retry changes (Plex's remote paywall): left with the backend's notice.
                     } else {
                         // Deliberately no replaced-item lookup here (tried and dropped, 2026-08-20): at the
                         // moment a *arr upgrade swaps the file, the library has removed the old item and not
@@ -3543,7 +3603,7 @@ final class PlayerViewModel {
     /// in the first place: rule 2 fires on foreign audio, which an untagged track cannot establish,
     /// and switching subtitles on for a viewer who configured nothing would be an answer to a
     /// question nobody asked.
-    private func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
+    func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
         if let explicit = preferences.preferredSubtitleLanguage {
             let preferredMatch = bestSubtitleMatch(forLanguage: explicit)
             LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.preferredLanguage(explicit, picked: preferredMatch)))
@@ -3599,7 +3659,7 @@ final class PlayerViewModel {
     /// live path keeps calling `applyPreferredSubtitle` directly.
     /// The viewer's picks from before a same-item reload. The audio track already came back through
     /// the reload's AudioStreamIndex.
-    private func applySessionCarry(_ carry: SessionCarry) {
+    func applySessionCarry(_ carry: SessionCarry) {
         selectSubtitleTrack(id: carriedSubtitleIndex(carry.subtitleStreamIndex))
         if let secondary = carriedSubtitleIndex(carry.secondarySubtitleStreamIndex) {
             selectSecondarySubtitleTrack(id: secondary)
@@ -3636,7 +3696,7 @@ final class PlayerViewModel {
     /// when it was transcoded, so a local session reads none of them and matches by signature.
     private var launchPickSourceID: String? { isLocalSession ? nil : mediaSourceID }
 
-    private func resolveInitialTracks(audioLanguage: String?) {
+    func resolveInitialTracks(audioLanguage: String?) {
         let pick = pendingLaunchTrackPick
         var plan = TrackSelectionMatcher.plan(
             entry: initialTrackEntry(),
@@ -4055,10 +4115,13 @@ final class PlayerViewModel {
         player.setRate(Self.speedOptions[clamped])
     }
 
-    func selectSubtitleTrack(id: Int?, userInitiated: Bool = false) {
+    /// `transient` marks the short-lived automatic windows (skip back, system captions), which
+    /// never start or end a server burn.
+    func selectSubtitleTrack(id: Int?, userInitiated: Bool = false, transient: Bool = false) {
         // The rebuild rides the same defer as the change hook so it runs on every exit of this
         // function, including the early ones, and always AFTER the engine select it depends on.
         defer { onSubtitleSelectionChanged?(); rebuildForReceiverSubtitleIfNeeded() }
+        if handleBurnedSubtitlePick(id: id, userInitiated: userInitiated, transient: transient) { return }
         // Sodalite#156: while the picture is on a receiver, a pick is applied by REBUILDING the
         // session rather than by moving the selection under a running one.
         //
@@ -4232,7 +4295,8 @@ final class PlayerViewModel {
 
         // userInitiated stays false: this is an automatic pick, and recording it would bake a
         // temporary track into the remembered selection (Sodalite#46).
-        selectSubtitleTrack(id: streamIndex)
+        selectSubtitleTrack(id: streamIndex, transient: true)
+        guard activeSubtitleIndex == streamIndex else { return }
         skipBackSubtitleWindow = SkipBackSubtitleWindow.State(
             origin: pendingOrigin, landing: targetTime, streamIndex: streamIndex)
     }
@@ -4282,6 +4346,10 @@ final class PlayerViewModel {
         if let jump = lastBackwardJumpAt,
            Date().timeIntervalSince(jump) < Self.systemCaptionSkipBackGrace { return }
         guard let volume = Self.systemOutputVolume else { return }
+        openSystemCaptionWindow(for: request, volume: volume)
+    }
+
+    func openSystemCaptionWindow(for request: SystemCaptionRequest, volume: Float) {
         guard SystemCaptionWindow.shouldOpen(
             subtitlesActive: activeSubtitleIndex != nil,
             volume: volume
@@ -4300,7 +4368,8 @@ final class PlayerViewModel {
 
         // userInitiated stays false: an automatic pick, and recording it would bake a temporary
         // track into the remembered selection (Sodalite#46).
-        selectSubtitleTrack(id: streamIndex)
+        selectSubtitleTrack(id: streamIndex, transient: true)
+        guard activeSubtitleIndex == streamIndex else { return }
         systemCaptionWindow = SystemCaptionWindow.State(streamIndex: streamIndex)
         LogTap.shared.note(
             "[PlayerVM] system caption request (lang=\(request.language ?? "none"), volume="
@@ -4326,7 +4395,7 @@ final class PlayerViewModel {
             // Only ever switch off the track this window switched on; anything else belongs to
             // someone else, and selecting nil would drop their pick with it.
             guard self.activeSubtitleIndex == window.streamIndex else { return }
-            self.selectSubtitleTrack(id: nil)
+            self.selectSubtitleTrack(id: nil, transient: true)
         }
     }
 
@@ -4357,7 +4426,7 @@ final class PlayerViewModel {
             // Only ever switch off the track this window switched on; anything else belongs to
             // someone else, and selecting nil would drop their pick with it.
             guard self.activeSubtitleIndex == window.streamIndex else { return }
-            self.selectSubtitleTrack(id: nil)
+            self.selectSubtitleTrack(id: nil, transient: true)
         }
     }
 

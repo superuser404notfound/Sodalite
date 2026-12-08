@@ -207,8 +207,14 @@ private struct TrustAndLoginDestination: ViewModifier {
             }
             .navigationDestination(isPresented: Bindable(vm).showLogin) {
                 if let server = vm.discoveredServer {
-                    UserPickerView(server: server, addMode: addMode, onCompletion: onCompletion)
-                        .themedNavigationDestination()
+                    switch ServerSignInRoute(server) {
+                    case .userPicker(let server):
+                        UserPickerView(server: server, addMode: addMode, onCompletion: onCompletion)
+                            .themedNavigationDestination()
+                    case .plex(let id, let name):
+                        PlexSignInView(preselectServerID: id, preselectServerName: name, onCompletion: onCompletion)
+                            .themedNavigationDestination()
+                    }
                 }
             }
     }

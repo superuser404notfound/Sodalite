@@ -1,0 +1,180 @@
+{
+ "MediaContainer": {
+  "size": 20,
+  "identifier": "com.plexapp.plugins.library",
+  "SearchResult": [
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fmetadata-static%2Eplex%2Etv%2F0%2Fgracenote%2F053edc34914e6e6a0fcc0a9463749d15%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d776827880197001ec90904",
+    "name": "The Matrix",
+    "year": 1999,
+    "summary": "A computer hacker discovers that his life is nothing more than an elaborate simulation run by an evil AI.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2Fm2yIfRJYwpCgHON1Ig1pNKMWTxp%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5e91841b7c662e0040ccad80",
+    "name": "Making 'The Matrix'",
+    "year": 1999,
+    "summary": "A promotional making-of documentary for the film Matrix, The (1999) that devotes its time to explaining the digital and practical effects contained in the film. This is very interesting, seeing as how they're giving away the cinematic secrets that they created solely for the this movie, that have now been spoofed and referenced in countless other films.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2F4SU8oBoLRos8ZQQhuVMjTEJh3xU%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d776ab051dd69001fe26fc8",
+    "name": "V-World Matrix",
+    "year": 1999,
+    "summary": "Two friends take a cyber vacation to experience a world where they can act out their virtual fantasies! They soon realize they've entered a virtual free-for-all. Forbidden fantasies and desires suddenly appear in the form of the even deadlier \"dark woman\". All the players now end up in a cyber battle for their lives, and sanity, against a beautiful virtual hunter who has one killer fixation - winning the deadly game they started!",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2FAfFD10ZqEx2vkxM2yvRZkybsGB7%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d777093dd931c001e38fe8f",
+    "name": "Matrix",
+    "year": 1998,
+    "summary": "The film is composed of receding planes in a landscape: a back garden and the houses beyond. The wooden lattice fence, visible in the image, marks the border between enclosed and open, private and public space, and forms both a fulcrum for the work and a formal grid by which the shots are framed and organised.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BNDRlZWI4MjItYjk4OC00ZmRkLWI4MjEtYTIyOWE3NTMyNzE3XkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5f40c075bf3e560040d34f92",
+    "name": "The Metrix",
+    "summary": "Two actors from a crappy TV show get sucked into an alternate world to engage against U.S. agents who are in Canada trying to destroy the metric system.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BYWExOGExZTMtNjE1My00MWRkLWJlNTMtNDkwZjgzN2Y3YWYwXkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/6ad9cf2986ea3708bfb61bd4",
+    "name": "Burning Contour Matrix",
+    "lifespanEnded": false
+   },
+   {
+    "type": "movie",
+    "guid": "plex://movie/5f4086151ae710004112d69a",
+    "name": "The Matrix: The Movie Special",
+    "year": 1999,
+    "summary": "Before Neo and Morpheus became a household name and an annual Halloween costume, this Mtv original movie special was the first of it's kind paving the way for hundreds of half assed replicas. Hosted by Chris Connelly, on the actual Matrix movie set, the special delivered viewers an indepth look into the making of the Matrix, the Movie. Exclusive interviews with the cast and crew helped make this show the Ultimate guide to the Matrix and it's everlasting sound track.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2FvmhBIPKyYCWlp2PrIIc6EXZlP9Z%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d776890decfcd001f2ec672",
+    "name": "Sex Files: Sexual Matrix",
+    "year": 2000,
+    "summary": "What if you could make your fantasies seem so real that you thought they were coming true? Meet Dr Ken Ashbrook, the foremost authority in virtual reality. His mission is to help people tap into their sexual fantasies through the virtual world. With the help of his lovely assistant, he unlocks other people's passions and his own. So take a virtual trip through your innermost secret desires and into the Sexual Matrix.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BMDJhZTVmMmQtZDhhNi00MmYyLTg5M2UtM2FmYzA4Y2UxMDQ4XkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5f40c4185a76a80042ee2290",
+    "name": "The Matrix: Follow the White Rabbit",
+    "year": 1999,
+    "summary": "We get the 9 segments including: \"Trinity Escapes\" (65 seconds), \"Pod\" (2:23), \"Kung Fu\" (3:58), \"The Wall\" (2:03), \"Bathroom Fight\" (2:05), \"Government Lobby\" (4:07), \"Government Roof\" (2:34), \"Helicopter\" (1:01) and \"Subway\" (3:30)",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BYTk5YTJmYjctMGExNC00ZGIyLWJkNjgtMTliMGY5ZWMzZWE1XkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5e91841b98d3e7004316e421",
+    "name": "What Is Bullet-Time?",
+    "year": 1999,
+    "summary": "Special Effects wizard John Gaeta demonstrates how the \"Bullet-Time\" effects were created for the film Matrix, The (1999).",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fmetadata-static%2Eplex%2Etv%2F9%2Fcb525b2a0e%2F986eb74a2c6342c8b023458bb6a292b7%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5e91841b2d9d2e003f38f9a1",
+    "name": "What Is the Concept?",
+    "year": 1999,
+    "summary": "This documentary takes you though a comparison of the conceptual art and the final scenes.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2FoCYKLcutQzMIeeonk8xhXxlDmq%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d776baefb0d55001f56f804",
+    "name": "Sex and the Matrix",
+    "year": 2000,
+    "summary": "A spoof created for the 2000 MTV Movie Awards, combining The Matrix and \"Sex and the City\".",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fmetadata-static%2Eplex%2Etv%2F9%2Fgracenote%2F925336e248c75f2e3660620abc6729c2%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d77695d96b655001fdcc7f0",
+    "name": "Menno's Mind",
+    "year": 1997,
+    "summary": "Menno is a computer programmer at The Resort, an enormous funhouse where people can live out their fantasies in virtual reality. Feeding their personal data into a software program called The System, head of security Felix Medina is setting up a big voting fraud, in order to win the presidential elections. His only concern is a group of terrorists, rebelling against his plans. As an ex-colleague of their leader, Menno is forced to help them.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BY2ZkOTRmZWUtNzgxZi00NWU3LWJlOTAtNmU3YjNjYTUwYzBkXkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5f40c4195a76a80042ee22a5",
+    "name": "Behind 'the Matrix'",
+    "year": 2001,
+    "summary": "We get the 6 segments including: \"The Dance of the Master: Yuen Wo Ping's Blocking Tapes\" (5:48), \"The Bathroom Fight and Wet Wall\" (3:16), \"The Code of the Red Dress\" (0:47), \"The Old Exit: Wabash and Lake\" (2:38), \"Agent Down\" (1:33) and \"But Wait There's More\" (3:10)",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2F2LzFTywrUE3EY45fIhYQskiyshl%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d9f3513e4fc29001eb65a17",
+    "name": "The Matrix Revisited",
+    "year": 2001,
+    "summary": "An \"extras-only\" DVD, packed with documentaries and behind-the-scenes footage from the filming of the ground-breaking 1999 movie \"The Matrix\". Includes a rare interview with the elusive writer/directors, the Wachowskis; insights from the cast and crew into the production process; and a preview of things to come: a series of anime films and 2 sequels.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fm%2Emedia-amazon%2Ecom%2Fimages%2FM%2FMV5BZTI3ZTg4YWMtZDUxYy00Y2Y1LWEyMDMtMjc4NTlmYmMwYzY2XkEyXkFqcGc%40%2E_V1_%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5f40d9a9fea1a1003fbb8aaa",
+    "name": "Matrixx",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fimage%2Etmdb%2Eorg%2Ft%2Fp%2Foriginal%2FzYA0uZz56aRTX85H5iTvhzb51e0%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d77703451dd69001fe56b08",
+    "name": "The Matwix",
+    "year": 2001,
+    "summary": "A Looney Tunes parody of the iconic 1999 film The Matrix.",
+    "lifespanEnded": false
+   },
+   {
+    "thumb": "https://images.plex.tv/photo?height=336&width=225&minSize=1&upscale=1&url=https%3A%2F%2Fmetadata-static%2Eplex%2Etv%2F1%2Fgracenote%2F134b49675816e3614876bf9b0700efbf%2Ejpg",
+    "type": "movie",
+    "guid": "plex://movie/5d776848961905001eb97c13",
+    "name": "Armitage: Dual Matrix",
+    "year": 2002,
+    "summary": "Five years after the OAV series, Third series robot Naomi Armitage and her husband Ross Sylibus now live peacefully on Mars with their daughter, until a corporation wants to know the secrets of the third's ability to bear children.",
+    "lifespanEnded": false
+   },
+   {
+    "type": "movie",
+    "guid": "plex://movie/5f40824ffea1a1003fab4dbb",
+    "name": "Morpheus",
+    "year": 2001,
+    "summary": "It's the 1970's...disco, big hair, bell bottoms, and the internet is still in it's infancy. This is the story of how Morpheus became the one...who would find...the one.",
+    "lifespanEnded": false
+   },
+   {
+    "type": "movie",
+    "guid": "plex://movie/5f40ce2fcae2c600420bf7ae",
+    "name": "The Matrix Revisited: Whatisthematrix.com",
+    "year": 2001,
+    "summary": "Overview of \"The Matrix\" website: a short piece on the website and sort of turns into a quick ad to get people to go there.",
+    "lifespanEnded": false
+   }
+  ]
+ }
+}

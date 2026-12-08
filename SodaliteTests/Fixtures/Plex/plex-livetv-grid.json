@@ -1,0 +1,91 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/services/plex_client/parts/live_tv.dart) and the real empty answers in plan3-samples; not captured, the test server has no tuner and no Plex Pass.",
+  "MediaContainer": {
+    "size": 2,
+    "Metadata": [
+      {
+        "key": "/tv.plex.providers.epg.cloud:2/metadata/plex-ep-1",
+        "ratingKey": "plex-ep-1",
+        "guid": "plex://episode/5d9c0874ffd9ef001e99607a",
+        "grandparentSubscriptionID": "11",
+        "type": "episode",
+        "title": "The Pilot",
+        "grandparentTitle": "Test Show",
+        "parentTitle": "Season 2",
+        "index": 3,
+        "parentIndex": 2,
+        "summary": "The first one.",
+        "year": 2024,
+        "grandparentThumb": "https://metadata-static.plex.tv/show.jpg",
+        "Genre": [
+          {
+            "tag": "Drama"
+          }
+        ],
+        "Media": [
+          {
+            "beginsAt": 1796700000,
+            "endsAt": 1796701800,
+            "channelIdentifier": "5.1",
+            "channelCallSign": "KTST",
+            "premiere": true
+          },
+          {
+            "beginsAt": 1796707200,
+            "endsAt": 1796709000,
+            "channelIdentifier": "5.1",
+            "channelCallSign": "KTST"
+          }
+        ]
+      },
+      {
+        "key": "/tv.plex.providers.epg.cloud:2/metadata/plex-mv-1",
+        "ratingKey": "plex-mv-1",
+        "guid": "plex://movie/5d776b59ad5437001f79c6f8",
+        "type": "movie",
+        "title": "Test Film",
+        "year": 1999,
+        "thumb": "https://metadata-static.plex.tv/film.jpg",
+        "Genre": [
+          {
+            "tag": "Action"
+          }
+        ],
+        "Media": [
+          {
+            "beginsAt": 1796701800,
+            "endsAt": 1796707200,
+            "channelIdentifier": "5.1",
+            "channelCallSign": "KTST"
+          }
+        ]
+      }
+    ],
+    "Hub": [
+      {
+        "title": "Sports",
+        "Metadata": [
+          {
+            "ratingKey": "plex-sp-1",
+            "guid": "plex://episode/sports1",
+            "type": "episode",
+            "title": "Late Game",
+            "grandparentTitle": "Test Football",
+            "Genre": [
+              {
+                "tag": "Sports"
+              }
+            ],
+            "Media": [
+              {
+                "beginsAt": 1796700000,
+                "endsAt": 1796703600,
+                "channelIdentifier": "7.1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

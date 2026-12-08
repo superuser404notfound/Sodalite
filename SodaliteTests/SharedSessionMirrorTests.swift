@@ -27,11 +27,11 @@ struct SharedSessionMirrorTests {
     /// blank the shelf. (The reverse, an old extension reading a new slot, is plain Codable
     /// ignoring the extra key.)
     @Test func unknownBackendStillDecodesAsJellyfin() throws {
-        let json = #"{"accessToken":"t","backend":"plex","serverURL":"http://x.lan:1","userID":"u"}"#
+        let json = #"{"accessToken":"t","backend":"kodi","serverURL":"http://x.lan:1","userID":"u"}"#
         let session = try #require(SharedSession.decode(Data(json.utf8)))
         #expect(session.backend == .jellyfin)
 
-        let member = #"{"activeUserID":"u","secondaries":[{"accessToken":"t","backend":"plex","serverID":"s","serverURL":"http://y.lan:1","userID":"u2"}]}"#
+        let member = #"{"activeUserID":"u","secondaries":[{"accessToken":"t","backend":"kodi","serverID":"s","serverURL":"http://y.lan:1","userID":"u2"}]}"#
         let participants = try JSONDecoder().decode(ShelfParticipants.self, from: Data(member.utf8))
         let sessions = ShelfSessions(active: session, participants: participants)
         #expect(sessions.secondaries.first?.backend == .jellyfin)
@@ -70,5 +70,73 @@ struct SharedSessionMirrorTests {
         let active = try #require(SharedSession.decode(slot))
         let sessions = ShelfSessions(active: active, participants: participants)
         #expect(sessions.secondaries.first?.backend == .silo)
+    }
+
+    /// A Plex session's slot carries the proved address and the server's own token, and nothing the
+    /// account holds besides: no plex.tv token, no Home user's plex.tv token, no device key. A
+    /// Jellyfin slot written by the same path stays byte for byte what it was.
+    @MainActor
+    @Test func plexMirrorCarriesOnlyServerToken() throws {
+        let container = DependencyContainer(
+            keychainService: InMemoryKeychain(), httpClient: PlexTVStub { _ in .init(status: 404) },
+            defaults: UserDefaults(suiteName: "plex-mirror-\(UUID().uuidString)")!)
+        let plex = JellyfinServer(id: PlexTestData.serverOne, name: "One",
+                                  url: URL(string: "https://plex.example.com:32400")!, backend: .plex)
+        let jellyfin = JellyfinServer(id: "mirror-jf", name: "Jelly", url: URL(string: "http://jf.lan:8096")!)
+        try container.addServer(plex)
+        try container.addServer(jellyfin)
+        let accountToken = PlexTestData.token(PlexTestData.accountA)
+        try container.plexAccounts.save(PlexAccountRecord(
+            accountID: PlexTestData.accountA, name: "sodaliteplexa", token: accountToken,
+            members: [.init(id: PlexTestData.accountA, uuid: "a-uuid", name: "sodaliteplexa", isProtected: false,
+                            userToken: "home-user-plextv-token"),
+                      .init(id: "910148789", uuid: "kids-uuid", name: "Kids", isProtected: true,
+                            userToken: "kids-plextv-token")]))
+        try container.keychainService.save(Data("device-key-bytes".utf8), for: KeychainKeys.plexDeviceKey)
+        try container.rememberUser(RememberedUser(
+            id: PlexTestData.accountA, serverID: plex.id, name: "sodaliteplexa", imageTag: nil, token: "srv-token",
+            accountID: PlexAccountRecord.profileAccountID(PlexTestData.accountA)))
+        try container.keychainService.save("srv-token", for: KeychainKeys.accessToken(serverID: plex.id))
+        try container.keychainService.save(PlexTestData.accountA, for: KeychainKeys.userID(serverID: plex.id))
+        try container.keychainService.save("jf-token", for: KeychainKeys.accessToken(serverID: jellyfin.id))
+        try container.keychainService.save("jf-user", for: KeychainKeys.userID(serverID: jellyfin.id))
+
+        let proved = URL(string: "https://10-20-20-219.c5b5b46d.plex.direct:32400")!
+        let data = try #require(container.sessionMirrorPayload(server: plex, resolvedURL: proved))
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(Set(json.keys) == ["serverURL", "userID", "accessToken", "backend", "deviceID"])
+        #expect(json["backend"] as? String == "plex")
+        #expect(json["serverURL"] as? String == proved.absoluteString)
+        #expect(json["accessToken"] as? String == "srv-token")
+        #expect(json["deviceID"] as? String == JellyfinClient.getOrCreateDeviceID())
+        let raw = String(decoding: data, as: UTF8.self)
+        for secret in [accountToken.token, "home-user-plextv-token", "kids-plextv-token", "device-key-bytes",
+                       Data("device-key-bytes".utf8).base64EncodedString()] {
+            #expect(!raw.contains(secret))
+        }
+
+        let session = try #require(SharedSession.decode(data))
+        #expect(session.backend == .plex)
+        #expect(session.accessToken == "srv-token")
+        #expect(session.baseURL == proved)
+
+        let jellyfinSlot = try #require(container.sessionMirrorPayload(server: jellyfin, resolvedURL: jellyfin.url))
+        let sorted = try JSONSerialization.data(withJSONObject: JSONSerialization.jsonObject(with: jellyfinSlot),
+                                                options: [.sortedKeys])
+        #expect(String(decoding: sorted, as: UTF8.self)
+                == #"{"accessToken":"jf-token","serverURL":"http:\/\/jf.lan:8096","userID":"jf-user"}"#)
+    }
+
+    /// A Plex member of a combined shelf decodes with its backend and install id.
+    @Test func plexMemberRoundTrips() throws {
+        let member = ShelfParticipants.Member(serverID: "s", serverURL: "https://p.plex.direct:32400", userID: "u",
+                                              accessToken: "srv", backend: "plex", deviceID: "device-1")
+        let data = try JSONEncoder().encode(ShelfParticipants(activeUserID: "u", secondaries: [member]))
+        let participants = try JSONDecoder().decode(ShelfParticipants.self, from: data)
+        let active = SharedSession(baseURL: URL(string: "http://jf.lan:8096")!, userID: "u", accessToken: "t")
+        let secondary = try #require(ShelfSessions(active: active, participants: participants).secondaries.first)
+        #expect(secondary.backend == .plex)
+        #expect(secondary.deviceID == "device-1")
+        #expect(ShelfAPIs.make(for: secondary) is PlexShelfAPI)
     }
 }

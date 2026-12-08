@@ -460,7 +460,8 @@ struct FilteredGridView: View {
                 isLoadingFacets: facetsLoading,
                 tintColor: dependencies.appearancePreferences.effectiveTint(
                     isSupporter: dependencies.storeKitService.isSupporter
-                )
+                ),
+                offersFavorites: sources.map(FavoritesAvailability.offers) ?? session.capabilities.favorites
             )
         }
         // The fix for an off-network server, offered where the failure is (Sodalite#122).
@@ -1016,6 +1017,7 @@ struct FilteredGridView: View {
         }
 
         let phase1Response: Page<MediaItem>?
+        var phase1Cancelled = false
         let allItems: [MediaItem]?
         var combinedTmdbMap: [String: MediaItem]?
         if isMerged, let sources, smartProviderID != nil {
@@ -1039,11 +1041,13 @@ struct FilteredGridView: View {
             // A menu this library cannot match is an empty answer, not a failure.
             let noMatch = Page<MediaItem>(items: [], total: 0)
             let library = session.backend.library
-            async let studioMatchTask: Page<MediaItem>? = { [narrowedQuery, noMatch] in
-                guard let narrowedQuery else { return noMatch }
-                return try? await library.getItems(
-                    userID: userID, query: narrowedQuery
-                )
+            async let studioMatchTask: Result<Page<MediaItem>, any Error> = { [narrowedQuery, noMatch] in
+                guard let narrowedQuery else { return .success(noMatch) }
+                do {
+                    return .success(try await library.getItems(userID: userID, query: narrowedQuery))
+                } catch {
+                    return .failure(error)
+                }
             }()
 
             async let allLibraryTask: [MediaItem]? = { [narrowedScan] in
@@ -1054,7 +1058,9 @@ struct FilteredGridView: View {
                     userID: userID, query: narrowedScan
                 ).items
             }()
-            phase1Response = await studioMatchTask
+            let studioMatch = await studioMatchTask
+            phase1Response = try? studioMatch.get()
+            if case .failure(let error) = studioMatch { phase1Cancelled = ErrorText.isCancellation(error) }
             allItems = await allLibraryTask
         }
 
@@ -1063,7 +1069,8 @@ struct FilteredGridView: View {
 
         guard let phase1Response else {
             // Real failure: keep the cache-hydrated grid, surface error only when there's nothing to show.
-            loadFailed = items.isEmpty
+            // A cancelled request is no failure and shows none.
+            if !phase1Cancelled { loadFailed = items.isEmpty }
             isLoading = false
             return
         }
@@ -1178,7 +1185,7 @@ struct FilteredGridView: View {
             items = loaded
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else { return }
-            loadFailed = items.isEmpty
+            if !ErrorText.isCancellation(error) { loadFailed = items.isEmpty }
         }
         isLoading = false
     }

@@ -209,6 +209,24 @@ final class DependencyContainer {
     /// cancelling it (audit review R-ROUTE-21).
     var routePassesRunning = 0
     var activeJellyfinRoute: ServerRoute?
+    /// The active Plex server is reached through Plex's relay, which caps at about 2 Mbit/s. The
+    /// server row in Settings and Stats for Nerds say so.
+    var isOnPlexRelay = false
+    /// Asks plex.tv for a Plex server's current connections, for a route pass in which none of the
+    /// stored ones answered. Nil answers nothing new. Unset, the pass asks plex.tv with the token
+    /// of the profile's account (`plexConnectionsFromAccounts`); a seam for tests.
+    var plexConnectionRefresh: (@MainActor (JellyfinServer) async -> [PlexConnection]?)?
+    /// Builds the plex.tv client the sign-in, the import, the refresh and Home PINs use. A seam for
+    /// tests; nil builds the real one.
+    var plexAccountClientOverride: (@MainActor () -> PlexAccountClient)?
+    /// Per Plex server, a refused server token to the one plex.tv handed out for the same profile.
+    /// A request refused under the old token goes out once more only with its successor.
+    var plexTokenRenewals: [String: [String: String]] = [:]
+    /// The plex.tv round trip running for a refused token, keyed by server and token, so every
+    /// client on that server that hit the same 401 waits for one answer.
+    var plexTokenRefetches: [String: Task<PlexTokenRefetch, Never>] = [:]
+    /// When the foreground last asked plex.tv for every account's server connections.
+    var lastPlexConnectionRefresh: Date?
     /// Jellyfin's internal address answered its identity probe in the last resolve, which is what
     /// lets Seerr use its own internal address (`ServerRouteResolver.seerrSlots`).
     var isOnVerifiedHomeNetwork = false
@@ -220,6 +238,8 @@ final class DependencyContainer {
     /// The address the Top Shelf mirror was last written with for this session, so a pass that
     /// changes nothing does not rewrite the shared keychain item.
     var mirroredSessionURL: URL?
+    /// Where `rewriteSessionMirror` writes the slot. A seam for tests; nil writes the shared keychain.
+    var sessionMirrorWrite: ((Data) -> Void)?
     /// One re-measure at a time after a transport failure, and the moment it last ran (Sodalite#126).
     var transportRecheckTask: Task<Void, Never>?
     var lastTransportRecheck: ContinuousClock.Instant?
@@ -270,7 +290,7 @@ final class DependencyContainer {
         // timing that says which phase ate a capped probe belongs on discovery only (Sodalite#82).
         let discoveryClient: HTTPClientProtocol = discoveryHTTPClient ?? HTTPClient.discovery()
         self.serverDiscoveryService = ServerDiscoveryService(httpClient: discoveryClient)
-        self.serverDiscovery = MergedServerDiscovery([JellyfinServerDiscovery(), SiloDiscovery()])
+        self.serverDiscovery = MergedServerDiscovery([JellyfinServerDiscovery(), SiloDiscovery(), PlexDiscovery()])
         let sessionRegistry = ServerSessionRegistry(activeBackend: liveBackend, httpClient: httpClient)
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
@@ -572,7 +592,8 @@ final class DependencyContainer {
     /// kind of backend rebuilds `liveBackend`, and the active session with it, on the one live gate.
     /// The gate is reset before the address moves, as in `BackendFactory.make` (audit NET-201).
     func pointLive(at server: JellyfinServer, url: URL?, token: String?) {
-        let keepsPerServerState = server.backend == .silo
+        // Silo and Plex backends hold per-server state (server id, cached account), Jellyfin's does not.
+        let keepsPerServerState = server.backend != .jellyfin
         if server.backend != liveBackendKind || (keepsPerServerState && server.id != liveBackendServerID) {
             let previous = liveConnection
             // A fresh backend aimed at another server gets no token that was not that server's: a
@@ -582,6 +603,8 @@ final class DependencyContainer {
             liveBackendKind = server.backend
             liveBackendServerID = server.id
             wireAccountHooks(liveConnection, serverID: nil)
+            // A Plex backend is rebuilt for every server, so its client belongs to this one.
+            if let plex = liveConnection as? PlexClient { wirePlexHooks(plex, serverID: server.id) }
             if carried != nil, let account = accountCredentials(for: server) {
                 liveConnection.adoptAccount(account)
             }
@@ -723,7 +746,7 @@ final class DependencyContainer {
     }
 
     /// In-place update preserving list order (unlike addServer) so a background version refresh doesn't reshuffle the picker. No-op if id unknown.
-    private func updateKnownServer(_ server: JellyfinServer) throws {
+    func updateKnownServer(_ server: JellyfinServer) throws {
         var servers = listKnownServers()
         guard let idx = servers.firstIndex(where: { $0.id == server.id }) else { return }
         servers[idx] = server
@@ -739,15 +762,7 @@ final class DependencyContainer {
         var servers = listKnownServers()
         guard let idx = servers.firstIndex(where: { $0.id == serverID }) else { return }
         let current = servers[idx]
-        let updated = JellyfinServer(
-            id: current.id,
-            name: current.name,
-            internalURL: internalURL,
-            externalURL: externalURL,
-            version: current.version,
-            kind: current.kind,
-            backend: current.backend
-        )
+        let updated = current.with(internalURL: internalURL, externalURL: externalURL)
         servers[idx] = updated
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
@@ -783,7 +798,10 @@ final class DependencyContainer {
             externalURL: server.externalURL,
             version: info.version,
             kind: info.kind,
-            backend: server.backend
+            backend: server.backend,
+            plexConnections: server.plexConnections,
+            owned: server.owned,
+            sourceTitle: server.sourceTitle
         )
         try? updateKnownServer(updated)
         // A server stored before Emby support carries no kind; the first answer that names one wins.

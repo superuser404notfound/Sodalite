@@ -55,6 +55,12 @@ final class ServerSession {
         user = loaded
     }
 
+    /// The same server under a record the app rewrote (a Plex route winner or connection list).
+    func adoptRecord(_ server: JellyfinServer) {
+        self.server = server
+        connection.adopt(server)
+    }
+
     func updateActive(server: JellyfinServer?, userID: String) {
         self.server = server
         self.userID = userID

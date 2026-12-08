@@ -624,6 +624,10 @@ struct AppRouter: View {
     /// foreground with the player up (SHELL-204).
     private func runForegroundWork() {
         didRunForegroundWork = true
+        // plex.tv tokens inside their last day renew, and every ten minutes the servers'
+        // connections are read again (spec 5.3). A task of its own, so a slow plex.tv never holds
+        // up the route pass below.
+        Task { @MainActor in await dependencies.runPlexForegroundWork() }
         Task { @MainActor in
             #if os(iOS)
             await recheckLocalNetworkAccess()

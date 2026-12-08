@@ -1,0 +1,26 @@
+{
+ "id": 2083245232,
+ "code": "S3S7",
+ "product": "Sodalite Test",
+ "trusted": false,
+ "qr": "https://plex.tv/api/v2/pins/qr/S3S7",
+ "clientIdentifier": "00000000-0000-0000-0000-000000000000",
+ "location": {
+  "code": "XX",
+  "european_union_member": false,
+  "continent_code": "XX",
+  "country": "Example",
+  "city": "Example",
+  "time_zone": "Etc/UTC",
+  "postal_code": "00000",
+  "in_privacy_restricted_country": false,
+  "in_privacy_restricted_region": false,
+  "subdivisions": "Example",
+  "coordinates": "0, 0"
+ },
+ "expiresIn": 900,
+ "createdAt": "2026-12-07T00:00:00Z",
+ "expiresAt": "2026-12-07T21:15:23Z",
+ "authToken": null,
+ "newRegistration": null
+}

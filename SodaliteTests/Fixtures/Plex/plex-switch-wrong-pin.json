@@ -1,0 +1,4 @@
+{
+ "status": 403,
+ "body": "{\"errors\":[{\"code\":1041,\"message\":\"A valid PIN is required to perform this action\",\"status\":403}]}"
+}

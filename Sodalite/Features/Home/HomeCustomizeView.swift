@@ -177,15 +177,20 @@ struct HomeCustomizeView: View {
 
     // MARK: - Banner
 
+    /// Whether any server of this Home keeps favorites (Plex does not).
+    private var offersFavorites: Bool {
+        dependencies.offersFavorites(activeUserID: appState.activeUser?.id)
+    }
+
     /// What the banner at the top of Home shows, or Off. First because the banner is the first thing on Home.
     private var heroRow: some View {
         ValuePickerRow(
             icon: "rectangle.topthird.inset.filled",
             title: "home.customize.hero",
             subtitle: "home.customize.hero.subtitle",
-            options: HomeHeroMode.allCases,
+            options: FavoritesAvailability.heroModes(offered: offersFavorites),
             selection: Binding(
-                get: { heroMode },
+                get: { FavoritesAvailability.effective(heroMode, offered: offersFavorites) },
                 set: { newValue in
                     movingID = nil
                     movingLibrary = nil
@@ -510,14 +515,15 @@ struct HomeCustomizeView: View {
         configs
             .filter(\.isEnabled)
             .filter { !(mergeCWNextUp && $0.type == .nextUp) }
-            .filter { !hidesWithItsLibrary($0) && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) }
+            .filter { !hidesWithItsLibrary($0) && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) && !hidesWithoutFavorites($0) }
             .sorted { $0.sortOrder < $1.sortOrder }
     }
 
     private var disabledRows: [HomeRowConfig] {
         configs.filter {
             !$0.isEnabled && !(mergeCWNextUp && $0.type == .nextUp) && !hidesWithItsLibrary($0)
-                && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) && $0.type != .serverSection
+                && !hidesWithoutTrakt($0) && !hidesWithoutServer($0) && !hidesWithoutFavorites($0)
+                && $0.type != .serverSection
         }
     }
 
@@ -528,6 +534,11 @@ struct HomeCustomizeView: View {
 
     private func hidesWithoutServer(_ config: HomeRowConfig) -> Bool {
         config.type == .serverSection && !offeredServerRows.contains(config.id)
+    }
+
+    /// A Home whose servers all lack favorites (Plex) has nothing to fill the two Favorites rows.
+    private func hidesWithoutFavorites(_ config: HomeRowConfig) -> Bool {
+        config.type.isFavoritesRow && !offersFavorites
     }
 
     /// A build without a Trakt app has no way to fill these rows, so they are not offered.

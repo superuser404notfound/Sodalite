@@ -173,9 +173,27 @@ extension PlayerViewModel {
         String(localized: "player.notice.serverEnded", defaultValue: "The server ended playback.")
     }
 
+    /// The server refused the stream with HTTP `status`. When the backend says no retry changes that
+    /// (Plex's paywall on remote playback), the player leaves with the backend's notice instead of the
+    /// error screen, a replaced-item lookup or any retry. Returns whether it left.
+    func leavesForRefusedStream(status: Int?) -> Bool {
+        guard let status, !isLiveSession, !isLocalSession, !isTearingDown, serverEndedNotice == nil,
+              let route = openedRoute,
+              let notice = playbackService.notice(forRefusal: status, of: route) else { return false }
+        leavePlayback(notice: notice)
+        return true
+    }
+
+    /// The HTTP status the engine's request for the stream was refused with. Only that refusal is
+    /// about the route; an `APIError` from our own requests (the offer, a re-ask) is about another URL.
+    nonisolated static func refusedStatus(engineInfo: PlaybackErrorInfo?) -> Int? {
+        guard engineInfo?.kind == .sourceRefused else { return nil }
+        return engineInfo?.underlyingCode
+    }
+
     /// Stops the player and hands the host its notice to close with.
-    func leavePlayback(notice: String) {
-        LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
+    func leavePlayback(notice: String, log: String? = nil) {
+        LogTap.shared.note(log ?? "[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
         serverEndedNotice = notice
         stopPlayback()
         onServerEndedPlayback?(notice)

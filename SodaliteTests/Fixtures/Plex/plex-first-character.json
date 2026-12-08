@@ -1,0 +1,21 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": false,
+  "art": "/:/resources/movie-fanart.jpg",
+  "content": "secondary",
+  "identifier": "com.plexapp.plugins.library",
+  "thumb": "/:/resources/movie.png",
+  "title1": "Movies",
+  "title2": "By First Letter",
+  "viewGroup": "secondary",
+  "viewMode": 65592,
+  "Directory": [
+   {
+    "size": 2,
+    "key": "T",
+    "title": "T"
+   }
+  ]
+ }
+}

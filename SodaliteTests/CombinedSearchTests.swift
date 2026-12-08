@@ -8,9 +8,11 @@ struct CombinedSearchTests {
         var items: [MediaItem] = []
         var delay: Duration = .zero
         var fail = false
+        var failure: (any Error)?
         func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
             if delay > .zero { try? await Task.sleep(for: delay) }
             if fail { throw URLError(.cannotConnectToHost) }
+            if let failure { throw failure }
             return Page<MediaItem>(items: items, total: items.count)
         }
         struct NotUsed: Error {}
@@ -97,5 +99,18 @@ struct CombinedSearchTests {
         await search(vm, "heat")
         #expect(vm.jellyfinResults.map(\.id) == ["a1"])
         #expect(vm.sources.count == 1)
+    }
+
+    /// A request the client cancelled (a Plex token renewed or a profile switched under it) is no
+    /// connection failure, so the search shows no error. A real failure still does.
+    @Test func cancelledLoadShowsNoError() async throws {
+        for (failure, showsError) in [(CancellationError() as any Error, false), (URLError(.cancelled), false),
+                                      (URLError(.cannotConnectToHost), true)] {
+            let a = FakeItems(); a.failure = failure
+            let vm = SearchViewModel(itemService: a, seerrSearchService: nil, userID: "u-a")
+            await search(vm, "heat")
+            #expect((vm.errorMessage != nil) == showsError, "\(failure)")
+            #expect(!vm.isSearching)
+        }
     }
 }

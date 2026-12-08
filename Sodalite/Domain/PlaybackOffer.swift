@@ -62,14 +62,20 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// Every subtitle of this route, embedded ones too, is served as a file of its own, the way a
     /// transcode serves them: the stream carries none the engine could read.
     let subtitlesAsSidecars: Bool
+    /// The URL is an HLS playlist the server writes while it plays, whatever `method` says (a copy
+    /// into HLS is a direct stream). The engine hands it to AVPlayer as it is, the way it plays a
+    /// transcode, and like a transcode it carries only the audio the open named, so an audio pick
+    /// reopens it.
+    let servesHLSPlaylist: Bool
 
     init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil, timeline: StreamTimeline? = nil,
-         subtitlesAsSidecars: Bool = false) {
+         subtitlesAsSidecars: Bool = false, servesHLSPlaylist: Bool = false) {
         self.url = url
         self.method = method
         self.session = session
         self.timeline = timeline
         self.subtitlesAsSidecars = subtitlesAsSidecars
+        self.servesHLSPlaylist = servesHLSPlaylist
     }
 
     /// Whether this URL may be warmed before anything asks to play it.
@@ -78,8 +84,9 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     /// a range request. A transcode URL is neither: asking for it starts an ffmpeg session on
     /// the server for an item nobody is watching, and what comes back is an HLS playlist, which
     /// the engine plays through AVPlayer, where it issues no requests of its own and there is
-    /// nothing for a later load to adopt. So the expensive one is also the useless one.
-    var isWarmable: Bool { method != .transcode }
+    /// nothing for a later load to adopt. So the expensive one is also the useless one. A copy
+    /// into a server-written playlist is the same case.
+    var isWarmable: Bool { method != .transcode && !servesHLSPlaylist }
 }
 
 /// A stream that shows the item from `origin` on, packaged by the server while it plays (a copy
@@ -133,6 +140,9 @@ nonisolated enum RouteOpenError: Error, Equatable {
     /// The source offers nothing this app can open, or the address still may not get credentials
     /// after its proof.
     case noRoute
+    /// The server said it will not deliver this source, for a reason no retry changes. The player
+    /// leaves with `message` (the server's own words where it sent any) instead of the error screen.
+    case refused(message: String?)
 }
 
 /// How a transcode of a source comes out, for the probe that reads which codec the server encodes in.

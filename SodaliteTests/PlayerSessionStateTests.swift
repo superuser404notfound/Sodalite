@@ -75,10 +75,15 @@ struct PlayerSessionStateTests {
         vm.pictureAreaScanState = .finished
         vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
         vm.routeSubtitleMethod = .transcode
+        vm.openedRoute = PlaybackRoute(url: URL(string: "http://10.0.0.5:32400/video/:/transcode/universal/start.m3u8")!,
+                                       method: .directStream, servesHLSPlaylist: true)
+        #expect(vm.lastRouteServesHLSPlaylist)
         vm.recoversLostSession = true
         vm.pausesAfterReopen = true
         vm.lostRecoveriesThisItem = 1
         vm.lostRecoveriesThisLaunch = 2
+        vm.burnedSubtitleIndex = 3
+        vm.burnReopenAfterLoad = true
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
 
@@ -117,10 +122,14 @@ struct PlayerSessionStateTests {
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.streamTimeline == nil)
         #expect(vm.routeSubtitleMethod == nil)
+        #expect(vm.openedRoute == nil, "a refusal is read against the route that is playing")
+        #expect(!vm.lastRouteServesHLSPlaylist, "an audio pick before the next route lands switches the engine track")
         #expect(!vm.recoversLostSession)
         #expect(!vm.pausesAfterReopen)
         #expect(vm.lostRecoveriesThisItem == 0)
         #expect(vm.lostRecoveriesThisLaunch == 2, "the launch's budget outlives an item switch")
+        #expect(vm.burnedSubtitleIndex == nil, "the next item's stream burns nothing")
+        #expect(!vm.burnReopenAfterLoad)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.
@@ -133,9 +142,16 @@ struct PlayerSessionStateTests {
         vm.pictureAreaScanState = .scanning
         vm.pictureAreaTask = Task {}
         vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
+        vm.burnedSubtitleIndex = 3
+        vm.burnReopenAfterLoad = true
+        vm.openedRoute = PlaybackRoute(url: URL(string: "http://10.0.0.5:32400/video/:/transcode/universal/start.m3u8")!,
+                                       method: .directStream, servesHLSPlaylist: true)
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
         vm.resetSessionState(.sameItemReload)
+        #expect(vm.burnedSubtitleIndex == 3, "the reload asks the server to burn it again")
+        #expect(vm.lastRouteServesHLSPlaylist, "an audio pick during the reopen still goes to the server")
+        #expect(!vm.burnReopenAfterLoad, "the replaced load's reopen is not this one's")
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.streamTimeline == nil, "the next route brings its own")
         #expect(vm.pictureAreaTask == nil)

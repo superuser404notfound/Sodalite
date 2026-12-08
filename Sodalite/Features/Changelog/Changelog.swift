@@ -28,6 +28,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.plex.title",
+                    "changelog.1_2_0.plex.body",
+                    icon: "play.rectangle.on.rectangle"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.headphones.title",
                     "changelog.1_2_0.headphones.body",
                     icon: "headphones"

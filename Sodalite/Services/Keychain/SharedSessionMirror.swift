@@ -18,8 +18,8 @@ enum SharedSessionMirror {
         /// `isEmby` is set or absent). A reader that finds none or an unknown name treats the slot
         /// as Jellyfin.
         var backend: String? = nil
-        /// Silo only: a PIN profile's proof and the install id (`SharedSession`). Never the
-        /// refresh token.
+        /// Silo: a PIN profile's proof and the install id (`SharedSession`), never the refresh token.
+        /// Plex: the install id only.
         var profileToken: String? = nil
         var deviceID: String? = nil
     }
@@ -28,6 +28,7 @@ enum SharedSessionMirror {
                                isEmby: Bool, backend: BackendKind,
                                profileToken: String? = nil, deviceID: String? = nil) -> Data? {
         let isSilo = backend == .silo
+        let carriesDevice = isSilo || backend == .plex
         let payload = Payload(
             serverURL: serverURL.absoluteString,
             userID: userID,
@@ -35,28 +36,31 @@ enum SharedSessionMirror {
             isEmby: isEmby ? true : nil,
             backend: backend == .jellyfin ? nil : backend.rawValue,
             profileToken: isSilo ? profileToken : nil,
-            deviceID: isSilo ? deviceID : nil
+            deviceID: carriesDevice ? deviceID : nil
         )
         return try? JSONEncoder().encode(payload)
     }
 
     static func write(serverURL: URL, userID: String, accessToken: String, isEmby: Bool = false,
                       backend: BackendKind = .jellyfin, profileToken: String? = nil, deviceID: String? = nil) {
+        guard let data = encodedPayload(serverURL: serverURL, userID: userID, accessToken: accessToken,
+                                        isEmby: isEmby, backend: backend,
+                                        profileToken: profileToken, deviceID: deviceID) else {
+            log.error("SharedSessionMirror.write encode failed slot=\(KeychainKeys.sharedSession, privacy: .public)")
+            return
+        }
+        write(data)
+    }
+
+    /// A payload from `encodedPayload`.
+    static func write(_ data: Data) {
         // Only tvOS has a Top Shelf to read this. Everywhere else the write would mint a second copy
         // of the access token with no consumer, so take the chance to remove one an earlier build of
         // this app left behind instead.
         #if !os(tvOS)
         clear()
-        return
         #else
-        let slot = KeychainKeys.sharedSession
-        guard let data = encodedPayload(serverURL: serverURL, userID: userID, accessToken: accessToken,
-                                        isEmby: isEmby, backend: backend,
-                                        profileToken: profileToken, deviceID: deviceID) else {
-            log.error("SharedSessionMirror.write encode failed slot=\(slot, privacy: .public)")
-            return
-        }
-        save(data, account: slot)
+        save(data, account: KeychainKeys.sharedSession)
         TopShelfRefresher.invalidate()
         #endif
     }

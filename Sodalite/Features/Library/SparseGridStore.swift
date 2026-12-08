@@ -158,8 +158,15 @@ final class SparseGridStore {
             // of the page is asked for until it is full or the list ends.
             var filled = 0
             var failed = false
+            var cancelled = false
             while filled < pageSize {
-                let response = try? await fetch(start + filled, pageSize - filled)
+                let response: Page<MediaItem>?
+                do {
+                    response = try await fetch(start + filled, pageSize - filled)
+                } catch {
+                    cancelled = ErrorText.isCancellation(error)
+                    response = nil
+                }
                 guard !Task.isCancelled, generation == self.generation else { return }
                 guard let response else { failed = true; break }
                 self.apply(response, at: start + filled, requested: pageSize - filled, page: page, isFirstChunk: filled == 0)
@@ -170,7 +177,9 @@ final class SparseGridStore {
             self.inFlight[page] = nil
             if failed {
                 if filled > 0 { self.loadedPages.remove(page) }
-                if page == 0, self.loadedPages.isEmpty, filled == 0 { self.firstPage = .failed }
+                // A cancelled request is no verdict on the server, so it shows no error. The page
+                // stays unread and is asked for again when it scrolls into view or the grid reloads.
+                if page == 0, self.loadedPages.isEmpty, filled == 0, !cancelled { self.firstPage = .failed }
             }
             self.pump()
         }

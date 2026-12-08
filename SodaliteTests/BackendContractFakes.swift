@@ -445,3 +445,120 @@ nonisolated final class SiloContractStub: ContractServer, @unchecked Sendable {
         ContractAnswer(status: 200, body: String(decoding: (try? SiloItemMappingTests.data(name)) ?? Data(), as: UTF8.self))
     }
 }
+
+// MARK: - Plex
+
+/// A Plex Media Server on the wire: one movie section, the viewer's played mark and resume point,
+/// and `:/timeline`, which keeps a resume point only from 60 s on (measured on PMS 1.43). Sign-in is
+/// plex.tv's, so the run starts with the server token already on the connection.
+nonisolated final class PlexContractStub: ContractServer, @unchecked Sendable {
+    nonisolated struct Timeline: Sendable {
+        let state: String
+        let time: Int
+        let duration: Int?
+        let sessionID: String?
+    }
+
+    private struct UserState: Equatable {
+        var played = false
+        var offset: Int?
+    }
+
+    static let host = "plex-contract.example"
+    static let token = "plex-contract-token"
+    static let movieIDs = ["11", "12", "13", "14", "15"]
+    static let serverID = "plex-contract-machine"
+    private let lock = NSLock()
+    private var states: [String: UserState] = [:]
+    private var _timelines: [Timeline] = []
+    private var _unrouted: [String] = []
+
+    init() {
+        ContractWireProtocol.register(self, host: Self.host)
+    }
+
+    var unrouted: [String] { lock.withLock { _unrouted } }
+    var timelines: [Timeline] { lock.withLock { _timelines } }
+    var isLeftAsFound: Bool { lock.withLock { states.values.allSatisfy { $0 == UserState() } } }
+
+    @MainActor
+    func backend() -> any MediaBackend {
+        let client = PlexClient(httpClient: HTTPClient(session: ContractWireProtocol.session()), deviceID: "contract-device")
+        client.baseURL = URL(string: "https://\(Self.host)")!
+        client.rememberedProfile = { UserProfile(id: $0, name: "Contract", serverID: Self.serverID,
+                                                 hasPassword: nil, avatar: nil, permissions: nil) }
+        return PlexBackend(client: client, serverID: Self.serverID)
+    }
+
+    func answer(_ request: ContractRequest) -> ContractAnswer {
+        lock.withLock { route(request) }
+    }
+
+    private func route(_ request: ContractRequest) -> ContractAnswer {
+        guard request.headers["X-Plex-Token"] == Self.token, request.headers["Accept"] == "application/json" else {
+            return ContractAnswer(status: 401, body: "")
+        }
+        let path = request.path
+        switch (request.method, path) {
+        case ("GET", "/library/sections"):
+            return .json(["MediaContainer": ["size": 1, "Directory": [["key": "1", "type": "movie", "title": "Movies"]]]])
+        case ("GET", "/library/sections/1/all"):
+            let start = Int(request.query["X-Plex-Container-Start"] ?? "0") ?? 0
+            let size = Int(request.query["X-Plex-Container-Size"] ?? "50") ?? 50
+            let page = Self.movieIDs.dropFirst(start).prefix(size).map { metadata($0, detail: false) }
+            return .json(["MediaContainer": ["size": page.count, "totalSize": Self.movieIDs.count, "offset": start,
+                                             "Metadata": Array(page)]])
+        case ("GET", "/:/scrobble"), ("GET", "/:/unscrobble"):
+            guard let id = request.query["key"], Self.movieIDs.contains(id),
+                  request.query["identifier"] == "com.plexapp.plugins.library" else { break }
+            if path == "/:/scrobble" {
+                states[id, default: UserState()].played = true
+            } else {
+                states[id] = UserState()
+            }
+            return .json(["MediaContainer": ["size": 0]])
+        case ("GET", "/:/timeline"):
+            guard let id = request.query["ratingKey"], Self.movieIDs.contains(id),
+                  request.query["key"] == "/library/metadata/\(id)",
+                  let state = request.query["state"], let time = request.query["time"].flatMap(Int.init) else { break }
+            _timelines.append(Timeline(state: state, time: time, duration: request.query["duration"].flatMap(Int.init),
+                                       sessionID: request.headers["X-Plex-Session-Identifier"]))
+            if time >= 60_000 { states[id, default: UserState()].offset = time }
+            return .json(["MediaContainer": ["size": 0]])
+        default:
+            if request.method == "GET", path.hasPrefix("/library/metadata/") {
+                let id = String(path.dropFirst("/library/metadata/".count))
+                guard Self.movieIDs.contains(id) else { return ContractAnswer(status: 404, body: "") }
+                return .json(["MediaContainer": ["size": 1, "Metadata": [metadata(id, detail: request.query["includeMarkers"] == "1")]]])
+            }
+        }
+        _unrouted.append("\(request.method) \(path)")
+        return ContractAnswer(status: 404, body: "")
+    }
+
+    private func metadata(_ id: String, detail: Bool) -> [String: Any] {
+        let state = states[id] ?? UserState()
+        var item: [String: Any] = [
+            "ratingKey": id, "key": "/library/metadata/\(id)", "type": "movie", "title": "Movie \(id)",
+            "duration": 5_400_000, "year": 2020,
+            "Media": [[
+                "id": Int(id)! * 10, "duration": 5_400_000, "container": "mkv", "videoCodec": "hevc", "audioCodec": "eac3",
+                "videoResolution": "1080",
+                "Part": [[
+                    "id": Int(id)! * 100, "key": "/library/parts/\(Int(id)! * 100)/1700000000/file.mkv",
+                    "duration": 5_400_000, "container": "mkv", "size": 4_000_000_000,
+                    "Stream": [["id": 1, "streamType": 1, "codec": "hevc", "index": 0],
+                               ["id": 2, "streamType": 2, "codec": "eac3", "index": 1, "selected": true]],
+                ]],
+            ]],
+        ]
+        if state.played { item["viewCount"] = 1 }
+        if let offset = state.offset { item["viewOffset"] = offset }
+        if detail {
+            item["Marker"] = [["id": 1, "type": "intro", "startTimeOffset": 5_000, "endTimeOffset": 65_000],
+                              ["id": 2, "type": "credits", "startTimeOffset": 5_000_000, "endTimeOffset": 5_400_000]]
+            item["Chapter"] = []
+        }
+        return item
+    }
+}

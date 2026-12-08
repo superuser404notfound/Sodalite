@@ -1,0 +1,37 @@
+[
+ {
+  "name": "Sodalite Plex Test",
+  "product": "Plex Media Server",
+  "productVersion": "1.43.6.11212-fa660d0cd",
+  "platform": "MacOSX",
+  "platformVersion": "27.0",
+  "device": "Mac",
+  "clientIdentifier": "c5b5b46d3741cb6dfd0e5aafcbbd95003b2fac6b",
+  "provides": "server",
+  "ownerId": null,
+  "sourceTitle": null,
+  "publicAddress": "2001:db8::1",
+  "accessToken": "TOKEN",
+  "searchEnabled": true,
+  "createdAt": "2026-12-07T00:00:00Z",
+  "lastSeenAt": "2026-12-07T00:00:00Z",
+  "owned": true,
+  "home": false,
+  "synced": false,
+  "relay": false,
+  "presence": true,
+  "httpsRequired": false,
+  "publicAddressMatches": true,
+  "connections": [
+   {
+    "protocol": "https",
+    "address": "10.20.20.219",
+    "port": 32400,
+    "uri": "https://10-20-20-219.HASH.plex.direct:32400",
+    "local": true,
+    "relay": false,
+    "IPv6": false
+   }
+  ]
+ }
+]

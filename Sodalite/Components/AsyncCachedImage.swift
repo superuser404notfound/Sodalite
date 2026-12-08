@@ -351,8 +351,19 @@ final class ImageCache: @unchecked Sendable {
 
     /// The entry an image is kept under. A signed Silo link drops its query, which only authorizes
     /// and is re-signed every 15 minutes or every day, so a poster stays cached across the change.
-    /// Every other URL is its own key: Jellyfin's query names the size and the image version.
+    /// A Plex server's picture drops only its token: the rest of its query names the picture and its
+    /// size. Every other URL is its own key: Jellyfin's query names the size and the image version.
     nonisolated static func key(for url: URL) -> URL {
+        var url = url
+        // The token first, then the signed-path rule on what is left: Silo and Plex can sit behind
+        // one host.
+        if let name = ImageCacheKey.tokenInQuery(url),
+           var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let items = components.percentEncodedQueryItems {
+            let kept = items.filter { $0.name != name }
+            components.percentEncodedQueryItems = kept.isEmpty ? nil : kept
+            url = components.url ?? url
+        }
         guard ImageCacheKey.isSignedArtwork(url),
               var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.query != nil
@@ -412,6 +423,26 @@ nonisolated enum ImageCacheKey {
         } else if url.query != nil {
             _ = lock.withLock { objects.insert(origin + path) }
         }
+    }
+
+    /// Servers whose pictures carry their token in the query (Plex: the image loader sends no
+    /// headers), by origin, with the token's parameter name. Only that one parameter leaves the key.
+    nonisolated(unsafe) private static var tokenOrigins: [String: String] = [:]
+
+    static func registerTokenInQuery(_ url: URL, name: String) {
+        guard let origin = origin(of: url) else { return }
+        _ = lock.withLock { tokenOrigins.updateValue(name, forKey: origin) }
+    }
+
+    /// The token parameter to leave out of `url`'s key, nil for a server that puts none in the query.
+    static func tokenInQuery(_ url: URL) -> String? {
+        guard let origin = origin(of: url) else { return nil }
+        return lock.withLock { tokenOrigins[origin] }
+    }
+
+    /// Kept under `ImageCache.key(for:)` rather than its own URL, in memory and on disk.
+    static func isKeyedApart(_ url: URL) -> Bool {
+        isSignedArtwork(url) || tokenInQuery(url) != nil
     }
 
     static func isSignedArtwork(_ url: URL) -> Bool {

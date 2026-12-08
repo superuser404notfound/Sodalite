@@ -5,6 +5,7 @@ import Foundation
 nonisolated enum BackendKind: String, Codable, Sendable, Hashable {
     case jellyfin
     case silo
+    case plex
 
     /// Same rule as `ServerKind`: an unknown name reads as Jellyfin instead of failing the record.
     init(from decoder: Decoder) throws {

@@ -18,6 +18,9 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
     /// An administrator revoked the entry and the server leaves the copy to the device: it keeps
     /// playing and the row says so.
     var revoked: Bool?
+    /// The server still holds a copy that goes once the file landed (Plex's queue item), and removing
+    /// it has not succeeded yet. Retried with the registry check; nil for every other server.
+    var cleanupPending: Bool?
 
     init(id: String, revision: Int, preparingSince: Date? = nil, packaged: Bool? = nil) {
         self.id = id
@@ -27,7 +30,7 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, revision, preparingSince, packaged, checkedAt, pendingRevision, revoked
+        case id, revision, preparingSince, packaged, checkedAt, pendingRevision, revoked, cleanupPending
     }
 
     /// Only the id is required, so a field a later build adds or reshapes never costs the download.
@@ -40,6 +43,7 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
         checkedAt = container.lenient(Date.self, forKey: .checkedAt)
         pendingRevision = container.lenient(Int.self, forKey: .pendingRevision)
         revoked = container.lenient(Bool.self, forKey: .revoked)
+        cleanupPending = container.lenient(Bool.self, forKey: .cleanupPending)
     }
 }
 
@@ -79,12 +83,23 @@ struct ServerDownloadPackage: Sendable {
     let fileSize: Int64?
 }
 
+/// What a finished download leaves on its server, and how to remove it as the profile that
+/// downloaded it, whichever server and profile are active when the file lands.
+enum ServerCopyCleanup {
+    /// The server keeps no copy to remove (Jellyfin, Silo), so the backend's own report runs.
+    case notNeeded
+    /// It keeps one, but that server or profile cannot be reached now. The next check tries again.
+    case later
+    /// Remove it now; true once the server no longer holds it.
+    case now(@MainActor (ServerDownloadRef) async -> Bool)
+}
+
 enum ServerDownloadTransfer: Sendable {
     case started, finished
 }
 
 /// A backend whose server registers and prepares downloads itself. Production is
-/// `SiloDownloadBackend`.
+/// `SiloDownloadBackend` and `PlexDownloadBackend`.
 @MainActor
 protocol ManagedDownloadBackend: DownloadBackend {
     /// Asks the server afresh whether this account may download now.
@@ -94,6 +109,9 @@ protocol ManagedDownloadBackend: DownloadBackend {
     func register(item: MediaItem, quality: StreamingQuality, versionID: String?) async throws -> ServerDownloadEntry
     /// Every entry of this device and profile in the registry.
     func entries() async throws -> [ServerDownloadEntry]
+    /// One entry as the registry holds it now; nil when the registry no longer has it. The default
+    /// reads `entries()`; a server that answers one item on its own route asks only that.
+    func entry(id: String) async throws -> ServerDownloadEntry?
     /// The server cleaned up a prepared file the device still needs.
     func prepareAgain(id: String) async throws -> ServerDownloadEntry
     func package(id: String, base: MediaVersion) async throws -> ServerDownloadPackage
@@ -105,13 +123,16 @@ protocol ManagedDownloadBackend: DownloadBackend {
     func freshFileRequest(id: String) async -> URLRequest?
     /// A revoked entry asks the device to delete its copy (`revoked_removes_local`).
     var revokedRemovesLocal: Bool { get }
+    /// File statuses that mean "not ready yet, ask the entry again" instead of a failure.
+    var fileNotReadyStatuses: Set<Int> { get }
     func report(_ transfer: ServerDownloadTransfer, ref: ServerDownloadRef, at date: Date) async
     func unregister(id: String) async
 }
 
 extension ManagedDownloadBackend {
-    /// The entry as the registry holds it now; nil when the registry no longer has it.
     func entry(id: String) async throws -> ServerDownloadEntry? {
         try await entries().first { $0.id == id }
     }
+
+    var fileNotReadyStatuses: Set<Int> { [] }
 }

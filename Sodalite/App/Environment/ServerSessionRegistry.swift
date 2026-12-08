@@ -60,7 +60,8 @@ final class ServerSessionRegistry {
         for candidate in wanted {
             // A changed address or name builds a fresh session, so its client and route follow.
             if let existing = secondaries[candidate.server.id], existing.credential == candidate.credential,
-               existing.session.server == candidate.server {
+               let held = existing.session.server, Self.isSameSession(held, candidate.server) {
+                if held != candidate.server { existing.session.adoptRecord(candidate.server) }
                 next[candidate.server.id] = existing
             } else {
                 let session = ServerSession.secondary(
@@ -74,6 +75,13 @@ final class ServerSessionRegistry {
         secondaries = next
         participants = [active] + wanted.compactMap { next[$0.server.id]?.session }
         noteParticipantsChanged()
+    }
+
+    /// A Plex record's slots and connection list are written by the app itself (the route pass's
+    /// winner, plex.tv's refresh), and the connection adopts them in place. Rebuilding the session
+    /// for those would throw away its proved route after every pass. Any other change rebuilds it.
+    static func isSameSession(_ held: JellyfinServer, _ wanted: JellyfinServer) -> Bool {
+        held.differsOnlyInAppWrittenRoutes(from: wanted)
     }
 
     /// A secondary that refused its token sits out until it has a new one; a re-auth prompt for a
@@ -135,7 +143,8 @@ final class ServerSessionRegistry {
                                             userID: session.userID, accessToken: token,
                                             isEmby: server.kind == .emby ? true : nil,
                                             backend: server.backend == .jellyfin ? nil : server.backend.rawValue,
-                                            deviceID: server.backend == .silo ? JellyfinClient.getOrCreateDeviceID() : nil)
+                                            deviceID: server.backend == .silo || server.backend == .plex
+                                                ? JellyfinClient.getOrCreateDeviceID() : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }

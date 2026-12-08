@@ -44,9 +44,7 @@ struct ProfileSettingsView: View {
         .hidesNavigationBarChrome()
         .navigationDestination(isPresented: $navigateToAddProfile) {
             if let server = appState.activeServer {
-                // UserPickerView shows public profiles with avatars, or falls back to manual sign-in if the list is disabled.
-                UserPickerView(server: server)
-                    .themedNavigationDestination()
+                AddProfileDestination(server: server)
             }
         }
         .alert(
@@ -180,10 +178,10 @@ struct ProfileSettingsView: View {
                                         forget(user)
                                     }
                                 },
-                                onSignOutEverywhere: {
+                                onSignOutEverywhere: offersSignOutEverywhere ? {
                                     guard !isSigningOutEverywhere else { return }
                                     pendingSignOutEverywhere = user
-                                }
+                                } : nil
                             )
                         }
                     }
@@ -385,7 +383,18 @@ struct ProfileSettingsView: View {
         // A Silo profile asks the server for its PIN first, when it has one.
         if user.isAccountProfile {
             Task {
-                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else {
+                    // A Plex Home user whose PIN was right but who cannot see this server left it.
+                    if let name = appState.plexNoAccessProfileName {
+                        appState.plexNoAccessProfileName = nil
+                        refresh()
+                        actionError = String(
+                            format: String(localized: "plex.profile.noAccess %@",
+                                           defaultValue: "%@ has no access to this server."),
+                            name)
+                    }
+                    return
+                }
                 commitSwitch(ready, server: server)
             }
             return
@@ -439,6 +448,11 @@ struct ProfileSettingsView: View {
             forJellyfinUserID: userID,
             jellyfinServerID: serverID
         )
+    }
+
+    /// A server without a revocation route (Plex) gets no menu item that could only fail.
+    private var offersSignOutEverywhere: Bool {
+        appState.activeServer.map { dependencies.offersSignOutEverywhere(serverID: $0.id) } ?? false
     }
 
     private var signOutEverywhereTitle: String {

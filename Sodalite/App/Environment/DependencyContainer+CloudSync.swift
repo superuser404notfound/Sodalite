@@ -110,6 +110,7 @@ extension DependencyContainer {
             localUpdatedAt: serverSyncMetadata.urlsUpdatedAt(serverID: serverID),
             remoteUpdatedAt: payload.urlsUpdatedAt
         ) {
+            // A Plex record's connections are route facts like the slots, so they stay with them.
             incoming = JellyfinServer(
                 id: payload.server.id,
                 name: payload.server.name,
@@ -117,11 +118,19 @@ extension DependencyContainer {
                 externalURL: local.externalURL,
                 version: payload.server.version,
                 kind: local.kind,
-                backend: local.backend
+                backend: local.backend,
+                plexConnections: local.plexConnections ?? payload.server.plexConnections,
+                owned: payload.server.owned ?? local.owned,
+                sourceTitle: payload.server.sourceTitle ?? local.sourceTitle
             )
         } else {
+            // A build that predates Plex reads a Plex record as Jellyfin and republishes it without
+            // the Plex fields; this device keeps the ones it has.
             incoming = payload.server.with(kind: local?.kind ?? payload.server.kind,
                                            backend: local?.backend ?? payload.server.backend)
+                .withPlexConnections(payload.server.plexConnections ?? local?.plexConnections)
+                .withPlexOwnership(owned: payload.server.owned ?? local?.owned,
+                                   sourceTitle: payload.server.sourceTitle ?? local?.sourceTitle)
             serverSyncMetadata.setURLsUpdatedAt(payload.urlsUpdatedAt, serverID: serverID)
         }
         if let idx = servers.firstIndex(where: { $0.id == serverID }) {

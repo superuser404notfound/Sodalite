@@ -1,0 +1,44 @@
+{
+ "id": 5475660,
+ "name": "sodaliteplexa's home",
+ "guestUserID": 910148786,
+ "guestUserUUID": "56e624cb5e7e6b17",
+ "guestEnabled": false,
+ "subscription": false,
+ "users": [
+  {
+   "id": 910126640,
+   "uuid": "2757cd9c160c8c01",
+   "title": "sodaliteplexa",
+   "username": "sodaliteplexa",
+   "email": "user@example.com",
+   "friendlyName": null,
+   "thumb": "https://plex.tv/users/2757cd9c160c8c01/avatar?c=1796677106",
+   "hasPassword": true,
+   "restricted": false,
+   "updatedAt": 1796677147,
+   "restrictionProfile": null,
+   "admin": true,
+   "guest": false,
+   "protected": false,
+   "subscription": null
+  },
+  {
+   "id": 910148789,
+   "uuid": "ca3f1c7f9bacea4a",
+   "title": "Kids",
+   "username": null,
+   "email": null,
+   "friendlyName": "Kids",
+   "thumb": "https://plex.tv/users/ca3f1c7f9bacea4a/avatar?c=1796677152",
+   "hasPassword": false,
+   "restricted": true,
+   "updatedAt": 1796677152,
+   "restrictionProfile": null,
+   "admin": false,
+   "guest": false,
+   "protected": true,
+   "pin": "PINHASH"
+  }
+ ]
+}

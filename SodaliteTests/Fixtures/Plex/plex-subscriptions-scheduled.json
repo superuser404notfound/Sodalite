@@ -1,0 +1,57 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/models/media_subscription.dart, media_grab_operation.dart, lib/services/plex_client/parts/live_tv.dart); not captured, the test server has no tuner and no Plex Pass (/media/subscriptions answers 401 there).",
+  "MediaContainer": {
+    "size": 3,
+    "MediaGrabOperation": [
+      {
+        "mediaSubscriptionID": 11,
+        "mediaIndex": 0,
+        "id": "op-1",
+        "key": "/media/grabbers/operations/op-1",
+        "grabberIdentifier": "tv.plex.grabbers.hdhomerun",
+        "grabberProtocol": "livetv",
+        "status": "scheduled",
+        "Metadata": {
+          "ratingKey": "plex-ep-1",
+          "guid": "plex://episode/5d9c0874ffd9ef001e99607a",
+          "type": "episode",
+          "title": "The Pilot",
+          "grandparentTitle": "Test Show",
+          "Media": [
+            { "beginsAt": 1796707200, "endsAt": 1796709000, "channelIdentifier": "5.1", "channelCallSign": "KTST" }
+          ]
+        }
+      },
+      {
+        "mediaSubscriptionID": 12,
+        "id": "op-2",
+        "key": "/media/grabbers/operations/op-2",
+        "status": "grabbing",
+        "percent": 12.5,
+        "Video": {
+          "guid": "plex://movie/5d776b59ad5437001f79c6f8",
+          "type": "movie",
+          "title": "Test Film",
+          "Media": [
+            { "beginsAt": 1796703600, "endsAt": 1796710800, "channelIdentifier": "5.1", "channelCallSign": "KTST" }
+          ]
+        }
+      },
+      {
+        "mediaSubscriptionID": 11,
+        "id": "op-3",
+        "status": "error",
+        "error": "No tuner available",
+        "Metadata": {
+          "guid": "plex://episode/5d9c0874ffd9ef001e996001",
+          "type": "episode",
+          "title": "Second",
+          "grandparentTitle": "Test Show",
+          "Media": [
+            { "beginsAt": 1796800000, "endsAt": 1796801800, "channelIdentifier": "5.1" }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -18,6 +18,8 @@ struct ServerManagementView: View {
     #if os(iOS)
     @State private var editingURLsFor: JellyfinServer?
     #endif
+    @State private var plexAccounts: [PlexAccountRecord] = []
+    @State private var pendingPlexSignOut: PlexAccountRecord?
 
     var body: some View {
         ScrollView {
@@ -53,6 +55,10 @@ struct ServerManagementView: View {
 
                 if servers.count > 1 {
                     combineSection
+                }
+
+                if !plexAccounts.isEmpty {
+                    plexAccountsSection
                 }
 
                 AddServerSettingsRow(onTap: { showAddServerFlow = true })
@@ -120,8 +126,41 @@ struct ServerManagementView: View {
         } message: { message in
             Text(message)
         }
+        .alert(
+            Text(verbatim: String(
+                format: String(localized: "plex.account.signOut.confirm.title %@", defaultValue: "Sign out of %@?"),
+                pendingPlexSignOut?.name ?? "")),
+            isPresented: Binding(
+                get: { pendingPlexSignOut != nil },
+                set: { if !$0 { pendingPlexSignOut = nil } }
+            ),
+            presenting: pendingPlexSignOut
+        ) { account in
+            Button("plex.account.signOut", role: .destructive) {
+                dependencies.signOutPlexAccount(account.accountID)
+                load()
+            }
+            Button("common.cancel", role: .cancel) {}
+        } message: { _ in
+            Text("plex.account.signOut.confirm.message", bundle: .main)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .cloudSyncDidApplyChanges)) { _ in
             load()
+        }
+    }
+
+    /// One row per plex.tv account signed in here. Its Sign Out takes only that account's profiles.
+    @ViewBuilder
+    private var plexAccountsSection: some View {
+        Text("plex.accounts.section", bundle: .main)
+            .font(.title3)
+            .fontWeight(.semibold)
+            .foregroundStyle(.secondary)
+            .padding(.top, 24)
+            .padding(.bottom, 4)
+
+        ForEach(plexAccounts, id: \.accountID) { account in
+            PlexAccountSettingsRow(name: account.name) { pendingPlexSignOut = account }
         }
     }
 
@@ -218,6 +257,7 @@ struct ServerManagementView: View {
         servers = dependencies.listKnownServers()
         activeID = dependencies.activeServer?.id
         defaultID = dependencies.authPreferences.defaultServerID
+        plexAccounts = dependencies.plexAccounts.all()
     }
 
     private func switchTo(_ server: JellyfinServer) {
@@ -289,6 +329,18 @@ private struct ServerManagementRow: View {
                 }
                 #endif
                 address
+                if let owner = server.sharedBy {
+                    Text(verbatim: String(format: String(localized: "plex.server.sharedBy %@",
+                                                         defaultValue: "Shared by %@"), owner))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                // Plex's relay caps at about 2 Mbit/s, which explains a stalling stream at once.
+                if isActive, dependencies.isOnPlexRelay {
+                    Text("plex.relay.limitedBandwidth", bundle: .main)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text("multiServer.row.userCount \(userCount)", bundle: .main)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
@@ -313,17 +365,19 @@ private struct ServerManagementRow: View {
                 }
             }
             #if os(iOS)
-            Button {
-                onEditURLs()
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.headline)
-                    .foregroundStyle(.tint)
-                    .padding(10)
-                    .background(.tint.opacity(0.12), in: Circle())
+            if server.hasEditableAddresses {
+                Button {
+                    onEditURLs()
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(.headline)
+                        .foregroundStyle(.tint)
+                        .padding(10)
+                        .background(.tint.opacity(0.12), in: Circle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("multiServer.urls.edit", bundle: .main))
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text("multiServer.urls.edit", bundle: .main))
             #endif
         }
         .padding(.horizontal, 24)
@@ -364,13 +418,15 @@ private struct ServerManagementRow: View {
                 }
             }
             #if os(iOS)
-            Button {
-                onEditURLs()
-            } label: {
-                Label {
-                    Text("multiServer.urls.edit", bundle: .main)
-                } icon: {
-                    Image(systemName: "link.badge.plus")
+            if server.hasEditableAddresses {
+                Button {
+                    onEditURLs()
+                } label: {
+                    Label {
+                        Text("multiServer.urls.edit", bundle: .main)
+                    } icon: {
+                        Image(systemName: "link.badge.plus")
+                    }
                 }
             }
             #endif
@@ -448,6 +504,40 @@ private struct ServerManagementRow: View {
             Circle()
                 .strokeBorder(Color.white.opacity(0.4), lineWidth: 2)
         )
+    }
+}
+
+private struct PlexAccountSettingsRow: View {
+    let name: String
+    let onSignOut: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "person.crop.circle")
+                .font(.title2)
+                .foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: name)
+                    .font(.headline)
+                Text("plex.account.row.subtitle", bundle: .main)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text("plex.account.signOut", bundle: .main)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(Color.Theme.destructive)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(focused ? Color.Theme.focusFill : Color.Theme.restFillFaint)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .focusStroke(RoundedRectangle(cornerRadius: 14, style: .continuous), isFocused: focused)
+        .focusResponse(.row, isFocused: focused)
+        .focusableSurface(true)
+        .focused($focused)
+        .stableTap(isFocused: focused, perform: onSignOut)
     }
 }
 

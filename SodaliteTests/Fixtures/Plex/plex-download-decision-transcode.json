@@ -1,0 +1,153 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": "1",
+  "directPlayDecisionCode": 3000,
+  "directPlayDecisionText": "App cannot direct play this item. Direct play is disabled.",
+  "generalDecisionCode": 1001,
+  "generalDecisionText": "Direct play not available; Conversion OK.",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": "1",
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "resourceSession": "sodalite-measure",
+  "transcodeDecisionCode": 1001,
+  "transcodeDecisionText": "Direct play not available; Conversion OK.",
+  "Metadata": [
+   {
+    "addedAt": 1796670387,
+    "art": "/library/metadata/2/art/1796677109",
+    "chapterSource": "media",
+    "duration": 90023,
+    "guid": "local://2",
+    "key": "/library/metadata/2",
+    "librarySectionID": "1",
+    "librarySectionKey": "/library/sections/1",
+    "librarySectionTitle": "Movies",
+    "ratingKey": "2",
+    "thumb": "/library/metadata/2/thumb/1796677109",
+    "title": "Test Movie Two",
+    "type": "movie",
+    "updatedAt": 1796677109,
+    "year": 2023,
+    "Media": [
+     {
+      "audioProfile": "lc",
+      "id": "2",
+      "videoProfile": "high",
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "bitrate": 473,
+      "container": "mp4",
+      "duration": 90023,
+      "height": 180,
+      "optimizedForStreaming": true,
+      "videoCodec": "h264",
+      "videoFrameRate": "24p",
+      "videoResolution": "SD",
+      "width": 320,
+      "selected": true,
+      "Part": [
+       {
+        "audioProfile": "lc",
+        "deepAnalysisVersion": "6",
+        "id": "2",
+        "indexes": "sd",
+        "requiredBandwidths": "1122,1122,1122,1122,1122,1122,1122,1122",
+        "videoProfile": "high",
+        "bitrate": 473,
+        "container": "mp4",
+        "duration": 90023,
+        "height": 180,
+        "optimizedForStreaming": true,
+        "width": 320,
+        "decision": "transcode",
+        "selected": true,
+        "Stream": [
+         {
+          "bitDepth": 8,
+          "bitrate": 319,
+          "codec": "h264",
+          "displayTitle": "720p",
+          "extendedDisplayTitle": "720p (H.264)",
+          "frameRate": 24,
+          "height": 180,
+          "id": "5",
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "requiredBandwidths": "1001,1001,1001,1001,1001,1001,1001,1001",
+          "streamType": 1,
+          "width": 320,
+          "decision": "transcode",
+          "location": "direct"
+         },
+         {
+          "bitrate": 154,
+          "bitrateMode": "cbr",
+          "channels": 2,
+          "codec": "aac",
+          "default": true,
+          "displayTitle": "English (AAC Stereo)",
+          "extendedDisplayTitle": "English (AAC Stereo)",
+          "id": "6",
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "requiredBandwidths": "62,62,62,62,62,62,62,62",
+          "selected": true,
+          "streamType": 2,
+          "decision": "transcode",
+          "location": "direct"
+         },
+         {
+          "audioChannelLayout": "stereo",
+          "bitrate": 2147483647,
+          "bitrateMode": "vbr",
+          "channels": 2,
+          "codec": "aac",
+          "displayTitle": "Deutsch (AAC Stereo)",
+          "extendedDisplayTitle": "Deutsch (AAC Stereo)",
+          "id": "7",
+          "language": "Deutsch",
+          "languageCode": "deu",
+          "languageTag": "de",
+          "profile": "lc",
+          "requiredBandwidths": "62,62,62,62,62,62,62,62",
+          "samplingRate": 44100,
+          "streamType": 2,
+          "decision": "ignore",
+          "location": "direct"
+         },
+         {
+          "bitrate": 0,
+          "codec": "srt",
+          "displayTitle": "English",
+          "extendedDisplayTitle": "English (SRT)",
+          "id": "8",
+          "ignore": "1",
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "requiredBandwidths": "1,1,1,1,1,1,1,1",
+          "streamType": 3,
+          "decision": "ignore",
+          "location": "direct"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "UltraBlurColors": [
+     {
+      "bottomLeft": "2325e3",
+      "bottomRight": "0404f6",
+      "topLeft": "480506",
+      "topRight": "0304fa"
+     }
+    ]
+   }
+  ]
+ }
+}

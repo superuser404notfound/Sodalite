@@ -53,6 +53,9 @@ final class AppState {
     /// (Sodalite#90). The picker the session lands on says so once and clears it, so a card that
     /// disappears is explained on the screen it disappeared from.
     var rejectedProfileName: String?
+    /// A Plex Home user whose PIN was right but who has no access to the server it was entered on,
+    /// so its card left that server. The picker says so once and clears it.
+    var plexNoAccessProfileName: String?
 
     /// Bumped by the deep-link path to dismiss a presented player before the new sheet, else a TopShelf tap brings the app forward with the stale player on top. Detail views driving a PlayerLauncher clear showPlayer on change.
     var requestPlayerDismissal: Int = 0

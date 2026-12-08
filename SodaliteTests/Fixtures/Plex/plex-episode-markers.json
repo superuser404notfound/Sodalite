@@ -1,0 +1,8 @@
+{"MediaContainer":{"size":1,"Metadata":[{"ratingKey":"5","key":"/library/metadata/5","type":"episode","title":"Pilot","grandparentRatingKey":"3","parentRatingKey":"4","index":1,"parentIndex":1,"duration":90023,
+"Media":[{"id":5,"duration":90023,"container":"mkv","videoCodec":"h264","audioCodec":"aac","videoResolution":"720",
+"Part":[{"id":5,"key":"/library/parts/5/1796670387/file.mkv","duration":90023,"container":"mkv","size":1000,
+"Stream":[{"id":11,"streamType":1,"codec":"h264","index":0},{"id":12,"streamType":2,"codec":"aac","index":1,"selected":true}]}]}],
+"Marker":[{"id":101,"type":"credits","startTimeOffset":80000,"endTimeOffset":90000,"final":true},
+{"id":100,"type":"intro","startTimeOffset":5000,"endTimeOffset":65000},
+{"id":102,"type":"commercial","startTimeOffset":30000,"endTimeOffset":35000}],
+"Chapter":[{"id":4,"index":1,"tag":"Intro","startTimeOffset":0,"endTimeOffset":20000}]}]}}

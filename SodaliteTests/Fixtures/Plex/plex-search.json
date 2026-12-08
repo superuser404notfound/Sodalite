@@ -1,0 +1,485 @@
+{
+ "MediaContainer": {
+  "size": 17,
+  "Hub": [
+   {
+    "title": "Shows",
+    "type": "show",
+    "hubIdentifier": "show",
+    "context": "",
+    "size": 1,
+    "more": false,
+    "style": "shelf",
+    "Metadata": [
+     {
+      "librarySectionTitle": "Shows",
+      "score": "0.93077",
+      "ratingKey": "3",
+      "key": "/library/metadata/3/children",
+      "guid": "plex://show/5df46a38237002001dce338d",
+      "slug": "the-test-1",
+      "studio": "CA Film",
+      "type": "show",
+      "title": "The Test",
+      "titleSort": "Test",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "originalTitle": "The Test: A New Era for Australia's Team",
+      "contentRating": "TV-14",
+      "summary": "Australian Cricket has suffered the most significant crisis in living memory when team members are suspended after being caught cheating. New coach Justin Langer is charged with rebuilding the team's culture and regain their place on top of the cricket world.",
+      "index": 1,
+      "audienceRating": 7.7,
+      "viewCount": 1,
+      "lastViewedAt": 1796677204,
+      "year": 2020,
+      "tagline": "A New Era for Australia's Team",
+      "thumb": "/library/metadata/3/thumb/1796677111",
+      "art": "/library/metadata/3/art/1796677111",
+      "duration": 2580000,
+      "originallyAvailableAt": "2020-03-10",
+      "leafCount": 6,
+      "viewedLeafCount": 1,
+      "childCount": 2,
+      "addedAt": 1796677109,
+      "updatedAt": 1796677111,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "Image": [
+       {
+        "alt": "The Test",
+        "type": "coverPoster",
+        "url": "/library/metadata/3/thumb/1796677111"
+       },
+       {
+        "alt": "The Test",
+        "type": "background",
+        "url": "/library/metadata/3/art/1796677111"
+       },
+       {
+        "alt": "The Test",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/3/squareArt/1796677111"
+       }
+      ],
+      "UltraBlurColors": {
+       "topLeft": "4b1e17",
+       "topRight": "953e37",
+       "bottomRight": "295d79",
+       "bottomLeft": "94421b"
+      },
+      "Genre": [
+       {
+        "tag": "Documentary"
+       },
+       {
+        "tag": "Drama"
+       }
+      ],
+      "Country": [
+       {
+        "tag": "Australia"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Justin Langer"
+       },
+       {
+        "tag": "Tim Paine"
+       },
+       {
+        "tag": "Nathan Lyon"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/Volumes/Dev/Plex/media/Shows/Test Show (2020)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Movies",
+    "type": "movie",
+    "hubIdentifier": "movie",
+    "context": "",
+    "size": 2,
+    "more": false,
+    "style": "shelf",
+    "Metadata": [
+     {
+      "librarySectionTitle": "Movies",
+      "score": "0.73000",
+      "ratingKey": "2",
+      "key": "/library/metadata/2",
+      "guid": "local://2",
+      "type": "movie",
+      "title": "Test Movie Two",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "summary": "",
+      "year": 2023,
+      "thumb": "/library/metadata/2/thumb/1796677109",
+      "art": "/library/metadata/2/art/1796677109",
+      "duration": 90023,
+      "addedAt": 1796670387,
+      "updatedAt": 1796677109,
+      "chapterSource": "media",
+      "Media": [
+       {
+        "id": 2,
+        "duration": 90023,
+        "bitrate": 1188,
+        "width": 1280,
+        "height": 720,
+        "aspectRatio": 1.78,
+        "audioChannels": 2,
+        "audioCodec": "aac",
+        "videoCodec": "h264",
+        "videoResolution": "720",
+        "container": "mkv",
+        "videoFrameRate": "24p",
+        "audioProfile": "lc",
+        "videoProfile": "high",
+        "Part": [
+         {
+          "id": 2,
+          "key": "/library/parts/2/1796670387/file.mkv",
+          "duration": 90023,
+          "file": "/Volumes/Dev/Plex/media/Movies/Test Movie Two (2023)/Test Movie Two (2023).mkv",
+          "size": 13373090,
+          "audioProfile": "lc",
+          "container": "mkv",
+          "videoProfile": "high"
+         }
+        ]
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Test Movie Two",
+        "type": "coverPoster",
+        "url": "/library/metadata/2/thumb/1796677109"
+       },
+       {
+        "alt": "Test Movie Two",
+        "type": "background",
+        "url": "/library/metadata/2/art/1796677109"
+       }
+      ]
+     },
+     {
+      "librarySectionTitle": "Movies",
+      "score": "0.73000",
+      "ratingKey": "1",
+      "key": "/library/metadata/1",
+      "guid": "local://1",
+      "type": "movie",
+      "title": "Test Movie One",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "summary": "",
+      "year": 2021,
+      "thumb": "/library/metadata/1/thumb/1796677109",
+      "art": "/library/metadata/1/art/1796677109",
+      "duration": 90023,
+      "addedAt": 1796670387,
+      "updatedAt": 1796677109,
+      "chapterSource": "media",
+      "Media": [
+       {
+        "id": 1,
+        "duration": 90023,
+        "bitrate": 1188,
+        "width": 1280,
+        "height": 720,
+        "aspectRatio": 1.78,
+        "audioChannels": 2,
+        "audioCodec": "aac",
+        "videoCodec": "h264",
+        "videoResolution": "720",
+        "container": "mkv",
+        "videoFrameRate": "24p",
+        "audioProfile": "lc",
+        "videoProfile": "high",
+        "Part": [
+         {
+          "id": 1,
+          "key": "/library/parts/1/1796670387/file.mkv",
+          "duration": 90023,
+          "file": "/Volumes/Dev/Plex/media/Movies/Test Movie One (2021)/Test Movie One (2021).mkv",
+          "size": 13373090,
+          "audioProfile": "lc",
+          "container": "mkv",
+          "videoProfile": "high"
+         }
+        ]
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Test Movie One",
+        "type": "coverPoster",
+        "url": "/library/metadata/1/thumb/1796677109"
+       },
+       {
+        "alt": "Test Movie One",
+        "type": "background",
+        "url": "/library/metadata/1/art/1796677109"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Episodes",
+    "type": "episode",
+    "hubIdentifier": "episode",
+    "context": "",
+    "size": 1,
+    "more": false,
+    "style": "shelf",
+    "Metadata": [
+     {
+      "librarySectionTitle": "Shows",
+      "score": "0.71070",
+      "ratingKey": "7",
+      "key": "/library/metadata/7",
+      "parentRatingKey": "4",
+      "grandparentRatingKey": "3",
+      "guid": "plex://episode/5e6b19d14a9324003e3ce86a",
+      "parentGuid": "plex://season/602e774791bd55002cf99cf3",
+      "grandparentGuid": "plex://show/5df46a38237002001dce338d",
+      "grandparentSlug": "the-test-1",
+      "type": "episode",
+      "title": "A Test of Character",
+      "titleSort": "Test of Character",
+      "grandparentKey": "/library/metadata/3",
+      "parentKey": "/library/metadata/4",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "grandparentTitle": "The Test",
+      "parentTitle": "Season 1",
+      "contentRating": "TV-14",
+      "summary": "Australia is put to the test by cricket powerhouse, India, and India's fiercely competitive captain, Virat Kholi.",
+      "index": 3,
+      "parentIndex": 1,
+      "audienceRating": 7.0,
+      "year": 2020,
+      "thumb": "/library/metadata/7/thumb/1796677111",
+      "art": "/library/metadata/3/art/1796677111",
+      "parentThumb": "/library/metadata/4/thumb/1796677111",
+      "grandparentThumb": "/library/metadata/3/thumb/1796677111",
+      "grandparentArt": "/library/metadata/3/art/1796677111",
+      "duration": 90023,
+      "originallyAvailableAt": "2020-03-12",
+      "addedAt": 1796670387,
+      "updatedAt": 1796677111,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "chapterSource": "media",
+      "Media": [
+       {
+        "id": 5,
+        "duration": 90023,
+        "bitrate": 1188,
+        "width": 1280,
+        "height": 720,
+        "aspectRatio": 1.78,
+        "audioChannels": 2,
+        "audioCodec": "aac",
+        "videoCodec": "h264",
+        "videoResolution": "720",
+        "container": "mkv",
+        "videoFrameRate": "24p",
+        "audioProfile": "lc",
+        "videoProfile": "high",
+        "Part": [
+         {
+          "id": 5,
+          "key": "/library/parts/5/1796670387/file.mkv",
+          "duration": 90023,
+          "file": "/Volumes/Dev/Plex/media/Shows/Test Show (2020)/Season 01/Test Show S01E03.mkv",
+          "size": 13373086,
+          "audioProfile": "lc",
+          "container": "mkv",
+          "videoProfile": "high"
+         }
+        ]
+       }
+      ],
+      "Image": [
+       {
+        "alt": "A Test of Character",
+        "type": "coverPoster",
+        "url": "/library/metadata/3/thumb/1796677111"
+       },
+       {
+        "alt": "A Test of Character",
+        "type": "snapshot",
+        "url": "/library/metadata/7/thumb/1796677111"
+       },
+       {
+        "alt": "A Test of Character",
+        "type": "background",
+        "url": "/library/metadata/3/art/1796677111"
+       },
+       {
+        "alt": "A Test of Character",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/3/squareArt/1796677111"
+       }
+      ],
+      "UltraBlurColors": {
+       "topLeft": "4b1e17",
+       "topRight": "953e37",
+       "bottomRight": "295d79",
+       "bottomLeft": "94421b"
+      },
+      "Director": [
+       {
+        "tag": "Adrian Brown"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Justin Langer"
+       },
+       {
+        "tag": "Tim Paine"
+       },
+       {
+        "tag": "Aaron Finch"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Artists",
+    "type": "artist",
+    "hubIdentifier": "artist",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Albums",
+    "type": "album",
+    "hubIdentifier": "album",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Tracks",
+    "type": "track",
+    "hubIdentifier": "track",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Photo Albums",
+    "type": "photoalbum",
+    "hubIdentifier": "photoalbum",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Automatic Tags",
+    "type": "autotag",
+    "hubIdentifier": "autotag",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Photos",
+    "type": "photo",
+    "hubIdentifier": "photo",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Tags",
+    "type": "tag",
+    "hubIdentifier": "tag",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Actors",
+    "type": "actor",
+    "hubIdentifier": "actor",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Directors",
+    "type": "director",
+    "hubIdentifier": "director",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Genres",
+    "type": "genre",
+    "hubIdentifier": "genre",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Collections",
+    "type": "collection",
+    "hubIdentifier": "collection",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Playlists",
+    "type": "playlist",
+    "hubIdentifier": "playlist",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Shared",
+    "type": "shared",
+    "hubIdentifier": "shared",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   },
+   {
+    "title": "Places",
+    "type": "place",
+    "hubIdentifier": "place",
+    "context": "",
+    "size": 0,
+    "more": false,
+    "style": "shelf"
+   }
+  ]
+ }
+}

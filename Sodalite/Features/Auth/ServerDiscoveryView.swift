@@ -10,8 +10,11 @@ struct ServerDiscoveryView: View {
     var onCompletion: (() -> Void)? = nil
 
     private enum Route: Hashable {
-        case login(JellyfinServer)
+        /// A discovered server, sent to the sign-in its backend uses.
+        case found(JellyfinServer)
         case manual
+        /// The plex.tv code sign-in, which imports every server of the account at once.
+        case plex(serverID: String?, serverName: String?)
     }
 
     private enum CloudLoadState: Equatable {
@@ -31,7 +34,7 @@ struct ServerDiscoveryView: View {
                     onTrust: {
                         Task {
                             if let resolved = await viewModel?.trustPendingCertificate() {
-                                path.append(Route.login(resolved))
+                                path.append(Route.found(resolved))
                             }
                         }
                     },
@@ -40,11 +43,20 @@ struct ServerDiscoveryView: View {
             }
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case .login(let server):
-                    UserPickerView(server: server, addMode: addMode, onCompletion: onCompletion)
-                        .themedNavigationDestination()
+                case .found(let server):
+                    switch ServerSignInRoute(server) {
+                    case .userPicker(let server):
+                        UserPickerView(server: server, addMode: addMode, onCompletion: onCompletion)
+                            .themedNavigationDestination()
+                    case .plex(let id, let name):
+                        PlexSignInView(preselectServerID: id, preselectServerName: name, onCompletion: onCompletion)
+                            .themedNavigationDestination()
+                    }
                 case .manual:
                     ServerAddressEntryView(addMode: addMode, onCompletion: onCompletion)
+                        .themedNavigationDestination()
+                case .plex(let id, let name):
+                    PlexSignInView(preselectServerID: id, preselectServerName: name, onCompletion: onCompletion)
                         .themedNavigationDestination()
                 }
             }
@@ -91,6 +103,8 @@ struct ServerDiscoveryView: View {
             manualButton
                 .padding(.top, 8)
 
+            plexButton
+
             cloudLoadButton
 
             if addMode {
@@ -124,6 +138,10 @@ struct ServerDiscoveryView: View {
                 path.append(Route.manual)
             }
             .padding(.top, 8)
+
+            TVOnboardingPillButton(title: "plex.signIn.title") {
+                path.append(Route.plex(serverID: nil, serverName: nil))
+            }
 
             VStack(spacing: 8) {
                 if dependencies.cloudSync != nil {
@@ -159,7 +177,7 @@ struct ServerDiscoveryView: View {
                         OnboardingServerRow(server: server, alreadyAdded: vm.isAlreadyAdded(server)) {
                             Task {
                                 if let resolved = await vm.selectServer(server) {
-                                    path.append(Route.login(resolved))
+                                    path.append(Route.found(resolved))
                                 }
                             }
                         }
@@ -196,6 +214,9 @@ struct ServerDiscoveryView: View {
         } actions: {
             OnboardingPrimaryButton(title: "auth.discovery.manual") {
                 path.append(Route.manual)
+            }
+            OnboardingSecondaryButton(title: "plex.signIn.title") {
+                path.append(Route.plex(serverID: nil, serverName: nil))
             }
             if dependencies.cloudSync != nil {
                 OnboardingSecondaryButton(title: "cloudSync.discovery.load", isLoading: cloudLoadState == .loading) {
@@ -279,7 +300,7 @@ struct ServerDiscoveryView: View {
                     onSelect: {
                         Task {
                             if let resolved = await vm.selectServer(server) {
-                                path.append(Route.login(resolved))
+                                path.append(Route.found(resolved))
                             }
                         }
                     }
@@ -313,6 +334,19 @@ struct ServerDiscoveryView: View {
             path.append(Route.manual)
         } label: {
             Text("auth.discovery.manual")
+                .font(.body)
+                .fontWeight(.semibold)
+                .padding(.horizontal, 32)
+                .padding(.vertical, 12)
+        }
+        .buttonStyle(SettingsTileButtonStyle())
+    }
+
+    private var plexButton: some View {
+        Button {
+            path.append(Route.plex(serverID: nil, serverName: nil))
+        } label: {
+            Text("plex.signIn.title")
                 .font(.body)
                 .fontWeight(.semibold)
                 .padding(.horizontal, 32)

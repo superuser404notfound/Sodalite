@@ -132,6 +132,23 @@ struct BackendConnectionTests {
         #expect(container.liveConnection.accessToken == "tok-a")
     }
 
+    /// A Plex backend holds the server id, so another Plex server gets a build of its own.
+    @Test func pointLiveRebuildsForAnotherPlexServer() throws {
+        let (container, builds) = makeContainer()
+        let plexA = JellyfinServer(id: "plex-a", name: "PA", internalURL: nil,
+                                   externalURL: URL(string: "https://a.example.org:32400"), backend: .plex)
+        let plexB = JellyfinServer(id: "plex-b", name: "PB", internalURL: nil,
+                                   externalURL: URL(string: "https://b.example.org:32400"), backend: .plex)
+        for server in [plexA, plexB] { try container.addServer(server) }
+        try activate(plexA, in: container)
+        container.pointLive(at: plexA, url: plexA.url, token: "tok-a")
+        container.pointLive(at: plexA, url: plexA.url, token: "tok-a")
+        #expect(builds() == [.plex])
+        try activate(plexB, in: container)
+        container.pointLive(at: plexB, url: plexB.url, token: "tok-b")
+        #expect(builds() == [.plex, .plex])
+    }
+
     /// The token must not reach an address the gate still counts as proved from before, the rule
     /// `BackendFactory.make` follows too (audit NET-201).
     @Test func pointLiveResetsGateBeforeAddress() throws {

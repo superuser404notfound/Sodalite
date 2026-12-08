@@ -254,6 +254,7 @@ extension HomeViewModel {
                 hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .favorites:
+                guard source.offersFavorites else { return nil }
                 let query = MediaQuery(
                     kinds: [.movie, .series, .boxSet],
                     sort: [.title],
@@ -267,6 +268,7 @@ extension HomeViewModel {
                 hasMore = Self.leftMore(response, requested: query.page.limit)
 
             case .favoriteEpisodes:
+                guard source.offersFavorites else { return nil }
                 // Series/season/episode sort keeps several favorites of one show adjacent; no
                 // foldIntoSeries here, the individual episode is the point of the row.
                 let query = MediaQuery(

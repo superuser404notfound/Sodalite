@@ -58,6 +58,48 @@ enum ServerRouteResolver {
         }
     }
 
+    /// A ranked list instead of two slots (Plex, whose server lists every way to reach it).
+    ///
+    /// Every candidate is probed at once, and the best-ranked one that answered wins, not the fastest:
+    /// a relay that answers first must not beat the LAN. The pass returns as soon as every candidate
+    /// ranked above an answered one has failed; the rest are cancelled. When nothing answers it falls
+    /// back to `lastKnown` (or the first candidate), unreachable, like the two-slot resolve.
+    ///
+    /// `route` says which candidates count as internal; by default the same host rule the slots use.
+    static func resolve(
+        candidates: [URL],
+        lastKnown: URL?,
+        probe: @escaping @Sendable (URL) async -> Bool,
+        route: (URL) -> ServerRoute = { ServerURLClassifier.isInternal($0) ? .internal : .external }
+    ) async -> Resolved? {
+        var unique: [URL] = []
+        for url in candidates where !unique.contains(url) { unique.append(url) }
+        guard let first = unique.first else { return nil }
+        let winner: URL? = await withTaskGroup(of: (Int, Bool).self) { group in
+            for (rank, url) in unique.enumerated() {
+                group.addTask { (rank, await probe(url)) }
+            }
+            var answers = [Bool?](repeating: nil, count: unique.count)
+            while let (rank, answered) = await group.next() {
+                answers[rank] = answered
+                // The best rank still open decides: an answer below it has to wait for it.
+                for (index, answer) in answers.enumerated() {
+                    guard let answer else { break }
+                    if answer {
+                        group.cancelAll()
+                        return unique[index]
+                    }
+                }
+            }
+            return nil
+        }
+        if let winner {
+            return Resolved(url: winner, route: route(winner), isReachable: true)
+        }
+        let fallback = lastKnown.flatMap { unique.contains($0) ? $0 : nil } ?? first
+        return Resolved(url: fallback, route: route(fallback), isReachable: false)
+    }
+
     /// The slots a Seerr route may choose between.
     ///
     /// Seerr has no endpoint that names one installation (`api/v1/status` reports a version), so an
@@ -126,6 +168,7 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: "System/Info/Public"
         case .silo: "api/v2/system/identity"
+        case .plex: "identity"
         }
     }
 
@@ -135,12 +178,13 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: jellyfinReadinessPath
         case .silo: "api/v2/system/info"
+        case .plex: "identity"
         }
     }
 
     /// Readiness alone, for a caller that already knows who is there (the player's outage watch).
     static func ready(_ base: URL, backend: BackendKind) async -> Bool {
-        readinessFailure(await liveFetch(base.appending(path: readinessPath(for: backend)), timeout), backend: backend) == nil
+        readinessFailure(await liveFetch(for: backend)(base.appending(path: readinessPath(for: backend)), timeout), backend: backend) == nil
     }
 
     /// What one address said about itself, in two halves that answer different questions.
@@ -171,7 +215,18 @@ enum ServerProbe {
     /// One GET with a cap. A seam so the requests each backend sends can be pinned without a network.
     typealias Fetch = @Sendable (URL, TimeInterval) async -> ProbeOutcome
 
-    static let liveFetch: Fetch = { await outcome(at: $0, timeout: $1) }
+    /// The real network fetch. The backend only decides the request's headers (`probeRequest`).
+    static func liveFetch(for backend: BackendKind) -> Fetch {
+        { await outcome(at: $0, timeout: $1, backend: backend) }
+    }
+
+    /// A Plex server answers its identity as XML unless asked for JSON; the other backends' probes
+    /// stay exactly as they were.
+    static func probeRequest(_ url: URL, backend: BackendKind) -> URLRequest {
+        var request = URLRequest(url: url)
+        if backend == .plex { request.setValue("application/json", forHTTPHeaderField: "Accept") }
+        return request
+    }
 
     /// Readiness plus identity, for a probe whose winner becomes the session's address.
     ///
@@ -182,15 +237,20 @@ enum ServerProbe {
     /// belongs to. A server stored without an id (discovery tolerates one) has nothing to compare
     /// against.
     static func answer(
-        _ base: URL, backend: BackendKind, expectedServerID: String, fetch: Fetch = liveFetch
+        _ base: URL, backend: BackendKind, expectedServerID: String, fetch: Fetch? = nil
     ) async -> Answer {
+        let fetch = fetch ?? liveFetch(for: backend)
         let readinessPath = readinessPath(for: backend)
+        let identityPath = identityPath(for: backend)
         async let ready = fetch(base.appending(path: readinessPath), timeout)
         var identity = Identity.matches
         var failure: String?
         if !expectedServerID.isEmpty {
-            let judged = judge(await fetch(base.appending(path: identityPath(for: backend)), timeout),
-                               backend: backend, expectedServerID: expectedServerID)
+            // Plex answers both questions from one route, so one request serves both.
+            let identityOutcome = readinessPath == identityPath
+                ? await ready
+                : await fetch(base.appending(path: identityPath), timeout)
+            let judged = judge(identityOutcome, backend: backend, expectedServerID: expectedServerID)
             identity = judged.0
             failure = judged.1
         }
@@ -204,9 +264,10 @@ enum ServerProbe {
     /// The identity half alone, with `timeout` instead of the route probe's two second cap.
     static func identity(
         _ base: URL, backend: BackendKind, expectedServerID: String,
-        timeout: TimeInterval = identityPatience, fetch: Fetch = liveFetch
+        timeout: TimeInterval = identityPatience, fetch: Fetch? = nil
     ) async -> Identity {
         guard !expectedServerID.isEmpty else { return .matches }
+        let fetch = fetch ?? liveFetch(for: backend)
         let judged = judge(
             await fetch(base.appending(path: identityPath(for: backend)), timeout),
             backend: backend, expectedServerID: expectedServerID)
@@ -223,6 +284,7 @@ enum ServerProbe {
         case .answered(_, let response) where !answers(statusCode: response.statusCode):
             return "HTTP \(response.statusCode)"
         case .answered(let data, let response):
+            if backend == .plex { return (200...299).contains(response.statusCode) ? nil : "HTTP \(response.statusCode)" }
             guard backend == .silo else { return nil }
             guard (200...299).contains(response.statusCode) else { return "HTTP \(response.statusCode)" }
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -265,11 +327,18 @@ enum ServerProbe {
         switch backend {
         case .jellyfin: "Id"
         case .silo: "server_id"
+        case .plex: "machineIdentifier"
         }
     }
 
-    private static func answeredID(_ body: Data, backend: BackendKind) -> String {
+    /// Plex wraps every answer in `MediaContainer`; the others answer at the top level.
+    private static func identityObject(_ body: Data, backend: BackendKind) -> [String: Any]? {
         let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+        return backend == .plex ? object?["MediaContainer"] as? [String: Any] : object
+    }
+
+    private static func answeredID(_ body: Data, backend: BackendKind) -> String {
+        let object = identityObject(body, backend: backend)
         return (object?[idKey(for: backend)] as? String).map { String($0.prefix(8)) } ?? "(no \(idKey(for: backend)))"
     }
 
@@ -277,7 +346,7 @@ enum ServerProbe {
     /// compared without case or dashes so a server that formats it as a UUID still matches. Silo's
     /// `server_id` is a UUID, compared without case.
     static func identifies(_ body: Data, as expectedServerID: String, backend: BackendKind = .jellyfin) -> Bool {
-        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+        guard let object = identityObject(body, backend: backend),
               let id = object[idKey(for: backend)] as? String
         else { return false }
         return isSameServer(id, expectedServerID, backend: backend)
@@ -286,7 +355,7 @@ enum ServerProbe {
     nonisolated static func isSameServer(_ id: String, _ other: String, backend: BackendKind = .jellyfin) -> Bool {
         switch backend {
         case .jellyfin: normalizedServerID(id) == normalizedServerID(other)
-        case .silo: id.lowercased() == other.lowercased()
+        case .silo, .plex: id.lowercased() == other.lowercased()
         }
     }
 
@@ -314,7 +383,7 @@ enum ServerProbe {
         case failed(String)
     }
 
-    private static func outcome(at url: URL, timeout: TimeInterval = timeout) async -> ProbeOutcome {
+    private static func outcome(at url: URL, timeout: TimeInterval = timeout, backend: BackendKind = .jellyfin) async -> ProbeOutcome {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = timeout
@@ -323,7 +392,7 @@ enum ServerProbe {
             configuration: config, delegate: ServerTrustDelegate.shared, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {
-            let (data, response) = try await session.data(from: url)
+            let (data, response) = try await session.data(for: Self.probeRequest(url, backend: backend))
             guard let http = response as? HTTPURLResponse else {
                 return .failed("no HTTP response")
             }

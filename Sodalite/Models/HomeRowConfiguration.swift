@@ -36,6 +36,9 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The two rows that list the viewer's favorites, which a server without favorites cannot fill.
+    var isFavoritesRow: Bool { self == .favorites || self == .favoriteEpisodes }
+
     /// Cases that exist only as instances reconciliation makes, never from `allCases`.
     var isInstantiatedPerEntry: Bool { self == .libraryLatest || self == .serverSection }
 

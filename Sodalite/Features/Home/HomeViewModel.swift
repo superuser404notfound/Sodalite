@@ -372,6 +372,7 @@ final class HomeViewModel {
             .compactMap { config in
                 if config.type.isDiscoverProviderRow || config.type.isTraktRow { return nil }
                 if config.type == .myMedia { return nil }
+                if config.type.isFavoritesRow, !sources.offersFavorites { return nil }
                 if config.type == .libraryLatest, let id = config.libraryID,
                    libraryLayout.hidesLatestRow(libraryID: id) {
                     return nil

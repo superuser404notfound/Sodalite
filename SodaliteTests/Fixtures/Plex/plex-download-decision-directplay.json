@@ -1,0 +1,160 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": "1",
+  "directPlayDecisionCode": 1000,
+  "directPlayDecisionText": "Direct play OK.",
+  "generalDecisionCode": 1000,
+  "generalDecisionText": "Direct play OK.",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": "1",
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "resourceSession": "sodalite-measure",
+  "Metadata": [
+   {
+    "addedAt": 1796670387,
+    "art": "/library/metadata/2/art/1796677109",
+    "chapterSource": "media",
+    "duration": 90023,
+    "guid": "local://2",
+    "key": "/library/metadata/2",
+    "librarySectionID": "1",
+    "librarySectionKey": "/library/sections/1",
+    "librarySectionTitle": "Movies",
+    "ratingKey": "2",
+    "thumb": "/library/metadata/2/thumb/1796677109",
+    "title": "Test Movie Two",
+    "type": "movie",
+    "updatedAt": 1796677109,
+    "year": 2023,
+    "Media": [
+     {
+      "aspectRatio": "1.78",
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "audioProfile": "lc",
+      "bitrate": 1182,
+      "container": "mkv",
+      "duration": 90023,
+      "height": 720,
+      "id": "2",
+      "videoCodec": "h264",
+      "videoFrameRate": "24p",
+      "videoProfile": "high",
+      "videoResolution": "720",
+      "width": 1280,
+      "selected": true,
+      "Part": [
+       {
+        "audioProfile": "lc",
+        "container": "mkv",
+        "deepAnalysisVersion": "6",
+        "duration": 90023,
+        "file": "/Volumes/Dev/Plex/media/Movies/Test Movie Two (2023)/Test Movie Two (2023).mkv",
+        "id": "2",
+        "indexes": "sd",
+        "key": "/library/parts/2/1796670387/file.mkv",
+        "requiredBandwidths": "1122,1122,1122,1122,1122,1122,1122,1122",
+        "size": 13373090,
+        "videoProfile": "high",
+        "decision": "directplay",
+        "selected": true,
+        "Stream": [
+         {
+          "bitDepth": 8,
+          "bitrate": 1054,
+          "chromaLocation": "left",
+          "chromaSubsampling": "4:2:0",
+          "codec": "h264",
+          "codedHeight": 720,
+          "codedWidth": 1280,
+          "colorRange": "tv",
+          "displayTitle": "720p",
+          "extendedDisplayTitle": "720p (H.264)",
+          "frameRate": 24,
+          "hasScalingMatrix": false,
+          "height": 720,
+          "id": "5",
+          "index": 0,
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "level": 31,
+          "profile": "high",
+          "refFrames": 4,
+          "requiredBandwidths": "1001,1001,1001,1001,1001,1001,1001,1001",
+          "scanType": "progressive",
+          "streamType": 1,
+          "width": 1280,
+          "location": "direct"
+         },
+         {
+          "audioChannelLayout": "stereo",
+          "bitrate": 64,
+          "channels": 2,
+          "codec": "aac",
+          "default": true,
+          "displayTitle": "English (AAC Stereo)",
+          "extendedDisplayTitle": "English (AAC Stereo)",
+          "id": "6",
+          "index": 1,
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "profile": "lc",
+          "requiredBandwidths": "62,62,62,62,62,62,62,62",
+          "samplingRate": 44100,
+          "selected": true,
+          "streamType": 2,
+          "location": "direct"
+         },
+         {
+          "audioChannelLayout": "stereo",
+          "bitrate": 64,
+          "channels": 2,
+          "codec": "aac",
+          "displayTitle": "Deutsch (AAC Stereo)",
+          "extendedDisplayTitle": "Deutsch (AAC Stereo)",
+          "id": "7",
+          "index": 2,
+          "language": "Deutsch",
+          "languageCode": "deu",
+          "languageTag": "de",
+          "profile": "lc",
+          "requiredBandwidths": "62,62,62,62,62,62,62,62",
+          "samplingRate": 44100,
+          "streamType": 2,
+          "location": "direct"
+         },
+         {
+          "bitrate": 0,
+          "codec": "srt",
+          "displayTitle": "English",
+          "extendedDisplayTitle": "English (SRT)",
+          "id": "8",
+          "index": 3,
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "requiredBandwidths": "1,1,1,1,1,1,1,1",
+          "streamType": 3,
+          "decision": "ignore"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "UltraBlurColors": [
+     {
+      "bottomLeft": "2325e3",
+      "bottomRight": "0404f6",
+      "topLeft": "480506",
+      "topRight": "0304fa"
+     }
+    ]
+   }
+  ]
+ }
+}

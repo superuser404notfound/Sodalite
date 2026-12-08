@@ -51,10 +51,8 @@ extension DependencyContainer {
         guard let server = session.server else { return }
         let gate = session.connection.routeGate
         let epoch = gate?.epoch ?? 0
-        guard let resolved = await ServerRouteResolver.resolve(
-            internalURL: server.internalURL,
-            externalURL: server.externalURL,
-            lastKnown: serverRouteStore.lastRoute(serverID: server.id),
+        guard let resolved = await resolveRoute(
+            for: server,
             probe: verifyingProbe(serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         ) else {
             gate?.settle(epoch: epoch)
@@ -62,6 +60,7 @@ extension DependencyContainer {
         }
         guard isCurrentRoutePass(generation) else { return }
         serverRouteStore.setLastRoute(resolved.route, serverID: server.id)
+        if resolved.isReachable, server.backend == .plex { notePlexWinner(resolved, serverID: server.id) }
         sessionRegistry.updateRoute(resolved.url, for: session)
         await proveIfStillUnproved(resolved.url, serverID: server.id, backend: server.backend, gate: gate, epoch: epoch)
         guard isCurrentRoutePass(generation) else { return }
@@ -81,9 +80,23 @@ extension DependencyContainer {
                 userID: session.isActive ? activeUserID : session.userID,
                 libraryService: session.isActive ? activeLibrary : session.backend.library,
                 isActive: session.isActive,
-                offersPlaylists: session.capabilities.playlists
+                offersPlaylists: session.capabilities.playlists,
+                offersFavorites: session.capabilities.favorites
             )
         }
+    }
+
+    /// Whether any server of this Home keeps favorites (Plex does not). Signed out, nothing is
+    /// known yet, so favorites count as offered.
+    func offersFavorites(activeUserID: String?) -> Bool {
+        guard let activeUserID else { return true }
+        return FavoritesAvailability.offers(homeSources(activeUserID: activeUserID))
+    }
+
+    /// Whether "Sign out on all devices" can work on this server: its backend has a route that ends
+    /// a profile's session there.
+    func offersSignOutEverywhere(serverID: String) -> Bool {
+        sessionRegistry.session(forServerID: serverID).capabilities.sessionRevocation
     }
 }
 
@@ -145,11 +158,17 @@ extension DependencyContainer {
     func combinedServerStatus(_ server: JellyfinServer) -> CombinedServerStatus {
         if server.id == activeServer?.id { return .active }
         guard let credential = secondaryCredential(serverID: server.id) else {
-            if let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id)),
-               let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
-               entry.asksServerPIN {
-                return .pinLocked(userName: entry.name)
-            }
+            // The profile a switch would enter: the slot's. A Plex Home user's card is often held
+            // without a slot, so there the pinned or only card counts too.
+            let remembered = listRememberedUsers(serverID: server.id)
+            let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
+            let slotPick = slotUserID.flatMap { id in remembered.first { $0.id == id } }
+            let pick = server.backend == .plex
+                ? slotPick
+                    ?? authPreferences.defaultUserID(serverID: server.id).flatMap { id in remembered.first { $0.id == id } }
+                    ?? (remembered.count == 1 ? remembered.first : nil)
+                : slotPick
+            if let pick, pick.asksServerPIN { return .pinLocked(userName: pick.name) }
             return .noSession
         }
         let name = listRememberedUsers(serverID: server.id).first { $0.id == credential.userID }?.name ?? ""
@@ -258,6 +277,8 @@ extension DependencyContainer {
         // Silo's own: one account token serves every profile, so its reporter binds to the profile
         // that is active now and sends each report with its session's profile headers.
         if let silo = liveBackend as? SiloBackend { return silo.playbackService.boundReporter() }
+        // Plex's own: each report carries the token of the profile its session started under.
+        if let plex = liveBackend as? PlexBackend { return plex.playbackService.boundReporter() }
         if let snapshot = snapshotPlaybackService() { return snapshot }
         // Both builds are Jellyfin's own. Another backend brings its own bound reporter; until it
         // does, its reports are dropped rather than sent through the live session.

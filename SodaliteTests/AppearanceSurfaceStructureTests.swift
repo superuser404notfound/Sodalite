@@ -92,7 +92,8 @@ struct AppearanceSurfaceStructureTests {
         let expectedCounts = [
             "Sodalite/Features/Settings/SettingsView.swift": 2,
             "Sodalite/Features/Support/AppearanceSettingsView.swift": 2,
-            "Sodalite/Features/Settings/ProfileSettingsView.swift": 1,
+            // Add another profile goes through `AddProfileDestination`, counted with the Auth pushes.
+            "Sodalite/Features/Settings/ProfileSettingsView.swift": 0,
             "Sodalite/Features/Settings/Licenses/LicensesView.swift": 1,
             "Sodalite/Features/Support/AccentColorPickerView.swift": 1,
             "Sodalite/Features/Support/BackgroundPickerView.swift": 1,
@@ -115,10 +116,14 @@ struct AppearanceSurfaceStructureTests {
     @Test("backdrop-less Auth pushes clear their destination hosts")
     func authDestinationHosts() throws {
         let expectedCounts = [
-            "Sodalite/Features/Auth/ServerDiscoveryView.swift": 2,
-            "Sodalite/Features/Auth/LaunchProfilePickerView.swift": 1,
+            // A found server (user picker or Plex sign-in), manual entry and the plain Plex sign-in.
+            "Sodalite/Features/Auth/ServerDiscoveryView.swift": 4,
+            // Add another profile goes through `AddProfileDestination` (user picker or Plex sign-in).
+            "Sodalite/Features/Auth/LaunchProfilePickerView.swift": 0,
+            "Sodalite/Features/Auth/ServerSignInRoute.swift": 2,
             // One shared destination modifier, used by all three platform variants (audit ASD-R202).
-            "Sodalite/Features/Auth/ServerAddressEntryView.swift": 1,
+            // It leads to the user picker or, for a Plex answer, the Plex sign-in.
+            "Sodalite/Features/Auth/ServerAddressEntryView.swift": 2,
             "Sodalite/Features/Auth/UserPickerView.swift": 1
         ]
 
@@ -130,6 +135,10 @@ struct AppearanceSurfaceStructureTests {
                     in: source
                 ) == expectedCount
             )
+        }
+        for path in ["Sodalite/Features/Auth/LaunchProfilePickerView.swift",
+                     "Sodalite/Features/Settings/ProfileSettingsView.swift"] {
+            #expect(occurrenceCount(of: "AddProfileDestination(server: server)", in: try sourceFile(path)) == 1)
         }
         let addressEntry = try sourceFile("Sodalite/Features/Auth/ServerAddressEntryView.swift")
         #expect(occurrenceCount(of: ".modifier(TrustAndLoginDestination(", in: addressEntry) == 3)

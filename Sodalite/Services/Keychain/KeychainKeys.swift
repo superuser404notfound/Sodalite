@@ -17,6 +17,21 @@ nonisolated enum KeychainKeys {
         "siloRefreshToken_\(serverID)"
     }
 
+    /// The raw Ed25519 private key this install signs its plex.tv requests with. One per install:
+    /// plex.tv binds it to the install's client identifier. Device-local, never synced.
+    static let plexDeviceKey = "plexDeviceKey"
+
+    /// JSON for one plex.tv account: its token, the token's expiry and the plex.tv tokens of its
+    /// Home users. One item per account, so several accounts can hold profiles on one server.
+    /// Device-local, never synced.
+    static func plexAccount(accountID: String) -> String {
+        "plexAccount_\(accountID)"
+    }
+
+    /// JSON `[String]`: the bare plex.tv ids of every account signed in here, so the refresh and
+    /// Settings can find their `plexAccount(accountID:)` items. Device-local, never synced.
+    static let plexAccountIDs = "plexAccountIDs"
+
     /// A password belongs to one profile, so the key carries the profile. Scoped per server too,
     /// because the same account name can exist on several servers with different passwords.
     static func jellyfinPassword(serverID: String, userID: String) -> String {

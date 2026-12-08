@@ -1,0 +1,22 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "DownloadQueueItem": [
+   {
+    "id": 1,
+    "queueId": 1,
+    "key": "/library/metadata/2",
+    "status": "error",
+    "error": "decisionError",
+    "DecisionResult": {
+     "generalDecisionCode": 2000,
+     "generalDecisionText": "Neither direct play nor conversion is available.",
+     "directPlayDecisionCode": 3000,
+     "directPlayDecisionText": "App cannot direct play this item. No direct play video profile exists for protocol http, with container mkv, and video codec h264.",
+     "transcodeDecisionCode": 4005,
+     "transcodeDecisionText": "Cannot convert this item. No conversion profile found for protocol http."
+    }
+   }
+  ]
+ }
+}

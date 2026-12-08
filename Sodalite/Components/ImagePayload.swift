@@ -183,7 +183,7 @@ enum ImageFetch {
     nonisolated static func load(_ request: URLRequest, attempt: Int = 0) async -> Outcome {
         var request = request
         request.cachePolicy = cachePolicy(forAttempt: attempt, url: request.url)
-        let signed = request.url.flatMap { ImageCacheKey.isSignedArtwork($0) ? $0 : nil }
+        let signed = request.url.flatMap { ImageCacheKey.isKeyedApart($0) ? $0 : nil }
         if let signed, attempt == 0, let cache = session.configuration.urlCache,
            let data = signedCachedData(for: signed, in: cache), ImagePayload.isComplete(data) {
             return .whole(data)
@@ -216,23 +216,39 @@ enum ImageFetch {
     /// leaving the entry behind is what made a second visit to the page read the same half file.
     nonisolated private static func forget(_ request: URLRequest) {
         session.configuration.urlCache?.removeCachedResponse(for: request)
-        if let url = request.url, ImageCacheKey.isSignedArtwork(url) {
+        if let url = request.url, ImageCacheKey.isKeyedApart(url) {
             session.configuration.urlCache?.removeCachedResponse(for: URLRequest(url: ImageCache.key(for: url)))
         }
     }
 
     /// A signed Silo link's bytes, stored under its path (`ImageCache.key`). The signature changes
     /// every 15 minutes or every day while the path names the same bytes, so keyed by the full URL
-    /// every poster came back from Silo after a cold start (mapping doc, section 5).
+    /// every poster came back from Silo after a cold start (mapping doc, section 5). A Plex picture
+    /// is stored the same way without its token, so the token never sits in the disk cache's keys.
     nonisolated static func signedCachedData(for url: URL, in cache: URLCache) -> Data? {
         cache.cachedResponse(for: URLRequest(url: ImageCache.key(for: url)))?.data
     }
 
     /// Moves what URLSession stored under the signed URL to the path key, so the disk holds one copy.
+    /// The stored response names the key too: `Cache.db` keeps the response's own URL beside the
+    /// request's, and a Plex picture's URL carries `X-Plex-Token`.
     nonisolated static func storeSigned(_ data: Data, response: URLResponse, for url: URL, in cache: URLCache) {
         let signedRequest = URLRequest(url: url)
         cache.removeCachedResponse(for: signedRequest)
-        cache.storeCachedResponse(CachedURLResponse(response: response, data: data),
-                                  for: URLRequest(url: ImageCache.key(for: url)))
+        let key = ImageCache.key(for: url)
+        cache.storeCachedResponse(CachedURLResponse(response: keyedResponse(response, url: key), data: data),
+                                  for: URLRequest(url: key))
+    }
+
+    /// `response` with `url` in place of the URL it was fetched from, status and headers kept.
+    nonisolated static func keyedResponse(_ response: URLResponse, url: URL) -> URLResponse {
+        if let http = response as? HTTPURLResponse,
+           let keyed = HTTPURLResponse(url: url, statusCode: http.statusCode, httpVersion: "HTTP/1.1",
+                                       headerFields: http.allHeaderFields as? [String: String]) {
+            return keyed
+        }
+        return URLResponse(url: url, mimeType: response.mimeType,
+                           expectedContentLength: Int(response.expectedContentLength),
+                           textEncodingName: response.textEncodingName)
     }
 }
