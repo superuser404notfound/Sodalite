@@ -34,6 +34,17 @@ private nonisolated struct PlexEndpoint: APIEndpoint {
     var bypassesResponseCache: Bool { true }
 }
 
+/// What fetching a refused server token again from plex.tv came to (`PlexClient.onServerTokenRejected`).
+nonisolated enum PlexTokenRefetch: Sendable, Equatable {
+    /// plex.tv handed out this server token for the profile; it is stored everywhere already.
+    case renewed(String)
+    /// plex.tv lists no token for this server any more, repeats the refused one, or there is no
+    /// plex.tv token to ask with (a PIN user nobody entered here). The refusal stands.
+    case refused
+    /// plex.tv could not be asked. Nothing was learned, so nothing may be removed.
+    case unavailable
+}
+
 /// Sends every request to one Plex Media Server: the client headers, JSON, the server's own token
 /// in `X-Plex-Token` (a header, never the query), and the route gate in front of all of it.
 @MainActor
@@ -47,6 +58,13 @@ final class PlexClient: BackendConnection {
     }
     var routeGate: RouteGate?
     var onAccessTokenSet: ((String) -> Void)?
+    /// A 401 for `token`: the container fetches the profile's server token from plex.tv again
+    /// (spec 3) and stores it everywhere the profile is held. nil leaves a 401 as it came.
+    var onServerTokenRejected: (@MainActor (_ token: String) async -> PlexTokenRefetch)?
+    /// The remembered profile behind a user id, which `PlexSessionAuth.getCurrentUser` answers with.
+    var rememberedProfile: (@MainActor (_ userID: String) -> UserProfile?)?
+    /// One plex.tv round trip per refused token, however many requests hit the 401 at once.
+    private var tokenRefetch: (token: String, task: Task<PlexTokenRefetch, Never>)?
 
     init(httpClient: HTTPClientProtocol = HTTPClient(), deviceID: String = JellyfinClient.getOrCreateDeviceID()) {
         self.httpClient = httpClient
@@ -149,13 +167,32 @@ final class PlexClient: BackendConnection {
         try await perform(request)
     }
 
+    /// A 401 gets the server token fetched again and the request sent once more with it. Only a
+    /// refusal that survives that, or one plex.tv confirms, comes back as `unauthorized`.
     private func perform(_ request: PlexRequest) async throws -> Data {
+        let (data, response, sentToken) = try await sendOnce(request)
+        guard response.statusCode == 401, let sentToken, let onServerTokenRejected else {
+            return try Self.checked(data, response)
+        }
+        switch await refetchedToken(after: sentToken, using: onServerTokenRejected) {
+        case .renewed:
+            let (retryData, retryResponse, _) = try await sendOnce(request)
+            return try Self.checked(retryData, retryResponse)
+        case .refused:
+            throw APIError.unauthorized(message: nil)
+        case .unavailable:
+            throw APIError.serverUnreachable
+        }
+    }
+
+    private func sendOnce(_ request: PlexRequest) async throws -> (Data, HTTPURLResponse, String?) {
         // The token is read after the wait, when the request actually goes out.
         let base = try await admittedBaseURL()
         var headers = PlexClientHeaders.headers(deviceID: deviceID)
         headers["Accept"] = "application/json"
         headers.merge(request.headers) { _, new in new }
-        if let token = verifiedAccessToken { headers["X-Plex-Token"] = token }
+        let token = verifiedAccessToken
+        if let token { headers["X-Plex-Token"] = token }
         let endpoint = PlexEndpoint(
             path: request.path,
             method: request.method,
@@ -163,7 +200,21 @@ final class PlexClient: BackendConnection {
             encodedBody: request.body
         )
         let (data, response) = try await httpClient.requestData(baseURL: base, endpoint: endpoint, headers: headers)
-        return try Self.checked(data, response)
+        return (data, response, token)
+    }
+
+    private func refetchedToken(
+        after rejected: String, using hook: @escaping @MainActor (String) async -> PlexTokenRefetch
+    ) async -> PlexTokenRefetch {
+        // Another request's refetch already brought a new one.
+        if let current = accessToken, current != rejected { return .renewed(current) }
+        if let running = tokenRefetch, running.token == rejected { return await running.task.value }
+        let task = Task { await hook(rejected) }
+        tokenRefetch = (rejected, task)
+        let outcome = await task.value
+        if tokenRefetch?.token == rejected { tokenRefetch = nil }
+        if case .renewed(let fresh) = outcome, accessToken == rejected { accessToken = fresh }
+        return outcome
     }
 
     /// 503 is a server in maintenance (it says when to come back in `Retry-After`) and 429 a rate

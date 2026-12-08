@@ -33,6 +33,7 @@ extension DependencyContainer {
             guard let self, let id = serverID ?? self.activeServer?.id else { return }
             self.siloSessionEnded(serverID: id)
         }
+        if let plex = connection as? PlexClient { wirePlexHooks(plex, serverID: serverID) }
     }
 
     /// A connection on `serverID` renewed the account's tokens. Every place that holds them takes

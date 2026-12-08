@@ -1843,10 +1843,10 @@ final class PlayerViewModel {
 
     private func resolveServerSource(allowingPrefetch: Bool = true) async throws -> (source: OfferedSource, url: URL) {
         var offer: PlaybackOffer
-        // Only a source id the server gave out is pinned: a guessed one that matches no source makes
-        // Jellyfin answer with none.
         // A refusal is read against the route this load opens, never one an earlier load left.
         openedRoute = nil
+        // Only a source id the server gave out is pinned: a guessed one that matches no source makes
+        // Jellyfin answer with none.
         let switchSourceID = pendingMediaSourceID
         let pinnedSourceID = switchSourceID ?? launchPinnedSourceID
         // A transcode carries only the audio PlaybackInfo names, so a track picked on the page goes

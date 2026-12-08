@@ -268,4 +268,22 @@ struct PlexQueryEncodingTests {
         let jellyfin = URL(string: "http://10.77.0.6:8096/Items/1/Images/Primary?tag=abc&X-Plex-Token=x")!
         #expect(ImageCache.key(for: jellyfin) == jellyfin)
     }
+
+    /// `Cache.db` stores the response's URL too, so the stored response names the key, not the
+    /// token-bearing URL the picture came from.
+    @Test func diskCacheStoresNoTokenInTheResponse() throws {
+        let cache = URLCache(memoryCapacity: 1 << 20, diskCapacity: 0, directory: nil)
+        let url = try #require(PlexArtworkResolver.url(
+            for: .url(URL(string: "/library/metadata/2/thumb/17")!, expires: nil),
+            base: URL(string: "http://10.77.0.7:32400")!, token: "secret-token", maxWidth: 300, maxHeight: nil))
+        let response = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                                    headerFields: ["Content-Type": "image/jpeg"]))
+        ImageFetch.storeSigned(Data("poster".utf8), response: response, for: url, in: cache)
+
+        let stored = try #require(cache.cachedResponse(for: URLRequest(url: ImageCache.key(for: url))))
+        #expect(stored.data == Data("poster".utf8))
+        #expect(stored.response.url?.absoluteString.contains("secret-token") == false)
+        #expect((stored.response as? HTTPURLResponse)?.statusCode == 200)
+        #expect((stored.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
+    }
 }

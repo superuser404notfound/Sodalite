@@ -2,7 +2,7 @@ import Foundation
 
 /// A Plex Media Server behind `MediaBackend`: libraries, grids, search, Home's rows, detail pages
 /// artwork, the viewer's writes and direct play with its reports. Sign-in goes through plex.tv
-/// (`PlexAccountClient`), not through `auth`.
+/// (`PlexAccountClient`), not through `auth`; `auth` only checks the session a profile holds.
 @MainActor
 final class PlexBackend: MediaBackend {
     let client: PlexClient
@@ -11,11 +11,12 @@ final class PlexBackend: MediaBackend {
     let items: ItemsBackend
     let playbackService: PlexPlaybackService
     var playback: MediaPlaybackBackend { playbackService }
-    let auth: AuthBackend = PlexAuthStub()
+    let auth: AuthBackend
 
     init(client: PlexClient, serverID: String) {
         self.client = client
         self.serverID = serverID
+        self.auth = PlexSessionAuth(client: client)
         let catalog = PlexCatalog(client: client, serverID: serverID)
         self.library = PlexLibraryService(catalog: catalog)
         let items = PlexItemService(catalog: catalog)
@@ -47,13 +48,38 @@ final class PlexBackend: MediaBackend {
     }
 }
 
-nonisolated struct PlexAuthStub: AuthBackend {
+/// What `AuthBackend` means on a Plex Media Server. Signing in is plex.tv's (`PlexAccountClient`),
+/// and the server keeps no user table a client may read, so only the session check is real: one
+/// small request with the profile's server token, which the server answers or refuses. The profile
+/// itself is the remembered one (`PlexClient.rememberedProfile`), since its name and picture are
+/// plex.tv's.
+@MainActor
+final class PlexSessionAuth: AuthBackend {
+    let client: PlexClient
+
+    init(client: PlexClient) {
+        self.client = client
+    }
+
+    func getCurrentUser(userID: String) async throws -> UserProfile {
+        // A refusal comes back as a 401 after the client fetched the server token again (spec 3).
+        try await client.send(PlexRequest("/library/sections", query: [
+            URLQueryItem(name: "X-Plex-Container-Start", value: "0"),
+            URLQueryItem(name: "X-Plex-Container-Size", value: "0"),
+        ]))
+        guard let profile = client.rememberedProfile?(userID) else {
+            throw APIError.httpError(statusCode: 404, data: nil)
+        }
+        return profile
+    }
+
+    /// plex.tv owns who exists; the picker re-reads the Home on entry. Nothing here is stale.
+    func getAllUserIDs(candidateIDs: [String]) async throws -> [String] { candidateIDs }
+
     func login(username: String, password: String) async throws -> SignedInUser { throw BackendFeatureUnavailable() }
     func initiateQuickConnect() async throws -> QuickConnectCode { throw BackendFeatureUnavailable() }
     func checkQuickConnect(secret: String) async throws -> Bool { throw BackendFeatureUnavailable() }
     func authenticateWithQuickConnect(secret: String) async throws -> SignedInUser { throw BackendFeatureUnavailable() }
     func getPublicUsers() async throws -> [UserProfile] { throw BackendFeatureUnavailable() }
-    func getCurrentUser(userID: String) async throws -> UserProfile { throw BackendFeatureUnavailable() }
-    func getAllUserIDs(candidateIDs: [String]) async throws -> [String] { throw BackendFeatureUnavailable() }
     func revokeCurrentSession() async throws { throw BackendFeatureUnavailable() }
 }

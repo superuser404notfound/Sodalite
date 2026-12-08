@@ -25,8 +25,10 @@ extension DependencyContainer {
     /// - a Home user with PIN on every server, locked and without a token. Entering it asks the PIN
     ///   and checks the server (`unlockPlexProfile`).
     /// Only this account's profiles on these servers are replaced. Ends by raising the who's-watching
-    /// picker of the first owned server, else of the first one.
-    func importPlexAccount(token: PlexAccountToken, servers: [PlexResource], homeUsers: [PlexHomeUser]) async throws {
+    /// picker of `pickerServerID` (the server a discovery row or a typed address named) when the
+    /// import holds it, else of the first owned server, else of the first one.
+    func importPlexAccount(token: PlexAccountToken, servers: [PlexResource], homeUsers: [PlexHomeUser],
+                           pickerServerID: String? = nil) async throws {
         let client = plexAccountClient()
         let previous = plexAccounts.load(token.accountID)
         let profileAccountID = PlexAccountRecord.profileAccountID(token.accountID)
@@ -112,8 +114,9 @@ extension DependencyContainer {
         if endedActiveSession { requestSessionReroute() }
         sessionNote("signed in to plex.tv: \(records.count) server(s), \(people.count) Home user(s).")
 
-        let first = records.first { $0.resource.owned == true } ?? records.first
-        if let first { appState?.pendingProfilePickerServerID = first.server.id }
+        let picked = records.first { $0.server.id == pickerServerID }
+            ?? records.first { $0.resource.owned == true } ?? records.first
+        if let picked { appState?.pendingProfilePickerServerID = picked.server.id }
     }
 
     /// A server record from this import. A record already known (another account's import, or
@@ -136,9 +139,18 @@ extension DependencyContainer {
     /// account's alone. A session this device holds as one of them moves to the new token; one
     /// that names a profile the account no longer has here ends (true when that was the active
     /// session, so the caller reroutes).
+    ///
+    /// Two plex.tv accounts of one Plex Home both list every member. A member another signed-in
+    /// account already holds here stays with that account (R16): its server token is the same
+    /// Plex user's either way, and re-keying it would move it under the later sign-in, whose
+    /// sign-out would then take it from the first.
     private func storePlexProfiles(_ profiles: [RememberedUser], accountID: String, serverID: String) -> Bool {
         let stored = listRememberedUsers(serverID: serverID)
-        let fresh = profiles.map { profile -> RememberedUser in
+        let heldElsewhere = Set(stored.filter { user in
+            guard user.accountID != accountID, let other = PlexAccountRecord.bareAccountID(of: user.accountID) else { return false }
+            return plexAccounts.load(other) != nil
+        }.map(\.id))
+        let fresh = profiles.filter { !heldElsewhere.contains($0.id) }.map { profile -> RememberedUser in
             // A PIN user unlocked here before keeps its token; it still asks every time.
             guard profile.token.isEmpty,
                   let earlier = stored.first(where: { $0.id == profile.id && $0.accountID == accountID }),
@@ -286,6 +298,100 @@ extension DependencyContainer {
         }
     }
 
+    // MARK: - The server's token
+
+    /// What a Plex connection asks the container: the remembered profile `getCurrentUser` answers
+    /// with, and a fresh server token after a 401. `serverID` nil is the live connection, which
+    /// belongs to whichever server is active when it asks.
+    func wirePlexHooks(_ client: PlexClient, serverID: String?) {
+        client.rememberedProfile = { [weak self] userID in
+            guard let self, let id = serverID ?? self.activeServer?.id,
+                  let entry = self.listRememberedUsers(serverID: id).first(where: { $0.id == userID })
+            else { return nil }
+            return UserProfile(id: entry.id, name: entry.name, serverID: id, hasPassword: nil,
+                               avatar: entry.avatar, permissions: nil)
+        }
+        client.onServerTokenRejected = { [weak self] rejected in
+            guard let self, let id = serverID ?? self.activeServer?.id else { return .unavailable }
+            return await self.refetchPlexServerToken(serverID: id, rejected: rejected)
+        }
+    }
+
+    /// The server refused `rejected` (spec 3): plex.tv is asked for the profile's server token again,
+    /// with that profile's own plex.tv token (the account's, or a Home user's stored switch token).
+    /// A new one is stored on the remembered profile, the session slot, the live connection and a
+    /// Combine secondary that held the refused one. A PIN user nobody entered here has no plex.tv
+    /// token to ask with, so the refusal stands and the picker asks the PIN again.
+    func refetchPlexServerToken(serverID: String, rejected: String) async -> PlexTokenRefetch {
+        let remembered = listRememberedUsers(serverID: serverID).filter { PlexAccountRecord.bareAccountID(of: $0.accountID) != nil }
+        let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID))
+        guard let entry = remembered.first(where: { $0.token == rejected }) ?? remembered.first(where: { $0.id == slotUserID }),
+              let bareID = PlexAccountRecord.bareAccountID(of: entry.accountID)
+        else { return .refused }
+        guard let account = await validPlexAccount(bareID) else { return .refused }
+        guard let plexToken = account.plexToken(forProfile: entry.id) else {
+            sessionNote("\(entry.name) was refused on \(serverID.prefix(8)) and has no plex.tv token here; the PIN brings a new one.")
+            return .refused
+        }
+        let resources: [PlexResource]
+        do {
+            resources = try await plexAccountClient().servers(token: plexToken)
+        } catch PlexAccountError.ended {
+            return .refused
+        } catch {
+            sessionNote("\(entry.name) was refused on \(serverID.prefix(8)); plex.tv could not be asked for a new token: \(error)")
+            return .unavailable
+        }
+        guard let resource = resources.first(where: { $0.clientIdentifier == serverID }),
+              let fresh = resource.accessToken, !fresh.isEmpty, fresh != rejected
+        else {
+            sessionNote("plex.tv has no new token for \(entry.name) on \(serverID.prefix(8)); the refusal stands.")
+            return .refused
+        }
+        LogSecrets.register(fresh)
+        storeRenewedPlexToken(fresh, replacing: rejected, profileID: entry.id, serverID: serverID)
+        storeRefreshedPlexConnections(resource.connections.map(PlexConnection.init), serverID: serverID)
+        sessionNote("plex.tv handed out a new server token for \(entry.name) on \(serverID.prefix(8)).")
+        return .renewed(fresh)
+    }
+
+    /// Writes a renewed server token everywhere the profile holds the refused one.
+    private func storeRenewedPlexToken(_ fresh: String, replacing rejected: String, profileID: String, serverID: String) {
+        if let entry = listRememberedUsers(serverID: serverID).first(where: { $0.id == profileID }) {
+            try? storeAccountEntry(entry.withToken(fresh))
+        }
+        let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID))
+        if slotUserID == profileID {
+            try? keychainService.save(fresh, for: KeychainKeys.accessToken(serverID: serverID))
+        }
+        let isActive = activeServer?.id == serverID
+        if isActive, liveConnection.accessToken == rejected {
+            liveConnection.accessToken = fresh
+        }
+        if let secondary = sessionRegistry.secondary(serverID: serverID), secondary.connection.accessToken == rejected {
+            secondary.connection.accessToken = fresh
+            sessionRegistry.adoptRefreshedToken(fresh, serverID: serverID)
+        }
+        if isActive, slotUserID == profileID, let server = activeServer, let url = mirroredSessionURL {
+            rewriteSessionMirror(server: server, resolvedURL: url)
+        }
+    }
+
+    /// A Home user with a PIN whose server token was refused for good: the session ends and the
+    /// profile stays, without a token, so entering it asks the PIN and plex.tv hands out a new one.
+    func endPlexPINSession(_ entry: RememberedUser, serverID: String) {
+        stopSessionScopedMusic()
+        try? storeAccountEntry(entry.withToken(""))
+        try? keychainService.delete(for: KeychainKeys.accessToken(serverID: serverID))
+        try? keychainService.delete(for: KeychainKeys.userID(serverID: serverID))
+        try? keychainService.delete(for: KeychainKeys.activeUserName)
+        try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
+        if activeServer?.id == serverID { liveConnection.accessToken = nil }
+        SharedSessionMirror.clear()
+        FilterCache.shared.evict(identity: CacheIdentity(serverID: serverID, userID: entry.id))
+        ImageCache.shared.clear()
+    }
+
     // MARK: - Refresh
 
     /// The account's record with a token that lives at least another day: a Plex JWT lives seven,
@@ -351,7 +457,9 @@ extension DependencyContainer {
     }
 
     /// Writes new connections onto a stored Plex record. They travel through iCloud like the rest
-    /// of the record, so the record is marked. nil when nothing changed.
+    /// of the record, so the record is marked. The live connection or a Combine secondary on that
+    /// server adopts the record again, so `isLocal` (and with it the remote-play paywall) reads the
+    /// new list. nil when nothing changed.
     @discardableResult
     func storeRefreshedPlexConnections(_ connections: [PlexConnection], serverID: String) -> JellyfinServer? {
         guard !connections.isEmpty,
@@ -361,27 +469,42 @@ extension DependencyContainer {
         else { return nil }
         let updated = storePlexRecord(stored.withPlexConnections(connections))
         cloudSyncMarkServer(serverID)
+        if activeServer?.id == serverID { liveConnection.adopt(updated) }
+        sessionRegistry.secondary(serverID: serverID)?.connection.adopt(updated)
         return updated
     }
 
     /// At most every ten minutes on a foreground (spec 5.3): one `resources` per account, and every
-    /// known Plex record it lists takes the connections plex.tv names now. A changed active record
-    /// gets a new route pass.
+    /// known Plex record it lists takes the connections plex.tv names now. A server only a Home user
+    /// sees (a share to that user alone) is missing from the account's answer, so the stored Home
+    /// users' own tokens are asked for those. A changed active record gets a new route pass.
     func refreshPlexConnectionsIfDue(now: Date = .now) async {
         if let last = lastPlexConnectionRefresh, now.timeIntervalSince(last) < 600 { return }
         lastPlexConnectionRefresh = now
         var activeChanged = false
-        for accountID in plexAccounts.accountIDs {
-            guard let account = await validPlexAccount(accountID, now: now),
-                  let resources = try? await plexAccountClient().servers(token: account.token.token)
-            else { continue }
-            for resource in resources {
+        var answered: Set<String> = []
+        func take(_ resources: [PlexResource]) {
+            for resource in resources where !answered.contains(resource.clientIdentifier) {
+                answered.insert(resource.clientIdentifier)
                 let connections = resource.connections.map(PlexConnection.init)
                 if storeRefreshedPlexConnections(connections, serverID: resource.clientIdentifier) != nil,
                    activeServer?.id == resource.clientIdentifier {
                     activeChanged = true
                 }
             }
+        }
+        var homeTokens: [String] = []
+        for accountID in plexAccounts.accountIDs {
+            guard let account = await validPlexAccount(accountID, now: now) else { continue }
+            if let resources = try? await plexAccountClient().servers(token: account.token.token) {
+                take(resources)
+            }
+            homeTokens += account.members.compactMap { $0.id == account.accountID ? nil : $0.userToken }
+        }
+        let missing = Set(listKnownServers().filter { $0.backend == .plex }.map(\.id)).subtracting(answered)
+        for token in homeTokens where !missing.isSubset(of: answered) {
+            guard let resources = try? await plexAccountClient().servers(token: token) else { continue }
+            take(resources.filter { missing.contains($0.clientIdentifier) })
         }
         if activeChanged { scheduleRouteResolve() }
     }
@@ -397,15 +520,25 @@ extension DependencyContainer {
     /// Removes everything of one plex.tv account on this device, once: every profile on every
     /// server (no tombstone, the account may be signed in elsewhere), the session when it is one of
     /// them, the keychain item, and each server this leaves without a profile (on this device only).
+    /// A Home member another signed-in account of the same Home lists is handed to that account
+    /// instead, token and session kept (R16); the account's own profile always goes.
     /// `refused` says plex.tv ended it, which the picker then tells the viewer.
     func endPlexAccount(_ accountID: String, refused: Bool) {
         let profileAccountID = PlexAccountRecord.profileAccountID(accountID)
         let hadRecord = plexAccounts.load(accountID) != nil
         plexAccounts.remove(accountID)
+        let remaining = plexAccounts.all()
         var reroute = false
         var removed = 0
         for server in listKnownServers() {
-            let mine = listRememberedUsers(serverID: server.id).filter { $0.accountID == profileAccountID }
+            var mine = listRememberedUsers(serverID: server.id).filter { $0.accountID == profileAccountID }
+            for profile in mine where profile.id != accountID {
+                guard let heir = remaining.first(where: { $0.member(profile.id) != nil }) else { continue }
+                var handed = profile
+                handed.accountID = heir.profileAccountID
+                try? storeAccountEntry(handed)
+            }
+            mine = listRememberedUsers(serverID: server.id).filter { $0.accountID == profileAccountID }
             guard !mine.isEmpty else { continue }
             removed += mine.count
             let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))

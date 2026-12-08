@@ -152,6 +152,38 @@ struct PlexDiscoveryTests {
         #expect(info.id == machineID)
     }
 
+    /// A host whose Silo answers after its Plex: answering first must not decide it.
+    private nonisolated final class SlowSiloHost: HTTPClientProtocol, @unchecked Sendable {
+        func requestData(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws -> (Data, HTTPURLResponse) {
+            let fixture: String? = switch endpoint.path {
+            case "/identity": "plex-identity"
+            case "/api/v2/system/info": "system-info"
+            case "/api/v2/system/identity": "system-identity"
+            case "/api/v2/theme/branding": "branding"
+            default: nil
+            }
+            let isSilo = endpoint.path.hasPrefix("/api/v2/")
+            guard let fixture, (endpoint.path == "/identity") == (baseURL.port == 32400), !isSilo || baseURL.port == 8080 else {
+                throw APIError.httpError(statusCode: 404, data: nil)
+            }
+            if isSilo { try await Task.sleep(for: .milliseconds(400)) }
+            let url = baseURL.appending(path: endpoint.path)
+            return (try ServerProbeBackendTests.fixture(fixture), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+
+        func request<T: Decodable>(baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type) async throws -> T {
+            throw APIError.invalidResponse
+        }
+
+        func request(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws {}
+    }
+
+    @Test("a host that answers as Plex and as Silo is a Silo, whichever answers first")
+    func siloWinsOverPlex() async throws {
+        let result = await ServerDiscoveryService(httpClient: SlowSiloHost()).discoverServer(input: "192.168.1.20")
+        #expect(result.backend == .silo)
+    }
+
     @Test("a host that is only Jellyfin stays Jellyfin")
     func jellyfinStillWorks() async throws {
         let service = ServerDiscoveryService(httpClient: try raceStub(plex: false))

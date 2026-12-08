@@ -4,7 +4,7 @@ import SwiftUI
 
 /// "Sign in with Plex": the code for plex.tv/link with a QR to the same page, then the servers the
 /// account can see. Continue imports them with the account's Home users, and AppRouter raises the
-/// who's-watching picker of the first owned server.
+/// who's-watching picker of the preselected server, else of the first owned one.
 ///
 /// `preselectServerID` is the server a discovery row or a typed address named: after the sign-in
 /// it stays selected, and when the account cannot see it the list says so.
@@ -25,8 +25,9 @@ struct PlexSignInView: View {
                         source: dependencies.plexAccountClient(),
                         preselectServerID: preselectServerID,
                         preselectServerName: preselectServerName,
-                        importer: { [dependencies] token, servers, users in
-                            try await dependencies.importPlexAccount(token: token, servers: servers, homeUsers: users)
+                        importer: { [dependencies, preselectServerID] token, servers, users in
+                            try await dependencies.importPlexAccount(token: token, servers: servers, homeUsers: users,
+                                                                     pickerServerID: preselectServerID)
                         })
                 }
                 await viewModel?.start()

@@ -485,6 +485,8 @@ nonisolated final class PlexContractStub: ContractServer, @unchecked Sendable {
     func backend() -> any MediaBackend {
         let client = PlexClient(httpClient: HTTPClient(session: ContractWireProtocol.session()), deviceID: "contract-device")
         client.baseURL = URL(string: "https://\(Self.host)")!
+        client.rememberedProfile = { UserProfile(id: $0, name: "Contract", serverID: Self.serverID,
+                                                 hasPassword: nil, avatar: nil, permissions: nil) }
         return PlexBackend(client: client, serverID: Self.serverID)
     }
 

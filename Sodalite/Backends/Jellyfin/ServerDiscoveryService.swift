@@ -43,16 +43,17 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
         self.httpClient = httpClient
     }
 
-    /// Silo and Plex first, then Jellyfin, for every candidate address.
+    /// Silo first, then Plex, then Jellyfin, for every candidate address.
     ///
     /// All three races start together, so a Jellyfin host pays nothing for the other questions. A
     /// Silo that answers wins even where Jellyfin answered too, because a Silo host also runs a
     /// Jellyfin compat listener (8096 next to the native 8080, measured on the local server) that
     /// would otherwise turn it into a Jellyfin record. A Plex that answers `/identity` beats
     /// Jellyfin the same way (a box can run both, and the user typed the Plex port or a proxy in
-    /// front of it). Once Jellyfin has its answer, the other races get `priorityGrace` more and no
-    /// longer: a port nobody listens on behind a router that drops the SYN must not hold a
-    /// Jellyfin sign-in for the ten second candidate cap.
+    /// front of it), and loses to a Silo on the same host whichever answers first. A lower rank that
+    /// has its answer gives the higher races `priorityGrace` more and no longer: a port nobody
+    /// listens on behind a router that drops the SYN must not hold a sign-in for the ten second
+    /// candidate cap.
     func discoverServer(input: String) async -> ServerDiscoveryResult {
         enum Leg: Sendable {
             case silo(Result<DiscoveredSilo, APIError>)
@@ -66,8 +67,17 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             group.addTask { .jellyfin(await self.discoverJellyfin(input: input)) }
             var silo: Result<DiscoveredSilo, APIError>?
             var plex: Result<DiscoveredPlex, APIError>?
+            var plexFound: DiscoveredPlex?
             var jellyfin: ServerDiscoveryResult?
             var graceRunning = false
+            func startGrace() {
+                guard !graceRunning else { return }
+                graceRunning = true
+                group.addTask {
+                    try? await Task.sleep(for: DiscoveryProbeRace.priorityGrace)
+                    return .graceExpired
+                }
+            }
             while let leg = await group.next() {
                 switch leg {
                 case .silo(.success(let found)):
@@ -75,21 +85,29 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
                     return Self.result(for: found)
                 case .silo(let failure):
                     silo = failure
+                    if let plexFound {
+                        group.cancelAll()
+                        return Self.result(for: plexFound)
+                    }
                 case .plex(.success(let found)):
-                    group.cancelAll()
-                    return Self.result(for: found)
+                    plex = .success(found)
+                    // Silo outranks Plex: a host running both must not turn on which answered first.
+                    if silo != nil {
+                        group.cancelAll()
+                        return Self.result(for: found)
+                    }
+                    plexFound = found
+                    startGrace()
                 case .plex(let failure):
                     plex = failure
                 case .jellyfin(let result):
                     jellyfin = result
-                    if case .success = result, !graceRunning, silo == nil || plex == nil {
-                        graceRunning = true
-                        group.addTask {
-                            try? await Task.sleep(for: DiscoveryProbeRace.priorityGrace)
-                            return .graceExpired
-                        }
-                    }
+                    if case .success = result, silo == nil || plex == nil { startGrace() }
                 case .graceExpired:
+                    if let plexFound {
+                        group.cancelAll()
+                        return Self.result(for: plexFound)
+                    }
                     if let jellyfin {
                         group.cancelAll()
                         return jellyfin

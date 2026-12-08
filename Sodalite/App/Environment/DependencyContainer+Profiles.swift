@@ -73,6 +73,15 @@ extension DependencyContainer {
                 return .unreachable(APIError.serverUnreachable)
             }
             guard isActiveProfile(profile) else { return superseded }
+            // On Plex the client already asked plex.tv for a new server token before this 401
+            // came back. A Home user with a PIN keeps its card: the PIN brings a token again.
+            if server.backend == .plex,
+               let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
+               entry.asksServerPIN {
+                sessionNote("\(server.name) refused the saved sign-in for \(entry.name); its Plex PIN is asked again.")
+                endPlexPINSession(entry, serverID: server.id)
+                return .rejected(profileName: nil)
+            }
             if let recovered = await reauthenticateWithStoredPassword(server: server, userID: userID) {
                 sessionNote("token for \(recovered.name) on \(server.name) was refused, the stored password minted a fresh one.")
                 return .valid(recovered)

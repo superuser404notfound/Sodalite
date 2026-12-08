@@ -216,6 +216,19 @@ struct PlexAccountStoreTests {
         #expect(container.listKnownServers().first { $0.id == D.serverTwo }?.sharedBy == "Anna")
     }
 
+    /// Opened from a discovery row or a typed address: the picker comes up on that server, even
+    /// when the account owns another one.
+    @Test func importRaisesThePickerOfThePreselectedServer() async throws {
+        let container = makeContainer(Self.plexTV())
+        let appState = AppState()
+        container.appState = appState
+        let servers = [D.resource(id: D.serverOne, name: "Mine", owned: true, token: "s1"),
+                       D.resource(id: D.serverTwo, name: "Shared", owned: false, sourceTitle: "Anna", token: "s2")]
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: servers, homeUsers: [],
+                                              pickerServerID: D.serverTwo)
+        #expect(appState.pendingProfilePickerServerID == D.serverTwo)
+    }
+
     @Test func unreachableServerIsSkipped() async throws {
         let container = makeContainer(Self.plexTV())
         let servers = [D.resource(id: D.serverOne, name: "One", token: "s1"),
@@ -240,6 +253,51 @@ struct PlexAccountStoreTests {
         #expect(container.plexAccounts.load(D.accountA) == nil)
         #expect(container.plexAccounts.accountIDs == [D.accountB])
         #expect(container.listForgottenUsers(serverID: D.serverOne).isEmpty)
+    }
+
+    /// A and B are both in one Plex Home, and both list every member. B signing in after A leaves
+    /// A's profiles with A (R16), and signing B out again takes only B's own profile.
+    @Test func secondAccountOfOneHomeLeavesTheFirstAccountsProfiles() async throws {
+        let container = makeContainer(Self.plexTV())
+        try await importOneHome(container)
+
+        let held = profiles(container, D.serverOne)
+        #expect(held["sodaliteplexa"]?.accountID == "plex:\(D.accountA)")
+        #expect(held["Guest"]?.accountID == "plex:\(D.accountA)")
+        #expect(held["Kids"]?.accountID == "plex:\(D.accountA)")
+        #expect(held["sodaliteplexb"]?.accountID == "plex:\(D.accountB)")
+        #expect(held["Guest"]?.token == "srv1-guest")
+
+        container.signOutPlexAccount(D.accountB)
+
+        let left = profiles(container, D.serverOne)
+        #expect(Set(left.keys) == ["sodaliteplexa", "Guest", "Kids"])
+        #expect(left.values.allSatisfy { $0.accountID == "plex:\(D.accountA)" })
+    }
+
+    /// Signing A out of that Home: A's own profile goes, the members B's Home lists move to B with
+    /// their tokens.
+    @Test func signingOutTheFirstAccountHandsSharedMembersOn() async throws {
+        let container = makeContainer(Self.plexTV())
+        try await importOneHome(container)
+
+        container.signOutPlexAccount(D.accountA)
+
+        let left = profiles(container, D.serverOne)
+        #expect(Set(left.keys) == ["sodaliteplexb", "Guest", "Kids"])
+        #expect(left.values.allSatisfy { $0.accountID == "plex:\(D.accountB)" })
+        #expect(left["Guest"]?.token == "srv1-guest")
+        #expect(left["Kids"]?.asksServerPIN == true)
+        #expect(container.listKnownServers().map(\.id) == [D.serverOne])
+    }
+
+    private func importOneHome(_ container: DependencyContainer) async throws {
+        let one = [D.resource(id: D.serverOne, name: "One", token: "srv1-a")]
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: one, homeUsers: homeOfA)
+        let homeOfB = homeOfA + [D.homeUser(id: D.accountB, uuid: "b-uuid", title: "sodaliteplexb")]
+        try await container.importPlexAccount(token: D.token(D.accountB),
+                                              servers: [D.resource(id: D.serverOne, name: "One", token: "srv1-b")],
+                                              homeUsers: homeOfB)
     }
 
     @Test func refusedRefreshEndsOnlyThatAccount() async throws {
@@ -310,6 +368,40 @@ struct PlexAccountStoreTests {
         // Guest's own plex.tv token, never a server token.
         #expect(stub.sent.last?.route == "GET resources")
         #expect(stub.sent.last?.token == "plextv-guest")
+    }
+
+    /// A server only a Home user sees is missing from the account's own `resources`, so the stored
+    /// Home user's token is asked for it (final review M7).
+    @Test func connectionRefreshAsksHomeUsersForServersTheAccountDoesNotList() async throws {
+        let stub = Self.plexTV(kidsSeesServerTwo: true)
+        let container = makeContainer(stub)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let two = try #require(container.listKnownServers().first { $0.id == D.serverTwo })
+        #expect(await container.unlockPlexProfile("910148789", server: two, pin: "4321") == .unlocked)
+        _ = container.storePlexRecord(two.withPlexConnections([]))
+
+        await container.refreshPlexConnectionsIfDue()
+
+        #expect(container.listKnownServers().first { $0.id == D.serverTwo }?.plexConnections?.isEmpty == false)
+        #expect(stub.sent.contains { $0.route == "GET resources" && $0.token == "plextv-kids" })
+    }
+
+    /// New connections reach the live connection too, so `isLocal` reads the list plex.tv names now
+    /// (final review M1).
+    @Test func refreshedConnectionsReachTheLiveConnection() async throws {
+        let keychain = InMemoryKeychain()
+        let container = makeContainer(Self.plexTV(), keychain: keychain)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        let one = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        try keychain.save(D.serverOne, for: KeychainKeys.activeServerID)
+        container.pointLive(at: one, url: one.internalURL, token: "srv1-a")
+        let moved = [PlexConnection(uri: URL(string: "https://10-20-20-220.abc.plex.direct:32400")!,
+                                    isLocal: true, isRelay: false, isIPv6: false)]
+
+        #expect(container.storeRefreshedPlexConnections(moved, serverID: D.serverOne) != nil)
+
+        let live = try #require(container.liveConnection as? PlexClient)
+        #expect(live.connections == moved)
     }
 
     // MARK: Fix round 1

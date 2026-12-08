@@ -61,8 +61,9 @@ enum BackendContract {
                 backend.connection.accessToken = signedIn.accessToken
             }
             userID = signedIn.user.id
-            #expect(try await backend.auth.getCurrentUser(userID: userID).id == userID)
         }
+        // The session check a server switch makes: Plex answers it too, with its remembered profile.
+        #expect(try await backend.auth.getCurrentUser(userID: userID).id == userID)
         let ownsSession = target.signIn == nil
         let hasFavorites = backend.capabilities.favorites
 
@@ -355,6 +356,8 @@ extension BackendContractLiveTests {
             makeBackend: {
                 let client = PlexClient(deviceID: "sodalite-contract-" + UUID().uuidString)
                 client.baseURL = url
+                client.rememberedProfile = { UserProfile(id: $0, name: "sodaliteplexa", serverID: "c5b5b46d3741cb6dfd0e5aafcbbd95003b2fac6b",
+                                                         hasPassword: nil, avatar: nil, permissions: nil) }
                 return PlexBackend(client: client, serverID: "c5b5b46d3741cb6dfd0e5aafcbbd95003b2fac6b")
             },
             user: "", password: "", pageSize: 1,

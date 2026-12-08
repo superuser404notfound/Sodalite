@@ -230,10 +230,25 @@ enum ImageFetch {
     }
 
     /// Moves what URLSession stored under the signed URL to the path key, so the disk holds one copy.
+    /// The stored response names the key too: `Cache.db` keeps the response's own URL beside the
+    /// request's, and a Plex picture's URL carries `X-Plex-Token`.
     nonisolated static func storeSigned(_ data: Data, response: URLResponse, for url: URL, in cache: URLCache) {
         let signedRequest = URLRequest(url: url)
         cache.removeCachedResponse(for: signedRequest)
-        cache.storeCachedResponse(CachedURLResponse(response: response, data: data),
-                                  for: URLRequest(url: ImageCache.key(for: url)))
+        let key = ImageCache.key(for: url)
+        cache.storeCachedResponse(CachedURLResponse(response: keyedResponse(response, url: key), data: data),
+                                  for: URLRequest(url: key))
+    }
+
+    /// `response` with `url` in place of the URL it was fetched from, status and headers kept.
+    nonisolated static func keyedResponse(_ response: URLResponse, url: URL) -> URLResponse {
+        if let http = response as? HTTPURLResponse,
+           let keyed = HTTPURLResponse(url: url, statusCode: http.statusCode, httpVersion: "HTTP/1.1",
+                                       headerFields: http.allHeaderFields as? [String: String]) {
+            return keyed
+        }
+        return URLResponse(url: url, mimeType: response.mimeType,
+                           expectedContentLength: Int(response.expectedContentLength),
+                           textEncodingName: response.textEncodingName)
     }
 }
