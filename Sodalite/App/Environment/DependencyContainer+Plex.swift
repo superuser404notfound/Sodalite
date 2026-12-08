@@ -321,6 +321,22 @@ extension DependencyContainer {
             guard let self, let client else { return .superseded }
             return await self.plexServerTokenRejected(rejected, by: client, serverID: serverID)
         }
+        client.isRenewal = { [weak self] older, newer in
+            self?.isPlexTokenRenewal(of: older, to: newer, serverID: serverID) ?? false
+        }
+    }
+
+    /// Whether `newer` follows `older` through the renewal ledger of `serverID`, one or more
+    /// refetches on. A renewal stays with the profile it was asked for, so this is the same profile.
+    func isPlexTokenRenewal(of older: String, to newer: String, serverID: String) -> Bool {
+        guard let renewals = plexTokenRenewals[serverID] else { return false }
+        var token = older
+        var seen: Set<String> = [older]
+        while let next = renewals[token], seen.insert(next).inserted {
+            if next == newer { return true }
+            token = next
+        }
+        return false
     }
 
     /// `client` on `serverID` was refused `rejected`. Renewals live here, not in the clients: one

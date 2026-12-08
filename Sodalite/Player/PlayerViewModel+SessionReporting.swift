@@ -192,8 +192,8 @@ extension PlayerViewModel {
     }
 
     /// Stops the player and hands the host its notice to close with.
-    func leavePlayback(notice: String) {
-        LogTap.shared.note("[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
+    func leavePlayback(notice: String, log: String? = nil) {
+        LogTap.shared.note(log ?? "[Session] the server ended the session at \(String(format: "%.1f", playbackTime))s, leaving")
         serverEndedNotice = notice
         stopPlayback()
         onServerEndedPlayback?(notice)

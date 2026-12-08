@@ -54,8 +54,12 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// The detail read alone (with its streams, chapters and markers).
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
         let detail = try await detail(request.itemID)
-        var sources = PlexMediaMapping.sources(detail, capabilities: engineCapabilities(),
-                                               requestedAudio: request.audioTrack)
+        // What the engine decodes, at the rung the request was asked at.
+        var capabilities = engineCapabilities()
+        if let asked = request.capabilities?.maxStreamingBitrate {
+            capabilities.maxStreamingBitrate = min(capabilities.maxStreamingBitrate, asked)
+        }
+        var sources = PlexMediaMapping.sources(detail, capabilities: capabilities, requestedAudio: request.audioTrack)
         if let pinned = request.versionID {
             sources = sources.filter { $0.id == pinned }
         }
@@ -112,14 +116,16 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         } catch APIError.serverUnreachable {
             throw RouteOpenError.noRoute
         }
-        guard let token = openToken else { throw RouteOpenError.noRoute }
-        guard client.verifiedAccessToken == token else { throw CancellationError() }
+        guard let openToken else { throw RouteOpenError.noRoute }
+        // A renewal of the same profile (a 401 refetch while this waited) carries on under the new
+        // token; any other token is another profile, and the open is stale.
+        guard var token = client.currentToken(sameProfileAs: openToken) else { throw CancellationError() }
 
         var choice = PlexTranscode.StreamChoice(source: source, options: options)
         if let partID = source.recipe[plex: .partID], choice.audioStreamID != nil || choice.subtitleStreamID != nil {
             do {
-                try await persistStreamChoice(partID: partID, audioStreamID: choice.audioStreamID,
-                                              subtitleStreamID: choice.subtitleStreamID, token: token)
+                token = try await persistStreamChoice(partID: partID, audioStreamID: choice.audioStreamID,
+                                                      subtitleStreamID: choice.subtitleStreamID, profileToken: token)
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
@@ -128,7 +134,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
                 LogTap.shared.note("[Plex] stream choice not stored: \(error.localizedDescription)")
                 if choice.subtitles == .burn { choice.subtitles = .none }
             }
-            guard client.verifiedAccessToken == token else { throw CancellationError() }
+            guard let renewed = client.currentToken(sameProfileAs: token) else { throw CancellationError() }
+            token = renewed
         }
 
         let session = UUID().uuidString.lowercased()
@@ -146,7 +153,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
 
         let decision: PlexDecisionDTO
         do {
-            decision = try await client.send(PlexTranscode.decisionRequest(query: query), as: PlexDecisionDTO.self)
+            decision = try await client.send(PlexTranscode.decisionRequest(query: query), as: PlexDecisionDTO.self,
+                                             profileToken: token)
         } catch APIError.httpError(let status, let data) {
             if let notice = notice(forRefusal: status, of: PlaybackRoute(url: base, method: .transcode)) {
                 throw RouteOpenError.refused(message: notice)
@@ -158,9 +166,10 @@ final class PlexPlaybackService: MediaPlaybackBackend {
             throw RouteOpenError.refused(message: refusal)
         }
         // The decision's own 401 may have renewed the token in place, so the session runs under the
-        // one the client holds now, as the playlist URL does.
-        guard let current = client.verifiedAccessToken,
-              let url = fileURL(path: PlexTranscode.startPath, query: query) else { throw RouteOpenError.noRoute }
+        // one the client holds now, as the playlist URL does. A switch to another profile while the
+        // decision was out leaves this open stale: its reports must not land in that profile.
+        guard let current = client.currentToken(sameProfileAs: token) else { throw CancellationError() }
+        guard let url = fileURL(path: PlexTranscode.startPath, query: query) else { throw RouteOpenError.noRoute }
         ledger.open(PlexPlaybackLedger.Session(
             id: session, itemID: itemID, partKey: partKey,
             durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: current, isTranscode: true))
@@ -187,6 +196,25 @@ final class PlexPlaybackService: MediaPlaybackBackend {
             try await client.reportSnapshot(token: token).send(request)
         } else {
             try await client.send(request)
+        }
+    }
+
+    /// The same write pinned to one profile. The pinned client asks for no refetch, so a 401 because
+    /// that profile's token was renewed meanwhile goes out once more with the renewal. Answers the
+    /// token the write went out under.
+    private func persistStreamChoice(partID: String, audioStreamID: Int?, subtitleStreamID: Int?,
+                                     profileToken token: String) async throws -> String {
+        do {
+            try await persistStreamChoice(partID: partID, audioStreamID: audioStreamID,
+                                          subtitleStreamID: subtitleStreamID, token: token)
+            return token
+        } catch APIError.unauthorized {
+            guard let renewed = client.currentToken(sameProfileAs: token), renewed != token else {
+                throw APIError.unauthorized(message: nil)
+            }
+            try await persistStreamChoice(partID: partID, audioStreamID: audioStreamID,
+                                          subtitleStreamID: subtitleStreamID, token: renewed)
+            return renewed
         }
     }
 
@@ -265,8 +293,7 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         guard tileIndex >= 0, let known = previews[itemID], !known.isEmpty else { return nil }
         let playing = ledger.newest(itemID: itemID)?.partKey
         let preview = known.first { $0.partKey == playing } ?? known[0]
-        let step = Int(preview.interval.components.seconds * 1000
-                       + preview.interval.components.attoseconds / 1_000_000_000_000_000)
+        let step = PlexMediaMapping.milliseconds(preview.interval)
         return fileURL(path: "/library/parts/\(preview.partID)/indexes/sd/\(tileIndex * step)", query: [])
     }
 
@@ -300,13 +327,16 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         guard let request = PlexSubtitleSearch.downloadRequest(itemID: itemID, payload: candidate.downloadPayload) else {
             throw BackendFeatureUnavailable()
         }
-        let known = recentDetail(itemID).map(PlexSubtitleSearch.subtitleStreamIDs(in:))
-        let language = candidate.downloadPayload["language"].flatMap(PlexMapping.nonEmpty)
+        // The streams before the download, read now when the cached detail aged out: only a stream
+        // not in it is the new one. A guess by language could take an older one while the server
+        // is still attaching the file.
+        let before = if let kept = recentDetail(itemID) { kept } else { try await detail(itemID) }
+        let known = PlexSubtitleSearch.subtitleStreamIDs(in: before)
         try await client.send(request)
         for attempt in 0..<2 {
             if attempt > 0 { try await Task.sleep(for: subtitleRecheck) }
             let fresh = try await detail(itemID)
-            if let track = PlexSubtitleSearch.newTrack(in: fresh, versionID: versionID, knownStreamIDs: known, language: language) {
+            if let track = PlexSubtitleSearch.newTrack(in: fresh, versionID: versionID, knownStreamIDs: known) {
                 return track
             }
         }

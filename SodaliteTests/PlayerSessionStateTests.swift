@@ -81,6 +81,7 @@ struct PlayerSessionStateTests {
         vm.lostRecoveriesThisItem = 1
         vm.lostRecoveriesThisLaunch = 2
         vm.burnedSubtitleIndex = 3
+        vm.burnReopenAfterLoad = true
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
 
@@ -125,6 +126,7 @@ struct PlayerSessionStateTests {
         #expect(vm.lostRecoveriesThisItem == 0)
         #expect(vm.lostRecoveriesThisLaunch == 2, "the launch's budget outlives an item switch")
         #expect(vm.burnedSubtitleIndex == nil, "the next item's stream burns nothing")
+        #expect(!vm.burnReopenAfterLoad)
     }
 
     /// PCORE-203: the engine drops the secondary line on every load; the view model must too.
@@ -138,10 +140,12 @@ struct PlayerSessionStateTests {
         vm.pictureAreaTask = Task {}
         vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
         vm.burnedSubtitleIndex = 3
+        vm.burnReopenAfterLoad = true
         _ = vm.playbackSession
         #expect(vm.currentPlaybackSession != nil)
         vm.resetSessionState(.sameItemReload)
         #expect(vm.burnedSubtitleIndex == 3, "the reload asks the server to burn it again")
+        #expect(!vm.burnReopenAfterLoad, "the replaced load's reopen is not this one's")
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.streamTimeline == nil, "the next route brings its own")
         #expect(vm.pictureAreaTask == nil)

@@ -70,6 +70,9 @@ final class PlexClient: BackendConnection {
     var onServerTokenRejected: (@MainActor (_ token: String) async -> PlexTokenRefetch)?
     /// The remembered profile behind a user id, which `PlexSessionAuth.getCurrentUser` answers with.
     var rememberedProfile: (@MainActor (_ userID: String) -> UserProfile?)?
+    /// Whether `newer` is a renewal of `older` (the same profile, one or more 401 refetches later),
+    /// from the container's renewal ledger. nil counts nothing as a renewal.
+    var isRenewal: (@MainActor (_ older: String, _ newer: String) -> Bool)?
 
     init(httpClient: HTTPClientProtocol = HTTPClient(), deviceID: String = JellyfinClient.getOrCreateDeviceID()) {
         self.httpClient = httpClient
@@ -150,10 +153,25 @@ final class PlexClient: BackendConnection {
         return snapshot
     }
 
+    /// The token this client holds now when it still stands for the profile `token` was read for:
+    /// `token` itself or its renewal. nil after a switch to another profile or server, or before
+    /// the address proved itself.
+    func currentToken(sameProfileAs token: String) -> String? {
+        guard let current = verifiedAccessToken else { return nil }
+        if current == token { return current }
+        return isRenewal?(token, current) == true ? current : nil
+    }
+
     // MARK: Sending
 
     func send<T: Decodable & Sendable>(_ request: PlexRequest, as type: T.Type) async throws -> T {
-        let data = try await perform(request)
+        try await send(request, as: type, profileToken: nil)
+    }
+
+    /// `profileToken` set: the request goes out only under that profile's token or its renewal, and
+    /// ends as cancelled when the client was pointed at another profile meanwhile.
+    func send<T: Decodable & Sendable>(_ request: PlexRequest, as type: T.Type, profileToken: String?) async throws -> T {
+        let data = try await perform(request, profileToken: profileToken)
         do {
             let container: PlexContainer<T> = try await HTTPClient.decodeValue(from: data, using: Self.decoder)
             return container.mediaContainer
@@ -174,8 +192,8 @@ final class PlexClient: BackendConnection {
 
     /// A 401 gets the server token fetched again and the request sent once more with it. Only a
     /// refusal that survives that, or one plex.tv confirms, comes back as `unauthorized`.
-    private func perform(_ request: PlexRequest) async throws -> Data {
-        let (data, response, sentToken) = try await sendOnce(request)
+    private func perform(_ request: PlexRequest, profileToken: String? = nil) async throws -> Data {
+        let (data, response, sentToken) = try await sendOnce(request, profileToken: profileToken)
         guard response.statusCode == 401, let sentToken, let onServerTokenRejected else {
             return try Self.checked(data, response)
         }
@@ -195,7 +213,8 @@ final class PlexClient: BackendConnection {
     }
 
     /// `onlyWith` set: the request goes out with that token or not at all (a retry after a refetch).
-    private func sendOnce(_ request: PlexRequest, onlyWith required: String? = nil) async throws -> (Data, HTTPURLResponse, String?) {
+    private func sendOnce(_ request: PlexRequest, onlyWith required: String? = nil,
+                          profileToken: String? = nil) async throws -> (Data, HTTPURLResponse, String?) {
         // The token is read after the wait, when the request actually goes out.
         let base = try await admittedBaseURL()
         var headers = PlexClientHeaders.headers(deviceID: deviceID)
@@ -203,6 +222,7 @@ final class PlexClient: BackendConnection {
         headers.merge(request.headers) { _, new in new }
         let token = verifiedAccessToken
         if let required, token != required { throw CancellationError() }
+        if let profileToken, currentToken(sameProfileAs: profileToken) == nil { throw CancellationError() }
         if let token { headers["X-Plex-Token"] = token }
         let endpoint = PlexEndpoint(
             path: request.path,

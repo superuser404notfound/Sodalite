@@ -126,6 +126,55 @@ struct PlexSubtitleSearchTests {
         #expect(stub.sent.filter { $0.route == "GET /library/metadata/1" }.count == 3, "the offer, then two looks")
     }
 
+    /// The movie with extra external subtitles (id, language) on its part.
+    private nonisolated static func movie(withExternal extra: [(Int, String)]) -> Data {
+        guard let data = try? ServerProbeBackendTests.fixture("plex-movie-detail"),
+              var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var container = root["MediaContainer"] as? [String: Any],
+              var metadata = container["Metadata"] as? [[String: Any]],
+              var media = metadata[0]["Media"] as? [[String: Any]],
+              var parts = media[0]["Part"] as? [[String: Any]],
+              var streams = parts[0]["Stream"] as? [[String: Any]] else { return Data() }
+        for (id, language) in extra {
+            streams.append(["id": id, "streamType": 3, "codec": "srt", "key": "/library/streams/\(id)",
+                            "languageCode": language])
+        }
+        parts[0]["Stream"] = streams
+        media[0]["Part"] = parts
+        metadata[0]["Media"] = media
+        container["Metadata"] = metadata
+        root["MediaContainer"] = container
+        return (try? JSONSerialization.data(withJSONObject: root)) ?? Data()
+    }
+
+    /// No detail cached (the offer is older than the cache): the download reads it first, so an
+    /// older subtitle in the same language is never taken for the new one while the server is
+    /// still attaching it.
+    @Test func downloadWithoutACachedDetailReadsItFirst() async throws {
+        let putDone = Box()
+        let stub = PlexTVStub { sent in
+            switch (sent.method, sent.path) {
+            case ("GET", "/library/metadata/1"):
+                let after = putDone.isSet ? putDone.countRead() : -1
+                return PlexTVStub.Answer(body: Self.movie(withExternal: after >= 1 ? [(40, "eng"), (53, "eng")] : [(40, "eng")]))
+            case ("GET", "/library/metadata/1/subtitles"): return Self.fixture("plex-subtitle-search")
+            case ("PUT", "/library/metadata/1/subtitles"):
+                putDone.set()
+                return PlexTVStub.Answer(body: Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+            default: return PlexTVStub.Answer(body: Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+            }
+        }
+        let service = service(stub)
+        let found = try await service.searchRemoteSubtitles(itemID: "1", versionID: "1", language: "eng")
+        let before = stub.sent.count
+        let track = try await service.downloadRemoteSubtitle(itemID: "1", versionID: "1", candidate: try #require(found.first))
+        #expect(track?.index == PlexExternalSubtitleIndex.base + 53, "the new stream, not the older English one")
+        #expect(Array(stub.sent.dropFirst(before)).map(\.route) == [
+            "GET /library/metadata/1", "PUT /library/metadata/1/subtitles",
+            "GET /library/metadata/1", "GET /library/metadata/1",
+        ])
+    }
+
     @Test func downloadNeedsNewSession() {
         #expect(service(PlexTVStub(Self.answers { _ in "plex-movie-detail" })).subtitleDownloadNeedsNewSession)
     }

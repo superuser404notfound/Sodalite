@@ -1006,6 +1006,9 @@ final class PlayerViewModel {
     /// under a transcode or a server-written playlist. Every same-item reload asks for it again; a
     /// route that is neither, an item switch, or the viewer turning it off drops it.
     @ObservationIgnored var burnedSubtitleIndex: Int?
+    /// An automatic pick during the load asked for a burn; the load reopens with it once its tracks
+    /// resolved (`reopenForAutomaticBurnIfPending`).
+    @ObservationIgnored var burnReopenAfterLoad = false
     /// The newest session a route open started (Silo opens one per load), until a close takes it
     /// over. A reload that opens the next one releases this one, and so does a teardown that came
     /// while it was opening. nil on Jellyfin, whose routes open no session.
@@ -1454,6 +1457,7 @@ final class PlayerViewModel {
         // A launch cancelled before it ran (stop, remove or zap in the same turn) must not undo that stop.
         guard !Task.isCancelled else { return }
         sessionGeneration += 1
+        let loadGeneration = sessionGeneration
         isTearingDown = false
         didStopPlayback = false
         // Music holds the same engine; it is told before the load, not left to infer it from a backend
@@ -1762,6 +1766,7 @@ final class PlayerViewModel {
                 resolveInitialTracks(audioLanguage: heardAudioLanguage)
             }
             applyForcedSubtitleFallback()
+            if reopenForAutomaticBurnIfPending() { return }
 
             hostLoadActive = false
             isPlaying = true
@@ -1796,6 +1801,9 @@ final class PlayerViewModel {
             // here would clobber it. Still release any tuner THIS load opened.
             releaseLiveTunerIfNeeded()
         } catch RouteOpenError.refused(let message) {
+            // A refusal for a load the viewer already left, or one a newer load or an item switch
+            // replaced, belongs to nobody: closing now would end the session that replaced it.
+            guard !Task.isCancelled, !isTearingDown, loadGeneration == sessionGeneration else { return }
             // The server will not deliver this source (Plex's decision answered an error code). No
             // retry or replaced-item lookup changes that, so the player closes with its words.
             recoversLostSession = false
@@ -1804,7 +1812,8 @@ final class PlayerViewModel {
             let trimmed = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             leavePlayback(notice: trimmed.isEmpty
                 ? String(localized: "player.error.generic.title", defaultValue: "Couldn't start playback")
-                : trimmed)
+                : trimmed,
+                log: "[Session] the server refused to deliver the stream, leaving")
         } catch {
             // The one new attempt after the server lost the session could not open: leave, as for an end.
             if recoversLostSession, !isLiveSession {
@@ -3587,7 +3596,7 @@ final class PlayerViewModel {
     /// in the first place: rule 2 fires on foreign audio, which an untagged track cannot establish,
     /// and switching subtitles on for a viewer who configured nothing would be an answer to a
     /// question nobody asked.
-    private func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
+    func applyPreferredSubtitle(forAudioLanguage audioLanguage: String?) {
         if let explicit = preferences.preferredSubtitleLanguage {
             let preferredMatch = bestSubtitleMatch(forLanguage: explicit)
             LogTap.shared.note(SubtitleAutoPickLog.ruleLine(.preferredLanguage(explicit, picked: preferredMatch)))
@@ -3643,7 +3652,7 @@ final class PlayerViewModel {
     /// live path keeps calling `applyPreferredSubtitle` directly.
     /// The viewer's picks from before a same-item reload. The audio track already came back through
     /// the reload's AudioStreamIndex.
-    private func applySessionCarry(_ carry: SessionCarry) {
+    func applySessionCarry(_ carry: SessionCarry) {
         selectSubtitleTrack(id: carriedSubtitleIndex(carry.subtitleStreamIndex))
         if let secondary = carriedSubtitleIndex(carry.secondarySubtitleStreamIndex) {
             selectSecondarySubtitleTrack(id: secondary)
@@ -3680,7 +3689,7 @@ final class PlayerViewModel {
     /// when it was transcoded, so a local session reads none of them and matches by signature.
     private var launchPickSourceID: String? { isLocalSession ? nil : mediaSourceID }
 
-    private func resolveInitialTracks(audioLanguage: String?) {
+    func resolveInitialTracks(audioLanguage: String?) {
         let pick = pendingLaunchTrackPick
         var plan = TrackSelectionMatcher.plan(
             entry: initialTrackEntry(),

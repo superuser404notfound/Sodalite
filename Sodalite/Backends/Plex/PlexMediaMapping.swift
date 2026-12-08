@@ -52,9 +52,14 @@ nonisolated enum PlexMediaMapping {
     /// `requestedAudio` (a container index) is the audio a transcode of the source will carry when the
     /// source has it; else the part's selected audio, which the transcoder takes when the open names
     /// none. The player's audio menu under a transcode reads it as the track playing.
+    ///
+    /// `capabilities.maxStreamingBitrate` below the direct-play ceiling is a quality rung, which
+    /// always goes through the transcoder (`PlexPlaybackService.openRoute`), so every source is a
+    /// transcode there: the warm then fetches nothing, and the player names the start audio.
     static func sources(_ detail: PlexMetadataDTO, capabilities: PlaybackCapabilities,
                         requestedAudio: Int? = nil) -> [OfferedSource] {
-        detail.media.enumerated().compactMap { mediaIndex, media in
+        let atRung = capabilities.maxStreamingBitrate < PlaybackCapabilities.directPlayCeilingBitrate
+        return detail.media.enumerated().compactMap { mediaIndex, media in
             guard let version = PlexMapping.version(media), let part = media.parts.first,
                   let key = PlexMapping.nonEmpty(part.key) else { return nil }
             // The item's length: the timeline reports a position on the item, not on one part.
@@ -65,7 +70,7 @@ nonisolated enum PlexMediaMapping {
             }
             let recipe = PlaybackRouteRecipe.plex(
                 itemID: detail.ratingKey, partKey: key, partID: part.id.map(String.init), durationMs: duration,
-                mediaIndex: mediaIndex, partIndex: 0, streamIDs: streamIDs, playable: isDirectPlayable(media, part: part, capabilities: capabilities))
+                mediaIndex: mediaIndex, partIndex: 0, streamIDs: streamIDs, playable: !atRung && isDirectPlayable(media, part: part, capabilities: capabilities))
             let audio = part.streams.filter { $0.streamType == 2 && $0.key == nil }
             let carried = requestedAudio.flatMap { index in audio.contains { $0.index == index } ? index : nil }
                 ?? audio.first { $0.selected == true }?.index
@@ -104,6 +109,11 @@ nonisolated enum PlexMediaMapping {
         .milliseconds(max(2000, durationMs / 600))
     }
 
+    /// Whole milliseconds, the unit of a preview's offset.
+    static func milliseconds(_ duration: Duration) -> Int {
+        Int(duration.components.seconds * 1000 + duration.components.attoseconds / 1_000_000_000_000_000)
+    }
+
     /// The scrub previews of one version, only when the server says it holds them (`indexes="sd"`).
     /// Plex serves one JPEG per offset, so the rendition describes 1x1 tiles, one per preview, and the
     /// player's tile math needs no special case: tile `n` is the preview at `n * interval`.
@@ -113,7 +123,7 @@ nonisolated enum PlexMediaMapping {
               let part = media.parts.first(where: { $0.indexes?.lowercased() == "sd" }),
               let duration = part.duration ?? media.duration, duration > 0 else { return nil }
         let interval = previewStep(durationMs: duration)
-        let step = Int(interval.components.seconds * 1000 + interval.components.attoseconds / 1_000_000_000_000_000)
+        let step = milliseconds(interval)
         return [id: [TrickplayRendition(width: previewWidth, height: previewHeight(media), tileWidth: 1, tileHeight: 1,
                                         thumbnailCount: (duration + step - 1) / step, interval: interval, bandwidth: nil)]]
     }

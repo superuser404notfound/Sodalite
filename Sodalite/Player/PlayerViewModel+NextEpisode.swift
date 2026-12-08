@@ -279,6 +279,7 @@ extension PlayerViewModel {
         openedRoute = nil
         recoversLostSession = false
         pausesAfterReopen = false
+        burnReopenAfterLoad = false
         guard case .itemSwitch(let newItem) = scope else { return }
         lostRecoveriesThisItem = 0
         burnedSubtitleIndex = nil

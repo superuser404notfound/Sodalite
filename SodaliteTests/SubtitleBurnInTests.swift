@@ -159,6 +159,111 @@ struct SubtitleBurnInTests {
         #expect(rig.stub.sent.isEmpty)
     }
 
+    /// An automatic pick (the language rule after an audio change, mid-play) burns the same way a
+    /// viewer's pick does, and records nothing in track memory.
+    @Test func anAutomaticPickMidPlayReopensWithABurn() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.preferences.preferredSubtitleLanguage = "eng"
+        rig.vm.applyPreferredSubtitle(forAudioLanguage: "eng")
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == 3, "the reload shows it as on")
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
+    }
+
+    /// During a load the pick only marks the burn; the load hands over to one reopen once its tracks
+    /// resolved, starting where the load started, so no start report goes out for a session that
+    /// carries no subtitle.
+    @Test func theLanguageRuleDuringALoadReopensOnceItFinished() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.hostLoadActive = true
+        rig.vm.hasReportedStart = false
+        rig.vm.resumePosition = .seconds(45)
+        rig.vm.playbackTime = 0
+        rig.vm.preferences.preferredSubtitleLanguage = "eng"
+        rig.vm.applyPreferredSubtitle(forAudioLanguage: "eng")
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.activeSubtitleIndex == 3)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(decisions(rig.stub).isEmpty, "nothing reopens under the running load")
+
+        #expect(rig.vm.reopenForAutomaticBurnIfPending())
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        let decision = try #require(decisions(rig.stub).first)
+        #expect(value("subtitles", in: decision.query) == "burn")
+        #expect(value("offset", in: decision.query) == "45")
+        let choice = try #require(rig.stub.sent.first { $0.method == "PUT" })
+        #expect(value("audioStreamID", in: choice.query) == "2", "the audio the load opened with stays")
+        #expect(!rig.vm.reopenForAutomaticBurnIfPending(), "only once")
+    }
+
+    /// A rung switch from direct play into a transcode carries the embedded pick; the carry burns it.
+    @Test func theCarryAfterARungSwitchBurnsTheEmbeddedPick() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.hostLoadActive = true
+        rig.vm.applySessionCarry(PlayerViewModel.SessionCarry(subtitleStreamIndex: 3,
+                                                              secondarySubtitleStreamIndex: nil, speedIndex: 2))
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.reopenForAutomaticBurnIfPending())
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
+    }
+
+    /// The next episode starts with no burn; its remembered or rule pick burns again.
+    @Test func anItemSwitchBurnsTheNextItemsPickAgain() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.burnedSubtitleIndex = 3
+        let next = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"1","Name":"Test Movie One","Type":"Movie","RunTimeTicks":900230000}"#.utf8))
+        rig.vm.resetSessionState(.itemSwitch(to: next))
+        #expect(rig.vm.burnedSubtitleIndex == nil)
+        rig.vm.activePlaybackSource = rig.source
+        rig.vm.mediaSourceID = rig.source.id
+        rig.vm.subtitleStreams = PlayerViewModel.dedupedSubtitleStreams(from: rig.source.tracks)
+        rig.vm.activePlayMethod = .directStream
+        rig.vm.openedRoute = PlaybackRoute(url: Self.lan.appendingPathComponent("video/:/transcode/universal/start.m3u8"),
+                                           method: .directStream, subtitlesAsSidecars: true, servesHLSPlaylist: true)
+        rig.vm.hostLoadActive = true
+        rig.vm.preferences.preferredSubtitleLanguage = "eng"
+        rig.vm.resolveInitialTracks(audioLanguage: "eng")
+        #expect(rig.vm.burnedSubtitleIndex == 3)
+        #expect(rig.vm.reopenForAutomaticBurnIfPending())
+        try await waitUntil { !decisions(rig.stub).isEmpty }
+        #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
+    }
+
+    /// A same-item reset drops a burn reopen the replaced load had marked.
+    @Test func aResetDropsAPendingBurnReopen() throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.hostLoadActive = true
+        rig.vm.selectSubtitleTrack(id: 3)
+        rig.vm.resetSessionState(.sameItemReload)
+        #expect(!rig.vm.reopenForAutomaticBurnIfPending())
+    }
+
+    /// An audio pick under a Plex copy into HLS reopens the session, and the reopen stores the new
+    /// audio on the part before its decision. Picking back sends a second write naming that one.
+    @Test func anAudioPickReopensWithAStreamChoiceBeforeTheDecision() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.activeAudioIndex = 1
+        rig.vm.selectAudioTrack(id: 2, userInitiated: true)
+        try await waitUntil { decisions(rig.stub).count == 1 }
+        rig.vm.selectAudioTrack(id: 1, userInitiated: true)
+        try await waitUntil { decisions(rig.stub).count == 2 }
+        let writes = rig.stub.sent.enumerated().filter { $0.element.method == "PUT" }
+        #expect(writes.map { value("audioStreamID", in: $0.element.query) } == ["3", "2"])
+        let decisionIndices = rig.stub.sent.indices.filter { rig.stub.sent[$0].path == Self.decisionPath }
+        try #require(writes.count == 2 && decisionIndices.count == 2)
+        #expect(writes[0].offset < decisionIndices[0], "each write goes out before its decision")
+        #expect(decisionIndices[0] < writes[1].offset && writes[1].offset < decisionIndices[1])
+    }
+
     /// A backend that burns nothing (Jellyfin, Silo) is untouched: a pick under a transcode stays in
     /// place even where its sidecar URL is nil, as in this fake.
     @Test func aBackendThatDoesNotBurnNeverReopens() async throws {

@@ -217,6 +217,36 @@ struct PlexTranscodeTests {
         #expect(rig.stub.sent.count == 1)
     }
 
+    /// The offer honours the rung it is asked at, as the open does: a file the engine could play is
+    /// a transcode there, so the warm builds nothing for it and the player picks the start audio.
+    @Test func aRungOfferIsATranscode() async throws {
+        let rig = rig()
+        let capped = try await rig.service.offer(PlaybackRequest(
+            itemID: "1", userID: "u", capabilities: .aetherEngine(maxStreamingBitrate: 4_000_000), purpose: .stream))
+        let source = try #require(capped.sources.first)
+        #expect(source.recipe.method == .transcode)
+        #expect(rig.service.route(for: source) == nil, "nothing warms the original file over a capped link")
+        let original = try await rig.service.offer(PlaybackRequest(
+            itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        #expect(original.sources.first?.recipe.method == .directPlay)
+    }
+
+    /// A launch at a rung on a file the engine could play: the viewer's audio language is named in
+    /// the stream choice before the decision, so the transcoder does not play the stored audio.
+    @Test func aRungLaunchNamesTheStartAudioBeforeTheDecision() async throws {
+        let rig = rig()
+        let vm = try Self.viewModel(rig.service)
+        vm.streamingQuality = .mbps4
+        vm.preferences.preferredAudioLanguage = "deu"
+        let load = Task { await vm.startPlayback() }
+        defer { load.cancel(); vm.stopPlayback() }
+        try await waitUntil { rig.stub.sent.contains { $0.path == Self.decisionPath } }
+        let put = try #require(rig.stub.sent.firstIndex { $0.method == "PUT" })
+        let decision = try #require(rig.stub.sent.firstIndex { $0.path == Self.decisionPath })
+        #expect(value("audioStreamID", in: rig.stub.sent[put].query) == "3")
+        #expect(put < decision)
+    }
+
     // MARK: Review focus
 
     /// Review Focus 1. The decision was measured on the local PMS with the profile sent
@@ -234,11 +264,32 @@ struct PlexTranscodeTests {
         var closedWith: [String] = []
         vm.onServerEndedPlayback = { closedWith.append($0) }
         await vm.startPlayback()
-        try? await Task.sleep(for: .milliseconds(200))
+        try await waitUntil { !closedWith.isEmpty }
         #expect(closedWith == ["Neither direct play nor conversion is available."])
         #expect(vm.errorMessage == nil)
         #expect(vm.didStopPlayback)
         #expect(refusing.stub.sent.filter { $0.path == Self.decisionPath }.count == 1)
+    }
+
+    /// A refusal that lands after the viewer left, or after a newer load replaced this one, closes
+    /// nothing: the player that left is not closed twice, and the replacing session keeps playing.
+    @Test func aRefusalForALoadThatWasLeftOrReplacedClosesNothing() async throws {
+        for leaves in [true, false] {
+            let hooked = HookedPlexStub(PlexTVStub(Self.answers(decision: "plex-decision-refused")))
+            let rig = rig(capabilities: Self.noMKV, stub: hooked.inner)
+            let vm = try Self.viewModel(try serviceSending(through: hooked, like: rig))
+            var closedWith: [String] = []
+            vm.onServerEndedPlayback = { closedWith.append($0) }
+            hooked.before = { sent in
+                guard sent.path == Self.decisionPath else { return }
+                if leaves { vm.stopPlayback() } else { vm.advanceSessionGeneration() }
+            }
+            await vm.startPlayback()
+            #expect(hooked.inner.sent.contains { $0.path == Self.decisionPath }, "leaves: \(leaves)")
+            #expect(closedWith.isEmpty, "leaves: \(leaves)")
+            #expect(vm.serverEndedNotice == nil, "leaves: \(leaves)")
+            vm.stopPlayback()
+        }
     }
 
     /// Review Focus 2.
@@ -499,6 +550,70 @@ struct PlexTranscodeTests {
         #expect(pinned.stub.sent.map(\.token) == ["server-token", "server-token"])
     }
 
+    /// A renewal of the same profile while the open waits for the proof carries on under the new
+    /// token: the decision, the playlist and the session all name it.
+    @Test func aRenewalDuringTheGateWaitCarriesOn() async throws {
+        let waiting = rig(proved: false, capabilities: Self.noMKV)
+        waiting.client.isRenewal = { $0 == "server-token" && $1 == "renewed-token" }
+        let source = try richSource()
+        let service = waiting.service
+        let open = Task { try await service.openRoute(for: source, options: options(audio: 2)) }
+        for _ in 0..<20 { await Task.yield() }
+        waiting.client.accessToken = "renewed-token"
+        waiting.gate.record(Self.lan, identity: .matches, epoch: waiting.gate.epoch)
+        let route = try await open.value
+        #expect(waiting.stub.sent.map(\.token) == ["renewed-token", "renewed-token"])
+        #expect(route.url.query()?.contains("X-Plex-Token=renewed-token") == true)
+        let session = try #require(route.session)
+        #expect(waiting.service.ledger.session(session.rawValue)?.token == "renewed-token")
+    }
+
+    /// The stream choice went out under a token the profile renewed meanwhile: its 401 sends it once
+    /// more with the renewal, and the open carries on.
+    @Test func aRenewalDuringTheStreamChoiceCarriesOn() async throws {
+        let hooked = HookedPlexStub(PlexTVStub { sent in
+            if sent.method == "PUT" && sent.token == "server-token" { return PlexTVStub.Answer(status: 401) }
+            return Self.answers()(sent)
+        })
+        let rig = rig(capabilities: Self.noMKV, stub: hooked.inner)
+        rig.client.isRenewal = { $0 == "server-token" && $1 == "renewed-token" }
+        // The renewal lands while the first PUT is on the wire.
+        let service = try serviceSending(through: hooked, like: rig)
+        hooked.before = { sent in if sent.method == "PUT" { service.client.accessToken = "renewed-token" } }
+        let route = try await service.openRoute(for: try richSource(), options: options(audio: 2))
+        #expect(hooked.inner.sent.map(\.route) == ["PUT \(Self.choicePath)", "PUT \(Self.choicePath)", "GET \(Self.decisionPath)"])
+        #expect(hooked.inner.sent.map(\.token) == ["server-token", "renewed-token", "renewed-token"])
+        #expect(service.ledger.session(try #require(route.session).rawValue)?.token == "renewed-token")
+    }
+
+    /// A switch to another profile while the decision is out: the open ends as cancelled and no
+    /// session is written down under the new profile's token (LTM-201).
+    @Test func aProfileSwitchDuringTheDecisionIsCancelled() async throws {
+        let hooked = HookedPlexStub(PlexTVStub(Self.answers()))
+        let rig = rig(capabilities: Self.noMKV, stub: hooked.inner)
+        let service = try serviceSending(through: hooked, like: rig)
+        hooked.before = { sent in if sent.path == Self.decisionPath { service.client.accessToken = "other-token" } }
+        await #expect(throws: CancellationError.self) {
+            _ = try await service.openRoute(for: try source(), options: options())
+        }
+        #expect(hooked.inner.sent.map(\.path) == [Self.decisionPath])
+        #expect(service.ledger.newest(itemID: "1") == nil)
+    }
+
+    /// The decision itself never goes out under another profile: a switch between the stream choice
+    /// and the decision cancels it before the send.
+    @Test func aProfileSwitchAfterTheStreamChoiceSendsNoDecision() async throws {
+        let hooked = HookedPlexStub(PlexTVStub(Self.answers()))
+        let rig = rig(capabilities: Self.noMKV, stub: hooked.inner)
+        let service = try serviceSending(through: hooked, like: rig)
+        hooked.after = { sent in if sent.method == "PUT" { service.client.accessToken = "other-token" } }
+        await #expect(throws: CancellationError.self) {
+            _ = try await service.openRoute(for: try richSource(), options: options(audio: 2))
+        }
+        #expect(hooked.inner.sent.map(\.method) == ["PUT"])
+        #expect(!hooked.inner.sent.contains { $0.token == "other-token" })
+    }
+
     @Test func offerCarriesTheRequestedOrSelectedAudio() async throws {
         let rig = rig(capabilities: Self.noMKV)
         let plain = try await rig.service.offer(PlaybackRequest(
@@ -540,6 +655,17 @@ struct PlexTranscodeTests {
     }
 
     // MARK: Helpers
+
+    /// A service whose client sends through `hooked`, set up like `rig`'s (proved, same token).
+    private func serviceSending(through hooked: HookedPlexStub, like rig: Rig) throws -> PlexPlaybackService {
+        let client = PlexClient(httpClient: hooked, deviceID: "device-1")
+        client.baseURL = rig.client.baseURL
+        client.accessToken = rig.client.accessToken
+        client.routeGate = rig.gate
+        client.isRenewal = rig.client.isRenewal
+        let items = PlexItemService(catalog: PlexCatalog(client: client, serverID: PlexTestData.serverOne))
+        return PlexPlaybackService(client: client, items: items, engineCapabilities: { Self.noMKV })
+    }
 
     private static func viewModel(_ service: PlexPlaybackService) throws -> PlayerViewModel {
         let item = try JSONDecoder().decodeJellyfinItem(
@@ -594,5 +720,32 @@ nonisolated final class ManualTicker: @unchecked Sendable {
             return Array(waiting.values)
         }
         for continuation in woken { continuation.resume() }
+    }
+}
+
+/// A `PlexTVStub` with a main-actor hook before and after each request, so a test can switch or
+/// renew the token while one is on the wire.
+nonisolated final class HookedPlexStub: HTTPClientProtocol, @unchecked Sendable {
+    let inner: PlexTVStub
+    nonisolated(unsafe) var before: (@MainActor (PlexTVStub.Sent) -> Void)?
+    nonisolated(unsafe) var after: (@MainActor (PlexTVStub.Sent) -> Void)?
+
+    init(_ inner: PlexTVStub) { self.inner = inner }
+
+    func request<T: Decodable>(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type
+    ) async throws -> T { throw APIError.invalidResponse }
+
+    func request(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws {}
+
+    func requestData(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String]
+    ) async throws -> (Data, HTTPURLResponse) {
+        let sent = PlexTVStub.Sent(method: endpoint.method.rawValue, path: endpoint.path,
+                                   query: endpoint.queryItems ?? [], token: headers["X-Plex-Token"])
+        if let before { await before(sent) }
+        let answer = try await inner.requestData(baseURL: baseURL, endpoint: endpoint, headers: headers)
+        if let after { await after(sent) }
+        return answer
     }
 }

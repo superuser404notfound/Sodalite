@@ -64,18 +64,10 @@ nonisolated enum PlexSubtitleSearch {
     }
 
     /// The external subtitle the download added: the one in the version that was not there before.
-    /// Without a "before" (the detail had aged out of the cache) the newest one in the candidate's
-    /// language, since stream ids only grow.
-    static func newTrack(in detail: PlexMetadataDTO, versionID: String, knownStreamIDs: Set<Int>?,
-                         language: String?) -> MediaTrack? {
+    static func newTrack(in detail: PlexMetadataDTO, versionID: String, knownStreamIDs: Set<Int>) -> MediaTrack? {
         let media = detail.media.first { $0.id == versionID } ?? detail.media.first
         let external = (media?.parts ?? []).flatMap(\.streams).filter { $0.streamType == 3 && $0.key != nil }
-        let fresh: [PlexStreamDTO]
-        if let knownStreamIDs {
-            fresh = external.filter { $0.id.map { !knownStreamIDs.contains($0) } ?? false }
-        } else {
-            fresh = external.filter { language == nil || $0.languageCode == language }
-        }
+        let fresh = external.filter { $0.id.map { !knownStreamIDs.contains($0) } ?? false }
         return fresh.max { ($0.id ?? 0) < ($1.id ?? 0) }.flatMap(PlexMapping.track)
     }
 
