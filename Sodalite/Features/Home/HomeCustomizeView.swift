@@ -177,13 +177,10 @@ struct HomeCustomizeView: View {
 
     // MARK: - Banner
 
-    /// Favorites leaves the banner's choices where no server keeps them; a stored pick stays in
-    /// the list so the picker never shows a value it does not list.
-    private var heroModes: [HomeHeroMode] {
-        guard let userID = appState.activeUser?.id,
-              !dependencies.homeSources(activeUserID: userID).offersFavorites
-        else { return HomeHeroMode.allCases }
-        return HomeHeroMode.allCases.filter { $0 != .favorites || heroMode == .favorites }
+    /// Whether any server of this Home keeps favorites (Plex does not).
+    private var offersFavorites: Bool {
+        guard let userID = appState.activeUser?.id else { return true }
+        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
     }
 
     /// What the banner at the top of Home shows, or Off. First because the banner is the first thing on Home.
@@ -192,9 +189,9 @@ struct HomeCustomizeView: View {
             icon: "rectangle.topthird.inset.filled",
             title: "home.customize.hero",
             subtitle: "home.customize.hero.subtitle",
-            options: heroModes,
+            options: FavoritesAvailability.heroModes(offered: offersFavorites),
             selection: Binding(
-                get: { heroMode },
+                get: { FavoritesAvailability.effective(heroMode, offered: offersFavorites) },
                 set: { newValue in
                     movingID = nil
                     movingLibrary = nil
@@ -542,8 +539,7 @@ struct HomeCustomizeView: View {
 
     /// A Home whose servers all lack favorites (Plex) has nothing to fill the two Favorites rows.
     private func hidesWithoutFavorites(_ config: HomeRowConfig) -> Bool {
-        guard config.type.isFavoritesRow, let userID = appState.activeUser?.id else { return false }
-        return !dependencies.homeSources(activeUserID: userID).offersFavorites
+        config.type.isFavoritesRow && !offersFavorites
     }
 
     /// A build without a Trakt app has no way to fill these rows, so they are not offered.

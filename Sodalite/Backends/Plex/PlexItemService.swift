@@ -107,11 +107,19 @@ final class PlexItemService: ItemsBackend {
     }
 
     /// An item that was played keeps its mark: the unscrobble that drops the resume point drops that
-    /// too, so it is put back right after.
+    /// too, so a scrobble puts it back right after. The pair is not atomic (a failure between the two
+    /// leaves the item unplayed, which is why the scrobble is retried once), and the play count
+    /// collapses to 1 because Plex has no route that clears only the offset (measured, PMS 1.43).
     func clearPlaybackPosition(userID: String, itemID: String) async throws {
         let wasPlayed = ((try await detailDTO(itemID, fresh: true))?.viewCount ?? 0) > 0
-        for request in PlexUserStateEncoding.clearPositionRequests(itemID: itemID, wasPlayed: wasPlayed) {
-            try await write(request, for: itemID)
+        let requests = PlexUserStateEncoding.clearPositionRequests(itemID: itemID, wasPlayed: wasPlayed)
+        try await write(requests[0], for: itemID)
+        for request in requests.dropFirst() {
+            do {
+                try await write(request, for: itemID)
+            } catch {
+                try await write(request, for: itemID)
+            }
         }
     }
 
@@ -119,6 +127,7 @@ final class PlexItemService: ItemsBackend {
         defer { detailReads[itemID] = nil }
         try await client.send(request)
     }
+
     /// `mediaDeletion` is off on Plex.
     func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
 

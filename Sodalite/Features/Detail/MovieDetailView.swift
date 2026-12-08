@@ -873,7 +873,7 @@ struct MovieDetailView: View {
                 .focused($focusedAction, equals: .trailer)
             }
 
-            if vm.item.kind != .episode, dependencies.capabilities(for: vm.item).favorites {
+            if vm.item.kind != .episode, FavoritesAvailability.offersAction(dependencies.capabilities(for: vm.item)) {
                 GlassActionButton(
                     title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
                     systemImage: vm.isFavorite ? "heart.fill" : "heart",

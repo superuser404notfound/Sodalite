@@ -181,7 +181,7 @@ private struct MediaContextMenu: View {
             }
         }
 
-        if dependencies.capabilities(for: item).favorites {
+        if FavoritesAvailability.offersAction(dependencies.capabilities(for: item)) {
             Button(
                 isFavorite ? "contextMenu.unfavorite" : "contextMenu.favorite",
                 systemImage: isFavorite ? "heart.slash" : "heart"

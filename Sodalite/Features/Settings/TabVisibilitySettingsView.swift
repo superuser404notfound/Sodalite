@@ -125,7 +125,7 @@ struct TabVisibilitySettingsView: View {
     /// The Favorites tab is not offered while no server keeps favorites (Plex).
     private var offersFavorites: Bool {
         guard let userID = appState.activeUser?.id else { return true }
-        return dependencies.homeSources(activeUserID: userID).offersFavorites
+        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
     }
 
     private var editedTabs: Set<AppTab> { draft ?? appearance.hiddenTabs }
@@ -137,7 +137,7 @@ struct TabVisibilitySettingsView: View {
     /// The shown tabs in bar order, then the hidden ones. Shown pins come first in the default
     /// arrangement, as they do in the bar, so both arrange the same list the same way.
     private var arrangedTabs: (shown: [ShellTab], hidden: [ShellTab]) {
-        let apps = AppTab.hideableCases.filter { $0 != .favorites || offersFavorites }
+        let apps = FavoritesAvailability.tabs(AppTab.hideableCases, favorites: .favorites, offered: offersFavorites)
         let pins = libraryCandidates.map(ShellTab.library)
         let shown = pins.filter(isShown) + apps.map(ShellTab.app).filter(isShown)
         let hidden = apps.map(ShellTab.app).filter { !isShown($0) } + pins.filter { !isShown($0) }

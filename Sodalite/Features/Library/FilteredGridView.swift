@@ -460,7 +460,8 @@ struct FilteredGridView: View {
                 isLoadingFacets: facetsLoading,
                 tintColor: dependencies.appearancePreferences.effectiveTint(
                     isSupporter: dependencies.storeKitService.isSupporter
-                )
+                ),
+                offersFavorites: sources.map(FavoritesAvailability.offers) ?? session.capabilities.favorites
             )
         }
         // The fix for an off-network server, offered where the failure is (Sodalite#122).

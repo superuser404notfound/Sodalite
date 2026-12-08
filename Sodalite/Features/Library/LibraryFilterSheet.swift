@@ -10,6 +10,8 @@ struct LibraryFilterSheet: View {
     let facets: LibraryFacets?
     let isLoadingFacets: Bool
     let tintColor: Color
+    /// Favorites is not a choice where no server keeps them (Plex).
+    var offersFavorites = true
 
     @State private var openGroup: LibraryFilterGroup?
     /// The open group's rows, built once when it opens. Rebuilt in `body` they cost a pass over the
@@ -321,7 +323,7 @@ struct LibraryFilterSheet: View {
     private func options(for group: LibraryFilterGroup) -> [Option] {
         switch group {
         case .filters:
-            return LibraryStateFilter.allCases.map { value in
+            return FavoritesAvailability.stateFilters(offered: offersFavorites).map { value in
                 Option(id: "state-\(value.rawValue)", title: Self.localized(value.titleKey),
                        isOn: { $0.states.contains(value) }, toggle: { $0.states.formSymmetricDifference([value]) })
             }

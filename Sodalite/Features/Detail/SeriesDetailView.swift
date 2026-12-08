@@ -1290,7 +1290,7 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .trailer)
             }
 
-            if !isShowingEpisode, dependencies.capabilities(for: vm.item).favorites {
+            if !isShowingEpisode, FavoritesAvailability.offersAction(dependencies.capabilities(for: vm.item)) {
                 GlassActionButton(
                     title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
                     systemImage: vm.isFavorite ? "heart.fill" : "heart",
@@ -1342,7 +1342,7 @@ struct SeriesDetailView: View {
 
             // Deliberately selectedEpisode, not playTarget: playTarget also resolves to an episode
             // while the panel is closed, so the series button would silently favorite an episode.
-            if isShowingEpisode, let ep = selectedEpisode, dependencies.capabilities(for: ep).favorites {
+            if isShowingEpisode, let ep = selectedEpisode, FavoritesAvailability.offersAction(dependencies.capabilities(for: ep)) {
                 GlassActionButton(
                     title: vm.isFavorite(ep) ? "detail.unfavorite" : "detail.favorite",
                     systemImage: vm.isFavorite(ep) ? "heart.fill" : "heart",
@@ -1699,7 +1699,7 @@ struct SeriesDetailView: View {
             )
         }
 
-        if dependencies.capabilities(for: episode).favorites {
+        if FavoritesAvailability.offersAction(dependencies.capabilities(for: episode)) {
             Button {
                 let target = !vm.isFavorite(episode)
                 Task { await vm.setEpisodeFavorite(episode, isFavorite: target) }

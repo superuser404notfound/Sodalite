@@ -29,7 +29,7 @@ extension HomeViewModel {
 
     var currentHeroSelection: HeroSelection {
         HeroSelection(
-            mode: HomeHeroMode.stored(scope: homeScope),
+            mode: FavoritesAvailability.effective(HomeHeroMode.stored(scope: homeScope), offered: sources.offersFavorites),
             excludedLibraries: HomeHeroLibraries.excluded(scope: homeScope)
         )
     }

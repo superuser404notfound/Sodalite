@@ -95,9 +95,10 @@ struct TabRootView: View {
     /// Settings is reached via the gear overlay instead. tvOS + iPad keep it as a tab/sidebar item,
     /// and the Mac moves it to the Settings window.
     private var displayedTabs: [ShellTab] {
-        var tabs = AppTab.withDownloads(AppTab.withOptInTabs(availableTabs), hasDownloads: showsDownloadsTab)
-            .filter { !appearance.isTabHidden($0) }
-            .filter { $0 != .favorites || offersFavorites }
+        var tabs = FavoritesAvailability.tabs(
+            AppTab.withDownloads(AppTab.withOptInTabs(availableTabs), hasDownloads: showsDownloadsTab),
+            favorites: .favorites, offered: offersFavorites
+        ).filter { !appearance.isTabHidden($0) }
         #if os(iOS)
         if hSizeClass == .compact { tabs = tabs.filter { $0 != .settings } }
         #elseif os(tvOS)
@@ -120,7 +121,7 @@ struct TabRootView: View {
     /// A Home whose servers all lack favorites (Plex) has no Favorites tab, switched on or not.
     private var offersFavorites: Bool {
         guard let userID = appState.activeUser?.id else { return true }
-        return dependencies.homeSources(activeUserID: userID).offersFavorites
+        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
     }
 
     /// The iPad drops its pins where its bar turns into the iPhone's (Split View, Slide Over), the
@@ -418,6 +419,10 @@ struct TabRootView: View {
 
             // Probe both optional tabs then publish the tab set in ONE assignment. Two separate insertions rebuilt the bar twice, stranding the earlier item (Live TV) on tvOS's gray icon template; one atomic rebuild tints every item uniformly.
             await probeOptionalTabs { signal == lastProbedServerSwitch }
+        }
+        // A Favorites tab selected under a server that has none (Plex) goes back to Home.
+        .onChange(of: offersFavorites, initial: true) {
+            selectedTab = FavoritesAvailability.selection(selectedTab, favorites: .favorites, home: .home, offered: offersFavorites)
         }
         // Adding a server (or another profile) authenticates through LoginView -> setAuthenticated, which changes the active server WITHOUT bumping serverDidSwitch, so the probe above never re-fires for the new backend. Re-probe here, else the previous server's Live TV / Music tabs linger and tapping a Live TV tab on a server without Live TV crashes.
         .onReceive(NotificationCenter.default.publisher(for: .loginDidComplete)) { _ in

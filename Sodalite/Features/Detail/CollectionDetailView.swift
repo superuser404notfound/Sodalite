@@ -253,7 +253,7 @@ struct CollectionDetailView: View {
             }
         )
 
-        if dependencies.capabilities(for: vm.item).favorites {
+        if FavoritesAvailability.offersAction(dependencies.capabilities(for: vm.item)) {
             GlassActionButton(
                 title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
                 systemImage: vm.isFavorite ? "heart.fill" : "heart",

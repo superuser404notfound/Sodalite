@@ -13,9 +13,11 @@ nonisolated enum PlexUserStateEncoding {
         PlexRequest(.get, isPlayed ? "/:/scrobble" : "/:/unscrobble", query: keyed(itemID))
     }
 
-    /// Plex rates 0 to 10 in halves; the Domain's value is passed through, and -1 takes the rating away.
+    /// Plex rates 0 to 10 and the apps step in halves of a star (one point is half a star on its
+    /// 10-point scale); the Domain's value is rounded to whole points and clamped. Nil and 0 both
+    /// mean "no rating" in the Domain (Silo sends its DELETE for both), and -1 takes it away on Plex.
     static func ratingRequest(itemID: String, rating: Double?) -> PlexRequest {
-        let value = rating.map { min(max($0, 0), 10) } ?? -1
+        let value = rating.map { min(max($0.rounded(), 0), 10) }.flatMap { $0 > 0 ? $0 : nil } ?? -1
         let text = value == value.rounded() ? String(Int(value)) : String(value)
         return PlexRequest(.put, "/:/rate", query: keyed(itemID, [URLQueryItem(name: "rating", value: text)]))
     }
