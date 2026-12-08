@@ -13,7 +13,7 @@ final class PlexMusicService: MusicBackend {
         self.library = library
     }
 
-    /// `type=9` over every `artist` section, merged and sorted by name.
+    /// `type=9` over every `artist` section, merged and sorted by sort title.
     func getAlbums(userID: String) async throws -> [MediaItem] {
         var albums: [MediaItem] = []
         for key in try await library.sectionKeys(of: .music, userID: userID) {
@@ -62,7 +62,9 @@ final class PlexMusicService: MusicBackend {
         try await !library.sectionKeys(of: .music, userID: userID).isEmpty
     }
 
+    /// By the sort title where Plex has one ("Test Signals" for "The Test Signals").
     private static func byName(_ a: MediaItem, _ b: MediaItem) -> Bool {
-        a.name.localizedCompare(b.name) == .orderedAscending
+        (a.sortName ?? a.name).compare(b.sortName ?? b.name, options: [.caseInsensitive, .diacriticInsensitive, .numeric],
+                                       locale: .current) == .orderedAscending
     }
 }

@@ -44,6 +44,17 @@ struct PlexMusicTests {
         return (PlexBackend(client: client, serverID: Self.server), stub)
     }
 
+    private func backend(http: any HTTPClientProtocol) -> PlexBackend {
+        let client = PlexClient(httpClient: http, deviceID: "device-1")
+        client.baseURL = Self.lan
+        client.accessToken = "server-token"
+        let gate = RouteGate(isEnforced: true)
+        gate.reset()
+        gate.record(Self.lan, identity: .matches, epoch: gate.epoch)
+        client.routeGate = gate
+        return PlexBackend(client: client, serverID: Self.server)
+    }
+
     private func value(_ name: String, in sent: PlexTVStub.Sent) -> String? {
         sent.query.first { $0.name == name }?.value
     }
@@ -186,6 +197,48 @@ struct PlexMusicTests {
         #expect(backend.playback.audioStreamURL(itemID: "23", versionID: source.id, container: source.version.container) == nil)
     }
 
+    /// LTM-201 on the offer side: another profile is entered while the track's detail is read.
+    @Test func aProfileSwitchDuringTheOfferOpensNoSession() async throws {
+        let stub = PlexHookedStub(inner: PlexTVStub(Self.answers()), path: "/library/metadata/23")
+        let backend = backend(http: stub)
+        stub.hook = { backend.client.accessToken = "kids-token" }
+        await #expect(throws: CancellationError.self) { _ = try await trackOffer(backend) }
+        #expect(backend.playbackService.ledger.newest(itemID: "23") == nil)
+    }
+
+    /// A network change while the detail is read: no session and no stream URL, so the load says it
+    /// could not start instead of ending as silently superseded.
+    @Test func aGateResetDuringTheOfferOpensNoSessionWithoutCancelling() async throws {
+        let stub = PlexHookedStub(inner: PlexTVStub(Self.answers()), path: "/library/metadata/23")
+        let backend = backend(http: stub)
+        stub.hook = { backend.client.routeGate?.reset() }
+        let offer = try await trackOffer(backend)
+        let source = try #require(offer.sources.first)
+        #expect(offer.session == nil)
+        #expect(backend.playbackService.ledger.newest(itemID: "23") == nil)
+        #expect(backend.playback.audioStreamURL(itemID: "23", versionID: source.id, container: source.version.container) == nil)
+    }
+
+    @Test func albumsSortBySortTitleIgnoringCaseAndAccents() async throws {
+        let albums = #"""
+        {"MediaContainer": {"Metadata": [
+          {"ratingKey": "1", "type": "album", "title": "The Zebra", "titleSort": "Zebra"},
+          {"ratingKey": "2", "type": "album", "title": "émile"},
+          {"ratingKey": "3", "type": "album", "title": "Echo"},
+          {"ratingKey": "4", "type": "album", "title": "apple"}]}}
+        """#
+        let stub = PlexTVStub { sent in
+            switch sent.path {
+            case "/library/sections": return Self.fixture("plex-library-sections-music")
+            case "/library/sections/3/all": return PlexTVStub.Answer(body: Data(albums.utf8))
+            default: return Self.empty
+            }
+        }
+        let (backend, _) = backend(stub: stub)
+        let sorted = try await music(backend).getAlbums(userID: "u")
+        #expect(sorted.map(\.id) == ["4", "3", "2", "1"])
+    }
+
     @Test func aVideoOfferStillOpensNoSession() async throws {
         let (backend, _) = backend()
         let offer = try await backend.playback.offer(PlaybackRequest(itemID: "23", userID: "u", capabilities: nil, purpose: .stream))
@@ -231,6 +284,32 @@ struct PlexMusicTests {
         let request = PlexPlaybackEncoding.timelineRequest(itemID: "1", state: .playing, time: 0, duration: 1000,
                                                            playbackTime: 0, sessionID: "s")
         #expect(!request.query.contains { $0.name == "type" })
+    }
+}
+
+/// Calls `hook` on the main actor before answering `path`, so a test can switch the client's
+/// profile or reset its gate while that request is out.
+nonisolated final class PlexHookedStub: HTTPClientProtocol, @unchecked Sendable {
+    let inner: PlexTVStub
+    let path: String
+    nonisolated(unsafe) var hook: (@MainActor @Sendable () -> Void)?
+
+    init(inner: PlexTVStub, path: String) {
+        self.inner = inner
+        self.path = path
+    }
+
+    func request<T: Decodable>(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type
+    ) async throws -> T { throw APIError.invalidResponse }
+
+    func request(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws {}
+
+    func requestData(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String]
+    ) async throws -> (Data, HTTPURLResponse) {
+        if endpoint.path == path, let hook { await MainActor.run { hook() } }
+        return try await inner.requestData(baseURL: baseURL, endpoint: endpoint, headers: headers)
     }
 }
 
@@ -292,7 +371,8 @@ struct PlexMusicLiveTests {
     @Test func liveMusicPlayRestoresPlayState() async throws {
         let backend = ownerBackend()
         let track = "21", album = "20", artist = "19"
-        #expect(try await state(backend, track).count == nil, "track 21 must start unplayed")
+        // Never unscrobble a state this test did not make.
+        try #require(try await state(backend, track).count == nil, "track 21 must start unplayed")
 
         let offer = try await backend.playback.offer(PlaybackRequest(
             itemID: track, userID: Self.ownerAccountID, capabilities: nil, purpose: .music))

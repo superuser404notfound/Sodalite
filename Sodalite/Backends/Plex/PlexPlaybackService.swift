@@ -71,17 +71,21 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     }
 
     /// nil without a source or a token; the reports then go nowhere, as for any session this backend
-    /// did not open. A switch to another profile during the detail read makes the offer stale.
+    /// did not open. An address that has to prove itself again (a network change during the read)
+    /// also opens none, and the stream URL is nil then too, so the load says it could not start.
+    /// A switch to another profile during the detail read makes the offer stale.
     private func openMusicSession(_ source: OfferedSource?, askedWith askingToken: String?) throws -> PlaybackSessionHandle? {
         guard let source, let itemID = source.recipe[plex: .itemID], let partKey = source.recipe[plex: .partKey],
               let askingToken else { return nil }
+        guard client.verifiedAccessToken != nil else {
+            LogTap.shared.note("[Plex] music offer: the address has to prove itself again, no session opened")
+            return nil
+        }
         guard let token = client.currentToken(sameProfileAs: askingToken) else { throw CancellationError() }
         let id = UUID().uuidString.lowercased()
-        var session = PlexPlaybackLedger.Session(
+        ledger.open(PlexPlaybackLedger.Session(
             id: id, itemID: itemID, partKey: partKey,
-            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: token)
-        session.isMusic = true
-        ledger.open(session)
+            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: token, isMusic: true))
         return PlaybackSessionHandle(rawValue: id)
     }
 
