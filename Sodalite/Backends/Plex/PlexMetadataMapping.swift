@@ -66,24 +66,25 @@ nonisolated enum PlexMetadataMapping {
             case .overview: set("summary", new.overview)
             case .tagline: set("tagline", new.tagline)
             case .contentRating: set("contentRating", new.contentRating)
-            case .genres: query += genreDiff(from: original.normalized.genres, to: new.genres)
+            case .genres: query += genreWrite(from: original.normalized.genres, to: new.genres)
             case .studios, .tmdbID, .imdbID, .tvdbID: continue
             }
         }
         return query
     }
 
-    /// `genre[i].tag.tag=` only adds and never replaces, `genre[].tag.tag-=a,b` removes (measured),
-    /// so the write is the difference. Names compare without case, as the draft keeps them. A name
-    /// with a comma would be read as two in that list, so it goes under a key of its own, which the
-    /// server takes next to the list in one request (measured on movie 1 with "Zz A, B").
-    static func genreDiff(from old: [String], to new: [String]) -> [URLQueryItem] {
-        let oldKeys = Set(old.map { $0.lowercased() })
+    /// `genre[i].tag.tag=` replaces the whole list, locked or not, on a movie and on a show
+    /// (measured on movie 1 and show 3; an earlier note that it adds was wrong). So every name of the
+    /// new list goes out, and the removed ones as `genre[].tag.tag-=a,b`, which also empties the list
+    /// when nothing is left. Names compare without case, as the draft keeps them. A removed name with
+    /// a comma goes under a key of its own, which the server takes next to the list in one request
+    /// (measured with "Zz A, B").
+    static func genreWrite(from old: [String], to new: [String]) -> [URLQueryItem] {
+        let oldKeys = old.map { $0.lowercased() }
         let newKeys = Set(new.map { $0.lowercased() })
-        let added = new.filter { !oldKeys.contains($0.lowercased()) }
+        guard oldKeys != new.map({ $0.lowercased() }) else { return [] }
         let removed = old.filter { !newKeys.contains($0.lowercased()) }
-        guard !added.isEmpty || !removed.isEmpty else { return [] }
-        var query = added.enumerated().map { URLQueryItem(name: "genre[\($0.offset)].tag.tag", value: $0.element) }
+        var query = new.enumerated().map { URLQueryItem(name: "genre[\($0.offset)].tag.tag", value: $0.element) }
         let plain = removed.filter { !$0.contains(",") }
         if !plain.isEmpty {
             query.append(URLQueryItem(name: "genre[].tag.tag-", value: plain.joined(separator: ",")))

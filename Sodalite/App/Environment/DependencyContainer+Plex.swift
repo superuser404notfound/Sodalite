@@ -601,11 +601,20 @@ extension DependencyContainer {
         if activeChanged { scheduleRouteResolve() }
     }
 
-    /// Re-read before the write, so a token renewal or a member change made meanwhile is kept.
+    /// Re-read before the write, so a token renewal or a member change made meanwhile is kept. The
+    /// active profile takes its new permissions at once from the same rule the session check reads
+    /// (`plexPermissions`), so the Edit button follows without waiting for that check.
     func storePlexOwnership(_ owned: [String], accountID: String) {
         guard var record = plexAccounts.load(accountID), record.ownedServerIDs != owned else { return }
         record.ownedServerIDs = owned
         try? plexAccounts.save(record)
+        guard let appState, let server = appState.activeServer, server.backend == .plex,
+              let user = appState.activeUser, user.serverID == server.id,
+              let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == user.id }),
+              PlexAccountRecord.bareAccountID(of: entry.accountID) == accountID
+        else { return }
+        let permissions = Self.plexPermissions(of: entry, serverID: server.id, account: record)
+        if user.permissions != permissions { appState.activeUser?.permissions = permissions }
     }
 
     // MARK: - Signing out

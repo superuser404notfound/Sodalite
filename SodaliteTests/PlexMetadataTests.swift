@@ -66,7 +66,9 @@ struct PlexMetadataTests {
         #expect(stub.sent.allSatisfy { $0.method == "GET" })
     }
 
-    @Test func genresAreADiff() async throws {
+    /// `genre[i].tag.tag=` replaces the list (measured on movie 1 and show 3), so the whole new list
+    /// goes, plus the removed names.
+    @Test func genresGoAsTheWholeNewList() async throws {
         let (backend, stub) = backend()
         let editor = try editor(backend)
         var original = MetadataDraft()
@@ -77,7 +79,13 @@ struct PlexMetadataTests {
 
         let write = try #require(stub.sent.first { $0.method == "PUT" })
         #expect(write.path == "/library/metadata/2")
-        #expect(pairs(write) == ["genre[0].tag.tag=C", "genre[].tag.tag-=A", "genre.locked=1"])
+        #expect(pairs(write) == ["genre[0].tag.tag=B", "genre[1].tag.tag=C", "genre[].tag.tag-=A", "genre.locked=1"])
+
+        var empty = original
+        empty.genres = []
+        try await editor.saveMetadata(userID: D.accountA, itemID: "2", from: original, to: empty)
+        let clear = try #require(stub.sent.last { $0.method == "PUT" })
+        #expect(pairs(clear) == ["genre[].tag.tag-=A,B", "genre.locked=1"])
     }
 
     /// Measured on movie 1: "Zz A, B" sent on its own key next to a plain name was removed whole.
@@ -173,6 +181,20 @@ struct PlexMetadataTests {
         #expect(!editor.canEdit(.season) && !editor.canEdit(.video))
         #expect(editor.canIdentify(.movie) && editor.canIdentify(.series) && !editor.canIdentify(.episode))
         #expect(editor.offersImageReplacement == false)
+    }
+
+    /// Every field offered was written, read back and locked on the test server through
+    /// `/library/metadata/{id}`: movie 1, show 3 and episode 5 (2026-12-08). A season, an extra and
+    /// music get no editor.
+    @Test func fieldsPerKindAsMeasured() {
+        #expect(PlexMetadataMapping.fields(for: .movie) == [.title, .originalTitle, .sortTitle, .year, .releaseDate,
+                                                            .overview, .tagline, .genres, .contentRating])
+        #expect(PlexMetadataMapping.fields(for: .series) == [.title, .originalTitle, .sortTitle, .releaseDate,
+                                                             .overview, .tagline, .genres, .contentRating])
+        #expect(PlexMetadataMapping.fields(for: .episode) == [.title, .sortTitle, .releaseDate, .overview, .contentRating])
+        for kind in [MediaKind.season, .video, .boxSet, .musicAlbum, .audio] {
+            #expect(PlexMetadataMapping.fields(for: kind).isEmpty)
+        }
     }
 
     @Test func identifyReadsManualMatches() async throws {
@@ -323,6 +345,33 @@ struct PlexMetadataTests {
         #expect(!(try #require(profile(container, D.accountA, on: D.serverOne)).canEditMetadata))
     }
 
+    /// The active profile gets the editor as soon as a refresh stores the ownership, without a new
+    /// session check.
+    @Test func ownershipFromARefreshReachesTheActiveProfile() async throws {
+        let plexTV = PlexTVStub { sent in
+            guard sent.route == "GET resources" else { return .init(status: 404) }
+            return .init(body: D.json([D.resourceObject(id: D.serverOne, name: "One", owned: true, token: "srv1-a")]))
+        }
+        let container = DependencyContainer(keychainService: InMemoryKeychain(), httpClient: RecordingHTTPClient())
+        container.plexAccountClientOverride = {
+            PlexAccountClient(httpClient: plexTV, deviceID: "plex-test-device", keyStore: PlexTestKeyStore())
+        }
+        let server = JellyfinServer(id: D.serverOne, name: "One",
+                                    internalURL: URL(string: "https://plex.example.com:32400")!,
+                                    externalURL: nil, backend: .plex, owned: true)
+        try container.addServer(server)
+        try container.plexAccounts.save(account(D.accountA, owns: []))
+        try remember(container, D.accountA, account: D.accountA, on: D.serverOne)
+        let appState = AppState()
+        container.appState = appState
+        appState.setAuthenticated(server: server, user: try #require(profile(container, D.accountA, on: D.serverOne)))
+        #expect(appState.activeUser?.canEditMetadata == false)
+
+        await container.refreshPlexConnectionsIfDue(now: .now)
+        #expect(appState.activeUser?.canEditMetadata == true)
+        #expect(appState.activeUser?.permissions?.isAdministrator == true)
+    }
+
     private nonisolated final class OwnedAnswer: @unchecked Sendable {
         private let lock = NSLock()
         private var stored = true
@@ -402,9 +451,49 @@ struct PlexMetadataLiveTests {
     }
 
     private func lockedFields() async throws -> Set<String> {
-        let item = try await raw("GET", "/library/metadata/\(Self.movie)")
+        Self.locks(of: try await raw("GET", "/library/metadata/\(Self.movie)"))
+    }
+
+    private static func locks(of item: [String: Any]) -> Set<String> {
         let fields = item["Field"] as? [[String: Any]] ?? []
         return Set(fields.filter { ($0["locked"] as? Bool) == true }.compactMap { $0["name"] as? String })
+    }
+
+    private func genres() async throws -> [String] {
+        let item = try await raw("GET", "/library/metadata/\(Self.movie)")
+        return (item["Genre"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
+    }
+
+    /// Two saves of genres keep the names the viewer left: the server replaces the list on every
+    /// `genre[i]` write, so a diff alone would drop them. Put back to the first read afterwards.
+    @Test func liveGenreEditKeepsTheRest() async throws {
+        let before = try await snapshot()
+        let beforeItem = try await raw("GET", "/library/metadata/\(Self.movie)")
+        let editor = try #require(try backend(token: config.ownerToken).metadata)
+        let original = try await editor.editableMetadata(userID: Self.ownerAccountID, itemID: Self.movie).draft
+        var first = original
+        first.genres = original.genres + ["Zz Sodalite A", "Zz Sodalite B"]
+        var second = first
+        second.genres = original.genres + ["Zz Sodalite B", "Zz Sodalite C"]
+
+        var failure: Error?
+        do {
+            try await editor.saveMetadata(userID: Self.ownerAccountID, itemID: Self.movie, from: original, to: first)
+            #expect(try await genres() == first.genres)
+            try await editor.saveMetadata(userID: Self.ownerAccountID, itemID: Self.movie, from: first, to: second)
+            #expect(try await genres() == second.genres)
+        } catch {
+            failure = error
+        }
+
+        var restore = original.genres.enumerated().map {
+            URLQueryItem(name: "genre[\($0.offset)].tag.tag", value: $0.element)
+        }
+        restore.append(URLQueryItem(name: "genre[].tag.tag-", value: "Zz Sodalite A,Zz Sodalite B,Zz Sodalite C"))
+        restore.append(URLQueryItem(name: "genre.locked", value: Self.locks(of: beforeItem).contains("genre") ? "1" : "0"))
+        try await raw("PUT", "/library/metadata/\(Self.movie)", restore)
+        #expect(try await snapshot() == before)
+        if let failure { throw failure }
     }
 
     @Test func liveEditRoundTrip() async throws {
@@ -428,12 +517,13 @@ struct PlexMetadataLiveTests {
             failure = error
         }
 
-        // Put back: the old values, and the two locks this test set taken off again.
+        // Put back: the old values, and each lock as the first read had it.
+        let lockedBefore = Self.locks(of: beforeItem)
         try await raw("PUT", "/library/metadata/\(Self.movie)", [
             URLQueryItem(name: "title.value", value: beforeItem["title"] as? String ?? ""),
-            URLQueryItem(name: "title.locked", value: "0"),
+            URLQueryItem(name: "title.locked", value: lockedBefore.contains("title") ? "1" : "0"),
             URLQueryItem(name: "tagline.value", value: beforeItem["tagline"] as? String ?? ""),
-            URLQueryItem(name: "tagline.locked", value: "0"),
+            URLQueryItem(name: "tagline.locked", value: lockedBefore.contains("tagline") ? "1" : "0"),
         ])
         #expect(try await snapshot() == before)
         if let failure { throw failure }
