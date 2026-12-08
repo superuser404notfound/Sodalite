@@ -293,12 +293,13 @@ struct PlexLiveServerTests {
             let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
                 startPosition: nil, audioTrack: 2, subtitleTrack: 3, quality: .original))
             let handle = try #require(route.session)
-            let picked = try await selectedStreams()
+            let picked = try? await selectedStreams()
             let segments = try? await segmentCount(master: route.url)
-            let decision = try await subtitleDecision(session: handle.rawValue)
+            let decision = try? await subtitleDecision(session: handle.rawValue)
             try? await playback.stopTranscode(handle)
-            #expect(picked.audio == 3)
-            #expect(picked.subtitle == 4)
+            let (audio, subtitle) = try #require(picked)
+            #expect(audio == 3)
+            #expect(subtitle == 4)
             #expect((segments ?? 0) >= 1)
             #expect(decision == "burn")
             #expect(route.method == .transcode, "a burn encodes the video")
@@ -320,17 +321,17 @@ struct PlexLiveServerTests {
             itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
         let track = try await playback.downloadRemoteSubtitle(itemID: "1", versionID: "1", candidate: candidate)
         let added = try #require(track)
-        defer {
-            if let id = PlexExternalSubtitleIndex.streamID(forIndex: added.index) {
-                var request = URLRequest(url: PlexLiveServer.url!.appendingPathComponent("library/streams/\(id)"))
-                request.httpMethod = "DELETE"
-                request.setValue(config.ownerToken, forHTTPHeaderField: "X-Plex-Token")
-                URLSession.shared.dataTask(with: request).resume()
-            }
-        }
         #expect(added.isExternal == true)
         #expect(added.index >= PlexExternalSubtitleIndex.base)
         #expect(added.language == "eng")
+        // The checks above never throw, so the cleanup always runs, and the next test reads the
+        // movie without this stream.
+        let id = try #require(PlexExternalSubtitleIndex.streamID(forIndex: added.index))
+        var request = URLRequest(url: try #require(PlexLiveServer.url).appendingPathComponent("library/streams/\(id)"))
+        request.httpMethod = "DELETE"
+        request.setValue(config.ownerToken, forHTTPHeaderField: "X-Plex-Token")
+        let (_, response) = try await URLSession.shared.data(for: request)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
     }
 
     /// The running transcoder session's `subtitleDecision`.
@@ -344,8 +345,8 @@ struct PlexLiveServerTests {
 
     /// A playback service on the owner's client, with an engine that cannot open Matroska when
     /// `noMKV` is set, so the test movies (mkv) need the transcoder.
-    private func ownerPlayback(noMKV: Bool) -> PlexPlaybackService {
-        let client = PlexClient(deviceID: "sodalite-live-" + UUID().uuidString)
+    private func ownerPlayback(noMKV: Bool, http: HTTPClientProtocol? = nil) -> PlexPlaybackService {
+        let client = PlexClient(httpClient: http ?? HTTPClient(), deviceID: "sodalite-live-" + UUID().uuidString)
         client.baseURL = PlexLiveServer.url
         client.accessToken = config.ownerToken
         var capabilities = PlaybackCapabilities.aetherEngine()
@@ -386,7 +387,8 @@ struct PlexLiveServerTests {
     }
 
     @Test func liveTranscodeStartsAndStops() async throws {
-        let playback = ownerPlayback(noMKV: true)
+        let decisions = DecisionRecorder(HTTPClient())
+        let playback = ownerPlayback(noMKV: true, http: decisions)
         let offer = try await playback.offer(PlaybackRequest(
             itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
         let source = try #require(offer.sources.first)
@@ -398,6 +400,8 @@ struct PlexLiveServerTests {
         let handle = try #require(route.session)
         #expect(route.servesHLSPlaylist)
         #expect(route.method == .directStream || route.method == .transcode)
+        // 1000 "Direct play OK" when the server copies the streams, 1001 when it converts.
+        #expect([1000, 1001].contains((try? decisions.generalDecisionCode()) ?? 0))
         do {
             #expect(try await segmentCount(master: route.url) >= 1)
             #expect(try await transcodeSessionKeys().contains(handle.rawValue))
@@ -418,22 +422,28 @@ struct PlexLiveServerTests {
         #expect(!String(decoding: status, as: UTF8.self).contains(handle.rawValue))
     }
 
-    /// A rung on a file the engine plays as it is still goes through the transcoder. The test movie
-    /// is 1.2 Mbit/s, under the lowest rung, so the server copies it (measured: a direct stream).
-    @Test func liveRungDecisionTranscodes() async throws {
-        let playback = ownerPlayback(noMKV: false)
+    /// A rung on a file the engine plays as it is still goes through the transcoder, and the offer
+    /// at that rung says so. The test movie is 1.2 Mbit/s, under the lowest rung, so the server
+    /// copies it (measured: a direct stream, decision 1000).
+    @Test func liveRungCopiesThroughTheTranscoder() async throws {
+        let decisions = DecisionRecorder(HTTPClient())
+        let playback = ownerPlayback(noMKV: false, http: decisions)
         let offer = try await playback.offer(PlaybackRequest(
-            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+            itemID: "1", userID: Self.ownerAccountID,
+            capabilities: .aetherEngine(maxStreamingBitrate: StreamingQuality.mbps2.maxStreamingBitrate), purpose: .stream))
         let source = try #require(offer.sources.first)
-        #expect(source.recipe.method == .directPlay)
+        #expect(source.recipe.method == .transcode)
+        #expect(playback.route(for: source) == nil)
         let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
             startPosition: nil, audioTrack: nil, subtitleTrack: nil, quality: .mbps2))
         let handle = try #require(route.session)
-        defer { Task { try? await playback.stopTranscode(handle) } }
+        let segments = try? await segmentCount(master: route.url)
+        let code = (try? decisions.generalDecisionCode()) ?? nil
+        try await playback.stopTranscode(handle)
         #expect(route.url.path().hasSuffix("/transcode/universal/start.m3u8"))
         #expect(route.method == .directStream)
-        #expect(try await segmentCount(master: route.url) >= 1)
-        try await playback.stopTranscode(handle)
+        #expect((segments ?? 0) >= 1)
+        #expect([1000, 1001].contains(code ?? 0))
     }
 
     /// Needs preview thumbnails on the test server (`GenerateBIFBehavior=asap`, then `PUT
@@ -448,5 +458,38 @@ struct PlexLiveServerTests {
         #expect(http.statusCode == 200)
         #expect(http.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
         #expect(data.prefix(2) == Data([0xFF, 0xD8]))
+    }
+}
+
+/// The real HTTP client, keeping the last answer of the transcoder's decision so a live test can
+/// read its code.
+nonisolated final class DecisionRecorder: HTTPClientProtocol, @unchecked Sendable {
+    private let inner: HTTPClientProtocol
+    private let lock = NSLock()
+    private var decision: Data?
+
+    init(_ inner: HTTPClientProtocol) { self.inner = inner }
+
+    func generalDecisionCode() throws -> Int? {
+        let data = try #require(lock.withLock { decision })
+        return try JSONDecoder().decode(PlexContainer<PlexDecisionDTO>.self, from: data).mediaContainer.generalDecisionCode
+    }
+
+    func request<T: Decodable>(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type
+    ) async throws -> T {
+        try await inner.request(baseURL: baseURL, endpoint: endpoint, headers: headers, responseType: responseType)
+    }
+
+    func request(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws {
+        try await inner.request(baseURL: baseURL, endpoint: endpoint, headers: headers)
+    }
+
+    func requestData(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String]
+    ) async throws -> (Data, HTTPURLResponse) {
+        let answer = try await inner.requestData(baseURL: baseURL, endpoint: endpoint, headers: headers)
+        if endpoint.path == PlexTranscode.decisionPath { lock.withLock { decision = answer.0 } }
+        return answer
     }
 }

@@ -238,6 +238,8 @@ final class DependencyContainer {
     /// The address the Top Shelf mirror was last written with for this session, so a pass that
     /// changes nothing does not rewrite the shared keychain item.
     var mirroredSessionURL: URL?
+    /// Where `rewriteSessionMirror` writes the slot. A seam for tests; nil writes the shared keychain.
+    var sessionMirrorWrite: ((Data) -> Void)?
     /// One re-measure at a time after a transport failure, and the moment it last ran (Sodalite#126).
     var transportRecheckTask: Task<Void, Never>?
     var lastTransportRecheck: ContinuousClock.Instant?

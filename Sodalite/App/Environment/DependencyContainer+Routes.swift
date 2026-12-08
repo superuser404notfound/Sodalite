@@ -655,7 +655,7 @@ extension DependencyContainer {
     /// TopShelf reads absolute image URLs from the mirror; keep it on the live route.
     func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
         guard let payload = sessionMirrorPayload(server: server, resolvedURL: resolvedURL) else { return }
-        SharedSessionMirror.write(payload)
+        if let sessionMirrorWrite { sessionMirrorWrite(payload) } else { SharedSessionMirror.write(payload) }
     }
 
     /// What the slot holds for this server's session. Each server gets its own access token only:

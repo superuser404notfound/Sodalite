@@ -166,6 +166,36 @@ struct PlexSessionTests {
         #expect(container.listRememberedUsers(serverID: D.serverOne).first?.token == "srv1-new")
         #expect(try container.keychainService.loadString(for: KeychainKeys.accessToken(serverID: D.serverOne)) == "srv1-new")
         #expect(container.liveConnection.accessToken == "srv1-new")
+
+        // A request that read the old token before the renewal still counts as the same profile.
+        #expect(container.isPlexTokenRenewal(of: "srv1-old", to: "srv1-new", serverID: D.serverOne))
+        #expect(!container.isPlexTokenRenewal(of: "srv1-new", to: "srv1-old", serverID: D.serverOne))
+        #expect(!container.isPlexTokenRenewal(of: "srv1-old", to: "jf-token", serverID: D.serverOne))
+        let live = try #require(container.liveConnection as? PlexClient)
+        #expect(live.isRenewal?("srv1-old", "srv1-new") == true)
+    }
+
+    /// The renewal reaches the Top Shelf slot of the active session: the fresh server token, and
+    /// still no plex.tv token of the account.
+    @Test func aRefetchRewritesTheShelfSlotWithTheServerToken() async throws {
+        let pms = PMS(accepts: ["srv1-new"])
+        let container = makeContainer(pms, plexTV { $0 == "plextv-\(D.accountA)" ? .some("srv1-new") : nil })
+        try seed(container, token: "srv1-old")
+        var slots: [Data] = []
+        container.sessionMirrorWrite = { slots.append($0) }
+
+        try container.switchServer(to: D.serverOne)
+        container.mirroredSessionURL = Self.plex.url
+        _ = try #require(try await container.probeActiveUser())
+
+        let slot = try #require(slots.last)
+        let payload = try JSONDecoder().decode(SharedSessionMirror.Payload.self, from: slot)
+        #expect(payload.accessToken == "srv1-new")
+        #expect(payload.backend == BackendKind.plex.rawValue)
+        #expect(payload.userID == D.accountA)
+        let text = String(decoding: slot, as: UTF8.self)
+        #expect(!text.contains("plextv-"), "no plex.tv token in the slot")
+        #expect(!text.contains("srv1-old"))
     }
 
     /// A Home user with a PIN whose plex.tv token is not stored here cannot be renewed: the session
