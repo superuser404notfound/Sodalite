@@ -30,6 +30,16 @@ struct JellyfinServer: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// through ServerRouteResolver instead.
     var url: URL { internalURL ?? externalURL! }
 
+    /// Whether its two address slots are what routing reads, so editing them means something. A
+    /// Plex record routes over plex.tv's connection list and only shows the last winners there.
+    var hasEditableAddresses: Bool { backend != .plex }
+
+    /// The owner of a server shared with the signed-in Plex account ("Shared by Anna").
+    var sharedBy: String? {
+        guard owned != true, let sourceTitle, !sourceTitle.isEmpty else { return nil }
+        return sourceTitle
+    }
+
     init(
         id: String, name: String, internalURL: URL?, externalURL: URL?, version: String? = nil,
         kind: ServerKind = .jellyfin, backend: BackendKind? = nil,

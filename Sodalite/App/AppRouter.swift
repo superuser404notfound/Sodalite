@@ -632,6 +632,9 @@ struct AppRouter: View {
             await refreshPending()
             await sweepOrphanedLiveStreams()
             await dependencies.cloudSync?.fetchNow()
+            // plex.tv tokens inside their last day renew, and every ten minutes the servers'
+            // connections are read again (spec 5.3).
+            await dependencies.runPlexForegroundWork()
             #if os(iOS)
             dependencies.scheduleRouteResolve()
             #endif

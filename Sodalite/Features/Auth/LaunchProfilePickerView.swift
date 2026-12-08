@@ -354,12 +354,26 @@ struct LaunchProfilePickerView: View {
         // A Silo profile asks the server for its PIN first, when it has one.
         if user.isAccountProfile {
             Task {
-                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else {
+                    showNoAccessNoticeIfAny()
+                    return
+                }
                 commitSelect(ready)
             }
             return
         }
         commitSelect(user)
+    }
+
+    /// A Plex Home user whose PIN was right but who cannot see this server left its card here.
+    private func showNoAccessNoticeIfAny() {
+        guard let name = appState.plexNoAccessProfileName else { return }
+        appState.plexNoAccessProfileName = nil
+        reloadProfiles()
+        rejectionNotice = String(
+            format: String(localized: "plex.profile.noAccess %@", defaultValue: "%@ has no access to this server."),
+            name
+        )
     }
 
     private func commitSelect(_ user: RememberedUser) {

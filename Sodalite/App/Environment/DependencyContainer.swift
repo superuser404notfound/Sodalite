@@ -213,9 +213,14 @@ final class DependencyContainer {
     /// server row in Settings and Stats for Nerds say so.
     var isOnPlexRelay = false
     /// Asks plex.tv for a Plex server's current connections, for a route pass in which none of the
-    /// stored ones answered. Nil answers nothing new. Wired once plex.tv accounts are stored
-    /// (`PlexAccountClient.servers` with the active profile's account token); a seam for tests.
+    /// stored ones answered. Nil answers nothing new. Unset, the pass asks plex.tv with the token
+    /// of the profile's account (`plexConnectionsFromAccounts`); a seam for tests.
     var plexConnectionRefresh: (@MainActor (JellyfinServer) async -> [PlexConnection]?)?
+    /// Builds the plex.tv client the sign-in, the import, the refresh and Home PINs use. A seam for
+    /// tests; nil builds the real one.
+    var plexAccountClientOverride: (@MainActor () -> PlexAccountClient)?
+    /// When the foreground last asked plex.tv for every account's server connections.
+    var lastPlexConnectionRefresh: Date?
     /// Jellyfin's internal address answered its identity probe in the last resolve, which is what
     /// lets Seerr use its own internal address (`ServerRouteResolver.seerrSlots`).
     var isOnVerifiedHomeNetwork = false

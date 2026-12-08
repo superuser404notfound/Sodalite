@@ -57,6 +57,25 @@ struct RememberedUserCompatTests {
     }
 }
 
+extension RememberedUserCompatTests {
+    /// A Plex Home user's profile: the prefixed account id keeps it apart from a Silo account's,
+    /// and a 1.1.1 reader still reads it.
+    @Test func plexProfileRoundTrips() throws {
+        let user = RememberedUser(
+            id: "910148789", serverID: "c5b5b46d3741cb6dfd0e5aafcbbd95003b2fac6b", name: "Kids",
+            imageTag: "https://plex.tv/users/ca3f1c7f9bacea4a/avatar", token: "",
+            addedAt: Date(timeIntervalSinceReferenceDate: 785_000_000),
+            accountID: "plex:910126640", pinLocked: true)
+        let data = try JSONEncoder().encode(user)
+        #expect(try JSONDecoder().decode(RememberedUser.self, from: data) == user)
+        #expect(user.isAccountProfile)
+        #expect(user.asksServerPIN)
+        #expect(PlexAccountRecord.bareAccountID(of: user.accountID) == "910126640")
+        #expect(PlexAccountRecord.bareAccountID(of: "2") == nil)
+        #expect(try JSONDecoder().decode(OldRememberedUser.self, from: data).name == "Kids")
+    }
+}
+
 /// The remembered profile as 1.1.1 declared it.
 private struct OldRememberedUser: Decodable {
     let id: String

@@ -131,7 +131,10 @@ extension DependencyContainer {
             try saveSession(server: server, user: signedIn.user, token: signedIn.accessToken)
             return
         }
-        for other in listRememberedUsers(serverID: server.id) where other.isAccountProfile && other.accountID != account.accountID {
+        // Several plex.tv accounts may hold profiles on one Plex server (spec 5.4); only Silo keeps
+        // one account per server.
+        for other in listRememberedUsers(serverID: server.id)
+        where server.backend != .plex && other.isAccountProfile && other.accountID != account.accountID {
             try? forgetUser(id: other.id, serverID: server.id, tombstone: false)
         }
         noteSiloMoveProfiles(profiles + [signedIn.user], accountName: account.username, serverID: server.id)
@@ -202,6 +205,8 @@ extension DependencyContainer {
     /// The PIN state is read fresh, so a PIN set on another device is asked for here too.
     func prepareAccountProfile(_ user: RememberedUser, server: JellyfinServer) async -> RememberedUser? {
         guard user.isAccountProfile else { return user }
+        // A Plex Home user: plex.tv checks the PIN, and the server's token comes from plex.tv.
+        if server.backend == .plex { return await preparePlexProfile(user, server: server) }
         let backend = makeAccountBackend(for: server, user: user)
         await resolveSignInRoute(for: server, backend: backend)
         var current = user
@@ -242,7 +247,7 @@ extension DependencyContainer {
     }
 
     /// Rewrites one remembered entry in place, without the sign-in side effects of `rememberUser`.
-    private func storeAccountEntry(_ entry: RememberedUser) throws {
+    func storeAccountEntry(_ entry: RememberedUser) throws {
         var users = listRememberedUsers(serverID: entry.serverID)
         guard let index = users.firstIndex(where: { $0.id == entry.id }) else { return }
         users[index] = entry
@@ -257,4 +262,7 @@ enum ServerPINCheck: Equatable {
     case lockedOut(until: Date)
     /// The server could not be asked; nothing was decided.
     case failed
+    /// The PIN was right, but the profile has no access to this server, so it was removed there.
+    /// The pad closes and the picker says why.
+    case noAccess
 }

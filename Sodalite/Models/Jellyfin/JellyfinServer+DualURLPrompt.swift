@@ -3,7 +3,10 @@ import Foundation
 extension JellyfinServer {
     /// The single missing URL slot (if exactly one is empty), used to offer the
     /// other address after login. `nil` when both slots are already filled.
+    /// Never on a record whose slots routing does not read (Plex): an address typed there would
+    /// change nothing.
     var emptyURLSlot: ServerRoute? {
+        guard hasEditableAddresses else { return nil }
         if internalURL == nil { return .internal }
         if externalURL == nil { return .external }
         return nil

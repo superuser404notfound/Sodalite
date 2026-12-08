@@ -306,12 +306,11 @@ extension DependencyContainer {
         }
         // Plex: none of the stored connections answered, so plex.tv may know newer ones (a new
         // public address, a relay). Asked once per pass.
-        if server.backend == .plex, resolution?.isReachable != true, let refresh = plexConnectionRefresh {
-            let fresh = await refresh(server)
+        if server.backend == .plex, resolution?.isReachable != true {
+            let fresh = await refreshedPlexConnections(for: server)
             guard isCurrentRoutePass(generation) else { return }
-            if let fresh, !fresh.isEmpty, fresh != server.plexConnections {
-                let stored = listKnownServers().first { $0.id == server.id } ?? server
-                server = storePlexRecord(stored.withPlexConnections(fresh))
+            if let fresh, let updated = storeRefreshedPlexConnections(fresh, serverID: server.id) {
+                server = updated
                 resolution = await resolveRoute(for: server, probe: probe)
             }
         }

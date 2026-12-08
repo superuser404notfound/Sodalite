@@ -12,6 +12,8 @@ struct ServerDiscoveryView: View {
     private enum Route: Hashable {
         case login(JellyfinServer)
         case manual
+        /// The plex.tv code sign-in, which imports every server of the account at once.
+        case plex
     }
 
     private enum CloudLoadState: Equatable {
@@ -45,6 +47,9 @@ struct ServerDiscoveryView: View {
                         .themedNavigationDestination()
                 case .manual:
                     ServerAddressEntryView(addMode: addMode, onCompletion: onCompletion)
+                        .themedNavigationDestination()
+                case .plex:
+                    PlexSignInView(onCompletion: onCompletion)
                         .themedNavigationDestination()
                 }
             }
@@ -91,6 +96,8 @@ struct ServerDiscoveryView: View {
             manualButton
                 .padding(.top, 8)
 
+            plexButton
+
             cloudLoadButton
 
             if addMode {
@@ -124,6 +131,10 @@ struct ServerDiscoveryView: View {
                 path.append(Route.manual)
             }
             .padding(.top, 8)
+
+            TVOnboardingPillButton(title: "plex.signIn.title") {
+                path.append(Route.plex)
+            }
 
             VStack(spacing: 8) {
                 if dependencies.cloudSync != nil {
@@ -196,6 +207,9 @@ struct ServerDiscoveryView: View {
         } actions: {
             OnboardingPrimaryButton(title: "auth.discovery.manual") {
                 path.append(Route.manual)
+            }
+            OnboardingSecondaryButton(title: "plex.signIn.title") {
+                path.append(Route.plex)
             }
             if dependencies.cloudSync != nil {
                 OnboardingSecondaryButton(title: "cloudSync.discovery.load", isLoading: cloudLoadState == .loading) {
@@ -313,6 +327,19 @@ struct ServerDiscoveryView: View {
             path.append(Route.manual)
         } label: {
             Text("auth.discovery.manual")
+                .font(.body)
+                .fontWeight(.semibold)
+                .padding(.horizontal, 32)
+                .padding(.vertical, 12)
+        }
+        .buttonStyle(SettingsTileButtonStyle())
+    }
+
+    private var plexButton: some View {
+        Button {
+            path.append(Route.plex)
+        } label: {
+            Text("plex.signIn.title")
                 .font(.body)
                 .fontWeight(.semibold)
                 .padding(.horizontal, 32)

@@ -391,6 +391,8 @@ extension PINEntryView {
             case .failed:
                 message = "parental.pin.serverCheckFailed"
                 isError = true
+            case .noAccess:
+                onComplete(false)
             }
         }
     }

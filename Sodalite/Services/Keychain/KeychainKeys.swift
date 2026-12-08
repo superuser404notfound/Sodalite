@@ -28,6 +28,10 @@ nonisolated enum KeychainKeys {
         "plexAccount_\(accountID)"
     }
 
+    /// JSON `[String]`: the bare plex.tv ids of every account signed in here, so the refresh and
+    /// Settings can find their `plexAccount(accountID:)` items. Device-local, never synced.
+    static let plexAccountIDs = "plexAccountIDs"
+
     /// A password belongs to one profile, so the key carries the profile. Scoped per server too,
     /// because the same account name can exist on several servers with different passwords.
     static func jellyfinPassword(serverID: String, userID: String) -> String {

@@ -385,7 +385,18 @@ struct ProfileSettingsView: View {
         // A Silo profile asks the server for its PIN first, when it has one.
         if user.isAccountProfile {
             Task {
-                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else { return }
+                guard let ready = await dependencies.prepareAccountProfile(user, server: server) else {
+                    // A Plex Home user whose PIN was right but who cannot see this server left it.
+                    if let name = appState.plexNoAccessProfileName {
+                        appState.plexNoAccessProfileName = nil
+                        refresh()
+                        actionError = String(
+                            format: String(localized: "plex.profile.noAccess %@",
+                                           defaultValue: "%@ has no access to this server."),
+                            name)
+                    }
+                    return
+                }
                 commitSwitch(ready, server: server)
             }
             return
