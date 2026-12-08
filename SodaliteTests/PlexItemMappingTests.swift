@@ -70,11 +70,14 @@ struct PlexItemMappingTests {
         #expect(version.bitrate == 1_182_000)
         let tracks = try #require(version.tracks)
         #expect(tracks.filter { $0.kind == .audio }.map(\.language) == ["eng", "deu"])
-        // The stream id, not the container index, so a pick addresses the same stream on Plex.
-        #expect(tracks.filter { $0.kind == .audio }.map(\.index) == [2, 3])
+        // The container index, which the engine opens under direct play; the stream ids ride in the
+        // offer's recipe.
+        #expect(tracks.filter { $0.kind == .audio }.map(\.index) == [1, 2])
+        #expect(tracks.first { $0.kind == .video }?.index == 0)
         #expect(tracks.first { $0.kind == .audio }?.isDefault == true)
         let subtitle = try #require(tracks.first { $0.kind == .subtitle })
-        #expect(subtitle.index == 4)
+        #expect(subtitle.index == 3)
+        #expect(subtitle.isExternal == false)
         #expect(subtitle.codec == "srt")
         #expect(movie.tracks == tracks)
 
@@ -170,7 +173,8 @@ struct PlexItemMappingTests {
           {"ratingKey": 7, "type": "movie", "title": "Strings", "duration": "5400000", "viewCount": 1,
            "viewOffset": "60000", "userRating": "8.0", "year": "1999",
            "Media": [{"id": "3", "Part": [{"id": 4, "size": "100", "Stream": [
-             {"id": "9", "streamType": "2", "default": 1, "forced": "0", "languageCode": "eng"}]}]}]},
+             {"id": "9", "index": "1", "streamType": "2", "default": 1, "forced": "0", "languageCode": "eng"},
+             {"id": "10", "streamType": "2", "languageCode": "deu"}]}]}]},
           {"ratingKey": "8", "type": "episode", "title": "Numbers", "viewCount": "1", "addedAt": "1796670387"},
           {"type": "movie", "title": "No key, left out"}
         ]}}
@@ -185,8 +189,10 @@ struct PlexItemMappingTests {
         #expect(movie.userState?.rating == 8)
         #expect(movie.productionYear == 1999)
         #expect(movie.externalIDs == .none)
+        // The second audio has no container index, so the engine could not be pointed at it.
+        #expect(movie.versions?.first?.tracks?.count == 1)
         let audio = try #require(movie.versions?.first?.tracks?.first)
-        #expect(audio.index == 9)
+        #expect(audio.index == 1)
         #expect(audio.kind == .audio)
         #expect(audio.isDefault == true)
         #expect(audio.isForced == false)

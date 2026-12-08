@@ -1805,7 +1805,7 @@ final class PlayerViewModel {
             LogTap.shared.note(
                 PlayerEngineErrorPresentation.logLine(for: engineInfo, engineMessage: error.localizedDescription)
             )
-            if !isLiveSession, leavesForRefusedStream(status: Self.refusedStatus(error: error, engineInfo: engineInfo)) {
+            if !isLiveSession, leavesForRefusedStream(status: Self.refusedStatus(engineInfo: engineInfo)) {
                 hostLoadActive = false
                 return
             }
@@ -1845,6 +1845,8 @@ final class PlayerViewModel {
         var offer: PlaybackOffer
         // Only a source id the server gave out is pinned: a guessed one that matches no source makes
         // Jellyfin answer with none.
+        // A refusal is read against the route this load opens, never one an earlier load left.
+        openedRoute = nil
         let switchSourceID = pendingMediaSourceID
         let pinnedSourceID = switchSourceID ?? launchPinnedSourceID
         // A transcode carries only the audio PlaybackInfo names, so a track picked on the page goes
@@ -2353,7 +2355,7 @@ final class PlayerViewModel {
                         // surfaces a friendly error once attempts are exhausted.
                         LogTap.shared.note("[Live] route=retune reason=engine_error_mid_session(\(msg))")
                         self.handleLiveSourceReset()
-                    } else if self.leavesForRefusedStream(status: Self.refusedStatus(error: nil, engineInfo: info)) {
+                    } else if self.leavesForRefusedStream(status: Self.refusedStatus(engineInfo: info)) {
                         // A refusal no retry changes (Plex's remote paywall): left with the backend's notice.
                     } else {
                         // Deliberately no replaced-item lookup here (tried and dropped, 2026-08-20): at the

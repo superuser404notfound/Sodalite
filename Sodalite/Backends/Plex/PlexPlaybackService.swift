@@ -120,9 +120,9 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// An external subtitle as a file (`/library/streams/<id>.<ext>`, the server converts to the
     /// extension). Embedded ones play through the engine with the file.
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
-        guard track.isExternal == true else { return nil }
+        guard track.isExternal == true, let id = PlexExternalSubtitleIndex.streamID(forIndex: track.index) else { return nil }
         let ext = format.isEmpty ? (track.codec ?? "srt") : format
-        return fileURL(path: "/library/streams/\(track.index).\(ext)")
+        return fileURL(path: "/library/streams/\(id).\(ext)")
     }
 
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }

@@ -184,10 +184,9 @@ extension PlayerViewModel {
         return true
     }
 
-    /// The HTTP status a failure carries: our own request's, or the one the engine's source request
-    /// was answered with.
-    nonisolated static func refusedStatus(error: Error?, engineInfo: PlaybackErrorInfo?) -> Int? {
-        if case .httpError(let status, _)? = error as? APIError { return status }
+    /// The HTTP status the engine's request for the stream was refused with. Only that refusal is
+    /// about the route; an `APIError` from our own requests (the offer, a re-ask) is about another URL.
+    nonisolated static func refusedStatus(engineInfo: PlaybackErrorInfo?) -> Int? {
         guard engineInfo?.kind == .sourceRefused else { return nil }
         return engineInfo?.underlyingCode
     }

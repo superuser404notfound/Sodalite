@@ -87,15 +87,27 @@ final class PlexClient: BackendConnection {
     /// without Plex Pass, but never on the server's own network. Without listed connections the
     /// address decides (a private, link-local or loopback one is local).
     func isLocal(_ url: URL) -> Bool {
+        let origin = Self.origin(url)
+        if let listed = connections.first(where: { Self.origin($0.uri) == origin }) {
+            return listed.isLocal && !listed.isRelay
+        }
+        // The plain http twin of a local plex.direct connection is not listed itself.
         var parts = URLComponents()
         parts.scheme = url.scheme
         parts.host = url.host()
         parts.port = url.port
-        if !connections.isEmpty, let origin = parts.url {
-            return PlexRoutePlanner.isLocal(origin, in: connections)
-        }
+        if let bare = parts.url, PlexRoutePlanner.isLocal(bare, in: connections) { return true }
+        // An address no listed connection names (typed in, found over GDM): the address decides.
         if let host = url.host()?.lowercased(), host == "localhost" || host == "::1" || host.hasPrefix("127.") { return true }
         return ServerURLClassifier.isInternal(url)
+    }
+
+    /// Scheme, host and port, lowercased, with the default port filled in, so `https://h:443/`
+    /// and `https://h` are one origin.
+    private static func origin(_ url: URL) -> String {
+        let scheme = url.scheme?.lowercased() ?? ""
+        let port = url.port ?? (scheme == "https" ? 443 : scheme == "http" ? 80 : 0)
+        return "\(scheme)://\(url.host()?.lowercased() ?? ""):\(port)"
     }
 
     /// A client for the reports of one session: the address of now, the session's own token. The

@@ -96,7 +96,13 @@ final class PlexPlaybackReporter: PlaybackReporting {
     func stopTranscode(_ handle: PlaybackSessionHandle) async throws {
         guard let session = ledger.session(handle.rawValue), !session.stopped, let time = session.lastTimeMs else { return }
         let played = ledger.note(session.id, state: .stopped, timeMs: time)
-        _ = try? await timeline(session, state: .stopped, timeMs: time, playedMs: played)
+        do {
+            _ = try await timeline(session, state: .stopped, timeMs: time, playedMs: played)
+        } catch {
+            // Never arrived: a later stop or release may try again.
+            ledger.markStopFailed(session.id)
+            throw error
+        }
     }
 
     private func send(_ event: PlaybackEvent, state: PlexPlaybackEncoding.State) async throws {

@@ -1,4 +1,5 @@
 import Foundation
+import AetherEngine
 import Network
 import Testing
 @testable import Sodalite
@@ -73,8 +74,10 @@ struct PlexPlaybackTests {
         #expect(source.recipe[plex: .partKey] == "/library/parts/1/1796670387/file.mkv")
         #expect(source.recipe[plex: .partID] == "1")
         #expect(source.recipe[plex: .durationMs] == "90023")
+        #expect(source.recipe[plex: .streamIDs] == "0:1,1:2,2:3,3:4")
+        #expect(source.recipe.plexStreamIDs == [0: 1, 1: 2, 2: 3, 3: 4])
         #expect(!source.recipe.payload.values.contains("server-token"), "an offer holds no token")
-        #expect(source.tracks?.contains { $0.kind == .audio && $0.index == 2 } == true)
+        #expect(source.tracks?.contains { $0.kind == .audio && $0.index == 2 && $0.language == "deu" } == true)
     }
 
     @Test func directPlayURLUsesVerifiedBaseAndServerToken() async throws {
@@ -120,12 +123,54 @@ struct PlexPlaybackTests {
 
     @Test func externalSubtitleIsAStreamFile() async throws {
         let (backend, _) = backend()
-        let track = MediaTrack(index: 9, kind: .subtitle, codec: "srt", isExternal: true)
+        // A sidecar next to the video: no container index, so its menu index carries the stream id.
+        let json = #"{"id": 9, "streamType": 3, "codec": "srt", "key": "/library/streams/9", "languageCode": "deu"}"#
+        let stream = try JSONDecoder().decode(PlexStreamDTO.self, from: Data(json.utf8))
+        let track = try #require(PlexMapping.track(stream))
+        #expect(track.index == PlexExternalSubtitleIndex.base + 9)
+        #expect(track.index > EngineSubtitleInventory.menuIndexBase)
+        #expect(track.isExternal == true)
         let url = try #require(backend.playback.subtitleURL(itemID: "1", versionID: "1", track: track, format: "srt"))
         #expect(url.path == "/library/streams/9.srt")
         #expect(url.query?.contains("X-Plex-Token=server-token") == true)
-        let embedded = MediaTrack(index: 4, kind: .subtitle, codec: "srt", isExternal: false)
+        let embedded = MediaTrack(index: 3, kind: .subtitle, codec: "srt", isExternal: false)
         #expect(backend.playback.subtitleURL(itemID: "1", versionID: "1", track: embedded, format: "srt") == nil)
+    }
+
+    // MARK: Tracks under direct play
+
+    private func movieTracks() throws -> [MediaTrack] {
+        let data = try ServerProbeBackendTests.fixture("plex-movie-detail")
+        let detail = try JSONDecoder().decode(PlexContainer<PlexMediaContainerDTO>.self, from: data).mediaContainer.metadata[0]
+        return try #require(detail.toMediaItem(isDetail: true).versions?.first?.tracks)
+    }
+
+    /// The engine opens the container's stream 2 for German; a remembered German pick must name it.
+    @Test func rememberedGermanAudioOpensTheEnginesGermanStream() throws {
+        let tracks = try movieTracks()
+        let entry = TrackMemoryEntry(subtitle: nil, audio: TrackSignature(
+            language: "deu", isForced: false, isExternal: false, codec: "aac", descriptor: nil, channels: nil),
+            updatedAt: Date())
+        #expect(TrackSelectionMatcher.preloadAudioStreamIndex(entry: entry, mediaStreams: tracks) == 2)
+    }
+
+    /// The engine lists the file's English subtitle as its track 3; Plex's entry names the same one,
+    /// so the menu shows it once.
+    @Test func subtitleMenuListsAnEmbeddedTrackOnce() throws {
+        let tracks = try movieTracks()
+        let engine = [TrackInfo(id: 3, name: "", codec: "subrip", language: "eng", isDefault: false,
+                                isForced: false, isHearingImpaired: false, isExternal: false)]
+        let merged = EngineSubtitleInventory.mergedStreams(sourceStreams: tracks, engineTracks: engine)
+        #expect(merged.map(\.index) == [3])
+        #expect(PlayerViewModel.embeddedEngineTrackID(forJellyfinIndex: 3, in: tracks) == 3)
+    }
+
+    @Test func chaptersComeWithTheDetail() throws {
+        let data = try ServerProbeBackendTests.fixture("plex-episode-markers")
+        let detail = try JSONDecoder().decode(PlexContainer<PlexMediaContainerDTO>.self, from: data).mediaContainer.metadata[0]
+        let item = detail.toMediaItem(isDetail: true)
+        #expect(item.chapters?.map(\.start) == [.zero])
+        #expect(item.chapters?.map(\.name) == ["Intro"])
     }
 
     // MARK: Reports
@@ -229,6 +274,27 @@ struct PlexPlaybackTests {
         #expect(reports.map { value("time", in: $0) } == ["40000", "40000"])
     }
 
+    @Test func aFailedReleaseStopIsSentAgain() async throws {
+        let failures = PlexUserStateTests.Counter()
+        let stub = PlexTVStub { sent in
+            if sent.path == "/:/timeline", sent.query.first(where: { $0.name == "state" })?.value == "stopped",
+               failures.next() == 0 {
+                return PlexTVStub.Answer(status: 500)
+            }
+            return Self.answers()(sent)
+        }
+        let (backend, _) = backend(stub: stub)
+        let source = try await movieSource(backend)
+        let route = try await open(backend, source)
+        let handle = try #require(route.session)
+        let session = PlaybackSession(itemID: "1", versionID: source.id, handle: handle) { backend.playback }
+        try await session.progress(at: .seconds(40), isPaused: false, method: route.method)
+        await #expect(throws: (any Error).self) { try await backend.playback.stopTranscode(handle) }
+        try await backend.playback.stopTranscode(handle)
+        let stops = stub.sent.filter { $0.path == "/:/timeline" && value("state", in: $0) == "stopped" }
+        #expect(stops.count == 2)
+    }
+
     // MARK: Markers
 
     @Test func markersMapToSkipSegments() async throws {
@@ -270,6 +336,21 @@ struct PlexPlaybackTests {
         #expect(vm.didStopPlayback)
         try? await Task.sleep(for: .milliseconds(200))
         #expect(stub.sent.filter { $0.path == "/library/metadata/1" }.count == 1, "nothing retries")
+    }
+
+    /// A record found over GDM or typed in lists only plex.tv's connections, or none: a LAN address
+    /// no connection names is local by its address. A stored URI with a trailing slash still matches.
+    @Test func unlistedLANAddressIsNotThePaywall() {
+        let plexDirect = URL(string: "https://10-0-0-5.abc.plex.direct:32400")!
+        let (backend, _) = backend(connections: [PlexConnection(uri: plexDirect, isLocal: true, isRelay: false, isIPv6: false)])
+        let lanRoute = PlaybackRoute(url: Self.lan.appendingPathComponent("library/parts/1/1/file.mkv"), method: .directPlay)
+        #expect(backend.playback.notice(forRefusal: 403, of: lanRoute) == nil)
+
+        let remote = URL(string: "https://203-0-113-5.abc.plex.direct:32400/")!
+        backend.client.connections = [PlexConnection(uri: remote, isLocal: false, isRelay: false, isIPv6: false)]
+        let remoteRoute = PlaybackRoute(url: URL(string: "https://203-0-113-5.abc.plex.direct:32400/library/parts/1/1/file.mkv")!,
+                                        method: .directPlay)
+        #expect(backend.playback.notice(forRefusal: 403, of: remoteRoute) == PlayerNotice.plexPassNeededAwayFromHome)
     }
 
     @Test func localForbiddenIsAnOrdinaryError() async throws {

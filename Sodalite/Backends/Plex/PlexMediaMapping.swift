@@ -4,20 +4,37 @@ import Foundation
 /// report needs (the item and its length). None of it is a token.
 nonisolated enum PlexRecipeKey: String {
     case itemID, partKey, partID, durationMs
+    /// The part's embedded streams as `<container index>:<stream id>,…`, for the server writes that
+    /// address a stream by its Plex id (`PUT /library/parts/{id}?audioStreamID=`).
+    case streamIDs
 }
 
 extension PlaybackRouteRecipe {
     /// `playable` false keeps the part on the recipe but offers no method, so a warm builds nothing
     /// and the open says why (Plan 1 has no transcoder).
     nonisolated static func plex(itemID: String, partKey: String, partID: String?, durationMs: Int?,
-                                 playable: Bool) -> PlaybackRouteRecipe {
+                                 streamIDs: [Int: Int] = [:], playable: Bool) -> PlaybackRouteRecipe {
         var payload = [PlexRecipeKey.itemID.rawValue: itemID, PlexRecipeKey.partKey.rawValue: partKey]
         payload[PlexRecipeKey.partID.rawValue] = partID
         payload[PlexRecipeKey.durationMs.rawValue] = durationMs.map(String.init)
+        if !streamIDs.isEmpty {
+            payload[PlexRecipeKey.streamIDs.rawValue] = streamIDs.sorted { $0.key < $1.key }
+                .map { "\($0.key):\($0.value)" }.joined(separator: ",")
+        }
         return PlaybackRouteRecipe(method: playable ? .directPlay : nil, payload: payload)
     }
 
     nonisolated subscript(plex key: PlexRecipeKey) -> String? { payload[key.rawValue] }
+
+    /// `streamIDs` read back: container index to Plex stream id.
+    nonisolated var plexStreamIDs: [Int: Int] {
+        var map: [Int: Int] = [:]
+        for pair in (payload[PlexRecipeKey.streamIDs.rawValue] ?? "").split(separator: ",") {
+            let parts = pair.split(separator: ":")
+            if parts.count == 2, let index = Int(parts[0]), let id = Int(parts[1]) { map[index] = id }
+        }
+        return map
+    }
 }
 
 /// Media, parts, markers and the timeline in Plex's shapes, turned into the Domain's.
@@ -28,10 +45,15 @@ nonisolated enum PlexMediaMapping {
         detail.media.compactMap { media in
             guard let version = PlexMapping.version(media), let part = media.parts.first,
                   let key = PlexMapping.nonEmpty(part.key) else { return nil }
-            let duration = part.duration ?? media.duration ?? detail.duration
+            // The item's length: the timeline reports a position on the item, not on one part.
+            let duration = detail.duration ?? media.duration ?? part.duration
+            var streamIDs: [Int: Int] = [:]
+            for stream in part.streams where stream.key == nil {
+                if let index = stream.index, let id = stream.id { streamIDs[index] = id }
+            }
             let recipe = PlaybackRouteRecipe.plex(
                 itemID: detail.ratingKey, partKey: key, partID: part.id.map(String.init), durationMs: duration,
-                playable: isDirectPlayable(media, part: part, capabilities: capabilities))
+                streamIDs: streamIDs, playable: isDirectPlayable(media, part: part, capabilities: capabilities))
             return OfferedSource(version: version, recipe: recipe)
         }
     }

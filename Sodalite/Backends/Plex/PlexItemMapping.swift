@@ -65,6 +65,21 @@ nonisolated enum PlexSectionID {
     }
 }
 
+/// An external subtitle (a sidecar file next to the video, `Stream.key`) has no container index.
+/// Its menu index is this base plus the Plex stream id: above the engine inventory's own range
+/// (`EngineSubtitleInventory.menuIndexBase`), like Silo's stored subtitles.
+nonisolated enum PlexExternalSubtitleIndex {
+    static let base = 2_000_000
+
+    static func index(forStreamID id: Int) -> Int? {
+        id >= 0 && id < Int.max - base ? base + id : nil
+    }
+
+    static func streamID(forIndex index: Int) -> Int? {
+        index >= base ? index - base : nil
+    }
+}
+
 nonisolated enum PlexMapping {
     static func nonEmpty(_ raw: String?) -> String? {
         guard let raw, !raw.isEmpty else { return nil }
@@ -127,6 +142,10 @@ nonisolated enum PlexMapping {
         }
     }
 
+    /// A track as the player addresses it under direct play: an embedded stream by its container
+    /// index (what the engine opens), an external subtitle by `PlexExternalSubtitleIndex`, which keeps
+    /// the stream id. An embedded stream without a container index cannot be addressed and is left
+    /// out. The server's stream ids ride in the offer's recipe (`PlexRecipeKey.streamIDs`).
     static func track(_ stream: PlexStreamDTO) -> MediaTrack? {
         guard let id = stream.id else { return nil }
         let kind: TrackKind = switch stream.streamType {
@@ -135,8 +154,10 @@ nonisolated enum PlexMapping {
         case 3: .subtitle
         default: .unknown
         }
+        let isExternal = kind == .subtitle && stream.key != nil
+        guard let index = isExternal ? PlexExternalSubtitleIndex.index(forStreamID: id) : stream.index else { return nil }
         return MediaTrack(
-            index: id,
+            index: index,
             kind: kind,
             codec: nonEmpty(stream.codec),
             language: nonEmpty(stream.languageCode),
@@ -144,7 +165,7 @@ nonisolated enum PlexMapping {
             title: nonEmpty(stream.title),
             isDefault: stream.isDefault,
             isForced: stream.forced,
-            isExternal: kind == .subtitle ? stream.key != nil : nil,
+            isExternal: kind == .subtitle ? isExternal : nil,
             height: stream.height,
             width: stream.width,
             channels: stream.channels,
