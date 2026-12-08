@@ -324,8 +324,11 @@ final class PlayerViewModel {
     }
 
     /// A transcoded download keeps one audio track in its file, and live has its own retune path.
+    /// A copy into a server-written playlist (`servesHLSPlaylist`) is a direct stream that carries one
+    /// audio just the same.
     var servesOneAudioPerTranscode: Bool {
-        activePlayMethod == .transcode && !isLiveSession && !isLocalSession && !isPlayingPreroll
+        (activePlayMethod == .transcode || openedRoute?.servesHLSPlaylist == true)
+            && !isLiveSession && !isLocalSession && !isPlayingPreroll
     }
 
     /// The Jellyfin index of the audio the transcode carries (`servedAudioStreamIndex`).

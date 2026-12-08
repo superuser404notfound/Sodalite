@@ -242,6 +242,63 @@ struct PlexLiveServerTests {
 
     // MARK: Transcode
 
+    /// The part's selected stream ids, as the owner reads them: (audio, subtitle or nil).
+    private func selectedStreams(part: Int = 1, item: String = "1") async throws -> (audio: Int?, subtitle: Int?) {
+        let url = try #require(PlexLiveServer.url).appendingPathComponent("library/metadata/\(item)")
+        let (data, _) = try await get(url)
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let metadata = ((object?["MediaContainer"] as? [String: Any])?["Metadata"] as? [[String: Any]])?.first
+        let parts = (metadata?["Media"] as? [[String: Any]])?.first?["Part"] as? [[String: Any]] ?? []
+        let streams = parts.first { ($0["id"] as? Int) == part }?["Stream"] as? [[String: Any]] ?? []
+        func selected(_ type: Int) -> Int? {
+            streams.first { ($0["streamType"] as? Int) == type && ($0["selected"] as? Bool) == true }?["id"] as? Int
+        }
+        return (selected(2), selected(3))
+    }
+
+    /// Write a choice, read it back from the part's `selected` flags, put the original back.
+    @Test func liveStreamChoiceRoundTrip() async throws {
+        let playback = ownerPlayback(noMKV: true)
+        let original = try await selectedStreams()
+        let otherAudio = original.audio == 3 ? 2 : 3
+        try await playback.persistStreamChoice(partID: "1", audioStreamID: otherAudio, subtitleStreamID: 4)
+        let written = try await selectedStreams()
+        try await playback.persistStreamChoice(partID: "1", audioStreamID: original.audio ?? 2,
+                                               subtitleStreamID: original.subtitle ?? 0)
+        #expect(written.audio == otherAudio)
+        #expect(written.subtitle == 4)
+        let restored = try await selectedStreams()
+        #expect(restored.audio == (original.audio ?? 2))
+        #expect(restored.subtitle == original.subtitle)
+    }
+
+    /// An embedded text subtitle under a transcode: the open stores it, and the master carries it as
+    /// one WebVTT rendition (there is no file for an embedded stream, `/library/streams/4` is 501).
+    @Test func liveTextSubtitleRidesAsRendition() async throws {
+        let playback = ownerPlayback(noMKV: true)
+        let original = try await selectedStreams()
+        let offer = try await playback.offer(PlaybackRequest(
+            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: nil, audioTrack: 2, subtitleTrack: 3, quality: .original))
+        let handle = try #require(route.session)
+        let picked = try await selectedStreams()
+        let (masterData, status) = try await get(route.url)
+        try? await playback.stopTranscode(handle)
+        try await playback.persistStreamChoice(partID: "1", audioStreamID: original.audio ?? 2,
+                                               subtitleStreamID: original.subtitle ?? 0)
+        #expect(picked.audio == 3)
+        #expect(picked.subtitle == 4)
+        #expect(status == 200)
+        let master = String(decoding: masterData, as: UTF8.self)
+        #expect(master.contains("TYPE=SUBTITLES"))
+        #expect(route.subtitlesAsSidecars)
+
+        let (_, embeddedStatus) = try await get(try #require(PlexLiveServer.url).appendingPathComponent("library/streams/4.srt"))
+        #expect(embeddedStatus == 501)
+    }
+
     /// A playback service on the owner's client, with an engine that cannot open Matroska when
     /// `noMKV` is set, so the test movies (mkv) need the transcoder.
     private func ownerPlayback(noMKV: Bool) -> PlexPlaybackService {

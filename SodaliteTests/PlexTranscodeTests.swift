@@ -1,3 +1,4 @@
+import AetherEngine
 import Foundation
 import Testing
 @testable import Sodalite
@@ -73,9 +74,36 @@ struct PlexTranscodeTests {
         return try #require(PlexMediaMapping.sources(detail, capabilities: capabilities).first)
     }
 
-    private func options(start: Duration? = nil, quality: StreamingQuality = .original) -> RouteOpenOptions {
-        RouteOpenOptions(startPosition: start, audioTrack: nil, subtitleTrack: nil, quality: quality)
+    private func options(start: Duration? = nil, quality: StreamingQuality = .original,
+                         audio: Int? = nil, subtitle: Int? = nil) -> RouteOpenOptions {
+        RouteOpenOptions(startPosition: start, audioTrack: audio, subtitleTrack: subtitle, quality: quality)
     }
+
+    /// The test movie plus a PGS (container index 4, stream 5), an ASS (5, stream 6) and an external
+    /// SRT (stream 7). The fixture itself has two audios (indices 1, 2; streams 2, 3) and an
+    /// embedded SRT (index 3, stream 4).
+    private func richSource(_ capabilities: PlaybackCapabilities = noMKV) throws -> OfferedSource {
+        let data = try ServerProbeBackendTests.fixture("plex-movie-detail")
+        var root = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var container = try #require(root["MediaContainer"] as? [String: Any])
+        var metadata = try #require(container["Metadata"] as? [[String: Any]])
+        var media = try #require(metadata[0]["Media"] as? [[String: Any]])
+        var parts = try #require(media[0]["Part"] as? [[String: Any]])
+        var streams = try #require(parts[0]["Stream"] as? [[String: Any]])
+        streams.append(["id": 5, "streamType": 3, "codec": "pgs", "index": 4, "languageCode": "eng"])
+        streams.append(["id": 6, "streamType": 3, "codec": "ass", "index": 5, "languageCode": "deu"])
+        streams.append(["id": 7, "streamType": 3, "codec": "srt", "key": "/library/streams/7", "languageCode": "fra"])
+        parts[0]["Stream"] = streams
+        media[0]["Part"] = parts
+        metadata[0]["Media"] = media
+        container["Metadata"] = metadata
+        root["MediaContainer"] = container
+        let rich = try JSONSerialization.data(withJSONObject: root)
+        let detail = try JSONDecoder().decode(PlexContainer<PlexMediaContainerDTO>.self, from: rich).mediaContainer.metadata[0]
+        return try #require(PlexMediaMapping.sources(detail, capabilities: capabilities).first)
+    }
+
+    private nonisolated static let choicePath = "/library/parts/1"
 
     // MARK: Request building
 
@@ -114,8 +142,9 @@ struct PlexTranscodeTests {
 
         let route = try await rig.service.openRoute(for: source, options: options(start: .seconds(30)))
 
-        #expect(rig.stub.sent.count == 1, "the decision is the only request; the engine fetches the playlist")
-        let decision = try #require(rig.stub.sent.first)
+        #expect(rig.stub.sent.map(\.route) == ["PUT \(Self.choicePath)", "GET \(Self.decisionPath)"],
+                "the stream choice and the decision; the engine fetches the playlist")
+        let decision = try #require(rig.stub.sent.last)
         #expect(decision.route == "GET \(Self.decisionPath)")
         let session = try #require(route.session?.rawValue)
         #expect(UUID(uuidString: session) != nil && session == session.lowercased())
@@ -127,6 +156,7 @@ struct PlexTranscodeTests {
         #expect(value("session", in: decision.query) == session)
         #expect(value("X-Plex-Session-Identifier", in: decision.query) == session)
         #expect(value("offset", in: decision.query) == "30")
+        #expect(value("subtitles", in: decision.query) == "none")
         #expect(value("X-Plex-Client-Profile-Extra", in: decision.query)
                 == PlexTranscode.profileExtra(from: Self.noMKV, bitrateCapKbps: nil))
         #expect(decision.headers["X-Plex-Platform"] == "Generic")
@@ -144,6 +174,7 @@ struct PlexTranscodeTests {
         #expect(value("X-Plex-Token", in: startQuery) == "server-token")
         #expect(route.url.absoluteString.contains("%28"), "the profile's parentheses go percent-encoded")
         #expect(route.servesHLSPlaylist)
+        #expect(route.subtitlesAsSidecars)
         // Video and audio are copied in the measured decision (a 1.2 Mbit/s file under a 2 Mbit/s cap).
         #expect(route.method == .directStream)
     }
@@ -173,7 +204,7 @@ struct PlexTranscodeTests {
         let source = try source(.aetherEngine())
         #expect(source.recipe.method == .directPlay)
         let route = try await rig.service.openRoute(for: source, options: options(quality: .mbps4))
-        let decision = try #require(rig.stub.sent.first)
+        let decision = try #require(rig.stub.sent.last)
         #expect(decision.path == Self.decisionPath)
         #expect(value("directPlay", in: decision.query) == "0")
         #expect(value("X-Plex-Client-Profile-Extra", in: decision.query)?.contains(
@@ -183,7 +214,7 @@ struct PlexTranscodeTests {
         // Original stays a direct play and asks nothing.
         let direct = try await rig.service.openRoute(for: source, options: options())
         #expect(direct.method == .directPlay)
-        #expect(rig.stub.sent.count == 1)
+        #expect(rig.stub.sent.count == 2)
     }
 
     // MARK: Review focus
@@ -195,7 +226,7 @@ struct PlexTranscodeTests {
         await #expect(throws: RouteOpenError.refused(message: "Neither direct play nor conversion is available.")) {
             _ = try await rig.service.openRoute(for: try source(), options: options())
         }
-        #expect(rig.stub.sent.count == 1)
+        #expect(rig.stub.sent.filter { $0.path == Self.decisionPath }.count == 1)
 
         // In the player: it leaves once with the server's words, no error screen, no second ask.
         let refusing = self.rig(capabilities: Self.noMKV, stub: PlexTVStub(Self.answers(decision: "plex-decision-refused")))
@@ -220,8 +251,8 @@ struct PlexTranscodeTests {
         #expect(rig.stub.sent.isEmpty, "nothing goes to an address that has not proved itself")
         rig.gate.record(Self.lan, identity: .matches, epoch: rig.gate.epoch)
         let route = try await open.value
-        #expect(rig.stub.sent.map(\.path) == [Self.decisionPath])
-        #expect(rig.stub.sent.first?.token == "server-token")
+        #expect(rig.stub.sent.map(\.path) == [Self.choicePath, Self.decisionPath])
+        #expect(rig.stub.sent.allSatisfy { $0.token == "server-token" })
         #expect(route.url.host() == "10.0.0.5")
 
         // The resolve ends without a proof: the open gives up without a request.
@@ -308,7 +339,7 @@ struct PlexTranscodeTests {
         let rig = rig(capabilities: Self.noMKV)
         let route = try await rig.service.openRoute(for: try source(), options: options())
         try await rig.service.stopTranscode(try #require(route.session))
-        #expect(rig.stub.sent.map(\.path) == [Self.decisionPath, "/video/:/transcode/universal/stop"])
+        #expect(rig.stub.sent.map(\.path) == [Self.choicePath, Self.decisionPath, "/video/:/transcode/universal/stop"])
     }
 
     @Test func aFailedTranscoderStopIsNotFatal() async throws {
@@ -345,7 +376,162 @@ struct PlexTranscodeTests {
         await #expect(throws: RouteOpenError.refused(message: PlayerNotice.plexPassNeededAwayFromHome)) {
             _ = try await away.service.openRoute(for: try source(), options: options())
         }
-        #expect(forbidding.sent.count == 1)
+        #expect(forbidding.sent.filter { $0.path == Self.decisionPath }.count == 1)
+
+        // On the server's own network the 403 stays an ordinary error.
+        let home = self.rig(connections: [PlexConnection(uri: Self.lan, isLocal: true, isRelay: false, isIPv6: false)],
+                            capabilities: Self.noMKV, stub: PlexTVStub { sent in
+            sent.path == Self.decisionPath ? PlexTVStub.Answer(status: 403) : Self.answers()(sent)
+        })
+        await #expect(throws: APIError.self) {
+            _ = try await home.service.openRoute(for: try source(), options: options())
+        }
+    }
+
+    // MARK: Track picks
+
+    @Test func transcodeOpenWritesStreamChoiceFirst() async throws {
+        let rig = rig(capabilities: Self.noMKV)
+        let source = try richSource()
+        _ = try await rig.service.openRoute(for: source, options: options(audio: 2, subtitle: 3))
+        #expect(rig.stub.sent.map(\.route) == ["PUT \(Self.choicePath)", "GET \(Self.decisionPath)"])
+        let choice = try #require(rig.stub.sent.first)
+        #expect(value("audioStreamID", in: choice.query) == "3")
+        #expect(value("subtitleStreamID", in: choice.query) == "4")
+        #expect(value("allParts", in: choice.query) == "1")
+        #expect(choice.token == "server-token")
+
+        // No subtitle picked: the stored one is cleared, and an audio nobody named is left as stored.
+        let plain = self.rig(capabilities: Self.noMKV)
+        _ = try await plain.service.openRoute(for: source, options: options())
+        let cleared = try #require(plain.stub.sent.first)
+        #expect(cleared.route == "PUT \(Self.choicePath)")
+        #expect(value("subtitleStreamID", in: cleared.query) == "0")
+        #expect(value("audioStreamID", in: cleared.query) == nil)
+
+        // An index the part does not have as audio writes no audio.
+        let stray = self.rig(capabilities: Self.noMKV)
+        _ = try await stray.service.openRoute(for: source, options: options(audio: 3))
+        #expect(stray.stub.sent.first.flatMap { value("audioStreamID", in: $0.query) } == nil)
+    }
+
+    @Test func directPlayWritesNoStreamChoice() async throws {
+        let rig = rig()
+        let source = try richSource(.aetherEngine())
+        #expect(source.recipe.method == .directPlay)
+        let route = try await rig.service.openRoute(for: source, options: options(audio: 2, subtitle: 3))
+        #expect(route.method == .directPlay)
+        #expect(rig.stub.sent.isEmpty)
+    }
+
+    @Test func bitmapSubtitleBurnsTextIsSidecar() async throws {
+        let source = try richSource()
+        func decision(subtitle: Int) async throws -> (PlexTVStub.Sent, PlaybackRoute) {
+            let rig = self.rig(capabilities: Self.noMKV)
+            let route = try await rig.service.openRoute(for: source, options: options(subtitle: subtitle))
+            let choice = try #require(rig.stub.sent.first { $0.method == "PUT" })
+            let decision = try #require(rig.stub.sent.last)
+            #expect(decision.path == Self.decisionPath)
+            return (PlexTVStub.Sent(method: decision.method, path: decision.path,
+                                    query: decision.query + choice.query.map { URLQueryItem(name: "put." + $0.name, value: $0.value) },
+                                    token: decision.token), route)
+        }
+
+        let (pgs, pgsRoute) = try await decision(subtitle: 4)
+        #expect(value("subtitles", in: pgs.query) == "burn")
+        #expect(value("put.subtitleStreamID", in: pgs.query) == "5")
+        #expect(pgsRoute.subtitlesAsSidecars)
+
+        let (srt, srtRoute) = try await decision(subtitle: 3)
+        #expect(value("subtitles", in: srt.query) == "sidecar")
+        #expect(value("put.subtitleStreamID", in: srt.query) == "4")
+        #expect(srtRoute.subtitlesAsSidecars, "the player's subtitle side acts as under a transcode")
+
+        let (ass, _) = try await decision(subtitle: 5)
+        #expect(value("subtitles", in: ass.query) == "sidecar")
+        #expect(value("put.subtitleStreamID", in: ass.query) == "6")
+
+        // An external file is the app's to draw: stored as the pick, nothing in the playlist.
+        let external = try #require(PlexExternalSubtitleIndex.index(forStreamID: 7))
+        let (ext, _) = try await decision(subtitle: external)
+        #expect(value("subtitles", in: ext.query) == "none")
+        #expect(value("put.subtitleStreamID", in: ext.query) == "7")
+
+        // Its sidecar is the stream's own route on the verified base. An embedded one has none:
+        // PMS 1.43.6 answers `/library/streams/{id}` with 501 for an embedded stream.
+        let rig = self.rig(capabilities: Self.noMKV)
+        let tracks = source.tracks ?? []
+        let externalTrack = try #require(tracks.first { $0.index == external })
+        let url = try #require(rig.service.subtitleURL(itemID: "1", versionID: source.id, track: externalTrack, format: "srt"))
+        #expect(url.absoluteString.hasPrefix("http://10.0.0.5:32400/library/streams/7.srt?"))
+        let embedded = try #require(tracks.first { $0.index == 3 })
+        #expect(rig.service.subtitleURL(itemID: "1", versionID: source.id, track: embedded, format: "srt") == nil)
+    }
+
+    @Test func aFailedStreamChoiceBurnsNothing() async throws {
+        let stub = PlexTVStub { sent in
+            sent.method == "PUT" ? PlexTVStub.Answer(status: 500) : Self.answers()(sent)
+        }
+        let rig = rig(capabilities: Self.noMKV, stub: stub)
+        let route = try await rig.service.openRoute(for: try richSource(), options: options(subtitle: 4))
+        #expect(route.servesHLSPlaylist)
+        #expect(stub.sent.last.flatMap { value("subtitles", in: $0.query) } == "none",
+                "the stored subtitle may be another one, so nothing is burned")
+    }
+
+    @Test func streamChoiceUsesSessionToken() async throws {
+        // Proved: the write, the decision and the playlist all carry the token the open started with.
+        let rig = rig(capabilities: Self.noMKV)
+        let route = try await rig.service.openRoute(for: try richSource(), options: options(audio: 2))
+        #expect(rig.stub.sent.map(\.token) == ["server-token", "server-token"])
+        #expect(route.url.query()?.contains("X-Plex-Token=server-token") == true)
+
+        // A profile switch while the open waits for the proof: nothing goes out, under either token.
+        let waiting = self.rig(proved: false, capabilities: Self.noMKV)
+        let source = try richSource()
+        let service = waiting.service
+        let open = Task { try await service.openRoute(for: source, options: options(audio: 2)) }
+        for _ in 0..<20 { await Task.yield() }
+        waiting.client.accessToken = "other-token"
+        waiting.gate.record(Self.lan, identity: .matches, epoch: waiting.gate.epoch)
+        await #expect(throws: CancellationError.self) { _ = try await open.value }
+        #expect(waiting.stub.sent.isEmpty)
+
+        // The write itself goes through a client pinned to the open's token.
+        let pinned = self.rig(capabilities: Self.noMKV)
+        try await pinned.service.persistStreamChoice(partID: "1", audioStreamID: 3, subtitleStreamID: 0, token: "server-token")
+        pinned.client.accessToken = "other-token"
+        try await pinned.service.persistStreamChoice(partID: "1", audioStreamID: 2, subtitleStreamID: nil, token: "server-token")
+        #expect(pinned.stub.sent.map(\.token) == ["server-token", "server-token"])
+    }
+
+    @Test func offerCarriesTheRequestedOrSelectedAudio() async throws {
+        let rig = rig(capabilities: Self.noMKV)
+        let plain = try await rig.service.offer(PlaybackRequest(
+            itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        #expect(plain.sources.first?.requestedAudioTrack == 1, "the part's selected audio")
+        let picked = try await rig.service.offer(PlaybackRequest(
+            itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream, versionID: "1", audioTrack: 2))
+        #expect(picked.sources.first?.requestedAudioTrack == 2)
+        let stray = try await rig.service.offer(PlaybackRequest(
+            itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream, versionID: "1", audioTrack: 3))
+        #expect(stray.sources.first?.requestedAudioTrack == 1, "a subtitle index is no audio")
+    }
+
+    /// A copy into HLS is a direct stream, and it carries one audio like a transcode: the menu lists
+    /// the source's audio by container index, and the playing one is the one the open named.
+    @Test func hlsDirectStreamListsTheSourceAudio() async throws {
+        let rig = rig(capabilities: Self.noMKV)
+        let vm = try Self.viewModel(rig.service)
+        let source = try richSource()
+        vm.activePlaybackSource = source
+        vm.activePlayMethod = .directStream
+        #expect(!vm.servesOneAudioPerTranscode)
+        vm.openedRoute = PlaybackRoute(url: Self.lan, method: .directStream, subtitlesAsSidecars: true,
+                                       servesHLSPlaylist: true)
+        #expect(vm.servesOneAudioPerTranscode)
+        #expect(vm.transcodeAudioTracks?.map(\.id) == [1, 2])
+        #expect(vm.transcodedAudioStreamIndex == 1)
     }
 
     // MARK: Log

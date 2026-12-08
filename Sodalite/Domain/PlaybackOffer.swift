@@ -64,7 +64,8 @@ nonisolated struct PlaybackRoute: Sendable, Hashable {
     let subtitlesAsSidecars: Bool
     /// The URL is an HLS playlist the server writes while it plays, whatever `method` says (a copy
     /// into HLS is a direct stream). The engine hands it to AVPlayer as it is, the way it plays a
-    /// transcode.
+    /// transcode, and like a transcode it carries only the audio the open named, so an audio pick
+    /// reopens it.
     let servesHLSPlaylist: Bool
 
     init(url: URL, method: PlayMethod, session: PlaybackSessionHandle? = nil, timeline: StreamTimeline? = nil,

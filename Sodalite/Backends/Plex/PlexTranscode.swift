@@ -42,7 +42,7 @@ nonisolated enum PlexTranscode {
     /// inside it. Direct play is never offered: the transcoder is asked only when the file cannot or
     /// should not play as it is, and PMS answers "Direct play OK" for codecs the profile left out.
     static func query(itemID: String, mediaIndex: Int, partIndex: Int, options: RouteOpenOptions,
-                      session: String, directStream: Bool) -> [URLQueryItem] {
+                      session: String, directStream: Bool, subtitles: SubtitleMode = .none) -> [URLQueryItem] {
         let offset = max(0, Int(options.startPosition?.inSeconds ?? 0))
         let flag = directStream ? "1" : "0"
         return [
@@ -54,7 +54,7 @@ nonisolated enum PlexTranscode {
             URLQueryItem(name: "directPlay", value: "0"),
             URLQueryItem(name: "directStream", value: flag),
             URLQueryItem(name: "directStreamAudio", value: flag),
-            URLQueryItem(name: "subtitles", value: "none"),
+            URLQueryItem(name: "subtitles", value: subtitles.rawValue),
             URLQueryItem(name: "offset", value: String(offset)),
             URLQueryItem(name: "session", value: session),
             URLQueryItem(name: "hasMDE", value: "1"),
@@ -64,6 +64,61 @@ nonisolated enum PlexTranscode {
             URLQueryItem(name: "X-Plex-Platform", value: platform),
             URLQueryItem(name: "X-Plex-Client-Profile-Name", value: platform),
         ]
+    }
+
+    /// What the transcoder does with the part's selected subtitle. It never reads a stream id from
+    /// the request, only the selection `PUT /library/parts/{id}` stored (measured by Plezy), and under
+    /// `none` it ignores that selection (measured on PMS 1.43.6).
+    enum SubtitleMode: String, Sendable {
+        case none
+        /// Painted into the video, which then encodes. For picture subtitles, which have no text to
+        /// hand over.
+        case burn
+        /// A text subtitle as a WebVTT rendition of the HLS master (`SUBTITLES="vtt-base"`, stream
+        /// `location=segments-subs`). PMS 1.43.6 offers no file for an embedded stream:
+        /// `/library/streams/{id}` answers 501 with or without an extension, and
+        /// `/video/:/transcode/universal/subtitles` answered 400 in every shape tried.
+        case sidecar
+    }
+
+    /// The stream ids the open writes to the part before it asks the decision, and what the
+    /// transcoder does with the subtitle. Indices are the offer's (`MediaTrack.index`): an embedded
+    /// stream's container index, an external subtitle's `PlexExternalSubtitleIndex`.
+    struct StreamChoice: Equatable, Sendable {
+        /// nil leaves the part's stored audio as it is.
+        var audioStreamID: Int?
+        /// 0 is none.
+        var subtitleStreamID: Int
+        var subtitles: SubtitleMode
+
+        @MainActor init(source: OfferedSource, options: RouteOpenOptions) {
+            let ids = source.recipe.plexStreamIDs
+            let tracks = source.tracks ?? []
+            audioStreamID = options.audioTrack.flatMap { index in
+                tracks.contains { $0.kind == .audio && $0.index == index } ? ids[index] : nil
+            }
+            subtitleStreamID = 0
+            subtitles = .none
+            guard let index = options.subtitleTrack,
+                  let track = tracks.first(where: { $0.kind == .subtitle && $0.index == index }) else { return }
+            if track.isExternal == true {
+                // The app loads the file itself (`/library/streams/{id}.{ext}`); a rendition in the
+                // master as well would show it twice.
+                if let id = PlexExternalSubtitleIndex.streamID(forIndex: index) { subtitleStreamID = id }
+            } else if let id = ids[index] {
+                subtitleStreamID = id
+                subtitles = PlayerViewModel.isBitmapSubtitle(track) ? .burn : .sidecar
+            }
+        }
+    }
+
+    static func streamChoiceRequest(partID: String, audioStreamID: Int?, subtitleStreamID: Int?) -> PlexRequest? {
+        var query: [URLQueryItem] = []
+        if let audioStreamID { query.append(URLQueryItem(name: "audioStreamID", value: String(audioStreamID))) }
+        if let subtitleStreamID { query.append(URLQueryItem(name: "subtitleStreamID", value: String(subtitleStreamID))) }
+        guard !query.isEmpty else { return nil }
+        query.append(URLQueryItem(name: "allParts", value: "1"))
+        return PlexRequest(.put, "/library/parts/\(partID)", query: query)
     }
 
     /// The rung as Plex's video bitrate ceiling in kbit/s. nil for Original.

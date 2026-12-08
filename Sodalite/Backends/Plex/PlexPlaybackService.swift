@@ -39,7 +39,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// The detail read alone (with its streams, chapters and markers).
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
         let detail = try await detail(request.itemID)
-        var sources = PlexMediaMapping.sources(detail, capabilities: engineCapabilities())
+        var sources = PlexMediaMapping.sources(detail, capabilities: engineCapabilities(),
+                                               requestedAudio: request.audioTrack)
         if let pinned = request.versionID {
             sources = sources.filter { $0.id == pinned }
         }
@@ -80,11 +81,14 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         return PlaybackRoute(url: route.url, method: .directPlay, session: PlaybackSessionHandle(rawValue: id))
     }
 
-    /// The decision, then `start.m3u8` with the same parameters for the engine to play. One new
-    /// session id per open: the transcoder, the reports, the pings and the stop all name it. A
-    /// decision the server refuses ends the load with its words; nothing asks again.
+    /// The stream choice, the decision, then `start.m3u8` with the same parameters for the engine to
+    /// play. One new session id per open: the transcoder, the reports, the pings and the stop all name
+    /// it. A decision the server refuses ends the load with its words; nothing asks again.
     private func openTranscode(itemID: String, partKey: String, source: OfferedSource, options: RouteOpenOptions,
                                cap: Int?) async throws -> PlaybackRoute {
+        // The profile this open plays for, read before the gate and sent only after it. A switch
+        // while it waits makes the open stale, and the stream choice goes out under neither token.
+        let openToken = client.accessToken
         // The decision waits at the gate like every request; an address that never proved itself
         // gets nothing, and the load has no route.
         let base: URL
@@ -93,6 +97,25 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         } catch APIError.serverUnreachable {
             throw RouteOpenError.noRoute
         }
+        guard let token = openToken else { throw RouteOpenError.noRoute }
+        guard client.verifiedAccessToken == token else { throw CancellationError() }
+
+        var choice = PlexTranscode.StreamChoice(source: source, options: options)
+        if let partID = source.recipe[plex: .partID] {
+            do {
+                try await persistStreamChoice(partID: partID, audioStreamID: choice.audioStreamID,
+                                              subtitleStreamID: choice.subtitleStreamID, token: token)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                // The transcoder would burn whatever the part had stored, which may be another
+                // language the viewer cannot turn off.
+                LogTap.shared.note("[Plex] stream choice not stored: \(error.localizedDescription)")
+                if choice.subtitles == .burn { choice.subtitles = .none }
+            }
+            guard client.verifiedAccessToken == token else { throw CancellationError() }
+        }
+
         let session = UUID().uuidString.lowercased()
         // The id rides in the playlist's query and its segment paths, which the engine logs.
         LogSecrets.register(session)
@@ -100,7 +123,7 @@ final class PlexPlaybackService: MediaPlaybackBackend {
             itemID: itemID,
             mediaIndex: source.recipe[plex: .mediaIndex].flatMap(Int.init) ?? 0,
             partIndex: source.recipe[plex: .partIndex].flatMap(Int.init) ?? 0,
-            options: options, session: session, directStream: true)
+            options: options, session: session, directStream: true, subtitles: choice.subtitles)
         query.append(URLQueryItem(name: "X-Plex-Client-Profile-Extra",
                                   value: PlexTranscode.profileExtra(from: engineCapabilities(), bitrateCapKbps: cap)))
         query.append(URLQueryItem(name: "X-Plex-Client-Identifier", value: client.deviceID))
@@ -109,24 +132,47 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         let decision: PlexDecisionDTO
         do {
             decision = try await client.send(PlexTranscode.decisionRequest(query: query), as: PlexDecisionDTO.self)
-        } catch APIError.httpError(let status, _) where status == 403 && !client.isLocal(base) {
-            LogTap.shared.note("[Plex] remote transcode refused (403): Plex Pass or a Remote Watch Pass is needed")
-            throw RouteOpenError.refused(message: PlayerNotice.plexPassNeededAwayFromHome)
+        } catch APIError.httpError(let status, let data) {
+            if let notice = notice(forRefusal: status, of: PlaybackRoute(url: base, method: .transcode)) {
+                throw RouteOpenError.refused(message: notice)
+            }
+            throw APIError.httpError(statusCode: status, data: data)
         }
         if let refusal = decision.refusal {
             LogTap.shared.note("[Plex] transcode decision refused (\(decision.generalDecisionCode ?? decision.transcodeDecisionCode ?? 0)): \(refusal)")
             throw RouteOpenError.refused(message: refusal)
         }
-        guard let token = client.verifiedAccessToken,
+        // The decision's own 401 may have renewed the token in place, so the session runs under the
+        // one the client holds now, as the playlist URL does.
+        guard let current = client.verifiedAccessToken,
               let url = fileURL(path: PlexTranscode.startPath, query: query) else { throw RouteOpenError.noRoute }
         ledger.open(PlexPlaybackLedger.Session(
             id: session, itemID: itemID, partKey: partKey,
-            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: token, isTranscode: true))
+            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: current, isTranscode: true))
         let method = PlexTranscode.method(of: decision)
         LogTap.shared.note("[Plex] transcoder: \(method.label), offset \(Int(options.startPosition?.inSeconds ?? 0))s"
-                           + (cap.map { ", cap \($0) kbit/s" } ?? ""))
+                           + (cap.map { ", cap \($0) kbit/s" } ?? "")
+                           + ", audio \(choice.audioStreamID.map(String.init) ?? "stored"), subtitles \(choice.subtitles.rawValue)")
+        // The playlist holds no subtitle track the app could address: a burn is in the picture and a
+        // text rendition is AVPlayer's. External files the app loads itself, as under a transcode.
         return PlaybackRoute(url: url, method: method, session: PlaybackSessionHandle(rawValue: session),
-                             servesHLSPlaylist: true)
+                             subtitlesAsSidecars: true, servesHLSPlaylist: true)
+    }
+
+    /// `PUT /library/parts/{partID}?audioStreamID=&subtitleStreamID=&allParts=1`, the viewer's tracks
+    /// for this part. The transcoder reads them from here, never from its own request. The choice is
+    /// per Plex user (measured: a friend's write leaves the owner's selection alone), 0 means none, and
+    /// a nil id leaves that kind as stored. `token` pins the write to one profile; without it the
+    /// write goes out under the live token.
+    func persistStreamChoice(partID: String, audioStreamID: Int?, subtitleStreamID: Int?,
+                             token: String? = nil) async throws {
+        guard let request = PlexTranscode.streamChoiceRequest(partID: partID, audioStreamID: audioStreamID,
+                                                              subtitleStreamID: subtitleStreamID) else { return }
+        if let token {
+            try await client.reportSnapshot(token: token).send(request)
+        } else {
+            try await client.send(request)
+        }
     }
 
     /// Plex answers a remote stream with 403 when neither the server's owner nor the viewer has Plex
@@ -186,7 +232,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
 
     /// An external subtitle as a file (`/library/streams/<id>.<ext>`, the server converts to the
-    /// extension). Embedded ones play through the engine with the file.
+    /// extension). Embedded ones play through the engine with the file; under a transcode PMS 1.43.6
+    /// serves no file for them (`/library/streams/<id>` answers 501), only the transcoder's rendition.
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
         guard track.isExternal == true, let id = PlexExternalSubtitleIndex.streamID(forIndex: track.index) else { return nil }
         let ext = format.isEmpty ? (track.codec ?? "srt") : format

@@ -48,7 +48,12 @@ nonisolated enum PlexMediaMapping {
     /// One source per `Media`, played from its first part. A multi-part file plays part by part in
     /// Plex's own apps, which this backend does not do yet. A file the engine cannot open as it is
     /// goes through the transcoder.
-    static func sources(_ detail: PlexMetadataDTO, capabilities: PlaybackCapabilities) -> [OfferedSource] {
+    ///
+    /// `requestedAudio` (a container index) is the audio a transcode of the source will carry when the
+    /// source has it; else the part's selected audio, which the transcoder takes when the open names
+    /// none. The player's audio menu under a transcode reads it as the track playing.
+    static func sources(_ detail: PlexMetadataDTO, capabilities: PlaybackCapabilities,
+                        requestedAudio: Int? = nil) -> [OfferedSource] {
         detail.media.enumerated().compactMap { mediaIndex, media in
             guard let version = PlexMapping.version(media), let part = media.parts.first,
                   let key = PlexMapping.nonEmpty(part.key) else { return nil }
@@ -61,7 +66,10 @@ nonisolated enum PlexMediaMapping {
             let recipe = PlaybackRouteRecipe.plex(
                 itemID: detail.ratingKey, partKey: key, partID: part.id.map(String.init), durationMs: duration,
                 mediaIndex: mediaIndex, partIndex: 0, streamIDs: streamIDs, playable: isDirectPlayable(media, part: part, capabilities: capabilities))
-            return OfferedSource(version: version, recipe: recipe)
+            let audio = part.streams.filter { $0.streamType == 2 && $0.key == nil }
+            let carried = requestedAudio.flatMap { index in audio.contains { $0.index == index } ? index : nil }
+                ?? audio.first { $0.selected == true }?.index
+            return OfferedSource(version: version, recipe: recipe, requestedAudioTrack: carried)
         }
     }
 
