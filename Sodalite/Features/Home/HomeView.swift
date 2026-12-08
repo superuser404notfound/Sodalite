@@ -363,9 +363,14 @@ struct HomeView: View {
                 NotificationCenter.default.post(name: .homePlayedDidChange, object: nil)
                 TopShelfRefresher.invalidate()
             } catch {
-                historyRemovalError = ErrorText.user(for: error)
+                historyRemovalError = Self.historyRemovalMessage(for: error)
             }
         }
+    }
+
+    /// The alert's text, nil for a cancelled request, which shows nothing.
+    static func historyRemovalMessage(for error: Error) -> String? {
+        ErrorText.userUnlessCancelled(for: error)
     }
 
     /// What Home shows instead of content, or nil to keep loading or keep showing rows.

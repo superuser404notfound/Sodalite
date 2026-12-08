@@ -219,6 +219,12 @@ final class DependencyContainer {
     /// Builds the plex.tv client the sign-in, the import, the refresh and Home PINs use. A seam for
     /// tests; nil builds the real one.
     var plexAccountClientOverride: (@MainActor () -> PlexAccountClient)?
+    /// Per Plex server, a refused server token to the one plex.tv handed out for the same profile.
+    /// A request refused under the old token goes out once more only with its successor.
+    var plexTokenRenewals: [String: [String: String]] = [:]
+    /// The plex.tv round trip running for a refused token, keyed by server and token, so every
+    /// client on that server that hit the same 401 waits for one answer.
+    var plexTokenRefetches: [String: Task<PlexTokenRefetch, Never>] = [:]
     /// When the foreground last asked plex.tv for every account's server connections.
     var lastPlexConnectionRefresh: Date?
     /// Jellyfin's internal address answered its identity probe in the last resolve, which is what

@@ -34,15 +34,21 @@ private nonisolated struct PlexEndpoint: APIEndpoint {
     var bypassesResponseCache: Bool { true }
 }
 
-/// What fetching a refused server token again from plex.tv came to (`PlexClient.onServerTokenRejected`).
+/// What the container answered a client whose server token was refused
+/// (`PlexClient.onServerTokenRejected`).
 nonisolated enum PlexTokenRefetch: Sendable, Equatable {
-    /// plex.tv handed out this server token for the profile; it is stored everywhere already.
+    /// The profile's renewed server token. The container already wrote it into every holder, the
+    /// asking client included, and the client holds it right now: the request may go out once more.
     case renewed(String)
-    /// plex.tv lists no token for this server any more, repeats the refused one, or there is no
-    /// plex.tv token to ask with (a PIN user nobody entered here). The refusal stands.
+    /// plex.tv lists no token for this server any more, or there is no plex.tv token to ask with
+    /// (a PIN user nobody entered here). The refusal stands.
     case refused
-    /// plex.tv could not be asked. Nothing was learned, so nothing may be removed.
+    /// plex.tv could not be asked, repeated the refused token, or no profile here holds it. Nothing
+    /// was learned, so nothing may be removed.
     case unavailable
+    /// The client no longer holds the refused token or its renewal (pointed at another profile or
+    /// emptied by a server switch). Nothing was asked, and the request ends as cancelled.
+    case superseded
 }
 
 /// Sends every request to one Plex Media Server: the client headers, JSON, the server's own token
@@ -59,15 +65,11 @@ final class PlexClient: BackendConnection {
     var routeGate: RouteGate?
     var onAccessTokenSet: ((String) -> Void)?
     /// A 401 for `token`: the container fetches the profile's server token from plex.tv again
-    /// (spec 3) and stores it everywhere the profile is held. nil leaves a 401 as it came.
+    /// (spec 3), or reuses a renewal another client on this server already got, and writes it into
+    /// every holder. The client never writes a renewal itself. nil leaves a 401 as it came.
     var onServerTokenRejected: (@MainActor (_ token: String) async -> PlexTokenRefetch)?
     /// The remembered profile behind a user id, which `PlexSessionAuth.getCurrentUser` answers with.
     var rememberedProfile: (@MainActor (_ userID: String) -> UserProfile?)?
-    /// One plex.tv round trip per refused token, however many requests hit the 401 at once.
-    private var tokenRefetch: (token: String, task: Task<PlexTokenRefetch, Never>)?
-    /// Refused token to the one plex.tv handed out for the same profile, so a request that was
-    /// refused under the old token retries under its successor and under nothing else.
-    private var renewals: [String: String] = [:]
 
     init(httpClient: HTTPClientProtocol = HTTPClient(), deviceID: String = JellyfinClient.getOrCreateDeviceID()) {
         self.httpClient = httpClient
@@ -177,18 +179,17 @@ final class PlexClient: BackendConnection {
         guard response.statusCode == 401, let sentToken, let onServerTokenRejected else {
             return try Self.checked(data, response)
         }
-        switch await refetchedToken(after: sentToken, using: onServerTokenRejected) {
+        switch await onServerTokenRejected(sentToken) {
         case .renewed(let fresh):
-            // The client may speak for someone else by now (a profile switch, or a server switch
-            // that emptied it). A request made for one profile is never re-sent under another's.
+            // Checked again at the send: a profile or server switch during the wait for the gate
+            // must not see this request re-sent under another identity.
             let (retryData, retryResponse, _) = try await sendOnce(request, onlyWith: fresh)
             return try Self.checked(retryData, retryResponse)
         case .refused:
             throw APIError.unauthorized(message: nil)
         case .unavailable:
             throw APIError.serverUnreachable
-        case nil:
-            // Refused under an identity this client no longer holds: the request is superseded.
+        case .superseded:
             throw CancellationError()
         }
     }
@@ -211,27 +212,6 @@ final class PlexClient: BackendConnection {
         )
         let (data, response) = try await httpClient.requestData(baseURL: base, endpoint: endpoint, headers: headers)
         return (data, response, token)
-    }
-
-    private func refetchedToken(
-        after rejected: String, using hook: @escaping @MainActor (String) async -> PlexTokenRefetch
-    ) async -> PlexTokenRefetch? {
-        if accessToken != rejected {
-            // Another request's refetch already renewed this profile's token, or the client was
-            // pointed at another profile or emptied since the send: then nothing is asked.
-            if let fresh = renewals[rejected], accessToken == fresh { return .renewed(fresh) }
-            return nil
-        }
-        if let running = tokenRefetch, running.token == rejected { return await running.task.value }
-        let task = Task { await hook(rejected) }
-        tokenRefetch = (rejected, task)
-        let outcome = await task.value
-        if tokenRefetch?.token == rejected { tokenRefetch = nil }
-        if case .renewed(let fresh) = outcome {
-            renewals[rejected] = fresh
-            if accessToken == rejected { accessToken = fresh }
-        }
-        return outcome
     }
 
     /// 503 is a server in maintenance (it says when to come back in `Retry-After`) and 429 a rate

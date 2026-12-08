@@ -32,6 +32,19 @@ enum ErrorText {
         return system.isEmpty ? unexpected : system
     }
 
+    /// The sentence, or nil for a cancellation. A cancelled request is no failure the viewer can act
+    /// on: a newer load replaced it, or the client changed hands under it (a Plex token renewed or a
+    /// profile switched mid-request).
+    static func userUnlessCancelled(for error: Error) -> String? {
+        isCancellation(error) ? nil : user(for: error)
+    }
+
+    /// `CancellationError`, or URLSession's own `URLError(.cancelled)`.
+    static func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        return (error as? URLError)?.code == .cancelled
+    }
+
     /// Generic line for a failure nothing could name.
     static var unexpected: String {
         String(

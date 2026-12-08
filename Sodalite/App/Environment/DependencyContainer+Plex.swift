@@ -305,10 +305,10 @@ extension DependencyContainer {
     // MARK: - The server's token
 
     /// What a Plex connection asks the container: the remembered profile `getCurrentUser` answers
-    /// with, and a fresh server token after a 401. Both are bound to the server the client was built
-    /// for, never to whichever server is active when they fire: a late 401 on a client from before a
-    /// server switch must not fetch the new server's token (review R17). The live connection is
-    /// wired in `pointLive`, the others in `wireAccountHooks`.
+    /// with, and a renewed server token after a 401 (`plexServerTokenRejected`). Both are bound to
+    /// the server the client was built for, never to whichever server is active when they fire: a
+    /// late 401 on a client from before a server switch must not fetch the new server's token
+    /// (review R17). The live connection is wired in `pointLive`, the others in `wireAccountHooks`.
     func wirePlexHooks(_ client: PlexClient, serverID: String) {
         client.rememberedProfile = { [weak self] userID in
             guard let self,
@@ -317,21 +317,57 @@ extension DependencyContainer {
             return UserProfile(id: entry.id, name: entry.name, serverID: serverID, hasPassword: nil,
                                avatar: entry.avatar, permissions: nil)
         }
-        client.onServerTokenRejected = { [weak self] rejected in
-            guard let self else { return .unavailable }
-            return await self.refetchPlexServerToken(serverID: serverID, rejected: rejected)
+        client.onServerTokenRejected = { [weak self, weak client] rejected in
+            guard let self, let client else { return .superseded }
+            return await self.plexServerTokenRejected(rejected, by: client, serverID: serverID)
         }
+    }
+
+    /// `client` on `serverID` was refused `rejected`. Renewals live here, not in the clients: one
+    /// plex.tv round trip per refused token, whichever client on the server hit the 401 first, and
+    /// the renewal is written into every holder (`storeRenewedPlexToken`, plus `client` when it
+    /// still holds the refused token). A client that renewed before another one's 401 came back
+    /// no longer cancels that request: the other one retries with the renewal (R18).
+    ///
+    /// `.renewed` only while `client` holds the renewal of the very token it sent. A client pointed
+    /// at another profile, or emptied by a server switch, gets `.superseded` and nothing is asked
+    /// (R17).
+    func plexServerTokenRejected(_ rejected: String, by client: PlexClient, serverID: String) async -> PlexTokenRefetch {
+        if plexTokenRenewals[serverID]?[rejected] == nil {
+            guard client.accessToken == rejected else { return .superseded }
+            let key = "\(serverID)|\(rejected)"
+            let task: Task<PlexTokenRefetch, Never>
+            if let running = plexTokenRefetches[key] {
+                task = running
+            } else {
+                task = Task { await self.refetchPlexServerToken(serverID: serverID, rejected: rejected) }
+                plexTokenRefetches[key] = task
+            }
+            let outcome = await task.value
+            plexTokenRefetches[key] = nil
+            guard case .renewed = outcome else { return outcome }
+        }
+        guard let fresh = plexTokenRenewals[serverID]?[rejected] else { return .unavailable }
+        if client.accessToken == rejected { client.accessToken = fresh }
+        return client.accessToken == fresh ? .renewed(fresh) : .superseded
     }
 
     /// The server refused `rejected` (spec 3): plex.tv is asked for the profile's server token again,
     /// with that profile's own plex.tv token (the account's, or a Home user's stored switch token).
-    /// A new one is stored on the remembered profile, the session slot, the live connection and a
-    /// Combine secondary that held the refused one. A PIN user nobody entered here has no plex.tv
-    /// token to ask with, so the refusal stands and the picker asks the PIN again.
+    /// A new one goes into the renewal ledger and onto the remembered profile, the session slot, the
+    /// live connection and a Combine secondary that held the refused one. A PIN user nobody entered
+    /// here has no plex.tv token to ask with, so the refusal stands and the picker asks the PIN again.
+    /// Called only through `plexServerTokenRejected`, which runs one of these per refused token.
     func refetchPlexServerToken(serverID: String, rejected: String) async -> PlexTokenRefetch {
         // Only the profile that holds the refused token: anyone else's token would answer a request
-        // made for another profile.
-        guard let entry = listRememberedUsers(serverID: serverID).first(where: { $0.token == rejected }),
+        // made for another profile. The card may have lost its token while the session kept it (a
+        // PIN set on plex.tv, the pad cancelled), so the slot's user counts when the slot holds it.
+        let remembered = listRememberedUsers(serverID: serverID)
+        let slotToken = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: serverID))
+        let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID))
+        let holder = remembered.first(where: { $0.token == rejected })
+            ?? (slotToken == rejected ? remembered.first(where: { $0.id == slotUserID }) : nil)
+        guard let entry = holder,
               let bareID = PlexAccountRecord.bareAccountID(of: entry.accountID)
         else { return .unavailable }
         guard let account = await validPlexAccount(bareID) else { return .refused }
@@ -361,13 +397,15 @@ extension DependencyContainer {
             return .unavailable
         }
         LogSecrets.register(fresh)
+        plexTokenRenewals[serverID, default: [:]][rejected] = fresh
         storeRenewedPlexToken(fresh, replacing: rejected, profileID: entry.id, serverID: serverID)
         storeRefreshedPlexConnections(resource.connections.map(PlexConnection.init), serverID: serverID)
         sessionNote("plex.tv handed out a new server token for \(entry.name) on \(serverID.prefix(8)).")
         return .renewed(fresh)
     }
 
-    /// Writes a renewed server token everywhere the profile holds the refused one.
+    /// Writes a renewed server token everywhere the profile holds the refused one. The client that
+    /// asked takes it in `plexServerTokenRejected` when it is none of these.
     private func storeRenewedPlexToken(_ fresh: String, replacing rejected: String, profileID: String, serverID: String) {
         if let entry = listRememberedUsers(serverID: serverID).first(where: { $0.id == profileID }) {
             try? storeAccountEntry(entry.withToken(fresh))

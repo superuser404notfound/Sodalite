@@ -272,6 +272,89 @@ struct PlexSessionTests {
         #expect(container.liveConnection.accessToken == "srv1-guest")
     }
 
+    // MARK: R18
+
+    /// Another client on the same server (a Combine secondary, an account backend) renewed the
+    /// profile's token while a request on the live client was on its way under the old one. The
+    /// live request is sent once more with the renewed token instead of ending as cancelled, and
+    /// plex.tv is asked once.
+    @Test func renewalByAnotherClientDoesNotCancelLiveRequests() async throws {
+        let pms = PMS(accepts: ["srv1-new"])
+        let stub = plexTV { $0 == "plextv-\(D.accountA)" ? .some("srv1-new") : nil }
+        let container = makeContainer(pms, stub)
+        try seed(container, token: "srv1-old")
+        try container.switchServer(to: D.serverOne)
+
+        let other = PlexClient(httpClient: pms, deviceID: "other-client")
+        other.baseURL = Self.plex.url
+        other.accessToken = "srv1-old"
+        container.wirePlexHooks(other, serverID: D.serverOne)
+
+        let backend = container.liveBackend
+        pms.hold("srv1-old")
+        let live = Task { try await backend.auth.getCurrentUser(userID: D.accountA) }
+        while !pms.isHolding { await Task.yield() }
+        _ = try await other.sendData(PlexRequest("/library/sections"))
+        #expect(container.liveConnection.accessToken == "srv1-new")
+        pms.release()
+        let user = try await live.value
+
+        #expect(user.id == D.accountA)
+        #expect(stub.sent.map(\.route) == ["GET resources"])
+        #expect(pms.sent.filter { $0.path == "/library/sections" }.map(\.token)
+                == ["srv1-old", "srv1-new", "srv1-old", "srv1-new"])
+        #expect(other.accessToken == "srv1-new")
+    }
+
+    /// The live slot holds Kids under `srv1-kids`, but Kids' card lost its token when a PIN was set
+    /// on plex.tv and the pad was cancelled. The server refuses the slot's token and plex.tv lists
+    /// none for Kids: the session ends into the picker, which asks the PIN, instead of reading as
+    /// unreachable.
+    @Test func unmatchedLiveSlotRefusalRoutesToPicker() async throws {
+        let stub = plexTV { $0 == "kids-switch" ? .some(nil) : nil }
+        let container = makeContainer(PMS(accepts: []), stub)
+        try seed(container, profile: Self.kidsID, token: "srv1-kids")
+        try container.plexAccounts.save(PlexAccountRecord(
+            accountID: D.accountA, name: "sodaliteplexa", token: D.token(D.accountA),
+            members: [.init(id: D.accountA, uuid: "a-uuid", name: "sodaliteplexa", isProtected: false, userToken: nil),
+                      .init(id: Self.kidsID, uuid: "kids-uuid", name: "Kids", isProtected: true, userToken: "kids-switch")]))
+        let kids = try #require(container.listRememberedUsers(serverID: D.serverOne).first { $0.id == Self.kidsID })
+        try container.storeAccountEntry(kids.withToken(""))
+
+        try container.keychainService.save(D.serverOne, for: KeychainKeys.activeServerID)
+        container.pointLive(at: Self.plex, url: Self.plex.url, token: "srv1-kids")
+        guard case .rejected = await container.checkActiveSession() else {
+            Issue.record("expected the session to end into the picker")
+            return
+        }
+
+        #expect(stub.sent.map(\.token) == ["kids-switch"])
+        let card = try #require(container.listRememberedUsers(serverID: D.serverOne).first { $0.id == Self.kidsID })
+        #expect(card.asksServerPIN)
+        #expect((try? container.keychainService.loadString(for: KeychainKeys.userID(serverID: D.serverOne))) == nil)
+    }
+
+    /// A refused token the slot does not hold either belongs to nobody here: nothing is asked and
+    /// the refusal reads as unreachable.
+    @Test func refusalOfATokenNobodyHoldsStaysUnreachable() async throws {
+        let stub = plexTV { _ in .some(nil) }
+        let container = makeContainer(PMS(accepts: []), stub)
+        try seed(container, profile: Self.kidsID, token: "srv1-kids")
+        let kids = try #require(container.listRememberedUsers(serverID: D.serverOne).first { $0.id == Self.kidsID })
+        try container.storeAccountEntry(kids.withToken(""))
+
+        try container.keychainService.save(D.serverOne, for: KeychainKeys.activeServerID)
+        container.pointLive(at: Self.plex, url: Self.plex.url, token: "srv1-stranger")
+        guard case .unreachable(let error) = await container.checkActiveSession() else {
+            Issue.record("expected unreachable")
+            return
+        }
+
+        #expect((error as? APIError).map { if case .serverUnreachable = $0 { true } else { false } } == true)
+        #expect(stub.sent.isEmpty)
+        #expect((try? container.keychainService.loadString(for: KeychainKeys.userID(serverID: D.serverOne))) == Self.kidsID)
+    }
+
     /// plex.tv cannot be asked: nothing was learned, so the profile stays and the switch rolls back.
     @Test func plexTVAwayKeepsTheProfile() async throws {
         let container = makeContainer(PMS(accepts: []), plexTV { _ in nil })

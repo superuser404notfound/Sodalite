@@ -9,6 +9,7 @@ struct SparseGridStoreTests {
         var all: [MediaItem]
         var requests: [Int] = []
         var failing: Set<Int> = []
+        var cancelling: Set<Int> = []
         var totalOverride: Int?
         /// AIOMetadata's emulated Jellyfin: requests over 100 are answered with 50, and the total
         /// is only what was served plus one page of lookahead until the catalog runs out.
@@ -22,6 +23,7 @@ struct SparseGridStoreTests {
         func fetch(_ start: Int, _ limit: Int) async throws -> Page<MediaItem> {
             requests.append(start)
             if failing.contains(start) { throw URLError(.timedOut) }
+            if cancelling.contains(start) { throw CancellationError() }
             if emulatesAIOMetadata {
                 let served = limit > 100 ? 50 : limit
                 let items = Array(all.dropFirst(start).prefix(served))
@@ -44,6 +46,17 @@ struct SparseGridStoreTests {
         store.start(fetch: { try await server.fetch($0, $1) }, isHidden: hidden, seed: seed)
         await store.waitForIdle()
         return store
+    }
+
+    /// A first page whose request was cancelled under the grid shows no error; a failed one does.
+    @Test func cancelledLoadShowsNoError() async {
+        let cancelled = Server(count: 35)
+        cancelled.cancelling = [0]
+        #expect(await started(cancelled).firstPage == .loading)
+
+        let failed = Server(count: 35)
+        failed.failing = [0]
+        #expect(await started(failed).firstPage == .failed)
     }
 
     @Test func firstPageSizesTheGridToTheTotal() async {
