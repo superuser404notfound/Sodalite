@@ -112,6 +112,11 @@ final class DownloadManager {
     }
 
     @ObservationIgnored private let activeBackend: () -> any DownloadBackend
+    /// How a finished download's copy on its server goes, by the server and profile it was fetched
+    /// for (`serverID`, `userID`), never by whichever is active when the file lands.
+    @ObservationIgnored private let serverCopyCleanup: (_ serverID: String, _ userID: String) -> ServerCopyCleanup
+    /// Cleanups on their way, so a check during one does not send it twice.
+    @ObservationIgnored private var cleaningUp: Set<String> = []
     @ObservationIgnored private let preparationPolicy: PreparationPolicy
     @ObservationIgnored private let now: () -> Date
     /// Items whose registration request is out, so a second tap does not register them again.
@@ -139,20 +144,23 @@ final class DownloadManager {
     /// `activeBackend` is asked at every use: the active server can be Jellyfin now and Silo later.
     init(store: DownloadStore, activeBackend: @escaping () -> any DownloadBackend, transport: any DownloadTransport,
          secondaryBackend: @escaping (String) -> (any DownloadBackend)? = { _ in nil },
+         serverCopyCleanup: @escaping (_ serverID: String, _ userID: String) -> ServerCopyCleanup = { _, _ in .notNeeded },
          preparationPolicy: PreparationPolicy = .standard, now: @escaping () -> Date = Date.init) {
         self.store = store
         self.activeBackend = activeBackend
         self.transport = transport
         self.secondaryBackend = secondaryBackend
+        self.serverCopyCleanup = serverCopyCleanup
         self.preparationPolicy = preparationPolicy
         self.now = now
     }
 
     convenience init(store: DownloadStore, backend: any DownloadBackend, transport: any DownloadTransport,
                      secondaryBackend: @escaping (String) -> (any DownloadBackend)? = { _ in nil },
+                     serverCopyCleanup: @escaping (_ serverID: String, _ userID: String) -> ServerCopyCleanup = { _, _ in .notNeeded },
                      preparationPolicy: PreparationPolicy = .standard, now: @escaping () -> Date = Date.init) {
         self.init(store: store, activeBackend: { backend }, transport: transport, secondaryBackend: secondaryBackend,
-                  preparationPolicy: preparationPolicy, now: now)
+                  serverCopyCleanup: serverCopyCleanup, preparationPolicy: preparationPolicy, now: now)
     }
 
     private var backend: any DownloadBackend { activeBackend() }
@@ -163,6 +171,7 @@ final class DownloadManager {
     /// default, not whichever the server lists first (Sodalite#200).
     func enqueue(item: MediaItem, quality requested: StreamingQuality, mediaSourceID: String? = nil) async throws {
         guard store.item(item.id) == nil else { return }
+        notReadyRounds[item.id] = nil
         // An item of another server in a combined Home is fetched from that server, as its user.
         let origin = try homeBackend(serverID: item.serverID)
         let backend = origin?.backend ?? self.backend
@@ -340,6 +349,7 @@ final class DownloadManager {
         guard let item = store.item(itemID) else { return }
         preparations.removeValue(forKey: itemID)?.cancel()
         starts.removeValue(forKey: itemID)?.cancel()
+        notReadyRounds[itemID] = nil
         if let tag = tag(for: item) { _ = await transport.cancel(tag: tag, producingResumeData: false) }
         if item.manifest.serverDownload != nil, let profile = store.activeProfile {
             replacing.remove(itemID)
@@ -527,9 +537,55 @@ final class DownloadManager {
             $0.complete()
         }
         // Only after the file is in place, as the contract asks.
-        if let ref = manifest.serverDownload, let managed = backend(for: manifest) as? any ManagedDownloadBackend {
-            let date = now()
-            Task { await managed.report(.finished, ref: ref, at: date) }
+        guard let ref = manifest.serverDownload else { return }
+        let profile = ProfileKey(serverID: tag.serverID, userID: tag.userID)
+        switch owner(of: manifest, in: profile).map({ serverCopyCleanup($0.serverID, $0.userID) }) ?? .notNeeded {
+        case .notNeeded:
+            if let managed = backend(for: manifest) as? any ManagedDownloadBackend {
+                let date = now()
+                Task { await managed.report(.finished, ref: ref, at: date) }
+            }
+        case .later:
+            markCleanupPending(tag.itemID, profile: profile)
+        case .now(let remove):
+            markCleanupPending(tag.itemID, profile: profile)
+            Task { await self.cleanUp(tag.itemID, profile: profile, ref: ref, remove: remove) }
+        }
+    }
+
+    /// The server and profile a download was fetched as: the store's profile, or the combined Home
+    /// server and user it came from.
+    private func owner(of manifest: DownloadManifest, in profile: ProfileKey) -> ProfileKey? {
+        guard let origin = manifest.originServerID else { return profile }
+        return manifest.originUserID.map { ProfileKey(serverID: origin, userID: $0) }
+    }
+
+    private func markCleanupPending(_ itemID: String, profile: ProfileKey) {
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.serverDownload?.cleanupPending = true
+        }
+    }
+
+    private func cleanUp(_ itemID: String, profile: ProfileKey, ref: ServerDownloadRef,
+                         remove: @MainActor (ServerDownloadRef) async -> Bool) async {
+        let key = "\(profile.serverID)|\(profile.userID)|\(itemID)"
+        guard cleaningUp.insert(key).inserted else { return }
+        defer { cleaningUp.remove(key) }
+        guard await remove(ref) else { return }
+        try? store.updateManifest(serverID: profile.serverID, userID: profile.userID, itemID: itemID) {
+            $0.serverDownload?.cleanupPending = nil
+        }
+    }
+
+    /// Server copies a finish could not remove (another server active, no token for that profile, a
+    /// dead link) go now where their server and profile can be reached.
+    func retryServerCopyCleanups() async {
+        guard let profile = store.activeProfile else { return }
+        for item in store.items.values {
+            guard item.manifest.state == .complete, let ref = item.manifest.serverDownload, ref.cleanupPending == true,
+                  let owner = owner(of: item.manifest, in: profile),
+                  case .now(let remove) = serverCopyCleanup(owner.serverID, owner.userID) else { continue }
+            await cleanUp(item.id, profile: profile, ref: ref, remove: remove)
         }
     }
 
@@ -592,10 +648,12 @@ final class DownloadManager {
     }
 
     /// Asks the registry every `interval` until the file is ready, it failed, or the cap ran out.
-    private func pollPreparation(_ itemID: String, profile: ProfileKey) {
+    /// `waitsFirst`: the first read waits one interval too, after a file the server called not ready.
+    private func pollPreparation(_ itemID: String, profile: ProfileKey, waitsFirst: Bool = false) {
         guard preparations[itemID] == nil else { return }
         let policy = preparationPolicy
         preparations[itemID] = Task { [weak self] in
+            if waitsFirst { try? await Task.sleep(for: policy.interval) }
             var failures = 0
             while let self, !Task.isCancelled {
                 let result = await self.pollOnce(itemID, profile: profile, policy: policy)
@@ -766,7 +824,8 @@ final class DownloadManager {
             $0.serverDownload?.preparingSince = date
             $0.transition(to: .preparing)
         }
-        if isActive(tag) { pollPreparation(tag.itemID, profile: profile) }
+        // The entry already said ready, so asking it at once would start the next transfer at once.
+        if isActive(tag) { pollPreparation(tag.itemID, profile: profile, waitsFirst: true) }
     }
 
     /// An administrator revoked the entry (`downloads-api.md` 9.3). With `revoked_removes_local` the
@@ -799,6 +858,7 @@ final class DownloadManager {
     /// app is online: a revoked entry is handled as 9.3 says, a new revision downloads the new file
     /// and swaps it in. A dead link changes nothing.
     func recheckServerDownloads() async {
+        await retryServerCopyCleanups()
         guard let profile = store.activeProfile, let managed = backend as? any ManagedDownloadBackend else { return }
         let date = now()
         let due = store.items.values.filter { item in

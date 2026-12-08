@@ -18,6 +18,9 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
     /// An administrator revoked the entry and the server leaves the copy to the device: it keeps
     /// playing and the row says so.
     var revoked: Bool?
+    /// The server still holds a copy that goes once the file landed (Plex's queue item), and removing
+    /// it has not succeeded yet. Retried with the registry check; nil for every other server.
+    var cleanupPending: Bool?
 
     init(id: String, revision: Int, preparingSince: Date? = nil, packaged: Bool? = nil) {
         self.id = id
@@ -27,7 +30,7 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, revision, preparingSince, packaged, checkedAt, pendingRevision, revoked
+        case id, revision, preparingSince, packaged, checkedAt, pendingRevision, revoked, cleanupPending
     }
 
     /// Only the id is required, so a field a later build adds or reshapes never costs the download.
@@ -40,6 +43,7 @@ struct ServerDownloadRef: Codable, Sendable, Equatable {
         checkedAt = container.lenient(Date.self, forKey: .checkedAt)
         pendingRevision = container.lenient(Int.self, forKey: .pendingRevision)
         revoked = container.lenient(Bool.self, forKey: .revoked)
+        cleanupPending = container.lenient(Bool.self, forKey: .cleanupPending)
     }
 }
 
@@ -77,6 +81,17 @@ struct ServerDownloadPackage: Sendable {
     let sidecars: [ServerDownloadSidecar]
     let artwork: [DownloadArtwork: String]
     let fileSize: Int64?
+}
+
+/// What a finished download leaves on its server, and how to remove it as the profile that
+/// downloaded it, whichever server and profile are active when the file lands.
+enum ServerCopyCleanup {
+    /// The server keeps no copy to remove (Jellyfin, Silo), so the backend's own report runs.
+    case notNeeded
+    /// It keeps one, but that server or profile cannot be reached now. The next check tries again.
+    case later
+    /// Remove it now; true once the server no longer holds it.
+    case now(@MainActor (ServerDownloadRef) async -> Bool)
 }
 
 enum ServerDownloadTransfer: Sendable {

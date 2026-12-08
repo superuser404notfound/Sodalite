@@ -82,8 +82,9 @@ nonisolated enum PlexDownloadEncoding {
 /// `DownloadBackend` over Plex's download queue: the server decides the item against our profile,
 /// copies or transcodes it, and serves the file at `…/item/{id}/media`. Every request goes out under
 /// the download's own profile token and ends as cancelled when the client was pointed at another one.
-/// Once the file landed the queue item is deleted, so a transcoded copy does not stay on the server;
-/// Plex therefore keeps no registry to compare with later, and a missing item revokes nothing.
+/// Once the file landed the queue item is deleted (`removeQueueItem`), so a transcoded copy does not
+/// stay on the server; Plex therefore keeps no registry to compare with later, and a missing item
+/// revokes nothing.
 @MainActor
 final class PlexDownloadBackend: ManagedDownloadBackend {
     private let resolve: () -> PlexBackend?
@@ -323,10 +324,28 @@ final class PlexDownloadBackend: ManagedDownloadBackend {
         return fileRequest(id: id)
     }
 
-    /// The file is on the device: the queue item goes, and with it a transcoded copy on the server.
-    func report(_ transfer: ServerDownloadTransfer, ref: ServerDownloadRef, at date: Date) async {
-        guard transfer == .finished else { return }
-        await unregister(id: ref.id)
+    /// Nothing to report. The queue item a finished file leaves goes through
+    /// `removeQueueItem(id:plex:token:)`, which the manager calls as the download's own profile.
+    func report(_ transfer: ServerDownloadTransfer, ref: ServerDownloadRef, at date: Date) async {}
+
+    /// Deletes a finished download's queue item, and with it a transcoded copy on the server, as the
+    /// profile that downloaded it (`token`), whichever profile the client is on now. Item ids are
+    /// global, but an item answers only in its own queue (another queue's route says 400, measured),
+    /// so the queue is asked under that same token. True once the server no longer holds the item:
+    /// deleted now, gone already (404), or a profile that has no queue at all (403).
+    static func removeQueueItem(id: String, plex: PlexBackend, token: String) async -> Bool {
+        let client = plex.client.reportSnapshot(token: token)
+        do {
+            let queue = try await client.send(PlexDownloadEncoding.queueRequest(), as: PlexDownloadQueueDTO.self)
+            guard let queueID = queue.queueID else { return false }
+            _ = try await client.sendData(PlexDownloadEncoding.deleteRequest(queueID: queueID, id: id))
+            return true
+        } catch APIError.httpError(let status, _) where status == 404 || status == 403 {
+            return true
+        } catch {
+            LogTap.shared.note("[Plex] download queue item \(id) not deleted yet: \(error.localizedDescription)")
+            return false
+        }
     }
 
     func unregister(id: String) async {

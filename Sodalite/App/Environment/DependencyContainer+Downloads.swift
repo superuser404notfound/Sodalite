@@ -27,6 +27,9 @@ extension DependencyContainer {
                                           case .plex: return PlexDownloadBackend(container: self, serverID: serverID)
                                           case .direct: return JellyfinDownloadBackend(container: self, serverID: serverID)
                                           }
+                                      },
+                                      serverCopyCleanup: { [weak self] serverID, userID in
+                                          self?.serverCopyCleanup(serverID: serverID, userID: userID) ?? .later
                                       })
         relay.attach { [weak manager] event in
             Task { @MainActor in await manager?.handle(event: event) }
@@ -46,6 +49,18 @@ extension DependencyContainer {
         if backend is SiloBackend { return .silo }
         if backend is PlexBackend { return .plex }
         return .direct
+    }
+
+    /// A finished Plex download leaves a queue item on its server, deleted as the profile that
+    /// downloaded it with that profile's server token. Its server must be the live one or a combined
+    /// Home secondary; otherwise, or without a token for that profile here, it waits for a later check.
+    /// Every other server keeps no such copy.
+    func serverCopyCleanup(serverID: String, userID: String) -> ServerCopyCleanup {
+        guard listKnownServers().first(where: { $0.id == serverID })?.backend == .plex else { return .notNeeded }
+        let live = (liveBackend as? PlexBackend).flatMap { $0.serverID == serverID ? $0 : nil }
+        guard let plex = live ?? sessionRegistry.secondary(serverID: serverID)?.backend as? PlexBackend,
+              let token = plex.client.rememberedToken?(userID) else { return .later }
+        return .now { ref in await PlexDownloadBackend.removeQueueItem(id: ref.id, plex: plex, token: token) }
     }
 
     /// Starts the system's progress activity for the downloads now running, where the system has

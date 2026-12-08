@@ -491,7 +491,10 @@ struct PlexLiveServerTests {
             await downloads.unregister(id: entry.id)
             throw error
         }
-        await downloads.report(.finished, ref: ServerDownloadRef(id: entry.id, revision: 1), at: .now)
+        let token = try #require(plex.client.accessToken)
+        #expect(await PlexDownloadBackend.removeQueueItem(id: entry.id, plex: plex, token: token))
+        // Gone already: a second removal reads the server's 404 as done.
+        #expect(await PlexDownloadBackend.removeQueueItem(id: entry.id, plex: plex, token: token))
         #expect(try await downloads.entry(id: entry.id) == nil)
         #expect(try await downloads.entries().allSatisfy { $0.id != entry.id })
     }
