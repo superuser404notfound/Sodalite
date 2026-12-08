@@ -578,10 +578,32 @@ struct PlexLiveTVTests {
         let query = try #require(built.url?.query(percentEncoded: true))
         #expect(query == Self.pilotParameters + "&prefs%5BstartOffsetMinutes%5D=2")
 
-        // A prefix that is not a valid encoded query is left out rather than trapping the setter.
-        let broken = try HTTPClient().buildRequest(
-            baseURL: Self.lan, endpoint: RawQueryEndpoint(percentEncodedQueryPrefix: "a b=%zz"), headers: [:])
-        #expect(broken.url?.query(percentEncoded: true) == "prefs%5BstartOffsetMinutes%5D=2")
+        // A prefix that is not a valid encoded query is refused, never dropped: without it the POST
+        // would create a rule for nothing the viewer picked.
+        #expect(throws: APIError.self) {
+            try HTTPClient().buildRequest(
+                baseURL: Self.lan, endpoint: RawQueryEndpoint(percentEncodedQueryPrefix: "a b=%zz"), headers: [:])
+        }
+    }
+
+    /// A template whose `parameters` carry a raw space: the rule is refused before anything is
+    /// sent, and the log says so without the values.
+    @Test func aTemplateWithBrokenParametersIsRefused() async throws {
+        let raw = (try? ServerProbeBackendTests.fixture("plex-subscription-template")) ?? Data()
+        let broken = String(decoding: raw, as: UTF8.self)
+            .replacingOccurrences(of: "The+Pilot%3A%20Part%2B1", with: "The Pilot")
+        let rig = rig(PlexTVStub(Self.recordingAnswers(overrides: [
+            Self.template: PlexTVStub.Answer(body: Data(broken.utf8))])))
+        await #expect(throws: APIError.self) { try await rig.live.createTimer(programID: Self.pilotID) }
+        #expect(!rig.stub.sent.contains { $0.route == "POST \(Self.subscriptions)" })
+
+        var line: String?
+        for _ in 0..<100 where line == nil {
+            line = LogTap.shared.lines.last { $0.contains("[Plex] refused POST /media/subscriptions") }
+            if line == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        }
+        #expect(line != nil)
+        #expect(line?.contains("Pilot") == false)
     }
 
     @Test func cancelTimerDeletesTheOperation() async throws {

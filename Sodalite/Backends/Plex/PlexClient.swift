@@ -239,6 +239,12 @@ final class PlexClient: BackendConnection {
     /// `onlyWith` set: the request goes out with that token or not at all (a retry after a refetch).
     private func sendOnce(_ request: PlexRequest, onlyWith required: String? = nil,
                           profileToken: String? = nil) async throws -> (Data, HTTPURLResponse, String?) {
+        // A raw query that is not validly encoded is refused, not dropped: a recording rule sent
+        // without its template's airing would create a rule nobody asked for. No values in the line.
+        if let raw = request.rawQuery, !HTTPClient.isPercentEncodedQuery(raw) {
+            LogTap.shared.note("[Plex] refused \(request.method.rawValue) \(request.path): its raw query is not percent-encoded")
+            throw APIError.invalidURL
+        }
         // The token is read after the wait, when the request actually goes out.
         let base = try await admittedBaseURL()
         var headers = PlexClientHeaders.headers(deviceID: deviceID)

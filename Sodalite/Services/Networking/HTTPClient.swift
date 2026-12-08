@@ -272,7 +272,10 @@ final class HTTPClient: HTTPClientProtocol, @unchecked Sendable {
             components = URLComponents(url: baseURL.appendingPathComponent(endpoint.path), resolvingAgainstBaseURL: true)
         }
         components?.percentEncodedQueryItems = Self.percentEncoded(endpoint.queryItems)
-        if let prefix = endpoint.percentEncodedQueryPrefix, Self.isPercentEncodedQuery(prefix) {
+        // Only Plex's recording template sets a prefix. One that is not a valid encoded query is
+        // refused rather than left out, since the request would mean something else without it.
+        if let prefix = endpoint.percentEncodedQueryPrefix {
+            guard Self.isPercentEncodedQuery(prefix) else { throw APIError.invalidURL }
             let rest = components?.percentEncodedQuery
             components?.percentEncodedQuery = [prefix, rest]
                 .compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: "&")
