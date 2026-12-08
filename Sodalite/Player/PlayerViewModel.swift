@@ -327,7 +327,7 @@ final class PlayerViewModel {
     /// A copy into a server-written playlist (`servesHLSPlaylist`) is a direct stream that carries one
     /// audio just the same.
     var servesOneAudioPerTranscode: Bool {
-        (activePlayMethod == .transcode || openedRoute?.servesHLSPlaylist == true)
+        (activePlayMethod == .transcode || lastRouteServesHLSPlaylist)
             && !isLiveSession && !isLocalSession && !isPlayingPreroll
     }
 
@@ -1015,7 +1015,13 @@ final class PlayerViewModel {
     @ObservationIgnored var openedRouteSession: PlaybackSession?
     /// The route the current load opened, so a refusal of its stream can be read for what it means
     /// on this backend (`MediaPlaybackBackend.notice(forRefusal:of:)`).
-    @ObservationIgnored var openedRoute: PlaybackRoute?
+    @ObservationIgnored var openedRoute: PlaybackRoute? {
+        didSet { if let openedRoute { lastRouteServesHLSPlaylist = openedRoute.servesHLSPlaylist } }
+    }
+    /// Kept like `activePlayMethod` while a reload has cleared `openedRoute`. Read off `openedRoute`,
+    /// an audio pick that landed between the reopen and the new route went to the engine, which has
+    /// one audio to offer, and the server was never asked for the pick.
+    @ObservationIgnored private(set) var lastRouteServesHLSPlaylist = false
     /// The last play/pause state sent to Trakt, keyed by item so an auto-advance starts clean.
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false

@@ -24,12 +24,32 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var asked: [Sent] = []
     private let answer: @Sendable (Sent) -> Answer
+    private var waiters: [UUID: (until: @Sendable ([Sent]) -> Bool, continuation: CheckedContinuation<Void, Never>)] = [:]
 
     init(_ answer: @escaping @Sendable (Sent) -> Answer) {
         self.answer = answer
     }
 
     var sent: [Sent] { lock.withLock { asked } }
+
+    /// Returns once the requests sent so far satisfy `condition`, checked again on every request,
+    /// so a test waits for the request it needs instead of polling against a clock. A cancelled wait
+    /// returns at once (a test's time limit cancels it).
+    func waitForSent(_ condition: @escaping @Sendable ([Sent]) -> Bool) async {
+        let id = UUID()
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                let done = lock.withLock { () -> Bool in
+                    if condition(asked) || Task.isCancelled { return true }
+                    waiters[id] = (condition, continuation)
+                    return false
+                }
+                if done { continuation.resume() }
+            }
+        } onCancel: {
+            lock.withLock { waiters.removeValue(forKey: id) }?.continuation.resume()
+        }
+    }
 
     func request<T: Decodable>(
         baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type
@@ -43,7 +63,13 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
         let request = Sent(method: endpoint.method.rawValue, path: endpoint.path,
                            query: endpoint.queryItems ?? [], token: headers["X-Plex-Token"], headers: headers,
                            rawQuery: endpoint.percentEncodedQueryPrefix)
-        lock.withLock { asked.append(request) }
+        let satisfied = lock.withLock { () -> [CheckedContinuation<Void, Never>] in
+            asked.append(request)
+            let ready = waiters.filter { $0.value.until(asked) }
+            for id in ready.keys { waiters.removeValue(forKey: id) }
+            return ready.values.map(\.continuation)
+        }
+        for continuation in satisfied { continuation.resume() }
         let reply = answer(request)
         let url = baseURL.appendingPathComponent(endpoint.path)
         return (reply.body, HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: nil, headerFields: nil)!)

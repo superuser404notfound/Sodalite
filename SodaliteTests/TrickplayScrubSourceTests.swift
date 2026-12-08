@@ -180,6 +180,7 @@ struct ScrubPreviewResolutionTests {
     }
 }
 /// Sodalite#212 round 4: a fast swipe over server trickplay showed nothing until the finger rested.
+@Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct TrickplayTileStoreTests {
     private let info = JellyfinTrickplayDTO(width: 2, height: 2, tileWidth: 2, tileHeight: 2,
@@ -206,12 +207,12 @@ struct TrickplayTileStoreTests {
         var count: Int { lock.lock(); defer { lock.unlock() }; return value }
     }
 
-    private func store(fetches: Counter, delay: Duration = .zero, missing: Bool = false, sheetLimit: Int = 3) throws -> TrickplayTileStore {
+    private func store(fetches: Counter, delay: Duration = .zero, missing: Bool = false, sheetLimit: Int = 3,
+                       run: String = UUID().uuidString) throws -> TrickplayTileStore {
         let tiles = try #require(TrickplayTileSet(trickplay: jellyfinTrickplayRenditions(["s": ["2": info]]), mediaSourceID: "s", targetWidth: 2))
-        let run = UUID().uuidString
         let sprite = Self.sprite
         return TrickplayTileStore(tileSet: tiles,
-                                  tileURL: { URL(string: "https://jf.test/\(run)/\($0).jpg") },
+                                  tileURL: { Self.sheetURL(run: run, index: $0) },
                                   sheetLimit: sheetLimit,
                                   fetch: { _ in
                                       fetches.bump()
@@ -220,15 +221,24 @@ struct TrickplayTileStoreTests {
                                   })
     }
 
+    private static func sheetURL(run: String, index: Int) -> URL? {
+        URL(string: "https://jf.test/\(run)/\(index).jpg")
+    }
+
+    /// The artwork cache is checked for this store's own sheets, not by its total: every suite that
+    /// runs beside this one (player artwork, prefetch, a memory warning's trim) moves the total.
     @Test("PUI-201: decoded sheets stay in the store, a few at a time, and never in the artwork cache")
     func decodedSheetsAreBounded() async throws {
         let fetches = Counter()
-        let tiles = try store(fetches: fetches, sheetLimit: 2)
-        let before = ImageCache.shared.residentBytes
+        let run = UUID().uuidString
+        let tiles = try store(fetches: fetches, sheetLimit: 2, run: run)
         // 12 thumbnails at 4 per sheet is 3 sheets, one more than the store may hold.
         for second in stride(from: 0.0, through: 11.0, by: 4.0) { _ = await tiles.thumbnail(seconds: second) }
         #expect(tiles.decodedSheetCount == 2)
-        #expect(ImageCache.shared.residentBytes == before)
+        for index in 0..<3 {
+            let url = try #require(Self.sheetURL(run: run, index: index))
+            #expect(ImageCache.shared.image(for: url) == nil, "sheet \(index) landed in the artwork cache")
+        }
         tiles.close()
         #expect(tiles.decodedSheetCount == 0)
     }
@@ -270,7 +280,7 @@ struct TrickplayTileStoreTests {
         let fetches = Counter()
         let tiles = try store(fetches: fetches)
         tiles.prefetch(after: .zero) { 5 }
-        for _ in 0..<200 where tiles.storedTileCount < 3 { try await Task.sleep(for: .milliseconds(10)) }
+        while tiles.storedTileCount < 3 { try await Task.sleep(for: .milliseconds(10)) }
         #expect(tiles.storedTileCount == 3)
         #expect(fetches.count == 3)
         _ = await tiles.thumbnail(seconds: 9)

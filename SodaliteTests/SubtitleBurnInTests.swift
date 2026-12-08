@@ -6,7 +6,7 @@ import Testing
 /// Ruling R21: under a transcode or a server-written playlist, a subtitle the backend has no file for
 /// is burned in by the server. The pick reopens the session with it, turning it off (or picking one
 /// with a file) reopens without, and a backend that does not burn keeps the old behaviour.
-@Suite("Subtitle burn-in", .serialized)
+@Suite("Subtitle burn-in", .serialized, .timeLimit(.minutes(1)))
 @MainActor
 struct SubtitleBurnInTests {
     private static let lan = URL(string: "http://10.0.0.5:32400")!
@@ -88,13 +88,10 @@ struct SubtitleBurnInTests {
         stub.sent.filter { $0.path == Self.decisionPath }
     }
 
-    private func waitUntil(_ condition: () -> Bool) async throws {
-        for _ in 0..<400 {
-            if condition() { return }
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        Issue.record("condition never held")
-        throw CancellationError()
+    /// Waits for the stub to have answered `count` decisions. On the request itself, not a clock:
+    /// a 2 s poll ran out on a cold simulator.
+    private func waitForDecisions(_ stub: PlexTVStub, count: Int = 1) async {
+        await stub.waitForSent { sent in sent.filter { $0.path == Self.decisionPath }.count >= count }
     }
 
     @Test func anEmbeddedPickWithoutAFileReopensWithABurn() async throws {
@@ -102,7 +99,7 @@ struct SubtitleBurnInTests {
         defer { rig.vm.stopPlayback() }
         rig.vm.selectSubtitleTrack(id: 3, userInitiated: true)
         #expect(rig.vm.burnedSubtitleIndex == 3)
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         let decision = try #require(decisions(rig.stub).first)
         #expect(value("subtitles", in: decision.query) == "burn")
         let choice = try #require(rig.stub.sent.first { $0.method == "PUT" })
@@ -117,7 +114,7 @@ struct SubtitleBurnInTests {
         rig.vm.activeSubtitleIndex = 3
         rig.vm.selectSubtitleTrack(id: nil, userInitiated: true)
         #expect(rig.vm.burnedSubtitleIndex == nil)
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
         // An audio the start rule names may be stored; a subtitle never is (R22).
         #expect(!rig.stub.sent.contains { $0.method == "PUT" && value("subtitleStreamID", in: $0.query) != nil })
@@ -132,7 +129,7 @@ struct SubtitleBurnInTests {
         rig.vm.selectSubtitleTrack(id: external, userInitiated: true)
         #expect(rig.vm.burnedSubtitleIndex == nil)
         #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == external, "the reload loads it as a sidecar")
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
     }
 
@@ -169,7 +166,7 @@ struct SubtitleBurnInTests {
         rig.vm.applyPreferredSubtitle(forAudioLanguage: "eng")
         #expect(rig.vm.burnedSubtitleIndex == 3)
         #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == 3, "the reload shows it as on")
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
     }
 
@@ -191,7 +188,7 @@ struct SubtitleBurnInTests {
         #expect(decisions(rig.stub).isEmpty, "nothing reopens under the running load")
 
         #expect(rig.vm.reopenForAutomaticBurnIfPending())
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         let decision = try #require(decisions(rig.stub).first)
         #expect(value("subtitles", in: decision.query) == "burn")
         #expect(value("offset", in: decision.query) == "45")
@@ -209,7 +206,7 @@ struct SubtitleBurnInTests {
                                                               secondarySubtitleStreamIndex: nil, speedIndex: 2))
         #expect(rig.vm.burnedSubtitleIndex == 3)
         #expect(rig.vm.reopenForAutomaticBurnIfPending())
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
     }
 
@@ -233,7 +230,7 @@ struct SubtitleBurnInTests {
         rig.vm.resolveInitialTracks(audioLanguage: "eng")
         #expect(rig.vm.burnedSubtitleIndex == 3)
         #expect(rig.vm.reopenForAutomaticBurnIfPending())
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "burn")
     }
 
@@ -264,7 +261,7 @@ struct SubtitleBurnInTests {
         rig.vm.selectSubtitleTrack(id: external, userInitiated: false)
         #expect(rig.vm.burnedSubtitleIndex == nil)
         #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == external, "the reload loads it as the active sidecar")
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
         try await Task.sleep(for: .milliseconds(100))
         #expect(decisions(rig.stub).count == 1)
@@ -281,7 +278,7 @@ struct SubtitleBurnInTests {
         rig.vm.selectSubtitleTrack(id: nil, userInitiated: false)
         #expect(rig.vm.burnedSubtitleIndex == nil)
         #expect(rig.vm.activeSubtitleIndex == nil)
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
         try await Task.sleep(for: .milliseconds(100))
         #expect(decisions(rig.stub).count == 1)
@@ -305,7 +302,7 @@ struct SubtitleBurnInTests {
 
         #expect(rig.vm.reopenForAutomaticBurnIfPending())
         #expect(rig.vm.pendingSessionCarry?.subtitleStreamIndex == external)
-        try await waitUntil { !decisions(rig.stub).isEmpty }
+        await waitForDecisions(rig.stub)
         #expect(value("subtitles", in: try #require(decisions(rig.stub).first).query) == "none")
         #expect(!rig.vm.reopenForAutomaticBurnIfPending(), "only once")
         try await Task.sleep(for: .milliseconds(100))
@@ -364,15 +361,31 @@ struct SubtitleBurnInTests {
         defer { rig.vm.stopPlayback() }
         rig.vm.activeAudioIndex = 1
         rig.vm.selectAudioTrack(id: 2, userInitiated: true)
-        try await waitUntil { decisions(rig.stub).count == 1 }
+        await waitForDecisions(rig.stub, count: 1)
         rig.vm.selectAudioTrack(id: 1, userInitiated: true)
-        try await waitUntil { decisions(rig.stub).count == 2 }
+        await waitForDecisions(rig.stub, count: 2)
         let writes = rig.stub.sent.enumerated().filter { $0.element.method == "PUT" }
         #expect(writes.map { value("audioStreamID", in: $0.element.query) } == ["3", "2"])
         let decisionIndices = rig.stub.sent.indices.filter { rig.stub.sent[$0].path == Self.decisionPath }
         try #require(writes.count == 2 && decisionIndices.count == 2)
         #expect(writes[0].offset < decisionIndices[0], "each write goes out before its decision")
         #expect(decisionIndices[0] < writes[1].offset && writes[1].offset < decisionIndices[1])
+    }
+
+    /// A pick that lands while the reopen of the one before is still loading reopens again. Read off
+    /// the route the reload had just cleared, it went to the engine and the server never heard of it.
+    @Test func anAudioPickDuringTheReloadReopensAgain() async throws {
+        let rig = try plexRig()
+        defer { rig.vm.stopPlayback() }
+        rig.vm.activeAudioIndex = 1
+        rig.vm.selectAudioTrack(id: 2, userInitiated: true)
+        #expect(rig.vm.openedRoute == nil, "the reload cleared the route it replaces")
+        #expect(rig.vm.servesOneAudioPerTranscode)
+        rig.vm.selectAudioTrack(id: 1, userInitiated: true)
+        #expect(rig.vm.activeAudioIndex == 1)
+        await waitForDecisions(rig.stub)
+        let write = try #require(rig.stub.sent.first { $0.method == "PUT" })
+        #expect(value("audioStreamID", in: write.query) == "2", "the second pick is the one the server is told")
     }
 
     /// A backend that burns nothing (Jellyfin, Silo) is untouched: a pick under a transcode stays in
