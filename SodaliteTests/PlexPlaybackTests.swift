@@ -109,16 +109,16 @@ struct PlexPlaybackTests {
         return try #require(PlexMediaMapping.sources(detail, capabilities: .aetherEngine()).first)
     }
 
-    @Test func aSourceTheEngineCannotDirectPlayIsRefusedAtTheOpen() async throws {
+    /// Such a source goes to the transcoder (`PlexTranscodeTests`); the warm builds nothing for it.
+    @Test func aSourceTheEngineCannotDirectPlayNeedsTheTranscoder() async throws {
         let (backend, _) = backend()
         var capabilities = PlaybackCapabilities.aetherEngine()
         capabilities.videoContainers.removeAll { $0 == "mkv" }
         let data = try ServerProbeBackendTests.fixture("plex-movie-detail")
         let detail = try JSONDecoder().decode(PlexContainer<PlexMediaContainerDTO>.self, from: data).mediaContainer.metadata[0]
         let source = try #require(PlexMediaMapping.sources(detail, capabilities: capabilities).first)
-        #expect(source.recipe.method == nil)
+        #expect(source.recipe.method == .transcode)
         #expect(backend.playback.route(for: source) == nil)
-        await #expect(throws: BackendFeatureUnavailable.self) { _ = try await open(backend, source) }
     }
 
     @Test func externalSubtitleIsAStreamFile() async throws {

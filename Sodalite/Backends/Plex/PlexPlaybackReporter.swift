@@ -16,6 +16,9 @@ final class PlexPlaybackLedger {
         /// The server token of the profile that opened it. Every report carries this one, never the
         /// token the client holds when the report is sent.
         let token: String
+        /// A transcoder session under the same id: it is pinged while paused and stopped on its own.
+        var isTranscode = false
+        var transcodeStopped = false
         var lastTimeMs: Int?
         var lastState: PlexPlaybackEncoding.State?
         var lastReportAt: ContinuousClock.Instant?
@@ -55,19 +58,31 @@ final class PlexPlaybackLedger {
 
     func markStopped(_ id: String) { sessions[id]?.stopped = true }
     func markStopFailed(_ id: String) { sessions[id]?.stopped = false }
+
+    /// Answers whether the transcoder of `id` still needs its stop, and writes down that it got one.
+    func takeTranscodeStop(_ id: String) -> Bool {
+        guard let session = sessions[id], session.isTranscode, !session.transcodeStopped else { return false }
+        sessions[id]?.transcodeStopped = true
+        return true
+    }
 }
 
 /// Plex's reports: `:/timeline` for start, progress and stop, under the session's own identifier
 /// and with the token of the profile it started under (the LTM-201 rule). A session this backend
 /// did not open is dropped, the way a report without a bound reporter always was.
+///
+/// Under a transcode the same reports drive the transcoder too: a pause starts the keep-alive
+/// pings, a play ends them, and a stop ends them and then stops the transcoder.
 @MainActor
 final class PlexPlaybackReporter: PlaybackReporting {
     private let client: PlexClient
     private let ledger: PlexPlaybackLedger
+    private let keepAlive: PlexTranscodeKeepAlive
 
-    init(client: PlexClient, ledger: PlexPlaybackLedger) {
+    init(client: PlexClient, ledger: PlexPlaybackLedger, keepAlive: PlexTranscodeKeepAlive) {
         self.client = client
         self.ledger = ledger
+        self.keepAlive = keepAlive
     }
 
     func reportStart(_ event: PlaybackEvent) async throws {
@@ -80,6 +95,7 @@ final class PlexPlaybackReporter: PlaybackReporting {
 
     func reportStop(_ event: PlaybackEvent) async throws {
         let session = try bound(event)
+        keepAlive.end(session.id)
         guard !session.stopped else { return }
         do {
             try await send(event, state: .stopped)
@@ -87,34 +103,70 @@ final class PlexPlaybackReporter: PlaybackReporting {
             // Over on the server already: nothing left to stop.
         } catch {
             ledger.markStopFailed(session.id)
+            await stopTranscoder(session)
             throw error
         }
+        await stopTranscoder(session)
     }
 
-    /// The end of a session nobody stopped (a reload replaced it), at the last position it reported.
-    /// One that never reported has nothing on the server to end. A direct play has no transcode.
+    /// The end of a session nobody stopped (a reload replaced it, or the teardown's kill after its
+    /// stop), at the last position it reported. One that never reported has no timeline to end, but
+    /// its transcoder may run all the same.
     func stopTranscode(_ handle: PlaybackSessionHandle) async throws {
-        guard let session = ledger.session(handle.rawValue), !session.stopped, let time = session.lastTimeMs else { return }
-        let played = ledger.note(session.id, state: .stopped, timeMs: time)
-        do {
-            _ = try await timeline(session, state: .stopped, timeMs: time, playedMs: played)
-        } catch {
-            // Never arrived: a later stop or release may try again.
-            ledger.markStopFailed(session.id)
-            throw error
+        guard let session = ledger.session(handle.rawValue) else { return }
+        keepAlive.end(session.id)
+        var failure: Error?
+        if !session.stopped, let time = session.lastTimeMs {
+            let played = ledger.note(session.id, state: .stopped, timeMs: time)
+            do {
+                _ = try await timeline(session, state: .stopped, timeMs: time, playedMs: played)
+            } catch {
+                // Never arrived: a later stop or release may try again.
+                ledger.markStopFailed(session.id)
+                failure = error
+            }
         }
+        await stopTranscoder(session)
+        if let failure { throw failure }
     }
 
     private func send(_ event: PlaybackEvent, state: PlexPlaybackEncoding.State) async throws {
         let session = try bound(event)
         if state != .stopped, session.stopped { throw CancellationError() }
+        if session.isTranscode, state != .stopped { holdTranscoder(session, paused: state == .paused) }
         let time = Int(max(0, event.position.inSeconds) * 1000)
         let played = ledger.note(session.id, state: state, timeMs: time)
         let answer = try await timeline(session, state: state, timeMs: time, playedMs: played)
         if let code = answer?.terminationCode {
             LogTap.shared.note("[Plex] the server ended session \(session.id) (\(code))")
+            keepAlive.end(session.id)
             ledger.markStopped(session.id)
             throw PlaybackSessionEnded.ended(message: answer?.terminationText)
+        }
+    }
+
+    /// Pings while paused, under the session's own token like its reports.
+    private func holdTranscoder(_ session: PlexPlaybackLedger.Session, paused: Bool) {
+        guard paused else {
+            keepAlive.end(session.id)
+            return
+        }
+        let reporter = client.reportSnapshot(token: session.token)
+        let id = session.id
+        keepAlive.paused(id) {
+            // Best effort: a missed ping costs nothing the next one does not make up.
+            try? await reporter.send(PlexTranscode.pingRequest(session: id))
+        }
+    }
+
+    /// `transcode/universal/stop`, once per session and after its stopped timeline. Best effort: the
+    /// server ends an idle transcoder by itself, so a failure is only logged.
+    private func stopTranscoder(_ session: PlexPlaybackLedger.Session) async {
+        guard ledger.takeTranscodeStop(session.id) else { return }
+        do {
+            try await client.reportSnapshot(token: session.token).send(PlexTranscode.stopRequest(session: session.id))
+        } catch {
+            LogTap.shared.note("[Plex] transcoder stop failed: \(error.localizedDescription)")
         }
     }
 

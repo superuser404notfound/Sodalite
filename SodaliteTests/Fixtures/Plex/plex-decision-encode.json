@@ -1,0 +1,125 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": "1",
+  "directPlayDecisionCode": 3000,
+  "directPlayDecisionText": "App cannot direct play this item. Direct play is disabled.",
+  "generalDecisionCode": 1001,
+  "generalDecisionText": "Direct play not available; Conversion OK.",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": "1",
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "resourceSession": "5d022472-e3cc-4b3e-8652-6774261e2f83",
+  "transcodeDecisionCode": 1001,
+  "transcodeDecisionText": "Direct play not available; Conversion OK.",
+  "Metadata": [
+   {
+    "addedAt": 1796670387,
+    "art": "/library/metadata/1/art/1796677109",
+    "chapterSource": "media",
+    "duration": 90023,
+    "guid": "local://1",
+    "key": "/library/metadata/1",
+    "lastViewedAt": 1796703885,
+    "librarySectionID": "1",
+    "librarySectionKey": "/library/sections/1",
+    "librarySectionTitle": "Movies",
+    "ratingKey": "1",
+    "thumb": "/library/metadata/1/thumb/1796677109",
+    "title": "Test Movie One",
+    "type": "movie",
+    "updatedAt": 1796677109,
+    "viewOffset": 65000,
+    "year": 2021,
+    "Media": [
+     {
+      "audioProfile": "lc",
+      "id": "1",
+      "videoProfile": "high",
+      "audioChannels": 2,
+      "audioCodec": "aac",
+      "bitrate": 564,
+      "container": "mp4",
+      "duration": 90023,
+      "height": 720,
+      "optimizedForStreaming": true,
+      "protocol": "hls",
+      "videoCodec": "h264",
+      "videoFrameRate": "24p",
+      "videoResolution": "720p",
+      "width": 1280,
+      "selected": true,
+      "Part": [
+       {
+        "audioProfile": "lc",
+        "deepAnalysisVersion": "6",
+        "id": "1",
+        "requiredBandwidths": "1122,1122,1122,1122,1122,1122,1122,1122",
+        "videoProfile": "high",
+        "bitrate": 564,
+        "container": "mp4",
+        "duration": 90023,
+        "height": 720,
+        "optimizedForStreaming": true,
+        "protocol": "hls",
+        "width": 1280,
+        "decision": "transcode",
+        "selected": true,
+        "Stream": [
+         {
+          "bitDepth": 8,
+          "bitrate": 500,
+          "codec": "h264",
+          "displayTitle": "720p",
+          "extendedDisplayTitle": "720p (H.264)",
+          "frameRate": 24.0,
+          "height": 720,
+          "id": "1",
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "requiredBandwidths": "1001,1001,1001,1001,1001,1001,1001,1001",
+          "streamType": 1,
+          "width": 1280,
+          "decision": "transcode",
+          "location": "segments-av"
+         },
+         {
+          "audioChannelLayout": "stereo",
+          "bitrate": 64,
+          "bitrateMode": "cbr",
+          "channels": 2,
+          "codec": "aac",
+          "default": true,
+          "displayTitle": "English (AAC Stereo)",
+          "extendedDisplayTitle": "English (AAC Stereo)",
+          "id": "2",
+          "language": "English",
+          "languageCode": "eng",
+          "languageTag": "en",
+          "profile": "lc",
+          "requiredBandwidths": "62,62,62,62,62,62,62,62",
+          "samplingRate": 44100,
+          "selected": true,
+          "streamType": 2,
+          "decision": "copy",
+          "location": "segments-av"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "UltraBlurColors": [
+     {
+      "bottomLeft": "2325e3",
+      "bottomRight": "0404f6",
+      "topLeft": "480506",
+      "topRight": "0304fa"
+     }
+    ]
+   }
+  ]
+ }
+}

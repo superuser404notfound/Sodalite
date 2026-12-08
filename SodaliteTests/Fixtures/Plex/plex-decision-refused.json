@@ -1,0 +1,16 @@
+{
+ "MediaContainer": {
+  "size": 0,
+  "allowSync": "1",
+  "directPlayDecisionCode": 3000,
+  "directPlayDecisionText": "App cannot direct play this item. Direct play is disabled.",
+  "generalDecisionCode": 2000,
+  "generalDecisionText": "Neither direct play nor conversion is available.",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": "1",
+  "librarySectionTitle": "Movies",
+  "librarySectionUUID": "d12a1b51-ba93-4d36-b845-3495542ab473",
+  "transcodeDecisionCode": 4005,
+  "transcodeDecisionText": "Cannot convert this item. No conversion profile found for protocol hls."
+ }
+}

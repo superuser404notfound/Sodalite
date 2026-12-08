@@ -1,13 +1,15 @@
 import Foundation
 
-/// Plex playback, direct play only for Plan 1. The offer is one detail read and opens nothing. A
-/// route is the part's own file on the proved address, with the server token in its query the way
-/// the engine needs it. The load's open adds a session identifier the reports carry
-/// (`PlexPlaybackReporter`); the server keeps no session of its own for a direct play.
+/// Plex playback. The offer is one detail read and opens nothing. A direct play is the part's own
+/// file on the proved address, with the server token in its query the way the engine needs it; the
+/// load's open adds a session identifier the reports carry (`PlexPlaybackReporter`). A file the
+/// engine cannot open, or any quality rung, goes through the universal transcoder, which only the
+/// load's open asks (`PlexTranscode`).
 @MainActor
 final class PlexPlaybackService: MediaPlaybackBackend {
     let client: PlexClient
     let ledger = PlexPlaybackLedger()
+    let keepAlive: PlexTranscodeKeepAlive
     private let items: PlexItemService
     private let engineCapabilities: @MainActor () -> PlaybackCapabilities
     /// The last detail per item, so the markers and the scrub stills of the session the offer starts
@@ -16,10 +18,12 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     private static let detailReuse: Duration = .seconds(600)
 
     init(client: PlexClient, items: PlexItemService,
-         engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() }) {
+         engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() },
+         keepAlive: PlexTranscodeKeepAlive? = nil) {
         self.client = client
         self.items = items
         self.engineCapabilities = engineCapabilities
+        self.keepAlive = keepAlive ?? PlexTranscodeKeepAlive()
     }
 
     var baseURL: URL? { client.baseURL }
@@ -27,7 +31,7 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// The reporter for reports made now. Each report carries its session's own token, so the
     /// profile active when it is sent does not matter.
     func boundReporter() -> PlexPlaybackReporter {
-        PlexPlaybackReporter(client: client, ledger: ledger)
+        PlexPlaybackReporter(client: client, ledger: ledger, keepAlive: keepAlive)
     }
 
     // MARK: Offer and route
@@ -43,20 +47,26 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     }
 
     /// `<verified base><Part.key>?X-Plex-Token=…&X-Plex-Client-Identifier=…`. nil before the address
-    /// proved itself, and for a source the engine cannot direct-play.
+    /// proved itself, and for a source that needs the transcoder: asking it starts an encode, so only
+    /// the load's open does.
     func route(for source: OfferedSource) -> PlaybackRoute? {
         guard source.recipe.method == .directPlay, let key = source.recipe[plex: .partKey],
               let url = fileURL(path: key) else { return nil }
         return PlaybackRoute(url: url, method: .directPlay)
     }
 
-    /// The route the warm built, plus a new session identifier, bound to the token this load runs
-    /// under. A source the engine cannot direct-play needs Plex's transcoder, which Plan 2 adds.
+    /// A direct play is the route the warm built plus a new session identifier, bound to the token
+    /// this load runs under. A source the engine cannot open, or a quality rung, opens a transcoder
+    /// session instead.
     func openRoute(for source: OfferedSource, options: RouteOpenOptions) async throws -> PlaybackRoute {
-        guard let itemID = source.recipe[plex: .itemID], let partKey = source.recipe[plex: .partKey] else {
+        guard let itemID = source.recipe[plex: .itemID], let partKey = source.recipe[plex: .partKey],
+              let method = source.recipe.method else {
             throw RouteOpenError.noRoute
         }
-        guard source.recipe.method == .directPlay else { throw BackendFeatureUnavailable() }
+        let cap = PlexTranscode.bitrateCapKbps(options.quality)
+        guard method == .directPlay, cap == nil else {
+            return try await openTranscode(itemID: itemID, partKey: partKey, source: source, options: options, cap: cap)
+        }
         var route = self.route(for: source)
         if route == nil {
             try await awaitRouteProof()
@@ -70,6 +80,55 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         return PlaybackRoute(url: route.url, method: .directPlay, session: PlaybackSessionHandle(rawValue: id))
     }
 
+    /// The decision, then `start.m3u8` with the same parameters for the engine to play. One new
+    /// session id per open: the transcoder, the reports, the pings and the stop all name it. A
+    /// decision the server refuses ends the load with its words; nothing asks again.
+    private func openTranscode(itemID: String, partKey: String, source: OfferedSource, options: RouteOpenOptions,
+                               cap: Int?) async throws -> PlaybackRoute {
+        // The decision waits at the gate like every request; an address that never proved itself
+        // gets nothing, and the load has no route.
+        let base: URL
+        do {
+            base = try await client.admittedBaseURL()
+        } catch APIError.serverUnreachable {
+            throw RouteOpenError.noRoute
+        }
+        let session = UUID().uuidString.lowercased()
+        // The id rides in the playlist's query and its segment paths, which the engine logs.
+        LogSecrets.register(session)
+        var query = PlexTranscode.query(
+            itemID: itemID,
+            mediaIndex: source.recipe[plex: .mediaIndex].flatMap(Int.init) ?? 0,
+            partIndex: source.recipe[plex: .partIndex].flatMap(Int.init) ?? 0,
+            options: options, session: session, directStream: true)
+        query.append(URLQueryItem(name: "X-Plex-Client-Profile-Extra",
+                                  value: PlexTranscode.profileExtra(from: engineCapabilities(), bitrateCapKbps: cap)))
+        query.append(URLQueryItem(name: "X-Plex-Client-Identifier", value: client.deviceID))
+        query.append(URLQueryItem(name: "X-Plex-Product", value: PlexClientHeaders.product))
+
+        let decision: PlexDecisionDTO
+        do {
+            decision = try await client.send(PlexTranscode.decisionRequest(query: query), as: PlexDecisionDTO.self)
+        } catch APIError.httpError(let status, _) where status == 403 && !client.isLocal(base) {
+            LogTap.shared.note("[Plex] remote transcode refused (403): Plex Pass or a Remote Watch Pass is needed")
+            throw RouteOpenError.refused(message: PlayerNotice.plexPassNeededAwayFromHome)
+        }
+        if let refusal = decision.refusal {
+            LogTap.shared.note("[Plex] transcode decision refused (\(decision.generalDecisionCode ?? decision.transcodeDecisionCode ?? 0)): \(refusal)")
+            throw RouteOpenError.refused(message: refusal)
+        }
+        guard let token = client.verifiedAccessToken,
+              let url = fileURL(path: PlexTranscode.startPath, query: query) else { throw RouteOpenError.noRoute }
+        ledger.open(PlexPlaybackLedger.Session(
+            id: session, itemID: itemID, partKey: partKey,
+            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: token, isTranscode: true))
+        let method = PlexTranscode.method(of: decision)
+        LogTap.shared.note("[Plex] transcoder: \(method.label), offset \(Int(options.startPosition?.inSeconds ?? 0))s"
+                           + (cap.map { ", cap \($0) kbit/s" } ?? ""))
+        return PlaybackRoute(url: url, method: method, session: PlaybackSessionHandle(rawValue: session),
+                             servesHLSPlaylist: true)
+    }
+
     /// Plex answers a remote stream with 403 when neither the server's owner nor the viewer has Plex
     /// Pass (since 2026-09). On the server's own network a 403 is something else and stays an
     /// ordinary error. A transcode would be refused the same way, so nothing retries.
@@ -79,19 +138,28 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         return PlayerNotice.plexPassNeededAwayFromHome
     }
 
+    /// nil: Plex's `start.m3u8` starts an encode the moment it is fetched (measured on PMS 1.43.6),
+    /// so the codec probe must not get one.
     func transcodeURL(for source: OfferedSource) -> URL? { nil }
     func transcodeURL(relativePath: String) -> URL? { nil }
     func awaitRouteProof() async throws { _ = try await client.admittedBaseURL() }
 
     /// A path on the proved address with the token and this install's id in the query, which is how
     /// a URL the engine or AVKit fetches carries its credentials.
-    private func fileURL(path: String) -> URL? {
+    ///
+    /// With `query`: those parameters exactly, encoded the way `HTTPClient` encodes a request (the
+    /// transcoder's profile holds `( ) * '`), plus the token.
+    private func fileURL(path: String, query: [URLQueryItem]? = nil) -> URL? {
         guard let base = client.verifiedBaseURL, let token = client.verifiedAccessToken,
               var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
         let pieces = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         let bare = pieces[0].removingPercentEncoding ?? pieces[0]
         let basePath = parts.path.hasSuffix("/") ? String(parts.path.dropLast()) : parts.path
         parts.path = basePath + (bare.hasPrefix("/") ? bare : "/" + bare)
+        if let query {
+            parts.percentEncodedQueryItems = HTTPClient.percentEncoded(query + [URLQueryItem(name: "X-Plex-Token", value: token)])
+            return parts.url
+        }
         var items = pieces.count > 1 ? (URLComponents(string: "?" + pieces[1])?.queryItems ?? []) : []
         items.append(URLQueryItem(name: "X-Plex-Token", value: token))
         items.append(URLQueryItem(name: "X-Plex-Client-Identifier", value: client.deviceID))

@@ -239,4 +239,100 @@ struct PlexLiveServerTests {
         #expect(after.offset == nil)
         #expect(after.count == nil)
     }
+
+    // MARK: Transcode
+
+    /// A playback service on the owner's client, with an engine that cannot open Matroska when
+    /// `noMKV` is set, so the test movies (mkv) need the transcoder.
+    private func ownerPlayback(noMKV: Bool) -> PlexPlaybackService {
+        let client = PlexClient(deviceID: "sodalite-live-" + UUID().uuidString)
+        client.baseURL = PlexLiveServer.url
+        client.accessToken = config.ownerToken
+        var capabilities = PlaybackCapabilities.aetherEngine()
+        if noMKV { capabilities.videoContainers.removeAll { $0 == "mkv" || $0 == "matroska" } }
+        let items = PlexItemService(catalog: PlexCatalog(client: client, serverID: Self.serverID))
+        return PlexPlaybackService(client: client, items: items, engineCapabilities: { capabilities })
+    }
+
+    private func get(_ url: URL) async throws -> (Data, Int) {
+        var request = URLRequest(url: url)
+        request.setValue(config.ownerToken, forHTTPHeaderField: "X-Plex-Token")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+    }
+
+    /// The transcoder sessions the server runs right now, by their `key` (our session id).
+    private func transcodeSessionKeys() async throws -> [String] {
+        let url = try #require(PlexLiveServer.url).appendingPathComponent("transcode/sessions")
+        let (data, _) = try await get(url)
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let sessions = (object?["MediaContainer"] as? [String: Any])?["TranscodeSession"] as? [[String: Any]] ?? []
+        return sessions.compactMap { $0["key"] as? String }
+    }
+
+    /// The master names one variant playlist; that one lists the segments.
+    private func segmentCount(master url: URL) async throws -> Int {
+        let (masterData, masterStatus) = try await get(url)
+        #expect(masterStatus == 200)
+        let master = String(decoding: masterData, as: UTF8.self)
+        #expect(master.hasPrefix("#EXTM3U"))
+        let variant = try #require(master.split(whereSeparator: \.isNewline).last { !$0.hasPrefix("#") })
+        let variantURL = try #require(URL(string: String(variant), relativeTo: url)?.absoluteURL)
+        let (data, status) = try await get(variantURL)
+        #expect(status == 200)
+        return String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline)
+            .filter { !$0.hasPrefix("#") && !$0.isEmpty }.count
+    }
+
+    @Test func liveTranscodeStartsAndStops() async throws {
+        let playback = ownerPlayback(noMKV: true)
+        let offer = try await playback.offer(PlaybackRequest(
+            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        #expect(source.recipe.method == .transcode)
+        #expect(playback.route(for: source) == nil)
+
+        let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: .seconds(30), audioTrack: nil, subtitleTrack: nil, quality: .original))
+        let handle = try #require(route.session)
+        #expect(route.servesHLSPlaylist)
+        #expect(route.method == .directStream || route.method == .transcode)
+        do {
+            #expect(try await segmentCount(master: route.url) >= 1)
+            #expect(try await transcodeSessionKeys().contains(handle.rawValue))
+        } catch {
+            try? await playback.stopTranscode(handle)
+            throw error
+        }
+        try await playback.stopTranscode(handle)
+        // The server drops the session a moment after it answers the stop.
+        var running = true
+        for _ in 0..<50 {
+            running = try await transcodeSessionKeys().contains(handle.rawValue)
+            if !running { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(!running)
+        let (status, _) = try await get(try #require(PlexLiveServer.url).appendingPathComponent("status/sessions"))
+        #expect(!String(decoding: status, as: UTF8.self).contains(handle.rawValue))
+    }
+
+    /// A rung on a file the engine plays as it is still goes through the transcoder. The test movie
+    /// is 1.2 Mbit/s, under the lowest rung, so the server copies it (measured: a direct stream).
+    @Test func liveRungDecisionTranscodes() async throws {
+        let playback = ownerPlayback(noMKV: false)
+        let offer = try await playback.offer(PlaybackRequest(
+            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        #expect(source.recipe.method == .directPlay)
+        let route = try await playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: nil, audioTrack: nil, subtitleTrack: nil, quality: .mbps2))
+        let handle = try #require(route.session)
+        defer { Task { try? await playback.stopTranscode(handle) } }
+        #expect(route.url.path().hasSuffix("/transcode/universal/start.m3u8"))
+        #expect(route.method == .directStream)
+        #expect(try await segmentCount(master: route.url) >= 1)
+        try await playback.stopTranscode(handle)
+    }
 }

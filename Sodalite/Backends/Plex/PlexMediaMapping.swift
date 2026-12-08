@@ -4,24 +4,30 @@ import Foundation
 /// report needs (the item and its length). None of it is a token.
 nonisolated enum PlexRecipeKey: String {
     case itemID, partKey, partID, durationMs
+    /// Where the source sits in the detail (`Media[]`, then its `Part[]`), which is how the
+    /// transcoder names it.
+    case mediaIndex, partIndex
     /// The part's embedded streams as `<container index>:<stream id>,…`, for the server writes that
     /// address a stream by its Plex id (`PUT /library/parts/{id}?audioStreamID=`).
     case streamIDs
 }
 
 extension PlaybackRouteRecipe {
-    /// `playable` false keeps the part on the recipe but offers no method, so a warm builds nothing
-    /// and the open says why (Plan 1 has no transcoder).
+    /// `playable` false makes it a transcode: the warm builds nothing, and only the load's open asks
+    /// the transcoder.
     nonisolated static func plex(itemID: String, partKey: String, partID: String?, durationMs: Int?,
+                                 mediaIndex: Int = 0, partIndex: Int = 0,
                                  streamIDs: [Int: Int] = [:], playable: Bool) -> PlaybackRouteRecipe {
-        var payload = [PlexRecipeKey.itemID.rawValue: itemID, PlexRecipeKey.partKey.rawValue: partKey]
+        var payload = [PlexRecipeKey.itemID.rawValue: itemID, PlexRecipeKey.partKey.rawValue: partKey,
+                       PlexRecipeKey.mediaIndex.rawValue: String(mediaIndex),
+                       PlexRecipeKey.partIndex.rawValue: String(partIndex)]
         payload[PlexRecipeKey.partID.rawValue] = partID
         payload[PlexRecipeKey.durationMs.rawValue] = durationMs.map(String.init)
         if !streamIDs.isEmpty {
             payload[PlexRecipeKey.streamIDs.rawValue] = streamIDs.sorted { $0.key < $1.key }
                 .map { "\($0.key):\($0.value)" }.joined(separator: ",")
         }
-        return PlaybackRouteRecipe(method: playable ? .directPlay : nil, payload: payload)
+        return PlaybackRouteRecipe(method: playable ? .directPlay : .transcode, payload: payload)
     }
 
     nonisolated subscript(plex key: PlexRecipeKey) -> String? { payload[key.rawValue] }
@@ -40,9 +46,10 @@ extension PlaybackRouteRecipe {
 /// Media, parts, markers and the timeline in Plex's shapes, turned into the Domain's.
 nonisolated enum PlexMediaMapping {
     /// One source per `Media`, played from its first part. A multi-part file plays part by part in
-    /// Plex's own apps, which Plan 1 does not do.
+    /// Plex's own apps, which this backend does not do yet. A file the engine cannot open as it is
+    /// goes through the transcoder.
     static func sources(_ detail: PlexMetadataDTO, capabilities: PlaybackCapabilities) -> [OfferedSource] {
-        detail.media.compactMap { media in
+        detail.media.enumerated().compactMap { mediaIndex, media in
             guard let version = PlexMapping.version(media), let part = media.parts.first,
                   let key = PlexMapping.nonEmpty(part.key) else { return nil }
             // The item's length: the timeline reports a position on the item, not on one part.
@@ -53,7 +60,7 @@ nonisolated enum PlexMediaMapping {
             }
             let recipe = PlaybackRouteRecipe.plex(
                 itemID: detail.ratingKey, partKey: key, partID: part.id.map(String.init), durationMs: duration,
-                streamIDs: streamIDs, playable: isDirectPlayable(media, part: part, capabilities: capabilities))
+                mediaIndex: mediaIndex, partIndex: 0, streamIDs: streamIDs, playable: isDirectPlayable(media, part: part, capabilities: capabilities))
             return OfferedSource(version: version, recipe: recipe)
         }
     }

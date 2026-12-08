@@ -1694,8 +1694,10 @@ final class PlayerViewModel {
                     audioBridgeMode: preferences.audioBridgeMode,
                     objectAudioRendering: preferences.objectAudioRendering,
                     // A transcode is a Jellyfin HLS master (Sodalite#87): AVPlayer plays it directly,
-                    // no probe of a playlist the demuxer would only hand back.
-                    nativeRemoteHLS: activePlayMethod == .transcode || loadOrigin != nil,
+                    // no probe of a playlist the demuxer would only hand back. So is any route the
+                    // backend says is a server-written playlist (Plex copies into HLS as well).
+                    nativeRemoteHLS: activePlayMethod == .transcode || loadOrigin != nil
+                        || openedRoute?.servesHLSPlaylist == true,
                     // A Silo remux started mid-file: the engine presents it on the item's timeline, so
                     // AVPlayer, Now Playing and the engine-drawn sidecar cues read item time.
                     timelineOrigin: loadOrigin,
@@ -1786,6 +1788,16 @@ final class PlayerViewModel {
             // rapid channel zap / dismiss during spin-up). The successor owns the engine + UI; an error
             // here would clobber it. Still release any tuner THIS load opened.
             releaseLiveTunerIfNeeded()
+        } catch RouteOpenError.refused(let message) {
+            // The server will not deliver this source (Plex's decision answered an error code). No
+            // retry or replaced-item lookup changes that, so the player closes with its words.
+            recoversLostSession = false
+            pausesAfterReopen = false
+            hostLoadActive = false
+            let trimmed = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            leavePlayback(notice: trimmed.isEmpty
+                ? String(localized: "player.error.generic.title", defaultValue: "Couldn't start playback")
+                : trimmed)
         } catch {
             // The one new attempt after the server lost the session could not open: leave, as for an end.
             if recoversLostSession, !isLiveSession {
