@@ -13,7 +13,7 @@ struct PlexQueryEncodingTests {
     }
 
     private static func gridQuery() -> MediaQuery {
-        MediaQuery(parent: "section:1", kinds: [.movie], sort: [.title], direction: .ascending,
+        MediaQuery(parent: PlexSectionID.libraryID("1", serverID: "s"), kinds: [.movie], sort: [.title], direction: .ascending,
                    page: .first(200), fields: .row)
     }
 
@@ -175,6 +175,12 @@ struct PlexQueryEncodingTests {
         #expect(PlexLetterBound.fromOrAfter("o").count(in: wider) == 3)
         #expect(PlexLetterBound.fromOrAfter("a").count(in: wider) == 7)
         #expect(PlexLetterBound.fromOrAfter("{").count(in: wider) == 0)
+
+        // A first character outside Latin ranks with `#`, as `AlphabetIndex.letter(for:)` files it.
+        let cyrillic = [PlexDirectoryDTO(key: "Я", title: "Я", size: 5), PlexDirectoryDTO(key: "A", title: "A", size: 1)]
+        #expect(PlexLetterBound.before("b").count(in: cyrillic) == 6)
+        #expect(PlexLetterBound.before("a").count(in: cyrillic) == 5)
+        #expect(AlphabetIndex.letter(for: "Яблоко") == "#")
     }
 
     @Test func episodesOfAShowFilterThroughTheWholeLibrary() {
@@ -229,6 +235,16 @@ struct PlexQueryEncodingTests {
         // Genre names and ids combine (two `genre` keys AND); the detail flags (trailers, extras,
         // theme songs, 3D, disc kinds) have no Plex filter.
         #expect(PlexCapabilities.value.filterSupport == FilterSupport(detailFlags: false, genreNamesAndIDsCombine: true))
+    }
+
+    /// Silo and Plex behind one host: the token leaves first, then the signed-path rule still applies.
+    @Test func imageKeyDropsTokenThenSignature() {
+        ImageCacheKey.registerSignedArtwork(URL(string: "http://10.88.0.1:8080/api/v2/artwork/x?sig=1")!, serverBase: nil)
+        ImageCacheKey.registerTokenInQuery(URL(string: "http://10.88.0.1:8080/photo/:/transcode")!, name: "X-Plex-Token")
+        let silo = URL(string: "http://10.88.0.1:8080/api/v2/artwork/x?sig=2&X-Plex-Token=t")!
+        #expect(ImageCache.key(for: silo) == URL(string: "http://10.88.0.1:8080/api/v2/artwork/x")!)
+        let plex = URL(string: "http://10.88.0.1:8080/photo/:/transcode?url=%2Fa&width=3&X-Plex-Token=t")!
+        #expect(ImageCache.key(for: plex) == URL(string: "http://10.88.0.1:8080/photo/:/transcode?url=%2Fa&width=3")!)
     }
 
     @Test func imageKeyDropsToken() throws {

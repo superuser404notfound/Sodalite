@@ -21,8 +21,10 @@ struct PlexItemMappingTests {
     }
 
     @Test func sectionsMapTheirType() throws {
-        let libraries = try Self.container("plex-library-sections").directories.compactMap { $0.toMediaLibrary() }
-        #expect(libraries.map(\.id) == ["section:1", "section:2"])
+        let server = PlexTestData.serverOne
+        let libraries = try Self.container("plex-library-sections").directories
+            .compactMap { $0.toMediaLibrary(serverID: server) }
+        #expect(libraries.map(\.id) == ["section:\(server):1", "section:\(server):2"])
         #expect(libraries.map(\.name) == ["Movies", "Shows"])
         #expect(libraries.map(\.type) == [.movies, .tvshows])
         #expect(libraries.map(\.collectionType) == ["movies", "tvshows"])
@@ -33,10 +35,15 @@ struct PlexItemMappingTests {
         #expect(LibraryType(plexSection: "show") == .tvshows)
         #expect(LibraryType(plexSection: "artist") == .music)
         #expect(LibraryType(plexSection: "photo") == .unknown)
-        #expect(PlexSectionID.libraryID("12") == "section:12")
-        #expect(PlexSectionID.key(of: "section:12") == "12")
+        let id = PlexSectionID.libraryID("12", serverID: "abc")
+        #expect(id == "section:abc:12")
+        #expect(PlexSectionID.key(of: id, serverID: "abc") == "12")
+        // Another server's section 12 is not this server's.
+        #expect(PlexSectionID.key(of: id, serverID: "def") == nil)
+        #expect(PlexSectionID.isSection(id))
         // A rating key is never a section, though both are small numbers on the wire.
-        #expect(PlexSectionID.key(of: "12") == nil)
+        #expect(PlexSectionID.key(of: "12", serverID: "abc") == nil)
+        #expect(!PlexSectionID.isSection("12"))
     }
 
     @Test func movieDetailCarriesStateVersionsAndTracks() throws {

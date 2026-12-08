@@ -354,13 +354,15 @@ final class ImageCache: @unchecked Sendable {
     /// A Plex server's picture drops only its token: the rest of its query names the picture and its
     /// size. Every other URL is its own key: Jellyfin's query names the size and the image version.
     nonisolated static func key(for url: URL) -> URL {
-        if let name = ImageCacheKey.tokenInQuery(url) {
-            guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-                  let items = components.percentEncodedQueryItems
-            else { return url }
+        var url = url
+        // The token first, then the signed-path rule on what is left: Silo and Plex can sit behind
+        // one host.
+        if let name = ImageCacheKey.tokenInQuery(url),
+           var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let items = components.percentEncodedQueryItems {
             let kept = items.filter { $0.name != name }
             components.percentEncodedQueryItems = kept.isEmpty ? nil : kept
-            return components.url ?? url
+            url = components.url ?? url
         }
         guard ImageCacheKey.isSignedArtwork(url),
               var components = URLComponents(url: url, resolvingAgainstBaseURL: false),

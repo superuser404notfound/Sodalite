@@ -15,7 +15,7 @@ final class PlexBackend: MediaBackend {
     init(client: PlexClient, serverID: String) {
         self.client = client
         self.serverID = serverID
-        let catalog = PlexCatalog(client: client)
+        let catalog = PlexCatalog(client: client, serverID: serverID)
         self.library = PlexLibraryService(catalog: catalog)
         self.items = PlexItemService(catalog: catalog)
         self.playback = PlexPlaybackStub(client: client)

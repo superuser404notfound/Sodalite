@@ -44,17 +44,23 @@ nonisolated extension LibraryType {
     }
 }
 
-/// A library's id. A section key and a rating key are both small numbers (section 1, movie 1), and
-/// screens hand either kind of id to the same `parent`, so a section carries a prefix.
+/// A library's id: `section:<machineIdentifier>:<key>`. A section key and a rating key are both
+/// small numbers (section 1, movie 1), and screens hand either kind of id to the same `parent`, so a
+/// section carries a prefix. Every PMS numbers its sections from 1, and Home joins libraries of
+/// several servers by id alone, so the prefix also names the server.
 nonisolated enum PlexSectionID {
     private static let prefix = "section:"
 
-    static func libraryID(_ key: String) -> String { prefix + key }
+    static func libraryID(_ key: String, serverID: String) -> String { "\(prefix)\(serverID):\(key)" }
 
-    /// The section key, nil for any other id.
-    static func key(of id: String?) -> String? {
-        guard let id, id.hasPrefix(prefix) else { return nil }
-        let key = String(id.dropFirst(prefix.count))
+    /// Any server's section id, as opposed to a rating key.
+    static func isSection(_ id: String?) -> Bool { id?.hasPrefix(prefix) ?? false }
+
+    /// The section key of this server's library id; nil for a rating key or another server's section.
+    static func key(of id: String?, serverID: String) -> String? {
+        let own = "\(prefix)\(serverID):"
+        guard let id, id.hasPrefix(own) else { return nil }
+        let key = String(id.dropFirst(own.count))
         return key.isEmpty ? nil : key
     }
 }
@@ -305,8 +311,8 @@ extension PlexMetadataDTO {
 }
 
 extension PlexDirectoryDTO {
-    /// A library section; nil for an entry without a key.
-    func toMediaLibrary() -> MediaLibrary? {
+    /// A library section of the server `serverID`; nil for an entry without a key.
+    func toMediaLibrary(serverID: String) -> MediaLibrary? {
         guard let key = PlexMapping.nonEmpty(key) else { return nil }
         let type = LibraryType(plexSection: type)
         let collectionType: String? = switch type {
@@ -315,7 +321,7 @@ extension PlexDirectoryDTO {
         case .music: "music"
         default: PlexMapping.nonEmpty(self.type)
         }
-        return MediaLibrary(id: PlexSectionID.libraryID(key), name: title ?? "", type: type,
+        return MediaLibrary(id: PlexSectionID.libraryID(key, serverID: serverID), name: title ?? "", type: type,
                             collectionType: collectionType, artwork: ArtworkSet(), serverID: nil)
     }
 }

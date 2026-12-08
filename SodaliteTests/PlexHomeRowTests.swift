@@ -53,6 +53,10 @@ struct PlexHomeRowTests {
         return (PlexBackend(client: client, serverID: PlexTestData.serverOne), stub)
     }
 
+    private static func section(_ key: String) -> String {
+        PlexSectionID.libraryID(key, serverID: PlexTestData.serverOne)
+    }
+
     private static func value(_ name: String, in sent: PlexTVStub.Sent) -> String? {
         sent.query.first { $0.name == name }?.value
     }
@@ -64,6 +68,53 @@ struct PlexHomeRowTests {
         #expect(page.items.map(\.id) == ["1"])
         #expect(page.items.first?.userState?.position == .milliseconds(65000))
         #expect(stub.sent.map(\.route) == ["GET /hubs/continueWatching"])
+    }
+
+    @Test func resumeHonoursTheMediaType() async throws {
+        let (backend, _) = backend()
+        #expect(try await backend.library.getResumeItems(userID: "u", mediaType: "Audio", limit: 16).items.isEmpty)
+        #expect(try await backend.library.getResumeItems(userID: "u", mediaType: "", limit: 16).items.map(\.id) == ["1"])
+    }
+
+    /// Every PMS numbers its sections from 1. Two servers' first libraries are two libraries, and
+    /// Home keeps a Latest row for each.
+    @Test func twoServersSectionOneAreTwoLibraries() async throws {
+        func libraries(_ serverID: String) async throws -> [MediaLibrary] {
+            let stub = PlexTVStub { _ in Self.fixture("plex-library-sections") }
+            let client = PlexClient(httpClient: stub, deviceID: "device-1")
+            client.baseURL = URL(string: "http://10.0.0.5:32400")
+            client.accessToken = "t"
+            return try await PlexBackend(client: client, serverID: serverID).library.getLibraries(userID: "u")
+        }
+        let owner = try await libraries(PlexTestData.serverOne)
+        let friend = try await libraries(PlexTestData.serverTwo)
+        let ownerMovies = try #require(owner.first { $0.type == .movies })
+        let friendMovies = try #require(friend.first { $0.type == .movies })
+        #expect(ownerMovies.id != friendMovies.id)
+
+        let rows = HomeRowConfig.reconciled(stored: [], libraries: owner + friend, isFreshInstall: true)
+        let latest = rows.filter { $0.type == .libraryLatest && $0.libraryType == .movies }.compactMap(\.libraryID)
+        #expect(Set(latest) == [ownerMovies.id, friendMovies.id])
+    }
+
+    @Test func anotherServersLibraryHoldsNothingHere() async throws {
+        let (backend, stub) = backend()
+        let foreign = PlexSectionID.libraryID("1", serverID: PlexTestData.serverTwo)
+        let page = try await backend.library.getItems(userID: "u", query: MediaQuery(
+            parent: foreign, kinds: [.movie], page: .first(10), fields: .row))
+        #expect(page.items.isEmpty)
+        #expect(try await backend.library.getLatestMedia(userID: "u", parentID: foreign, kinds: nil, limit: 5).isEmpty)
+        #expect(stub.sent.isEmpty)
+    }
+
+    /// A show's children route takes no `type`; what the kinds leave out is taken off the count.
+    @Test func narrowedChildrenCountWhatIsLeft() async throws {
+        let (backend, _) = backend()
+        var query = MediaQuery(parent: "3", kinds: [.episode], fields: .row)
+        query.recursive = false
+        let page = try await backend.library.getItems(userID: "u", query: query)
+        #expect(page.items.isEmpty)
+        #expect(page.total == 0)
     }
 
     @Test func onDeckFeedsNextUp() async throws {
@@ -102,12 +153,12 @@ struct PlexHomeRowTests {
 
     @Test func latestOfAMoviesLibraryAndAShowsLibrary() async throws {
         let (backend, stub) = backend()
-        let movies = try await backend.library.getLatestMedia(userID: "u", parentID: "section:1", kinds: nil, limit: 16)
+        let movies = try await backend.library.getLatestMedia(userID: "u", parentID: Self.section("1"), kinds: nil, limit: 16)
         #expect(movies.map(\.id) == ["1", "2"])
         #expect(stub.sent.contains { $0.route == "GET /library/sections/1/recentlyAdded" })
 
         // A shows library answers its shows, not a burst of loose episodes.
-        let shows = try await backend.library.getLatestMedia(userID: "u", parentID: "section:2", kinds: nil, limit: 16)
+        let shows = try await backend.library.getLatestMedia(userID: "u", parentID: Self.section("2"), kinds: nil, limit: 16)
         #expect(shows.map(\.kind) == [.series])
         let sent = try #require(stub.sent.last)
         #expect(sent.route == "GET /hubs/home/recentlyAdded")
@@ -141,12 +192,12 @@ struct PlexHomeRowTests {
         client.accessToken = "t"
         let libraries = try await PlexBackend(client: client, serverID: "s").library.getLibraries(userID: "u")
         // Music maps to .music but stays out until music is offered (capability `music` off).
-        #expect(libraries.map(\.id) == ["section:1"])
+        #expect(libraries.map(\.id) == ["section:s:1"])
     }
 
     @Test func letterJumpCountsFromFirstCharacter() async throws {
         let (backend, stub) = backend()
-        let base = MediaQuery(parent: "section:1", kinds: [.movie], sort: [.title], direction: .ascending,
+        let base = MediaQuery(parent: Self.section("1"), kinds: [.movie], sort: [.title], direction: .ascending,
                               page: .first(200), fields: .row)
         let query = try #require(AlphabetIndex.countQuery(for: "U", base: base, descending: false))
         let page = try await backend.library.getItems(userID: "u", query: query)
@@ -158,7 +209,7 @@ struct PlexHomeRowTests {
     @Test func gridPagesByOffset() async throws {
         let (backend, stub) = backend()
         let page = try await backend.library.getItems(userID: "u", query: MediaQuery(
-            parent: "section:1", kinds: [.movie], sort: [.title], direction: .ascending,
+            parent: Self.section("1"), kinds: [.movie], sort: [.title], direction: .ascending,
             page: .offset(start: 1, limit: 1), fields: .row))
         #expect(page.total == 2)
         #expect(backend.library.pagesByOffset)

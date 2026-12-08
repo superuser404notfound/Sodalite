@@ -34,7 +34,11 @@ nonisolated enum PlexLetterBound: Equatable, Sendable {
         }
     }
 
-    /// `#` (and anything that is no letter) is 0, A to Z are 1 to 26, `{` is 27.
+    /// `#` (and anything that is no letter) is 0, A to Z are 1 to 26, `{` is 27. A first character
+    /// outside Latin (`Я`, `あ`) ranks with `#`, the same bucket `AlphabetIndex.letter(for:)` puts
+    /// such a title in, so the rail and the count agree on it. Where PMS sorts such titles is not
+    /// measured (the test library has none); if it puts them after Z, the slots past `#` are off by
+    /// their number.
     private static func rank(_ raw: String) -> Int {
         let folded = raw.folding(options: [.diacriticInsensitive, .caseInsensitive],
                                  locale: Locale(identifier: "en_US_POSIX"))
@@ -83,8 +87,8 @@ nonisolated enum PlexQueryEncoding {
         case .library(let key?):
             path = letterBound == nil ? "/library/sections/\(key)/all" : "/library/sections/\(key)/firstCharacter"
         case .library(nil):
+            // With a letter bound nothing goes out: only a section counts letters (`PlexCatalog`).
             path = "/library/all"
-            if letterBound != nil { dropped.insert("name bounds") }
         case .show, .season:
             path = "/library/all"
         case .collection(let id):
