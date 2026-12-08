@@ -57,6 +57,9 @@ nonisolated enum PlexLiveTV {
     static let dvrsRequest = PlexRequest("/livetv/dvrs")
     static let providersRequest = PlexRequest("/media/providers")
 
+    /// The cloud guide's channel list, which Plex Web asks before a provider's DVR line-up.
+    static let cloudChannelsRequest = PlexRequest("/lineups/plex/channels")
+
     static func channelsRequest(provider identifier: String) -> PlexRequest {
         PlexRequest("/\(identifier)/lineups/dvr/channels")
     }
@@ -86,6 +89,28 @@ nonisolated enum PlexLiveTV {
         PlexPlaybackEncoding.timelineRequest(
             itemID: tuner.ratingKey, state: .stopped, time: 0, duration: nil, playbackTime: 0,
             sessionID: tuner.tuneID, liveKey: tuner.key)
+    }
+
+    /// The stop for a tune whose answer named no session: only the tune id and the channel.
+    static func stopRequest(channel: String, tuneID: String) -> PlexRequest {
+        PlexRequest("/:/timeline", query: [
+            URLQueryItem(name: "ratingKey", value: channel),
+            URLQueryItem(name: "state", value: PlexPlaybackEncoding.State.stopped.rawValue),
+            URLQueryItem(name: "time", value: "0"),
+        ], headers: ["X-Plex-Session-Identifier": tuneID])
+    }
+
+    /// The names an answer carries at the top and inside `MediaContainer`, never a value, for a log
+    /// line about an answer that did not read.
+    static func answerKeys(_ data: Data) -> String {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return "not a JSON object (\(data.count) bytes)"
+        }
+        var keys = object.keys.sorted()
+        if let container = object["MediaContainer"] as? [String: Any] {
+            keys += container.keys.sorted().map { "MediaContainer.\($0)" }
+        }
+        return keys.joined(separator: ",")
     }
 
     // MARK: Mapping

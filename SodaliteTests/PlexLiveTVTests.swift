@@ -13,6 +13,7 @@ struct PlexLiveTVTests {
     private nonisolated static let grid = "/tv.plex.providers.epg.cloud:2/grid"
     private nonisolated static let channels = "/tv.plex.providers.epg.cloud:2/lineups/dvr/channels"
     private nonisolated static let tune = "/livetv/dvrs/7/channels/5.1/tune"
+    private nonisolated static let cloud = "/lineups/plex/channels"
     private nonisolated static let decision = "/video/:/transcode/universal/decision"
     private nonisolated static let sessionPath = "/livetv/sessions/4e1c2a9d-0c2b-4b7e-9a51-6b2f8d3e1a77"
     /// The fixtures' first airing, epoch seconds.
@@ -61,6 +62,7 @@ struct PlexLiveTVTests {
         let items = PlexItemService(catalog: PlexCatalog(client: client, serverID: PlexTestData.serverOne))
         let playback = PlexPlaybackService(client: client, items: items)
         let live = PlexLiveTVService(client: client, ledger: playback.ledger)
+        client.isRenewal = { _, _ in false }
         return Rig(live: live, playback: playback, client: client, stub: stub)
     }
 
@@ -107,7 +109,59 @@ struct PlexLiveTVTests {
         #expect(channel.kind == .tv)
         #expect(channel.artwork.primary == .url(URL(string: "https://provider-static.plex.tv/epg/channels/logos/ktst.png")!,
                                                 expires: nil))
-        #expect(rig.stub.sent.map(\.path) == ["/livetv/dvrs", "/media/providers", Self.channels])
+        // The cloud route answered empty, so the DVR line-up was asked after it.
+        #expect(rig.stub.sent.map(\.path) == ["/livetv/dvrs", "/media/providers", Self.cloud, Self.channels])
+    }
+
+    @Test func cloudLineupIsAskedFirst() async throws {
+        let rig = rig(PlexTVStub(Self.answers(overrides: [Self.cloud: Self.fixture("plex-livetv-channels")])))
+        let page = try await rig.live.getChannels(userID: "u", startIndex: 0, limit: 50, filter: .default)
+        // The DVR's mapping still decides which of the cloud's channels count.
+        #expect(page.items.map(\.id) == ["5.1"])
+        let paths = rig.stub.sent.map(\.path)
+        #expect(paths.contains(Self.cloud))
+        #expect(!paths.contains(Self.channels))
+    }
+
+    @Test func legacyRouteIsTheFallback() async throws {
+        let failing = PlexTVStub.Answer(status: 500, body: Data())
+        let rig = rig(PlexTVStub(Self.answers(overrides: [Self.cloud: failing])))
+        let page = try await rig.live.getChannels(userID: "u", startIndex: 0, limit: 50, filter: .default)
+        #expect(page.items.map(\.id) == ["5.1"])
+        let paths = rig.stub.sent.map(\.path)
+        #expect(try #require(paths.firstIndex(of: Self.cloud)) < (try #require(paths.firstIndex(of: Self.channels))))
+    }
+
+    @Test func aFailingProviderIsSkipped() async throws {
+        // A second EPG provider whose channels read; the cloud one fails on both routes.
+        let providers = PlexTestData.json(["MediaContainer": ["size": 2, "MediaProvider": [
+            ["identifier": "tv.plex.providers.epg.cloud:2", "protocols": "livetv",
+             "Feature": [["type": "grid", "key": Self.grid]]],
+            ["identifier": "com.example.xmltv:5", "protocols": "livetv",
+             "Feature": [["type": "grid", "key": "/com.example.xmltv:5/grid"]]],
+        ]]])
+        let failing = PlexTVStub.Answer(status: 500, body: Data())
+        let rig = rig(PlexTVStub(Self.answers(overrides: [
+            "/media/providers": PlexTVStub.Answer(body: providers),
+            Self.cloud: failing, Self.channels: failing,
+            "/com.example.xmltv:5/lineups/dvr/channels": Self.fixture("plex-livetv-channels"),
+        ])))
+        let page = try await rig.live.getChannels(userID: "u", startIndex: 0, limit: 50, filter: .default)
+        #expect(page.items.map(\.id) == ["5.1"])
+
+        // The guide asks only the provider that answered.
+        let start = Date(timeIntervalSince1970: TimeInterval(Self.base))
+        _ = try await rig.live.getPrograms(channelIDs: ["5.1"], userID: "u", start: start, end: start.addingTimeInterval(3600))
+        let paths = rig.stub.sent.map(\.path)
+        #expect(paths.contains("/com.example.xmltv:5/grid"))
+        #expect(!paths.contains(Self.grid))
+    }
+
+    @Test func everyProviderFailingIsAnEmptyLineup() async throws {
+        let failing = PlexTVStub.Answer(status: 500, body: Data())
+        let rig = rig(PlexTVStub(Self.answers(overrides: [Self.cloud: failing, Self.channels: failing])))
+        let page = try await rig.live.getChannels(userID: "u", startIndex: 0, limit: 50, filter: .default)
+        #expect(page.items.isEmpty)
     }
 
     @Test func channelsPageOnTheClient() async throws {
@@ -146,6 +200,23 @@ struct PlexLiveTVTests {
     }
 
     // MARK: Guide
+
+    @Test func aProfileSwitchDoesNotServeThePreviousGuide() async throws {
+        // The managed user's server answers its own (empty) grid.
+        let stub = PlexTVStub { sent in
+            if sent.path == Self.grid, sent.token == "kids-token" { return Self.realEmpty }
+            return Self.answers()(sent)
+        }
+        let rig = rig(stub)
+        let start = Date(timeIntervalSince1970: TimeInterval(Self.base))
+        let end = start.addingTimeInterval(3600)
+        #expect(try await rig.live.getPrograms(channelIDs: ["5.1"], userID: "u", start: start, end: end).count == 3)
+
+        rig.client.accessToken = "kids-token"
+        #expect(try await rig.live.getPrograms(channelIDs: ["5.1"], userID: "u", start: start, end: end).isEmpty)
+        #expect(stub.sent.filter { $0.path == "/livetv/dvrs" }.map(\.token) == ["server-token", "kids-token"])
+        #expect(stub.sent.filter { $0.path == Self.grid }.map(\.token) == ["server-token", "kids-token"])
+    }
 
     @Test func guideReadsTheGridWindow() async throws {
         let rig = rig()
@@ -260,6 +331,41 @@ struct PlexLiveTVTests {
             _ = try await rig.live.openLive(self.request(), maxStreamingBitrate: 1, enableDirectPlay: true)
         }
         #expect(!rig.stub.sent.contains { $0.path == Self.decision })
+    }
+
+    @Test func anUnreadableTuneIsStopped() async throws {
+        let odd = PlexTVStub.Answer(body: Data(#"{"Unexpected":{"secret":"value"}}"#.utf8))
+        let rig = rig(PlexTVStub(Self.answers(overrides: [Self.tune: odd])))
+        await #expect(throws: RouteOpenError.noRoute) {
+            _ = try await rig.live.openLive(self.request(), maxStreamingBitrate: 1, enableDirectPlay: true)
+        }
+        let tuneID = try #require(rig.stub.sent.first { $0.path == Self.tune }
+            .flatMap { value("X-Plex-Session-Identifier", in: $0.query) })
+        let stop = try #require(rig.stub.sent.last { $0.path == "/:/timeline" })
+        #expect(value("state", in: stop.query) == "stopped")
+        #expect(stop.headers["X-Plex-Session-Identifier"] == tuneID)
+        #expect(!rig.stub.sent.contains { $0.path == Self.decision })
+
+        var line: String?
+        for _ in 0..<100 where line == nil {
+            line = LogTap.shared.lines.last { $0.contains("[Plex] tune answered without a readable session") }
+            if line == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        }
+        #expect(line?.contains("Unexpected") == true)
+        #expect(line?.contains("value") == false)
+    }
+
+    @Test func theStartURLBelongsToTheTuningProfile() async throws {
+        let rig = rig()
+        let (_, source) = try await open(rig)
+        rig.client.accessToken = "other-profile"
+        #expect(rig.live.liveServerRoutes(for: source).transcode == nil)
+
+        // A renewal of the tuning profile's token carries on under the new token.
+        rig.client.isRenewal = { old, new in old == "server-token" && new == "other-profile" }
+        let url = try #require(rig.live.liveServerRoutes(for: source).transcode)
+        #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "X-Plex-Token" }?.value == "other-profile")
     }
 
     @Test func aRefusedDecisionStopsTheTune() async throws {
