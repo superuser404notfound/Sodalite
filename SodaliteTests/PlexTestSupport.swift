@@ -34,7 +34,8 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
 
     /// Returns once the requests sent so far satisfy `condition`, checked again on every request,
     /// so a test waits for the request it needs instead of polling against a clock. A cancelled wait
-    /// returns at once (a test's time limit cancels it).
+    /// returns at once (a test's time limit cancels it). `condition` runs under the stub's lock, so
+    /// it must only read the list it is given, never the stub.
     func waitForSent(_ condition: @escaping @Sendable ([Sent]) -> Bool) async {
         let id = UUID()
         await withTaskCancellationHandler {

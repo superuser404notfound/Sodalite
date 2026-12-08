@@ -84,7 +84,8 @@ nonisolated final class AsyncSemaphore: @unchecked Sendable {
         }
     }
 
-    /// Waiters queued for a permit now, so a test can wait until its waiters are in line.
+    /// Waiters queued for a permit now, so a test can wait until its waiters are in line. Only tests
+    /// read it.
     var queuedCount: Int {
         lock.lock()
         defer { lock.unlock() }

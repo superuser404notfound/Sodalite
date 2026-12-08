@@ -24,14 +24,14 @@ struct Issue72LimiterSaturationTests {
         while limiter.queuedCount < count { try await Task.sleep(for: .milliseconds(1)) }
     }
 
-    /// The finding: the tap's wait tracks the HOLD, not the queue depth. Measured on the documented
+    /// The finding: the tap's wait tracked the HOLD, not the queue depth. Measured on the documented
     /// load, a tap used to wait one whole background request (64 ms behind a 60 ms hold, 3136 ms
     /// behind 3000 ms, see `AsyncSemaphore.signal()`). Pinned here by order, not by the clock: the
     /// passes hold every permit with more queued behind them, the tap arrives, and the first permit
     /// that frees is the tap's. A timed version of this compared the wait with half a hold and failed
     /// whenever the main actor was busy for 30 ms (61 ms behind a 60 ms hold, beside another suite).
-    @Test("a tap arriving during the Home passes waits behind them")
-    func tapWaitsBehindBackground() async throws {
+    @Test("a tap arriving during the Home passes is served before them")
+    func tapGoesAheadOfTheHomePasses() async throws {
         let limiter = AsyncSemaphore(limit: Self.limit)
         for _ in 0..<Self.limit { try await limiter.wait() }
 

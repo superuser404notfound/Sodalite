@@ -226,7 +226,8 @@ struct TrickplayTileStoreTests {
     }
 
     /// The artwork cache is checked for this store's own sheets, not by its total: every suite that
-    /// runs beside this one (player artwork, prefetch, a memory warning's trim) moves the total.
+    /// runs beside this one (player artwork, prefetch, a memory warning's trim) moves the total. So it
+    /// only covers the keys of the store's own tile URLs, not a sheet cached under any other key.
     @Test("PUI-201: decoded sheets stay in the store, a few at a time, and never in the artwork cache")
     func decodedSheetsAreBounded() async throws {
         let fetches = Counter()
