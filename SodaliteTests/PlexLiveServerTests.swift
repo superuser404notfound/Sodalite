@@ -495,6 +495,36 @@ struct PlexLiveServerTests {
         #expect(try await downloads.entries().allSatisfy { $0.id != entry.id })
     }
 
+    /// A low rung: the server writes an MP4 first (through `processing`), then serves it with ranges.
+    /// The item goes again on every path, also when an expectation throws.
+    @Test func liveRungDownloadIsTranscodedByTheServer() async throws {
+        let plex = ownerBackend()
+        let downloads = PlexDownloadBackend(plex: plex, userID: Self.ownerAccountID)
+        let movie = try await plex.items.getItemDetail(userID: Self.ownerAccountID, itemID: "1")
+        let version = try #require(movie.versions?.first)
+        let entry = try await downloads.register(item: movie, quality: .mbps2, versionID: version.id)
+        do {
+            var status = entry.status
+            for _ in 0..<120 where status != .ready && status != .failed {
+                try await Task.sleep(for: .milliseconds(500))
+                status = try #require(try await downloads.entry(id: entry.id)).status
+            }
+            #expect(status == .ready)
+            let package = try await downloads.package(id: entry.id, base: version)
+            #expect(package.source.container == "mp4")
+            var request = try #require(await downloads.freshFileRequest(id: entry.id))
+            request.setValue("bytes=0-99", forHTTPHeaderField: "Range")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            #expect((response as? HTTPURLResponse)?.statusCode == 206)
+            #expect(data.count == 100)
+        } catch {
+            await downloads.unregister(id: entry.id)
+            throw error
+        }
+        await downloads.unregister(id: entry.id)
+        #expect(try await downloads.entry(id: entry.id) == nil)
+    }
+
     /// The friend's share has downloads off: the root says so, and the queue refuses.
     @Test func liveFriendMayNotDownload() async throws {
         let friendToken = try #require(config.friendToken)

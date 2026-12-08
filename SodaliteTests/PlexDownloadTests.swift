@@ -41,6 +41,7 @@ struct PlexDownloadTests {
             if let found = extra(route, attempt) { return found }
             switch route {
             case "GET /": return (200, #"{"MediaContainer":{"size":0,"allowSync":true}}"#)
+            case "GET /library/metadata/\(movieID)": return (200, fixture("plex-download-decision-directplay"))
             case "POST /downloadQueue": return (200, fixture("plex-download-queue"))
             case "POST /downloadQueue/1/add": return (200, fixture("plex-download-add"))
             case "GET /downloadQueue/1/items/\(movieID)": return (200, item(status: "available"))
@@ -129,6 +130,45 @@ struct PlexDownloadTests {
         #expect(Self.value("directPlay", in: add) == "0")
         #expect(Self.value("directStream", in: add) == "0")
         #expect(Self.value("videoBitrate", in: add) == "4000")
+    }
+
+    /// The queue names a version by its place in the detail's `Media[]`, counted over the raw list:
+    /// a media without an id maps to no version but still takes a place.
+    @Test func thePickedVersionIsAddedByItsRawMediaIndex() async throws {
+        let detail = #"""
+        {"MediaContainer":{"Metadata":[{"ratingKey":"2","type":"movie","Media":[
+          {"container":"mkv","Part":[{"id":"1","key":"/library/parts/1/1/file.mkv","size":5}]},
+          {"id":"9","container":"mp4","Part":[{"id":"8","key":"/library/parts/8/1/file.mp4","size":700}]}]}]}}
+        """#
+        let (backend, _, stub) = downloads(Self.recorded { route, _ in
+            route == "GET /library/metadata/2" ? (200, detail) : nil
+        })
+        let picked = try await backend.register(item: movie(), quality: .original, versionID: "9")
+        #expect(picked.fileSize == 700)
+        #expect(Self.value("mediaIndex", in: try #require(Self.sent(stub, "POST /downloadQueue/1/add").last)) == "1")
+
+        _ = try await backend.register(item: movie(), quality: .original, versionID: nil)
+        #expect(Self.value("mediaIndex", in: try #require(Self.sent(stub, "POST /downloadQueue/1/add").last)) == "1")
+
+        // A version the detail does not list is refused, never swapped for the first one.
+        await #expect(throws: DownloadEnqueueError.noSource) {
+            _ = try await backend.register(item: movie(), quality: .original, versionID: "2")
+        }
+        #expect(Self.sent(stub, "POST /downloadQueue/1/add").count == 2)
+    }
+
+    @Test func aRefusedItemIsLogged() async throws {
+        let (backend, _, _) = downloads(Self.recorded { route, _ in
+            route == "GET /downloadQueue/1/items/1" ? (200, Self.fixture("plex-download-items-error")) : nil
+        })
+        #expect(try await backend.entry(id: "1")?.status == .failed)
+        var line: String?
+        for _ in 0..<100 where line == nil {
+            line = LogTap.shared.lines.last { $0.contains("[Plex] download queue item 1 refused") }
+            if line == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        }
+        #expect(line?.contains("decisionError") == true)
+        #expect(line?.contains("No conversion profile found for protocol http") == true)
     }
 
     /// The streaming profile did not move when the download profile joined the builder.

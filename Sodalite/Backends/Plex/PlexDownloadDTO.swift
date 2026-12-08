@@ -50,8 +50,23 @@ nonisolated struct PlexDownloadQueueItemDTO: Decodable, Sendable {
     let key: String?
     let status: String?
     let error: String?
+    /// The server's sentences for the decision, general first.
+    let decisionTexts: [String]
 
-    enum CodingKeys: String, CodingKey { case id, key, status, error }
+    private struct DecisionResult: Decodable {
+        let texts: [String]
+        enum CodingKeys: String, CodingKey { case generalDecisionText, directPlayDecisionText, transcodeDecisionText }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            texts = [c.lenientString(forKey: .generalDecisionText), c.lenientString(forKey: .directPlayDecisionText),
+                     c.lenientString(forKey: .transcodeDecisionText)].compactMap { $0 }.filter { !$0.isEmpty }
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, key, status, error
+        case decisionResult = "DecisionResult"
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -59,10 +74,11 @@ nonisolated struct PlexDownloadQueueItemDTO: Decodable, Sendable {
         key = c.lenientString(forKey: .key)
         status = c.lenientString(forKey: .status)?.lowercased()
         error = c.lenientString(forKey: .error)
+        decisionTexts = (try? c.decodeIfPresent(DecisionResult.self, forKey: .decisionResult))?.texts ?? []
     }
 
-    /// `deciding`, `waiting` and `processing` are on their way; `expired` is a file the server
-    /// cleaned up, which has to be asked for again.
+    /// `deciding`, `waiting` and `processing` are on their way. `expired` (never seen on the test
+    /// server) is read as failed, like `error`.
     var downloadStatus: ServerDownloadStatus {
         switch status {
         case "deciding", "waiting", "processing": .preparing

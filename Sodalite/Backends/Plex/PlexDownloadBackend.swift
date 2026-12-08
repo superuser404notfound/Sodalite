@@ -219,9 +219,12 @@ final class PlexDownloadBackend: ManagedDownloadBackend {
 
     func register(item: MediaItem, quality: StreamingQuality, versionID: String?) async throws -> ServerDownloadEntry {
         let (plex, token) = try requireProfile()
+        let media = try await plex.client.send(PlexQueryEncoding.detailRequest(id: item.id), as: PlexMediaContainerDTO.self,
+                                               profileToken: token).metadata.first?.media ?? []
+        guard let mediaIndex = PlexDownloadMapping.mediaIndex(of: versionID, in: media) else {
+            throw DownloadEnqueueError.noSource
+        }
         let queue = try await queueID(plex, token: token)
-        let versions = item.versions ?? []
-        let mediaIndex = versionID.flatMap { id in versions.firstIndex { $0.id == id } } ?? 0
         let request = PlexDownloadEncoding.addRequest(queueID: queue, itemID: item.id, mediaIndex: mediaIndex,
                                                       quality: quality, capabilities: .aetherEngine())
         let added: PlexAddedQueueItemsDTO
@@ -232,7 +235,8 @@ final class PlexDownloadBackend: ManagedDownloadBackend {
         }
         guard let id = added.itemIDs.first else { throw DownloadEnqueueError.noSource }
         // The original's size is known up front; a transcode's only once the server wrote it.
-        let estimate = quality == .original && versions.indices.contains(mediaIndex) ? versions[mediaIndex].size : nil
+        let sizes = media[mediaIndex].parts.compactMap(\.size)
+        let estimate = quality == .original && !sizes.isEmpty ? sizes.reduce(0, +) : nil
         return ServerDownloadEntry(id: String(id), revision: 1, status: .preparing, fileSize: estimate,
                                    versionID: versionID)
     }
@@ -252,7 +256,12 @@ final class PlexDownloadBackend: ManagedDownloadBackend {
         do {
             let answer = try await plex.client.send(PlexDownloadEncoding.itemRequest(queueID: queue, id: id),
                                                     as: PlexDownloadQueueItemsDTO.self, profileToken: token)
-            return answer.items.compactMap(Self.entry).first { $0.id == id }
+            guard let item = answer.items.first(where: { $0.id.map(String.init) == id }) else { return nil }
+            if item.downloadStatus == .failed {
+                let reason = ([item.status, item.error].compactMap { $0 } + item.decisionTexts).joined(separator: "; ")
+                LogTap.shared.note("[Plex] download queue item \(id) refused: \(reason)")
+            }
+            return Self.entry(item)
         } catch APIError.httpError(let status, _) where status == 404 {
             return nil
         }
@@ -322,7 +331,11 @@ final class PlexDownloadBackend: ManagedDownloadBackend {
 
     func unregister(id: String) async {
         guard let (plex, token) = try? requireProfile(), let queue = try? await queueID(plex, token: token) else { return }
-        _ = try? await plex.client.sendData(PlexDownloadEncoding.deleteRequest(queueID: queue, id: id), profileToken: token)
+        do {
+            _ = try await plex.client.sendData(PlexDownloadEncoding.deleteRequest(queueID: queue, id: id), profileToken: token)
+        } catch {
+            LogTap.shared.note("[Plex] download queue item \(id) not deleted: \(error.localizedDescription)")
+        }
     }
 }
 
@@ -331,6 +344,14 @@ nonisolated enum PlexDownloadMapping {
     /// Bitmap subtitles are not fetched, as on Jellyfin.
     private static let textFormats: [String: String] = ["srt": "srt", "subrip": "srt", "ass": "ass", "ssa": "ssa",
                                                         "vtt": "vtt", "webvtt": "vtt"]
+
+    /// Where a version sits in the detail's `Media[]`, the index the queue names it by. Counted over
+    /// the raw list, as the streaming offer does, since a media that maps to no version still takes
+    /// a place there. nil picks the first one that maps; an id the detail does not list is nil.
+    static func mediaIndex(of versionID: String?, in media: [PlexMediaDTO]) -> Int? {
+        guard let versionID else { return media.firstIndex { PlexMapping.version($0) != nil } }
+        return media.firstIndex { PlexMapping.nonEmpty($0.id) == versionID }
+    }
 
     static func package(_ decision: PlexDownloadDecisionDTO, base: MediaVersion) -> ServerDownloadPackage {
         let media = decision.media
