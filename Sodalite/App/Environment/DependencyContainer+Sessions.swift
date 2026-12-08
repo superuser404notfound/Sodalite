@@ -85,6 +85,19 @@ extension DependencyContainer {
             )
         }
     }
+
+    /// Whether any server of this Home keeps favorites (Plex does not). Signed out, nothing is
+    /// known yet, so favorites count as offered.
+    func offersFavorites(activeUserID: String?) -> Bool {
+        guard let activeUserID else { return true }
+        return FavoritesAvailability.offers(homeSources(activeUserID: activeUserID))
+    }
+
+    /// Whether "Sign out on all devices" can work on this server: its backend has a route that ends
+    /// a profile's session there.
+    func offersSignOutEverywhere(serverID: String) -> Bool {
+        sessionRegistry.session(forServerID: serverID).capabilities.sessionRevocation
+    }
 }
 
 extension DependencyContainer {

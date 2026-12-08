@@ -37,6 +37,16 @@ struct BackendCapabilitiesTests {
         #expect(caps.prerolls)
     }
 
+    /// Only a backend with a revocation route offers "Sign out on all devices"; Plex has none, and
+    /// its plex.tv code sign-in is no Quick Connect.
+    @Test func onlyPlexCannotRevokeASession() {
+        #expect(JellyfinCapabilities.for(.jellyfin).sessionRevocation)
+        #expect(JellyfinCapabilities.for(.emby).sessionRevocation)
+        #expect(SiloCapabilities.value.sessionRevocation)
+        #expect(!PlexCapabilities.value.sessionRevocation)
+        #expect(!PlexCapabilities.value.quickSignIn)
+    }
+
     @Test func sessionExposesItsServersCapabilities() {
         let candidate = ParticipantCandidate(
             server: JellyfinServer(id: "e", name: "E", internalURL: URL(string: "http://e.lan:8096"),

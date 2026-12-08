@@ -124,8 +124,7 @@ struct TabVisibilitySettingsView: View {
 
     /// The Favorites tab is not offered while no server keeps favorites (Plex).
     private var offersFavorites: Bool {
-        guard let userID = appState.activeUser?.id else { return true }
-        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
+        dependencies.offersFavorites(activeUserID: appState.activeUser?.id)
     }
 
     private var editedTabs: Set<AppTab> { draft ?? appearance.hiddenTabs }

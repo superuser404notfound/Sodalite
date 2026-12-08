@@ -25,6 +25,9 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     /// Has a favorites list. Without it the favorite action, the Favorites row and the Favorites
     /// tab stay away for this server.
     var favorites: Bool
+    /// Ends a profile's session on the server, which "Sign out on all devices" needs. Plex has no
+    /// such route, so its profiles sign out per plex.tv account instead.
+    var sessionRevocation: Bool
 }
 
 /// Which detail-page filters a backend applies when asked.

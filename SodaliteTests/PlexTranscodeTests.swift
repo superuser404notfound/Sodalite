@@ -315,6 +315,34 @@ struct PlexTranscodeTests {
         #expect(refused.stub.sent.isEmpty)
     }
 
+    /// Pre-merge review: the profile's token was renewed mid-play. The pings, the stopped timeline
+    /// and the transcoder's stop go out under the renewal, so the server keeps the resume point and
+    /// the transcoder is let go.
+    @Test func aRenewalMidPlayCarriesThePingsAndTheStopOn() async throws {
+        let ticker = ManualTicker()
+        let rig = rig(capabilities: Self.noMKV, keepAlive: PlexTranscodeKeepAlive(sleep: { try await ticker.sleep($0) }))
+        let source = try source()
+        let route = try await rig.service.openRoute(for: source, options: options())
+        let handle = try #require(route.session)
+        let session = PlaybackSession(itemID: "1", versionID: source.id, handle: handle) { rig.service }
+            .pinned(to: rig.service)
+        try await session.start(at: .zero, method: route.method)
+        try await session.progress(at: .seconds(10), isPaused: true, method: route.method)
+        try await waitUntil { ticker.sleepers == 1 }
+
+        rig.client.isRenewal = { $0 == "server-token" && $1 == "renewed-token" }
+        rig.client.accessToken = "renewed-token"
+        ticker.tick()
+        let pings = { rig.stub.sent.filter { $0.path == "/video/:/transcode/universal/ping" } }
+        try await waitUntil { pings().count == 1 && ticker.sleepers == 1 }
+        try await session.stop(at: .seconds(12), method: route.method, liveTuner: nil)
+
+        #expect(pings().map(\.token) == ["renewed-token"])
+        let tail = rig.stub.sent.suffix(2)
+        #expect(tail.map(\.path) == ["/:/timeline", "/video/:/transcode/universal/stop"])
+        #expect(tail.allSatisfy { $0.token == "renewed-token" })
+    }
+
     /// Review Focus 3.
     @Test func pausedTranscodePingsUntilClose() async throws {
         let ticker = ManualTicker()

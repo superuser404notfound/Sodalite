@@ -365,7 +365,7 @@ final class PlexLiveTVService: LiveTVBackend {
             guard !session.stopped else { return }
             ledger.markStopped(parsed.tuneID)
             do {
-                try await client.reportSnapshot(token: session.token).send(PlexLiveTV.stopRequest(parsed))
+                _ = try await ledger.sendReport(PlexLiveTV.stopRequest(parsed), session: parsed.tuneID, client: client)
             } catch {
                 ledger.markStopFailed(parsed.tuneID)
                 throw error

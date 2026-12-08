@@ -240,7 +240,7 @@ extension DependencyContainer {
     /// out offline and nobody is let in either.
     func refreshPlexPINState(_ user: RememberedUser, server: JellyfinServer) async -> RememberedUser {
         guard let bareID = PlexAccountRecord.bareAccountID(of: user.accountID),
-              var account = await validPlexAccount(bareID),
+              let account = await validPlexAccount(bareID),
               let fresh = try? await plexAccountClient().homeUsers(token: account.token.token)
                 .first(where: { $0.id == user.id }),
               var current = listRememberedUsers(serverID: server.id).first(where: { $0.id == user.id })
@@ -254,11 +254,14 @@ extension DependencyContainer {
             current.pinLocked = nil
             try? storeAccountEntry(current)
         }
-        if let index = account.members.firstIndex(where: { $0.id == user.id }),
-           account.members[index].isProtected != fresh.protected {
-            account.members[index].isProtected = fresh.protected
-            if fresh.protected, user.id != account.accountID { account.members[index].userToken = nil }
-            try? plexAccounts.save(account)
+        // Read again: another writer (an unlock, a refresh, a renewal) may have stored the record
+        // while plex.tv answered, and only this member's PIN state is this call's to change.
+        if var latest = plexAccounts.load(bareID),
+           let index = latest.members.firstIndex(where: { $0.id == user.id }),
+           latest.members[index].isProtected != fresh.protected {
+            latest.members[index].isProtected = fresh.protected
+            if fresh.protected, user.id != latest.accountID { latest.members[index].userToken = nil }
+            try? plexAccounts.save(latest)
         }
         return current
     }
@@ -278,10 +281,12 @@ extension DependencyContainer {
                 if let current = listRememberedUsers(serverID: server.id).first(where: { $0.id == profileID }) {
                     try? storeAccountEntry(current.withToken(serverToken))
                 }
-                var updated = account
-                if let index = updated.members.firstIndex(where: { $0.id == profileID }) {
-                    updated.members[index].userToken = userToken
-                    try? plexAccounts.save(updated)
+                // The record as it is now, not as it was before plex.tv answered: only this
+                // member's user token is the unlock's to write.
+                if var latest = plexAccounts.load(bareID),
+                   let index = latest.members.firstIndex(where: { $0.id == profileID }) {
+                    latest.members[index].userToken = userToken
+                    try? plexAccounts.save(latest)
                 }
                 return .unlocked
             case .wrong:
@@ -489,13 +494,17 @@ extension DependencyContainer {
     /// and one inside its last day is renewed first. A refusal ends the account here and answers
     /// nil; a failure that says nothing about the account keeps the old token.
     func validPlexAccount(_ accountID: String, now: Date = .now) async -> PlexAccountRecord? {
-        guard var record = plexAccounts.load(accountID) else { return nil }
+        guard let record = plexAccounts.load(accountID) else { return nil }
         guard let expiresAt = record.token.expiresAt, expiresAt.timeIntervalSince(now) < 24 * 3600 else { return record }
         do {
-            record.token = try await plexAccountClient().refresh(record.token)
-            try? plexAccounts.save(record)
+            let renewed = try await plexAccountClient().refresh(record.token)
+            // Only the token is the refresh's to write; members and ownership may have changed while
+            // plex.tv answered. An account that ended meanwhile stays ended.
+            guard var latest = plexAccounts.load(accountID) else { return nil }
+            latest.token = renewed
+            try? plexAccounts.save(latest)
             sessionNote("the plex.tv account \(accountID) renewed its sign-in.")
-            return record
+            return latest
         } catch PlexAccountError.ended {
             endPlexAccount(accountID, refused: true)
             return nil
@@ -536,13 +545,19 @@ extension DependencyContainer {
         let remembered = listRememberedUsers(serverID: server.id)
         let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
         let ordered = remembered.filter { $0.id == slotUserID } + remembered.filter { $0.id != slotUserID }
+        // An answer without this server (a token whose user lost the share) says nothing about the
+        // other profiles' tokens, so the next one is asked. plex.tv out of reach ends the search.
+        var asked: Set<String> = []
         for profile in ordered {
             guard let bareID = PlexAccountRecord.bareAccountID(of: profile.accountID),
                   let account = await validPlexAccount(bareID)
             else { continue }
             let token = account.plexToken(forProfile: profile.id) ?? account.token.token
+            guard asked.insert(token).inserted else { continue }
             guard let resources = try? await plexAccountClient().servers(token: token) else { return nil }
-            return resources.first { $0.clientIdentifier == server.id }?.connections.map(PlexConnection.init)
+            if let listed = resources.first(where: { $0.clientIdentifier == server.id }) {
+                return listed.connections.map(PlexConnection.init)
+            }
         }
         return nil
     }

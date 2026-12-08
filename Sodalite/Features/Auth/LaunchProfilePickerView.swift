@@ -68,8 +68,7 @@ struct LaunchProfilePickerView: View {
             .scrollsWhenTooTall()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationDestination(isPresented: $navigateToAddProfile) {
-                UserPickerView(server: server)
-                    .themedNavigationDestination()
+                AddProfileDestination(server: server)
             }
             .alert(
                 String(localized: "profile.switch.failed.title",

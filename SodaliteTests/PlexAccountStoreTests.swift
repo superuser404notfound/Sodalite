@@ -26,7 +26,9 @@ struct PlexAccountStoreTests {
     private nonisolated static func plexTV(kidsSeesServerTwo: Bool = false,
                                            refuseRefreshOf refused: String? = nil,
                                            home: HomeAnswer = HomeAnswer(),
-                                           accountName: String? = nil) -> PlexTVStub {
+                                           accountName: String? = nil,
+                                           refreshTo: String? = nil,
+                                           accountListsServerTwo: Bool = false) -> PlexTVStub {
         PlexTVStub { sent in
             switch sent.route {
             case "GET home/users":
@@ -61,12 +63,17 @@ struct PlexAccountStoreTests {
                     }
                     return .init(body: D.json(list))
                 default:
-                    return .init(body: D.json([D.resourceObject(id: D.serverOne, name: "One", owned: true, token: "srv1-\(sent.token ?? "")")]))
+                    var list = [D.resourceObject(id: D.serverOne, name: "One", owned: true, token: "srv1-\(sent.token ?? "")")]
+                    if accountListsServerTwo {
+                        list.append(D.resourceObject(id: D.serverTwo, name: "Two", owned: true, token: "srv2-\(sent.token ?? "")"))
+                    }
+                    return .init(body: D.json(list))
                 }
             case "GET auth/nonce":
                 return .init(body: D.json(["nonce": "n-1"]))
             case "POST auth/token":
-                return .init(status: 422)
+                guard let refreshTo else { return .init(status: 422) }
+                return .init(body: D.json(["auth_token": refreshTo]))
             case "POST auth/jwk":
                 // Only plex.tv's answer for a dead token: the account is over.
                 return .init(status: sent.token == refused.map { "plextv-\($0)" } ? 401 : 422)
@@ -76,7 +83,7 @@ struct PlexAccountStoreTests {
         }
     }
 
-    private func makeContainer(_ stub: PlexTVStub, keychain: InMemoryKeychain = InMemoryKeychain()) -> DependencyContainer {
+    private func makeContainer(_ stub: any HTTPClientProtocol, keychain: InMemoryKeychain = InMemoryKeychain()) -> DependencyContainer {
         let container = DependencyContainer(keychainService: keychain, httpClient: RecordingHTTPClient())
         container.plexAccountClientOverride = {
             PlexAccountClient(httpClient: stub, deviceID: "plex-test-device", keyStore: PlexTestKeyStore())
@@ -354,6 +361,145 @@ struct PlexAccountStoreTests {
         try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
         await container.refreshPlexAccounts()
         #expect(!stub.sent.contains { $0.path.hasPrefix("auth/") })
+    }
+
+    // MARK: Pre-merge review
+
+    /// The token refresh writes only the token: a member token or the ownership another writer
+    /// stored while plex.tv answered stays.
+    @Test func aRefreshKeepsWhatAnotherWriterStoredMeanwhile() async throws {
+        let now = Date.now
+        let hooked = HookedPlexStub(Self.plexTV(refreshTo: "plextv-renewed"))
+        let container = makeContainer(hooked)
+        try await container.importPlexAccount(token: D.token(D.accountA, expiresIn: 3600, now: now),
+                                              servers: bothServers, homeUsers: homeOfA)
+        hooked.before = { sent in
+            guard sent.route == "POST auth/token", var record = container.plexAccounts.load(D.accountA),
+                  let index = record.members.firstIndex(where: { $0.id == "910148789" }) else { return }
+            record.members[index].userToken = "plextv-kids-meanwhile"
+            record.ownedServerIDs = [D.serverTwo]
+            try? container.plexAccounts.save(record)
+        }
+
+        let returned = await container.validPlexAccount(D.accountA, now: now)
+
+        let stored = try #require(container.plexAccounts.load(D.accountA))
+        #expect(stored.token.token == "plextv-renewed")
+        #expect(stored.member("910148789")?.userToken == "plextv-kids-meanwhile")
+        #expect(stored.ownedServerIDs == [D.serverTwo])
+        #expect(returned == stored)
+    }
+
+    /// An account that ended while its refresh was out is not written back.
+    @Test func aRefreshDoesNotBringBackAnEndedAccount() async throws {
+        let now = Date.now
+        let hooked = HookedPlexStub(Self.plexTV(refreshTo: "plextv-renewed"))
+        let container = makeContainer(hooked)
+        try await container.importPlexAccount(token: D.token(D.accountA, expiresIn: 3600, now: now),
+                                              servers: bothServers, homeUsers: [])
+        hooked.before = { sent in
+            if sent.route == "POST auth/token" { container.plexAccounts.remove(D.accountA) }
+        }
+        #expect(await container.validPlexAccount(D.accountA, now: now) == nil)
+        #expect(container.plexAccounts.load(D.accountA) == nil)
+    }
+
+    /// The PIN check writes only the member's PIN state onto the record as it is now.
+    @Test func aPINStateReadKeepsWhatAnotherWriterStoredMeanwhile() async throws {
+        let home = HomeAnswer()
+        let hooked = HookedPlexStub(Self.plexTV(home: home))
+        let container = makeContainer(hooked)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        let guest = try #require(profiles(container, D.serverOne)["Guest"])
+        home.protectedIDs = ["910148789", "910148790"]
+        hooked.before = { sent in
+            guard sent.route == "GET home/users", var record = container.plexAccounts.load(D.accountA) else { return }
+            record.token = PlexAccountToken(accountID: D.accountA, token: "plextv-meanwhile", expiresAt: nil)
+            try? container.plexAccounts.save(record)
+        }
+
+        _ = await container.refreshPlexPINState(guest, server: server)
+
+        let stored = try #require(container.plexAccounts.load(D.accountA))
+        #expect(stored.token.token == "plextv-meanwhile")
+        #expect(stored.member("910148790")?.isProtected == true)
+        #expect(stored.member("910148790")?.userToken == nil)
+    }
+
+    /// An unlock writes only the member's user token onto the record as it is now.
+    @Test func anUnlockKeepsWhatAnotherWriterStoredMeanwhile() async throws {
+        let hooked = HookedPlexStub(Self.plexTV())
+        let container = makeContainer(hooked)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        hooked.before = { sent in
+            guard sent.route == "POST home/users/kids-uuid/switch",
+                  var record = container.plexAccounts.load(D.accountA) else { return }
+            record.token = PlexAccountToken(accountID: D.accountA, token: "plextv-meanwhile", expiresAt: nil)
+            record.ownedServerIDs = [D.serverTwo]
+            try? container.plexAccounts.save(record)
+        }
+
+        #expect(await container.unlockPlexProfile("910148789", server: server, pin: "4321") == .unlocked)
+
+        let stored = try #require(container.plexAccounts.load(D.accountA))
+        #expect(stored.token.token == "plextv-meanwhile")
+        #expect(stored.ownedServerIDs == [D.serverTwo])
+        #expect(stored.member("910148789")?.userToken == "plextv-kids")
+    }
+
+    /// The signed-in profile's plex.tv answer does not list the server (Kids lost the share), so the
+    /// next profile's token is asked, and its answer names the connections.
+    @Test func connectionsComeFromTheNextProfileWhenTheFirstAnswerLacksTheServer() async throws {
+        let keychain = InMemoryKeychain()
+        let stub = Self.plexTV(kidsSeesServerTwo: false, accountListsServerTwo: true)
+        let container = makeContainer(stub, keychain: keychain)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let one = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        #expect(await container.unlockPlexProfile("910148789", server: one, pin: "4321") == .unlocked)
+        let two = try #require(container.listKnownServers().first { $0.id == D.serverTwo })
+        try keychain.save("910148789", for: KeychainKeys.userID(serverID: D.serverTwo))
+        let before = stub.sent.count
+
+        let connections = await container.plexConnectionsFromAccounts(for: two)
+
+        #expect(connections?.isEmpty == false)
+        let asked = stub.sent.dropFirst(before).filter { $0.route == "GET resources" }.map(\.token)
+        #expect(asked == ["plextv-kids", "plextv-\(D.accountA)"])
+    }
+
+    /// "Sign out on all devices" is offered where the backend can end a session on the server, and
+    /// never on Plex, whose auth has no such route.
+    @Test func signOutEverywhereIsNotOfferedOnPlex() async throws {
+        let keychain = InMemoryKeychain()
+        let container = makeContainer(Self.plexTV(), keychain: keychain)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        let one = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        try keychain.save(D.serverOne, for: KeychainKeys.activeServerID)
+        container.pointLive(at: one, url: one.internalURL, token: "srv1-a")
+        #expect(!container.offersSignOutEverywhere(serverID: D.serverOne))
+
+        let jellyfin = DependencyContainer(keychainService: InMemoryKeychain(), httpClient: RecordingHTTPClient())
+        let server = JellyfinServer(id: "jf", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
+        try jellyfin.addServer(server)
+        jellyfin.pointLive(at: server, url: server.internalURL, token: "t")
+        #expect(jellyfin.offersSignOutEverywhere(serverID: "jf"))
+    }
+
+    /// "Add another profile" on a stored Plex record opens the plex.tv sign-in for that server; on
+    /// any other record it stays the user picker.
+    @Test func addingAProfileToAPlexServerSignsInThroughPlexTV() async throws {
+        let container = makeContainer(Self.plexTV())
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        let one = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        #expect(ServerSignInRoute(one) == .plex(serverID: D.serverOne, serverName: "One"))
+
+        let jellyfin = JellyfinServer(id: "jf", name: "Home", internalURL: URL(string: "http://10.0.0.2:8096"), externalURL: nil)
+        #expect(ServerSignInRoute(jellyfin) == .userPicker(jellyfin))
+        let silo = JellyfinServer(id: "silo", name: "Silo", internalURL: URL(string: "http://10.0.0.3:8080"),
+                                  externalURL: nil, backend: .silo)
+        #expect(ServerSignInRoute(silo) == .userPicker(silo))
     }
 
     // MARK: iCloud and Combine

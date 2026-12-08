@@ -44,9 +44,7 @@ struct ProfileSettingsView: View {
         .hidesNavigationBarChrome()
         .navigationDestination(isPresented: $navigateToAddProfile) {
             if let server = appState.activeServer {
-                // UserPickerView shows public profiles with avatars, or falls back to manual sign-in if the list is disabled.
-                UserPickerView(server: server)
-                    .themedNavigationDestination()
+                AddProfileDestination(server: server)
             }
         }
         .alert(
@@ -180,10 +178,10 @@ struct ProfileSettingsView: View {
                                         forget(user)
                                     }
                                 },
-                                onSignOutEverywhere: {
+                                onSignOutEverywhere: offersSignOutEverywhere ? {
                                     guard !isSigningOutEverywhere else { return }
                                     pendingSignOutEverywhere = user
-                                }
+                                } : nil
                             )
                         }
                     }
@@ -450,6 +448,11 @@ struct ProfileSettingsView: View {
             forJellyfinUserID: userID,
             jellyfinServerID: serverID
         )
+    }
+
+    /// A server without a revocation route (Plex) gets no menu item that could only fail.
+    private var offersSignOutEverywhere: Bool {
+        appState.activeServer.map { dependencies.offersSignOutEverywhere(serverID: $0.id) } ?? false
     }
 
     private var signOutEverywhereTitle: String {

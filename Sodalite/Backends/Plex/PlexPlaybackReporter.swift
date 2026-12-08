@@ -13,9 +13,9 @@ final class PlexPlaybackLedger {
         let itemID: String
         let partKey: String
         let durationMs: Int?
-        /// The server token of the profile that opened it. Every report carries this one, never the
-        /// token the client holds when the report is sent.
-        let token: String
+        /// The server token of the profile that opened it, or the renewal of it a report went out
+        /// under. Reports never take the token of another profile the client holds by then.
+        var token: String
         /// A transcoder session under the same id: it is pinged while paused and stopped on its own.
         var isTranscode = false
         /// A track: its reports say `type=music`.
@@ -67,6 +67,32 @@ final class PlexPlaybackLedger {
     }
 
     func markStopped(_ id: String) { sessions[id]?.stopped = true }
+
+    /// The token a report of `id` goes out under: the client's own while it still stands for the
+    /// session's profile (the same token or a renewal of it, which is then written down), else the
+    /// token the session holds. So a renewal mid-play carries the reports on, and a switch to
+    /// another profile still leaves them in the profile that played (LTM-201).
+    func reportToken(_ id: String, client: PlexClient) -> String? {
+        guard let session = sessions[id] else { return nil }
+        guard let current = client.currentToken(sameProfileAs: session.token) else { return session.token }
+        if current != session.token { sessions[id]?.token = current }
+        return current
+    }
+
+    /// Sends a request of session `id` under `reportToken`. A snapshot asks for no refetch, so a 401
+    /// because the profile's token was renewed while it was on the way goes out once more with the
+    /// renewal.
+    func sendReport(_ request: PlexRequest, session id: String, client: PlexClient) async throws -> Data {
+        guard let token = reportToken(id, client: client) else { throw CancellationError() }
+        do {
+            return try await client.reportSnapshot(token: token).sendData(request)
+        } catch APIError.unauthorized {
+            guard let renewed = reportToken(id, client: client), renewed != token else {
+                throw APIError.unauthorized(message: nil)
+            }
+            return try await client.reportSnapshot(token: renewed).sendData(request)
+        }
+    }
     func markStopFailed(_ id: String) { sessions[id]?.stopped = false }
 
     /// Answers whether the transcoder of `id` still needs its stop, and writes down that it got one.
@@ -161,11 +187,10 @@ final class PlexPlaybackReporter: PlaybackReporting {
             keepAlive.end(session.id)
             return
         }
-        let reporter = client.reportSnapshot(token: session.token)
         let id = session.id
-        keepAlive.paused(id) {
+        keepAlive.paused(id) { [client, ledger] in
             // Best effort: a missed ping costs nothing the next one does not make up.
-            try? await reporter.send(PlexTranscode.pingRequest(session: id))
+            _ = try? await ledger.sendReport(PlexTranscode.pingRequest(session: id), session: id, client: client)
         }
     }
 
@@ -174,7 +199,7 @@ final class PlexPlaybackReporter: PlaybackReporting {
     private func stopTranscoder(_ session: PlexPlaybackLedger.Session) async {
         guard ledger.takeTranscodeStop(session.id) else { return }
         do {
-            try await client.reportSnapshot(token: session.token).send(PlexTranscode.stopRequest(session: session.id))
+            _ = try await ledger.sendReport(PlexTranscode.stopRequest(session: session.id), session: session.id, client: client)
         } catch {
             LogTap.shared.note("[Plex] transcoder stop failed: \(error.localizedDescription)")
         }
@@ -185,7 +210,7 @@ final class PlexPlaybackReporter: PlaybackReporting {
         let request = PlexPlaybackEncoding.timelineRequest(
             itemID: session.live?.ratingKey ?? session.itemID, state: state, time: timeMs, duration: session.durationMs,
             playbackTime: playedMs, sessionID: session.id, isMusic: session.isMusic, liveKey: session.live?.key)
-        let data = try await client.reportSnapshot(token: session.token).sendData(request)
+        let data = try await ledger.sendReport(request, session: session.id, client: client)
         // An answer without a body, or one that does not read, ends nothing.
         let answer: PlexContainer<PlexTimelineAnswerDTO>? = try? await HTTPClient.decodeValue(from: data, using: PlexClient.decoder)
         return answer?.mediaContainer

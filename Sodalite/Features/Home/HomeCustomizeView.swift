@@ -179,8 +179,7 @@ struct HomeCustomizeView: View {
 
     /// Whether any server of this Home keeps favorites (Plex does not).
     private var offersFavorites: Bool {
-        guard let userID = appState.activeUser?.id else { return true }
-        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
+        dependencies.offersFavorites(activeUserID: appState.activeUser?.id)
     }
 
     /// What the banner at the top of Home shows, or Off. First because the banner is the first thing on Home.

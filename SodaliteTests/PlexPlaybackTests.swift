@@ -229,6 +229,58 @@ struct PlexPlaybackTests {
         #expect(stub.sent.last?.token == "kids-token", "everything else follows the profile")
     }
 
+    /// Pre-merge review: a 401 refetch renewed the playing profile's token mid-play. The reports go
+    /// on under the renewal, and after a switch to another profile they still go out under it, never
+    /// under the other profile's token (LTM-201).
+    @Test func aRenewalMidPlayCarriesTheReportsOn() async throws {
+        let (backend, stub) = backend()
+        let source = try await movieSource(backend)
+        let route = try await open(backend, source)
+        let session = PlaybackSession(itemID: "1", versionID: source.id, handle: route.session) { backend.playback }
+        try await session.start(at: .zero, method: route.method)
+
+        backend.client.isRenewal = { $0 == "server-token" && $1 == "renewed-token" }
+        backend.client.accessToken = "renewed-token"
+        try await session.progress(at: .seconds(70), isPaused: false, method: route.method)
+        backend.client.accessToken = "kids-token"
+        try await session.stop(at: .seconds(72), method: route.method, liveTuner: nil)
+
+        let reports = stub.sent.filter { $0.path == "/:/timeline" }
+        #expect(reports.map(\.token) == ["server-token", "renewed-token", "renewed-token"])
+    }
+
+    /// The renewal lands while a report is on the wire under the old token: its 401 sends it once
+    /// more with the renewal, and the resume point arrives.
+    @Test func aReportRefusedForARenewedTokenGoesOutOnceMore() async throws {
+        let hooked = HookedPlexStub(PlexTVStub { sent in
+            if sent.path == "/:/timeline", sent.token == "server-token",
+               sent.query.contains(where: { $0.name == "state" && $0.value == "stopped" }) {
+                return PlexTVStub.Answer(status: 401)
+            }
+            return Self.answers()(sent)
+        })
+        let client = PlexClient(httpClient: hooked, deviceID: "device-1")
+        client.baseURL = Self.lan
+        client.accessToken = "server-token"
+        let gate = RouteGate(isEnforced: true)
+        gate.reset()
+        gate.record(Self.lan, identity: .matches, epoch: gate.epoch)
+        client.routeGate = gate
+        client.isRenewal = { $0 == "server-token" && $1 == "renewed-token" }
+        let backend = PlexBackend(client: client, serverID: PlexTestData.serverOne)
+        let source = try await movieSource(backend)
+        let route = try await open(backend, source)
+        let session = PlaybackSession(itemID: "1", versionID: source.id, handle: route.session) { backend.playback }
+        hooked.before = { sent in
+            if sent.path == "/:/timeline" { client.accessToken = "renewed-token" }
+        }
+
+        try await session.stop(at: .seconds(72), method: route.method, liveTuner: nil)
+
+        let stops = hooked.inner.sent.filter { $0.path == "/:/timeline" }
+        #expect(stops.map(\.token) == ["server-token", "renewed-token"])
+    }
+
     @Test func aSessionThisBackendDidNotOpenIsDropped() async throws {
         let (backend, stub) = backend()
         let session = PlaybackSession(itemID: "1", versionID: "1", handle: PlaybackSessionHandle(rawValue: "stranger")) { backend.playback }

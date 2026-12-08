@@ -120,8 +120,7 @@ struct TabRootView: View {
 
     /// A Home whose servers all lack favorites (Plex) has no Favorites tab, switched on or not.
     private var offersFavorites: Bool {
-        guard let userID = appState.activeUser?.id else { return true }
-        return FavoritesAvailability.offers(dependencies.homeSources(activeUserID: userID))
+        dependencies.offersFavorites(activeUserID: appState.activeUser?.id)
     }
 
     /// The iPad drops its pins where its bar turns into the iPhone's (Split View, Slide Over), the

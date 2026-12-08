@@ -7,7 +7,8 @@ import Foundation
 nonisolated enum PlexCapabilities {
     static let value = BackendCapabilities(
         userRating: true,
-        quickSignIn: true,
+        // Quick Connect is Jellyfin's; the plex.tv code sign-in is its own screen and asks nothing here.
+        quickSignIn: false,
         rewatchingNextUp: false,
         runtimeSort: true,
         // Measured: genre names and ids combine (two `genre` keys AND). Trailers, extras, theme
@@ -25,6 +26,7 @@ nonisolated enum PlexCapabilities {
         offsetPaging: true,
         letterIndex: true,
         playlists: false,
-        favorites: false
+        favorites: false,
+        sessionRevocation: false
     )
 }
