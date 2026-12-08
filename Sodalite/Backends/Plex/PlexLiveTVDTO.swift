@@ -170,6 +170,8 @@ nonisolated struct PlexLiveGridDTO: Decodable, Sendable {
         let grandparentThumb: String?
         let art: String?
         let live: Bool?
+        /// The series rule that records this airing's show (`grandparentSubscriptionID`).
+        let seriesRuleID: String?
         let genres: [String]
         let airings: [Airing]
         /// `Channel[0].id`, the airing's channel when the airing names none.
@@ -177,7 +179,7 @@ nonisolated struct PlexLiveGridDTO: Decodable, Sendable {
 
         enum CodingKeys: String, CodingKey {
             case key, ratingKey, guid, title, summary, type, year, grandparentTitle, index, parentIndex
-            case thumb, grandparentThumb, art, live
+            case thumb, grandparentThumb, art, live, grandparentSubscriptionID
             case genres = "Genre", airings = "Media", channel = "Channel"
         }
 
@@ -197,6 +199,7 @@ nonisolated struct PlexLiveGridDTO: Decodable, Sendable {
             grandparentThumb = c.lenientString(forKey: .grandparentThumb)
             art = c.lenientString(forKey: .art)
             live = c.lenientBool(forKey: .live)
+            seriesRuleID = c.lenientString(forKey: .grandparentSubscriptionID).flatMap { $0.isEmpty ? nil : $0 }
             genres = c.plexList(PlexTagDTO.self, forKey: .genres).compactMap(\.tag)
             airings = c.plexList(Airing.self, forKey: .airings)
             channelID = c.plexList(ChannelRef.self, forKey: .channel).first?.id
@@ -318,5 +321,142 @@ nonisolated struct PlexTuneDTO: Decodable, Sendable {
     var refusal: String? {
         guard let status, status != 0, status != 200 else { return nil }
         return message ?? ""
+    }
+}
+
+/// A recording rule (`MediaSubscription`), from `GET /media/subscriptions` and inside a template
+/// (`GET /media/subscriptions/template`). A rule names its show (`Directory`, a series rule) or one
+/// airing (`Video`), the section its recordings land in, and its settings.
+nonisolated struct PlexSubscriptionDTO: Decodable, Sendable {
+    /// Plex's metadata type: 2 a show (a series rule), 4 an episode, 1 a movie.
+    static let seriesType = 2
+
+    /// `key`; the provider-scoped routes name the same number `id`.
+    let key: String?
+    let type: Int?
+    let targetSectionID: String?
+    let targetLocationID: String?
+    let title: String?
+    /// The template's own query, already percent-encoded, which a create sends back as it came.
+    let parameters: String?
+    let subject: Subject?
+    let settings: [Setting]
+    let operations: [PlexGrabOperationDTO]
+
+    var isSeries: Bool { type == Self.seriesType }
+
+    nonisolated struct Subject: Decodable, Sendable {
+        let title: String?
+        let guid: String?
+        let summary: String?
+
+        enum CodingKeys: String, CodingKey { case title, guid, summary }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            title = c.lenientString(forKey: .title)
+            guid = c.lenientString(forKey: .guid)
+            summary = c.lenientString(forKey: .summary)
+        }
+    }
+
+    nonisolated struct Setting: Decodable, Sendable {
+        let id: String?
+        /// `value`, else `default`, as text; nil when the template names neither.
+        let value: String?
+
+        enum CodingKeys: String, CodingKey { case id, value, defaultValue = "default" }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = c.lenientString(forKey: .id)
+            value = c.lenientString(forKey: .value) ?? c.lenientString(forKey: .defaultValue)
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case key, id, type, targetLibrarySectionID, targetSectionLocationID, title, parameters
+        case directory = "Directory", video = "Video", settings = "Setting", operations = "MediaGrabOperation"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        key = c.lenientString(forKey: .key) ?? c.lenientString(forKey: .id)
+        type = c.lenientInt(forKey: .type)
+        targetSectionID = c.lenientString(forKey: .targetLibrarySectionID)
+        targetLocationID = c.lenientString(forKey: .targetSectionLocationID)
+        title = c.lenientString(forKey: .title)
+        parameters = c.lenientString(forKey: .parameters)
+        subject = c.plexList(Subject.self, forKey: .directory).first ?? c.plexList(Subject.self, forKey: .video).first
+        settings = c.plexList(Setting.self, forKey: .settings)
+        operations = c.plexList(PlexGrabOperationDTO.self, forKey: .operations)
+    }
+}
+
+/// `GET /media/subscriptions`.
+nonisolated struct PlexSubscriptionsDTO: Decodable, Sendable {
+    let rules: [PlexSubscriptionDTO]
+
+    enum CodingKeys: String, CodingKey { case rules = "MediaSubscription" }
+
+    init(from decoder: Decoder) throws {
+        rules = (try? decoder.container(keyedBy: CodingKeys.self))?.plexList(PlexSubscriptionDTO.self, forKey: .rules) ?? []
+    }
+}
+
+/// `GET /media/subscriptions/template?guid=`: `SubscriptionTemplate[].MediaSubscription[]`, one entry
+/// per way to record the airing (the airing alone, its whole show).
+nonisolated struct PlexSubscriptionTemplateDTO: Decodable, Sendable {
+    let rules: [PlexSubscriptionDTO]
+
+    private nonisolated struct Template: Decodable, Sendable {
+        let rules: [PlexSubscriptionDTO]
+        enum CodingKeys: String, CodingKey { case rules = "MediaSubscription" }
+        init(from decoder: Decoder) throws {
+            rules = (try? decoder.container(keyedBy: CodingKeys.self))?.plexList(PlexSubscriptionDTO.self, forKey: .rules) ?? []
+        }
+    }
+
+    enum CodingKeys: String, CodingKey { case templates = "SubscriptionTemplate" }
+
+    init(from decoder: Decoder) throws {
+        rules = ((try? decoder.container(keyedBy: CodingKeys.self))?.plexList(Template.self, forKey: .templates) ?? [])
+            .flatMap(\.rules)
+    }
+}
+
+/// One grab of a rule (`MediaGrabOperation`). A scheduled grab carries its airing under `Metadata`,
+/// a running, finished or failed one under `Video` (Plezy's reading).
+nonisolated struct PlexGrabOperationDTO: Decodable, Sendable {
+    let id: String?
+    let key: String?
+    let subscriptionID: String?
+    let status: String?
+    let program: PlexLiveGridDTO.Program?
+
+    enum CodingKeys: String, CodingKey {
+        case id, key, mediaSubscriptionID, status, metadata = "Metadata", video = "Video"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = c.lenientString(forKey: .id)
+        key = c.lenientString(forKey: .key)
+        subscriptionID = c.lenientString(forKey: .mediaSubscriptionID)
+        status = c.lenientString(forKey: .status)?.lowercased()
+        program = c.plexList(PlexLiveGridDTO.Program.self, forKey: .metadata).first
+            ?? c.plexList(PlexLiveGridDTO.Program.self, forKey: .video).first
+    }
+}
+
+/// `GET /media/subscriptions/scheduled`.
+nonisolated struct PlexScheduledGrabsDTO: Decodable, Sendable {
+    let operations: [PlexGrabOperationDTO]
+
+    enum CodingKeys: String, CodingKey { case operations = "MediaGrabOperation" }
+
+    init(from decoder: Decoder) throws {
+        operations = (try? decoder.container(keyedBy: CodingKeys.self))?
+            .plexList(PlexGrabOperationDTO.self, forKey: .operations) ?? []
     }
 }

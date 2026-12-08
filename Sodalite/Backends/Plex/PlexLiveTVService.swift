@@ -423,18 +423,129 @@ final class PlexLiveTVService: LiveTVBackend {
         return parts.url
     }
 
-    // MARK: Favorites and recordings
+    // MARK: Favorites
 
     /// Plex keeps channel favorites on plex.tv per account, which this app does not write.
     func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {
         throw BackendFeatureUnavailable()
     }
 
-    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
-    func getTimers() async throws -> [RecordingTimer] { [] }
-    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
-    func createTimer(programID: String) async throws { throw BackendFeatureUnavailable() }
-    func cancelTimer(timerID: String) async throws { throw BackendFeatureUnavailable() }
-    func createSeriesTimer(programID: String) async throws { throw BackendFeatureUnavailable() }
-    func cancelSeriesTimer(timerID: String) async throws { throw BackendFeatureUnavailable() }
+    // MARK: Recordings
+
+    /// The rules, read once for everything that asks while it is fresh: the Recordings screen asks
+    /// for timers, rules and recordings at once, and the timers need the rules to name a series.
+    /// Dropped after every change made here.
+    private var rules: (read: Task<[PlexSubscriptionDTO], Error>, at: ContinuousClock.Instant, token: String?)?
+    private let rulesReuse: Duration = .seconds(5)
+
+    /// Throws `BackendFeatureUnavailable` where the server records nothing for this profile.
+    private func recordingRules() async throws -> [PlexSubscriptionDTO] {
+        if let rules, ContinuousClock.now - rules.at < rulesReuse, isCurrentProfile(rules.token) {
+            return try await rules.read.value
+        }
+        let client = client
+        let read = Task { try await client.send(PlexLiveTV.rulesRequest, as: PlexSubscriptionsDTO.self).rules }
+        rules = (read, .now, client.verifiedAccessToken)
+        do {
+            return try await Self.planLimited { try await read.value }
+        } catch {
+            if rules?.read == read { rules = nil }
+            throw error
+        }
+    }
+
+    /// The DVR routes answer 401 to an owner without Plex Pass (measured) and, the way the Live TV
+    /// routes do, 403 to a friend or a managed user. Neither ends a sign-in; both mean this profile
+    /// records nothing here, which the screens show as "not offered". A 404 is a server without the
+    /// routes.
+    private static func planLimited<T>(_ call: () async throws -> T) async throws -> T {
+        do {
+            return try await call()
+        } catch APIError.httpError(let status, _) where status == 401 || status == 403 || status == 404 {
+            throw BackendFeatureUnavailable()
+        }
+    }
+
+    /// Finished recordings are plain library items. A rule records into its target section, and
+    /// what it recorded carries its guid there (a series rule's episodes the show's guid). Plex adds
+    /// a recording to the library when it is done, so nothing in the library is still recording.
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] {
+        if isInProgress == true { return [] }
+        let rules: [PlexSubscriptionDTO]
+        do {
+            rules = try await recordingRules()
+        } catch is BackendFeatureUnavailable {
+            return []
+        }
+        var seen: Set<String> = []
+        var found: [MediaItem] = []
+        for rule in rules {
+            guard let request = PlexLiveTV.recordingsRequest(rule) else { continue }
+            let items: [MediaItem]
+            do {
+                items = try await client.send(request, as: PlexMediaContainerDTO.self).metadata.map { $0.toMediaItem() }
+            } catch APIError.httpError(let status, _) {
+                // A section removed since the rule was made; the other rules still answer.
+                LogTap.shared.note("[Plex] recordings of rule \(rule.key ?? "?") unreadable (\(status)), skipped")
+                continue
+            }
+            for item in items where seen.insert(item.id).inserted { found.append(item) }
+        }
+        return found.sorted { ($0.added ?? .distantPast) > ($1.added ?? .distantPast) }
+    }
+
+    func getTimers() async throws -> [RecordingTimer] {
+        let scheduled: PlexScheduledGrabsDTO
+        do {
+            scheduled = try await Self.planLimited {
+                try await self.client.send(PlexLiveTV.scheduledRequest, as: PlexScheduledGrabsDTO.self)
+            }
+        } catch is BackendFeatureUnavailable {
+            return []
+        }
+        // Which rules record a whole show; without the rules a grab names no series.
+        let seriesRules = Set(((try? await recordingRules()) ?? []).filter(\.isSeries).compactMap(\.key))
+        let channels = lineup.flatMap { isCurrentProfile($0.token) ? $0.channelByIdentifier : nil } ?? [:]
+        return scheduled.operations.compactMap {
+            PlexLiveTV.timer($0, seriesRuleIDs: seriesRules) { channels[$0] }
+        }
+    }
+
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] {
+        do {
+            return try await recordingRules().compactMap(PlexLiveTV.seriesRule)
+        } catch is BackendFeatureUnavailable {
+            return []
+        }
+    }
+
+    func createTimer(programID: String) async throws { try await subscribe(programID, series: false) }
+
+    func createSeriesTimer(programID: String) async throws { try await subscribe(programID, series: true) }
+
+    /// The airing's template, then a rule from its entry for the airing alone or for the whole show.
+    /// A movie's template has no show entry, so it offers no series.
+    private func subscribe(_ programID: String, series: Bool) async throws {
+        guard let program = PlexLiveProgramID(rawValue: programID) else { throw BackendFeatureUnavailable() }
+        let template = try await Self.planLimited {
+            try await self.client.send(PlexLiveTV.templateRequest(guid: program.guid), as: PlexSubscriptionTemplateDTO.self)
+        }
+        guard let entry = template.rules.first(where: { $0.isSeries == series }) else { throw BackendFeatureUnavailable() }
+        defer { rules = nil }
+        do {
+            try await Self.planLimited { try await self.client.send(PlexLiveTV.createRequest(from: entry)) }
+        } catch APIError.httpError(409, _) {
+            // Already scheduled: what was asked for is in place.
+        }
+    }
+
+    func cancelTimer(timerID: String) async throws {
+        defer { rules = nil }
+        try await Self.planLimited { try await self.client.send(PlexLiveTV.cancelGrabRequest(id: timerID)) }
+    }
+
+    func cancelSeriesTimer(timerID: String) async throws {
+        defer { rules = nil }
+        try await Self.planLimited { try await self.client.send(PlexLiveTV.deleteRuleRequest(id: timerID)) }
+    }
 }

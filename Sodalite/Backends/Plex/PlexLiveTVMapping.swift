@@ -131,7 +131,7 @@ nonisolated enum PlexLiveTV {
         func flagged(_ names: String...) -> Bool { names.contains { name in folded.contains { $0.contains(name) } } }
         let isMovie = dto.type == "movie"
         let isSports = flagged("sport")
-        let reference = dto.guid ?? dto.ratingKey ?? dto.key
+        let reference = programReference(dto)
         var artwork = ArtworkSet(primary: PlexArtworkResolver.ref(dto.thumb ?? dto.grandparentThumb))
         if let art = PlexArtworkResolver.ref(dto.art) { artwork.backdrops = [art] }
 
@@ -159,9 +159,15 @@ nonisolated enum PlexLiveTV {
                 parentIndexNumber: isEpisode ? dto.parentIndex : nil,
                 indexNumber: isEpisode ? dto.index : nil,
                 episodeTitle: isEpisode && dto.grandparentTitle != nil ? dto.title : nil,
+                seriesTimerId: dto.seriesRuleID,
                 productionYear: dto.year,
                 serverID: serverID)
         }
+    }
+
+    /// What a program id carries for a recording: the guid the template is asked with.
+    static func programReference(_ dto: PlexLiveGridDTO.Program) -> String? {
+        dto.guid ?? dto.ratingKey ?? dto.key
     }
 
     /// What a guide chip or an overview row asks for, from the flags `programs` set.
@@ -197,6 +203,123 @@ nonisolated enum PlexLiveTV {
             tracks.append(MediaTrack(index: 1, kind: .audio, codec: audio, isDefault: true))
         }
         return tracks
+    }
+}
+
+// MARK: Recordings
+
+/// The DVR's recording rules (`/media/subscriptions`) and their grabs. Every route here answers the
+/// owner 401 without Plex Pass (measured), which is the plan and not the token, so each request is
+/// marked `unauthorizedIsAPlanLimit`.
+nonisolated extension PlexLiveTV {
+    private static func dvr(_ request: PlexRequest) -> PlexRequest {
+        var request = request
+        request.unauthorizedIsAPlanLimit = true
+        return request
+    }
+
+    static let rulesRequest = dvr(PlexRequest("/media/subscriptions", query: [
+        URLQueryItem(name: "includeGrabs", value: "1"),
+    ]))
+
+    static let scheduledRequest = dvr(PlexRequest("/media/subscriptions/scheduled"))
+
+    static func templateRequest(guid: String) -> PlexRequest {
+        dvr(PlexRequest("/media/subscriptions/template", query: [URLQueryItem(name: "guid", value: guid)]))
+    }
+
+    /// A new rule from one template entry: the entry's own parameters as they came, where it records
+    /// to, its type and every setting at its value (else its default), as Plex's clients send it.
+    static func createRequest(from rule: PlexSubscriptionDTO) -> PlexRequest {
+        var query: [URLQueryItem] = []
+        if let parameters = rule.parameters, !parameters.isEmpty {
+            var parts = URLComponents()
+            parts.percentEncodedQuery = parameters
+            query += parts.queryItems ?? []
+        }
+        if let section = rule.targetSectionID { query.append(URLQueryItem(name: "targetLibrarySectionID", value: section)) }
+        if let location = rule.targetLocationID {
+            query.append(URLQueryItem(name: "targetSectionLocationID", value: location))
+        }
+        if let type = rule.type { query.append(URLQueryItem(name: "type", value: String(type))) }
+        for setting in rule.settings {
+            guard let id = setting.id, !id.isEmpty, let value = setting.value else { continue }
+            query.append(URLQueryItem(name: "prefs[\(id)]", value: value))
+        }
+        return dvr(PlexRequest(.post, "/media/subscriptions", query: query))
+    }
+
+    static func cancelGrabRequest(id: String) -> PlexRequest {
+        dvr(PlexRequest(.delete, "/media/grabbers/operations/\(id)"))
+    }
+
+    static func deleteRuleRequest(id: String) -> PlexRequest {
+        dvr(PlexRequest(.delete, "/media/subscriptions/\(id)"))
+    }
+
+    /// A rule's finished recordings: the items of its target section that carry its guid. A series
+    /// rule names the show, so its recordings are the episodes under that show's guid. The guid
+    /// filters were measured on PMS 1.43.6; nil for a rule without a section or a guid.
+    static func recordingsRequest(_ rule: PlexSubscriptionDTO) -> PlexRequest? {
+        guard let section = rule.targetSectionID, !section.isEmpty,
+              let guid = rule.subject?.guid, !guid.isEmpty else { return nil }
+        let filter: [URLQueryItem]
+        switch rule.type {
+        case PlexSubscriptionDTO.seriesType:
+            filter = [URLQueryItem(name: "type", value: "4"), URLQueryItem(name: "show.guid", value: guid)]
+        case 1, 4:
+            filter = [URLQueryItem(name: "type", value: String(rule.type ?? 0)), URLQueryItem(name: "guid", value: guid)]
+        default:
+            return nil
+        }
+        return PlexRequest("/library/sections/\(section)/all", query: filter)
+    }
+
+    static func seriesRule(_ rule: PlexSubscriptionDTO) -> SeriesRecordingRule? {
+        guard rule.isSeries, let key = rule.key, !key.isEmpty else { return nil }
+        return SeriesRecordingRule(id: key, name: rule.subject?.title ?? rule.title, overview: rule.subject?.summary)
+    }
+
+    /// A grab as a timer. Its program id is the one the guide gave the airing, so the guide's record
+    /// dot finds it. `seriesRuleIDs` are the rules that record a whole show: only a grab of one of
+    /// those names its rule, since a single-airing rule is cancelled through its grab.
+    static func timer(_ operation: PlexGrabOperationDTO, seriesRuleIDs: Set<String>,
+                      channelID: (String) -> String?) -> RecordingTimer? {
+        let id = operation.id.flatMap { $0.isEmpty ? nil : $0 }
+            ?? operation.key.flatMap { $0.split(separator: "/").last.map(String.init) }
+        guard let id else { return nil }
+        let program = operation.program
+        let airing = program?.airings.first
+        let identifier = airing?.channelIdentifier ?? program?.channelID
+        var programID: String?
+        if let program, let identifier, let begins = airing?.beginsAt, let reference = programReference(program) {
+            programID = PlexLiveProgramID(channel: identifier, beginsAt: begins, guid: reference).rawValue
+        }
+        let isEpisode = program?.type == "episode"
+        return RecordingTimer(
+            id: id,
+            programId: programID,
+            channelId: identifier.map { channelID($0) ?? $0 },
+            name: (isEpisode ? program?.grandparentTitle : nil) ?? program?.title,
+            channelName: airing?.channelCallSign,
+            startDate: airing?.beginsAt.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            endDate: airing?.endsAt.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            seriesTimerId: operation.subscriptionID.flatMap { seriesRuleIDs.contains($0) ? $0 : nil },
+            status: status(operation.status))
+    }
+
+    /// Plex's grab states (Plezy's list). nil for a grab that names none, which Plex's clients read
+    /// as scheduled too.
+    static func status(_ raw: String?) -> RecordingTimer.Status? {
+        switch raw {
+        case nil, "": nil
+        case "scheduled": .new
+        case "grabbing", "recording", "inprogress", "in_progress": .inProgress
+        case "complete", "completed": .completed
+        case "cancelled", "canceled": .cancelled
+        case "error", "failed": .error
+        default: .unknown
+        }
     }
 }
 

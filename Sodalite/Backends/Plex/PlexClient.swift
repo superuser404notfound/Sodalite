@@ -10,6 +10,11 @@ nonisolated struct PlexRequest: Sendable {
     var body: Data?
     /// nil keeps the client's default (30 s).
     var timeout: TimeInterval?
+    /// A 401 on this route says the server's plan lacks the feature, not that the token is bad: the
+    /// DVR routes answer the owner 401 without Plex Pass (measured). Such a 401 asks for no refetch
+    /// and comes back as `httpError(401)`, never as `unauthorized`, so nothing reads it as a sign-in
+    /// that ended.
+    var unauthorizedIsAPlanLimit = false
 
     init(_ path: String, query: [URLQueryItem] = [], headers: [String: String] = [:]) {
         self.init(.get, path, query: query, headers: headers)
@@ -205,6 +210,9 @@ final class PlexClient: BackendConnection {
     /// refusal that survives that, or one plex.tv confirms, comes back as `unauthorized`.
     private func perform(_ request: PlexRequest, profileToken: String? = nil) async throws -> Data {
         let (data, response, sentToken) = try await sendOnce(request, profileToken: profileToken)
+        if response.statusCode == 401, request.unauthorizedIsAPlanLimit {
+            throw APIError.httpError(statusCode: 401, data: data)
+        }
         guard response.statusCode == 401, let sentToken, let onServerTokenRejected else {
             return try Self.checked(data, response)
         }

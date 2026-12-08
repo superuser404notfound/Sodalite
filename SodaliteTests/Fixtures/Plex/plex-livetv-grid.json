@@ -7,6 +7,7 @@
         "key": "/tv.plex.providers.epg.cloud:2/metadata/plex-ep-1",
         "ratingKey": "plex-ep-1",
         "guid": "plex://episode/5d9c0874ffd9ef001e99607a",
+        "grandparentSubscriptionID": "11",
         "type": "episode",
         "title": "The Pilot",
         "grandparentTitle": "Test Show",

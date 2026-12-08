@@ -1,0 +1,64 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/models/media_subscription.dart, media_grab_operation.dart, lib/services/plex_client/parts/live_tv.dart); not captured, the test server has no tuner and no Plex Pass (/media/subscriptions answers 401 there).",
+  "MediaContainer": {
+    "size": 3,
+    "MediaSubscription": [
+      {
+        "key": "11",
+        "type": 2,
+        "targetLibrarySectionID": 2,
+        "targetSectionLocationID": 3,
+        "title": "Test Show",
+        "librarySectionTitle": "Shows",
+        "airingsType": "New Airings Only",
+        "createdAt": 1796600000,
+        "Directory": {
+          "type": "show",
+          "title": "Test Show",
+          "guid": "plex://show/5d9c086c46115600200aa2fe",
+          "summary": "A show about tests."
+        },
+        "MediaGrabOperation": [
+          {
+            "mediaSubscriptionID": 11,
+            "id": "op-1",
+            "key": "/media/grabbers/operations/op-1",
+            "status": "scheduled",
+            "Metadata": {
+              "guid": "plex://episode/5d9c0874ffd9ef001e99607a",
+              "type": "episode",
+              "title": "The Pilot",
+              "grandparentTitle": "Test Show",
+              "Media": [
+                { "beginsAt": 1796707200, "endsAt": 1796709000, "channelIdentifier": "5.1", "channelCallSign": "KTST" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "key": "12",
+        "type": 1,
+        "targetLibrarySectionID": 1,
+        "title": "Test Film",
+        "librarySectionTitle": "Movies",
+        "Video": {
+          "type": "movie",
+          "title": "Test Film",
+          "guid": "plex://movie/5d776b59ad5437001f79c6f8",
+          "year": 1999
+        }
+      },
+      {
+        "key": "13",
+        "type": 4,
+        "title": "No Target",
+        "Video": {
+          "type": "episode",
+          "title": "Lost Episode",
+          "guid": "plex://episode/5d9c0874ffd9ef001e996000"
+        }
+      }
+    ]
+  }
+}

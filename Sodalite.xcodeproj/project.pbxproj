@@ -23,6 +23,7 @@
 		00E94CF081BDFBF065B3BA8C /* DiagnosticEnvironmentLineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF9138B1225684AC22A4085 /* DiagnosticEnvironmentLineTests.swift */; };
 		00EEAB63262D526C0DB0BE0E /* LibraryFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F836A30169F8CAB3AAC7E3 /* LibraryFilterTests.swift */; };
 		0132F6BFFEE964A9C0E0EFE1 /* PlexAccountDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3EB11C40CB58B2A10DBCB6 /* PlexAccountDTO.swift */; };
+		015022419297193D5EEEC19D /* plex-subscription-template.json in Resources */ = {isa = PBXBuildFile; fileRef = 9C02E21FD2A9BE2A378226CF /* plex-subscription-template.json */; };
 		01515BC43402B38B51227908 /* PlaybackOfferMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797D1106FCD1F76EF1FF167F /* PlaybackOfferMappingTests.swift */; };
 		01821E9227ABECC8288228CB /* RatingPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32340FC3E22B5B0651E72549 /* RatingPickerSheet.swift */; };
 		018DC61B897B6670BDE93AC8 /* plex-download-items-available.json in Resources */ = {isa = PBXBuildFile; fileRef = A2954BCACBF827128B043154 /* plex-download-items-available.json */; };
@@ -704,6 +705,7 @@
 		346667613AFE025DB0F5E8A2 /* plex-show-seasons.json in Resources */ = {isa = PBXBuildFile; fileRef = A5165A42168BAC99CE510D32 /* plex-show-seasons.json */; };
 		3478A6A06476B50AF3EB7D39 /* SubtitleFallbackLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CE04F80CF141B4E32DDF42 /* SubtitleFallbackLanguageTests.swift */; };
 		347B8A772EF5F7337FD2415F /* LibraryGridRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23543BD66D0AC6A7F702835D /* LibraryGridRoutes.swift */; };
+		348D113BFF550C19149773DD /* plex-subscriptions.json in Resources */ = {isa = PBXBuildFile; fileRef = BB877EAF9966F21F9F8780D7 /* plex-subscriptions.json */; };
 		34A6571762A8D2E9090D84B3 /* LaunchTrackPick.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B9DEEC77BD5FEB9005DDEE /* LaunchTrackPick.swift */; };
 		34AD492EDFD9D01B3DA34543 /* TabRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD9103B219AFCAC73A8836A /* TabRootView.swift */; };
 		34B1BD73A301D8C8181442BA /* SiloShelfAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65286EA056E7A0BF3FEAC6D0 /* SiloShelfAPI.swift */; };
@@ -2970,6 +2972,7 @@
 		E6A9B7649D104588FE2A0863 /* LiveDirectStreamMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112D849959DE17DC6C5CEED2 /* LiveDirectStreamMemory.swift */; };
 		E6AB263FB2F6EC66A95686FE /* FavoritesAvailability.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27784A3A05220457C3C2E1BA /* FavoritesAvailability.swift */; };
 		E6CAA9918862DD79C8E39D20 /* TopShelfCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12545F883216CA35877B1B20 /* TopShelfCache.swift */; };
+		E6D0CD0A32E56738327D26F6 /* plex-subscriptions-scheduled.json in Resources */ = {isa = PBXBuildFile; fileRef = 5F29906B1DD1D189E80E3C86 /* plex-subscriptions-scheduled.json */; };
 		E6D5E5506FF2F022802F629C /* PlayerHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8A9D90F21B8186EDDE6925 /* PlayerHUD.swift */; };
 		E6E359711921218A2C77630B /* LiveForegroundReturnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD24D657BE84806F5EFDCAF1 /* LiveForegroundReturnTests.swift */; };
 		E6F9203646CF6D30D8F4DEB2 /* JellyfinQueryEncodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78E097123920E7AFF66F88B /* JellyfinQueryEncodingTests.swift */; };
@@ -3937,6 +3940,7 @@
 		5E9A540917235A769CC39432 /* plex-on-deck.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-on-deck.json"; sourceTree = "<group>"; };
 		5EB05864EA1D0988DF5BF302 /* PosterBadgeMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterBadgeMetrics.swift; sourceTree = "<group>"; };
 		5F228D93F5A4018CF17BD35E /* MacSidebarToggleRepair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSidebarToggleRepair.swift; sourceTree = "<group>"; };
+		5F29906B1DD1D189E80E3C86 /* plex-subscriptions-scheduled.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-subscriptions-scheduled.json"; sourceTree = "<group>"; };
 		5F317DFF4DA2CED7B49B6973 /* profiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = profiles.json; sourceTree = "<group>"; };
 		5F9446341101FD53AAA4FECF /* plex-timeline-offline.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-timeline-offline.json"; sourceTree = "<group>"; };
 		5F97864ABB0F3AAF6CA5423E /* ExternalRatings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalRatings.swift; sourceTree = "<group>"; };
@@ -4311,6 +4315,7 @@
 		9B2036D4BB32570F7F565263 /* ServerTwinsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerTwinsTests.swift; sourceTree = "<group>"; };
 		9B789ADE3514AD7876F03B18 /* DownloadStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadStoreTests.swift; sourceTree = "<group>"; };
 		9BD1784CA145F8A51ADEF045 /* PlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewModel.swift; sourceTree = "<group>"; };
+		9C02E21FD2A9BE2A378226CF /* plex-subscription-template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-subscription-template.json"; sourceTree = "<group>"; };
 		9C4035FE9D96A0CA068C85A5 /* download-create-ready.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "download-create-ready.json"; sourceTree = "<group>"; };
 		9C48B785FD580495676E681E /* CombinedProviderMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombinedProviderMatchTests.swift; sourceTree = "<group>"; };
 		9C6332B522C9A0A9E3BD4213 /* KeyboardTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardTransport.swift; sourceTree = "<group>"; };
@@ -4506,6 +4511,7 @@
 		BB3A6351BB0A42F10CFFCD27 /* DownloadSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadSettingsView.swift; sourceTree = "<group>"; };
 		BB7403E5854C3DB4E7342F23 /* ImagePayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePayloadTests.swift; sourceTree = "<group>"; };
 		BB86B2C38A397724F13D05E0 /* SeerrSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeerrSettingsView.swift; sourceTree = "<group>"; };
+		BB877EAF9966F21F9F8780D7 /* plex-subscriptions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-subscriptions.json"; sourceTree = "<group>"; };
 		BBB91CE16FE6545745E26DC6 /* SubtitleSidecarOnTranscodeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleSidecarOnTranscodeTests.swift; sourceTree = "<group>"; };
 		BC4726B0D0467EA6F1695E19 /* JellyfinDecodeReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinDecodeReport.swift; sourceTree = "<group>"; };
 		BC93D846A2F7844C21EEC583 /* JellyfinItemMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinItemMappingTests.swift; sourceTree = "<group>"; };
@@ -6815,6 +6821,9 @@
 				98792F1065A52055A5DF7EF3 /* plex-section-shows-all.json */,
 				30163615BFB09F44E4A15823 /* plex-show-detail.json */,
 				A5165A42168BAC99CE510D32 /* plex-show-seasons.json */,
+				9C02E21FD2A9BE2A378226CF /* plex-subscription-template.json */,
+				5F29906B1DD1D189E80E3C86 /* plex-subscriptions-scheduled.json */,
+				BB877EAF9966F21F9F8780D7 /* plex-subscriptions.json */,
 				BD1ED1BD913A3A893CDAB079 /* plex-subtitle-search.json */,
 				2F29F10231BF73177AAE3A52 /* plex-switch-kids.json */,
 				DE02824475F8B010973F80C7 /* plex-switch-wrong-pin.json */,
@@ -7382,6 +7391,9 @@
 				87167EE1D72D8159CFA2A8D4 /* plex-section-shows-all.json in Resources */,
 				61D38E417BE911A60B590E0C /* plex-show-detail.json in Resources */,
 				346667613AFE025DB0F5E8A2 /* plex-show-seasons.json in Resources */,
+				015022419297193D5EEEC19D /* plex-subscription-template.json in Resources */,
+				E6D0CD0A32E56738327D26F6 /* plex-subscriptions-scheduled.json in Resources */,
+				348D113BFF550C19149773DD /* plex-subscriptions.json in Resources */,
 				2002C2494E5CF4B375813E29 /* plex-subtitle-search.json in Resources */,
 				223C189E6C1EAC95AB95F615 /* plex-switch-kids.json in Resources */,
 				DE8A9B5F82A8A7F3F112C1D4 /* plex-switch-wrong-pin.json in Resources */,

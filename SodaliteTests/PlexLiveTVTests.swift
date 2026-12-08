@@ -426,6 +426,193 @@ struct PlexLiveTVTests {
         #expect(value("key", in: leftover.query) == Self.sessionPath)
     }
 
+    // MARK: Recordings
+
+    private nonisolated static let subscriptions = "/media/subscriptions"
+    private nonisolated static let scheduled = "/media/subscriptions/scheduled"
+    private nonisolated static let template = "/media/subscriptions/template"
+    /// The guide's episode at its second airing (`plex-livetv-grid`).
+    private nonisolated static let pilotID = "5.1|1796707200|plex://episode/5d9c0874ffd9ef001e99607a"
+
+    private nonisolated static func recordingAnswers(
+        overrides: [String: PlexTVStub.Answer] = [:]
+    ) -> @Sendable (PlexTVStub.Sent) -> PlexTVStub.Answer {
+        let live = answers(overrides: overrides)
+        return { sent in
+            if let answer = overrides[sent.path] { return answer }
+            switch sent.path {
+            case subscriptions where sent.method == "GET": return fixture("plex-subscriptions")
+            case scheduled: return fixture("plex-subscriptions-scheduled")
+            case template: return fixture("plex-subscription-template")
+            case subscriptions, "/media/grabbers/operations/op-1", "/media/subscriptions/11":
+                return PlexTVStub.Answer(body: Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+            default: return live(sent)
+            }
+        }
+    }
+
+    @Test func scheduledGrabsAreTimers() async throws {
+        let rig = rig(PlexTVStub(Self.recordingAnswers()))
+        let timers = try await rig.live.getTimers()
+        #expect(timers.map(\.id) == ["op-1", "op-2", "op-3"])
+
+        let pilot = try #require(timers.first)
+        // The same id the guide gave the airing, so its record dot lights up.
+        #expect(pilot.programId == Self.pilotID)
+        #expect(pilot.channelId == "5.1")
+        #expect(pilot.name == "Test Show")
+        #expect(pilot.channelName == "KTST")
+        #expect(pilot.startDate == Date(timeIntervalSince1970: 1_796_707_200))
+        #expect(pilot.endDate == Date(timeIntervalSince1970: 1_796_709_000))
+        #expect(pilot.status == .new)
+        // Rule 11 is a series rule, so its grabs name it.
+        #expect(pilot.seriesTimerId == "11")
+
+        // A grab under a single-airing rule names no series; `Video` instead of `Metadata` reads too.
+        #expect(timers[1].name == "Test Film")
+        #expect(timers[1].status == .inProgress)
+        #expect(timers[1].seriesTimerId == nil)
+        #expect(timers[2].status == .error)
+
+        let read = try #require(rig.stub.sent.first { $0.path == Self.scheduled })
+        #expect(read.method == "GET")
+        #expect(read.token == "server-token")
+    }
+
+    @Test func subscriptionsAreSeriesRules() async throws {
+        let rig = rig(PlexTVStub(Self.recordingAnswers()))
+        let rules = try await rig.live.getSeriesTimers()
+        // Only the series rule: a single-airing rule is a timer, cancelled through its grab.
+        #expect(rules == [SeriesRecordingRule(id: "11", name: "Test Show", overview: "A show about tests.")])
+        let read = try #require(rig.stub.sent.first { $0.path == Self.subscriptions })
+        #expect(value("includeGrabs", in: read.query) == "1")
+
+        // The guide names the series rule of an airing it covers.
+        let programs = try await rig.live.getPrograms(channelIDs: ["5.1"], userID: "u",
+                                                      start: Date(timeIntervalSince1970: TimeInterval(Self.base)),
+                                                      end: Date(timeIntervalSince1970: TimeInterval(Self.base + 6 * 3600)))
+        #expect(programs.first { $0.id == Self.pilotID }?.seriesTimerId == "11")
+    }
+
+    @Test func recordingsAreTheRulesItemsInTheirSections() async throws {
+        let library: @Sendable (PlexTVStub.Sent) -> PlexTVStub.Answer = { sent in
+            switch sent.path {
+            case "/library/sections/2/all":
+                return PlexTVStub.Answer(body: PlexTestData.json(["MediaContainer": ["size": 1, "Metadata": [[
+                    "ratingKey": "51", "key": "/library/metadata/51", "type": "episode", "title": "The Pilot",
+                    "grandparentTitle": "Test Show", "addedAt": 1_796_710_000]]]]))
+            case "/library/sections/1/all":
+                return PlexTVStub.Answer(body: PlexTestData.json(["MediaContainer": ["size": 1, "Metadata": [[
+                    "ratingKey": "61", "key": "/library/metadata/61", "type": "movie", "title": "Test Film",
+                    "addedAt": 1_796_720_000]]]]))
+            default: return Self.recordingAnswers()(sent)
+            }
+        }
+        let rig = rig(PlexTVStub(library))
+        let recordings = try await rig.live.getRecordings(userID: "u", isInProgress: nil)
+        #expect(recordings.map(\.id) == ["61", "51"])
+
+        // A series rule's episodes by the show's guid, a movie rule's film by its own, each in the
+        // rule's target section. The rule without a section asks nothing.
+        let shows = try #require(rig.stub.sent.first { $0.path == "/library/sections/2/all" })
+        #expect(value("type", in: shows.query) == "4")
+        #expect(value("show.guid", in: shows.query) == "plex://show/5d9c086c46115600200aa2fe")
+        let movies = try #require(rig.stub.sent.first { $0.path == "/library/sections/1/all" })
+        #expect(value("type", in: movies.query) == "1")
+        #expect(value("guid", in: movies.query) == "plex://movie/5d776b59ad5437001f79c6f8")
+        #expect(rig.stub.sent.filter { $0.path.hasPrefix("/library/sections/") }.count == 2)
+
+        // A recording joins the library once it is done, so nothing is running there.
+        #expect(try await rig.live.getRecordings(userID: "u", isInProgress: true).isEmpty)
+    }
+
+    @Test func createTimerPostsTheTemplate() async throws {
+        let rig = rig(PlexTVStub(Self.recordingAnswers()))
+        try await rig.live.createTimer(programID: Self.pilotID)
+
+        let ask = try #require(rig.stub.sent.first { $0.path == Self.template })
+        #expect(value("guid", in: ask.query) == "plex://episode/5d9c0874ffd9ef001e99607a")
+        let post = try #require(rig.stub.sent.first { $0.route == "POST \(Self.subscriptions)" })
+        // The template's own parameters, then where it records to, its type and every setting.
+        #expect(value("hints[guid]", in: post.query) == "plex://episode/5d9c0874ffd9ef001e99607a")
+        #expect(value("hints[title]", in: post.query) == "The Pilot")
+        #expect(value("params[libraryType]", in: post.query) == "2")
+        #expect(value("params[mediaProviderID]", in: post.query) == "2")
+        #expect(value("targetLibrarySectionID", in: post.query) == "2")
+        #expect(value("targetSectionLocationID", in: post.query) == "3")
+        #expect(value("type", in: post.query) == "4")
+        #expect(value("prefs[minVideoQuality]", in: post.query) == "0")
+        #expect(value("prefs[replaceLowerQuality]", in: post.query) == "false")
+        #expect(value("prefs[recordPartials]", in: post.query) == "true")
+        #expect(value("prefs[startOffsetMinutes]", in: post.query) == "2")
+
+        // The series entry of the same template, for Record Series.
+        try await rig.live.createSeriesTimer(programID: Self.pilotID)
+        let series = try #require(rig.stub.sent.last { $0.route == "POST \(Self.subscriptions)" })
+        #expect(value("type", in: series.query) == "2")
+        #expect(value("hints[guid]", in: series.query) == "plex://show/5d9c086c46115600200aa2fe")
+        #expect(value("prefs[onlyNewAirings]", in: series.query) == "false")
+        #expect(value("prefs[comskipEnabled]", in: series.query) == "-1")
+
+        // Already scheduled is no failure.
+        let twice = self.rig(PlexTVStub(Self.recordingAnswers(overrides: [
+            Self.subscriptions: PlexTVStub.Answer(status: 409, body: Data())])))
+        try await twice.live.createTimer(programID: Self.pilotID)
+    }
+
+    @Test func cancelTimerDeletesTheOperation() async throws {
+        let rig = rig(PlexTVStub(Self.recordingAnswers()))
+        try await rig.live.cancelTimer(timerID: "op-1")
+        #expect(rig.stub.sent.map(\.route) == ["DELETE /media/grabbers/operations/op-1"])
+    }
+
+    @Test func cancelSeriesDeletesTheSubscription() async throws {
+        let rig = rig(PlexTVStub(Self.recordingAnswers()))
+        _ = try await rig.live.getSeriesTimers()
+        try await rig.live.cancelSeriesTimer(timerID: "11")
+        #expect(rig.stub.sent.last?.route == "DELETE /media/subscriptions/11")
+        // The rules are read again after a change, not served from before it.
+        _ = try await rig.live.getSeriesTimers()
+        #expect(rig.stub.sent.filter { $0.route == "GET \(Self.subscriptions)" }.count == 2)
+    }
+
+    @Test func noPassIs401AndNoSignOut() async throws {
+        // Measured on PMS 1.43.6 for the owner without Plex Pass (`plan3-samples/livetv-media-subscriptions.json`).
+        let refused = PlexTVStub.Answer(
+            status: 401,
+            body: Data("<html><head><title>Unauthorized</title></head><body><h1>401 Unauthorized</h1></body></html>".utf8))
+        let rig = rig(PlexTVStub { sent in
+            if sent.path.hasPrefix("/media/subscriptions") || sent.path.hasPrefix("/media/grabbers") { return refused }
+            return Self.recordingAnswers()(sent)
+        })
+        var refetches = 0
+        rig.client.onServerTokenRejected = { _ in
+            refetches += 1
+            return .refused
+        }
+
+        // The reads answer nothing to record; the screens show their empty sections.
+        #expect(try await rig.live.getTimers().isEmpty)
+        #expect(try await rig.live.getSeriesTimers().isEmpty)
+        #expect(try await rig.live.getRecordings(userID: "u", isInProgress: nil).isEmpty)
+
+        // A write reads as the existing "not offered" sentence, never as a sign-in that expired.
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.createTimer(programID: Self.pilotID) }
+        await #expect(throws: BackendFeatureUnavailable.self) {
+            try await rig.live.createSeriesTimer(programID: Self.pilotID)
+        }
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.cancelTimer(timerID: "op-1") }
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.cancelSeriesTimer(timerID: "11") }
+
+        // The refusal is the plan, not the token: no refetch, so nothing can drop the profile, and
+        // nothing was sent twice.
+        #expect(refetches == 0)
+        #expect(rig.client.accessToken == "server-token")
+        let refusedRoutes = rig.stub.sent.filter { $0.path.hasPrefix("/media/") }
+        #expect(refusedRoutes.count == 7)
+        #expect(!rig.stub.sent.contains { $0.method == "POST" })
+    }
+
     // MARK: Log
 
     @Test func tuneSessionIDIsRedacted() async throws {
