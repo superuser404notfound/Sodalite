@@ -10,6 +10,11 @@ nonisolated struct PlexAccountRecord: Codable, Sendable, Equatable {
     var name: String
     var token: PlexAccountToken
     var members: [Member]
+    /// The servers this account's own `resources` list as `owned`, from the import and the
+    /// ten-minute refresh. Device-local like the rest of the record, never in the server record or
+    /// iCloud, whose merged `owned` is true when any account here owns the server. Absent in a
+    /// record written before it, which then owns nothing until the next `resources` read.
+    var ownedServerIDs: [String] = []
 
     /// A Plex Home user of the account (the account itself included).
     nonisolated struct Member: Codable, Sendable, Equatable {
@@ -43,6 +48,26 @@ nonisolated struct PlexAccountRecord: Codable, Sendable, Equatable {
     /// switched token for a Home user once there is one.
     func plexToken(forProfile id: String) -> String? {
         id == accountID ? token.token : member(id)?.userToken
+    }
+}
+
+nonisolated extension PlexAccountRecord {
+    enum CodingKeys: String, CodingKey { case accountID, name, token, members, ownedServerIDs }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        accountID = try c.decode(String.self, forKey: .accountID)
+        name = try c.decode(String.self, forKey: .name)
+        token = try c.decode(PlexAccountToken.self, forKey: .token)
+        members = try c.decode([Member].self, forKey: .members)
+        ownedServerIDs = (try? c.decodeIfPresent([String].self, forKey: .ownedServerIDs)) ?? []
+    }
+
+    /// Whether this account's own `resources` said it owns `serverID`.
+    func owns(_ serverID: String) -> Bool { ownedServerIDs.contains(serverID) }
+
+    static func ownedServerIDs(in resources: [PlexResource]) -> [String] {
+        resources.filter { $0.owned == true }.map(\.clientIdentifier)
     }
 }
 

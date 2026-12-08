@@ -102,6 +102,31 @@ struct PlexAccountStoreTests {
 
     // MARK: Import
 
+    /// A record stored before `ownedServerIDs` existed reads with every field as written and owns
+    /// nothing; one written now carries the list.
+    @Test func accountRecordWrittenBeforeOwnershipDecodes() throws {
+        let old = Data("""
+        {"accountID":"910126640","name":"sodaliteplexa",\
+        "token":{"accountID":"910126640","token":"plextv-910126640"},\
+        "members":[{"id":"910126640","uuid":"a-uuid","name":"sodaliteplexa","isProtected":false},\
+        {"id":"910148789","uuid":"kids-uuid","name":"Kids","isProtected":true,"userToken":"plextv-kids"}]}
+        """.utf8)
+        let record = try JSONDecoder().decode(PlexAccountRecord.self, from: old)
+        #expect(record == PlexAccountRecord(
+            accountID: D.accountA, name: "sodaliteplexa",
+            token: PlexAccountToken(accountID: D.accountA, token: "plextv-910126640", expiresAt: nil),
+            members: [.init(id: D.accountA, uuid: "a-uuid", name: "sodaliteplexa", isProtected: false, userToken: nil),
+                      .init(id: "910148789", uuid: "kids-uuid", name: "Kids", isProtected: true, userToken: "plextv-kids")]))
+        #expect(record.ownedServerIDs.isEmpty)
+        #expect(!record.owns(D.serverOne))
+
+        var owner = record
+        owner.ownedServerIDs = [D.serverOne]
+        let again = try JSONDecoder().decode(PlexAccountRecord.self, from: JSONEncoder().encode(owner))
+        #expect(again == owner)
+        #expect(again.owns(D.serverOne))
+    }
+
     @Test func importWithoutHomeMakesOneProfilePerServer() async throws {
         let container = makeContainer(Self.plexTV())
         let alone = [D.homeUser(id: D.accountA, uuid: "a-uuid", title: "sodaliteplexa", admin: true)]

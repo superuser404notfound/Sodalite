@@ -74,7 +74,9 @@ nonisolated enum PlexMetadataMapping {
     }
 
     /// `genre[i].tag.tag=` only adds and never replaces, `genre[].tag.tag-=a,b` removes (measured),
-    /// so the write is the difference. Names compare without case, as the draft keeps them.
+    /// so the write is the difference. Names compare without case, as the draft keeps them. A name
+    /// with a comma would be read as two in that list, so it goes under a key of its own, which the
+    /// server takes next to the list in one request (measured on movie 1 with "Zz A, B").
     static func genreDiff(from old: [String], to new: [String]) -> [URLQueryItem] {
         let oldKeys = Set(old.map { $0.lowercased() })
         let newKeys = Set(new.map { $0.lowercased() })
@@ -82,8 +84,12 @@ nonisolated enum PlexMetadataMapping {
         let removed = old.filter { !newKeys.contains($0.lowercased()) }
         guard !added.isEmpty || !removed.isEmpty else { return [] }
         var query = added.enumerated().map { URLQueryItem(name: "genre[\($0.offset)].tag.tag", value: $0.element) }
-        if !removed.isEmpty {
-            query.append(URLQueryItem(name: "genre[].tag.tag-", value: removed.joined(separator: ",")))
+        let plain = removed.filter { !$0.contains(",") }
+        if !plain.isEmpty {
+            query.append(URLQueryItem(name: "genre[].tag.tag-", value: plain.joined(separator: ",")))
+        }
+        for name in removed where name.contains(",") {
+            query.append(URLQueryItem(name: "genre[].tag.tag-", value: name))
         }
         query.append(URLQueryItem(name: "genre.locked", value: "1"))
         return query

@@ -80,6 +80,20 @@ struct PlexMetadataTests {
         #expect(pairs(write) == ["genre[0].tag.tag=C", "genre[].tag.tag-=A", "genre.locked=1"])
     }
 
+    /// Measured on movie 1: "Zz A, B" sent on its own key next to a plain name was removed whole.
+    @Test func aGenreWithACommaIsRemovedOnItsOwnKey() async throws {
+        let (backend, stub) = backend()
+        let editor = try editor(backend)
+        var original = MetadataDraft()
+        original.genres = ["Action, Adventure", "B", "C"]
+        var edited = original
+        edited.genres = ["D"]
+        try await editor.saveMetadata(userID: D.accountA, itemID: "2", from: original, to: edited)
+        let write = try #require(stub.sent.first { $0.method == "PUT" })
+        #expect(pairs(write) == ["genre[0].tag.tag=D", "genre[].tag.tag-=B,C",
+                                 "genre[].tag.tag-=Action, Adventure", "genre.locked=1"])
+    }
+
     /// Measured on movie 1 (PMS 1.43.6): `year.value=` answers 500 and the year stays, so the form
     /// asks for a year and a cleared one is never sent.
     @Test func plexRefusesAnEmptyYear() async throws {
@@ -233,38 +247,107 @@ struct PlexMetadataTests {
                                                backend: .plex, owned: true))
         try container.addServer(JellyfinServer(id: D.serverTwo, name: "Two", internalURL: url, externalURL: nil,
                                                backend: .plex, owned: false, sourceTitle: "someone"))
-        let accountA = PlexAccountRecord.profileAccountID(D.accountA)
-        let accountB = PlexAccountRecord.profileAccountID(D.accountB)
+        try container.plexAccounts.save(account(D.accountA, owns: [D.serverOne]))
+        try container.plexAccounts.save(account(D.accountB, owns: []))
         let kidsID = "910148789"
-        try container.rememberUser(RememberedUser(id: D.accountA, serverID: D.serverOne, name: "A", imageTag: nil,
-                                                  token: "one-a", accountID: accountA))
-        try container.rememberUser(RememberedUser(id: kidsID, serverID: D.serverOne, name: "Kids", imageTag: nil,
-                                                  token: "one-kids", accountID: accountA))
-        try container.rememberUser(RememberedUser(id: D.accountA, serverID: D.serverTwo, name: "A", imageTag: nil,
-                                                  token: "two-a", accountID: accountA))
-        try container.rememberUser(RememberedUser(id: D.accountB, serverID: D.serverTwo, name: "B", imageTag: nil,
-                                                  token: "two-b", accountID: accountB))
+        try remember(container, D.accountA, account: D.accountA, on: D.serverOne)
+        try remember(container, kidsID, account: D.accountA, on: D.serverOne)
+        try remember(container, D.accountA, account: D.accountA, on: D.serverTwo)
+        try remember(container, D.accountB, account: D.accountB, on: D.serverTwo)
 
-        func profile(_ id: String, on serverID: String) -> UserProfile? {
-            let client = PlexClient(httpClient: PlexTVStub { _ in .init() }, deviceID: "device-1")
-            container.wirePlexHooks(client, serverID: serverID)
-            return client.rememberedProfile?(id)
-        }
-
-        let owner = try #require(profile(D.accountA, on: D.serverOne))
+        let owner = try #require(profile(container, D.accountA, on: D.serverOne))
         #expect(owner.canEditMetadata)
         #expect(owner.canManageLiveTv)
         #expect(owner.permissions?.isAdministrator == true)
 
-        let kids = try #require(profile(kidsID, on: D.serverOne))
-        #expect(!kids.canEditMetadata)
-        #expect(kids.permissions == nil)
-        let friend = try #require(profile(D.accountB, on: D.serverTwo))
+        for (id, server) in [(kidsID, D.serverOne), (D.accountB, D.serverTwo), (D.accountA, D.serverTwo)] {
+            let other = try #require(profile(container, id, on: server))
+            #expect(!other.canEditMetadata)
+            #expect(other.permissions == nil)
+        }
+    }
+
+    /// A owns server one, B has a share of it, both are signed in here. The record's merged `owned`
+    /// is true, but only A's own `resources` call it owned (R31).
+    @Test func aFriendOnTheSameDeviceIsNotOwner() async throws {
+        let container = DependencyContainer(keychainService: InMemoryKeychain(), httpClient: RecordingHTTPClient())
+        let plexTV = PlexTVStub { _ in .init(status: 404) }
+        container.plexAccountClientOverride = {
+            PlexAccountClient(httpClient: plexTV, deviceID: "plex-test-device", keyStore: PlexTestKeyStore())
+        }
+        try await container.importPlexAccount(
+            token: D.token(D.accountA), servers: [D.resource(id: D.serverOne, name: "One", token: "srv1-a")],
+            homeUsers: [D.homeUser(id: D.accountA, uuid: "a-uuid", title: "A", admin: true)])
+        try await container.importPlexAccount(
+            token: D.token(D.accountB),
+            servers: [D.resource(id: D.serverOne, name: "One", owned: false, sourceTitle: "A", token: "srv1-b")],
+            homeUsers: [D.homeUser(id: D.accountB, uuid: "b-uuid", title: "B", admin: true)])
+
+        #expect(container.listKnownServers().first { $0.id == D.serverOne }?.owned == true)
+        #expect(container.plexAccounts.load(D.accountA)?.ownedServerIDs == [D.serverOne])
+        #expect(container.plexAccounts.load(D.accountB)?.ownedServerIDs == [])
+        #expect(try #require(profile(container, D.accountA, on: D.serverOne)).canEditMetadata)
+        let friend = try #require(profile(container, D.accountB, on: D.serverOne))
         #expect(!friend.canEditMetadata)
         #expect(friend.permissions == nil)
-        let ownerElsewhere = try #require(profile(D.accountA, on: D.serverTwo))
-        #expect(!ownerElsewhere.canEditMetadata)
-        #expect(ownerElsewhere.permissions == nil)
+    }
+
+    /// An account record from before ownership was stored grants nothing, whatever the server
+    /// record says, until the ten-minute refresh reads that account's own `resources`. A later
+    /// answer without `owned` takes it away again.
+    @Test func ownershipComesFromTheAccountsOwnResources() async throws {
+        let ownsOne = OwnedAnswer()
+        let plexTV = PlexTVStub { sent in
+            guard sent.route == "GET resources" else { return .init(status: 404) }
+            return .init(body: D.json([D.resourceObject(id: D.serverOne, name: "One", owned: ownsOne.value,
+                                                        sourceTitle: ownsOne.value ? nil : "x", token: "srv1-a")]))
+        }
+        let container = DependencyContainer(keychainService: InMemoryKeychain(), httpClient: RecordingHTTPClient())
+        container.plexAccountClientOverride = {
+            PlexAccountClient(httpClient: plexTV, deviceID: "plex-test-device", keyStore: PlexTestKeyStore())
+        }
+        try container.addServer(JellyfinServer(id: D.serverOne, name: "One",
+                                               internalURL: URL(string: "https://plex.example.com:32400")!,
+                                               externalURL: nil, backend: .plex, owned: true))
+        try container.plexAccounts.save(account(D.accountA, owns: []))
+        try remember(container, D.accountA, account: D.accountA, on: D.serverOne)
+        #expect(try #require(profile(container, D.accountA, on: D.serverOne)).permissions == nil)
+
+        await container.refreshPlexConnectionsIfDue(now: .now)
+        #expect(container.plexAccounts.load(D.accountA)?.ownedServerIDs == [D.serverOne])
+        #expect(try #require(profile(container, D.accountA, on: D.serverOne)).canEditMetadata)
+
+        ownsOne.value = false
+        await container.refreshPlexConnectionsIfDue(now: .now.addingTimeInterval(601))
+        #expect(container.plexAccounts.load(D.accountA)?.ownedServerIDs == [])
+        #expect(!(try #require(profile(container, D.accountA, on: D.serverOne)).canEditMetadata))
+    }
+
+    private nonisolated final class OwnedAnswer: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored = true
+        var value: Bool {
+            get { lock.withLock { stored } }
+            set { lock.withLock { stored = newValue } }
+        }
+    }
+
+    private func account(_ id: String, owns: [String]) -> PlexAccountRecord {
+        PlexAccountRecord(accountID: id, name: id, token: D.token(id),
+                          members: [.init(id: id, uuid: "\(id)-uuid", name: id, isProtected: false, userToken: nil)],
+                          ownedServerIDs: owns)
+    }
+
+    private func remember(_ container: DependencyContainer, _ id: String, account: String, on serverID: String) throws {
+        try container.rememberUser(RememberedUser(id: id, serverID: serverID, name: id, imageTag: nil,
+                                                  token: "\(serverID)-\(id)",
+                                                  accountID: PlexAccountRecord.profileAccountID(account)))
+    }
+
+    private func profile(_ container: DependencyContainer, _ id: String, on serverID: String) -> UserProfile? {
+        let client = PlexClient(httpClient: PlexTVStub { _ in .init() }, deviceID: "device-1")
+        container.wirePlexHooks(client, serverID: serverID)
+        return client.rememberedProfile?(id)
     }
 }
 

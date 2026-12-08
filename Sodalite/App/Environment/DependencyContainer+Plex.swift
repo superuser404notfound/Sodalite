@@ -99,7 +99,8 @@ extension DependencyContainer {
             accountID: token.accountID,
             name: people[0].name,
             token: token,
-            members: members)
+            members: members,
+            ownedServerIDs: PlexAccountRecord.ownedServerIDs(in: servers))
         try plexAccounts.save(record)
 
         var endedActiveSession = false
@@ -314,9 +315,10 @@ extension DependencyContainer {
             guard let self,
                   let entry = self.listRememberedUsers(serverID: serverID).first(where: { $0.id == userID })
             else { return nil }
-            let server = self.listKnownServers().first { $0.id == serverID }
+            let account = PlexAccountRecord.bareAccountID(of: entry.accountID).flatMap { self.plexAccounts.load($0) }
             return UserProfile(id: entry.id, name: entry.name, serverID: serverID, hasPassword: nil,
-                               avatar: entry.avatar, permissions: Self.plexPermissions(of: entry, on: server))
+                               avatar: entry.avatar,
+                               permissions: Self.plexPermissions(of: entry, serverID: serverID, account: account))
         }
         client.rememberedToken = { [weak self] userID in
             guard let self,
@@ -333,11 +335,16 @@ extension DependencyContainer {
         }
     }
 
-    /// The owner's own profile on a server it owns may edit metadata and run Live TV; the server
-    /// refuses a Home user (admin or not) and a friend with 403 (measured), so they keep nil, as every
-    /// Plex profile did before.
-    nonisolated static func plexPermissions(of entry: RememberedUser, on server: JellyfinServer?) -> ProfilePermissions? {
-        guard server?.owned == true, entry.id == PlexAccountRecord.bareAccountID(of: entry.accountID) else { return nil }
+    /// The account's own profile on a server that account's own `resources` list as owned may edit
+    /// metadata and run Live TV. The server record's `owned` is not asked: it is true when any
+    /// account on this device (or on another one, through iCloud) owns the server, which would hand a
+    /// friend signed in next to the owner the editor. The server refuses a Home user, admin or not,
+    /// and a friend with 403 (measured), so they keep nil, as every Plex profile did before.
+    nonisolated static func plexPermissions(of entry: RememberedUser, serverID: String,
+                                            account: PlexAccountRecord?) -> ProfilePermissions? {
+        guard let account, entry.id == account.accountID,
+              PlexAccountRecord.bareAccountID(of: entry.accountID) == account.accountID,
+              account.owns(serverID) else { return nil }
         return ProfilePermissions(
             isAdministrator: true, canDeleteContent: false, canManageLiveTv: true,
             canTranscodeVideo: true, canTranscodeAudio: true, allFolders: true, maxParentalRating: nil,
@@ -582,6 +589,7 @@ extension DependencyContainer {
             guard let account = await validPlexAccount(accountID, now: now) else { continue }
             if let resources = try? await plexAccountClient().servers(token: account.token.token) {
                 take(resources)
+                storePlexOwnership(PlexAccountRecord.ownedServerIDs(in: resources), accountID: accountID)
             }
             homeTokens += account.members.compactMap { $0.id == account.accountID ? nil : $0.userToken }
         }
@@ -591,6 +599,13 @@ extension DependencyContainer {
             take(resources.filter { missing.contains($0.clientIdentifier) })
         }
         if activeChanged { scheduleRouteResolve() }
+    }
+
+    /// Re-read before the write, so a token renewal or a member change made meanwhile is kept.
+    func storePlexOwnership(_ owned: [String], accountID: String) {
+        guard var record = plexAccounts.load(accountID), record.ownedServerIDs != owned else { return }
+        record.ownedServerIDs = owned
+        try? plexAccounts.save(record)
     }
 
     // MARK: - Signing out
