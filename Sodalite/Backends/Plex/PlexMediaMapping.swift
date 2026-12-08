@@ -97,6 +97,31 @@ nonisolated enum PlexMediaMapping {
         return list.contains(lower) || aliases[lower].map(list.contains) == true
     }
 
+    /// The server's own preview interval (`GenerateBIFFrameInterval`, 2 s by default; measured: a
+    /// 90 s file has 46 previews, one every 2 s). The route takes any offset and answers the nearest
+    /// frame, so a wrong guess costs sharpness, not a failure.
+    static let previewInterval: Duration = .seconds(2)
+
+    /// The scrub previews of one version, only when the server says it holds them (`indexes="sd"`).
+    /// Plex serves one JPEG per offset, so the rendition describes 1x1 tiles, one per preview, and the
+    /// player's tile math needs no special case: tile `n` is the preview at `n * interval`.
+    /// Previews are 320 px wide (measured).
+    static func trickplay(for media: PlexMediaDTO, interval: Duration) -> [String: [TrickplayRendition]]? {
+        guard let id = PlexMapping.nonEmpty(media.id),
+              let part = media.parts.first(where: { $0.indexes?.lowercased() == "sd" }),
+              let duration = part.duration ?? media.duration, duration > 0 else { return nil }
+        let step = max(Int(interval.components.seconds * 1000), 1)
+        let width = 320
+        let height: Int
+        if let w = media.width, let h = media.height, w > 0, h > 0 {
+            height = max(Int((Double(width) * Double(h) / Double(w)).rounded()), 1)
+        } else {
+            height = 180
+        }
+        return [id: [TrickplayRendition(width: width, height: height, tileWidth: 1, tileHeight: 1,
+                                        thumbnailCount: (duration + step - 1) / step, interval: interval, bandwidth: nil)]]
+    }
+
     /// Plex's `Marker[]`: intro, credits and commercial breaks, offsets in milliseconds. The first
     /// credits marker is the one the next-episode countdown wants.
     static func segments(_ markers: [PlexChapterDTO]) -> SkipSegments {

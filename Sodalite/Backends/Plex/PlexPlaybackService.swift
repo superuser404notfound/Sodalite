@@ -15,6 +15,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// The last detail per item, so the markers and the scrub stills of the session the offer starts
     /// need no read of their own.
     private var details: [String: (detail: PlexMetadataDTO, at: ContinuousClock.Instant)] = [:]
+    /// What one tile of the previews spans; the server's frame interval.
+    var previewInterval: Duration = PlexMediaMapping.previewInterval
     private static let detailReuse: Duration = .seconds(600)
 
     init(client: PlexClient, items: PlexItemService,
@@ -243,7 +245,17 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         return fileURL(path: "/library/streams/\(id).\(ext)")
     }
 
-    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
+    /// The preview at `tileIndex * previewInterval` of the part the newest session plays, else the
+    /// first version that has previews, read off the detail the offer fetched. nil without
+    /// `indexes="sd"`, and before the address proved itself.
+    func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
+        guard tileIndex >= 0, let detail = recentDetail(itemID) else { return nil }
+        let parts = detail.media.compactMap(\.parts.first).filter { $0.indexes?.lowercased() == "sd" && $0.id != nil }
+        let playing = ledger.newest(itemID: itemID)?.partKey
+        guard let part = parts.first(where: { $0.key == playing }) ?? parts.first, let id = part.id else { return nil }
+        let offset = tileIndex * Int(previewInterval.components.seconds * 1000)
+        return fileURL(path: "/library/parts/\(id)/indexes/sd/\(offset)", query: [])
+    }
 
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
         throw BackendFeatureUnavailable()

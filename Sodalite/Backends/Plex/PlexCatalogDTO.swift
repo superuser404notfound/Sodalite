@@ -160,10 +160,12 @@ nonisolated struct PlexPartDTO: Decodable, Sendable {
     /// Milliseconds.
     let duration: Int?
     let container: String?
+    /// `sd` when the server holds preview thumbnails for the part (`/library/parts/<id>/indexes/sd`).
+    let indexes: String?
     let streams: [PlexStreamDTO]
 
     enum CodingKeys: String, CodingKey {
-        case id, key, file, size, duration, container
+        case id, key, file, size, duration, container, indexes
         case streams = "Stream"
     }
 
@@ -175,6 +177,7 @@ nonisolated struct PlexPartDTO: Decodable, Sendable {
         size = c.lenientInt64(forKey: .size)
         duration = c.lenientInt(forKey: .duration)
         container = c.lenientString(forKey: .container)
+        indexes = c.lenientString(forKey: .indexes)
         streams = c.plexList(PlexStreamDTO.self, forKey: .streams)
     }
 }

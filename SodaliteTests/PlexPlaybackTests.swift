@@ -307,7 +307,78 @@ struct PlexPlaybackTests {
         _ = try await backend.playback.offer(PlaybackRequest(itemID: "5", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
         _ = try await backend.playback.getEpisodeSegments(itemID: "5")
         #expect(stub.sent.count == 2)
-        #expect(PlexCapabilities.value.skipSegments.isEmpty, "shown once Plan 2 turns the capability on")
+    }
+
+    @Test func capabilitiesOfferIntroAndCommercialSkips() {
+        #expect(PlexCapabilities.value.skipSegments == [.intro, .commercial])
+        #expect(PlexCapabilities.value.serverTrickplay)
+    }
+
+    // MARK: Scrub previews
+
+    /// `plex-movie-detail-indexes` is the measured movie detail with `indexes="sd"` added to its part
+    /// by hand. The measured one has none, because the test server generated no previews then.
+    private nonisolated static func trickplayAnswers(_ name: String) -> @Sendable (PlexTVStub.Sent) -> PlexTVStub.Answer {
+        { sent in
+            sent.path == "/library/metadata/1" ? fixture(name) : PlexTVStub.Answer(body: Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+        }
+    }
+
+    @Test func trickplayOnlyWithIndexes() async throws {
+        let (with, _) = backend(stub: PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes")))
+        let offer = try await with.playback.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        let media = try Self.movieMedia("plex-movie-detail-indexes")
+        let map = try #require(PlexMediaMapping.trickplay(for: media, interval: .seconds(2)))
+        let rendition = try #require(map[offer.sources[0].id]?.first)
+        #expect(map.count == 1)
+        #expect(rendition.tileWidth == 1 && rendition.tileHeight == 1)
+        #expect(rendition.interval == .seconds(2))
+        #expect(rendition.thumbnailCount == 46, "one 1x1 tile per preview, 90 s every 2 s")
+        #expect(with.playback.trickplayTileURL(itemID: "1", width: rendition.width, tileIndex: 0) != nil)
+
+        #expect(PlexMediaMapping.trickplay(for: try Self.movieMedia("plex-movie-detail"), interval: .seconds(2)) == nil)
+        let (without, _) = backend()
+        _ = try await movieSource(without)
+        #expect(without.playback.trickplayTileURL(itemID: "1", width: 320, tileIndex: 0) == nil)
+    }
+
+    private static func movieMedia(_ name: String) throws -> PlexMediaDTO {
+        try #require(try PlexItemMappingTests.container(name).metadata.first?.media.first)
+    }
+
+    @Test func trickplayTileIsOffsetJPEG() async throws {
+        let (backend, _) = backend(stub: PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes")))
+        _ = try await backend.playback.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        let service = try #require(backend.playback as? PlexPlaybackService)
+        service.previewInterval = .seconds(10)
+        let url = try #require(service.trickplayTileURL(itemID: "1", width: 320, tileIndex: 7))
+        #expect(url.path == "/library/parts/1/indexes/sd/70000")
+        #expect(url.host == "10.0.0.5")
+        #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "X-Plex-Token" }?.value == "server-token")
+
+        service.client.routeGate?.reset()
+        let early = service
+        #expect(early.trickplayTileURL(itemID: "1", width: 320, tileIndex: 7) == nil)
+    }
+
+    @Test func chapterImagesUseMediaID() throws {
+        let resolver = PlexArtworkResolver.self
+        let base = Self.lan
+        let url = try #require(resolver.url(for: .chapter(itemID: "1", index: 2, tag: "x"), base: base,
+                                            token: "t", maxWidth: 320, maxHeight: nil))
+        let inner = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value
+        #expect(inner == "/library/media/1/chapterImages/2")
+        #expect(url.path == "/photo/:/transcode")
+        let movie = try #require(PlexItemMappingTests.container("plex-movie-detail").metadata.first).toMediaItem(isDetail: true)
+        #expect(movie.chapters?.compactMap { $0.image } == [.chapter(itemID: "1", index: 1, tag: "/library/media/1/chapterImages/1"),
+                                                           .chapter(itemID: "1", index: 2, tag: "/library/media/1/chapterImages/2")])
+        // The player asks with the item's id and the tag; the tag's path names the media.
+        let fromPlayer = try #require(resolver.url(
+            for: .chapter(itemID: "99", index: 0, tag: "/library/media/1/chapterImages/2"), base: base,
+            token: "t", maxWidth: 320, maxHeight: nil))
+        #expect(URLComponents(url: fromPlayer, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value
+                == "/library/media/1/chapterImages/2")
     }
 
     // MARK: Paywall

@@ -410,4 +410,18 @@ struct PlexLiveServerTests {
         #expect(try await segmentCount(master: route.url) >= 1)
         try await playback.stopTranscode(handle)
     }
+
+    /// Needs preview thumbnails on the test server (`GenerateBIFBehavior=asap`, then `PUT
+    /// /library/metadata/1/index`), which the detail announces as `indexes="sd"` on the part.
+    @Test func liveTrickplayFrameIsJPEG() async throws {
+        let playback = ownerPlayback(noMKV: false)
+        _ = try await playback.offer(PlaybackRequest(
+            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let url = try #require(playback.trickplayTileURL(itemID: "1", width: 320, tileIndex: 3))
+        let (data, response) = try await URLSession.shared.data(from: url)
+        let http = try #require(response as? HTTPURLResponse)
+        #expect(http.statusCode == 200)
+        #expect(http.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
+        #expect(data.prefix(2) == Data([0xFF, 0xD8]))
+    }
 }

@@ -40,6 +40,11 @@ final class PlexPlaybackLedger {
 
     func session(_ id: String) -> Session? { sessions[id] }
 
+    /// The newest session that plays `itemID`.
+    func newest(itemID: String) -> Session? {
+        order.reversed().lazy.compactMap { self.sessions[$0] }.first { $0.itemID == itemID }
+    }
+
     /// Writes down a report about to go out and answers the `playbackTime` it carries: what the
     /// session played since the last report counts only while it was playing.
     func note(_ id: String, state: PlexPlaybackEncoding.State, timeMs: Int,

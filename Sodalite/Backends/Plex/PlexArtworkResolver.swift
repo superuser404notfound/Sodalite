@@ -15,7 +15,7 @@ nonisolated enum PlexArtworkResolver {
     }
 
     /// nil without a proved address and the token for it, or for a reference Plex has no picture for
-    /// (people by id, chapters, user avatars by id).
+    /// (people by id, user avatars by id).
     ///
     /// `minSize=1` covers the box asked for. With only a width, the height asked is 1, which gives
     /// exactly that width whatever the picture's shape (measured: 300x1 answers a poster at 300x450
@@ -34,7 +34,11 @@ nonisolated enum PlexArtworkResolver {
             }
         case .item(let id, let slot, _, let tag):
             path = "/library/metadata/\(id)/\(slotName(slot))" + (tag.map { "/\($0)" } ?? "")
-        case .person, .user, .chapter:
+        case .chapter(let itemID, let index, let tag):
+            // The tag is the picture's own path when the mapping had it (it names the media, which
+            // is not the item); else the media id stands in the item's place.
+            path = tag.hasPrefix("/library/media/") ? tag : "/library/media/\(itemID)/chapterImages/\(index)"
+        case .person, .user:
             return nil
         }
         guard let base, let token, !token.isEmpty, path.hasPrefix("/") else { return nil }

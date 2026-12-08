@@ -193,6 +193,17 @@ nonisolated enum PlexMapping {
 
     /// One version per `Media`; its tracks are its first part's streams (a multi-part file is rare
     /// and plays part by part, which Plan 1 does not do).
+    /// The scrub previews of every version that has them, nil when none does.
+    static func trickplayRenditions(_ media: [PlexMediaDTO]) -> [String: [TrickplayRendition]]? {
+        var all: [String: [TrickplayRendition]] = [:]
+        for entry in media {
+            if let one = PlexMediaMapping.trickplay(for: entry, interval: PlexMediaMapping.previewInterval) {
+                all.merge(one) { first, _ in first }
+            }
+        }
+        return all.isEmpty ? nil : all
+    }
+
     static func version(_ media: PlexMediaDTO) -> MediaVersion? {
         guard let id = nonEmpty(media.id) else { return nil }
         let first = media.parts.first
@@ -325,8 +336,14 @@ extension PlexMetadataDTO {
             externalIDs: PlexMapping.externalIDs(guids),
             chapters: (chapters ?? (isDetail ? [] : nil))?.compactMap { chapter in
                 guard let start = chapter.startTimeOffset else { return nil }
-                return Chapter(index: chapter.index, start: .milliseconds(start), name: PlexMapping.nonEmpty(chapter.tag))
-            }
+                // The picture's path names the media it belongs to, and the player asks with the
+                // item's id, so the path travels as the tag.
+                let image = PlexMapping.nonEmpty(chapter.thumb).flatMap { thumb in
+                    chapter.index.map { ArtworkRef.chapter(itemID: ratingKey, index: $0, tag: thumb) }
+                }
+                return Chapter(index: chapter.index, start: .milliseconds(start), name: PlexMapping.nonEmpty(chapter.tag), image: image)
+            },
+            trickplay: PlexMapping.trickplayRenditions(media)
         )
     }
 }
