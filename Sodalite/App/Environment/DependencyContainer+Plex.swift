@@ -314,8 +314,9 @@ extension DependencyContainer {
             guard let self,
                   let entry = self.listRememberedUsers(serverID: serverID).first(where: { $0.id == userID })
             else { return nil }
+            let server = self.listKnownServers().first { $0.id == serverID }
             return UserProfile(id: entry.id, name: entry.name, serverID: serverID, hasPassword: nil,
-                               avatar: entry.avatar, permissions: nil)
+                               avatar: entry.avatar, permissions: Self.plexPermissions(of: entry, on: server))
         }
         client.rememberedToken = { [weak self] userID in
             guard let self,
@@ -330,6 +331,17 @@ extension DependencyContainer {
         client.isRenewal = { [weak self] older, newer in
             self?.isPlexTokenRenewal(of: older, to: newer, serverID: serverID) ?? false
         }
+    }
+
+    /// The owner's own profile on a server it owns may edit metadata and run Live TV; the server
+    /// refuses a Home user (admin or not) and a friend with 403 (measured), so they keep nil, as every
+    /// Plex profile did before.
+    nonisolated static func plexPermissions(of entry: RememberedUser, on server: JellyfinServer?) -> ProfilePermissions? {
+        guard server?.owned == true, entry.id == PlexAccountRecord.bareAccountID(of: entry.accountID) else { return nil }
+        return ProfilePermissions(
+            isAdministrator: true, canDeleteContent: false, canManageLiveTv: true,
+            canTranscodeVideo: true, canTranscodeAudio: true, allFolders: true, maxParentalRating: nil,
+            blockedTags: [], allowedTags: [], blocksUnrated: [], canEditMetadata: true)
     }
 
     /// Whether `newer` follows `older` through the renewal ledger of `serverID`, one or more

@@ -123,6 +123,11 @@ final class PlexItemService: ItemsBackend {
         }
     }
 
+    /// After a metadata write, so trailers and extras do not answer from the read before it.
+    func forgetDetail(_ itemID: String) {
+        detailReads[itemID] = nil
+    }
+
     private func write(_ request: PlexRequest, for itemID: String) async throws {
         defer { detailReads[itemID] = nil }
         try await client.send(request)

@@ -1,8 +1,9 @@
 import Foundation
 
 /// A Plex Media Server behind `MediaBackend`: libraries, grids, search, Home's rows, detail pages
-/// artwork, the viewer's writes, music, and direct play with its reports. Sign-in goes through plex.tv
-/// (`PlexAccountClient`), not through `auth`; `auth` only checks the session a profile holds.
+/// artwork, the viewer's writes, music, the metadata editor, and direct play with its reports.
+/// Sign-in goes through plex.tv (`PlexAccountClient`), not through `auth`; `auth` only checks the
+/// session a profile holds.
 @MainActor
 final class PlexBackend: MediaBackend {
     let client: PlexClient
@@ -14,6 +15,7 @@ final class PlexBackend: MediaBackend {
     let auth: AuthBackend
     let downloadAccess: PlexDownloadAccess
     let musicService: PlexMusicService
+    let metadataService: PlexMetadataService
 
     init(client: PlexClient, serverID: String) {
         self.client = client
@@ -26,6 +28,8 @@ final class PlexBackend: MediaBackend {
         self.musicService = PlexMusicService(client: client, library: library)
         let items = PlexItemService(catalog: catalog)
         self.items = items
+        self.metadataService = PlexMetadataService(client: client)
+        metadataService.onWrite = { [weak items] id in items?.forgetDetail(id) }
         self.playbackService = PlexPlaybackService(client: client, items: items)
     }
 
@@ -35,6 +39,8 @@ final class PlexBackend: MediaBackend {
     var liveTV: LiveTVBackend? { nil }
     var music: MusicBackend? { musicService }
     var themeSongs: ThemeSongBackend? { nil }
+    /// Offered only where the profile may edit (`canEditMetadata`, the server owner's own profile).
+    var metadata: MetadataBackend? { metadataService }
     var baseURL: URL? { client.baseURL }
     /// `allowSync` of the profile's last root read; a share without downloads shows the action and
     /// answers with the same text as Jellyfin's 403.
