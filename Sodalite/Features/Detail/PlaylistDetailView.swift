@@ -243,11 +243,13 @@ struct PlaylistDetailView: View {
             }
         )
 
-        GlassActionButton(
-            title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
-            systemImage: vm.isFavorite ? "heart.fill" : "heart",
-            action: { Task { await vm.toggleFavorite() } }
-        )
+        if dependencies.capabilities(for: vm.item).favorites {
+            GlassActionButton(
+                title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
+                systemImage: vm.isFavorite ? "heart.fill" : "heart",
+                action: { Task { await vm.toggleFavorite() } }
+            )
+        }
     }
 
     /// A picked row plays and the playlist carries on behind it (Sodalite#213), the way Jellyfin's

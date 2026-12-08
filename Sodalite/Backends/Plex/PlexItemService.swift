@@ -1,8 +1,8 @@
 import Foundation
 
-/// Detail, seasons, episodes, extras, similar titles and collections on a Plex Media Server. The
-/// viewer's writes (played, rating, resume point) come with the user-state task; Plex has no
-/// favorites at all (`capabilities.favorites` is off).
+/// Detail, seasons, episodes, extras, similar titles and collections on a Plex Media Server, and the
+/// viewer's writes (played, rating, resume point). Plex has no favorites at all
+/// (`capabilities.favorites` is off).
 @MainActor
 final class PlexItemService: ItemsBackend {
     private let catalog: PlexCatalog
@@ -95,10 +95,30 @@ final class PlexItemService: ItemsBackend {
     /// that tag (`actor=`), and there is no list of people to search.
     func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { [] }
 
+    /// Plex has no favorites; the action is never offered (`capabilities.favorites` is off).
     func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setRating(userID: String, itemID: String, rating: Double?) async throws { throw BackendFeatureUnavailable() }
-    func clearPlaybackPosition(userID: String, itemID: String) async throws { throw BackendFeatureUnavailable() }
+
+    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws {
+        try await write(PlexUserStateEncoding.playedRequest(itemID: itemID, isPlayed: isPlayed), for: itemID)
+    }
+
+    func setRating(userID: String, itemID: String, rating: Double?) async throws {
+        try await write(PlexUserStateEncoding.ratingRequest(itemID: itemID, rating: rating), for: itemID)
+    }
+
+    /// An item that was played keeps its mark: the unscrobble that drops the resume point drops that
+    /// too, so it is put back right after.
+    func clearPlaybackPosition(userID: String, itemID: String) async throws {
+        let wasPlayed = ((try await detailDTO(itemID, fresh: true))?.viewCount ?? 0) > 0
+        for request in PlexUserStateEncoding.clearPositionRequests(itemID: itemID, wasPlayed: wasPlayed) {
+            try await write(request, for: itemID)
+        }
+    }
+
+    private func write(_ request: PlexRequest, for itemID: String) async throws {
+        defer { detailReads[itemID] = nil }
+        try await client.send(request)
+    }
     /// `mediaDeletion` is off on Plex.
     func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
 

@@ -97,6 +97,7 @@ struct TabRootView: View {
     private var displayedTabs: [ShellTab] {
         var tabs = AppTab.withDownloads(AppTab.withOptInTabs(availableTabs), hasDownloads: showsDownloadsTab)
             .filter { !appearance.isTabHidden($0) }
+            .filter { $0 != .favorites || offersFavorites }
         #if os(iOS)
         if hSizeClass == .compact { tabs = tabs.filter { $0 != .settings } }
         #elseif os(tvOS)
@@ -114,6 +115,12 @@ struct TabRootView: View {
         }
         #endif
         return TabOrder.arrange(shellTabs, by: appearance.tabOrder)
+    }
+
+    /// A Home whose servers all lack favorites (Plex) has no Favorites tab, switched on or not.
+    private var offersFavorites: Bool {
+        guard let userID = appState.activeUser?.id else { return true }
+        return dependencies.homeSources(activeUserID: userID).offersFavorites
     }
 
     /// The iPad drops its pins where its bar turns into the iPhone's (Split View, Slide Over), the

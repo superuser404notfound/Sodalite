@@ -147,4 +147,54 @@ struct PlexLiveServerTests {
         #expect(!kids.token.isEmpty)
         #expect(try await sectionCount(token: kids.token) == 1)
     }
+
+    // MARK: User state
+
+    private func userState(_ backend: PlexBackend, _ id: String) async throws -> (offset: Int?, count: Int?, rating: Double?) {
+        let data = try await backend.client.sendData(PlexRequest("/library/metadata/\(id)"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let container = object?["MediaContainer"] as? [String: Any]
+        let item = (container?["Metadata"] as? [[String: Any]])?.first
+        return (item?["viewOffset"] as? Int, item?["viewCount"] as? Int, item?["userRating"] as? Double)
+    }
+
+    /// Played, unplayed and the rating on an unwatched episode, put back at the end.
+    @Test func playedAndRatingRoundTrip() async throws {
+        let backend = ownerBackend()
+        let id = "6"
+        try await backend.items.setPlayed(userID: Self.ownerAccountID, itemID: id, isPlayed: true)
+        #expect(try await userState(backend, id).count == 1)
+        try await backend.items.setPlayed(userID: Self.ownerAccountID, itemID: id, isPlayed: false)
+        #expect(try await userState(backend, id).count == nil)
+        try await backend.items.setRating(userID: Self.ownerAccountID, itemID: id, rating: 8)
+        #expect(try await userState(backend, id).rating == 8)
+        try await backend.items.setRating(userID: Self.ownerAccountID, itemID: id, rating: nil)
+        #expect(try await userState(backend, id).rating == nil)
+    }
+
+    /// Movie 1 resumes at 65 s (the server ignores a progress write under 60 s): clearing drops the
+    /// offset, and a watched episode keeps its mark. Both are put back.
+    @Test func clearPositionResetsViewOffset() async throws {
+        let backend = ownerBackend()
+        let movie = "1", watched = "5"
+        func progress(_ id: String, ms: Int) async throws {
+            try await backend.client.send(PlexRequest(.put, "/:/progress", query: [
+                URLQueryItem(name: "key", value: id), URLQueryItem(name: "identifier", value: PlexUserStateEncoding.identifier),
+                URLQueryItem(name: "time", value: String(ms)), URLQueryItem(name: "state", value: "stopped"),
+            ]))
+        }
+        try await progress(movie, ms: 65_000)
+        try await progress(watched, ms: 70_000)
+        #expect(try await userState(backend, movie).offset == 65_000)
+        #expect(try await userState(backend, watched).offset == 70_000)
+
+        try await backend.items.clearPlaybackPosition(userID: Self.ownerAccountID, itemID: movie)
+        try await backend.items.clearPlaybackPosition(userID: Self.ownerAccountID, itemID: watched)
+        #expect(try await userState(backend, movie).offset == nil)
+        let episode = try await userState(backend, watched)
+        #expect(episode.offset == nil)
+        #expect((episode.count ?? 0) > 0)
+
+        try await progress(movie, ms: 65_000)
+    }
 }

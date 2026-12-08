@@ -253,11 +253,13 @@ struct CollectionDetailView: View {
             }
         )
 
-        GlassActionButton(
-            title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
-            systemImage: vm.isFavorite ? "heart.fill" : "heart",
-            action: { Task { await vm.toggleFavorite() } }
-        )
+        if dependencies.capabilities(for: vm.item).favorites {
+            GlassActionButton(
+                title: vm.isFavorite ? "detail.unfavorite" : "detail.favorite",
+                systemImage: vm.isFavorite ? "heart.fill" : "heart",
+                action: { Task { await vm.toggleFavorite() } }
+            )
+        }
     }
 
     // MARK: - Collection Items

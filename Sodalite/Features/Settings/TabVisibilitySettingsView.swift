@@ -37,8 +37,8 @@ struct TabVisibilitySettingsView: View {
     /// written, so a commit after a profile switch would hand these drafts to the next profile.
     @State private var draftProfile: ProfileKey?
 
-    #if os(tvOS) || os(iOS)
     @Environment(\.appState) private var appState
+    #if os(tvOS) || os(iOS)
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
     /// The profile's browsable libraries in its My Media order, nil until they arrive.
@@ -122,6 +122,12 @@ struct TabVisibilitySettingsView: View {
 
     // MARK: - Model
 
+    /// The Favorites tab is not offered while no server keeps favorites (Plex).
+    private var offersFavorites: Bool {
+        guard let userID = appState.activeUser?.id else { return true }
+        return dependencies.homeSources(activeUserID: userID).offersFavorites
+    }
+
     private var editedTabs: Set<AppTab> { draft ?? appearance.hiddenTabs }
 
     private var editedEnabled: Set<AppTab> { draftEnabled ?? appearance.enabledTabs }
@@ -131,7 +137,7 @@ struct TabVisibilitySettingsView: View {
     /// The shown tabs in bar order, then the hidden ones. Shown pins come first in the default
     /// arrangement, as they do in the bar, so both arrange the same list the same way.
     private var arrangedTabs: (shown: [ShellTab], hidden: [ShellTab]) {
-        let apps = AppTab.hideableCases
+        let apps = AppTab.hideableCases.filter { $0 != .favorites || offersFavorites }
         let pins = libraryCandidates.map(ShellTab.library)
         let shown = pins.filter(isShown) + apps.map(ShellTab.app).filter(isShown)
         let hidden = apps.map(ShellTab.app).filter { !isShown($0) } + pins.filter { !isShown($0) }
