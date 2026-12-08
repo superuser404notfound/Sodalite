@@ -115,11 +115,12 @@ struct AppearanceSurfaceStructureTests {
     @Test("backdrop-less Auth pushes clear their destination hosts")
     func authDestinationHosts() throws {
         let expectedCounts = [
-            // Login, manual entry and the Plex sign-in.
-            "Sodalite/Features/Auth/ServerDiscoveryView.swift": 3,
+            // A found server (user picker or Plex sign-in), manual entry and the plain Plex sign-in.
+            "Sodalite/Features/Auth/ServerDiscoveryView.swift": 4,
             "Sodalite/Features/Auth/LaunchProfilePickerView.swift": 1,
             // One shared destination modifier, used by all three platform variants (audit ASD-R202).
-            "Sodalite/Features/Auth/ServerAddressEntryView.swift": 1,
+            // It leads to the user picker or, for a Plex answer, the Plex sign-in.
+            "Sodalite/Features/Auth/ServerAddressEntryView.swift": 2,
             "Sodalite/Features/Auth/UserPickerView.swift": 1
         ]
 

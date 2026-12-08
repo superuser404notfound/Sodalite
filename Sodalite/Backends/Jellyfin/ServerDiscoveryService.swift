@@ -43,24 +43,29 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
         self.httpClient = httpClient
     }
 
-    /// Silo first, then Jellyfin, for every candidate address.
+    /// Silo and Plex first, then Jellyfin, for every candidate address.
     ///
-    /// Both races start together, so a Jellyfin host pays nothing for the Silo question. A Silo
-    /// that answers wins even where Jellyfin answered too, because a Silo host also runs a Jellyfin
-    /// compat listener (8096 next to the native 8080, measured on the local server) that would
-    /// otherwise turn it into a Jellyfin record. Once Jellyfin has its answer, the Silo race gets
-    /// `priorityGrace` more and no longer: a Silo port nobody listens on behind a router that drops
-    /// the SYN must not hold a Jellyfin sign-in for the ten second candidate cap.
+    /// All three races start together, so a Jellyfin host pays nothing for the other questions. A
+    /// Silo that answers wins even where Jellyfin answered too, because a Silo host also runs a
+    /// Jellyfin compat listener (8096 next to the native 8080, measured on the local server) that
+    /// would otherwise turn it into a Jellyfin record. A Plex that answers `/identity` beats
+    /// Jellyfin the same way (a box can run both, and the user typed the Plex port or a proxy in
+    /// front of it). Once Jellyfin has its answer, the other races get `priorityGrace` more and no
+    /// longer: a port nobody listens on behind a router that drops the SYN must not hold a
+    /// Jellyfin sign-in for the ten second candidate cap.
     func discoverServer(input: String) async -> ServerDiscoveryResult {
         enum Leg: Sendable {
             case silo(Result<DiscoveredSilo, APIError>)
+            case plex(Result<DiscoveredPlex, APIError>)
             case jellyfin(ServerDiscoveryResult)
             case graceExpired
         }
         return await withTaskGroup(of: Leg.self) { group in
             group.addTask { .silo(await self.discoverSilo(input: input)) }
+            group.addTask { .plex(await self.discoverPlex(input: input)) }
             group.addTask { .jellyfin(await self.discoverJellyfin(input: input)) }
             var silo: Result<DiscoveredSilo, APIError>?
+            var plex: Result<DiscoveredPlex, APIError>?
             var jellyfin: ServerDiscoveryResult?
             var graceRunning = false
             while let leg = await group.next() {
@@ -70,9 +75,14 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
                     return Self.result(for: found)
                 case .silo(let failure):
                     silo = failure
+                case .plex(.success(let found)):
+                    group.cancelAll()
+                    return Self.result(for: found)
+                case .plex(let failure):
+                    plex = failure
                 case .jellyfin(let result):
                     jellyfin = result
-                    if case .success = result, !graceRunning, silo == nil {
+                    if case .success = result, !graceRunning, silo == nil || plex == nil {
                         graceRunning = true
                         group.addTask {
                             try? await Task.sleep(for: DiscoveryProbeRace.priorityGrace)
@@ -85,12 +95,12 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
                         return jellyfin
                     }
                 }
-                if let jellyfin, silo != nil {
+                if let jellyfin, silo != nil, plex != nil {
                     group.cancelAll()
-                    return Self.combined(jellyfin: jellyfin, silo: silo)
+                    return Self.combined(jellyfin: jellyfin, others: [silo?.failure, plex?.failure])
                 }
             }
-            return Self.combined(jellyfin: jellyfin ?? .failure(.serverUnreachable), silo: silo)
+            return Self.combined(jellyfin: jellyfin ?? .failure(.serverUnreachable), others: [silo?.failure, plex?.failure])
         }
     }
 
@@ -107,8 +117,10 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             case .failure(let error): return .failure(error)
             }
         case .plex:
-            // A Plex server is found through plex.tv, never by an address typed in.
-            return .failure(.serverUnreachable)
+            switch await discoverPlex(input: input) {
+            case .success(let found): return Self.result(for: found)
+            case .failure(let error): return .failure(error)
+            }
         }
     }
 
@@ -121,20 +133,55 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
         ))
     }
 
-    /// Jellyfin's verdict, unless only the Silo race met something the user can answer: a refused
+    private static func result(for found: DiscoveredPlex) -> ServerDiscoveryResult {
+        // `/identity` carries no name; the sign-in lists the server under its own name.
+        .success(url: found.baseURL, serverInfo: ServerDiscoveryInfo(
+            id: found.machineIdentifier,
+            serverName: "Plex",
+            version: found.version,
+            backend: .plex
+        ))
+    }
+
+    /// Jellyfin's verdict, unless only another race met something the user can answer: a refused
     /// certificate or a denied Local Network permission. Jellyfin's errors read as before otherwise.
     private static func combined(
-        jellyfin: ServerDiscoveryResult, silo: Result<DiscoveredSilo, APIError>?
+        jellyfin: ServerDiscoveryResult, others: [APIError?]
     ) -> ServerDiscoveryResult {
-        guard case .failure(let jellyfinError) = jellyfin, case .failure(let siloError)? = silo else { return jellyfin }
-        switch (jellyfinError, siloError) {
-        case (.localNetworkDenied, _), (.certificateUntrusted, _):
+        guard case .failure(let jellyfinError) = jellyfin else { return jellyfin }
+        switch jellyfinError {
+        case .localNetworkDenied, .certificateUntrusted:
             return jellyfin
-        case (_, .localNetworkDenied), (_, .certificateUntrusted):
-            return .failure(siloError)
         default:
+            for case let error? in others {
+                switch error {
+                case .localNetworkDenied, .certificateUntrusted: return .failure(error)
+                default: continue
+                }
+            }
             return jellyfin
         }
+    }
+
+    private func discoverPlex(input: String) async -> Result<DiscoveredPlex, APIError> {
+        let candidates = DiscoveryCandidates.build(from: input, ports: .plex)
+        let started = ContinuousClock.now
+        let verdicts = await DiscoveryProbeRace.run(candidates: candidates) { [httpClient] url in
+            await DiscoveryProbeRace.attempt(
+                label: "plex",
+                url: url,
+                describe: { (found: DiscoveredPlex) in "\(found.machineIdentifier.prefix(8)) \(found.version) (plex)" }
+            ) {
+                try await PlexProbe.probe(url, httpClient: httpClient)
+            }
+        }
+        for verdict in verdicts {
+            guard case .success(let found) = verdict else { continue }
+            LogTap.shared.note("[discovery] plex resolved \(found.baseURL.absoluteString) in \(DiscoveryProbeRace.elapsedText(since: started))")
+            return .success(found)
+        }
+        DiscoveryProbeRace.logUnanswered(label: "plex", candidates: candidates, verdicts: verdicts, since: started)
+        return .failure(DiscoveryProbeRace.aggregateError(verdicts))
     }
 
     private func discoverSilo(input: String) async -> Result<DiscoveredSilo, APIError> {
@@ -218,5 +265,12 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
     /// The same text on Silo's ports: a bare host is tried on 8080 beside Jellyfin's 8096.
     func siloCandidateURLs(from input: String) -> [URL] {
         DiscoveryCandidates.build(from: input, ports: .silo)
+    }
+}
+
+private extension Result {
+    var failure: Failure? {
+        if case .failure(let error) = self { return error }
+        return nil
     }
 }

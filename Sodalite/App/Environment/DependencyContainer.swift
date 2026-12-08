@@ -282,7 +282,7 @@ final class DependencyContainer {
         // timing that says which phase ate a capped probe belongs on discovery only (Sodalite#82).
         let discoveryClient: HTTPClientProtocol = discoveryHTTPClient ?? HTTPClient.discovery()
         self.serverDiscoveryService = ServerDiscoveryService(httpClient: discoveryClient)
-        self.serverDiscovery = MergedServerDiscovery([JellyfinServerDiscovery(), SiloDiscovery()])
+        self.serverDiscovery = MergedServerDiscovery([JellyfinServerDiscovery(), SiloDiscovery(), PlexDiscovery()])
         let sessionRegistry = ServerSessionRegistry(activeBackend: liveBackend, httpClient: httpClient)
         sessionRegistry.verifiesServerIdentity = verifiesServerIdentity
         self.sessionRegistry = sessionRegistry
