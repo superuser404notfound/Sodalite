@@ -654,21 +654,29 @@ extension DependencyContainer {
 
     /// TopShelf reads absolute image URLs from the mirror; keep it on the live route.
     func rewriteSessionMirror(server: JellyfinServer, resolvedURL: URL) {
+        guard let payload = sessionMirrorPayload(server: server, resolvedURL: resolvedURL) else { return }
+        SharedSessionMirror.write(payload)
+    }
+
+    /// What the slot holds for this server's session. Each server gets its own access token only:
+    /// on Plex that is the server token, never the plex.tv token of the account or a Home user.
+    func sessionMirrorPayload(server: JellyfinServer, resolvedURL: URL) -> Data? {
         guard
             let token = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id)),
             let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
-        else { return }
+        else { return nil }
         // Silo: the profile's PIN proof and the install id the session was signed in with. The
         // refresh token stays in the app; the extension shows its cache once the token runs out.
+        // Plex: the install id too, so the server lists the shelf as this device.
         let isSilo = server.backend == .silo
-        SharedSessionMirror.write(
+        return SharedSessionMirror.encodedPayload(
             serverURL: resolvedURL,
             userID: userID,
             accessToken: token,
             isEmby: server.kind == .emby,
             backend: server.backend,
             profileToken: isSilo ? accountCredentials(for: server, userID: userID)?.profileToken : nil,
-            deviceID: isSilo ? JellyfinClient.getOrCreateDeviceID() : nil
+            deviceID: isSilo || server.backend == .plex ? JellyfinClient.getOrCreateDeviceID() : nil
         )
     }
 }

@@ -135,7 +135,8 @@ final class ServerSessionRegistry {
                                             userID: session.userID, accessToken: token,
                                             isEmby: server.kind == .emby ? true : nil,
                                             backend: server.backend == .jellyfin ? nil : server.backend.rawValue,
-                                            deviceID: server.backend == .silo ? JellyfinClient.getOrCreateDeviceID() : nil)
+                                            deviceID: server.backend == .silo || server.backend == .plex
+                                                ? JellyfinClient.getOrCreateDeviceID() : nil)
         }
         return ShelfParticipants(activeUserID: active.userID, secondaries: members)
     }

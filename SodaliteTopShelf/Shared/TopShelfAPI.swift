@@ -9,19 +9,12 @@ nonisolated protocol ShelfAPI: Sendable {
     func latest() async throws -> [TopShelfItem]
 }
 
-/// Plex shows no shelf rows until its own client lands.
-nonisolated struct EmptyShelfAPI: ShelfAPI {
-    func resume() async throws -> [TopShelfItem] { [] }
-    func nextUp() async throws -> [TopShelfItem] { [] }
-    func latest() async throws -> [TopShelfItem] { [] }
-}
-
 nonisolated enum ShelfAPIs {
     static func make(for session: SharedSession, limit: Int = TopShelfFeed.rowLimit) -> any ShelfAPI {
         switch session.backend {
         case .silo: SiloShelfAPI(session: session, limit: limit)
         case .jellyfin: JellyfinShelfAPI(session: session, limit: limit)
-        case .plex: EmptyShelfAPI()
+        case .plex: PlexShelfAPI(session: session, limit: limit)
         }
     }
 

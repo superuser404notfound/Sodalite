@@ -19,7 +19,8 @@ nonisolated struct SharedSession: Sendable {
     /// comes here: the extension shows its cache when the access token has run out, and the app
     /// rewrites the slot after every refresh.
     var profileToken: String? = nil
-    /// The app's install id, which Silo keys its login session and device list on. Silo only.
+    /// The app's install id, which Silo keys its login session and device list on, and which a Plex
+    /// server lists the shelf's requests under. Silo and Plex only.
     var deviceID: String? = nil
 
     /// JSON the main app writes into each tvOSSession_<id> slot; kept in sync with SharedSessionMirror.Payload.
@@ -73,7 +74,7 @@ nonisolated struct ShelfParticipants: Codable, Equatable, Sendable {
         var isEmby: Bool? = nil
         /// `BackendKind.rawValue`, absent for Jellyfin, see `SharedSessionMirror.Payload.backend`.
         var backend: String? = nil
-        /// Silo only, see `SharedSession.deviceID`. No profile token: a Silo PIN profile never
+        /// Silo and Plex only, see `SharedSession.deviceID`. No profile token: a Silo PIN profile never
         /// takes part in Combine.
         var deviceID: String? = nil
     }

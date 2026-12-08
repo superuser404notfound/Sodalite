@@ -253,7 +253,8 @@ enum ResumeBarArtwork {
         var request = URLRequest(url: url)
         request.timeoutInterval = requestTimeout
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let session = PlexShelfLink.carriesToken(url) ? PlexShelfLink.uncachedSession : URLSession.shared
+            let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
                 return nil
             }
