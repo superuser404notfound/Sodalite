@@ -130,6 +130,8 @@ final class DownloadManager {
     @ObservationIgnored private var packageFailures: [String: Int] = [:]
     /// Managed files that met a 401 and were restarted once with a refreshed token.
     @ObservationIgnored private var unauthorizedRestarts: Set<String> = []
+    /// Managed files the server answered "not ready" for, counted per item.
+    @ObservationIgnored private var notReadyRounds: [String: Int] = [:]
     static let packageAttempts = 10
     /// A finished managed download is compared with the server's registry at most this often.
     static let recheckInterval: TimeInterval = 24 * 60 * 60
@@ -447,6 +449,12 @@ final class DownloadManager {
                 try? FileManager.default.removeItem(at: resumeURL(tag))
                 await prepareAgain(tag)
                 pumpQueue()
+            } else if let manifest = managedManifest,
+                      let managed = backend(for: manifest) as? any ManagedDownloadBackend,
+                      managed.fileNotReadyStatuses.contains(status) {
+                if let movedTo { try? FileManager.default.removeItem(at: movedTo) }
+                removeResumeData(tag)
+                fileNotReady(tag)
             } else if let failure = DownloadPlanner.failure(forStatus: status) {
                 if let movedTo { try? FileManager.default.removeItem(at: movedTo) }
                 unauthorizedRestarts.remove(tag.itemID)
@@ -512,6 +520,7 @@ final class DownloadManager {
         let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
         removeResumeData(tag)
         unauthorizedRestarts.remove(tag.itemID)
+        notReadyRounds[tag.itemID] = nil
         try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
             $0.mediaFileName = file.lastPathComponent
             $0.receivedBytes = size ?? 0
@@ -738,6 +747,26 @@ final class DownloadManager {
             $0.transition(to: .preparing)
         }
         pollPreparation(tag.itemID, profile: ProfileKey(serverID: tag.serverID, userID: tag.userID))
+    }
+
+    /// The server answered the file with "not ready yet" (Plex's 503). The item waits for its entry
+    /// again like a preparation; one whose entry keeps saying ready while the file never comes fails
+    /// after `packageAttempts` rounds instead of asking forever.
+    private func fileNotReady(_ tag: DownloadTaskTag) {
+        let profile = ProfileKey(serverID: tag.serverID, userID: tag.userID)
+        let rounds = (notReadyRounds[tag.itemID] ?? 0) + 1
+        notReadyRounds[tag.itemID] = rounds
+        guard rounds < Self.packageAttempts else {
+            notReadyRounds[tag.itemID] = nil
+            failManaged(tag.itemID, profile: profile, failure: .server)
+            return
+        }
+        let date = now()
+        try? store.updateManifest(serverID: tag.serverID, userID: tag.userID, itemID: tag.itemID) {
+            $0.serverDownload?.preparingSince = date
+            $0.transition(to: .preparing)
+        }
+        if isActive(tag) { pollPreparation(tag.itemID, profile: profile) }
     }
 
     /// An administrator revoked the entry (`downloads-api.md` 9.3). With `revoked_removes_local` the

@@ -27,14 +27,45 @@ nonisolated enum PlexTranscode {
         let video = videoCodecs.filter(capabilities.videoCodecs.contains)
         let audio = audioCodecs.filter(capabilities.audioCodecs.contains)
         var clauses = ["add-settings(DirectPlayStreamSelection=true)"]
-        if let cap = bitrateCapKbps {
-            clauses.append("add-limitation(scope=videoCodec&scopeName=*&type=upperBound&name=video.bitrate&value=\(cap)&replace=true)")
-        }
-        clauses.append("add-transcode-target(type=videoProfile&context=streaming&protocol=hls&container=mp4"
-                       + "&videoCodec=\((video.isEmpty ? ["h264"] : video).joined(separator: ","))"
-                       + "&audioCodec=\((audio.isEmpty ? ["aac"] : audio).joined(separator: ",")))")
+        if let cap = bitrateCapKbps { clauses.append(bitrateLimitation(cap)) }
+        clauses.append(videoTarget(context: "streaming", protocol: "hls", container: "mp4",
+                                   video: video.isEmpty ? ["h264"] : video, audio: audio.isEmpty ? ["aac"] : audio))
         clauses.append("add-transcode-target(type=subtitleProfile&context=streaming&protocol=hls&container=webvtt&subtitleCodec=webvtt)")
         return clauses.joined(separator: "+")
+    }
+
+    /// The profile a download queue item is decided with. Without one the item ends in
+    /// `decisionError` (measured). Original: a direct-play profile over http with everything the
+    /// engine opens, so the server hands out the file as it is. A rung: a static transcode into an
+    /// H.264 and AAC MP4 under the rung's ceiling, which the server writes before it serves it.
+    static func downloadProfileExtra(from capabilities: PlaybackCapabilities, bitrateCapKbps: Int?) -> String {
+        guard let cap = bitrateCapKbps else {
+            return "add-direct-play-profile(type=videoProfile&protocol=http"
+                + "&container=\(profileList(capabilities.videoContainers))"
+                + "&videoCodec=\(profileList(capabilities.videoCodecs))"
+                + "&audioCodec=\(profileList(capabilities.audioCodecs)))"
+        }
+        return [videoTarget(context: "static", protocol: "http", container: "mp4", video: ["h264"], audio: ["aac"]),
+                bitrateLimitation(cap)].joined(separator: "+")
+    }
+
+    private static func videoTarget(context: String, protocol proto: String, container: String,
+                                    video: [String], audio: [String]) -> String {
+        "add-transcode-target(type=videoProfile&context=\(context)&protocol=\(proto)&container=\(container)"
+            + "&videoCodec=\(video.joined(separator: ","))&audioCodec=\(audio.joined(separator: ",")))"
+    }
+
+    private static func bitrateLimitation(_ kbps: Int) -> String {
+        "add-limitation(scope=videoCodec&scopeName=*&type=upperBound&name=video.bitrate&value=\(kbps)&replace=true)"
+    }
+
+    /// Plex's names are plain words; a spelling with other characters (`dts-hd`) has a plain twin in
+    /// the engine's list and is left out rather than risk the profile parser.
+    private static func profileList(_ names: [String]) -> String {
+        var seen: Set<String> = []
+        return names.map { $0.lowercased() }
+            .filter { name in name.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" } && seen.insert(name).inserted }
+            .joined(separator: ",")
     }
 
     /// The parameters the decision and the start share. `offset` is seconds; the playlist always

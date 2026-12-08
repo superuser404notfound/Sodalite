@@ -1,0 +1,69 @@
+{
+ "MediaContainer": {
+  "size": 3,
+  "DownloadQueueItem": [
+   {
+    "id": 2,
+    "queueId": 1,
+    "key": "/library/metadata/2",
+    "status": "available",
+    "DecisionResult": {
+     "generalDecisionCode": 1000,
+     "generalDecisionText": "Direct play OK.",
+     "directPlayDecisionCode": 1000,
+     "directPlayDecisionText": "Direct play OK."
+    }
+   },
+   {
+    "id": 3,
+    "queueId": 1,
+    "key": "/library/metadata/2",
+    "status": "available",
+    "DecisionResult": {
+     "generalDecisionCode": 1001,
+     "generalDecisionText": "Direct play not available; Conversion OK.",
+     "directPlayDecisionCode": 3000,
+     "directPlayDecisionText": "App cannot direct play this item. Direct play is disabled.",
+     "transcodeDecisionCode": 1001,
+     "transcodeDecisionText": "Direct play not available; Conversion OK."
+    }
+   },
+   {
+    "id": 4,
+    "queueId": 1,
+    "key": "/library/metadata/1",
+    "status": "processing",
+    "DecisionResult": {
+     "generalDecisionCode": 1001,
+     "generalDecisionText": "Direct play not available; Conversion OK.",
+     "directPlayDecisionCode": 3000,
+     "directPlayDecisionText": "App cannot direct play this item. Direct play is disabled.",
+     "transcodeDecisionCode": 1001,
+     "transcodeDecisionText": "Direct play not available; Conversion OK."
+    },
+    "TranscodeSession": {
+     "key": "/transcode/sessions/bdf6760e-4a4a-4fa4-9cc4-cfc02063f0bf",
+     "throttled": false,
+     "complete": false,
+     "progress": 0.0,
+     "size": 0,
+     "speed": 0.0,
+     "error": false,
+     "context": "static",
+     "sourceVideoCodec": "h264",
+     "sourceAudioCodec": "aac",
+     "videoDecision": "transcode",
+     "audioDecision": "copy",
+     "protocol": "http",
+     "container": "mp4",
+     "videoCodec": "h264",
+     "audioCodec": "aac",
+     "audioChannels": 2,
+     "transcodeHwRequested": false,
+     "transcodeHwFullPipeline": false,
+     "offlineTranscode": false
+    }
+   }
+  ]
+ }
+}

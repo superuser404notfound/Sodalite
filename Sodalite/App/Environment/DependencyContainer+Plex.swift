@@ -317,6 +317,12 @@ extension DependencyContainer {
             return UserProfile(id: entry.id, name: entry.name, serverID: serverID, hasPassword: nil,
                                avatar: entry.avatar, permissions: nil)
         }
+        client.rememberedToken = { [weak self] userID in
+            guard let self,
+                  let token = self.listRememberedUsers(serverID: serverID).first(where: { $0.id == userID })?.token,
+                  !token.isEmpty else { return nil }
+            return token
+        }
         client.onServerTokenRejected = { [weak self, weak client] rejected in
             guard let self, let client else { return .superseded }
             return await self.plexServerTokenRejected(rejected, by: client, serverID: serverID)

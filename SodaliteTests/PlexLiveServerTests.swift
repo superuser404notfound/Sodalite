@@ -459,6 +459,59 @@ struct PlexLiveServerTests {
         #expect(http.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
         #expect(data.prefix(2) == Data([0xFF, 0xD8]))
     }
+
+    /// The owner queues the original, the server says available, the file answers a range, and the
+    /// queue item goes again: nothing stays behind on the server.
+    @Test func liveOriginalDownloadServesTheFile() async throws {
+        let plex = ownerBackend()
+        let downloads = PlexDownloadBackend(plex: plex, userID: Self.ownerAccountID)
+        #expect(await downloads.downloadAvailability() == .offered)
+        let movie = try await plex.items.getItemDetail(userID: Self.ownerAccountID, itemID: "2")
+        let version = try #require(movie.versions?.first)
+        let entry = try await downloads.register(item: movie, quality: .original, versionID: version.id)
+        do {
+            var status = entry.status
+            for _ in 0..<60 where status != .ready {
+                try await Task.sleep(for: .milliseconds(500))
+                status = try #require(try await downloads.entry(id: entry.id)).status
+            }
+            #expect(status == .ready)
+            let package = try await downloads.package(id: entry.id, base: version)
+            #expect(package.source.container == "mkv")
+            #expect(package.fileSize == version.size)
+
+            var request = try #require(await downloads.freshFileRequest(id: entry.id))
+            #expect(request.url?.query == nil)
+            request.setValue("bytes=0-99", forHTTPHeaderField: "Range")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            #expect((response as? HTTPURLResponse)?.statusCode == 206)
+            #expect(data.count == 100)
+        } catch {
+            await downloads.unregister(id: entry.id)
+            throw error
+        }
+        await downloads.report(.finished, ref: ServerDownloadRef(id: entry.id, revision: 1), at: .now)
+        #expect(try await downloads.entry(id: entry.id) == nil)
+        #expect(try await downloads.entries().allSatisfy { $0.id != entry.id })
+    }
+
+    /// The friend's share has downloads off: the root says so, and the queue refuses.
+    @Test func liveFriendMayNotDownload() async throws {
+        let friendToken = try #require(config.friendToken)
+        let account = PlexAccountClient(deviceID: "sodalite-live-" + UUID().uuidString, keyStore: PlexTestKeyStore())
+        let shared = try #require(try await account.servers(token: friendToken).first { $0.clientIdentifier == Self.serverID })
+        let client = PlexClient(deviceID: "sodalite-live-" + UUID().uuidString)
+        client.baseURL = PlexLiveServer.url
+        client.accessToken = try #require(shared.accessToken)
+        let plex = PlexBackend(client: client, serverID: Self.serverID)
+        let downloads = PlexDownloadBackend(plex: plex, userID: "friend")
+        #expect(await downloads.downloadAvailability() == .notAllowed)
+        #expect(plex.downloadAvailability == .notAllowed)
+        await #expect(throws: DownloadEnqueueError.notAllowed) {
+            _ = try await downloads.register(item: MediaItem(id: "2", name: "Test Movie Two", kind: .movie),
+                                             quality: .original, versionID: nil)
+        }
+    }
 }
 
 /// The real HTTP client, keeping the last answer of the transcoder's decision so a live test can

@@ -84,7 +84,7 @@ enum ServerDownloadTransfer: Sendable {
 }
 
 /// A backend whose server registers and prepares downloads itself. Production is
-/// `SiloDownloadBackend`.
+/// `SiloDownloadBackend` and `PlexDownloadBackend`.
 @MainActor
 protocol ManagedDownloadBackend: DownloadBackend {
     /// Asks the server afresh whether this account may download now.
@@ -94,6 +94,9 @@ protocol ManagedDownloadBackend: DownloadBackend {
     func register(item: MediaItem, quality: StreamingQuality, versionID: String?) async throws -> ServerDownloadEntry
     /// Every entry of this device and profile in the registry.
     func entries() async throws -> [ServerDownloadEntry]
+    /// One entry as the registry holds it now; nil when the registry no longer has it. The default
+    /// reads `entries()`; a server that answers one item on its own route asks only that.
+    func entry(id: String) async throws -> ServerDownloadEntry?
     /// The server cleaned up a prepared file the device still needs.
     func prepareAgain(id: String) async throws -> ServerDownloadEntry
     func package(id: String, base: MediaVersion) async throws -> ServerDownloadPackage
@@ -105,13 +108,16 @@ protocol ManagedDownloadBackend: DownloadBackend {
     func freshFileRequest(id: String) async -> URLRequest?
     /// A revoked entry asks the device to delete its copy (`revoked_removes_local`).
     var revokedRemovesLocal: Bool { get }
+    /// File statuses that mean "not ready yet, ask the entry again" instead of a failure.
+    var fileNotReadyStatuses: Set<Int> { get }
     func report(_ transfer: ServerDownloadTransfer, ref: ServerDownloadRef, at date: Date) async
     func unregister(id: String) async
 }
 
 extension ManagedDownloadBackend {
-    /// The entry as the registry holds it now; nil when the registry no longer has it.
     func entry(id: String) async throws -> ServerDownloadEntry? {
         try await entries().first { $0.id == id }
     }
+
+    var fileNotReadyStatuses: Set<Int> { [] }
 }

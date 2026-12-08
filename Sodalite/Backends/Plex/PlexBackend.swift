@@ -12,10 +12,12 @@ final class PlexBackend: MediaBackend {
     let playbackService: PlexPlaybackService
     var playback: MediaPlaybackBackend { playbackService }
     let auth: AuthBackend
+    let downloadAccess: PlexDownloadAccess
 
     init(client: PlexClient, serverID: String) {
         self.client = client
         self.serverID = serverID
+        self.downloadAccess = PlexDownloadAccess(client: client)
         self.auth = PlexSessionAuth(client: client)
         let catalog = PlexCatalog(client: client, serverID: serverID)
         self.library = PlexLibraryService(catalog: catalog)
@@ -31,6 +33,9 @@ final class PlexBackend: MediaBackend {
     var music: MusicBackend? { nil }
     var themeSongs: ThemeSongBackend? { nil }
     var baseURL: URL? { client.baseURL }
+    /// `allowSync` of the profile's last root read; a share without downloads shows the action and
+    /// answers with the same text as Jellyfin's 403.
+    var downloadAvailability: DownloadAvailability { downloadAccess.availability }
 
     /// The token rides in each image URL's query instead (`PlexArtworkResolver`).
     func imageAuthorization() -> ImageAuthorization? { nil }

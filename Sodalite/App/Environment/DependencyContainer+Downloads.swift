@@ -6,22 +6,46 @@ extension DependencyContainer {
     func makeDownloadManager() -> DownloadManager {
         let relay = DownloadEventRelay()
         let delegate = DownloadSessionDelegate(paths: downloadStore.paths, relay: relay)
-        // By the server's backend, asked at every use: the active server can change kind. Silo
-        // registers and prepares downloads itself, Jellyfin hands out the file or a transcode.
+        // By the server's backend, asked at every use: the active server can change kind. Silo and
+        // Plex register and prepare downloads themselves, Jellyfin hands out the file or a transcode.
         let jellyfin = JellyfinDownloadBackend(container: self)
         let silo = SiloDownloadBackend(container: self)
+        let plex = PlexDownloadBackend(container: self)
         let manager = DownloadManager(store: downloadStore,
-                                      activeBackend: { [weak self] in self?.liveBackend is SiloBackend ? silo as any DownloadBackend : jellyfin },
+                                      activeBackend: { [weak self] () -> any DownloadBackend in
+                                          switch Self.downloadBackendKind(of: self?.liveBackend) {
+                                          case .silo: return silo
+                                          case .plex: return plex
+                                          case .direct: return jellyfin
+                                          }
+                                      },
                                       transport: BackgroundDownloadTransport(delegate: delegate),
                                       secondaryBackend: { [weak self] serverID in
                                           guard let self, let session = sessionRegistry.secondary(serverID: serverID) else { return nil }
-                                          if session.backend is SiloBackend { return SiloDownloadBackend(container: self, serverID: serverID) }
-                                          return JellyfinDownloadBackend(container: self, serverID: serverID)
+                                          switch Self.downloadBackendKind(of: session.backend) {
+                                          case .silo: return SiloDownloadBackend(container: self, serverID: serverID)
+                                          case .plex: return PlexDownloadBackend(container: self, serverID: serverID)
+                                          case .direct: return JellyfinDownloadBackend(container: self, serverID: serverID)
+                                          }
                                       })
         relay.attach { [weak manager] event in
             Task { @MainActor in await manager?.handle(event: event) }
         }
         return manager
+    }
+
+    enum DownloadBackendKind: Equatable {
+        /// Jellyfin and Emby: the file or a transcode, fetched directly.
+        case direct
+        case silo
+        case plex
+    }
+
+    /// Which download backend serves a server of this backend.
+    static func downloadBackendKind(of backend: (any MediaBackend)?) -> DownloadBackendKind {
+        if backend is SiloBackend { return .silo }
+        if backend is PlexBackend { return .plex }
+        return .direct
     }
 
     /// Starts the system's progress activity for the downloads now running, where the system has
@@ -50,6 +74,7 @@ extension DependencyContainer {
         if let downloadManager { Task { await downloadManager.reattach() } }
         // Silo says per profile whether downloads are offered; the detail pages read the answer.
         if let silo = liveBackend as? SiloBackend { Task { await silo.downloadAccess.refresh() } }
+        if let plex = liveBackend as? PlexBackend { Task { await plex.downloadAccess.refresh() } }
         // The reachability verdict of a cold launch lands during session restore, before the store
         // knows its profile, so the sync it triggered found nothing. This is the one that counts.
         if appState?.serverReachability == .reachable { runDownloadSync() }
@@ -81,16 +106,22 @@ extension DependencyContainer {
     }
 
     /// Where a server's offline progress goes. Silo's is bound to the download's profile, and only
-    /// while the client is on it, since a PIN profile's token is the client's.
+    /// while the client is on it, since a PIN profile's token is the client's. Plex's goes out under
+    /// the server token that profile holds here, whichever profile the client is on.
     static func progressService(of backend: any MediaBackend, userID: String) -> (any UserItemDataServing)? {
         if let silo = backend as? SiloBackend {
             guard silo.client.profileID == userID else { return nil }
             return SiloOfflineProgress(client: silo.client, profile: SiloProfileBinding(id: userID, token: silo.client.profileToken))
         }
+        if let plex = backend as? PlexBackend {
+            guard let token = plex.client.rememberedToken?(userID) else { return nil }
+            return PlexOfflineProgress(client: plex.client, profileToken: token)
+        }
         return backend.items as? UserItemDataServing
     }
 
-    /// Whether a title of this server may offer a download (Silo with downloads off does not).
+    /// Whether a title of this server may offer a download (Silo with downloads off does not, a Plex
+    /// share without downloads offers it and refuses).
     func downloadAvailability(serverID: String?) -> DownloadAvailability {
         if let serverID, serverID != activeServer?.id, let session = sessionRegistry.secondary(serverID: serverID) {
             return session.backend.downloadAvailability

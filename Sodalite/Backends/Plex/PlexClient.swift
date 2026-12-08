@@ -70,6 +70,9 @@ final class PlexClient: BackendConnection {
     var onServerTokenRejected: (@MainActor (_ token: String) async -> PlexTokenRefetch)?
     /// The remembered profile behind a user id, which `PlexSessionAuth.getCurrentUser` answers with.
     var rememberedProfile: (@MainActor (_ userID: String) -> UserProfile?)?
+    /// The server token a remembered profile holds now, for the work bound to one profile whichever
+    /// is active when it runs (offline progress, downloads). nil for a profile without one here.
+    var rememberedToken: (@MainActor (_ userID: String) -> String?)?
     /// Whether `newer` is a renewal of `older` (the same profile, one or more 401 refetches later),
     /// from the container's renewal ledger. nil counts nothing as a renewal.
     var isRenewal: (@MainActor (_ older: String, _ newer: String) -> Bool)?
@@ -188,6 +191,11 @@ final class PlexClient: BackendConnection {
     /// The answer's bytes as they came.
     func sendData(_ request: PlexRequest) async throws -> Data {
         try await perform(request)
+    }
+
+    /// The bytes, sent only under `profileToken` or its renewal (see `send(_:as:profileToken:)`).
+    func sendData(_ request: PlexRequest, profileToken: String) async throws -> Data {
+        try await perform(request, profileToken: profileToken)
     }
 
     /// A 401 gets the server token fetched again and the request sent once more with it. Only a
