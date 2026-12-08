@@ -142,8 +142,8 @@ struct PlexTranscodeTests {
 
         let route = try await rig.service.openRoute(for: source, options: options(start: .seconds(30)))
 
-        #expect(rig.stub.sent.map(\.route) == ["PUT \(Self.choicePath)", "GET \(Self.decisionPath)"],
-                "the stream choice and the decision; the engine fetches the playlist")
+        #expect(rig.stub.sent.map(\.route) == ["GET \(Self.decisionPath)"],
+                "nothing named, nothing stored (R22); the engine fetches the playlist")
         let decision = try #require(rig.stub.sent.last)
         #expect(decision.route == "GET \(Self.decisionPath)")
         let session = try #require(route.session?.rawValue)
@@ -214,7 +214,7 @@ struct PlexTranscodeTests {
         // Original stays a direct play and asks nothing.
         let direct = try await rig.service.openRoute(for: source, options: options())
         #expect(direct.method == .directPlay)
-        #expect(rig.stub.sent.count == 2)
+        #expect(rig.stub.sent.count == 1)
     }
 
     // MARK: Review focus
@@ -251,7 +251,7 @@ struct PlexTranscodeTests {
         #expect(rig.stub.sent.isEmpty, "nothing goes to an address that has not proved itself")
         rig.gate.record(Self.lan, identity: .matches, epoch: rig.gate.epoch)
         let route = try await open.value
-        #expect(rig.stub.sent.map(\.path) == [Self.choicePath, Self.decisionPath])
+        #expect(rig.stub.sent.map(\.path) == [Self.decisionPath])
         #expect(rig.stub.sent.allSatisfy { $0.token == "server-token" })
         #expect(route.url.host() == "10.0.0.5")
 
@@ -339,7 +339,7 @@ struct PlexTranscodeTests {
         let rig = rig(capabilities: Self.noMKV)
         let route = try await rig.service.openRoute(for: try source(), options: options())
         try await rig.service.stopTranscode(try #require(route.session))
-        #expect(rig.stub.sent.map(\.path) == [Self.choicePath, Self.decisionPath, "/video/:/transcode/universal/stop"])
+        #expect(rig.stub.sent.map(\.path) == [Self.decisionPath, "/video/:/transcode/universal/stop"])
     }
 
     @Test func aFailedTranscoderStopIsNotFatal() async throws {
@@ -401,18 +401,20 @@ struct PlexTranscodeTests {
         #expect(value("allParts", in: choice.query) == "1")
         #expect(choice.token == "server-token")
 
-        // No subtitle picked: the stored one is cleared, and an audio nobody named is left as stored.
-        let plain = self.rig(capabilities: Self.noMKV)
-        _ = try await plain.service.openRoute(for: source, options: options())
-        let cleared = try #require(plain.stub.sent.first)
-        #expect(cleared.route == "PUT \(Self.choicePath)")
-        #expect(value("subtitleStreamID", in: cleared.query) == "0")
-        #expect(value("audioStreamID", in: cleared.query) == nil)
+        // R22: only what the viewer named goes out, never a cleared subtitle.
+        let audioOnly = self.rig(capabilities: Self.noMKV)
+        _ = try await audioOnly.service.openRoute(for: source, options: options(audio: 2))
+        let audio = try #require(audioOnly.stub.sent.first)
+        #expect(audio.route == "PUT \(Self.choicePath)")
+        #expect(value("audioStreamID", in: audio.query) == "3")
+        #expect(value("subtitleStreamID", in: audio.query) == nil)
 
-        // An index the part does not have as audio writes no audio.
-        let stray = self.rig(capabilities: Self.noMKV)
-        _ = try await stray.service.openRoute(for: source, options: options(audio: 3))
-        #expect(stray.stub.sent.first.flatMap { value("audioStreamID", in: $0.query) } == nil)
+        // Nothing named, or only an index the part has no audio for: no write at all.
+        for named in [options(), options(audio: 3)] {
+            let quiet = self.rig(capabilities: Self.noMKV)
+            _ = try await quiet.service.openRoute(for: source, options: named)
+            #expect(quiet.stub.sent.map(\.path) == [Self.decisionPath])
+        }
     }
 
     @Test func directPlayWritesNoStreamChoice() async throws {
@@ -424,42 +426,34 @@ struct PlexTranscodeTests {
         #expect(rig.stub.sent.isEmpty)
     }
 
-    @Test func bitmapSubtitleBurnsTextIsSidecar() async throws {
+    /// R21: every embedded subtitle is burned under a transcode, picture or text. An external one is
+    /// the app's own sidecar and asks the transcoder for nothing.
+    @Test func embeddedSubtitlesBurnExternalOnesAreSidecars() async throws {
         let source = try richSource()
-        func decision(subtitle: Int) async throws -> (PlexTVStub.Sent, PlaybackRoute) {
+        func open(subtitle: Int) async throws -> (choice: PlexTVStub.Sent?, decision: PlexTVStub.Sent, route: PlaybackRoute) {
             let rig = self.rig(capabilities: Self.noMKV)
             let route = try await rig.service.openRoute(for: source, options: options(subtitle: subtitle))
-            let choice = try #require(rig.stub.sent.first { $0.method == "PUT" })
             let decision = try #require(rig.stub.sent.last)
             #expect(decision.path == Self.decisionPath)
-            return (PlexTVStub.Sent(method: decision.method, path: decision.path,
-                                    query: decision.query + choice.query.map { URLQueryItem(name: "put." + $0.name, value: $0.value) },
-                                    token: decision.token), route)
+            return (rig.stub.sent.first { $0.method == "PUT" }, decision, route)
         }
 
-        let (pgs, pgsRoute) = try await decision(subtitle: 4)
-        #expect(value("subtitles", in: pgs.query) == "burn")
-        #expect(value("put.subtitleStreamID", in: pgs.query) == "5")
-        #expect(pgsRoute.subtitlesAsSidecars)
+        for (index, streamID) in [(4, "5"), (3, "4"), (5, "6")] {
+            let (choice, decision, route) = try await open(subtitle: index)
+            #expect(value("subtitles", in: decision.query) == "burn", "index \(index)")
+            #expect(choice.flatMap { value("subtitleStreamID", in: $0.query) } == streamID)
+            #expect(route.subtitlesAsSidecars)
+        }
 
-        let (srt, srtRoute) = try await decision(subtitle: 3)
-        #expect(value("subtitles", in: srt.query) == "sidecar")
-        #expect(value("put.subtitleStreamID", in: srt.query) == "4")
-        #expect(srtRoute.subtitlesAsSidecars, "the player's subtitle side acts as under a transcode")
-
-        let (ass, _) = try await decision(subtitle: 5)
-        #expect(value("subtitles", in: ass.query) == "sidecar")
-        #expect(value("put.subtitleStreamID", in: ass.query) == "6")
-
-        // An external file is the app's to draw: stored as the pick, nothing in the playlist.
         let external = try #require(PlexExternalSubtitleIndex.index(forStreamID: 7))
-        let (ext, _) = try await decision(subtitle: external)
-        #expect(value("subtitles", in: ext.query) == "none")
-        #expect(value("put.subtitleStreamID", in: ext.query) == "7")
+        let (choice, decision, _) = try await open(subtitle: external)
+        #expect(value("subtitles", in: decision.query) == "none")
+        #expect(choice == nil)
 
         // Its sidecar is the stream's own route on the verified base. An embedded one has none:
         // PMS 1.43.6 answers `/library/streams/{id}` with 501 for an embedded stream.
         let rig = self.rig(capabilities: Self.noMKV)
+        #expect(rig.service.burnsInSubtitleWithoutSidecar)
         let tracks = source.tracks ?? []
         let externalTrack = try #require(tracks.first { $0.index == external })
         let url = try #require(rig.service.subtitleURL(itemID: "1", versionID: source.id, track: externalTrack, format: "srt"))
@@ -499,7 +493,7 @@ struct PlexTranscodeTests {
 
         // The write itself goes through a client pinned to the open's token.
         let pinned = self.rig(capabilities: Self.noMKV)
-        try await pinned.service.persistStreamChoice(partID: "1", audioStreamID: 3, subtitleStreamID: 0, token: "server-token")
+        try await pinned.service.persistStreamChoice(partID: "1", audioStreamID: 3, subtitleStreamID: nil, token: "server-token")
         pinned.client.accessToken = "other-token"
         try await pinned.service.persistStreamChoice(partID: "1", audioStreamID: 2, subtitleStreamID: nil, token: "server-token")
         #expect(pinned.stub.sent.map(\.token) == ["server-token", "server-token"])

@@ -1002,6 +1002,10 @@ final class PlayerViewModel {
     /// `.transcode` while the route serves every subtitle as a sidecar without being a transcode
     /// (Silo's remux): the subtitle side then behaves as it does under a transcode.
     @ObservationIgnored var routeSubtitleMethod: PlayMethod?
+    /// The subtitle the server burns into this item's stream (ruling R21): a pick with no sidecar URL
+    /// under a transcode or a server-written playlist. Every same-item reload asks for it again; a
+    /// route that is neither, an item switch, or the viewer turning it off drops it.
+    @ObservationIgnored var burnedSubtitleIndex: Int?
     /// The newest session a route open started (Silo opens one per load), until a close takes it
     /// over. A reload that opens the next one releases this one, and so does a teardown that came
     /// while it was opening. nil on Jellyfin, whose routes open no session.
@@ -1953,7 +1957,7 @@ final class PlayerViewModel {
         // the same string (AetherEngine#551 adopts by exact URL).
         let options = RouteOpenOptions(startPosition: plannedServerStart,
                                        audioTrack: audioStreamIndex ?? startAudioIndex,
-                                       subtitleTrack: nil, quality: effectiveStreamingQuality)
+                                       subtitleTrack: burnedSubtitleIndex, quality: effectiveStreamingQuality)
         guard let route = try await openServerRoute(for: source, options: options) else {
             // A kept offer that still builds no route after the proof gets one fresh answer, which
             // is what a launch without a prefetch would have started from.
@@ -1971,6 +1975,8 @@ final class PlayerViewModel {
         // The recovery's new session is open; a load that fails from here is an ordinary failure.
         recoversLostSession = false
         routeSubtitleMethod = route.subtitlesAsSidecars && route.method != .transcode ? .transcode : nil
+        // A direct play reads the subtitle out of the file itself.
+        if route.method != .transcode && !route.servesHLSPlaylist { burnedSubtitleIndex = nil }
         #if DEBUG
         print("[PlayerViewModel] Using \(route.method.label)")
         #endif
@@ -4097,6 +4103,7 @@ final class PlayerViewModel {
         // The rebuild rides the same defer as the change hook so it runs on every exit of this
         // function, including the early ones, and always AFTER the engine select it depends on.
         defer { onSubtitleSelectionChanged?(); rebuildForReceiverSubtitleIfNeeded() }
+        if handleBurnedSubtitlePick(id: id, userInitiated: userInitiated) { return }
         // Sodalite#156: while the picture is on a receiver, a pick is applied by REBUILDING the
         // session rather than by moving the selection under a running one.
         //

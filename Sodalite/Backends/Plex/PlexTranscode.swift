@@ -69,46 +69,40 @@ nonisolated enum PlexTranscode {
     /// What the transcoder does with the part's selected subtitle. It never reads a stream id from
     /// the request, only the selection `PUT /library/parts/{id}` stored (measured by Plezy), and under
     /// `none` it ignores that selection (measured on PMS 1.43.6).
+    ///
+    /// Every embedded subtitle is burned under a transcode (ruling R21). PMS 1.43.6 has no file for an
+    /// embedded stream (`/library/streams/{id}` answers 501, `/video/:/transcode/universal/subtitles`
+    /// 400), and its `sidecar` mode only adds a WebVTT rendition to the HLS master, which the app does
+    /// not read.
     enum SubtitleMode: String, Sendable {
         case none
-        /// Painted into the video, which then encodes. For picture subtitles, which have no text to
-        /// hand over.
         case burn
-        /// A text subtitle as a WebVTT rendition of the HLS master (`SUBTITLES="vtt-base"`, stream
-        /// `location=segments-subs`). PMS 1.43.6 offers no file for an embedded stream:
-        /// `/library/streams/{id}` answers 501 with or without an extension, and
-        /// `/video/:/transcode/universal/subtitles` answered 400 in every shape tried.
-        case sidecar
     }
 
-    /// The stream ids the open writes to the part before it asks the decision, and what the
-    /// transcoder does with the subtitle. Indices are the offer's (`MediaTrack.index`): an embedded
+    /// What the open writes to the part before it asks the decision (ruling R22: only what the viewer
+    /// named, never a cleared subtitle). Indices are the offer's (`MediaTrack.index`): an embedded
     /// stream's container index, an external subtitle's `PlexExternalSubtitleIndex`.
     struct StreamChoice: Equatable, Sendable {
         /// nil leaves the part's stored audio as it is.
         var audioStreamID: Int?
-        /// 0 is none.
-        var subtitleStreamID: Int
+        /// Only for a burn; nil leaves the stored subtitle as it is.
+        var subtitleStreamID: Int?
         var subtitles: SubtitleMode
 
-        @MainActor init(source: OfferedSource, options: RouteOpenOptions) {
+        init(source: OfferedSource, options: RouteOpenOptions) {
             let ids = source.recipe.plexStreamIDs
             let tracks = source.tracks ?? []
             audioStreamID = options.audioTrack.flatMap { index in
                 tracks.contains { $0.kind == .audio && $0.index == index } ? ids[index] : nil
             }
-            subtitleStreamID = 0
             subtitles = .none
+            // An external file is the app's to load (`/library/streams/{id}.{ext}`), so it never gets here
+            // as a burn; an index the part does not list as an embedded subtitle burns nothing.
             guard let index = options.subtitleTrack,
-                  let track = tracks.first(where: { $0.kind == .subtitle && $0.index == index }) else { return }
-            if track.isExternal == true {
-                // The app loads the file itself (`/library/streams/{id}.{ext}`); a rendition in the
-                // master as well would show it twice.
-                if let id = PlexExternalSubtitleIndex.streamID(forIndex: index) { subtitleStreamID = id }
-            } else if let id = ids[index] {
-                subtitleStreamID = id
-                subtitles = PlayerViewModel.isBitmapSubtitle(track) ? .burn : .sidecar
-            }
+                  tracks.contains(where: { $0.kind == .subtitle && $0.index == index && $0.isExternal != true }),
+                  let id = ids[index] else { return }
+            subtitleStreamID = id
+            subtitles = .burn
         }
     }
 

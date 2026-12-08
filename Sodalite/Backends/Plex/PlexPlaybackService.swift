@@ -101,7 +101,7 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         guard client.verifiedAccessToken == token else { throw CancellationError() }
 
         var choice = PlexTranscode.StreamChoice(source: source, options: options)
-        if let partID = source.recipe[plex: .partID] {
+        if let partID = source.recipe[plex: .partID], choice.audioStreamID != nil || choice.subtitleStreamID != nil {
             do {
                 try await persistStreamChoice(partID: partID, audioStreamID: choice.audioStreamID,
                                               subtitleStreamID: choice.subtitleStreamID, token: token)
@@ -153,8 +153,8 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         LogTap.shared.note("[Plex] transcoder: \(method.label), offset \(Int(options.startPosition?.inSeconds ?? 0))s"
                            + (cap.map { ", cap \($0) kbit/s" } ?? "")
                            + ", audio \(choice.audioStreamID.map(String.init) ?? "stored"), subtitles \(choice.subtitles.rawValue)")
-        // The playlist holds no subtitle track the app could address: a burn is in the picture and a
-        // text rendition is AVPlayer's. External files the app loads itself, as under a transcode.
+        // The playlist holds no subtitle track the app could address (a burn is in the picture), so
+        // the app loads external files itself, as under a transcode.
         return PlaybackRoute(url: url, method: method, session: PlaybackSessionHandle(rawValue: session),
                              subtitlesAsSidecars: true, servesHLSPlaylist: true)
     }
@@ -183,6 +183,9 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         LogTap.shared.note("[Plex] remote stream refused (403): Plex Pass or a Remote Watch Pass is needed")
         return PlayerNotice.plexPassNeededAwayFromHome
     }
+
+    /// An embedded subtitle has no file of its own on Plex; under a transcode it is burned in (R21).
+    var burnsInSubtitleWithoutSidecar: Bool { true }
 
     /// nil: Plex's `start.m3u8` starts an encode the moment it is fetched (measured on PMS 1.43.6),
     /// so the codec probe must not get one.
@@ -233,7 +236,7 @@ final class PlexPlaybackService: MediaPlaybackBackend {
 
     /// An external subtitle as a file (`/library/streams/<id>.<ext>`, the server converts to the
     /// extension). Embedded ones play through the engine with the file; under a transcode PMS 1.43.6
-    /// serves no file for them (`/library/streams/<id>` answers 501), only the transcoder's rendition.
+    /// serves no file for them (`/library/streams/<id>` answers 501), so they are burned in.
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? {
         guard track.isExternal == true, let id = PlexExternalSubtitleIndex.streamID(forIndex: track.index) else { return nil }
         let ext = format.isEmpty ? (track.codec ?? "srt") : format

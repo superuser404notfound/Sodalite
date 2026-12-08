@@ -32,6 +32,10 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     /// True when a downloaded subtitle reaches the player only through a new session, because the
     /// session's plan names its tracks and a running one does not list the new file.
     var subtitleDownloadNeedsNewSession: Bool { get }
+    /// True when, under a transcode or a server-written playlist, a subtitle with no sidecar URL can
+    /// still be shown: the player reopens the session with it as `RouteOpenOptions.subtitleTrack` and
+    /// the server burns it into the picture.
+    var burnsInSubtitleWithoutSidecar: Bool { get }
     /// Deletes external subtitle at `index`; needs subtitle-management rights.
     func deleteSubtitle(itemID: String, index: Int) async throws
     /// A transcode the server offered as a path, anchored on this server's address. nil until that
@@ -64,6 +68,7 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
 
 extension MediaPlaybackBackend {
     var subtitleDownloadNeedsNewSession: Bool { false }
+    var burnsInSubtitleWithoutSidecar: Bool { false }
 
     /// The sync route, waiting for the address proof when it is not there yet. A launch from a
     /// prefetched offer sends no request, so nothing else would wait for it. A return from the

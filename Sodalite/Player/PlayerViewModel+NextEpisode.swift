@@ -281,6 +281,7 @@ extension PlayerViewModel {
         pausesAfterReopen = false
         guard case .itemSwitch(let newItem) = scope else { return }
         lostRecoveriesThisItem = 0
+        burnedSubtitleIndex = nil
 
         item = newItem
         localDownload = downloadStore?.completedItem(newItem.id)
