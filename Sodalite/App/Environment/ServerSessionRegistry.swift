@@ -60,7 +60,8 @@ final class ServerSessionRegistry {
         for candidate in wanted {
             // A changed address or name builds a fresh session, so its client and route follow.
             if let existing = secondaries[candidate.server.id], existing.credential == candidate.credential,
-               existing.session.server == candidate.server {
+               let held = existing.session.server, Self.isSameSession(held, candidate.server) {
+                if held != candidate.server { existing.session.adoptRecord(candidate.server) }
                 next[candidate.server.id] = existing
             } else {
                 let session = ServerSession.secondary(
@@ -74,6 +75,16 @@ final class ServerSessionRegistry {
         secondaries = next
         participants = [active] + wanted.compactMap { next[$0.server.id]?.session }
         noteParticipantsChanged()
+    }
+
+    /// A Plex record's slots and connection list are written by the app itself (the route pass's
+    /// winner, plex.tv's refresh), and the connection adopts them in place. Rebuilding the session
+    /// for those would throw away its proved route after every pass.
+    private static func isSameSession(_ held: JellyfinServer, _ wanted: JellyfinServer) -> Bool {
+        guard held != wanted else { return true }
+        guard held.backend == .plex, wanted.backend == .plex else { return false }
+        return held.id == wanted.id && held.name == wanted.name && held.version == wanted.version
+            && held.kind == wanted.kind && held.owned == wanted.owned && held.sourceTitle == wanted.sourceTitle
     }
 
     /// A secondary that refused its token sits out until it has a new one; a re-auth prompt for a

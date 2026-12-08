@@ -145,11 +145,14 @@ extension DependencyContainer {
     func combinedServerStatus(_ server: JellyfinServer) -> CombinedServerStatus {
         if server.id == activeServer?.id { return .active }
         guard let credential = secondaryCredential(serverID: server.id) else {
-            if let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id)),
-               let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
-               entry.asksServerPIN {
-                return .pinLocked(userName: entry.name)
-            }
+            // The profile a switch would enter: the slot's, else the pinned or only card, which is
+            // how a server restored from iCloud or a Plex Home user's card is held.
+            let remembered = listRememberedUsers(serverID: server.id)
+            let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
+            let pick = slotUserID.map { id in remembered.first { $0.id == id } }
+                ?? authPreferences.defaultUserID(serverID: server.id).flatMap { id in remembered.first { $0.id == id } }
+                ?? (remembered.count == 1 ? remembered.first : nil)
+            if let pick, pick.asksServerPIN { return .pinLocked(userName: pick.name) }
             return .noSession
         }
         let name = listRememberedUsers(serverID: server.id).first { $0.id == credential.userID }?.name ?? ""
