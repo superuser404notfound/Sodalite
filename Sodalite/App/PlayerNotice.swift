@@ -16,6 +16,13 @@ enum PlayerNotice {
     /// Long enough to read a sentence from across the room.
     static let visibleFor: Duration = .seconds(6)
 
+    /// A Plex server refused a stream away from its own network: since 2026-09 remote video needs
+    /// Plex Pass on the server owner's or the viewer's account (or a Remote Watch Pass).
+    static var plexPassNeededAwayFromHome: String {
+        String(localized: "player.notice.plexPassAwayFromHome",
+               defaultValue: "This server needs Plex Pass to play away from home.")
+    }
+
     #if canImport(UIKit)
     private static var current: UIView?
     #elseif canImport(AppKit)

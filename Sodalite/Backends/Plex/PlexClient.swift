@@ -73,7 +73,47 @@ final class PlexClient: BackendConnection {
         return baseURL
     }
 
-    func adopt(_ server: JellyfinServer) {}
+    /// The record's connections, so a route can say whether it reaches the server on its own
+    /// network (`isLocal`).
+    func adopt(_ server: JellyfinServer) {
+        connections = server.plexConnections ?? []
+    }
+
+    /// The ways to the server plex.tv listed for this record. Empty for a server typed in or found on
+    /// the LAN before a sign-in brought them.
+    var connections: [PlexConnection] = []
+
+    /// Whether `url` reaches the server on its own network. Plex blocks remote video for accounts
+    /// without Plex Pass, but never on the server's own network. Without listed connections the
+    /// address decides (a private, link-local or loopback one is local).
+    func isLocal(_ url: URL) -> Bool {
+        var parts = URLComponents()
+        parts.scheme = url.scheme
+        parts.host = url.host()
+        parts.port = url.port
+        if !connections.isEmpty, let origin = parts.url {
+            return PlexRoutePlanner.isLocal(origin, in: connections)
+        }
+        if let host = url.host()?.lowercased(), host == "localhost" || host == "::1" || host.hasPrefix("127.") { return true }
+        return ServerURLClassifier.isInternal(url)
+    }
+
+    /// A client for the reports of one session: the address of now, the session's own token. The
+    /// token is the one the session started under, so a report sent after a profile switch still
+    /// lands in that profile's history (the LTM-201 rule). Not proved yet, it waits at this
+    /// session's gate, and only for this address.
+    func reportSnapshot(token: String) -> PlexClient {
+        let snapshot = PlexClient(httpClient: httpClient, deviceID: deviceID)
+        snapshot.connections = connections
+        if let verified = verifiedBaseURL {
+            snapshot.baseURL = verified
+        } else {
+            snapshot.baseURL = baseURL
+            snapshot.routeGate = routeGate
+        }
+        snapshot.accessToken = token
+        return snapshot
+    }
 
     // MARK: Sending
 

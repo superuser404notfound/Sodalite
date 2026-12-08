@@ -197,4 +197,46 @@ struct PlexLiveServerTests {
 
         try await progress(movie, ms: 65_000)
     }
+
+    // MARK: Playback
+
+    /// Movie 2 (clean): the offer, the part's file answering a range on the direct-play URL, a start,
+    /// progress at 40 s and past the 60 s the server needs before it keeps a resume point, the stop.
+    /// The movie then shows in Continue Watching at the stop's position, and is cleared again.
+    @Test func directPlayReportsProgress() async throws {
+        let backend = ownerBackend()
+        let movie = "2"
+        #expect(try await userState(backend, movie).offset == nil, "movie 2 must start clean")
+
+        let offer = try await backend.playback.offer(PlaybackRequest(
+            itemID: movie, userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let source = try #require(offer.sources.first)
+        let route = try await backend.playback.openRoute(for: source, options: RouteOpenOptions(
+            startPosition: nil, audioTrack: nil, subtitleTrack: nil, quality: .original))
+        #expect(route.method == .directPlay)
+        var range = URLRequest(url: route.url)
+        range.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
+        let (bytes, response) = try await URLSession.shared.data(for: range)
+        #expect((response as? HTTPURLResponse)?.statusCode == 206)
+        #expect(bytes.count == 1024)
+
+        let session = PlaybackSession(itemID: movie, versionID: source.id, handle: route.session) { backend.playback }
+            .pinned(to: backend.playback)
+        do {
+            try await session.start(at: .zero, method: route.method)
+            try await session.progress(at: .seconds(40), isPaused: false, method: route.method)
+            try await session.progress(at: .seconds(70), isPaused: false, method: route.method)
+            try await session.stop(at: .seconds(72), method: route.method, liveTuner: nil)
+            #expect(try await userState(backend, movie).offset == 72_000)
+            let resume = try await backend.library.getResumeItems(userID: Self.ownerAccountID, mediaType: "Video", limit: 20)
+            #expect(resume.items.contains { $0.id == movie && $0.userState?.position == .seconds(72) })
+        } catch {
+            try? await backend.items.clearPlaybackPosition(userID: Self.ownerAccountID, itemID: movie)
+            throw error
+        }
+        try await backend.items.clearPlaybackPosition(userID: Self.ownerAccountID, itemID: movie)
+        let after = try await userState(backend, movie)
+        #expect(after.offset == nil)
+        #expect(after.count == nil)
+    }
 }

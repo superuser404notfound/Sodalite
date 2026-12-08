@@ -3,15 +3,16 @@ import Testing
 @testable import Sodalite
 
 /// One set of expectations every backend meets, written only against the Domain protocols. It runs
-/// against a Jellyfin fake and a Silo stub on every test run, and live against a real Jellyfin, Emby
-/// or Silo when that server is named in the environment:
+/// against a Jellyfin fake, a Silo stub and a Plex stub on every test run, and live against a real
+/// Jellyfin, Emby, Silo or Plex when that server is named in the environment (Plex with
+/// `TEST_RUNNER_SODALITE_PLEX_URL` and `_PLEX_TOKEN`, as `PlexLiveServerTests` reads them):
 ///
 ///     TEST_RUNNER_SODALITE_JELLYFIN_URL=… TEST_RUNNER_SODALITE_JELLYFIN_USER=… TEST_RUNNER_SODALITE_JELLYFIN_PASSWORD=…
 ///     TEST_RUNNER_SODALITE_EMBY_URL=…     TEST_RUNNER_SODALITE_EMBY_USER=…     TEST_RUNNER_SODALITE_EMBY_PASSWORD=…
 ///     TEST_RUNNER_SODALITE_SILO_URL=…     TEST_RUNNER_SODALITE_SILO_USER=…     TEST_RUNNER_SODALITE_SILO_PASSWORD=…
 ///
 /// A live run needs a movie library with at least two titles. It marks one movie played and
-/// favorite and back, plays it for 15 seconds, and puts back what it changed: the flags, the resume
+/// favorite (where the server has favorites) and back, plays it for 15 seconds, and puts back what it changed: the flags, the resume
 /// point, Silo's history row, and the session it signed in with.
 @MainActor
 enum BackendContract {
@@ -27,6 +28,10 @@ enum BackendContract {
         /// Called before the first write with the movie the writes go to. The closure it returns runs
         /// after the last one and removes what the Domain cannot clear (Silo's history rows).
         var prepareCleanup: (@MainActor (any MediaBackend, String) async -> (@MainActor () async -> Void))? = nil
+        /// For a backend that does not sign in with a username and password (Plex signs in through
+        /// plex.tv): puts the server token on the connection and answers the user. The run then
+        /// revokes nothing, since the session is not its own.
+        var signIn: (@MainActor (any MediaBackend) async throws -> String)? = nil
     }
 
     /// What a run did, for a fake to check against what it received.
@@ -45,14 +50,21 @@ enum BackendContract {
         let backend = target.makeBackend()
 
         // Sign in.
-        let signedIn = try await backend.auth.login(username: target.user, password: target.password)
-        #expect(!signedIn.user.id.isEmpty, "\(target.name): sign-in names no user")
-        #expect(!signedIn.accessToken.isEmpty, "\(target.name): sign-in hands out no token")
-        if backend.connection.accessToken != signedIn.accessToken {
-            backend.connection.accessToken = signedIn.accessToken
+        let userID: String
+        if let signIn = target.signIn {
+            userID = try await signIn(backend)
+        } else {
+            let signedIn = try await backend.auth.login(username: target.user, password: target.password)
+            #expect(!signedIn.user.id.isEmpty, "\(target.name): sign-in names no user")
+            #expect(!signedIn.accessToken.isEmpty, "\(target.name): sign-in hands out no token")
+            if backend.connection.accessToken != signedIn.accessToken {
+                backend.connection.accessToken = signedIn.accessToken
+            }
+            userID = signedIn.user.id
+            #expect(try await backend.auth.getCurrentUser(userID: userID).id == userID)
         }
-        let userID = signedIn.user.id
-        #expect(try await backend.auth.getCurrentUser(userID: userID).id == userID)
+        let ownsSession = target.signIn == nil
+        let hasFavorites = backend.capabilities.favorites
 
         // List the libraries.
         let libraries = try await backend.library.getLibraries(userID: userID)
@@ -104,7 +116,9 @@ enum BackendContract {
         }
         func restore() async {
             try? await backend.items.setPlayed(userID: userID, itemID: pick.id, isPlayed: original?.played == true)
-            try? await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: original?.favorite == true)
+            if hasFavorites {
+                try? await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: original?.favorite == true)
+            }
             if (original?.position ?? .zero) == .zero {
                 try? await backend.items.clearPlaybackPosition(userID: userID, itemID: pick.id)
             }
@@ -118,10 +132,12 @@ enum BackendContract {
             #expect(try await state()?.played == true, "\(target.name): played did not stick")
             try await backend.items.setPlayed(userID: userID, itemID: pick.id, isPlayed: false)
             #expect(try await state()?.played == false, "\(target.name): unplayed did not stick")
-            try await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: true)
-            #expect(try await state()?.favorite == true, "\(target.name): favorite did not stick")
-            try await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: false)
-            #expect(try await state()?.favorite == false, "\(target.name): unfavorite did not stick")
+            if hasFavorites {
+                try await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: true)
+                #expect(try await state()?.favorite == true, "\(target.name): favorite did not stick")
+                try await backend.items.setFavorite(userID: userID, itemID: pick.id, isFavorite: false)
+                #expect(try await state()?.favorite == false, "\(target.name): unfavorite did not stick")
+            }
 
             // Offer and open a route. Only the open may start a server session.
             let offer = try await backend.playback.offer(PlaybackRequest(
@@ -151,7 +167,7 @@ enum BackendContract {
                       pages: pages, titles: titles)
         } catch {
             await restore()
-            try? await backend.auth.revokeCurrentSession()
+            if ownsSession { try? await backend.auth.revokeCurrentSession() }
             throw error
         }
 
@@ -163,7 +179,7 @@ enum BackendContract {
         #expect(after?.played == original?.played && after?.favorite == original?.favorite,
                 "\(target.name): the movie was not left as found")
 
-        try await backend.auth.revokeCurrentSession()
+        if ownsSession { try await backend.auth.revokeCurrentSession() }
         return run
     }
 }
@@ -251,6 +267,32 @@ struct BackendContractFakeTests {
         #expect(stop.stopID == stop.stopID.lowercased())
         #expect(server.isLeftAsFound)
     }
+
+    @Test func plexStubMeetsTheContract() async throws {
+        let server = PlexContractStub()
+        defer { #expect(server.unrouted.isEmpty) }
+        let run = try await BackendContract.run(BackendContract.Target(
+            name: "Plex stub",
+            makeBackend: { server.backend() },
+            user: "", password: "", pageSize: 2,
+            expectedSegments: SkipSegments(intro: .seconds(5) ..< .seconds(65), credits: .seconds(5_000) ..< .seconds(5_400)),
+            signIn: { backend in
+                backend.connection.accessToken = PlexContractStub.token
+                return "1"
+            }))
+
+        #expect(run.pages == 3)
+        #expect(run.titles.map(\.id) == PlexContractStub.movieIDs)
+        #expect(run.route.method == .directPlay)
+        #expect(run.route.url.path == "/library/parts/1100/1700000000/file.mkv")
+        #expect(run.route.url.query?.contains("X-Plex-Token=\(PlexContractStub.token)") == true)
+        // Each report went out once, in milliseconds, under the session the open started.
+        let handle = try #require(run.session)
+        #expect(server.timelines.map(\.state) == ["playing", "playing", "paused", "stopped"])
+        #expect(server.timelines.map(\.time) == [0, 12_000, 14_000, 15_000])
+        #expect(server.timelines.allSatisfy { $0.sessionID == handle.rawValue && $0.duration == 5_400_000 })
+        #expect(server.isLeftAsFound)
+    }
 }
 
 // MARK: - Live
@@ -298,6 +340,28 @@ struct BackendContractLiveTests {
             },
             user: config.user, password: config.password, pageSize: 1,
             prepareCleanup: BackendContract.removeSiloHistory))
+    }
+}
+
+extension BackendContractLiveTests {
+    /// The owner's token on the local test server. The movie library holds two titles, so one per
+    /// page. Positions under 60 s leave no resume point on Plex, so the run's 15 s leave none.
+    @Test(.enabled(if: PlexAccountLiveConfig.current != nil && PlexLiveServer.url != nil))
+    func plexMeetsTheContract() async throws {
+        let config = try #require(PlexAccountLiveConfig.current)
+        let url = try #require(PlexLiveServer.url)
+        try await BackendContract.run(BackendContract.Target(
+            name: "Plex",
+            makeBackend: {
+                let client = PlexClient(deviceID: "sodalite-contract-" + UUID().uuidString)
+                client.baseURL = url
+                return PlexBackend(client: client, serverID: "c5b5b46d3741cb6dfd0e5aafcbbd95003b2fac6b")
+            },
+            user: "", password: "", pageSize: 1,
+            signIn: { backend in
+                backend.connection.accessToken = config.ownerToken
+                return "910126640"
+            }))
     }
 }
 

@@ -56,6 +56,10 @@ protocol MediaPlaybackBackend: EpisodeCatalogQuerying, PlaybackReporting {
     func awaitRouteProof() async throws
     /// Sodalite#244: the pre-rolls the server's intro providers (Local Intros plugin) pick for this item.
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem]
+    /// The sentence the player leaves with when the server refused `route`'s stream with HTTP
+    /// `status` for a reason no retry changes (a paywall on remote playback). nil keeps the ordinary
+    /// error path.
+    func notice(forRefusal status: Int, of route: PlaybackRoute) -> String?
 }
 
 extension MediaPlaybackBackend {
@@ -76,4 +80,6 @@ extension MediaPlaybackBackend {
     }
 
     func getIntros(itemID: String, userID: String) async throws -> [MediaItem] { [] }
+
+    func notice(forRefusal status: Int, of route: PlaybackRoute) -> String? { nil }
 }

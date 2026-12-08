@@ -9,6 +9,7 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
         let path: String
         let query: [URLQueryItem]
         let token: String?
+        var headers: [String: String] = [:]
 
         var route: String { "\(method) \(path)" }
     }
@@ -38,7 +39,7 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
         baseURL: URL, endpoint: APIEndpoint, headers: [String: String]
     ) async throws -> (Data, HTTPURLResponse) {
         let request = Sent(method: endpoint.method.rawValue, path: endpoint.path,
-                           query: endpoint.queryItems ?? [], token: headers["X-Plex-Token"])
+                           query: endpoint.queryItems ?? [], token: headers["X-Plex-Token"], headers: headers)
         lock.withLock { asked.append(request) }
         let reply = answer(request)
         let url = baseURL.appendingPathComponent(endpoint.path)

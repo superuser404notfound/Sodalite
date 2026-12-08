@@ -1003,6 +1003,9 @@ final class PlayerViewModel {
     /// over. A reload that opens the next one releases this one, and so does a teardown that came
     /// while it was opening. nil on Jellyfin, whose routes open no session.
     @ObservationIgnored var openedRouteSession: PlaybackSession?
+    /// The route the current load opened, so a refusal of its stream can be read for what it means
+    /// on this backend (`MediaPlaybackBackend.notice(forRefusal:of:)`).
+    @ObservationIgnored var openedRoute: PlaybackRoute?
     /// The last play/pause state sent to Trakt, keyed by item so an auto-advance starts clean.
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false
@@ -1802,6 +1805,10 @@ final class PlayerViewModel {
             LogTap.shared.note(
                 PlayerEngineErrorPresentation.logLine(for: engineInfo, engineMessage: error.localizedDescription)
             )
+            if !isLiveSession, leavesForRefusedStream(status: Self.refusedStatus(error: error, engineInfo: engineInfo)) {
+                hostLoadActive = false
+                return
+            }
             if isLiveSession, (error as? PlayerEngineError)?.isLiveAudioRefusal == true {
                 // Refused before the engine was asked, so there is no classification to read and
                 // "the channel's source may be offline" would be a lie: it is on the air and we
@@ -1941,6 +1948,7 @@ final class PlayerViewModel {
             throw PlayerEngineError.noURL
         }
         if let session = route.session { playSessionID = session.rawValue }
+        openedRoute = route
         activePlayMethod = route.method
         streamTimeline = route.timeline
         // The recovery's new session is open; a load that fails from here is an ordinary failure.
@@ -2345,6 +2353,8 @@ final class PlayerViewModel {
                         // surfaces a friendly error once attempts are exhausted.
                         LogTap.shared.note("[Live] route=retune reason=engine_error_mid_session(\(msg))")
                         self.handleLiveSourceReset()
+                    } else if self.leavesForRefusedStream(status: Self.refusedStatus(error: nil, engineInfo: info)) {
+                        // A refusal no retry changes (Plex's remote paywall): left with the backend's notice.
                     } else {
                         // Deliberately no replaced-item lookup here (tried and dropped, 2026-08-20): at the
                         // moment a *arr upgrade swaps the file, the library has removed the old item and not

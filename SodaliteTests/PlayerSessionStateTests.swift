@@ -75,6 +75,7 @@ struct PlayerSessionStateTests {
         vm.pictureAreaScanState = .finished
         vm.streamTimeline = StreamTimeline(origin: .seconds(600), isGrowing: true, itemDuration: nil)
         vm.routeSubtitleMethod = .transcode
+        vm.openedRoute = PlaybackRoute(url: URL(string: "http://10.0.0.5:32400/library/parts/1/1/file.mkv")!, method: .directPlay)
         vm.recoversLostSession = true
         vm.pausesAfterReopen = true
         vm.lostRecoveriesThisItem = 1
@@ -117,6 +118,7 @@ struct PlayerSessionStateTests {
         #expect(vm.currentPlaybackSession == nil)
         #expect(vm.streamTimeline == nil)
         #expect(vm.routeSubtitleMethod == nil)
+        #expect(vm.openedRoute == nil, "a refusal is read against the route that is playing")
         #expect(!vm.recoversLostSession)
         #expect(!vm.pausesAfterReopen)
         #expect(vm.lostRecoveriesThisItem == 0)

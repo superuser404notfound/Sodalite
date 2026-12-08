@@ -258,6 +258,8 @@ extension DependencyContainer {
         // Silo's own: one account token serves every profile, so its reporter binds to the profile
         // that is active now and sends each report with its session's profile headers.
         if let silo = liveBackend as? SiloBackend { return silo.playbackService.boundReporter() }
+        // Plex's own: each report carries the token of the profile its session started under.
+        if let plex = liveBackend as? PlexBackend { return plex.playbackService.boundReporter() }
         if let snapshot = snapshotPlaybackService() { return snapshot }
         // Both builds are Jellyfin's own. Another backend brings its own bound reporter; until it
         // does, its reports are dropped rather than sent through the live session.
