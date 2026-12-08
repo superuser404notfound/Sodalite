@@ -81621,157 +81621,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Správci mohou přímo na stránce titulu změnit název, rok, popis děje, žánry a další údaje, pomocí Identifikovat jej přiřadit ke správnému titulu nebo nechat server znovu načíst metadata. Funguje s Jellyfin, Emby i Silo."
+            "value" : "Správci mohou přímo na stránce titulu změnit název, rok, popis děje, žánry a další údaje, pomocí Identifikovat jej přiřadit ke správnému titulu nebo nechat server znovu načíst metadata. Funguje s Jellyfin, Emby, Silo i Plex, na Plexu jen v profilu vlastníka serveru."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratorer kan ændre en titels navn, år, resumé, genrer og mere direkte på dens side, matche den med den rigtige titel med Identificer eller lade serveren hente metadataene igen. Virker med Jellyfin, Emby og Silo."
+            "value" : "Administratorer kan ændre en titels navn, år, resumé, genrer og mere direkte på dens side, matche den med den rigtige titel med Identificer eller lade serveren hente metadataene igen. Virker med Jellyfin, Emby, Silo og Plex, på Plex kun på serverejerens egen profil."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Admins ändern Name, Jahr, Handlung, Genres und mehr direkt auf der Seite eines Titels, ordnen ihn mit Identifizieren dem richtigen Titel zu oder lassen den Server die Metadaten neu holen. Funktioniert mit Jellyfin, Emby und Silo."
+            "value" : "Admins ändern Name, Jahr, Handlung, Genres und mehr direkt auf der Seite eines Titels, ordnen ihn mit Identifizieren dem richtigen Titel zu oder lassen den Server die Metadaten neu holen. Funktioniert mit Jellyfin, Emby, Silo und Plex, bei Plex nur im eigenen Profil des Serverbesitzers."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι διαχειριστές μπορούν να αλλάξουν το όνομα, το έτος, την περίληψη, τα είδη και άλλα απευθείας στη σελίδα ενός τίτλου, να τον αντιστοιχίσουν στον σωστό τίτλο με την Αναγνώριση ή να ζητήσουν από τον διακομιστή να ανακτήσει ξανά τα μεταδεδομένα. Λειτουργεί με Jellyfin, Emby και Silo."
+            "value" : "Οι διαχειριστές μπορούν να αλλάξουν το όνομα, το έτος, την περίληψη, τα είδη και άλλα απευθείας στη σελίδα ενός τίτλου, να τον αντιστοιχίσουν στον σωστό τίτλο με την Αναγνώριση ή να ζητήσουν από τον διακομιστή να ανακτήσει ξανά τα μεταδεδομένα. Λειτουργεί με Jellyfin, Emby, Silo και Plex, στο Plex μόνο στο προφίλ του κατόχου του διακομιστή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Admins can change a title's name, year, synopsis, genres and more right on its page, match it to the right title with Identify, or have the server fetch its metadata again. Works on Jellyfin, Emby and Silo."
+            "value" : "Admins can change a title's name, year, synopsis, genres and more right on its page, match it to the right title with Identify, or have the server fetch its metadata again. Works on Jellyfin, Emby, Silo and Plex (on Plex, only on the server owner's own profile)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los administradores pueden cambiar el nombre, el año, la sinopsis, los géneros y más desde la página de un título, asociarlo al título correcto con Identificar o pedir al servidor que vuelva a obtener los metadatos. Funciona con Jellyfin, Emby y Silo."
+            "value" : "Los administradores pueden cambiar el nombre, el año, la sinopsis, los géneros y más desde la página de un título, asociarlo al título correcto con Identificar o pedir al servidor que vuelva a obtener los metadatos. Funciona con Jellyfin, Emby, Silo y Plex; en Plex, solo en el perfil del propietario del servidor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ylläpitäjät voivat muuttaa nimikkeen nimen, vuoden, juonen, lajityypit ja muuta suoraan sen sivulla, yhdistää sen oikeaan nimikkeeseen Tunnista-toiminnolla tai pyytää palvelinta hakemaan metatiedot uudelleen. Toimii Jellyfinin, Embyn ja Silon kanssa."
+            "value" : "Ylläpitäjät voivat muuttaa nimikkeen nimen, vuoden, juonen, lajityypit ja muuta suoraan sen sivulla, yhdistää sen oikeaan nimikkeeseen Tunnista-toiminnolla tai pyytää palvelinta hakemaan metatiedot uudelleen. Toimii Jellyfinin, Embyn, Silon ja Plexin kanssa, Plexissä vain palvelimen omistajan omassa profiilissa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les administrateurs peuvent modifier le nom, l'année, le synopsis, les genres et plus encore directement sur la page d'un titre, l'associer au bon titre avec Identifier ou demander au serveur de récupérer à nouveau les métadonnées. Fonctionne avec Jellyfin, Emby et Silo."
+            "value" : "Les administrateurs peuvent modifier le nom, l'année, le synopsis, les genres et plus encore directement sur la page d'un titre, l'associer au bon titre avec Identifier ou demander au serveur de récupérer à nouveau les métadonnées. Fonctionne avec Jellyfin, Emby, Silo et Plex, sur Plex uniquement dans le profil du propriétaire du serveur."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratori mogu izravno na stranici naslova promijeniti naziv, godinu, sažetak, žanrove i drugo, pomoću Identificiraj ga povezati s točnim naslovom ili zatražiti da poslužitelj ponovno dohvati metapodatke. Radi s Jellyfinom, Embyjem i Silom."
+            "value" : "Administratori mogu izravno na stranici naslova promijeniti naziv, godinu, sažetak, žanrove i drugo, pomoću Identificiraj ga povezati s točnim naslovom ili zatražiti da poslužitelj ponovno dohvati metapodatke. Radi s Jellyfinom, Embyjem, Silom i Plexom, na Plexu samo u profilu vlasnika poslužitelja."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A rendszergazdák egy cím oldalán módosíthatják a nevet, az évet, az ismertetőt, a műfajokat és mást, az Azonosítással a helyes címhez rendelhetik, vagy újra lekérethetik a metaadatokat a szerverrel. Jellyfin, Emby és Silo esetén is működik."
+            "value" : "A rendszergazdák egy cím oldalán módosíthatják a nevet, az évet, az ismertetőt, a műfajokat és mást, az Azonosítással a helyes címhez rendelhetik, vagy újra lekérethetik a metaadatokat a szerverrel. Jellyfin, Emby, Silo és Plex esetén is működik, Plexen csak a szerver tulajdonosának saját profiljában."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli amministratori possono modificare nome, anno, trama, generi e altro direttamente nella pagina di un titolo, associarlo al titolo giusto con Identifica o far recuperare di nuovo i metadati al server. Funziona con Jellyfin, Emby e Silo."
+            "value" : "Gli amministratori possono modificare nome, anno, trama, generi e altro direttamente nella pagina di un titolo, associarlo al titolo giusto con Identifica o far recuperare di nuovo i metadati al server. Funziona con Jellyfin, Emby, Silo e Plex, su Plex solo nel profilo del proprietario del server."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理者は作品のページから名前、年、あらすじ、ジャンルなどを変更したり、「識別」で正しい作品と照合したり、サーバーにメタデータを再取得させたりできます。Jellyfin、Emby、Silo に対応しています。"
+            "value" : "管理者は作品のページから名前、年、あらすじ、ジャンルなどを変更したり、「識別」で正しい作品と照合したり、サーバーにメタデータを再取得させたりできます。Jellyfin、Emby、Silo、Plex に対応しています。Plex ではサーバー所有者本人のプロフィールのみです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "관리자는 작품 페이지에서 바로 이름, 연도, 줄거리, 장르 등을 바꾸거나, 식별로 올바른 작품과 연결하거나, 서버가 메타데이터를 다시 가져오게 할 수 있습니다. Jellyfin, Emby, Silo에서 작동합니다."
+            "value" : "관리자는 작품 페이지에서 바로 이름, 연도, 줄거리, 장르 등을 바꾸거나, 식별로 올바른 작품과 연결하거나, 서버가 메타데이터를 다시 가져오게 할 수 있습니다. Jellyfin, Emby, Silo, Plex에서 작동하며, Plex에서는 서버 소유자 본인의 프로필에서만 됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratorer kan endre en tittels navn, år, sammendrag, sjangre og mer rett på siden, koble den til riktig tittel med Identifiser eller la serveren hente metadataene på nytt. Fungerer med Jellyfin, Emby og Silo."
+            "value" : "Administratorer kan endre en tittels navn, år, sammendrag, sjangre og mer rett på siden, koble den til riktig tittel med Identifiser eller la serveren hente metadataene på nytt. Fungerer med Jellyfin, Emby, Silo og Plex, på Plex bare på servereierens egen profil."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beheerders kunnen de naam, het jaar, de samenvatting, genres en meer direct op de pagina van een titel aanpassen, hem met Identificeren aan de juiste titel koppelen of de server de metadata opnieuw laten ophalen. Werkt met Jellyfin, Emby en Silo."
+            "value" : "Beheerders kunnen de naam, het jaar, de samenvatting, genres en meer direct op de pagina van een titel aanpassen, hem met Identificeren aan de juiste titel koppelen of de server de metadata opnieuw laten ophalen. Werkt met Jellyfin, Emby, Silo en Plex, op Plex alleen in het eigen profiel van de servereigenaar."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratorzy mogą zmienić nazwę, rok, opis fabuły, gatunki i więcej bezpośrednio na stronie tytułu, dopasować go do właściwego tytułu funkcją Identyfikuj lub kazać serwerowi ponownie pobrać metadane. Działa z Jellyfin, Emby i Silo."
+            "value" : "Administratorzy mogą zmienić nazwę, rok, opis fabuły, gatunki i więcej bezpośrednio na stronie tytułu, dopasować go do właściwego tytułu funkcją Identyfikuj lub kazać serwerowi ponownie pobrać metadane. Działa z Jellyfin, Emby, Silo i Plex, w Plex tylko w profilu właściciela serwera."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administradores podem alterar nome, ano, sinopse, gêneros e mais direto na página de um título, associá-lo ao título certo com Identificar ou fazer o servidor buscar os metadados de novo. Funciona com Jellyfin, Emby e Silo."
+            "value" : "Administradores podem alterar nome, ano, sinopse, gêneros e mais direto na página de um título, associá-lo ao título certo com Identificar ou fazer o servidor buscar os metadados de novo. Funciona com Jellyfin, Emby, Silo e Plex, no Plex só no perfil do próprio dono do servidor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os administradores podem alterar o nome, o ano, a sinopse, os géneros e mais diretamente na página de um título, associá-lo ao título certo com Identificar ou pedir ao servidor que volte a obter os metadados. Funciona com Jellyfin, Emby e Silo."
+            "value" : "Os administradores podem alterar o nome, o ano, a sinopse, os géneros e mais diretamente na página de um título, associá-lo ao título certo com Identificar ou pedir ao servidor que volte a obter os metadados. Funciona com Jellyfin, Emby, Silo e Plex, no Plex só no perfil do próprio proprietário do servidor."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratorii pot schimba numele, anul, rezumatul, genurile și altele direct pe pagina unui titlu, îl pot asocia cu titlul corect prin Identifică sau pot cere serverului să preia din nou metadatele. Funcționează cu Jellyfin, Emby și Silo."
+            "value" : "Administratorii pot schimba numele, anul, rezumatul, genurile și altele direct pe pagina unui titlu, îl pot asocia cu titlul corect prin Identifică sau pot cere serverului să preia din nou metadatele. Funcționează cu Jellyfin, Emby, Silo și Plex, pe Plex doar în profilul proprietarului serverului."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Администраторы могут прямо на странице изменить название, год, сюжет, жанры и многое другое, сопоставить запись с нужным фильмом через «Определить» или попросить сервер заново загрузить метаданные. Работает с Jellyfin, Emby и Silo."
+            "value" : "Администраторы могут прямо на странице изменить название, год, сюжет, жанры и многое другое, сопоставить запись с нужным фильмом через «Определить» или попросить сервер заново загрузить метаданные. Работает с Jellyfin, Emby, Silo и Plex, в Plex только в собственном профиле владельца сервера."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Správcovia môžu priamo na stránke titulu zmeniť názov, rok, opis deja, žánre a ďalšie údaje, pomocou Identifikovať ho priradiť k správnemu titulu alebo nechať server znova načítať metadáta. Funguje s Jellyfin, Emby aj Silo."
+            "value" : "Správcovia môžu priamo na stránke titulu zmeniť názov, rok, opis deja, žánre a ďalšie údaje, pomocou Identifikovať ho priradiť k správnemu titulu alebo nechať server znova načítať metadáta. Funguje s Jellyfin, Emby, Silo aj Plex, na Plexe len v profile vlastníka servera."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratörer kan ändra en titels namn, år, handling, genrer med mera direkt på dess sida, matcha den mot rätt titel med Identifiera eller låta servern hämta metadata på nytt. Fungerar med Jellyfin, Emby och Silo."
+            "value" : "Administratörer kan ändra en titels namn, år, handling, genrer med mera direkt på dess sida, matcha den mot rätt titel med Identifiera eller låta servern hämta metadata på nytt. Fungerar med Jellyfin, Emby, Silo och Plex, på Plex bara i serverägarens egen profil."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yöneticiler bir yapımın adını, yılını, özetini, türlerini ve daha fazlasını doğrudan sayfasından değiştirebilir, Tanımla ile doğru yapımla eşleştirebilir veya sunucunun meta verileri yeniden almasını sağlayabilir. Jellyfin, Emby ve Silo ile çalışır."
+            "value" : "Yöneticiler bir yapımın adını, yılını, özetini, türlerini ve daha fazlasını doğrudan sayfasından değiştirebilir, Tanımla ile doğru yapımla eşleştirebilir veya sunucunun meta verileri yeniden almasını sağlayabilir. Jellyfin, Emby, Silo ve Plex ile çalışır; Plex'te yalnızca sunucu sahibinin kendi profilinde."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адміністратори можуть просто на сторінці змінити назву, рік, сюжет, жанри та інше, зіставити запис із правильним фільмом через «Визначити» або попросити сервер заново завантажити метадані. Працює з Jellyfin, Emby і Silo."
+            "value" : "Адміністратори можуть просто на сторінці змінити назву, рік, сюжет, жанри та інше, зіставити запис із правильним фільмом через «Визначити» або попросити сервер заново завантажити метадані. Працює з Jellyfin, Emby, Silo і Plex, у Plex лише у власному профілі власника сервера."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理员可以直接在作品页面修改名称、年份、剧情简介、类型等，用“识别”匹配到正确的作品，或让服务器重新获取元数据。支持 Jellyfin、Emby 和 Silo。"
+            "value" : "管理员可以直接在作品页面修改名称、年份、剧情简介、类型等，用“识别”匹配到正确的作品，或让服务器重新获取元数据。支持 Jellyfin、Emby、Silo 和 Plex，在 Plex 上仅限服务器所有者本人的个人资料。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理員可以直接在作品頁面修改名稱、年份、劇情簡介、類型等，用「識別」對應到正確的作品，或讓伺服器重新取得中繼資料。支援 Jellyfin、Emby 和 Silo。"
+            "value" : "管理員可以直接在作品頁面修改名稱、年份、劇情簡介、類型等，用「識別」對應到正確的作品，或讓伺服器重新取得中繼資料。支援 Jellyfin、Emby、Silo 和 Plex，在 Plex 上僅限伺服器擁有者本人的個人檔案。"
           }
         }
       }
