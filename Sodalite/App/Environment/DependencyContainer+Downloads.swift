@@ -29,7 +29,7 @@ extension DependencyContainer {
                                           }
                                       },
                                       serverCopyCleanup: { [weak self] serverID, userID in
-                                          self?.serverCopyCleanup(serverID: serverID, userID: userID) ?? .later
+                                          self?.serverCopyCleanup(serverID: serverID, userID: userID) ?? .notNeeded
                                       })
         relay.attach { [weak manager] event in
             Task { @MainActor in await manager?.handle(event: event) }
