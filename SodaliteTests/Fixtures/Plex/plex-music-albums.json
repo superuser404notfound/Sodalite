@@ -1,0 +1,91 @@
+{
+ "MediaContainer": {
+  "size": 2,
+  "allowSync": true,
+  "art": "/:/resources/artist-fanart.jpg",
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": 3,
+  "librarySectionTitle": "Music",
+  "librarySectionUUID": "7f752402-5322-4e5a-b336-014a5b1fa572",
+  "nocache": true,
+  "thumb": "/:/resources/artist.png",
+  "title1": "Music",
+  "title2": "All Artists",
+  "viewGroup": "artist",
+  "viewMode": 65592,
+  "Metadata": [
+   {
+    "ratingKey": "20",
+    "key": "/library/metadata/20/children",
+    "parentRatingKey": "19",
+    "guid": "local://20",
+    "parentGuid": "local://19",
+    "type": "album",
+    "title": "First Light",
+    "parentKey": "/library/metadata/19",
+    "parentTitle": "Sine Wave Ensemble",
+    "summary": "",
+    "index": 1,
+    "year": 2019,
+    "thumb": "/library/metadata/20/thumb/1796727333",
+    "originallyAvailableAt": "2019-01-01",
+    "addedAt": 1796727333,
+    "updatedAt": 1796727333,
+    "Image": [
+     {
+      "alt": "First Light",
+      "type": "coverPoster",
+      "url": "/library/metadata/20/thumb/1796727333"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "010193",
+     "topRight": "b20101",
+     "bottomRight": "221afa",
+     "bottomLeft": "040ccb"
+    },
+    "Genre": [
+     {
+      "tag": "Electronic"
+     }
+    ]
+   },
+   {
+    "ratingKey": "25",
+    "key": "/library/metadata/25/children",
+    "parentRatingKey": "24",
+    "guid": "local://25",
+    "parentGuid": "local://24",
+    "type": "album",
+    "title": "Calibration",
+    "parentKey": "/library/metadata/24",
+    "parentTitle": "The Test Signals",
+    "summary": "",
+    "index": 1,
+    "year": 2022,
+    "thumb": "/library/metadata/25/thumb/1796727334",
+    "originallyAvailableAt": "2022-01-01",
+    "addedAt": 1796727333,
+    "updatedAt": 1796727334,
+    "Image": [
+     {
+      "alt": "Calibration",
+      "type": "coverPoster",
+      "url": "/library/metadata/25/thumb/1796727334"
+     }
+    ],
+    "UltraBlurColors": {
+     "topLeft": "010193",
+     "topRight": "b20101",
+     "bottomRight": "221afa",
+     "bottomLeft": "040ccb"
+    },
+    "Genre": [
+     {
+      "tag": "Ambient"
+     }
+    ]
+   }
+  ]
+ }
+}

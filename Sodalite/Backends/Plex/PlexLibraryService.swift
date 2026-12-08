@@ -10,15 +10,21 @@ final class PlexLibraryService: LibraryBackend {
         self.catalog = catalog
     }
 
-    /// Movies and shows. Music maps to `.music` and stays out until music is offered on Plex
-    /// (`capabilities.music`); photo libraries have no kind here at all.
+    /// Movies, shows and music, the way Jellyfin lists its views: My Media leaves the music ones
+    /// out (`MyMediaLibraries.browsableTypes`), the Music tab reads them. Photo libraries have no
+    /// kind here at all.
     func getLibraries(userID: String) async throws -> [MediaLibrary] {
         let sections = try await client.send(PlexRequest("/library/sections"), as: PlexMediaContainerDTO.self)
             .directories.filter { $0.hidden != true }
         let libraries = sections.compactMap { $0.toMediaLibrary(serverID: catalog.serverID) }
         catalog.sectionTypes = Dictionary(libraries.map { ($0.id, $0.type) }, uniquingKeysWith: { first, _ in first })
-        let music = PlexCapabilities.value.music
-        return libraries.filter { $0.type == .movies || $0.type == .tvshows || ($0.type == .music && music) }
+        return libraries.filter { $0.type == .movies || $0.type == .tvshows || $0.type == .music }
+    }
+
+    /// The section keys of this profile's libraries of one kind.
+    func sectionKeys(of type: LibraryType, userID: String) async throws -> [String] {
+        try await getLibraries(userID: userID).filter { $0.type == type }
+            .compactMap { PlexSectionID.key(of: $0.id, serverID: catalog.serverID) }
     }
 
     func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> {
@@ -154,8 +160,8 @@ final class PlexLibraryService: LibraryBackend {
     }
 
     /// The server's own Home rows that Sodalite has no row of its own for. Continue Watching, On
-    /// Deck and the Recently Added rows are Sodalite's; playlists, music and photos are not offered
-    /// on Plex yet. A row's id is its `hubIdentifier`, which stays the same when its `key` moves.
+    /// Deck and the Recently Added rows are Sodalite's; music has its own tab, and playlists and
+    /// photos are not offered on Plex yet. A row's id is its `hubIdentifier`, which stays the same when its `key` moves.
     func serverSections() async throws -> [ServerSection] {
         let hubs = try await client.send(PlexRequest("/hubs"), as: PlexMediaContainerDTO.self).hubs
         var sections: [ServerSection] = []

@@ -66,7 +66,7 @@ struct PlexLiveServerTests {
     @Test func browsePagesToTheEnd() async throws {
         let backend = ownerBackend()
         let libraries = try await backend.library.getLibraries(userID: Self.ownerAccountID)
-        #expect(libraries.map(\.type).sorted { "\($0)" < "\($1)" } == [.movies, .tvshows])
+        #expect(libraries.map(\.type).sorted { "\($0)" < "\($1)" } == [.movies, .music, .tvshows])
         let shows = try #require(libraries.first { $0.type == .tvshows })
 
         var seen: [String] = []
@@ -127,7 +127,8 @@ struct PlexLiveServerTests {
 
         let owner = try #require(container.listRememberedUsers(serverID: Self.serverID).first { $0.id == Self.ownerAccountID })
         #expect(owner.accountID == "plex:\(Self.ownerAccountID)")
-        #expect(try await sectionCount(token: owner.token) == 2)
+        // Movies, Shows and Music.
+        #expect(try await sectionCount(token: owner.token) == 3)
 
         // Kids has a Home PIN: listed, locked, no token until entered.
         let kids = try #require(container.listRememberedUsers(serverID: Self.serverID).first { $0.id == Self.kidsID })

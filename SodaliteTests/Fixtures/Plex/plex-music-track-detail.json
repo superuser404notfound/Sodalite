@@ -1,0 +1,80 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "allowSync": true,
+  "identifier": "com.plexapp.plugins.library",
+  "librarySectionID": 3,
+  "librarySectionTitle": "Music",
+  "librarySectionUUID": "7f752402-5322-4e5a-b336-014a5b1fa572",
+  "Metadata": [
+   {
+    "ratingKey": "23",
+    "key": "/library/metadata/23",
+    "parentRatingKey": "20",
+    "grandparentRatingKey": "19",
+    "guid": "local://23",
+    "parentGuid": "local://20",
+    "grandparentGuid": "local://19",
+    "type": "track",
+    "title": "Noon Drone",
+    "grandparentKey": "/library/metadata/19",
+    "parentKey": "/library/metadata/20",
+    "librarySectionTitle": "Music",
+    "librarySectionID": 3,
+    "librarySectionKey": "/library/sections/3",
+    "grandparentTitle": "Sine Wave Ensemble",
+    "parentTitle": "First Light",
+    "summary": "",
+    "index": 3,
+    "parentIndex": 1,
+    "parentYear": 2019,
+    "thumb": "/library/metadata/20/thumb/1796727333",
+    "parentThumb": "/library/metadata/20/thumb/1796727333",
+    "duration": 20000,
+    "addedAt": 1796727315,
+    "Media": [
+     {
+      "id": 17,
+      "duration": 20000,
+      "audioChannels": 1,
+      "audioCodec": "flac",
+      "container": "flac",
+      "Part": [
+       {
+        "id": 17,
+        "key": "/library/parts/17/1796727315/file.flac",
+        "duration": 20000,
+        "file": "/Volumes/Dev/Plex/media/Music/Sine Wave Ensemble/First Light/03 - Noon Drone.flac",
+        "size": 331314,
+        "container": "flac",
+        "Stream": [
+         {
+          "id": 100,
+          "streamType": 2,
+          "selected": true,
+          "codec": "flac",
+          "index": 0,
+          "channels": 1,
+          "bitrate": 133,
+          "audioChannelLayout": "mono",
+          "bitDepth": 16,
+          "samplingRate": 44100,
+          "displayTitle": "FLAC (Mono)",
+          "extendedDisplayTitle": "FLAC (Mono)"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Noon Drone",
+      "type": "coverPoster",
+      "url": "/library/metadata/20/thumb/1796727333"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -51,8 +51,11 @@ final class PlexPlaybackService: MediaPlaybackBackend {
 
     // MARK: Offer and route
 
-    /// The detail read alone (with its streams, chapters and markers).
+    /// The detail read alone (with its streams, chapters and markers). A track is never opened
+    /// through `openRoute`, so its offer opens the ledger session its reports name: an identifier
+    /// and the token of the profile asking, no request.
     func offer(_ request: PlaybackRequest) async throws -> PlaybackOffer {
+        let askingToken = client.accessToken
         let detail = try await detail(request.itemID)
         // What the engine decodes, at the rung the request was asked at.
         var capabilities = engineCapabilities()
@@ -63,7 +66,23 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         if let pinned = request.versionID {
             sources = sources.filter { $0.id == pinned }
         }
-        return PlaybackOffer(sources: sources, session: nil)
+        guard request.purpose == .music else { return PlaybackOffer(sources: sources, session: nil) }
+        return PlaybackOffer(sources: sources, session: try openMusicSession(sources.first, askedWith: askingToken))
+    }
+
+    /// nil without a source or a token; the reports then go nowhere, as for any session this backend
+    /// did not open. A switch to another profile during the detail read makes the offer stale.
+    private func openMusicSession(_ source: OfferedSource?, askedWith askingToken: String?) throws -> PlaybackSessionHandle? {
+        guard let source, let itemID = source.recipe[plex: .itemID], let partKey = source.recipe[plex: .partKey],
+              let askingToken else { return nil }
+        guard let token = client.currentToken(sameProfileAs: askingToken) else { throw CancellationError() }
+        let id = UUID().uuidString.lowercased()
+        var session = PlexPlaybackLedger.Session(
+            id: id, itemID: itemID, partKey: partKey,
+            durationMs: source.recipe[plex: .durationMs].flatMap(Int.init), token: token)
+        session.isMusic = true
+        ledger.open(session)
+        return PlaybackSessionHandle(rawValue: id)
     }
 
     /// `<verified base><Part.key>?X-Plex-Token=…&X-Plex-Client-Identifier=…`. nil before the address
@@ -268,14 +287,18 @@ final class PlexPlaybackService: MediaPlaybackBackend {
 
     // MARK: The session's files
 
-    /// The part of one version, for the scrub stills, from the detail the offer read.
+    /// The part of one version, for the scrub stills and a track, from the detail the offer read.
     func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
         guard let media = recentDetail(itemID)?.media.first(where: { $0.id == versionID }),
               let key = media.parts.first?.key else { return nil }
         return fileURL(path: key)
     }
 
-    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
+    /// The track's part as it is, from the detail the offer read, like Jellyfin's static audio
+    /// stream. Music never asks the transcoder.
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? {
+        streamURL(itemID: itemID, versionID: versionID, container: container, isStatic: true)
+    }
 
     /// An external subtitle as a file (`/library/streams/<id>.<ext>`, the server converts to the
     /// extension). Embedded ones play through the engine with the file; under a transcode PMS 1.43.6

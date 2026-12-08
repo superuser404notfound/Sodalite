@@ -1,0 +1,186 @@
+{
+ "MediaContainer": {
+  "size": 3,
+  "allowSync": true,
+  "art": "/:/resources/artist-fanart.jpg",
+  "grandparentRatingKey": 19,
+  "grandparentTitle": "Sine Wave Ensemble",
+  "identifier": "com.plexapp.plugins.library",
+  "key": "20",
+  "librarySectionID": 3,
+  "librarySectionTitle": "Music",
+  "librarySectionUUID": "7f752402-5322-4e5a-b336-014a5b1fa572",
+  "nocache": true,
+  "parentIndex": 1,
+  "parentTitle": "First Light",
+  "parentYear": 2019,
+  "thumb": "/library/metadata/20/thumb/1796727333",
+  "title1": "Sine Wave Ensemble",
+  "title2": "First Light",
+  "viewGroup": "track",
+  "viewMode": 65593,
+  "Metadata": [
+   {
+    "ratingKey": "21",
+    "key": "/library/metadata/21",
+    "parentRatingKey": "20",
+    "grandparentRatingKey": "19",
+    "guid": "local://21",
+    "parentGuid": "local://20",
+    "grandparentGuid": "local://19",
+    "type": "track",
+    "title": "Dawn Tone",
+    "grandparentKey": "/library/metadata/19",
+    "parentKey": "/library/metadata/20",
+    "grandparentTitle": "Sine Wave Ensemble",
+    "parentTitle": "First Light",
+    "summary": "",
+    "index": 1,
+    "parentIndex": 1,
+    "parentYear": 2019,
+    "thumb": "/library/metadata/20/thumb/1796727333",
+    "parentThumb": "/library/metadata/20/thumb/1796727333",
+    "duration": 20000,
+    "addedAt": 1796727315,
+    "Media": [
+     {
+      "id": 15,
+      "duration": 20000,
+      "bitrate": 128,
+      "audioChannels": 1,
+      "audioCodec": "aac",
+      "container": "mp4",
+      "optimizedForStreaming": 1,
+      "audioProfile": "lc",
+      "has64bitOffsets": false,
+      "Part": [
+       {
+        "id": 15,
+        "key": "/library/parts/15/1796727315/file.m4a",
+        "duration": 20000,
+        "file": "/Volumes/Dev/Plex/media/Music/Sine Wave Ensemble/First Light/01 - Dawn Tone.m4a",
+        "size": 323874,
+        "audioProfile": "lc",
+        "container": "mp4",
+        "has64bitOffsets": false,
+        "optimizedForStreaming": true
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Dawn Tone",
+      "type": "coverPoster",
+      "url": "/library/metadata/20/thumb/1796727333"
+     }
+    ]
+   },
+   {
+    "ratingKey": "22",
+    "key": "/library/metadata/22",
+    "parentRatingKey": "20",
+    "grandparentRatingKey": "19",
+    "guid": "local://22",
+    "parentGuid": "local://20",
+    "grandparentGuid": "local://19",
+    "type": "track",
+    "title": "Morning Hum",
+    "grandparentKey": "/library/metadata/19",
+    "parentKey": "/library/metadata/20",
+    "grandparentTitle": "Sine Wave Ensemble",
+    "parentTitle": "First Light",
+    "summary": "",
+    "index": 2,
+    "parentIndex": 1,
+    "parentYear": 2019,
+    "thumb": "/library/metadata/20/thumb/1796727333",
+    "parentThumb": "/library/metadata/20/thumb/1796727333",
+    "duration": 20000,
+    "addedAt": 1796727315,
+    "Media": [
+     {
+      "id": 16,
+      "duration": 20000,
+      "bitrate": 128,
+      "audioChannels": 1,
+      "audioCodec": "aac",
+      "container": "mp4",
+      "optimizedForStreaming": 1,
+      "audioProfile": "lc",
+      "has64bitOffsets": false,
+      "Part": [
+       {
+        "id": 16,
+        "key": "/library/parts/16/1796727315/file.m4a",
+        "duration": 20000,
+        "file": "/Volumes/Dev/Plex/media/Music/Sine Wave Ensemble/First Light/02 - Morning Hum.m4a",
+        "size": 323928,
+        "audioProfile": "lc",
+        "container": "mp4",
+        "has64bitOffsets": false,
+        "optimizedForStreaming": true
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Morning Hum",
+      "type": "coverPoster",
+      "url": "/library/metadata/20/thumb/1796727333"
+     }
+    ]
+   },
+   {
+    "ratingKey": "23",
+    "key": "/library/metadata/23",
+    "parentRatingKey": "20",
+    "grandparentRatingKey": "19",
+    "guid": "local://23",
+    "parentGuid": "local://20",
+    "grandparentGuid": "local://19",
+    "type": "track",
+    "title": "Noon Drone",
+    "grandparentKey": "/library/metadata/19",
+    "parentKey": "/library/metadata/20",
+    "grandparentTitle": "Sine Wave Ensemble",
+    "parentTitle": "First Light",
+    "summary": "",
+    "index": 3,
+    "parentIndex": 1,
+    "parentYear": 2019,
+    "thumb": "/library/metadata/20/thumb/1796727333",
+    "parentThumb": "/library/metadata/20/thumb/1796727333",
+    "duration": 20000,
+    "addedAt": 1796727315,
+    "Media": [
+     {
+      "id": 17,
+      "duration": 20000,
+      "audioChannels": 1,
+      "audioCodec": "flac",
+      "container": "flac",
+      "Part": [
+       {
+        "id": 17,
+        "key": "/library/parts/17/1796727315/file.flac",
+        "duration": 20000,
+        "file": "/Volumes/Dev/Plex/media/Music/Sine Wave Ensemble/First Light/03 - Noon Drone.flac",
+        "size": 331314,
+        "container": "flac"
+       }
+      ]
+     }
+    ],
+    "Image": [
+     {
+      "alt": "Noon Drone",
+      "type": "coverPoster",
+      "url": "/library/metadata/20/thumb/1796727333"
+     }
+    ]
+   }
+  ]
+ }
+}

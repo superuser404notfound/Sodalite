@@ -20,12 +20,15 @@ nonisolated extension MediaKind {
     }
 
     /// The number Plex filters a `type` by; nil for a kind Plex lists under no number Sodalite reads.
+    /// An artist is 8, which has no kind here: the music screens start at the album.
     var plexTypeNumber: Int? {
         switch self {
         case .movie: 1
         case .series: 2
         case .season: 3
         case .episode: 4
+        case .musicAlbum: 9
+        case .audio: 10
         case .boxSet: 18
         default: nil
         }
@@ -278,6 +281,12 @@ extension PlexMetadataDTO {
                 parentBackdrops: [PlexArtworkResolver.ref(art)].compactMap { $0 },
                 seriesPrimary: PlexArtworkResolver.ref(parentThumb)
             )
+        case "track":
+            // A track's `thumb` is its album's cover; `parentThumb` says so outright.
+            return ArtworkSet(
+                primary: PlexArtworkResolver.ref(thumb),
+                albumPrimary: PlexArtworkResolver.ref(parentThumb ?? thumb)
+            )
         default:
             return ArtworkSet(
                 primary: PlexArtworkResolver.ref(thumb),
@@ -296,20 +305,25 @@ extension PlexMetadataDTO {
         let first = media.first
         let isEpisode = kind == .episode
         let isSeason = kind == .season
+        let isTrack = kind == .audio
+        let isAlbum = kind == .musicAlbum
+        // A track's `originalTitle` is its own artist where that differs from the album's (a guest).
+        let albumArtist = isTrack ? PlexMapping.nonEmpty(grandparentTitle) : isAlbum ? PlexMapping.nonEmpty(parentTitle) : nil
+        let trackArtist = isTrack ? PlexMapping.nonEmpty(originalTitle) ?? albumArtist : albumArtist
         let people = PlexMapping.people(self)
         let extrasList = extras ?? (isDetail ? [] : nil)
         return MediaItem(
             id: ratingKey,
             name: title ?? "",
             sortName: PlexMapping.nonEmpty(titleSort),
-            originalTitle: PlexMapping.nonEmpty(originalTitle),
+            originalTitle: isTrack ? nil : PlexMapping.nonEmpty(originalTitle),
             overview: PlexMapping.nonEmpty(summary),
             kind: kind,
             seriesName: isEpisode ? PlexMapping.nonEmpty(grandparentTitle) : isSeason ? PlexMapping.nonEmpty(parentTitle) : nil,
             seriesId: isEpisode ? PlexMapping.nonEmpty(grandparentRatingKey) : isSeason ? PlexMapping.nonEmpty(parentRatingKey) : nil,
             seasonId: isEpisode ? PlexMapping.nonEmpty(parentRatingKey) : nil,
-            parentIndexNumber: isEpisode ? parentIndex : nil,
-            indexNumber: isEpisode || isSeason ? index : nil,
+            parentIndexNumber: isEpisode || isTrack ? parentIndex : nil,
+            indexNumber: isEpisode || isSeason || isTrack ? index : nil,
             productionYear: year,
             communityRating: audienceRating ?? rating,
             officialRating: PlexMapping.nonEmpty(contentRating),
@@ -343,7 +357,10 @@ extension PlexMetadataDTO {
                 }
                 return Chapter(index: chapter.index, start: .milliseconds(start), name: PlexMapping.nonEmpty(chapter.tag), image: image)
             },
-            trickplay: PlexMapping.trickplayRenditions(media)
+            trickplay: PlexMapping.trickplayRenditions(media),
+            albumArtist: albumArtist,
+            artists: trackArtist.map { [$0] },
+            albumId: isTrack ? PlexMapping.nonEmpty(parentRatingKey) : nil
         )
     }
 }

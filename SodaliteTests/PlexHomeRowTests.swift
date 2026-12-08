@@ -179,7 +179,7 @@ struct PlexHomeRowTests {
         #expect(episodes.items.map(\.id) == ["7"])
     }
 
-    @Test func librariesLeaveOutWhatPlexCannotBrowseYet() async throws {
+    @Test func librariesListMusicAndLeaveOutPhotos() async throws {
         let json = """
         {"MediaContainer": {"Directory": [
           {"key": "1", "type": "movie", "title": "Movies"},
@@ -191,8 +191,8 @@ struct PlexHomeRowTests {
         client.baseURL = URL(string: "http://10.0.0.5:32400")
         client.accessToken = "t"
         let libraries = try await PlexBackend(client: client, serverID: "s").library.getLibraries(userID: "u")
-        // Music maps to .music but stays out until music is offered (capability `music` off).
-        #expect(libraries.map(\.id) == ["section:s:1"])
+        // Music is listed like Jellyfin's music view; photo libraries have no kind here.
+        #expect(libraries.map(\.id) == ["section:s:1", "section:s:5"])
     }
 
     @Test func letterJumpCountsFromFirstCharacter() async throws {

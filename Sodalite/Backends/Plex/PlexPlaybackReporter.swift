@@ -18,6 +18,8 @@ final class PlexPlaybackLedger {
         let token: String
         /// A transcoder session under the same id: it is pinged while paused and stopped on its own.
         var isTranscode = false
+        /// A track: its reports say `type=music`.
+        var isMusic = false
         var transcodeStopped = false
         var lastTimeMs: Int?
         var lastState: PlexPlaybackEncoding.State?
@@ -179,7 +181,7 @@ final class PlexPlaybackReporter: PlaybackReporting {
                           timeMs: Int, playedMs: Int) async throws -> PlexTimelineAnswerDTO? {
         let request = PlexPlaybackEncoding.timelineRequest(
             itemID: session.itemID, state: state, time: timeMs, duration: session.durationMs,
-            playbackTime: playedMs, sessionID: session.id)
+            playbackTime: playedMs, sessionID: session.id, isMusic: session.isMusic)
         let data = try await client.reportSnapshot(token: session.token).sendData(request)
         // An answer without a body, or one that does not read, ends nothing.
         let answer: PlexContainer<PlexTimelineAnswerDTO>? = try? await HTTPClient.decodeValue(from: data, using: PlexClient.decoder)

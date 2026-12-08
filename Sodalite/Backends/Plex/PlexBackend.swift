@@ -1,7 +1,7 @@
 import Foundation
 
 /// A Plex Media Server behind `MediaBackend`: libraries, grids, search, Home's rows, detail pages
-/// artwork, the viewer's writes and direct play with its reports. Sign-in goes through plex.tv
+/// artwork, the viewer's writes, music, and direct play with its reports. Sign-in goes through plex.tv
 /// (`PlexAccountClient`), not through `auth`; `auth` only checks the session a profile holds.
 @MainActor
 final class PlexBackend: MediaBackend {
@@ -13,6 +13,7 @@ final class PlexBackend: MediaBackend {
     var playback: MediaPlaybackBackend { playbackService }
     let auth: AuthBackend
     let downloadAccess: PlexDownloadAccess
+    let musicService: PlexMusicService
 
     init(client: PlexClient, serverID: String) {
         self.client = client
@@ -20,7 +21,9 @@ final class PlexBackend: MediaBackend {
         self.downloadAccess = PlexDownloadAccess(client: client)
         self.auth = PlexSessionAuth(client: client)
         let catalog = PlexCatalog(client: client, serverID: serverID)
-        self.library = PlexLibraryService(catalog: catalog)
+        let library = PlexLibraryService(catalog: catalog)
+        self.library = library
+        self.musicService = PlexMusicService(client: client, library: library)
         let items = PlexItemService(catalog: catalog)
         self.items = items
         self.playbackService = PlexPlaybackService(client: client, items: items)
@@ -30,7 +33,7 @@ final class PlexBackend: MediaBackend {
     var connection: any BackendConnection { client }
     var capabilities: BackendCapabilities { PlexCapabilities.value }
     var liveTV: LiveTVBackend? { nil }
-    var music: MusicBackend? { nil }
+    var music: MusicBackend? { musicService }
     var themeSongs: ThemeSongBackend? { nil }
     var baseURL: URL? { client.baseURL }
     /// `allowSync` of the profile's last root read; a share without downloads shows the action and

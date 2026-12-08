@@ -182,8 +182,9 @@ nonisolated enum PlexPlaybackEncoding {
 
     /// `GET :/timeline`, every 10 s and on each change of state. All times are milliseconds;
     /// `playbackTime` is how long this session has actually played.
+    /// `isMusic` adds `type=music`, which puts a track in the server's sessions as a track.
     static func timelineRequest(itemID: String, state: State, time: Int, duration: Int?, playbackTime: Int,
-                                sessionID: String) -> PlexRequest {
+                                sessionID: String, isMusic: Bool = false) -> PlexRequest {
         var query = [
             URLQueryItem(name: "ratingKey", value: itemID),
             URLQueryItem(name: "key", value: "/library/metadata/\(itemID)"),
@@ -192,6 +193,7 @@ nonisolated enum PlexPlaybackEncoding {
         ]
         if let duration { query.append(URLQueryItem(name: "duration", value: String(duration))) }
         query.append(URLQueryItem(name: "playbackTime", value: String(max(playbackTime, 0))))
+        if isMusic { query.append(URLQueryItem(name: "type", value: "music")) }
         return PlexRequest("/:/timeline", query: query, headers: ["X-Plex-Session-Identifier": sessionID])
     }
 }
