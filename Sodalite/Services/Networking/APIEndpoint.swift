@@ -21,11 +21,15 @@ protocol APIEndpoint: Sendable {
     /// server that scopes an answer by header (Silo's `X-Profile-Id`) would hand one profile's
     /// cached answer and `ETag` to another.
     var bypassesResponseCache: Bool { get }
+    /// A query already percent-encoded, sent byte for byte in front of `queryItems`. For a server
+    /// that hands out its own query to send back (a Plex recording template). nil for everyone else.
+    var percentEncodedQueryPrefix: String? { get }
 }
 
 extension APIEndpoint {
     var queryItems: [URLQueryItem]? { nil }
     var percentEncodedPath: String? { nil }
+    var percentEncodedQueryPrefix: String? { nil }
     var body: (any Encodable & Sendable)? { nil }
     var requiresAuth: Bool { true }
     var timeoutInterval: TimeInterval? { nil }

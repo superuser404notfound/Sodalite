@@ -533,11 +533,9 @@ struct PlexLiveTVTests {
         let ask = try #require(rig.stub.sent.first { $0.path == Self.template })
         #expect(value("guid", in: ask.query) == "plex://episode/5d9c0874ffd9ef001e99607a")
         let post = try #require(rig.stub.sent.first { $0.route == "POST \(Self.subscriptions)" })
-        // The template's own parameters, then where it records to, its type and every setting.
-        #expect(value("hints[guid]", in: post.query) == "plex://episode/5d9c0874ffd9ef001e99607a")
-        #expect(value("hints[title]", in: post.query) == "The Pilot")
-        #expect(value("params[libraryType]", in: post.query) == "2")
-        #expect(value("params[mediaProviderID]", in: post.query) == "2")
+        // The template's own parameters as they came, then where it records to, its type and
+        // every setting.
+        #expect(post.rawQuery == Self.pilotParameters)
         #expect(value("targetLibrarySectionID", in: post.query) == "2")
         #expect(value("targetSectionLocationID", in: post.query) == "3")
         #expect(value("type", in: post.query) == "4")
@@ -550,7 +548,7 @@ struct PlexLiveTVTests {
         try await rig.live.createSeriesTimer(programID: Self.pilotID)
         let series = try #require(rig.stub.sent.last { $0.route == "POST \(Self.subscriptions)" })
         #expect(value("type", in: series.query) == "2")
-        #expect(value("hints[guid]", in: series.query) == "plex://show/5d9c086c46115600200aa2fe")
+        #expect(series.rawQuery?.hasPrefix("hints%5Bguid%5D=plex%3A%2F%2Fshow%2F5d9c086c46115600200aa2fe&") == true)
         #expect(value("prefs[onlyNewAirings]", in: series.query) == "false")
         #expect(value("prefs[comskipEnabled]", in: series.query) == "-1")
 
@@ -560,10 +558,42 @@ struct PlexLiveTVTests {
         try await twice.live.createTimer(programID: Self.pilotID)
     }
 
+    /// The episode entry's `parameters` in `plex-subscription-template.json`: a `+` and escapes.
+    private nonisolated static let pilotParameters =
+        "hints%5Bguid%5D=plex%3A%2F%2Fepisode%2F5d9c0874ffd9ef001e99607a&hints%5Btitle%5D=The+Pilot%3A%20Part%2B1"
+        + "&params%5BlibraryType%5D=2&params%5BmediaProviderID%5D=2"
+
+    private struct RawQueryEndpoint: APIEndpoint {
+        let path = "/media/subscriptions"
+        let method = HTTPMethod.post
+        let queryItems: [URLQueryItem]? = [URLQueryItem(name: "prefs[startOffsetMinutes]", value: "2")]
+        let percentEncodedQueryPrefix: String?
+        var bypassesResponseCache: Bool { true }
+    }
+
+    @Test func templateParametersGoOutVerbatim() throws {
+        // What the URL carries, built by the one funnel every request goes through.
+        let built = try HTTPClient().buildRequest(
+            baseURL: Self.lan, endpoint: RawQueryEndpoint(percentEncodedQueryPrefix: Self.pilotParameters), headers: [:])
+        let query = try #require(built.url?.query(percentEncoded: true))
+        #expect(query == Self.pilotParameters + "&prefs%5BstartOffsetMinutes%5D=2")
+
+        // A prefix that is not a valid encoded query is left out rather than trapping the setter.
+        let broken = try HTTPClient().buildRequest(
+            baseURL: Self.lan, endpoint: RawQueryEndpoint(percentEncodedQueryPrefix: "a b=%zz"), headers: [:])
+        #expect(broken.url?.query(percentEncoded: true) == "prefs%5BstartOffsetMinutes%5D=2")
+    }
+
     @Test func cancelTimerDeletesTheOperation() async throws {
         let rig = rig(PlexTVStub(Self.recordingAnswers()))
         try await rig.live.cancelTimer(timerID: "op-1")
         #expect(rig.stub.sent.map(\.route) == ["DELETE /media/grabbers/operations/op-1"])
+
+        // A grab or rule that is already gone is cancelled.
+        let gone = self.rig(PlexTVStub { _ in PlexTVStub.Answer(status: 404, body: Data()) })
+        try await gone.live.cancelTimer(timerID: "op-9")
+        try await gone.live.cancelSeriesTimer(timerID: "99")
+        #expect(gone.stub.sent.map(\.route) == ["DELETE /media/grabbers/operations/op-9", "DELETE /media/subscriptions/99"])
     }
 
     @Test func cancelSeriesDeletesTheSubscription() async throws {
@@ -611,6 +641,41 @@ struct PlexLiveTVTests {
         let refusedRoutes = rig.stub.sent.filter { $0.path.hasPrefix("/media/") }
         #expect(refusedRoutes.count == 7)
         #expect(!rig.stub.sent.contains { $0.method == "POST" })
+    }
+
+    @Test func concurrentLoadsUnder401BothAnswerEmpty() async throws {
+        let rig = rig(PlexTVStub { sent in
+            if sent.path.hasPrefix("/media/subscriptions") {
+                return PlexTVStub.Answer(status: 401, body: Data("<html>401 Unauthorized</html>".utf8))
+            }
+            return Self.recordingAnswers()(sent)
+        })
+        // The Recordings screen asks both at once; the second joins the first one's read.
+        async let recordings = rig.live.getRecordings(userID: "u", isInProgress: nil)
+        async let rules = rig.live.getSeriesTimers()
+        let (found, listed) = try await (recordings, rules)
+        #expect(found.isEmpty)
+        #expect(listed.isEmpty)
+        #expect(rig.stub.sent.filter { $0.route == "GET \(Self.subscriptions)" }.count == 1)
+    }
+
+    @Test func friendOrManagedUserIs403AndNotOffered() async throws {
+        let rig = rig(PlexTVStub { sent in
+            if sent.path.hasPrefix("/media/") { return PlexTVStub.Answer(status: 403, body: Data()) }
+            return Self.recordingAnswers()(sent)
+        })
+        var refetches = 0
+        rig.client.onServerTokenRejected = { _ in
+            refetches += 1
+            return .refused
+        }
+        #expect(try await rig.live.getTimers().isEmpty)
+        #expect(try await rig.live.getSeriesTimers().isEmpty)
+        #expect(try await rig.live.getRecordings(userID: "u", isInProgress: nil).isEmpty)
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.createTimer(programID: Self.pilotID) }
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.cancelTimer(timerID: "op-1") }
+        await #expect(throws: BackendFeatureUnavailable.self) { try await rig.live.cancelSeriesTimer(timerID: "11") }
+        #expect(refetches == 0)
     }
 
     // MARK: Log

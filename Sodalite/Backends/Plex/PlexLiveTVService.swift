@@ -444,10 +444,14 @@ final class PlexLiveTVService: LiveTVBackend {
             return try await rules.read.value
         }
         let client = client
-        let read = Task { try await client.send(PlexLiveTV.rulesRequest, as: PlexSubscriptionsDTO.self).rules }
+        // Mapped inside the shared read, so a caller that joins it gets the same answer as the one
+        // that started it.
+        let read = Task {
+            try await Self.planLimited { try await client.send(PlexLiveTV.rulesRequest, as: PlexSubscriptionsDTO.self).rules }
+        }
         rules = (read, .now, client.verifiedAccessToken)
         do {
-            return try await Self.planLimited { try await read.value }
+            return try await read.value
         } catch {
             if rules?.read == read { rules = nil }
             throw error
@@ -541,11 +545,18 @@ final class PlexLiveTVService: LiveTVBackend {
 
     func cancelTimer(timerID: String) async throws {
         defer { rules = nil }
-        try await Self.planLimited { try await self.client.send(PlexLiveTV.cancelGrabRequest(id: timerID)) }
+        try await Self.planLimited { try await self.goneIsDone(PlexLiveTV.cancelGrabRequest(id: timerID)) }
     }
 
     func cancelSeriesTimer(timerID: String) async throws {
         defer { rules = nil }
-        try await Self.planLimited { try await self.client.send(PlexLiveTV.deleteRuleRequest(id: timerID)) }
+        try await Self.planLimited { try await self.goneIsDone(PlexLiveTV.deleteRuleRequest(id: timerID)) }
+    }
+
+    /// A 404 on a cancel is a grab or rule that is already gone, which is what was asked for.
+    private func goneIsDone(_ request: PlexRequest) async throws {
+        do {
+            try await client.send(request)
+        } catch APIError.httpError(404, _) {}
     }
 }

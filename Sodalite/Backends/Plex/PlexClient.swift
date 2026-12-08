@@ -13,8 +13,12 @@ nonisolated struct PlexRequest: Sendable {
     /// A 401 on this route says the server's plan lacks the feature, not that the token is bad: the
     /// DVR routes answer the owner 401 without Plex Pass (measured). Such a 401 asks for no refetch
     /// and comes back as `httpError(401)`, never as `unauthorized`, so nothing reads it as a sign-in
-    /// that ended.
+    /// that ended. The skip is deliberate and per route: every other route of the Live TV tab still
+    /// renews a refused token as before.
     var unauthorizedIsAPlanLimit = false
+    /// Sent byte for byte in front of `query`, already percent-encoded (a recording template's own
+    /// `parameters`, which Plex expects back as it gave them).
+    var rawQuery: String?
 
     init(_ path: String, query: [URLQueryItem] = [], headers: [String: String] = [:]) {
         self.init(.get, path, query: query, headers: headers)
@@ -38,6 +42,7 @@ private nonisolated struct PlexEndpoint: APIEndpoint {
     let queryItems: [URLQueryItem]?
     let encodedBody: Data?
     let timeoutInterval: TimeInterval?
+    let percentEncodedQueryPrefix: String?
     var returnsErrorResponses: Bool { true }
     var bypassesResponseCache: Bool { true }
 }
@@ -248,7 +253,8 @@ final class PlexClient: BackendConnection {
             method: request.method,
             queryItems: request.query.isEmpty ? nil : request.query,
             encodedBody: request.body,
-            timeoutInterval: request.timeout
+            timeoutInterval: request.timeout,
+            percentEncodedQueryPrefix: request.rawQuery
         )
         let (data, response) = try await httpClient.requestData(baseURL: base, endpoint: endpoint, headers: headers)
         return (data, response, token)

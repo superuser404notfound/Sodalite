@@ -12,7 +12,7 @@
             "title": "The Pilot",
             "librarySectionTitle": "Shows",
             "selected": true,
-            "parameters": "hints%5Bguid%5D=plex%3A%2F%2Fepisode%2F5d9c0874ffd9ef001e99607a&hints%5Btitle%5D=The%20Pilot&params%5BlibraryType%5D=2&params%5BmediaProviderID%5D=2",
+            "parameters": "hints%5Bguid%5D=plex%3A%2F%2Fepisode%2F5d9c0874ffd9ef001e99607a&hints%5Btitle%5D=The+Pilot%3A%20Part%2B1&params%5BlibraryType%5D=2&params%5BmediaProviderID%5D=2",
             "Video": { "type": "episode", "title": "The Pilot", "guid": "plex://episode/5d9c0874ffd9ef001e99607a" },
             "Setting": [
               { "id": "minVideoQuality", "label": "Resolution", "type": "int", "default": 0, "value": 0, "enumValues": "0:Any|720:HD" },

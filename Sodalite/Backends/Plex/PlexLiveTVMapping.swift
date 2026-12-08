@@ -228,15 +228,11 @@ nonisolated extension PlexLiveTV {
         dvr(PlexRequest("/media/subscriptions/template", query: [URLQueryItem(name: "guid", value: guid)]))
     }
 
-    /// A new rule from one template entry: the entry's own parameters as they came, where it records
-    /// to, its type and every setting at its value (else its default), as Plex's clients send it.
+    /// A new rule from one template entry: the entry's own parameters byte for byte, then where it
+    /// records to, its type and every setting at its value (else its default), as Plex's clients
+    /// send it.
     static func createRequest(from rule: PlexSubscriptionDTO) -> PlexRequest {
         var query: [URLQueryItem] = []
-        if let parameters = rule.parameters, !parameters.isEmpty {
-            var parts = URLComponents()
-            parts.percentEncodedQuery = parameters
-            query += parts.queryItems ?? []
-        }
         if let section = rule.targetSectionID { query.append(URLQueryItem(name: "targetLibrarySectionID", value: section)) }
         if let location = rule.targetLocationID {
             query.append(URLQueryItem(name: "targetSectionLocationID", value: location))
@@ -246,7 +242,9 @@ nonisolated extension PlexLiveTV {
             guard let id = setting.id, !id.isEmpty, let value = setting.value else { continue }
             query.append(URLQueryItem(name: "prefs[\(id)]", value: value))
         }
-        return dvr(PlexRequest(.post, "/media/subscriptions", query: query))
+        var request = PlexRequest(.post, "/media/subscriptions", query: query)
+        if let parameters = rule.parameters, !parameters.isEmpty { request.rawQuery = parameters }
+        return dvr(request)
     }
 
     static func cancelGrabRequest(id: String) -> PlexRequest {
