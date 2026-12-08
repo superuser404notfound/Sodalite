@@ -94,6 +94,8 @@ nonisolated struct PlexStreamDTO: Decodable, Sendable {
     let isDefault: Bool?
     let forced: Bool?
     let hearingImpaired: Bool?
+    /// The provider of a subtitle search result (`OpenSubtitles`).
+    let providerTitle: String?
     /// Set on an external subtitle (`/library/streams/<id>`).
     let key: String?
     let channels: Int?
@@ -112,7 +114,7 @@ nonisolated struct PlexStreamDTO: Decodable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, streamType, codec, index, language, languageCode, languageTag, title, displayTitle
-        case extendedDisplayTitle, selected, forced, hearingImpaired, key, channels, bitrate, height
+        case extendedDisplayTitle, selected, forced, hearingImpaired, providerTitle, key, channels, bitrate, height
         case width, frameRate, profile, bitDepth, colorTrc, colorPrimaries, scanType
         case isDefault = "default"
         case doviPresent = "DOVIPresent"
@@ -135,6 +137,7 @@ nonisolated struct PlexStreamDTO: Decodable, Sendable {
         isDefault = c.lenientBool(forKey: .isDefault)
         forced = c.lenientBool(forKey: .forced)
         hearingImpaired = c.lenientBool(forKey: .hearingImpaired)
+        providerTitle = c.lenientString(forKey: .providerTitle)
         key = c.lenientString(forKey: .key)
         channels = c.lenientInt(forKey: .channels)
         bitrate = c.lenientInt(forKey: .bitrate)

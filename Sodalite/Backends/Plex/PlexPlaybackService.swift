@@ -26,11 +26,15 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     private var previews: [String: [Preview]] = [:]
     private var previewOrder: [String] = []
     private let detailReuse: Duration
+    /// How long the server gets to attach a downloaded subtitle before the second look.
+    private let subtitleRecheck: Duration
 
     init(client: PlexClient, items: PlexItemService,
          engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() },
-         keepAlive: PlexTranscodeKeepAlive? = nil, detailReuse: Duration = .seconds(600)) {
+         keepAlive: PlexTranscodeKeepAlive? = nil, detailReuse: Duration = .seconds(600),
+         subtitleRecheck: Duration = .seconds(2)) {
         self.detailReuse = detailReuse
+        self.subtitleRecheck = subtitleRecheck
         self.client = client
         self.items = items
         self.engineCapabilities = engineCapabilities
@@ -279,12 +283,34 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         while previewOrder.count > 32 { previews[previewOrder.removeFirst()] = nil }
     }
 
+    /// The new stream only exists on a fresh session's plan, and the HLS master of a running
+    /// transcode never lists it, so the player always reopens after a download (R19).
+    var subtitleDownloadNeedsNewSession: Bool { true }
+
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
-        throw BackendFeatureUnavailable()
+        let answer = try await client.send(PlexSubtitleSearch.searchRequest(itemID: itemID, language: language),
+                                           as: PlexSubtitleSearchDTO.self)
+        return PlexSubtitleSearch.candidates(answer)
     }
 
+    /// The server fetches the file itself, so the PUT answers before the stream exists. The re-read
+    /// always goes to the server (`detail` never answers from the cache), and one more follows after
+    /// a short wait when the stream is not listed yet.
     func downloadRemoteSubtitle(itemID: String, versionID: String, candidate: RemoteSubtitleCandidate) async throws -> MediaTrack? {
-        throw BackendFeatureUnavailable()
+        guard let request = PlexSubtitleSearch.downloadRequest(itemID: itemID, payload: candidate.downloadPayload) else {
+            throw BackendFeatureUnavailable()
+        }
+        let known = recentDetail(itemID).map(PlexSubtitleSearch.subtitleStreamIDs(in:))
+        let language = candidate.downloadPayload["language"].flatMap(PlexMapping.nonEmpty)
+        try await client.send(request)
+        for attempt in 0..<2 {
+            if attempt > 0 { try await Task.sleep(for: subtitleRecheck) }
+            let fresh = try await detail(itemID)
+            if let track = PlexSubtitleSearch.newTrack(in: fresh, versionID: versionID, knownStreamIDs: known, language: language) {
+                return track
+            }
+        }
+        return nil
     }
 
     func deleteSubtitle(itemID: String, index: Int) async throws { throw BackendFeatureUnavailable() }

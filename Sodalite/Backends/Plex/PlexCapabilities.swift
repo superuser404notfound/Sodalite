@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a Plex Media Server offers. No favorites (Plex has none), no Live TV or music yet, no
-/// markers only with Plex Pass on the server, and nothing that deletes or searches subtitles for Plan 1. Offset
+/// markers only with Plex Pass on the server, and nothing that deletes subtitles. Offset
 /// paging and the alphabet rail are there (`X-Plex-Container-Start` and `firstCharacter`).
 nonisolated enum PlexCapabilities {
     static let value = BackendCapabilities(
@@ -14,7 +14,7 @@ nonisolated enum PlexCapabilities {
         filterSupport: FilterSupport(detailFlags: false, genreNamesAndIDsCombine: true),
         liveTV: false,
         music: false,
-        remoteSubtitleSearch: false,
+        remoteSubtitleSearch: true,
         mediaDeletion: false,
         prerolls: false,
         serverTrickplay: true,

@@ -308,6 +308,31 @@ struct PlexLiveServerTests {
         }
     }
 
+    /// The server's OpenSubtitles agent answers on the local PMS. A download adds a real stream to
+    /// movie 1, which the test deletes again (`DELETE /library/streams/{id}`).
+    @Test func liveSubtitleSearchAndDownload() async throws {
+        let playback = ownerPlayback(noMKV: false)
+        let found = try await playback.searchRemoteSubtitles(itemID: "1", versionID: "1", language: "eng")
+        let candidate = try #require(found.first)
+        #expect(candidate.provider == "OpenSubtitles")
+        #expect(candidate.language == "eng")
+        _ = try await playback.offer(PlaybackRequest(
+            itemID: "1", userID: Self.ownerAccountID, capabilities: .aetherEngine(), purpose: .stream))
+        let track = try await playback.downloadRemoteSubtitle(itemID: "1", versionID: "1", candidate: candidate)
+        let added = try #require(track)
+        defer {
+            if let id = PlexExternalSubtitleIndex.streamID(forIndex: added.index) {
+                var request = URLRequest(url: PlexLiveServer.url!.appendingPathComponent("library/streams/\(id)"))
+                request.httpMethod = "DELETE"
+                request.setValue(config.ownerToken, forHTTPHeaderField: "X-Plex-Token")
+                URLSession.shared.dataTask(with: request).resume()
+            }
+        }
+        #expect(added.isExternal == true)
+        #expect(added.index >= PlexExternalSubtitleIndex.base)
+        #expect(added.language == "eng")
+    }
+
     /// The running transcoder session's `subtitleDecision`.
     private func subtitleDecision(session: String) async throws -> String? {
         let url = try #require(PlexLiveServer.url).appendingPathComponent("transcode/sessions")
