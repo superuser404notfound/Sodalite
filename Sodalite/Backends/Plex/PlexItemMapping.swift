@@ -1,0 +1,330 @@
+import Foundation
+
+// Plex's library shapes turned into the Domain. The only place that knows both.
+
+nonisolated extension MediaKind {
+    /// Plex's `type`. An extra arrives as a `clip` and plays as a plain video.
+    init(plex type: String?) {
+        switch type {
+        case "movie": self = .movie
+        case "show": self = .series
+        case "season": self = .season
+        case "episode": self = .episode
+        case "collection": self = .boxSet
+        case "clip", "trailer": self = .video
+        case "album": self = .musicAlbum
+        case "track": self = .audio
+        case "playlist": self = .playlist
+        default: self = .unknown
+        }
+    }
+
+    /// The number Plex filters a `type` by; nil for a kind Plex lists under no number Sodalite reads.
+    var plexTypeNumber: Int? {
+        switch self {
+        case .movie: 1
+        case .series: 2
+        case .season: 3
+        case .episode: 4
+        case .boxSet: 18
+        default: nil
+        }
+    }
+}
+
+nonisolated extension LibraryType {
+    /// A section's `type`: `movie`, `show`, `artist` (music) or `photo`.
+    init(plexSection type: String?) {
+        switch type {
+        case "movie": self = .movies
+        case "show": self = .tvshows
+        case "artist": self = .music
+        default: self = .unknown
+        }
+    }
+}
+
+/// A library's id. A section key and a rating key are both small numbers (section 1, movie 1), and
+/// screens hand either kind of id to the same `parent`, so a section carries a prefix.
+nonisolated enum PlexSectionID {
+    private static let prefix = "section:"
+
+    static func libraryID(_ key: String) -> String { prefix + key }
+
+    /// The section key, nil for any other id.
+    static func key(of id: String?) -> String? {
+        guard let id, id.hasPrefix(prefix) else { return nil }
+        let key = String(id.dropFirst(prefix.count))
+        return key.isEmpty ? nil : key
+    }
+}
+
+nonisolated enum PlexMapping {
+    static func nonEmpty(_ raw: String?) -> String? {
+        guard let raw, !raw.isEmpty else { return nil }
+        return raw
+    }
+
+    static func milliseconds(_ value: Int?) -> Duration? {
+        guard let value, value > 0 else { return nil }
+        return .milliseconds(value)
+    }
+
+    static func epoch(_ seconds: Int?) -> Date? {
+        guard let seconds, seconds > 0 else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(seconds))
+    }
+
+    /// A bare day reads as that day's UTC midnight, the instant Jellyfin sends for the same premiere.
+    static func day(_ raw: String?) -> Date? {
+        guard let raw = nonEmpty(raw) else { return nil }
+        return ISODateParser.parse(String(raw.prefix(10)) + "T00:00:00Z")
+    }
+
+    /// `Guid[]`: `tmdb://603`, `imdb://tt0133093`, `tvdb://169`.
+    static func externalIDs(_ guids: [PlexGuidDTO]) -> ExternalIDs {
+        var ids = ExternalIDs()
+        for raw in guids.compactMap(\.id) {
+            guard let range = raw.range(of: "://") else { continue }
+            let scheme = raw[..<range.lowerBound].lowercased()
+            let value = String(raw[range.upperBound...])
+            guard !value.isEmpty else { continue }
+            switch scheme {
+            case "tmdb": ids.tmdb = ids.tmdb ?? value
+            case "tvdb": ids.tvdb = ids.tvdb ?? value
+            case "imdb": ids.imdb = ids.imdb ?? value
+            default: break
+            }
+        }
+        return ids
+    }
+
+    static func people(_ item: PlexMetadataDTO) -> [Person] {
+        func credits(_ tags: [PlexTagDTO], kind: String) -> [Person] {
+            tags.compactMap { tag in
+                guard let id = nonEmpty(tag.id), let name = nonEmpty(tag.tag) else { return nil }
+                return Person(id: id, name: name, role: nonEmpty(tag.role), kind: kind,
+                              artwork: PlexArtworkResolver.ref(tag.thumb))
+            }
+        }
+        return credits(item.roles, kind: "Actor") + credits(item.directors, kind: "Director")
+            + credits(item.writers, kind: "Writer") + credits(item.producers, kind: "Producer")
+    }
+
+    /// Plex's resolution word as a label: `720` is 720p, `4k` 4K, `sd` SD.
+    static func resolutionLabel(_ raw: String?) -> String? {
+        guard let raw = nonEmpty(raw) else { return nil }
+        switch raw.lowercased() {
+        case "4k": return "4K"
+        case "sd": return "SD"
+        default: return raw.allSatisfy(\.isNumber) ? raw + "p" : raw
+        }
+    }
+
+    static func track(_ stream: PlexStreamDTO) -> MediaTrack? {
+        guard let id = stream.id else { return nil }
+        let kind: TrackKind = switch stream.streamType {
+        case 1: .video
+        case 2: .audio
+        case 3: .subtitle
+        default: .unknown
+        }
+        return MediaTrack(
+            index: id,
+            kind: kind,
+            codec: nonEmpty(stream.codec),
+            language: nonEmpty(stream.languageCode),
+            displayTitle: nonEmpty(stream.extendedDisplayTitle) ?? nonEmpty(stream.displayTitle),
+            title: nonEmpty(stream.title),
+            isDefault: stream.isDefault,
+            isForced: stream.forced,
+            isExternal: kind == .subtitle ? stream.key != nil : nil,
+            height: stream.height,
+            width: stream.width,
+            channels: stream.channels,
+            dynamicRange: kind == .video ? dynamicRange(stream) : nil,
+            averageFrameRate: stream.frameRate,
+            realFrameRate: stream.frameRate,
+            profile: nonEmpty(stream.profile),
+            bitRate: stream.bitrate.flatMap { $0 > 0 ? $0 * 1000 : nil },
+            dvProfile: stream.doviProfile,
+            isInterlaced: stream.scanType.map { $0 == "interlaced" },
+            isHearingImpaired: stream.hearingImpaired
+        )
+    }
+
+    /// Plex states Dolby Vision outright and the rest by transfer curve.
+    static func dynamicRange(_ stream: PlexStreamDTO) -> DynamicRange? {
+        if stream.doviPresent == true { return .dolbyVision }
+        switch stream.colorTrc?.lowercased() {
+        case "smpte2084": return .hdr10
+        case "arib-std-b67": return .hlg
+        case nil: return stream.bitDepth == nil ? nil : .sdr
+        default: return .sdr
+        }
+    }
+
+    /// One version per `Media`; its tracks are its first part's streams (a multi-part file is rare
+    /// and plays part by part, which Plan 1 does not do).
+    static func version(_ media: PlexMediaDTO) -> MediaVersion? {
+        guard let id = nonEmpty(media.id) else { return nil }
+        let first = media.parts.first
+        let sizes = media.parts.compactMap(\.size)
+        return MediaVersion(
+            id: id,
+            name: nonEmpty(media.title) ?? resolutionLabel(media.videoResolution),
+            path: nonEmpty(first?.file),
+            container: nonEmpty(media.container) ?? nonEmpty(first?.container),
+            size: sizes.isEmpty ? nil : sizes.reduce(0, +),
+            bitrate: media.bitrate.flatMap { $0 > 0 ? $0 * 1000 : nil },
+            tracks: first.map { $0.streams.compactMap(track) }
+        )
+    }
+}
+
+extension PlexMetadataDTO {
+    var isTrailer: Bool { extraType == 1 || subtype == "trailer" }
+
+    /// The trailers among the detail's extras, then the rest, each as a playable video.
+    var trailers: [MediaItem] { (extras ?? []).filter(\.isTrailer).map { $0.toMediaItem() } }
+    var specialFeatures: [MediaItem] { (extras ?? []).filter { !$0.isTrailer }.map { $0.toMediaItem() } }
+
+    private var isContainer: Bool { type == "show" || type == "season" }
+
+    private var userState: UserState {
+        let position = PlexMapping.milliseconds(viewOffset) ?? .zero
+        if isContainer {
+            let leaves = leafCount ?? 0
+            let viewed = viewedLeafCount ?? 0
+            return UserState(
+                played: leaves > 0 && viewed >= leaves,
+                favorite: false,
+                position: .zero,
+                playedPercentage: leaves > 0 ? Double(viewed) / Double(leaves) * 100 : nil,
+                playCount: 0,
+                lastPlayed: PlexMapping.epoch(lastViewedAt),
+                rating: userRating,
+                unplayedCount: leafCount.map { max(0, $0 - viewed) }
+            )
+        }
+        var percentage: Double?
+        if let offset = viewOffset, offset > 0, let duration, duration > 0 {
+            percentage = min(100, Double(offset) / Double(duration) * 100)
+        }
+        let plays = viewCount ?? 0
+        return UserState(
+            played: plays > 0,
+            favorite: false,
+            position: position,
+            playedPercentage: percentage,
+            playCount: plays,
+            lastPlayed: PlexMapping.epoch(lastViewedAt),
+            rating: userRating
+        )
+    }
+
+    private var artwork: ArtworkSet {
+        let logo = images?.first { $0.type == "clearLogo" }?.url
+        let banner = images?.first { $0.type == "banner" }?.url
+        switch type {
+        case "episode":
+            // An episode's `art` is its show's, so it is the parent's backdrop, never its own.
+            return ArtworkSet(
+                primary: PlexArtworkResolver.ref(thumb),
+                parentBackdrops: [PlexArtworkResolver.ref(grandparentArt ?? art)].compactMap { $0 },
+                seriesPrimary: PlexArtworkResolver.ref(grandparentThumb)
+            )
+        case "season":
+            return ArtworkSet(
+                primary: PlexArtworkResolver.ref(thumb),
+                parentBackdrops: [PlexArtworkResolver.ref(art)].compactMap { $0 },
+                seriesPrimary: PlexArtworkResolver.ref(parentThumb)
+            )
+        default:
+            return ArtworkSet(
+                primary: PlexArtworkResolver.ref(thumb),
+                backdrops: [PlexArtworkResolver.ref(art)].compactMap { $0 },
+                logo: PlexArtworkResolver.ref(logo),
+                banner: PlexArtworkResolver.ref(banner)
+            )
+        }
+    }
+
+    /// `isDetail` marks an answer asked with `includeChapters` and `includeExtras`, where a missing
+    /// list means the item has none rather than that nobody asked.
+    func toMediaItem(isDetail: Bool = false) -> MediaItem {
+        let kind = MediaKind(plex: type)
+        let versions = media.compactMap(PlexMapping.version)
+        let first = media.first
+        let isEpisode = kind == .episode
+        let isSeason = kind == .season
+        let people = PlexMapping.people(self)
+        let extrasList = extras ?? (isDetail ? [] : nil)
+        return MediaItem(
+            id: ratingKey,
+            name: title ?? "",
+            sortName: PlexMapping.nonEmpty(titleSort),
+            originalTitle: PlexMapping.nonEmpty(originalTitle),
+            overview: PlexMapping.nonEmpty(summary),
+            kind: kind,
+            seriesName: isEpisode ? PlexMapping.nonEmpty(grandparentTitle) : isSeason ? PlexMapping.nonEmpty(parentTitle) : nil,
+            seriesId: isEpisode ? PlexMapping.nonEmpty(grandparentRatingKey) : isSeason ? PlexMapping.nonEmpty(parentRatingKey) : nil,
+            seasonId: isEpisode ? PlexMapping.nonEmpty(parentRatingKey) : nil,
+            parentIndexNumber: isEpisode ? parentIndex : nil,
+            indexNumber: isEpisode || isSeason ? index : nil,
+            productionYear: year,
+            communityRating: audienceRating ?? rating,
+            officialRating: PlexMapping.nonEmpty(contentRating),
+            runtime: PlexMapping.milliseconds(duration) ?? PlexMapping.milliseconds(first?.duration),
+            premiere: PlexMapping.day(originallyAvailableAt),
+            premiereDay: DateComponents(calendarDayOf: originallyAvailableAt),
+            genres: genres.isEmpty ? nil : genres.compactMap { PlexMapping.nonEmpty($0.tag) },
+            taglines: PlexMapping.nonEmpty(tagline).map { [$0] },
+            artwork: artwork,
+            // Only an answer that lists `Image[]` says which pictures exist; a list row leaves the logo unknown.
+            reportsImages: images != nil,
+            userState: userState,
+            width: first?.width,
+            height: first?.height,
+            tracks: versions.first?.tracks,
+            versions: versions.isEmpty ? nil : versions,
+            people: people.isEmpty ? nil : people,
+            studios: PlexMapping.nonEmpty(studio).map { [NamedItem(id: $0, name: $0)] },
+            recursiveItemCount: isContainer ? leafCount : nil,
+            added: PlexMapping.epoch(addedAt),
+            childCount: kind == .series ? childCount : nil,
+            localTrailerCount: extrasList.map { $0.filter(\.isTrailer).count },
+            specialFeatureCount: extrasList.map { $0.filter { !$0.isTrailer }.count },
+            externalIDs: PlexMapping.externalIDs(guids),
+            chapters: (chapters ?? (isDetail ? [] : nil))?.compactMap { chapter in
+                guard let start = chapter.startTimeOffset else { return nil }
+                return Chapter(index: chapter.index, start: .milliseconds(start), name: PlexMapping.nonEmpty(chapter.tag))
+            }
+        )
+    }
+}
+
+extension PlexDirectoryDTO {
+    /// A library section; nil for an entry without a key.
+    func toMediaLibrary() -> MediaLibrary? {
+        guard let key = PlexMapping.nonEmpty(key) else { return nil }
+        let type = LibraryType(plexSection: type)
+        let collectionType: String? = switch type {
+        case .movies: "movies"
+        case .tvshows: "tvshows"
+        case .music: "music"
+        default: PlexMapping.nonEmpty(self.type)
+        }
+        return MediaLibrary(id: PlexSectionID.libraryID(key), name: title ?? "", type: type,
+                            collectionType: collectionType, artwork: ArtworkSet(), serverID: nil)
+    }
+}
+
+extension PlexMediaContainerDTO {
+    /// One page of a list. `totalSize` is there only when the request paged; without it the page is
+    /// the whole list.
+    func toPage() -> Page<MediaItem> {
+        let items = metadata.map { $0.toMediaItem() }
+        return Page(items: items, total: totalSize ?? items.count)
+    }
+}

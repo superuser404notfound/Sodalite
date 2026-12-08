@@ -9,8 +9,9 @@ nonisolated enum PlexCapabilities {
         quickSignIn: true,
         rewatchingNextUp: false,
         runtimeSort: true,
-        // Placeholder until the grid task measures what the detail filters support.
-        filterSupport: .none,
+        // Measured: genre names and ids combine (two `genre` keys AND). Trailers, extras, theme
+        // songs, 3D and disc kinds have no Plex filter.
+        filterSupport: FilterSupport(detailFlags: false, genreNamesAndIDsCombine: true),
         liveTV: false,
         music: false,
         remoteSubtitleSearch: false,

@@ -5,16 +5,85 @@
   "identifier": "com.plexapp.plugins.library",
   "Hub": [
    {
-    "hubKey": "/library/metadata/6",
+    "hubKey": "/library/metadata/1,6",
     "key": "/hubs/continueWatching/items",
     "title": "Continue Watching",
     "type": "mixed",
     "hubIdentifier": "continueWatching",
     "context": "hub.continueWatching",
-    "size": 1,
+    "size": 2,
     "more": false,
     "style": "hero",
     "Metadata": [
+     {
+      "ratingKey": "1",
+      "key": "/library/metadata/1",
+      "guid": "local://1",
+      "type": "movie",
+      "title": "Test Movie One",
+      "librarySectionTitle": "Movies",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "summary": "",
+      "viewOffset": 65000,
+      "lastViewedAt": 1796692768,
+      "includedAt": 1796692768,
+      "year": 2021,
+      "thumb": "/library/metadata/1/thumb/1796677109",
+      "art": "/library/metadata/1/art/1796677109",
+      "duration": 90023,
+      "addedAt": 1796670387,
+      "updatedAt": 1796677109,
+      "chapterSource": "media",
+      "Media": [
+       {
+        "id": 1,
+        "duration": 90023,
+        "bitrate": 1182,
+        "width": 1280,
+        "height": 720,
+        "aspectRatio": 1.78,
+        "audioChannels": 2,
+        "audioCodec": "aac",
+        "videoCodec": "h264",
+        "videoResolution": "720",
+        "container": "mkv",
+        "videoFrameRate": "24p",
+        "audioProfile": "lc",
+        "videoProfile": "high",
+        "Part": [
+         {
+          "id": 1,
+          "key": "/library/parts/1/1796670387/file.mkv",
+          "duration": 90023,
+          "file": "/Volumes/Dev/Plex/media/Movies/Test Movie One (2021)/Test Movie One (2021).mkv",
+          "size": 13373090,
+          "audioProfile": "lc",
+          "container": "mkv",
+          "videoProfile": "high"
+         }
+        ]
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Test Movie One",
+        "type": "coverPoster",
+        "url": "/library/metadata/1/thumb/1796677109"
+       },
+       {
+        "alt": "Test Movie One",
+        "type": "background",
+        "url": "/library/metadata/1/art/1796677109"
+       }
+      ],
+      "UltraBlurColors": {
+       "topLeft": "480506",
+       "topRight": "0304fa",
+       "bottomRight": "0404f6",
+       "bottomLeft": "2325e3"
+      }
+     },
      {
       "ratingKey": "6",
       "key": "/library/metadata/6",
@@ -54,7 +123,7 @@
        {
         "id": 4,
         "duration": 90023,
-        "bitrate": 1188,
+        "bitrate": 1182,
         "width": 1280,
         "height": 720,
         "aspectRatio": 1.78,
@@ -82,7 +151,7 @@
             "streamType": 1,
             "codec": "h264",
             "index": 0,
-            "bitrate": 1188,
+            "bitrate": 1054,
             "language": "English",
             "languageTag": "en",
             "languageCode": "eng",
@@ -111,6 +180,7 @@
             "codec": "aac",
             "index": 1,
             "channels": 2,
+            "bitrate": 64,
             "language": "English",
             "languageTag": "en",
             "languageCode": "eng",
@@ -126,6 +196,7 @@
             "codec": "aac",
             "index": 2,
             "channels": 2,
+            "bitrate": 64,
             "language": "Deutsch",
             "languageTag": "de",
             "languageCode": "deu",
@@ -140,6 +211,7 @@
             "streamType": 3,
             "codec": "srt",
             "index": 3,
+            "bitrate": 0,
             "language": "English",
             "languageTag": "en",
             "languageCode": "eng",

@@ -1,19 +1,23 @@
 import Foundation
 
-/// A Plex Media Server behind `MediaBackend`. The client core, the identity probe and the
-/// capabilities are real; every service is a stub that says "not offered yet" until its task fills it.
+/// A Plex Media Server behind `MediaBackend`: libraries, grids, search, Home's rows, detail pages
+/// and artwork. Playback and the viewer's writes are stubs that say "not offered yet" until their
+/// tasks fill them.
 @MainActor
 final class PlexBackend: MediaBackend {
     let client: PlexClient
     let serverID: String
-    let library: LibraryBackend = PlexLibraryStub()
-    let items: ItemsBackend = PlexItemsStub()
+    let library: LibraryBackend
+    let items: ItemsBackend
     let playback: MediaPlaybackBackend
     let auth: AuthBackend = PlexAuthStub()
 
     init(client: PlexClient, serverID: String) {
         self.client = client
         self.serverID = serverID
+        let catalog = PlexCatalog(client: client)
+        self.library = PlexLibraryService(catalog: catalog)
+        self.items = PlexItemService(catalog: catalog)
         self.playback = PlexPlaybackStub(client: client)
     }
 
@@ -25,37 +29,20 @@ final class PlexBackend: MediaBackend {
     var themeSongs: ThemeSongBackend? { nil }
     var baseURL: URL? { client.baseURL }
 
+    /// The token rides in each image URL's query instead (`PlexArtworkResolver`).
     func imageAuthorization() -> ImageAuthorization? { nil }
-    func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? { nil }
-    func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? { nil }
-}
 
-nonisolated struct PlexLibraryStub: LibraryBackend {
-    func getLibraries(userID: String) async throws -> [MediaLibrary] { throw BackendFeatureUnavailable() }
-    func getItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getNextUp(userID: String, seriesID: String?, limit: Int, rewatching: Bool) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getLatestMedia(userID: String, parentID: String?, kinds: [MediaKind]?, limit: Int) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getGenres(userID: String) async throws -> [NamedItem] { throw BackendFeatureUnavailable() }
-}
+    /// Built from the proved address and the token of this moment, so a picture never goes to an
+    /// address that has not shown it is this server.
+    func artworkURL(_ ref: ArtworkRef, maxWidth: Int?, maxHeight: Int?) -> URL? {
+        PlexArtworkResolver.url(for: ref, base: client.verifiedBaseURL, token: client.verifiedAccessToken,
+                                maxWidth: maxWidth, maxHeight: maxHeight)
+    }
 
-nonisolated struct PlexItemsStub: ItemsBackend {
-    func getCollectionItems(userID: String, query: MediaQuery) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func findByProviderIDs(userID: String, tmdbID: Int?, tvdbID: Int?, imdbID: String?, kinds: [MediaKind], searchTerm: String?) async throws -> MediaItem? { throw BackendFeatureUnavailable() }
-    func getItemDetail(userID: String, itemID: String) async throws -> MediaItem { throw BackendFeatureUnavailable() }
-    func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw BackendFeatureUnavailable() }
-    func setFavorite(userID: String, itemID: String, isFavorite: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setPlayed(userID: String, itemID: String, isPlayed: Bool) async throws { throw BackendFeatureUnavailable() }
-    func setRating(userID: String, itemID: String, rating: Double?) async throws { throw BackendFeatureUnavailable() }
-    func clearPlaybackPosition(userID: String, itemID: String) async throws { throw BackendFeatureUnavailable() }
-    func findByTmdbID(userID: String, tmdbID: Int, searchTerm: String?) async throws -> MediaItem? { throw BackendFeatureUnavailable() }
-    func searchPersons(userID: String, name: String, limit: Int) async throws -> [MediaItem] { throw BackendFeatureUnavailable() }
-    func deleteItem(itemID: String) async throws { throw BackendFeatureUnavailable() }
+    func playerArtworkURL(_ ref: ArtworkRef, maxWidth: Int, quality: Int, allowsTagless: Bool) -> URL? {
+        PlexArtworkResolver.url(for: ref, base: client.verifiedBaseURL, token: client.verifiedAccessToken,
+                                maxWidth: maxWidth, maxHeight: nil)
+    }
 }
 
 nonisolated struct PlexAuthStub: AuthBackend {

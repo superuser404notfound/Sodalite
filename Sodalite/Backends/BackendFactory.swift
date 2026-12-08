@@ -47,8 +47,11 @@ enum BackendFactory {
         return backend
     }
 
-    /// An image on a server no session talks to yet, asked for without a token.
+    /// An image on a server no session talks to yet, asked for without a token. A Plex profile's
+    /// avatar is a public plex.tv link whose query is the picture's version, so it goes as it is and
+    /// keeps that query in its cache key.
     static func anonymousArtworkURL(_ ref: ArtworkRef, baseURL: URL, maxWidth: Int?) -> URL? {
+        if case .url(let url, _) = ref, PlexArtworkResolver.isPlexTVLink(url) { return url }
         if case .url = ref { return SiloArtworkResolver.resolve(ref, base: baseURL) }
         return JellyfinArtworkResolver.url(for: ref, base: baseURL, token: nil, maxWidth: maxWidth, maxHeight: nil)
     }

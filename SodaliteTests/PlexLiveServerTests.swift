@@ -53,6 +53,71 @@ struct PlexLiveServerTests {
         return (container?["Directory"] as? [Any])?.count ?? 0
     }
 
+    /// The backend on the local server with the owner's token, as a session would build it.
+    private func ownerBackend() -> PlexBackend {
+        let client = PlexClient(deviceID: "sodalite-live-" + UUID().uuidString)
+        client.baseURL = PlexLiveServer.url
+        client.accessToken = config.ownerToken
+        return PlexBackend(client: client, serverID: Self.serverID)
+    }
+
+    /// Every episode of the Shows library, two at a time: the totals agree, nothing repeats, and the
+    /// last page ends the list.
+    @Test func browsePagesToTheEnd() async throws {
+        let backend = ownerBackend()
+        let libraries = try await backend.library.getLibraries(userID: Self.ownerAccountID)
+        #expect(libraries.map(\.type).sorted { "\($0)" < "\($1)" } == [.movies, .tvshows])
+        let shows = try #require(libraries.first { $0.type == .tvshows })
+
+        var seen: [String] = []
+        var total: Int?
+        var start = 0
+        while true {
+            let page = try await backend.library.getItems(userID: Self.ownerAccountID, query: MediaQuery(
+                parent: shows.id, kinds: [.episode], sort: [.title], direction: .ascending,
+                page: .offset(start: start, limit: 2), fields: .row))
+            total = total ?? page.total
+            #expect(page.total == total)
+            seen += page.items.map(\.id)
+            start += page.items.count
+            if page.items.isEmpty || start >= (page.total ?? 0) { break }
+        }
+        #expect(total == 6)
+        #expect(seen.count == 6)
+        #expect(Set(seen).count == 6)
+
+        // The rail: every title of Movies sorts under T.
+        let movies = try #require(libraries.first { $0.type == .movies })
+        let base = MediaQuery(parent: movies.id, kinds: [.movie], sort: [.title], direction: .ascending,
+                              page: .first(200), fields: .row)
+        let count = try #require(AlphabetIndex.countQuery(for: "U", base: base, descending: false))
+        #expect(try await backend.library.getItems(userID: Self.ownerAccountID, query: count).total == 2)
+    }
+
+    /// Movie 1's detail carries its file, its tracks by stream id and its chapters.
+    @Test func detailCarriesStreams() async throws {
+        let backend = ownerBackend()
+        let movie = try await backend.items.getItemDetail(userID: Self.ownerAccountID, itemID: "1")
+        #expect(movie.kind == .movie)
+        #expect(movie.runtime != nil)
+        let version = try #require(movie.versions?.first)
+        let tracks = try #require(version.tracks)
+        #expect(tracks.contains { $0.kind == .video })
+        #expect(tracks.filter { $0.kind == .audio }.map(\.language) == ["eng", "deu"])
+        #expect(tracks.contains { $0.kind == .subtitle && $0.language == "eng" })
+        #expect(movie.chapters?.isEmpty == false)
+
+        let show = try await backend.items.getItemDetail(userID: Self.ownerAccountID, itemID: "3")
+        #expect(show.externalIDs.tmdb == "95837")
+        let seasons = try await backend.items.getSeasons(seriesID: "3", userID: Self.ownerAccountID)
+        #expect(seasons.items.count == 2)
+        let poster = try #require(movie.artwork.primary)
+        let artwork = try #require(backend.artworkURL(poster, maxWidth: 300, maxHeight: nil))
+        let (data, response) = try await URLSession.shared.data(from: artwork)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
+        #expect(data.count > 1000)
+    }
+
     @Test func importSeesOwnedServer() async throws {
         let container = try await importedContainer()
         let record = try #require(container.listKnownServers().first { $0.id == Self.serverID })
