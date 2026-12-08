@@ -13,10 +13,32 @@ struct PlexAccountStoreTests {
 
     /// Account A: admin plus the Home users Guest (no PIN, sees server one only) and Kids (PIN 4321).
     /// Account B: a friend with a share of server one.
+    /// What `home/users` answers: the ids that have a PIN, or nil for a failed read.
+    private nonisolated final class HomeAnswer: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: Set<String>? = ["910148789"]
+        var protectedIDs: Set<String>? {
+            get { lock.withLock { stored } }
+            set { lock.withLock { stored = newValue } }
+        }
+    }
+
     private nonisolated static func plexTV(kidsSeesServerTwo: Bool = false,
-                                           refuseRefreshOf refused: String? = nil) -> PlexTVStub {
+                                           refuseRefreshOf refused: String? = nil,
+                                           home: HomeAnswer = HomeAnswer(),
+                                           accountName: String? = nil) -> PlexTVStub {
         PlexTVStub { sent in
             switch sent.route {
+            case "GET home/users":
+                guard let ids = home.protectedIDs else { return .init(status: 500) }
+                let users = [(D.accountA, "a-uuid", "sodaliteplexa"), ("910148790", "guest-uuid", "Guest"),
+                             ("910148789", "kids-uuid", "Kids")].map {
+                    D.homeUserObject(id: $0.0, uuid: $0.1, title: $0.2, protected: ids.contains($0.0), admin: $0.0 == D.accountA)
+                }
+                return .init(body: D.json(["users": users]))
+            case "GET user":
+                guard let accountName else { return .init(status: 500) }
+                return .init(body: D.json(["id": Int(D.accountA)!, "title": accountName, "username": accountName]))
             case "POST home/users/guest-uuid/switch":
                 return .init(body: D.json(["authToken": "plextv-guest"]))
             case "POST home/users/kids-uuid/switch":
@@ -288,5 +310,105 @@ struct PlexAccountStoreTests {
         // Guest's own plex.tv token, never a server token.
         #expect(stub.sent.last?.route == "GET resources")
         #expect(stub.sent.last?.token == "plextv-guest")
+    }
+
+    // MARK: Fix round 1
+
+    /// A PIN set on plex.tv after the import is asked on the next entry, and the token stored
+    /// without it is gone (SHELL-202 class).
+    @Test func pinAddedOnPlexTVIsAskedOnNextEntry() async throws {
+        let home = HomeAnswer()
+        let keychain = InMemoryKeychain()
+        let container = makeContainer(Self.plexTV(home: home), keychain: keychain)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        let guest = try #require(profiles(container, D.serverOne)["Guest"])
+        #expect(!guest.asksServerPIN)
+
+        home.protectedIDs = ["910148789", "910148790"]
+        let current = await container.refreshPlexPINState(guest, server: server)
+        #expect(current.asksServerPIN)
+        #expect(current.token.isEmpty)
+        #expect(profiles(container, D.serverOne)["Guest"]?.asksServerPIN == true)
+        #expect(profiles(container, D.serverOne)["Guest"]?.token.isEmpty == true)
+        let member = try #require(container.plexAccounts.load(D.accountA)?.member("910148790"))
+        #expect(member.isProtected)
+        #expect(member.userToken == nil)
+        // It no longer joins a combined Home either.
+        try keychain.save("srv1-guest", for: KeychainKeys.accessToken(serverID: D.serverOne))
+        try keychain.save("910148790", for: KeychainKeys.userID(serverID: D.serverOne))
+        #expect(container.secondaryCredential(serverID: D.serverOne) == nil)
+    }
+
+    @Test func failedHomeReadKeepsStoredState() async throws {
+        let home = HomeAnswer()
+        let container = makeContainer(Self.plexTV(home: home))
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        let guest = try #require(profiles(container, D.serverOne)["Guest"])
+        let kids = try #require(profiles(container, D.serverOne)["Kids"])
+
+        home.protectedIDs = nil
+        #expect(await container.refreshPlexPINState(guest, server: server) == guest)
+        #expect(await container.refreshPlexPINState(kids, server: server) == kids)
+        #expect(profiles(container, D.serverOne)["Guest"] == guest)
+        #expect(profiles(container, D.serverOne)["Kids"]?.asksServerPIN == true)
+    }
+
+    /// The Plex pad has four digits and submits by itself; the PIN state is read before it opens.
+    @Test func enteringAPINUserOpensAFourDigitPad() async throws {
+        let container = makeContainer(Self.plexTV())
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        let kids = try #require(profiles(container, D.serverOne)["Kids"])
+
+        let entering = Task { await container.preparePlexProfile(kids, server: server) }
+        for _ in 0..<200 where container.parentalGate.activeRequest == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(container.parentalGate.serverPINLength == 4)
+        container.parentalGate.resolve(false)
+        #expect(await entering.value == nil)
+        #expect(container.parentalGate.serverPINLength == nil)
+    }
+
+    /// A second account that only has a share keeps the record owned, and the record keeps its place.
+    @Test func secondAccountKeepsOwnershipAndOrder() async throws {
+        let container = makeContainer(Self.plexTV())
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        let order = container.listKnownServers().map(\.id)
+        let shared = [D.resource(id: D.serverOne, name: "One", owned: false, sourceTitle: "sodaliteplexa", token: "srv1-b")]
+        try await container.importPlexAccount(token: D.token(D.accountB), servers: shared, homeUsers: [])
+
+        let one = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        #expect(one.owned == true)
+        #expect(one.sharedBy == nil)
+        #expect(container.listKnownServers().map(\.id) == order)
+    }
+
+    /// No access found at entry takes this device's session slot on that server with the profile.
+    @Test func noAccessClearsTheSessionSlot() async throws {
+        let keychain = InMemoryKeychain()
+        let container = makeContainer(Self.plexTV(), keychain: keychain)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let two = try #require(container.listKnownServers().first { $0.id == D.serverTwo })
+        try keychain.save("stale", for: KeychainKeys.accessToken(serverID: D.serverTwo))
+        try keychain.save("910148789", for: KeychainKeys.userID(serverID: D.serverTwo))
+
+        #expect(await container.unlockPlexProfile("910148789", server: two, pin: "4321") == .noAccess)
+        #expect(try keychain.loadString(for: KeychainKeys.userID(serverID: D.serverTwo)) == nil)
+        #expect(try keychain.loadString(for: KeychainKeys.accessToken(serverID: D.serverTwo)) == nil)
+    }
+
+    /// An account `home/users` does not list is named from plex.tv's `user`, else a localized name.
+    @Test func accountMissingFromHomeIsNamedByPlexTV() async throws {
+        let named = makeContainer(Self.plexTV(accountName: "sodaliteplexa"))
+        try await named.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        #expect(named.plexAccounts.load(D.accountA)?.name == "sodaliteplexa")
+        #expect(profiles(named, D.serverOne)["sodaliteplexa"] != nil)
+
+        let unnamed = makeContainer(Self.plexTV(accountName: nil))
+        try await unnamed.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: [])
+        let name = try #require(unnamed.plexAccounts.load(D.accountA)?.name)
+        #expect(name == String(localized: "plex.account.fallbackName"))
+        #expect(name != "plex.account.fallbackName")
     }
 }

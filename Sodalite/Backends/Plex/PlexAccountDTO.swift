@@ -28,14 +28,18 @@ nonisolated struct PlexPinDTO: Decodable, Sendable {
     }
 }
 
-/// `GET user`: only the id is read, for a token that does not name its account.
+/// `GET user`: the id, for a token that does not name its account, and the account's name.
 nonisolated struct PlexUserDTO: Decodable, Sendable {
     let id: String?
+    let name: String?
 
-    enum CodingKeys: String, CodingKey { case id }
+    enum CodingKeys: String, CodingKey { case id, title, username, friendlyName }
 
     init(from decoder: Decoder) throws {
-        id = try decoder.container(keyedBy: CodingKeys.self).lenientString(forKey: .id)
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = c.lenientString(forKey: .id)
+        name = [CodingKeys.title, .friendlyName, .username]
+            .lazy.compactMap { c.lenientString(forKey: $0) }.first { !$0.isEmpty }
     }
 }
 

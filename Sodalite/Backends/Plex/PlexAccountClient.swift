@@ -177,6 +177,12 @@ final class PlexAccountClient {
         return list.resources.filter(\.isServer)
     }
 
+    /// The account's own name (`GET user`), for an account `home/users` does not list.
+    func accountName(token: String) async throws -> String? {
+        let user: PlexUserDTO = try await decode(send(.get, "user", token: token))
+        return user.name
+    }
+
     func homeUsers(token: String) async throws -> [PlexHomeUser] {
         let home: PlexHomeUsersDTO = try await decode(send(.get, "home/users", token: token))
         return home.users

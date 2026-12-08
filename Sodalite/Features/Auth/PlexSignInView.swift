@@ -31,6 +31,7 @@ struct PlexSignInView: View {
                 }
                 await viewModel?.start()
             }
+            .onDisappear { viewModel?.stop() }
             .onChange(of: viewModel?.phase) { _, phase in
                 guard phase == .finished else { return }
                 NotificationCenter.default.post(name: .loginDidComplete, object: nil)

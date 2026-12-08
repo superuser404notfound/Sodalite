@@ -226,7 +226,7 @@ struct PINEntryView: View {
             HStack(spacing: 20) {
                 DigitKey(label: "0") { append("0") }
                 DigitKey(systemImage: "delete.left") { deleteLast() }
-                if isServerPIN {
+                if isServerPIN, fixedServerPINLength == nil {
                     DigitKey(systemImage: "checkmark") { submitServerPIN() }
                         .accessibilityLabel(Text("common.ok"))
                 }
@@ -283,6 +283,12 @@ struct PINEntryView: View {
 
     private func append(_ d: String) {
         guard lockoutRemaining == nil, !isCheckingWithServer else { return }
+        if isServerPIN, let fixed = fixedServerPINLength {
+            guard entered.count < fixed else { return }
+            entered += d
+            if entered.count == fixed { submit() }
+            return
+        }
         if isServerPIN {
             guard entered.utf8.count < Self.serverPINMaxLength else { return }
             entered += d
@@ -300,8 +306,14 @@ struct PINEntryView: View {
         submit()
     }
 
+    /// The server's PIN has a fixed length (Plex Home), so the pad works like Sodalite's own.
+    private var fixedServerPINLength: Int? {
+        isServerPIN ? dependencies.parentalGate.serverPINLength : nil
+    }
+
     /// Four dots for Sodalite's own PIN; a server PIN shows one per digit typed, at least four.
     private var dotCount: Int {
+        if let fixedServerPINLength { return fixedServerPINLength }
         guard isServerPIN else { return Self.pinLength }
         return min(max(Self.pinLength, entered.count), Self.serverPINDotCap)
     }

@@ -63,6 +63,9 @@ final class PlexSignInViewModel {
     private let pollInterval: Duration
     private var token: PlexAccountToken?
     private var homeUsers: [PlexHomeUser] = []
+    /// The code request and its polling. The model owns it, so a button that asks for a new code
+    /// and the screen's own task end up on one loop, and leaving the screen stops it (`stop`).
+    private var pollTask: Task<Void, Never>?
 
     init(
         source: PlexSignInSource,
@@ -85,12 +88,31 @@ final class PlexSignInViewModel {
     func start() async {
         switch phase {
         case .choosingServers, .importing, .finished, .loadingServers: return
-        default: await requestCode()
+        default: await runPolling()
         }
     }
 
     func requestNewCode() async {
-        await requestCode()
+        await runPolling()
+    }
+
+    /// Ends the code request and its polling, for a screen that went away.
+    func stop() {
+        pollTask?.cancel()
+        pollTask = nil
+    }
+
+    /// Replaces any running loop with a new code and waits for it. Cancelling the caller (the
+    /// screen's `.task`) cancels the loop too.
+    private func runPolling() async {
+        pollTask?.cancel()
+        let task = Task { await self.requestCode() }
+        pollTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 
     /// The page the QR code opens: plex.tv's own QR (`pins/qr/<code>`) encodes this link with the
@@ -124,6 +146,8 @@ final class PlexSignInViewModel {
         phase = .requestingCode
         do {
             let code = try await source.startSignIn()
+            // A loop that was replaced or stopped while its code was on the way shows nothing.
+            guard !Task.isCancelled else { return }
             phase = .code(code)
             await poll(code)
         } catch is CancellationError {

@@ -46,14 +46,4 @@ final class PlexAuthService {
             return .unlocked(serverToken: token, userToken: userToken)
         }
     }
-
-    /// The `AuthBackend` shape of `unlock`. Plex says nothing about how long a lockout lasts, so
-    /// one without `Retry-After` reads as a minute.
-    func verifyPIN(profileID: String, pin: String) async throws -> ProfileUnlock {
-        switch try await unlock(profileID: profileID, pin: pin) {
-        case .unlocked(let serverToken, _): .unlocked(token: serverToken, expires: nil)
-        case .wrong: .wrong
-        case .lockedOut(let retryAfter): .lockedOut(retryAfter: retryAfter ?? .seconds(60))
-        }
-    }
 }

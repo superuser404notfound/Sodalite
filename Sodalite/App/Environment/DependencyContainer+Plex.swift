@@ -47,7 +47,10 @@ extension DependencyContainer {
         if let index = people.firstIndex(where: { $0.id == token.accountID }) {
             people.insert(people.remove(at: index), at: 0)
         } else {
-            people.insert(Person(id: token.accountID, uuid: "", name: previous?.name ?? "Plex", thumb: nil, isProtected: false), at: 0)
+            var name = previous?.name
+            if name == nil { name = try? await client.accountName(token: token.token) }
+            let fallback = String(localized: "plex.account.fallbackName", defaultValue: "Plex account")
+            people.insert(Person(id: token.accountID, uuid: "", name: name ?? fallback, thumb: nil, isProtected: false), at: 0)
         }
 
         var members: [PlexAccountRecord.Member] = []
@@ -92,27 +95,48 @@ extension DependencyContainer {
 
         let record = PlexAccountRecord(
             accountID: token.accountID,
-            name: people.first?.name ?? previous?.name ?? "Plex",
+            name: people[0].name,
             token: token,
             members: members)
         try plexAccounts.save(record)
 
+        var endedActiveSession = false
         for (server, _) in records {
-            try addServer(server)
-            storePlexProfiles(imported[server.id] ?? [], accountID: profileAccountID, serverID: server.id)
+            try storeImportedPlexRecord(server)
+            if storePlexProfiles(imported[server.id] ?? [], accountID: profileAccountID, serverID: server.id) {
+                endedActiveSession = true
+            }
             cloudSyncMarkServer(server.id)
         }
         refreshSessionRegistry()
+        if endedActiveSession { requestSessionReroute() }
         sessionNote("signed in to plex.tv: \(records.count) server(s), \(people.count) Home user(s).")
 
         let first = records.first { $0.resource.owned == true } ?? records.first
         if let first { appState?.pendingProfilePickerServerID = first.server.id }
     }
 
+    /// A server record from this import. A record already known (another account's import, or
+    /// iCloud) is updated where it stands in the list: owned stays owned when either account owns
+    /// it, so a second account that only has a share does not turn it into "Shared by".
+    private func storeImportedPlexRecord(_ server: JellyfinServer) throws {
+        guard let stored = listKnownServers().first(where: { $0.id == server.id }) else {
+            try addServer(server)
+            return
+        }
+        let owned = stored.owned == true || server.owned == true
+        let merged = server.fillingEmptyURLSlots(from: stored).withPlexOwnership(
+            owned: owned ? true : (server.owned ?? stored.owned),
+            sourceTitle: owned ? nil : (server.sourceTitle ?? stored.sourceTitle))
+        try updateKnownServer(merged)
+        appState?.updateActiveServer(merged)
+    }
+
     /// Replaces the account's profiles on one server with `profiles` and leaves every other
     /// account's alone. A session this device holds as one of them moves to the new token; one
-    /// that names a profile the account no longer has here is cleared.
-    private func storePlexProfiles(_ profiles: [RememberedUser], accountID: String, serverID: String) {
+    /// that names a profile the account no longer has here ends (true when that was the active
+    /// session, so the caller reroutes).
+    private func storePlexProfiles(_ profiles: [RememberedUser], accountID: String, serverID: String) -> Bool {
         let stored = listRememberedUsers(serverID: serverID)
         let fresh = profiles.map { profile -> RememberedUser in
             // A PIN user unlocked here before keeps its token; it still asks every time.
@@ -135,14 +159,40 @@ extension DependencyContainer {
 
         guard let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID)),
               stored.contains(where: { $0.id == slotUserID && $0.accountID == accountID })
-        else { return }
-        if let entry = fresh.first(where: { $0.id == slotUserID }), !entry.token.isEmpty {
+        else { return false }
+        if let entry = fresh.first(where: { $0.id == slotUserID }) {
+            // A PIN user keeps the session it entered with; everyone else moves to the new token.
+            guard !entry.token.isEmpty else { return false }
             try? keychainService.save(entry.token, for: KeychainKeys.accessToken(serverID: serverID))
             if activeServer?.id == serverID { liveConnection.accessToken = entry.token }
-        } else if activeServer?.id != serverID {
-            try? keychainService.delete(for: KeychainKeys.accessToken(serverID: serverID))
-            try? keychainService.delete(for: KeychainKeys.userID(serverID: serverID))
+            return false
         }
+        return endPlexSlot(slotUserID, serverID: serverID)
+    }
+
+    /// Removes one Plex profile from one server, no tombstone. When it is this device's session
+    /// there, the session goes with it: on the active server the profile is dropped like a
+    /// signed-out one (true, the caller reroutes), elsewhere the slot is cleared.
+    @discardableResult
+    private func removePlexProfile(_ id: String, serverID: String) -> Bool {
+        let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID))
+        guard slotUserID == id else {
+            try? forgetUser(id: id, serverID: serverID, tombstone: false)
+            return false
+        }
+        return endPlexSlot(id, serverID: serverID)
+    }
+
+    private func endPlexSlot(_ id: String, serverID: String) -> Bool {
+        if activeServer?.id == serverID {
+            dropActiveProfile(serverID: serverID, userID: id, tombstone: false)
+            return true
+        }
+        try? forgetUser(id: id, serverID: serverID, tombstone: false)
+        try? keychainService.delete(for: KeychainKeys.accessToken(serverID: serverID))
+        try? keychainService.delete(for: KeychainKeys.userID(serverID: serverID))
+        sessionRegistry.mute(serverID: serverID)
+        return false
     }
 
     // MARK: - Entering a profile
@@ -152,14 +202,48 @@ extension DependencyContainer {
     /// viewer cancelled, or the user has no access to this server (the profile is then gone from
     /// it and `AppState.plexNoAccessProfileName` names it for the picker).
     func preparePlexProfile(_ user: RememberedUser, server: JellyfinServer) async -> RememberedUser? {
-        guard user.asksServerPIN else { return user }
+        let current = await refreshPlexPINState(user, server: server)
+        guard current.asksServerPIN else { return current }
         let ref = ProfileRef(serverID: server.id, userID: user.id)
-        let unlocked = await parentalGate.challengeServerPIN(for: ref) { [weak self] pin in
+        let unlocked = await parentalGate.challengeServerPIN(for: ref, length: Self.plexHomePINLength) { [weak self] pin in
             guard let self else { return .failed }
             return await self.unlockPlexProfile(user.id, server: server, pin: pin)
         }
         guard unlocked else { return nil }
         return listRememberedUsers(serverID: server.id).first { $0.id == user.id }
+    }
+
+    /// A Plex Home PIN has four digits, so the pad submits by itself.
+    static let plexHomePINLength = 4
+
+    /// The profile with its PIN state read fresh from plex.tv, so a PIN set on plex.tv after the
+    /// import is asked for here too (the Silo rule, SHELL-202). A user who got a PIN loses the
+    /// server token stored without one; a user whose PIN was removed enters without it once a token
+    /// from an earlier entry is there. A read that fails keeps the stored state, so nobody is locked
+    /// out offline and nobody is let in either.
+    func refreshPlexPINState(_ user: RememberedUser, server: JellyfinServer) async -> RememberedUser {
+        guard let bareID = PlexAccountRecord.bareAccountID(of: user.accountID),
+              var account = await validPlexAccount(bareID),
+              let fresh = try? await plexAccountClient().homeUsers(token: account.token.token)
+                .first(where: { $0.id == user.id }),
+              var current = listRememberedUsers(serverID: server.id).first(where: { $0.id == user.id })
+        else { return user }
+        if fresh.protected, !current.asksServerPIN {
+            sessionNote("the Plex Home user \(current.name) has a PIN now; asking it.")
+            current = current.withToken("")
+            current.pinLocked = true
+            try? storeAccountEntry(current)
+        } else if !fresh.protected, current.asksServerPIN, !current.token.isEmpty {
+            current.pinLocked = nil
+            try? storeAccountEntry(current)
+        }
+        if let index = account.members.firstIndex(where: { $0.id == user.id }),
+           account.members[index].isProtected != fresh.protected {
+            account.members[index].isProtected = fresh.protected
+            if fresh.protected, user.id != account.accountID { account.members[index].userToken = nil }
+            try? plexAccounts.save(account)
+        }
+        return current
     }
 
     /// Checks a Home PIN through plex.tv's switch, then whether the user's own `resources` list this
@@ -191,7 +275,7 @@ extension DependencyContainer {
             }
         } catch PlexAccessError.noAccessToServer {
             sessionNote("the Plex Home user \(entry.name) has no access to \(server.name); removing the profile there.")
-            try? forgetUser(id: profileID, serverID: server.id, tombstone: false)
+            if removePlexProfile(profileID, serverID: server.id) { requestSessionReroute() }
             appState?.plexNoAccessProfileName = entry.name
             return .noAccess
         } catch PlexAccountError.ended {
@@ -325,22 +409,14 @@ extension DependencyContainer {
             guard !mine.isEmpty else { continue }
             removed += mine.count
             let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
-            let isActive = activeServer?.id == server.id
             var endsSession = false
             for profile in mine where profile.id != slotUserID {
                 try? forgetUser(id: profile.id, serverID: server.id, tombstone: false)
             }
-            if let slotUserID, let profile = mine.first(where: { $0.id == slotUserID }) {
-                if isActive {
-                    dropActiveProfile(serverID: server.id, userID: slotUserID, tombstone: false)
-                    if refused { appState?.rejectedProfileName = profile.name }
-                    endsSession = true
-                } else {
-                    try? forgetUser(id: profile.id, serverID: server.id, tombstone: false)
-                    try? keychainService.delete(for: KeychainKeys.accessToken(serverID: server.id))
-                    try? keychainService.delete(for: KeychainKeys.userID(serverID: server.id))
-                    sessionRegistry.mute(serverID: server.id)
-                }
+            if let slotUserID, let profile = mine.first(where: { $0.id == slotUserID }),
+               endPlexSlot(slotUserID, serverID: server.id) {
+                if refused { appState?.rejectedProfileName = profile.name }
+                endsSession = true
             }
             if listRememberedUsers(serverID: server.id).isEmpty {
                 // On this device only: another device may hold another account's profiles there.
