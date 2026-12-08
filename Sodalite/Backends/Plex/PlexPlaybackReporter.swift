@@ -20,6 +20,9 @@ final class PlexPlaybackLedger {
         var isTranscode = false
         /// A track: its reports say `type=music`.
         var isMusic = false
+        /// A tuned live session: its reports name the program (`ratingKey`) and the session path
+        /// (`key`) instead of the channel the player plays.
+        var live: (ratingKey: String, key: String)?
         var transcodeStopped = false
         var lastTimeMs: Int?
         var lastState: PlexPlaybackEncoding.State?
@@ -180,8 +183,8 @@ final class PlexPlaybackReporter: PlaybackReporting {
     private func timeline(_ session: PlexPlaybackLedger.Session, state: PlexPlaybackEncoding.State,
                           timeMs: Int, playedMs: Int) async throws -> PlexTimelineAnswerDTO? {
         let request = PlexPlaybackEncoding.timelineRequest(
-            itemID: session.itemID, state: state, time: timeMs, duration: session.durationMs,
-            playbackTime: playedMs, sessionID: session.id, isMusic: session.isMusic)
+            itemID: session.live?.ratingKey ?? session.itemID, state: state, time: timeMs, duration: session.durationMs,
+            playbackTime: playedMs, sessionID: session.id, isMusic: session.isMusic, liveKey: session.live?.key)
         let data = try await client.reportSnapshot(token: session.token).sendData(request)
         // An answer without a body, or one that does not read, ends nothing.
         let answer: PlexContainer<PlexTimelineAnswerDTO>? = try? await HTTPClient.decodeValue(from: data, using: PlexClient.decoder)

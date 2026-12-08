@@ -8,6 +8,8 @@ nonisolated struct PlexRequest: Sendable {
     var query: [URLQueryItem]
     var headers: [String: String]
     var body: Data?
+    /// nil keeps the client's default (30 s).
+    var timeout: TimeInterval?
 
     init(_ path: String, query: [URLQueryItem] = [], headers: [String: String] = [:]) {
         self.init(.get, path, query: query, headers: headers)
@@ -30,6 +32,7 @@ private nonisolated struct PlexEndpoint: APIEndpoint {
     let method: HTTPMethod
     let queryItems: [URLQueryItem]?
     let encodedBody: Data?
+    let timeoutInterval: TimeInterval?
     var returnsErrorResponses: Bool { true }
     var bypassesResponseCache: Bool { true }
 }
@@ -236,7 +239,8 @@ final class PlexClient: BackendConnection {
             path: request.path,
             method: request.method,
             queryItems: request.query.isEmpty ? nil : request.query,
-            encodedBody: request.body
+            encodedBody: request.body,
+            timeoutInterval: request.timeout
         )
         let (data, response) = try await httpClient.requestData(baseURL: base, endpoint: endpoint, headers: headers)
         return (data, response, token)

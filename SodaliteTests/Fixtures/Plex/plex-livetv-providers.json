@@ -1,0 +1,48 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/services/plex_client/parts/live_tv.dart) and the real empty answers in plan3-samples; not captured, the test server has no tuner and no Plex Pass.",
+  "MediaContainer": {
+    "size": 2,
+    "allowTuners": 7,
+    "livetv": 7,
+    "ownerFeatures": "livetv,dvr",
+    "MediaProvider": [
+      {
+        "identifier": "com.plexapp.plugins.library",
+        "protocols": "stream,download",
+        "title": "Library",
+        "Feature": [
+          {
+            "type": "content",
+            "key": "/library/sections"
+          },
+          {
+            "type": "timeline",
+            "key": "/:/timeline"
+          }
+        ]
+      },
+      {
+        "identifier": "tv.plex.providers.epg.cloud:2",
+        "id": 2,
+        "protocols": "livetv",
+        "title": "Live TV & DVR",
+        "types": "video",
+        "epgSource": "cloud",
+        "Feature": [
+          {
+            "type": "content",
+            "key": "/tv.plex.providers.epg.cloud:2/sections"
+          },
+          {
+            "type": "grid",
+            "key": "/tv.plex.providers.epg.cloud:2/grid"
+          },
+          {
+            "type": "search",
+            "key": "/tv.plex.providers.epg.cloud:2/search"
+          }
+        ]
+      }
+    ]
+  }
+}

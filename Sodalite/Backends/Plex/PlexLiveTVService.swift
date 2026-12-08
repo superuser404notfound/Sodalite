@@ -1,0 +1,376 @@
+import Foundation
+
+/// Live TV on a Plex Media Server, in the sequence Plex's own clients use: the EPG providers
+/// (`/media/providers`), the DVRs and their enabled channel mappings (`/livetv/dvrs`), each
+/// provider's channels, the provider's grid for the guide, then a tune and the universal transcoder
+/// for the picture. Built against fakes only: the test server has no tuner and no Plex Pass.
+///
+/// A server without a DVR, and a profile the server refuses Live TV (a friend or a managed user
+/// gets 403), answers an empty channel list, so the tab stays hidden and nothing else asks.
+///
+/// Only `openLive` tunes. Channels, guide and overview reads never do, and neither does `peekLive`.
+@MainActor
+final class PlexLiveTVService: LiveTVBackend {
+    private let client: PlexClient
+    /// The playback service's ledger: the live player reports through that service, so the tuned
+    /// session has to be one it knows for its heartbeat to go out.
+    private let ledger: PlexPlaybackLedger
+    private let engineCapabilities: @MainActor () -> PlaybackCapabilities
+
+    private struct Lineup {
+        var channels: [Channel] = []
+        var dvrByChannel: [String: String] = [:]
+        /// A guide airing's `channelIdentifier` (a channel's key or identifier) to the channel's id.
+        var channelByIdentifier: [String: String] = [:]
+        var gridKeys: [String] = []
+        var at: ContinuousClock.Instant = .now
+    }
+
+    private var lineup: Lineup?
+    private var loadingLineup: Task<Lineup, Error>?
+    /// One grid read per window, shared by everything that asks for it while it is fresh (the guide
+    /// asks per channel batch, the overview per category).
+    private var grids: [GridWindow: (read: Task<[PlexLiveGridDTO.Program], Error>, at: ContinuousClock.Instant)] = [:]
+    private let lineupReuse: Duration = .seconds(600)
+    private let gridReuse: Duration = .seconds(60)
+
+    private struct GridWindow: Hashable {
+        let start: Int
+        let end: Int
+    }
+
+    init(client: PlexClient, ledger: PlexPlaybackLedger = PlexPlaybackLedger(),
+         engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() }) {
+        self.client = client
+        self.ledger = ledger
+        self.engineCapabilities = engineCapabilities
+    }
+
+    // MARK: Channels
+
+    /// Plex pages nothing here, so the whole line-up is read and paged on the device. The first page
+    /// reads it again; later pages reuse it.
+    func getChannels(userID: String, startIndex: Int, limit: Int, filter: GuideFilter) async throws -> ChannelPage {
+        // Plex keeps channel favorites on plex.tv, which this app does not read, and lists no radio.
+        if filter.favoritesOnly || filter.kind == .radio {
+            return ChannelPage(items: [], totalRecordCount: 0)
+        }
+        let lineup = try await currentLineup(refresh: startIndex == 0)
+        let start = min(max(startIndex, 0), lineup.channels.count)
+        let end = min(start + max(limit, 0), lineup.channels.count)
+        return ChannelPage(items: Array(lineup.channels[start..<end]), totalRecordCount: lineup.channels.count)
+    }
+
+    private func currentLineup(refresh: Bool) async throws -> Lineup {
+        if !refresh, let lineup, ContinuousClock.now - lineup.at < lineupReuse { return lineup }
+        if let loadingLineup { return try await loadingLineup.value }
+        let load = Task { try await self.readLineup() }
+        loadingLineup = load
+        defer { loadingLineup = nil }
+        let fresh = try await load.value
+        lineup = fresh
+        return fresh
+    }
+
+    private func readLineup() async throws -> Lineup {
+        guard let dvrs = try await refusedIsEmpty({ try await self.client.send(PlexLiveTV.dvrsRequest, as: PlexDvrsDTO.self) }),
+              !dvrs.dvrs.isEmpty else { return Lineup() }
+        guard let providers = try await refusedIsEmpty({
+            try await self.client.send(PlexLiveTV.providersRequest, as: PlexMediaProvidersDTO.self)
+        }) else { return Lineup() }
+        let epg = providers.providers.filter(\.isLiveTV)
+        guard !epg.isEmpty else { return Lineup() }
+
+        var lineup = Lineup()
+        var answers: [String: [PlexLiveChannelsDTO.Channel]] = [:]
+        var gridKeys: [String] = []
+        for dvr in dvrs.dvrs {
+            guard let dvrKey = dvr.key else { continue }
+            let enabled = dvr.enabledChannelKeys
+            for provider in Self.providers(for: dvr, in: epg) {
+                guard let identifier = provider.identifier, let grid = provider.gridKey else { continue }
+                if !gridKeys.contains(grid) { gridKeys.append(grid) }
+                if answers[identifier] == nil {
+                    answers[identifier] = try await client.send(PlexLiveTV.channelsRequest(provider: identifier),
+                                                               as: PlexLiveChannelsDTO.self).channels
+                }
+                for dto in answers[identifier] ?? [] {
+                    guard let channel = PlexLiveTV.channel(dto, serverID: nil),
+                          enabled?.contains(channel.id) ?? true,
+                          lineup.dvrByChannel[channel.id] == nil else { continue }
+                    lineup.dvrByChannel[channel.id] = dvrKey
+                    lineup.channels.append(channel)
+                    lineup.channelByIdentifier[channel.id] = channel.id
+                    if let other = dto.identifier, lineup.channelByIdentifier[other] == nil {
+                        lineup.channelByIdentifier[other] = channel.id
+                    }
+                }
+            }
+        }
+        lineup.channels.sort(by: Self.byNumber)
+        lineup.gridKeys = gridKeys
+        lineup.at = .now
+        return lineup
+    }
+
+    /// The providers whose identifier or grid names the DVR's lineup, else every EPG provider (the
+    /// lineup URL rarely names the provider literally).
+    private static func providers(for dvr: PlexDvrsDTO.Dvr, in epg: [PlexMediaProvidersDTO.Provider])
+        -> [PlexMediaProvidersDTO.Provider] {
+        guard let lineup = dvr.lineup, !lineup.isEmpty else { return epg }
+        let named = epg.filter { $0.identifier == lineup || ($0.gridKey ?? "").contains(lineup) }
+        return named.isEmpty ? epg : named
+    }
+
+    private static func byNumber(_ a: Channel, _ b: Channel) -> Bool {
+        switch (a.channelNumber, b.channelNumber) {
+        case let (x?, y?) where x != y:
+            return x.compare(y, options: [.numeric]) == .orderedAscending
+        case (.some, nil): return true
+        case (nil, .some): return false
+        default:
+            return a.name.compare(b.name, options: [.caseInsensitive, .numeric]) == .orderedAscending
+        }
+    }
+
+    /// A 403 (a friend, a managed user) or a 404 (a server without the Live TV routes) means no Live
+    /// TV for this profile, which is an answer and not an error.
+    private func refusedIsEmpty<T>(_ read: () async throws -> T) async throws -> T? {
+        do {
+            return try await read()
+        } catch APIError.httpError(let status, _) where status == 403 || status == 404 {
+            return nil
+        }
+    }
+
+    // MARK: Guide
+
+    func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] {
+        guard !channelIDs.isEmpty else { return [] }
+        let wanted = Set(channelIDs)
+        return try await programs(start: start, end: end).filter { wanted.contains($0.channelId ?? "") }
+    }
+
+    func getProgramIndex(userID: String, window: GuideProgramWindow, genres: String?,
+                         category: GuideFilter.Category?, cap: Int) async throws -> [Program] {
+        let start: Date, end: Date
+        switch window {
+        case .airing:
+            start = Date()
+            end = start.addingTimeInterval(1)
+        case .range(let from, let to):
+            start = from
+            end = to
+        }
+        let names = Set((genres ?? "").split(separator: "|").map { $0.lowercased() })
+        let found = try await programs(start: start, end: end).filter { program in
+            if !names.isEmpty, !(program.genres ?? []).contains(where: { names.contains($0.lowercased()) }) { return false }
+            if let category, !PlexLiveTV.matches(program, category: category) { return false }
+            return true
+        }
+        return Array(found.prefix(max(cap, 0)))
+    }
+
+    /// Plex names no guide horizon; the guide keeps its own axis.
+    func getGuideInfo() async throws -> GuideRange { GuideRange(startDate: nil, endDate: nil) }
+
+    /// The overview's rows from the next six hours of the grid, the window Plex's own clients read.
+    func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program] {
+        let now = Date()
+        // Rounded to the minute, so the six rows the overview asks at once share one read.
+        let start = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 60).rounded(.down) * 60)
+        let found = try await programs(start: start, end: start.addingTimeInterval(6 * 3600))
+            .filter { PlexLiveTV.matches($0, category: category, now: now) && ($0.endDate ?? now) > now }
+            .sorted { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }
+        return Array(found.prefix(max(limit, 0)))
+    }
+
+    private func programs(start: Date, end: Date) async throws -> [Program] {
+        let lineup = try await currentLineup(refresh: false)
+        guard !lineup.gridKeys.isEmpty else { return [] }
+        let raw = try await grid(start: start, end: end, keys: lineup.gridKeys)
+        var seen: Set<String> = []
+        return raw.flatMap { dto in
+            PlexLiveTV.programs(dto, serverID: nil) { lineup.channelByIdentifier[$0] }
+        }.filter { seen.insert($0.id).inserted }
+    }
+
+    private func grid(start: Date, end: Date, keys: [String]) async throws -> [PlexLiveGridDTO.Program] {
+        let window = GridWindow(start: Int(start.timeIntervalSince1970), end: Int(end.timeIntervalSince1970))
+        grids = grids.filter { ContinuousClock.now - $0.value.at < gridReuse }
+        if let kept = grids[window] { return try await kept.read.value }
+        let client = client
+        let read = Task {
+            var programs: [PlexLiveGridDTO.Program] = []
+            for key in keys {
+                programs += try await client.send(PlexLiveTV.gridRequest(key: key, start: start, end: end),
+                                                  as: PlexLiveGridDTO.self).programs
+            }
+            return programs
+        }
+        grids[window] = (read, .now)
+        do {
+            return try await read.value
+        } catch {
+            grids[window] = nil
+            throw error
+        }
+    }
+
+    // MARK: Watching
+
+    /// The tune, then the transcoder's decision for the tuned session. The offer carries the start
+    /// playlist's query (no token) for `liveServerRoutes`, the tuner handle that stops the tune, and
+    /// the tune's id as the session the heartbeat reports under. A failure after the tune stops it
+    /// again, since the player gets no handle to stop it with.
+    func openLive(_ request: PlaybackRequest, maxStreamingBitrate: Int, enableDirectPlay: Bool) async throws -> PlaybackOffer {
+        let channel = request.itemID
+        var dvr = lineup?.dvrByChannel[channel]
+        if dvr == nil { dvr = try await currentLineup(refresh: true).dvrByChannel[channel] }
+        guard let dvr else { throw RouteOpenError.noRoute }
+
+        do {
+            _ = try await client.admittedBaseURL()
+        } catch APIError.serverUnreachable {
+            throw RouteOpenError.noRoute
+        }
+        guard let openToken = client.verifiedAccessToken else { throw RouteOpenError.noRoute }
+
+        let tuneID = UUID().uuidString.lowercased()
+        LogSecrets.register(tuneID)
+        let tune = try await client.send(PlexLiveTV.tuneRequest(dvr: dvr, channel: channel, tuneID: tuneID),
+                                         as: PlexTuneDTO.self, profileToken: openToken)
+        if let refusal = tune.refusal {
+            LogTap.shared.note("[Plex] tune refused (\(tune.status ?? 0)): \(refusal)")
+            throw RouteOpenError.refused(message: refusal.isEmpty ? nil : refusal)
+        }
+        guard let metadata = tune.metadata, let key = metadata.key, !key.isEmpty else {
+            LogTap.shared.note("[Plex] tune answered without a session")
+            throw RouteOpenError.noRoute
+        }
+        let tuner = PlexLiveTunerHandle(ratingKey: metadata.ratingKey ?? channel, key: key, tuneID: tuneID)
+        LogSecrets.register(key)
+
+        do {
+            return try await transcode(tuner, metadata: metadata, channel: channel, openToken: openToken)
+        } catch {
+            await stop(tuner, token: openToken)
+            throw error
+        }
+    }
+
+    private func transcode(_ tuner: PlexLiveTunerHandle, metadata: PlexTuneDTO.Metadata, channel: String,
+                           openToken: String) async throws -> PlaybackOffer {
+        // A switch to another profile while the tune was out makes this open stale.
+        guard let token = client.currentToken(sameProfileAs: openToken) else { throw CancellationError() }
+        let transcodeSession = UUID().uuidString.lowercased()
+        LogSecrets.register(transcodeSession)
+        var query = PlexTranscode.liveQuery(sessionPath: tuner.key, transcodeSession: transcodeSession,
+                                            tuneID: tuner.tuneID)
+        query.append(URLQueryItem(name: "X-Plex-Client-Profile-Extra",
+                                  value: PlexTranscode.liveProfileExtra(from: engineCapabilities())))
+        query.append(URLQueryItem(name: "X-Plex-Client-Identifier", value: client.deviceID))
+        query.append(URLQueryItem(name: "X-Plex-Product", value: PlexClientHeaders.product))
+
+        let decision = try await client.send(PlexTranscode.decisionRequest(query: query), as: PlexDecisionDTO.self,
+                                             profileToken: token)
+        if let refusal = decision.refusal {
+            LogTap.shared.note("[Plex] live decision refused (\(decision.generalDecisionCode ?? decision.transcodeDecisionCode ?? 0)): \(refusal)")
+            throw RouteOpenError.refused(message: refusal.isEmpty ? nil : refusal)
+        }
+        guard let current = client.currentToken(sameProfileAs: token) else { throw CancellationError() }
+
+        let method = PlexTranscode.method(of: decision)
+        ledger.open(PlexPlaybackLedger.Session(
+            id: tuner.tuneID, itemID: channel, partKey: tuner.key, durationMs: metadata.duration, token: current,
+            live: (ratingKey: tuner.ratingKey, key: tuner.key)))
+        LogTap.shared.note("[Plex] tuned, transcoder: \(method.label)")
+
+        let encoded = (HTTPClient.percentEncoded(query) ?? []).map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        let recipe = PlaybackRouteRecipe(method: method, payload: [PlexLiveRecipeKey.startQuery.rawValue: encoded])
+        let source = OfferedSource(
+            version: MediaVersion(id: channel, container: "mpegts",
+                                  tracks: PlexLiveTV.tracks(decision: decision, tune: metadata)),
+            recipe: recipe,
+            transcodeDelivery: .playlist,
+            liveTuner: tuner.handle,
+            liveRoute: LiveRouteFacts(needsVideoReencode: false, isRealReencode: method == .transcode,
+                                      offersAudioReencode: false, diagnosticReasons: [], path: .other))
+        return PlaybackOffer(sources: [source], session: PlaybackSessionHandle(rawValue: tuner.tuneID))
+    }
+
+    /// Plex cannot say how a channel plays without tuning it, so the answer names nothing and the
+    /// player goes on to `openLive`.
+    func peekLive(_ request: PlaybackRequest, maxStreamingBitrate: Int) async throws -> PlaybackOffer {
+        PlaybackOffer(sources: [], session: nil)
+    }
+
+    /// The stopped timeline for the tune, unless the session's own stop report already said it. A
+    /// handle a killed launch left behind is stopped under the token the client holds now.
+    func closeLive(_ tuner: LiveTunerHandle) async throws {
+        guard let parsed = PlexLiveTunerHandle(tuner) else { return }
+        if let session = ledger.session(parsed.tuneID) {
+            guard !session.stopped else { return }
+            ledger.markStopped(parsed.tuneID)
+            do {
+                try await client.reportSnapshot(token: session.token).send(PlexLiveTV.stopRequest(parsed))
+            } catch {
+                ledger.markStopFailed(parsed.tuneID)
+                throw error
+            }
+        } else {
+            try await client.send(PlexLiveTV.stopRequest(parsed))
+        }
+    }
+
+    private func stop(_ tuner: PlexLiveTunerHandle, token: String) async {
+        do {
+            try await client.reportSnapshot(token: token).send(PlexLiveTV.stopRequest(tuner))
+        } catch {
+            LogTap.shared.note("[Plex] stopping a tune the open gave up on failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Plex's clients send no transcoder stop for a tuned session: the stopped timeline ends the tune
+    /// and the transcoder reading it with it (`closeLive`).
+    func stopTranscode(_ session: PlaybackSessionHandle) async throws {}
+
+    /// Every handle names one tune of this install, never the channel, so no other client can be on
+    /// it and the leftover sweep may close each one.
+    func streamsOnAir() async throws -> [OnAirStream] { [] }
+
+    var liveOpenTimeout: Duration { .seconds(PlexLiveTV.tuneTimeout) }
+
+    /// The start playlist on the proved address with the token of this moment. nil before the
+    /// address proved itself.
+    func liveServerRoutes(for source: OfferedSource) -> LiveServerRoutes {
+        LiveServerRoutes(transcode: source.recipe[plexLive: .startQuery].flatMap(startURL(query:)),
+                         tunerFile: nil, staticStream: nil)
+    }
+
+    private func startURL(query: String) -> URL? {
+        guard let base = client.verifiedBaseURL, let token = client.verifiedAccessToken,
+              var parts = URLComponents(url: base, resolvingAgainstBaseURL: false),
+              let encodedToken = HTTPClient.percentEncoded([URLQueryItem(name: "X-Plex-Token", value: token)])?.first
+        else { return nil }
+        let basePath = parts.path.hasSuffix("/") ? String(parts.path.dropLast()) : parts.path
+        parts.path = basePath + PlexTranscode.startPath
+        parts.percentEncodedQuery = query + "&X-Plex-Token=" + (encodedToken.value ?? "")
+        return parts.url
+    }
+
+    // MARK: Favorites and recordings
+
+    /// Plex keeps channel favorites on plex.tv per account, which this app does not write.
+    func setFavorite(userID: String, channelID: String, isFavorite: Bool) async throws {
+        throw BackendFeatureUnavailable()
+    }
+
+    func getRecordings(userID: String, isInProgress: Bool?) async throws -> [MediaItem] { [] }
+    func getTimers() async throws -> [RecordingTimer] { [] }
+    func getSeriesTimers() async throws -> [SeriesRecordingRule] { [] }
+    func createTimer(programID: String) async throws { throw BackendFeatureUnavailable() }
+    func cancelTimer(timerID: String) async throws { throw BackendFeatureUnavailable() }
+    func createSeriesTimer(programID: String) async throws { throw BackendFeatureUnavailable() }
+    func cancelSeriesTimer(timerID: String) async throws { throw BackendFeatureUnavailable() }
+}

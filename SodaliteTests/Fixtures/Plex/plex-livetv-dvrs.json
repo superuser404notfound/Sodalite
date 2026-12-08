@@ -1,0 +1,38 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/services/plex_client/parts/live_tv.dart) and the real empty answers in plan3-samples; not captured, the test server has no tuner and no Plex Pass.",
+  "MediaContainer": {
+    "size": 1,
+    "Dvr": [
+      {
+        "key": "7",
+        "uuid": "device://tv.plex.grabbers.hdhomerun/1A2B3C4D",
+        "lineup": "lineup://tv.plex.providers.epg.cloud/usa-OTA-12345#Antenna",
+        "lineupTitle": "Antenna",
+        "language": "eng",
+        "country": "usa",
+        "ChannelMapping": [
+          {
+            "channelKey": "5.1",
+            "deviceIdentifier": "5.1",
+            "enabled": "1",
+            "lineupIdentifier": "5.1"
+          },
+          {
+            "channelKey": "7.1",
+            "deviceIdentifier": "7.1",
+            "enabled": "0",
+            "lineupIdentifier": "7.1"
+          }
+        ],
+        "Device": [
+          {
+            "key": "8",
+            "make": "Silicondust",
+            "model": "HDHR5-4US",
+            "status": "alive"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 import Foundation
 
-/// What a Plex Media Server offers. No favorites (Plex has none), no Live TV yet, markers only
-/// with Plex Pass on the server, and nothing that deletes subtitles. Music is albums and tracks
-/// (`PlexMusicService`). Offset
+/// What a Plex Media Server offers. No favorites (Plex has none), markers only with Plex Pass on
+/// the server, and nothing that deletes subtitles. Music is albums and tracks (`PlexMusicService`),
+/// Live TV channels, guide and tuning where the server has a DVR (`PlexLiveTVService`). Offset
 /// paging and the alphabet rail are there (`X-Plex-Container-Start` and `firstCharacter`).
 nonisolated enum PlexCapabilities {
     static let value = BackendCapabilities(
@@ -13,7 +13,7 @@ nonisolated enum PlexCapabilities {
         // Measured: genre names and ids combine (two `genre` keys AND). Trailers, extras, theme
         // songs, 3D and disc kinds have no Plex filter.
         filterSupport: FilterSupport(detailFlags: false, genreNamesAndIDsCombine: true),
-        liveTV: false,
+        liveTV: true,
         music: true,
         remoteSubtitleSearch: true,
         mediaDeletion: false,

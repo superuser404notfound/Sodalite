@@ -1,0 +1,47 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/services/plex_client/parts/live_tv.dart) and the real empty answers in plan3-samples; not captured, the test server has no tuner and no Plex Pass.",
+  "MediaContainer": {
+    "size": 1,
+    "MediaSubscription": [
+      {
+        "key": "",
+        "type": 4,
+        "targetLibrarySectionID": -1,
+        "MediaGrabOperation": [
+          {
+            "key": "/media/grabbers/operations/91",
+            "grabberIdentifier": "tv.plex.grabbers.hdhomerun",
+            "grabberProtocol": "livetv",
+            "status": "inprogress",
+            "percent": 0,
+            "Metadata": {
+              "key": "/livetv/sessions/4e1c2a9d-0c2b-4b7e-9a51-6b2f8d3e1a77",
+              "ratingKey": "plex-ep-1",
+              "guid": "plex://episode/5d9c0874ffd9ef001e99607a",
+              "type": "episode",
+              "title": "The Pilot",
+              "live": 1,
+              "duration": 1800000,
+              "Media": [
+                {
+                  "beginsAt": 1796700000,
+                  "endsAt": 1796701800,
+                  "videoCodec": "mpeg2video",
+                  "audioCodec": "ac3",
+                  "container": "mpegts",
+                  "protocol": "livetv",
+                  "Part": [
+                    {
+                      "id": 901,
+                      "key": "/livetv/sessions/4e1c2a9d-0c2b-4b7e-9a51-6b2f8d3e1a77/0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

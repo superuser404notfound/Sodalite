@@ -1,0 +1,26 @@
+{
+  "_handBuilt": "Hand-built from Plezy's parsing (lib/services/plex_client/parts/live_tv.dart) and the real empty answers in plan3-samples; not captured, the test server has no tuner and no Plex Pass.",
+  "MediaContainer": {
+    "size": 2,
+    "Channel": [
+      {
+        "key": "5.1",
+        "identifier": "5.1",
+        "callSign": "KTST",
+        "title": "KTST Test One",
+        "channelVcn": "5.1",
+        "thumb": "https://provider-static.plex.tv/epg/channels/logos/ktst.png",
+        "hd": true
+      },
+      {
+        "key": "7.1",
+        "identifier": "7.1",
+        "callSign": "KDIS",
+        "title": "KDIS Disabled",
+        "channelVcn": "7.1",
+        "thumb": "https://provider-static.plex.tv/epg/channels/logos/kdis.png",
+        "hd": false
+      }
+    ]
+  }
+}

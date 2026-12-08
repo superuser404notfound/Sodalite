@@ -183,17 +183,20 @@ nonisolated enum PlexPlaybackEncoding {
     /// `GET :/timeline`, every 10 s and on each change of state. All times are milliseconds;
     /// `playbackTime` is how long this session has actually played.
     /// `isMusic` adds `type=music`, which puts a track in the server's sessions as a track.
+    /// `liveKey` is a tuned session's path: it stands in for the item's key, and `hasMDE=1` goes with
+    /// it, as Plex's own clients send a live heartbeat.
     static func timelineRequest(itemID: String, state: State, time: Int, duration: Int?, playbackTime: Int,
-                                sessionID: String, isMusic: Bool = false) -> PlexRequest {
+                                sessionID: String, isMusic: Bool = false, liveKey: String? = nil) -> PlexRequest {
         var query = [
             URLQueryItem(name: "ratingKey", value: itemID),
-            URLQueryItem(name: "key", value: "/library/metadata/\(itemID)"),
+            URLQueryItem(name: "key", value: liveKey ?? "/library/metadata/\(itemID)"),
             URLQueryItem(name: "state", value: state.rawValue),
             URLQueryItem(name: "time", value: String(max(time, 0))),
         ]
         if let duration { query.append(URLQueryItem(name: "duration", value: String(duration))) }
         query.append(URLQueryItem(name: "playbackTime", value: String(max(playbackTime, 0))))
         if isMusic { query.append(URLQueryItem(name: "type", value: "music")) }
+        if liveKey != nil { query.append(URLQueryItem(name: "hasMDE", value: "1")) }
         return PlexRequest("/:/timeline", query: query, headers: ["X-Plex-Session-Identifier": sessionID])
     }
 }

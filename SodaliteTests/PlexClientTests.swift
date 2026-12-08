@@ -137,7 +137,7 @@ struct PlexClientTests {
         #expect(backend.kind == .plex)
         #expect(backend.connection.baseURL == lan)
         #expect(backend.connection.accessToken == token)
-        #expect(backend.liveTV == nil)
+        #expect(backend.liveTV is PlexLiveTVService)
     }
 
     // MARK: Requests
@@ -279,6 +279,6 @@ struct PlexClientTests {
         #expect(SiloCapabilities.value.favorites)
         #expect(PlexCapabilities.value.offsetPaging)
         #expect(PlexCapabilities.value.letterIndex)
-        #expect(!PlexCapabilities.value.liveTV)
+        #expect(PlexCapabilities.value.liveTV)
     }
 }

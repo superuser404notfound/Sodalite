@@ -1,7 +1,7 @@
 import Foundation
 
 /// A Plex Media Server behind `MediaBackend`: libraries, grids, search, Home's rows, detail pages
-/// artwork, the viewer's writes, music, the metadata editor, and direct play with its reports.
+/// artwork, the viewer's writes, music, the metadata editor, Live TV, and direct play with its reports.
 /// Sign-in goes through plex.tv (`PlexAccountClient`), not through `auth`; `auth` only checks the
 /// session a profile holds.
 @MainActor
@@ -16,6 +16,7 @@ final class PlexBackend: MediaBackend {
     let downloadAccess: PlexDownloadAccess
     let musicService: PlexMusicService
     let metadataService: PlexMetadataService
+    let liveService: PlexLiveTVService
 
     init(client: PlexClient, serverID: String) {
         self.client = client
@@ -30,13 +31,17 @@ final class PlexBackend: MediaBackend {
         self.items = items
         self.metadataService = PlexMetadataService(client: client)
         metadataService.onWrite = { [weak items] id in items?.forgetDetail(id) }
-        self.playbackService = PlexPlaybackService(client: client, items: items)
+        let playbackService = PlexPlaybackService(client: client, items: items)
+        self.playbackService = playbackService
+        self.liveService = PlexLiveTVService(client: client, ledger: playbackService.ledger)
     }
 
     var kind: BackendKind { .plex }
     var connection: any BackendConnection { client }
     var capabilities: BackendCapabilities { PlexCapabilities.value }
-    var liveTV: LiveTVBackend? { nil }
+    /// Always there: a server without a DVR, or a profile it refuses Live TV, lists no channel, and
+    /// the tab's probe hides it.
+    var liveTV: LiveTVBackend? { liveService }
     var music: MusicBackend? { musicService }
     var themeSongs: ThemeSongBackend? { nil }
     /// Offered only where the profile may edit (`canEditMetadata`, the server owner's own profile).

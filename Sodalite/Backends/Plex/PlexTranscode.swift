@@ -97,6 +97,51 @@ nonisolated enum PlexTranscode {
         ]
     }
 
+    // MARK: Live
+
+    /// A tuned channel's codecs as they come off the air: H.264 and MPEG-2, HEVC where the engine
+    /// takes it. MPEG-TS segments, so a broadcast is copied without being repackaged into fMP4.
+    private static let liveVideoCodecs = ["h264", "hevc", "mpeg2video"]
+
+    /// The live profile: an MPEG-TS target over HLS, so a broadcast is copied where the engine
+    /// decodes it and encoded only where it does not.
+    static func liveProfileExtra(from capabilities: PlaybackCapabilities) -> String {
+        let video = liveVideoCodecs.filter { $0 == "h264" || capabilities.videoCodecs.contains($0) }
+        let audio = audioCodecs.filter(capabilities.audioCodecs.contains)
+        return ["add-settings(DirectPlayStreamSelection=true)",
+                videoTarget(context: "streaming", protocol: "hls", container: "mpegts",
+                            video: video, audio: audio.isEmpty ? ["aac"] : audio),
+                "add-transcode-target(type=subtitleProfile&context=streaming&protocol=hls&container=webvtt&subtitleCodec=webvtt)",
+        ].joined(separator: "+")
+    }
+
+    /// A tuned session's decision and start. `path` is the session path the tune answered (never a
+    /// library item), `session` the transcoder's own id, and `X-Plex-Session-Identifier` the tune's,
+    /// which ties the transcode to the tuner. `copyts=0` starts the stream's clock at zero. A tuned
+    /// session is reachable only through the transcoder, so direct play is never asked.
+    static func liveQuery(sessionPath: String, transcodeSession: String, tuneID: String) -> [URLQueryItem] {
+        [
+            URLQueryItem(name: "hasMDE", value: "1"),
+            URLQueryItem(name: "path", value: sessionPath),
+            URLQueryItem(name: "mediaIndex", value: "0"),
+            URLQueryItem(name: "partIndex", value: "0"),
+            URLQueryItem(name: "protocol", value: "hls"),
+            URLQueryItem(name: "fastSeek", value: "1"),
+            URLQueryItem(name: "directPlay", value: "0"),
+            URLQueryItem(name: "directStream", value: "1"),
+            URLQueryItem(name: "directStreamAudio", value: "1"),
+            URLQueryItem(name: "autoAdjustQuality", value: "0"),
+            URLQueryItem(name: "mediaBufferSize", value: "157286"),
+            URLQueryItem(name: "session", value: transcodeSession),
+            URLQueryItem(name: "subtitles", value: SubtitleMode.none.rawValue),
+            URLQueryItem(name: "copyts", value: "0"),
+            URLQueryItem(name: "X-Plex-Session-Identifier", value: tuneID),
+            URLQueryItem(name: "X-Plex-Incomplete-Segments", value: "1"),
+            URLQueryItem(name: "X-Plex-Platform", value: platform),
+            URLQueryItem(name: "X-Plex-Client-Profile-Name", value: platform),
+        ]
+    }
+
     /// What the transcoder does with the part's selected subtitle. It never reads a stream id from
     /// the request, only the selection `PUT /library/parts/{id}` stored (measured by Plezy), and under
     /// `none` it ignores that selection (measured on PMS 1.43.6).
@@ -187,6 +232,9 @@ nonisolated struct PlexDecisionDTO: Decodable, Sendable {
     let transcodeDecisionText: String?
     /// The part the server chose, with its own decision and each stream's.
     let part: Part?
+    /// What the chosen media comes out as.
+    let videoCodec: String?
+    let audioCodec: String?
 
     nonisolated struct Part: Decodable, Sendable {
         let decision: String?
@@ -225,11 +273,15 @@ nonisolated struct PlexDecisionDTO: Decodable, Sendable {
     private nonisolated struct Media: Decodable {
         let selected: Bool?
         let parts: [Part]
-        enum CodingKeys: String, CodingKey { case selected, parts = "Part" }
+        let videoCodec: String?
+        let audioCodec: String?
+        enum CodingKeys: String, CodingKey { case selected, parts = "Part", videoCodec, audioCodec }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             selected = c.lenientBool(forKey: .selected)
             parts = (try? c.decodeIfPresent([Part].self, forKey: .parts)) ?? []
+            videoCodec = c.lenientString(forKey: .videoCodec)?.lowercased()
+            audioCodec = c.lenientString(forKey: .audioCodec)?.lowercased()
         }
     }
 
@@ -245,7 +297,10 @@ nonisolated struct PlexDecisionDTO: Decodable, Sendable {
         transcodeDecisionCode = c.lenientInt(forKey: .transcodeDecisionCode)
         transcodeDecisionText = c.lenientString(forKey: .transcodeDecisionText)
         let media = ((try? c.decodeIfPresent([Metadata].self, forKey: .metadata)) ?? []).first?.media ?? []
-        part = (media.first { $0.selected == true } ?? media.first)?.parts.first
+        let chosen = media.first { $0.selected == true } ?? media.first
+        part = chosen?.parts.first
+        videoCodec = chosen?.videoCodec
+        audioCodec = chosen?.audioCodec
     }
 
     /// The server's sentence when the decision is an error, else nil. An error without a sentence
