@@ -97,29 +97,39 @@ nonisolated enum PlexMediaMapping {
         return list.contains(lower) || aliases[lower].map(list.contains) == true
     }
 
-    /// The server's own preview interval (`GenerateBIFFrameInterval`, 2 s by default; measured: a
-    /// 90 s file has 46 previews, one every 2 s). The route takes any offset and answers the nearest
-    /// frame, so a wrong guess costs sharpness, not a failure.
-    static let previewInterval: Duration = .seconds(2)
+    /// What one preview spans: 2 s (the server's own frame interval, measured), widened so a title
+    /// has at most about 600 previews (a 2 h film gets 12 s). The route answers the nearest frame
+    /// for any offset, so a coarser step costs density and nothing else.
+    static func previewStep(durationMs: Int) -> Duration {
+        .milliseconds(max(2000, durationMs / 600))
+    }
 
     /// The scrub previews of one version, only when the server says it holds them (`indexes="sd"`).
     /// Plex serves one JPEG per offset, so the rendition describes 1x1 tiles, one per preview, and the
     /// player's tile math needs no special case: tile `n` is the preview at `n * interval`.
     /// Previews are 320 px wide (measured).
-    static func trickplay(for media: PlexMediaDTO, interval: Duration) -> [String: [TrickplayRendition]]? {
+    static func trickplay(for media: PlexMediaDTO) -> [String: [TrickplayRendition]]? {
         guard let id = PlexMapping.nonEmpty(media.id),
               let part = media.parts.first(where: { $0.indexes?.lowercased() == "sd" }),
               let duration = part.duration ?? media.duration, duration > 0 else { return nil }
-        let step = max(Int(interval.components.seconds * 1000), 1)
-        let width = 320
-        let height: Int
-        if let w = media.width, let h = media.height, w > 0, h > 0 {
-            height = max(Int((Double(width) * Double(h) / Double(w)).rounded()), 1)
-        } else {
-            height = 180
-        }
-        return [id: [TrickplayRendition(width: width, height: height, tileWidth: 1, tileHeight: 1,
+        let interval = previewStep(durationMs: duration)
+        let step = Int(interval.components.seconds * 1000 + interval.components.attoseconds / 1_000_000_000_000_000)
+        return [id: [TrickplayRendition(width: previewWidth, height: previewHeight(media), tileWidth: 1, tileHeight: 1,
                                         thumbnailCount: (duration + step - 1) / step, interval: interval, bandwidth: nil)]]
+    }
+
+    static let previewWidth = 320
+
+    /// The crop must never be taller than the delivered frame, or the store refuses it and every
+    /// preview is blank. So: the display aspect where Plex gives one (an anamorphic file's width over
+    /// height would be too tall), rounded down to an even number. Measured on the test server: 16:9
+    /// titles come back 320x180.
+    static func previewHeight(_ media: PlexMediaDTO) -> Int {
+        var aspect = media.aspectRatio ?? 0
+        if aspect <= 0, let w = media.width, let h = media.height, w > 0, h > 0 { aspect = Double(w) / Double(h) }
+        guard aspect > 0 else { return 180 }
+        let height = Int((Double(previewWidth) / aspect).rounded(.down))
+        return max(height - height % 2, 2)
     }
 
     /// Plex's `Marker[]`: intro, credits and commercial breaks, offsets in milliseconds. The first

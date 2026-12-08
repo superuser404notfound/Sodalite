@@ -1482,6 +1482,7 @@
 		747EF3F4D70E9126DD8A284A /* TopShelfAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F6727C1A1F0FB1F1E2C3AA /* TopShelfAPI.swift */; };
 		74B9E15D08B06A8C9790AE03 /* PlayerModalDismisser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2866E3279048E699E940339D /* PlayerModalDismisser.swift */; };
 		74E4C16819FF1CC4904A3136 /* PictureChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36835440EBAA1AC3DC33D02F /* PictureChoice.swift */; };
+		74E8BB5098FDFEE1A6AF5D52 /* plex-movie-detail-indexes-2h.json in Resources */ = {isa = PBXBuildFile; fileRef = 415593B91AC91FC561F0A79B /* plex-movie-detail-indexes-2h.json */; };
 		74F40882888400FDCF2FFCB4 /* ParticipantPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1866253FFA373B3CD3E2C1BE /* ParticipantPlanner.swift */; };
 		750D7BDCD51333AB247D68EC /* UserProfilePermissionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 252C2C09948F79E9FC6D8F8C /* UserProfilePermissionsTests.swift */; };
 		750EBD3ABF18891C6BE33F0E /* APIEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3118800CEC44D1F94EBBFCF7 /* APIEndpoint.swift */; };
@@ -3675,6 +3676,7 @@
 		411E095BC369E72F67123676 /* NowPlayingMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingMetrics.swift; sourceTree = "<group>"; };
 		412848ED5EF36F00EE44D340 /* DirectPlayProfileQualityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectPlayProfileQualityTests.swift; sourceTree = "<group>"; };
 		414B2AE1B054BE8DA8E5EC4D /* SignOutEverywhereTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignOutEverywhereTests.swift; sourceTree = "<group>"; };
+		415593B91AC91FC561F0A79B /* plex-movie-detail-indexes-2h.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-movie-detail-indexes-2h.json"; sourceTree = "<group>"; };
 		417757508A82E1DD8D37F5CD /* RouteGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteGate.swift; sourceTree = "<group>"; };
 		418106DEDECD6A1D03537314 /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
 		4181D40E9EA28EA46C7DF639 /* MovieDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieDetailView.swift; sourceTree = "<group>"; };
@@ -6653,6 +6655,7 @@
 				DE9DE4A4F0E65AFF2ADEADD6 /* plex-hubs.json */,
 				A706EB92AC77DE8CE898E3AD /* plex-identity.json */,
 				75E2BC468AF0A8C7A1FC5A21 /* plex-library-sections.json */,
+				415593B91AC91FC561F0A79B /* plex-movie-detail-indexes-2h.json */,
 				AF28D42C34FBC3BE51DDFA4C /* plex-movie-detail-indexes.json */,
 				ABCEC432CE7919E7F8521AAE /* plex-movie-detail.json */,
 				5E9A540917235A769CC39432 /* plex-on-deck.json */,
@@ -7195,6 +7198,7 @@
 				21FDE07228D29FCB1C8C2A82 /* plex-hubs.json in Resources */,
 				BF5CD9DCFA28AAFD0A011B98 /* plex-identity.json in Resources */,
 				182F76AB16FFB17FA937F3CB /* plex-library-sections.json in Resources */,
+				74E8BB5098FDFEE1A6AF5D52 /* plex-movie-detail-indexes-2h.json in Resources */,
 				A1F61FD1C7D38424A439CB7C /* plex-movie-detail-indexes.json in Resources */,
 				5F7D2C64000F025FFCDC9652 /* plex-movie-detail.json in Resources */,
 				AE481A4B1C6CA587E404E7F0 /* plex-on-deck.json in Resources */,

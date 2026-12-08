@@ -328,15 +328,16 @@ struct PlexPlaybackTests {
         let (with, _) = backend(stub: PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes")))
         let offer = try await with.playback.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
         let media = try Self.movieMedia("plex-movie-detail-indexes")
-        let map = try #require(PlexMediaMapping.trickplay(for: media, interval: .seconds(2)))
+        let map = try #require(PlexMediaMapping.trickplay(for: media))
         let rendition = try #require(map[offer.sources[0].id]?.first)
         #expect(map.count == 1)
         #expect(rendition.tileWidth == 1 && rendition.tileHeight == 1)
+        #expect(rendition.width == 320 && rendition.height == 178, "1.78 is rounded, so 178 stays under the measured 320x180 frame")
         #expect(rendition.interval == .seconds(2))
         #expect(rendition.thumbnailCount == 46, "one 1x1 tile per preview, 90 s every 2 s")
         #expect(with.playback.trickplayTileURL(itemID: "1", width: rendition.width, tileIndex: 0) != nil)
 
-        #expect(PlexMediaMapping.trickplay(for: try Self.movieMedia("plex-movie-detail"), interval: .seconds(2)) == nil)
+        #expect(PlexMediaMapping.trickplay(for: try Self.movieMedia("plex-movie-detail")) == nil)
         let (without, _) = backend()
         _ = try await movieSource(without)
         #expect(without.playback.trickplayTileURL(itemID: "1", width: 320, tileIndex: 0) == nil)
@@ -346,30 +347,68 @@ struct PlexPlaybackTests {
         try #require(try PlexItemMappingTests.container(name).metadata.first?.media.first)
     }
 
+    private func tileURL(_ backend: PlexBackend, index: Int) throws -> URL {
+        try #require(backend.playback.trickplayTileURL(itemID: "1", width: 320, tileIndex: index))
+    }
+
     @Test func trickplayTileIsOffsetJPEG() async throws {
         let (backend, _) = backend(stub: PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes")))
         _ = try await backend.playback.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
-        let service = try #require(backend.playback as? PlexPlaybackService)
-        service.previewInterval = .seconds(10)
-        let url = try #require(service.trickplayTileURL(itemID: "1", width: 320, tileIndex: 7))
-        #expect(url.path == "/library/parts/1/indexes/sd/70000")
+        let url = try tileURL(backend, index: 7)
+        #expect(url.path == "/library/parts/1/indexes/sd/14000", "tile 7 of a 2 s step")
         #expect(url.host == "10.0.0.5")
         #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
             .first { $0.name == "X-Plex-Token" }?.value == "server-token")
 
+        let service = try #require(backend.playback as? PlexPlaybackService)
         service.client.routeGate?.reset()
-        let early = service
-        #expect(early.trickplayTileURL(itemID: "1", width: 320, tileIndex: 7) == nil)
+        #expect(service.trickplayTileURL(itemID: "1", width: 320, tileIndex: 7) == nil, "nil before the proof")
+    }
+
+    @Test func aLongTitleGetsAtMostAboutSixHundredPreviews() async throws {
+        let (backend, _) = backend(stub: PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes-2h")))
+        _ = try await backend.playback.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        let media = try Self.movieMedia("plex-movie-detail-indexes-2h")
+        let rendition = try #require(PlexMediaMapping.trickplay(for: media)?.values.first?.first)
+        #expect(rendition.interval == .seconds(12))
+        #expect(rendition.thumbnailCount == 600)
+        #expect(try tileURL(backend, index: 5).path == "/library/parts/1/indexes/sd/60000")
+        #expect(try tileURL(backend, index: 7).path == "/library/parts/1/indexes/sd/84000")
+    }
+
+    @Test func tilesStillResolvePastTheDetailCache() async throws {
+        let stub = PlexTVStub(Self.trickplayAnswers("plex-movie-detail-indexes"))
+        let client = PlexClient(httpClient: stub, deviceID: "device-1")
+        client.baseURL = Self.lan
+        client.accessToken = "server-token"
+        let gate = RouteGate(isEnforced: true)
+        gate.reset()
+        gate.record(Self.lan, identity: .matches, epoch: gate.epoch)
+        client.routeGate = gate
+        let items = PlexItemService(catalog: PlexCatalog(client: client, serverID: PlexTestData.serverOne))
+        let service = PlexPlaybackService(client: client, items: items, detailReuse: .zero)
+        _ = try await service.offer(PlaybackRequest(itemID: "1", userID: "u", capabilities: .aetherEngine(), purpose: .stream))
+        #expect(service.trickplayTileURL(itemID: "1", width: 320, tileIndex: 3)?.path == "/library/parts/1/indexes/sd/6000")
+    }
+
+    @Test func previewHeightNeverExceedsTheDeliveredFrame() throws {
+        func media(_ json: String) throws -> PlexMediaDTO {
+            try PlexClient.decoder.decode(PlexMediaDTO.self, from: Data(json.utf8))
+        }
+        // 1920x1036 reported as 1.85: 320 / 1.85 = 172.97, floored to an even number.
+        #expect(PlexMediaMapping.previewHeight(try media(#"{"id":"1","width":1920,"height":1036,"aspectRatio":1.85}"#)) == 172)
+        // Anamorphic DVD: 720x480 shown at 16:9. width/height would say 213.
+        #expect(PlexMediaMapping.previewHeight(try media(#"{"id":"1","width":720,"height":480,"aspectRatio":1.78}"#)) == 178)
+        #expect(PlexMediaMapping.previewHeight(try media(#"{"id":"1","width":1920,"height":1036}"#)) == 172)
+        #expect(PlexMediaMapping.previewHeight(try media(#"{"id":"1"}"#)) == 180)
     }
 
     @Test func chapterImagesUseMediaID() throws {
         let resolver = PlexArtworkResolver.self
         let base = Self.lan
-        let url = try #require(resolver.url(for: .chapter(itemID: "1", index: 2, tag: "x"), base: base,
-                                            token: "t", maxWidth: 320, maxHeight: nil))
-        let inner = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value
-        #expect(inner == "/library/media/1/chapterImages/2")
-        #expect(url.path == "/photo/:/transcode")
+        // Without the picture's own path there is no way to know the media id.
+        #expect(resolver.url(for: .chapter(itemID: "1", index: 2, tag: "x"), base: base,
+                             token: "t", maxWidth: 320, maxHeight: nil) == nil)
         let movie = try #require(PlexItemMappingTests.container("plex-movie-detail").metadata.first).toMediaItem(isDetail: true)
         #expect(movie.chapters?.compactMap { $0.image } == [.chapter(itemID: "1", index: 1, tag: "/library/media/1/chapterImages/1"),
                                                            .chapter(itemID: "1", index: 2, tag: "/library/media/1/chapterImages/2")])

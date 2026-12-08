@@ -197,7 +197,7 @@ nonisolated enum PlexMapping {
     static func trickplayRenditions(_ media: [PlexMediaDTO]) -> [String: [TrickplayRendition]]? {
         var all: [String: [TrickplayRendition]] = [:]
         for entry in media {
-            if let one = PlexMediaMapping.trickplay(for: entry, interval: PlexMediaMapping.previewInterval) {
+            if let one = PlexMediaMapping.trickplay(for: entry) {
                 all.merge(one) { first, _ in first }
             }
         }

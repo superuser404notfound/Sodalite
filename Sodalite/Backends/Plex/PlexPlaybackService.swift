@@ -15,13 +15,22 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     /// The last detail per item, so the markers and the scrub stills of the session the offer starts
     /// need no read of their own.
     private var details: [String: (detail: PlexMetadataDTO, at: ContinuousClock.Instant)] = [:]
-    /// What one tile of the previews spans; the server's frame interval.
-    var previewInterval: Duration = PlexMediaMapping.previewInterval
-    private static let detailReuse: Duration = .seconds(600)
+    /// The parts with previews, per item, kept past the detail cache: the player asks for a tile
+    /// URL for the whole session, long after the 10 minutes the detail is reused for. Bounded to
+    /// the last 32 items.
+    private struct Preview {
+        let partID: Int
+        let partKey: String?
+        let interval: Duration
+    }
+    private var previews: [String: [Preview]] = [:]
+    private var previewOrder: [String] = []
+    private let detailReuse: Duration
 
     init(client: PlexClient, items: PlexItemService,
          engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() },
-         keepAlive: PlexTranscodeKeepAlive? = nil) {
+         keepAlive: PlexTranscodeKeepAlive? = nil, detailReuse: Duration = .seconds(600)) {
+        self.detailReuse = detailReuse
         self.client = client
         self.items = items
         self.engineCapabilities = engineCapabilities
@@ -245,16 +254,29 @@ final class PlexPlaybackService: MediaPlaybackBackend {
         return fileURL(path: "/library/streams/\(id).\(ext)")
     }
 
-    /// The preview at `tileIndex * previewInterval` of the part the newest session plays, else the
-    /// first version that has previews, read off the detail the offer fetched. nil without
-    /// `indexes="sd"`, and before the address proved itself.
+    /// The preview at `tileIndex * interval` of the part the newest session plays, else the first
+    /// version that has previews. The interval is the rendition's own (`PlexMediaMapping.previewStep`),
+    /// kept with the part. nil without `indexes="sd"`, and before the address proved itself.
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? {
-        guard tileIndex >= 0, let detail = recentDetail(itemID) else { return nil }
-        let parts = detail.media.compactMap(\.parts.first).filter { $0.indexes?.lowercased() == "sd" && $0.id != nil }
+        guard tileIndex >= 0, let known = previews[itemID], !known.isEmpty else { return nil }
         let playing = ledger.newest(itemID: itemID)?.partKey
-        guard let part = parts.first(where: { $0.key == playing }) ?? parts.first, let id = part.id else { return nil }
-        let offset = tileIndex * Int(previewInterval.components.seconds * 1000)
-        return fileURL(path: "/library/parts/\(id)/indexes/sd/\(offset)", query: [])
+        let preview = known.first { $0.partKey == playing } ?? known[0]
+        let step = Int(preview.interval.components.seconds * 1000
+                       + preview.interval.components.attoseconds / 1_000_000_000_000_000)
+        return fileURL(path: "/library/parts/\(preview.partID)/indexes/sd/\(tileIndex * step)", query: [])
+    }
+
+    private func rememberPreviews(_ detail: PlexMetadataDTO) {
+        let found = detail.media.compactMap { media -> Preview? in
+            guard let part = media.parts.first, part.indexes?.lowercased() == "sd", let id = part.id,
+                  let duration = part.duration ?? media.duration, duration > 0 else { return nil }
+            return Preview(partID: id, partKey: part.key, interval: PlexMediaMapping.previewStep(durationMs: duration))
+        }
+        previewOrder.removeAll { $0 == detail.ratingKey }
+        guard !found.isEmpty else { previews[detail.ratingKey] = nil; return }
+        previews[detail.ratingKey] = found
+        previewOrder.append(detail.ratingKey)
+        while previewOrder.count > 32 { previews[previewOrder.removeFirst()] = nil }
     }
 
     func searchRemoteSubtitles(itemID: String, versionID: String, language: String) async throws -> [RemoteSubtitleCandidate] {
@@ -291,13 +313,14 @@ final class PlexPlaybackService: MediaPlaybackBackend {
     private func detail(_ itemID: String) async throws -> PlexMetadataDTO {
         guard let detail = try await client.send(PlexQueryEncoding.detailRequest(id: itemID), as: PlexMediaContainerDTO.self)
             .metadata.first else { throw APIError.httpError(statusCode: 404, data: nil) }
-        details = details.filter { ContinuousClock.now - $0.value.at < Self.detailReuse }
+        details = details.filter { ContinuousClock.now - $0.value.at < detailReuse }
         details[itemID] = (detail, .now)
+        rememberPreviews(detail)
         return detail
     }
 
     private func recentDetail(_ itemID: String) -> PlexMetadataDTO? {
-        guard let kept = details[itemID], ContinuousClock.now - kept.at < Self.detailReuse else { return nil }
+        guard let kept = details[itemID], ContinuousClock.now - kept.at < detailReuse else { return nil }
         return kept.detail
     }
 }

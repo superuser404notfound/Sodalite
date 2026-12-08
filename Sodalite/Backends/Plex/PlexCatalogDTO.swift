@@ -196,10 +196,12 @@ nonisolated struct PlexMediaDTO: Decodable, Sendable {
     let videoCodec: String?
     let audioCodec: String?
     let videoResolution: String?
+    /// The display aspect (`1.78`), which differs from width over height for anamorphic files.
+    let aspectRatio: Double?
     let parts: [PlexPartDTO]
 
     enum CodingKeys: String, CodingKey {
-        case id, title, duration, bitrate, width, height, container, videoCodec, audioCodec, videoResolution
+        case id, title, duration, bitrate, width, height, container, videoCodec, audioCodec, videoResolution, aspectRatio
         case parts = "Part"
     }
 
@@ -215,6 +217,7 @@ nonisolated struct PlexMediaDTO: Decodable, Sendable {
         videoCodec = c.lenientString(forKey: .videoCodec)
         audioCodec = c.lenientString(forKey: .audioCodec)
         videoResolution = c.lenientString(forKey: .videoResolution)
+        aspectRatio = c.lenientDouble(forKey: .aspectRatio)
         parts = c.plexList(PlexPartDTO.self, forKey: .parts)
     }
 }

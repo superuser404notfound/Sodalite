@@ -34,10 +34,10 @@ nonisolated enum PlexArtworkResolver {
             }
         case .item(let id, let slot, _, let tag):
             path = "/library/metadata/\(id)/\(slotName(slot))" + (tag.map { "/\($0)" } ?? "")
-        case .chapter(let itemID, let index, let tag):
-            // The tag is the picture's own path when the mapping had it (it names the media, which
-            // is not the item); else the media id stands in the item's place.
-            path = tag.hasPrefix("/library/media/") ? tag : "/library/media/\(itemID)/chapterImages/\(index)"
+        case .chapter(_, _, let tag):
+            // The tag is the picture's own path (it names the media, which is not the item).
+            guard tag.hasPrefix("/library/media/") else { return nil }
+            path = tag
         case .person, .user:
             return nil
         }
