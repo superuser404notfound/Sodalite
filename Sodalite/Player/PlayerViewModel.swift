@@ -1020,8 +1020,9 @@ final class PlayerViewModel {
     }
     /// Kept like `activePlayMethod` while a reload has cleared `openedRoute`. Read off `openedRoute`,
     /// an audio pick that landed between the reopen and the new route went to the engine, which has
-    /// one audio to offer, and the server was never asked for the pick.
-    @ObservationIgnored private(set) var lastRouteServesHLSPlaylist = false
+    /// one audio to offer, and the server was never asked for the pick. Kept across a same-item
+    /// reload for that reason; an item switch clears it (`resetSessionState`).
+    @ObservationIgnored var lastRouteServesHLSPlaylist = false
     /// The last play/pause state sent to Trakt, keyed by item so an auto-advance starts clean.
     var traktScrobbleState: (itemID: String, playing: Bool)?
     var hasStartedPlaying = false

@@ -281,6 +281,8 @@ extension PlayerViewModel {
         pausesAfterReopen = false
         burnReopenAfterLoad = false
         guard case .itemSwitch(let newItem) = scope else { return }
+        // The next item's route can be direct play; until it lands, a pick goes to the engine.
+        lastRouteServesHLSPlaylist = false
         lostRecoveriesThisItem = 0
         burnedSubtitleIndex = nil
 

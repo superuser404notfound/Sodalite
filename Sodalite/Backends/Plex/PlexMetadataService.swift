@@ -14,9 +14,15 @@ final class PlexMetadataService: MetadataBackend {
         self.client = client
     }
 
+    /// The profile token the editor was opened under, so Save writes as that profile or not at all.
+    private var editorToken: (itemID: String, token: String)?
+
     func editableMetadata(userID: String, itemID: String) async throws -> EditableMetadata {
         let id = try ratingKey(itemID)
-        let answer = try await client.send(PlexRequest("/library/metadata/\(id)"), as: PlexMediaContainerDTO.self)
+        guard let token = client.accessToken else { throw APIError.unauthorized(message: nil) }
+        let answer = try await client.send(PlexRequest("/library/metadata/\(id)"), as: PlexMediaContainerDTO.self,
+                                           profileToken: token)
+        editorToken = (id, token)
         guard let item = answer.metadata.first else { throw APIError.httpError(statusCode: 404, data: nil) }
         let kind = MediaKind(plex: item.type)
         return EditableMetadata(itemID: id, kind: kind, draft: PlexMetadataMapping.draft(from: item),
@@ -62,9 +68,13 @@ final class PlexMetadataService: MetadataBackend {
         try await write(PlexMetadataMapping.refreshRequest(id: id, mode: mode), for: id)
     }
 
+    /// Under the token the editor was opened with for this item, or else the one held now. A switch
+    /// to another profile in between ends the write as cancelled instead of writing as that profile.
     private func write(_ request: PlexRequest, for id: String) async throws {
+        let opened = editorToken.flatMap { $0.itemID == id ? $0.token : nil }
+        guard let token = opened ?? client.accessToken else { throw APIError.unauthorized(message: nil) }
         defer { onWrite?(id) }
-        try await client.send(request)
+        _ = try await client.sendData(request, profileToken: token)
     }
 
     private func ratingKey(_ id: String) throws -> String {

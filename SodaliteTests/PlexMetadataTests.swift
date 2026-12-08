@@ -56,6 +56,22 @@ struct PlexMetadataTests {
         #expect(!stub.sent.contains { $0.path.contains("/library/sections/") })
     }
 
+    /// A switch to another profile between opening the editor and Save ends the write as cancelled;
+    /// nothing is written as the profile that took over.
+    @Test func aSaveAfterAProfileSwitchWritesNothing() async throws {
+        let (backend, stub) = backend()
+        let editor = try editor(backend)
+        let original = try await editor.editableMetadata(userID: D.accountA, itemID: "2").draft
+        var edited = original
+        edited.title = "New Title"
+        backend.client.accessToken = "other-profile-token"
+        await #expect(throws: CancellationError.self) {
+            try await editor.saveMetadata(userID: D.accountA, itemID: "2", from: original, to: edited)
+        }
+        #expect(stub.sent.allSatisfy { $0.method == "GET" })
+        #expect(stub.sent.allSatisfy { $0.token == "server-token" })
+    }
+
     @Test func nothingChangedSendsNothing() async throws {
         let (backend, stub) = backend()
         let editor = try editor(backend)
@@ -370,6 +386,34 @@ struct PlexMetadataTests {
         await container.refreshPlexConnectionsIfDue(now: .now)
         #expect(appState.activeUser?.canEditMetadata == true)
         #expect(appState.activeUser?.permissions?.isAdministrator == true)
+    }
+
+    /// The mirror: a refresh whose `resources` no longer say `owned` takes the editor away from the
+    /// active profile at once, without a new session check.
+    @Test func lostOwnershipFromARefreshReachesTheActiveProfile() async throws {
+        let plexTV = PlexTVStub { sent in
+            guard sent.route == "GET resources" else { return .init(status: 404) }
+            return .init(body: D.json([D.resourceObject(id: D.serverOne, name: "One", owned: false,
+                                                        sourceTitle: "x", token: "srv1-a")]))
+        }
+        let container = DependencyContainer(keychainService: InMemoryKeychain(), httpClient: RecordingHTTPClient())
+        container.plexAccountClientOverride = {
+            PlexAccountClient(httpClient: plexTV, deviceID: "plex-test-device", keyStore: PlexTestKeyStore())
+        }
+        let server = JellyfinServer(id: D.serverOne, name: "One",
+                                    internalURL: URL(string: "https://plex.example.com:32400")!,
+                                    externalURL: nil, backend: .plex, owned: true)
+        try container.addServer(server)
+        try container.plexAccounts.save(account(D.accountA, owns: [D.serverOne]))
+        try remember(container, D.accountA, account: D.accountA, on: D.serverOne)
+        let appState = AppState()
+        container.appState = appState
+        appState.setAuthenticated(server: server, user: try #require(profile(container, D.accountA, on: D.serverOne)))
+        #expect(appState.activeUser?.canEditMetadata == true)
+
+        await container.refreshPlexConnectionsIfDue(now: .now)
+        #expect(container.plexAccounts.load(D.accountA)?.ownedServerIDs == [])
+        #expect(appState.activeUser?.canEditMetadata == false)
     }
 
     private nonisolated final class OwnedAnswer: @unchecked Sendable {
