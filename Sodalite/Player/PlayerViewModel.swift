@@ -1739,7 +1739,8 @@ final class PlayerViewModel {
                     // transcode (nativeRemoteHLS) and drops it on any other load.
                     retainsSessionCacheAfterStop: true,
                     audioDelaySeconds: preferences.audioDelaySeconds,
-                    audioShaping: preferences.audioShaping()
+                    audioShaping: preferences.audioShaping(),
+                    deinterlaceDecomb: preferences.deinterlaceDecomb
                 ),
                 audioSourceStreamIndex: rememberedAudioIndex.map { Int32($0) }
             )

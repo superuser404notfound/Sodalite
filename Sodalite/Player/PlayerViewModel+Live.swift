@@ -465,6 +465,7 @@ extension PlayerViewModel {
             teletextPage: preferences.liveTeletextPage.page,
             audioDelaySeconds: preferences.audioDelaySeconds,
             audioShaping: preferences.audioShaping(),
+            deinterlaceDecomb: preferences.deinterlaceDecomb,
             sharedOutputRole: sharedOutputRole,
             hostRetriesExhaustedLiveReplay: true
         )

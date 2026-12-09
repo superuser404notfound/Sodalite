@@ -568,6 +568,18 @@ struct PlaybackSettingsView: View {
                 )
                 .settingsValueScope(.device)
 
+                // AetherEngine#1230: on trial against bwdif, so it stays a switch of its own and off by default.
+                boolRow(
+                    icon: "line.3.horizontal",
+                    title: "settings.playback.deinterlaceDecomb",
+                    subtitle: "settings.playback.deinterlaceDecomb.subtitle",
+                    value: Binding(
+                        get: { prefs.deinterlaceDecomb },
+                        set: { prefs.deinterlaceDecomb = $0 }
+                    )
+                )
+                .settingsValueScope(.device)
+
                 sectionHeader("settings.playback.section.audio")
 
                 boolRow(

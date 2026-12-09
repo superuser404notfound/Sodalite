@@ -29,6 +29,7 @@ final class DevicePreferences {
         static let enhancedUpscaling = "playback.enhancedUpscaling"
         static let lineArtUpscaling = "playback.lineArtUpscaling"
         static let fullHDUpscaling = "playback.fullHDUpscaling"
+        static let deinterlaceDecomb = "playback.deinterlaceDecomb"
         static let showTopShelfRow = "appearance.showTopShelfRow"
         static let topShelfImage = "appearance.topShelfImage"
         static let speakerLayout = "playback.speakerLayout"
@@ -166,6 +167,13 @@ final class DevicePreferences {
         didSet { store.set(fullHDUpscaling, forKey: Keys.fullHDUpscaling) }
     }
 
+    /// AetherEngine#1230, default OFF. Interlaced video runs through bwdecomb instead of bwdif, which weaves
+    /// fields that come from one picture back together (`LoadOptions.deinterlaceDecomb`). A device value:
+    /// the GPU cost is the box's, and it is on trial against bwdif until it has been seen on TVs.
+    var deinterlaceDecomb: Bool {
+        didSet { store.set(deinterlaceDecomb, forKey: Keys.deinterlaceDecomb) }
+    }
+
     /// tvOS Top Shelf row. On by default; see TopShelfEnabled for why it can be turned off at all.
     var showTopShelfRow: Bool {
         didSet { store.set(showTopShelfRow, forKey: Keys.showTopShelfRow) }
@@ -251,6 +259,7 @@ final class DevicePreferences {
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? false
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? false
         self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
+        self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? false
         self.showTopShelfRow = store.object(forKey: Keys.showTopShelfRow) as? Bool ?? true
         self.topShelfImage = store.string(forKey: Keys.topShelfImage)
             .flatMap(AppearancePreferences.ContinueWatchingImage.init(rawValue:)) ?? .thumb
@@ -289,6 +298,7 @@ final class DevicePreferences {
         update(\.enhancedUpscaling)
         update(\.lineArtUpscaling)
         update(\.fullHDUpscaling)
+        update(\.deinterlaceDecomb)
         update(\.showTopShelfRow)
         update(\.topShelfImage)
         update(\.speakerLayout)

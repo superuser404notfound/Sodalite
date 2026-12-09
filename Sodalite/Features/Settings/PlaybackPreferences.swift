@@ -663,6 +663,11 @@ final class PlaybackPreferences {
         set { device.fullHDUpscaling = newValue }
     }
 
+    var deinterlaceDecomb: Bool {
+        get { device.deinterlaceDecomb }
+        set { device.deinterlaceDecomb = newValue }
+    }
+
     /// The settings picker's view of the two switches.
     var upscalingMode: EnhancedUpscalingMode {
         get { EnhancedUpscalingMode(enhanced: enhancedUpscaling, lineArt: lineArtUpscaling) }
