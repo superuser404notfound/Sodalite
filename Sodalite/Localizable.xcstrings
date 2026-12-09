@@ -77107,6 +77107,328 @@
         }
       }
     },
+    "changelog.1_2_0.decomb.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová volba Odhřebenit prokládané video v Nastavení → Přehrávání. Zprávy, studiové pořady a seriály natočené jako celé snímky si zachovají plnou kresbu. Zatím je ve zkoušce a ve výchozím stavu vypnutá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny indstilling, Fjern kamstriber fra interlaced video, under Indstillinger → Afspilning. Nyheder, studieprogrammer og serier optaget som hele billeder beholder alle detaljer. Den er stadig på prøve og slået fra som standard."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in Einstellungen → Wiedergabe: Interlaced-Video entkämmen. Nachrichten, Studiosendungen und Serien, die als ganze Bilder gedreht wurden, behalten ihre volle Schärfe. Noch in der Erprobung und standardmäßig aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα ρύθμιση, Αφαίρεση χτένας από πεπλεγμένο βίντεο, στις Ρυθμίσεις → Αναπαραγωγή. Ειδήσεις, εκπομπές στούντιο και σειρές που γυρίστηκαν ως ολόκληρες εικόνες διατηρούν όλη τη λεπτομέρεια. Είναι ακόμη δοκιμαστική και απενεργοποιημένη από προεπιλογή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in Settings → Playback: Decomb Interlaced Video. News, studio shows and series filmed as whole pictures keep their full detail. Still on trial, so it is off by default."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en Ajustes → Reproducción: Eliminar el peinado del vídeo entrelazado. Noticias, programas de plató y series grabados como imágenes completas conservan todo su detalle. Aún está a prueba y viene desactivado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uutta kohdassa Asetukset → Toisto: Poista lomituksen kampaus. Kokonaisina kuvina kuvatut uutiset, studio-ohjelmat ja sarjat säilyttävät kaikki yksityiskohdat. Vielä kokeilussa, joten oletuksena pois päältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau dans Réglages → Lecture : Défilocher la vidéo entrelacée. Les journaux, émissions de plateau et séries tournés en images complètes gardent tout leur détail. Encore à l’essai, donc désactivé par défaut."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo u Postavkama → Reprodukcija: Ukloni češljanje isprepletenog videa. Vijesti, studijske emisije i serije snimljene kao cijele slike zadržavaju punu oštrinu. Još je u probi pa je zadano isključeno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Új a Beállítások → Lejátszás menüben: Váltottsoros videó fésűsségének eltávolítása. A teljes képként felvett hírek, stúdióműsorok és sorozatok megtartják teljes részletességüket. Még próbaüzemben van, ezért alapból ki van kapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità in Impostazioni → Riproduzione: Rimuovi la pettinatura dal video interlacciato. Telegiornali, programmi in studio e serie girati come immagini intere mantengono tutto il dettaglio. Ancora in prova, quindi è disattivato per impostazione predefinita."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 再生に「インターレース映像のコーミング除去」を追加しました。フレーム単位で撮影されたニュースやスタジオ番組、シリーズが本来の精細さを保ちます。まだ試験段階のため、初期設定ではオフです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 → 재생에 '인터레이스 영상 빗살 제거'가 추가되었습니다. 온전한 프레임으로 촬영된 뉴스, 스튜디오 프로그램, 시리즈가 원래의 디테일을 유지합니다. 아직 시험 중이라 기본값은 꺼짐입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt under Innstillinger → Avspilling: Fjern kamstriper fra linjeflettet video. Nyheter, studioprogrammer og serier filmet som hele bilder beholder alle detaljer. Fortsatt på prøve, så den er av som standard."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw in Instellingen → Afspelen: Kameffect uit interlaced video halen. Nieuws, studioprogramma’s en series die als hele beelden zijn opgenomen, houden al hun detail. Nog op proef, dus standaard uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowość w Ustawieniach → Odtwarzanie: Usuwaj grzebień z wideo z przeplotem. Wiadomości, programy studyjne i seriale nagrane jako pełne klatki zachowują pełną szczegółowość. Funkcja jest jeszcze testowana, więc domyślnie wyłączona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo em Ajustes → Reprodução: Remover pente do vídeo entrelaçado. Telejornais, programas de estúdio e séries gravados como imagens inteiras mantêm todo o detalhe. Ainda em teste, por isso vem desligado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo em Definições → Reprodução: Remover pente do vídeo entrelaçado. Noticiários, programas de estúdio e séries gravados como imagens completas mantêm todo o detalhe. Ainda em teste, por isso vem desligado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nou în Setări → Redare: Elimină pieptănarea din video întrețesut. Știrile, emisiunile de studio și serialele filmate ca imagini întregi își păstrează toate detaliile. Este încă în probă, așa că este oprit implicit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое в Настройках → Воспроизведение: Убирать гребёнку в чересстрочном видео. Новости, студийные программы и сериалы, снятые целыми кадрами, сохраняют полную детализацию. Функция пока в испытании и по умолчанию выключена."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová voľba Odhrebeniť prekladané video v Nastaveniach → Prehrávanie. Správy, štúdiové relácie a seriály natočené ako celé snímky si zachovajú plnú kresbu. Zatiaľ je v skúške a predvolene vypnutá."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt under Inställningar → Uppspelning: Ta bort kamränder i sammanflätad video. Nyheter, studioprogram och serier filmade som hela bilder behåller alla detaljer. Fortfarande på prov, så den är av som standard."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar → Oynatma'da yeni: Geçmeli videoda tarak izini gider. Tam kare olarak çekilen haberler, stüdyo programları ve diziler tüm ayrıntılarını korur. Hâlâ deneme aşamasında, bu yüzden varsayılan olarak kapalı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нове в Параметрах → Відтворення: Прибирати гребінку в черезрядковому відео. Новини, студійні програми й серіали, зняті цілими кадрами, зберігають повну деталізацію. Функція ще випробовується, тому типово вимкнена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 → 播放中新增「隔行视频去梳状」。以完整画面拍摄的新闻、演播室节目和剧集会保留全部细节。此功能仍在试用中，默认关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 播放中新增「隔行視訊去梳狀」。以完整畫面拍攝的新聞、攝影棚節目和劇集會保留全部細節。此功能仍在試用中，預設關閉。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.decomb.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostřejší prokládané vysílání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpere interlaced tv"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schärferes Interlaced-Fernsehen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιο καθαρή πεπλεγμένη τηλεόραση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharper Interlaced TV"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV entrelazada más nítida"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terävämpää lomitettua tv:tä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV entrelacée plus nette"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oštrija isprepletena televizija"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élesebb váltottsoros tévé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV interlacciata più nitida"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターレース放送をより鮮明に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 선명한 인터레이스 방송"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpere linjeflettet TV"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scherpere interlaced tv"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrzejsza telewizja z przeplotem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV entrelaçada mais nítida"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV entrelaçada mais nítida"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV întrețesut mai clar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более чёткое чересстрочное ТВ"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrejšie prekladané vysielanie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpare sammanflätad tv"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha net geçmeli yayın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чіткіше черезрядкове ТБ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更清晰的隔行电视"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更清晰的隔行電視"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.deviceType.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -231750,6 +232072,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇片尾時，倒數結束後立即播放下一集。選擇結尾時，本集一律完整播完。"
+          }
+        }
+      }
+    },
+    "settings.playback.deinterlaceDecomb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhřebenit prokládané video"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern kamstriber fra interlaced video"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interlaced-Video entkämmen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεση χτένας από πεπλεγμένο βίντεο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decomb Interlaced Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar el peinado del vídeo entrelazado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poista lomituksen kampaus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Défilocher la vidéo entrelacée"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukloni češljanje isprepletenog videa"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váltottsoros videó fésűsségének eltávolítása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi la pettinatura dal video interlacciato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターレース映像のコーミング除去"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터레이스 영상 빗살 제거"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern kamstriper fra linjeflettet video"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameffect uit interlaced video halen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuwaj grzebień z wideo z przeplotem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover pente do vídeo entrelaçado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover pente do vídeo entrelaçado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimină pieptănarea din video întrețesut"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирать гребёнку в чересстрочном видео"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhrebeniť prekladané video"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kamränder i sammanflätad video"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmeli videoda tarak izini gider"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибирати гребінку в черезрядковому відео"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隔行视频去梳状"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隔行視訊去梳狀"
+          }
+        }
+      }
+    },
+    "settings.playback.deinterlaceDecomb.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prokládané pořady natočené jako celé snímky, například zprávy, studiové pořady a mnoho seriálů, si zachovají plnou kresbu a nezměkčí se. Funkce se ještě testuje, porovnejte ji proto s vypnutým přepínačem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interlaced udsendelser, der er optaget som hele billeder, fx nyheder, studieprogrammer og mange serier, beholder alle detaljer i stedet for at blive bløde. Funktionen testes stadig, så sammenlign med kontakten slået fra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interlaced gesendete Sendungen, die als ganze Bilder gedreht wurden, etwa Nachrichten, Studiosendungen und viele Serien, behalten ihre volle Schärfe, statt weichgezeichnet zu werden. Noch in der Erprobung, vergleiche also mit ausgeschaltetem Schalter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πεπλεγμένες εκπομπές που γυρίστηκαν ως ολόκληρες εικόνες, όπως ειδήσεις, εκπομπές στούντιο και πολλές σειρές, διατηρούν όλη τη λεπτομέρεια αντί να θολώνουν. Βρίσκεται ακόμη σε δοκιμή, οπότε συγκρίνετε με τον διακόπτη κλειστό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interlaced shows that were filmed as whole pictures, like news, studio shows and many series, keep their full detail instead of being softened. Still being tested, so compare it with this switch off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los programas entrelazados que se grabaron como imágenes completas, como noticias, programas de plató y muchas series, conservan todo su detalle en lugar de suavizarse. Aún está en pruebas, así que compáralo con el interruptor desactivado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lomitettuina lähetetyt ohjelmat, jotka on kuvattu kokonaisina kuvina, kuten uutiset, studio-ohjelmat ja monet sarjat, säilyttävät kaikki yksityiskohdat pehmenemättä. Toimintoa testataan vielä, joten vertaa sitä kytkin pois päältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les émissions entrelacées tournées en images complètes, comme les journaux, les émissions de plateau et de nombreuses séries, gardent tout leur détail au lieu d’être adoucies. Encore en test : comparez avec l’option désactivée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isprepletene emisije snimljene kao cijele slike, poput vijesti, studijskih emisija i mnogih serija, zadržavaju punu oštrinu umjesto da se omekšaju. Još se testira, pa usporedite s isključenim prekidačem."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A teljes képként felvett, de váltottsorosan sugárzott műsorok, például hírek, stúdióműsorok és sok sorozat, megtartják teljes részletességüket ahelyett, hogy elmosódnának. Még tesztelés alatt áll, ezért hasonlítsd össze kikapcsolt állapottal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I programmi interlacciati girati come immagini intere, come telegiornali, programmi in studio e molte serie, mantengono tutto il dettaglio invece di essere ammorbiditi. È ancora in prova, quindi confrontalo con l’interruttore disattivato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニュースやスタジオ番組、多くのシリーズなど、フレーム単位で撮影されインターレースで放送される番組が、ぼやけずに本来の精細さを保ちます。まだテスト中のため、オフの状態と比べてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뉴스, 스튜디오 프로그램, 많은 시리즈처럼 온전한 프레임으로 촬영되어 인터레이스로 방송되는 프로그램이 흐려지지 않고 원래의 디테일을 유지합니다. 아직 시험 중이므로 끈 상태와 비교해 보세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linjeflettede sendinger som er filmet som hele bilder, som nyheter, studioprogrammer og mange serier, beholder alle detaljer i stedet for å bli myke. Funksjonen testes fortsatt, så sammenlign med bryteren av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interlaced uitzendingen die als hele beelden zijn opgenomen, zoals nieuws, studioprogramma’s en veel series, houden al hun detail in plaats van zachter te worden. Dit wordt nog getest, dus vergelijk het met de schakelaar uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programy nadawane z przeplotem, ale nagrane jako pełne klatki, np. wiadomości, programy studyjne i wiele seriali, zachowują pełną szczegółowość zamiast się rozmywać. Funkcja jest jeszcze testowana, więc porównaj ją z wyłączonym przełącznikiem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas entrelaçados gravados como imagens inteiras, como telejornais, programas de estúdio e muitas séries, mantêm todo o detalhe em vez de ficarem suavizados. Ainda em teste, então compare com a opção desligada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas entrelaçados gravados como imagens completas, como noticiários, programas de estúdio e muitas séries, mantêm todo o detalhe em vez de ficarem suavizados. Ainda em teste, por isso compare com a opção desligada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emisiunile întrețesute filmate ca imagini întregi, precum știrile, emisiunile de studio și multe seriale, își păstrează toate detaliile în loc să fie estompate. Este încă în testare, așa că compară cu comutatorul oprit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чересстрочные передачи, снятые целыми кадрами, например новости, студийные программы и многие сериалы, сохраняют полную детализацию и не размываются. Функция ещё тестируется, поэтому сравните с выключенным переключателем."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prekladané relácie natočené ako celé snímky, napríklad správy, štúdiové relácie a mnohé seriály, si zachovajú plnú kresbu a nezmäkčia sa. Funkcia sa ešte testuje, porovnajte ju preto s vypnutým prepínačom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammanflätade sändningar som filmats som hela bilder, som nyheter, studioprogram och många serier, behåller alla detaljer i stället för att bli mjuka. Funktionen testas fortfarande, så jämför med reglaget avstängt."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haberler, stüdyo programları ve birçok dizi gibi tam kare olarak çekilip geçmeli yayınlanan programlar yumuşamak yerine tüm ayrıntılarını korur. Hâlâ test aşamasında, bu yüzden anahtar kapalıyken karşılaştırın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черезрядкові передачі, зняті цілими кадрами, як-от новини, студійні програми та багато серіалів, зберігають повну деталізацію й не розмиваються. Функція ще тестується, тож порівняйте з вимкненим перемикачем."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新闻、演播室节目和许多剧集等以完整画面拍摄、以隔行方式播出的节目会保留全部细节，而不会变得模糊。此功能仍在测试中，请与关闭时对比。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新聞、攝影棚節目和許多劇集等以完整畫面拍攝、以隔行方式播出的節目會保留全部細節，而不會變得模糊。此功能仍在測試中，請與關閉時比較。"
           }
         }
       }

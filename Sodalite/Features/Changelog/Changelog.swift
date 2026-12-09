@@ -99,6 +99,12 @@ enum Changelog {
                     icon: "calendar"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.decomb.title",
+                    "changelog.1_2_0.decomb.body",
+                    icon: "line.3.horizontal"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.cardTilt.title",
                     "changelog.1_2_0.cardTilt.body",
