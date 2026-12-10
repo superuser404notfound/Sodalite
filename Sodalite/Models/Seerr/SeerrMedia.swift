@@ -13,7 +13,7 @@ struct SeerrMedia: Codable, Sendable, Identifiable, Equatable, Hashable {
     let releaseDate: String?
     let firstAirDate: String?
     let voteAverage: Double?
-    let mediaInfo: SeerrMediaInfo?
+    var mediaInfo: SeerrMediaInfo?
 
     var displayTitle: String {
         title ?? name ?? originalTitle ?? originalName ?? ""
