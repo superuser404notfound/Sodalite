@@ -7,6 +7,9 @@ struct CatalogMyRequestsView: View {
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     @Bindable var viewModel: CatalogViewModel
     @State private var selectedMedia: SeerrMedia?
+    @Environment(\.scenePhase) private var scenePhase
+    /// tvOS keeps a left tab mounted, so leaving the Catalog changes nothing else here.
+    @Environment(\.shellPageIsShown) private var pageIsShown
 
     var body: some View {
         Group {
@@ -41,9 +44,30 @@ struct CatalogMyRequestsView: View {
                 }
             }
         }
+        // Live progress while something is in flight and the list is on screen: a change of any of
+        // these restarts the task, and it only loops while they all hold.
+        .task(id: liveRefreshActive) {
+            guard liveRefreshActive else { return }
+            await liveRefreshLoop()
+        }
         // Full-screen cover (over the tab bar) instead of a push: the bar is never hidden/removed, so it is never re-templated gray on return (tvOS 26). See detailCover.
         .detailCover(item: $selectedMedia) { media in
             CatalogDetailView(media: media)
+        }
+    }
+
+    private var liveRefreshActive: Bool {
+        scenePhase == .active && pageIsShown && selectedMedia == nil && viewModel.hasInFlightRequests
+    }
+
+    private func liveRefreshLoop() async {
+        let isAdmin = appState.activeSeerrUser?.isAdmin == true
+        // Foreground, tab and cover changes cancel this task through its id; only the list is re-read here.
+        while !Task.isCancelled, viewModel.hasInFlightRequests {
+            let delay = await viewModel.liveRefreshDelay(isAdmin: isAdmin)
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            await viewModel.refreshMyRequestsInPlace()
         }
     }
 

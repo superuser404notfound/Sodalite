@@ -73,6 +73,16 @@ protocol SeerrRequestServiceProtocol: Sendable {
         requestID: Int,
         body: SeerrRequestUpdateBody
     ) async throws -> SeerrRequest
+
+    /// Seerr's `download-sync` job (the one that copies the Radarr/Sonarr queues into
+    /// `media.downloadStatus`), for timing list refreshes right after it. ADMIN only; nil on any
+    /// failure (403 for everyone else, 404 on a server without the route).
+    func downloadSyncJob() async -> SeerrJob?
+}
+
+extension SeerrRequestServiceProtocol {
+    /// Default for test doubles and any service that cannot read the schedule: callers fall back to a fixed interval.
+    func downloadSyncJob() async -> SeerrJob? { nil }
 }
 
 @MainActor
@@ -129,6 +139,14 @@ final class SeerrRequestService: SeerrRequestServiceProtocol {
             }
             throw error
         }
+    }
+
+    func downloadSyncJob() async -> SeerrJob? {
+        guard let jobs = try? await client.request(
+            endpoint: SeerrEndpoint.settingsJobs,
+            responseType: [SeerrJob].self
+        ) else { return nil }
+        return jobs.first { $0.id == SeerrJob.downloadSyncID }
     }
 
     func myRequests(userID: Int, take: Int = 50, skip: Int = 0, sort: SeerrRequestSort = .added) async throws -> SeerrRequestsResult {

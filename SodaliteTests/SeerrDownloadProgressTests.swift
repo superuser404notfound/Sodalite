@@ -1,0 +1,248 @@
+import Testing
+import Foundation
+@testable import Sodalite
+
+/// `media.downloadStatus` as Seerr serializes it on GET /request, and what the badge makes of it.
+@MainActor
+struct SeerrDownloadProgressTests {
+    /// Same key strategy as `SeerrClient`.
+    private let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return decoder
+    }()
+
+    private func request(
+        type: String = "movie",
+        status: Int = 2,
+        mediaStatus: Int = 3,
+        mediaStatus4k: Int = 1,
+        is4k: Bool = false,
+        seasons: String = "[]",
+        downloads: String = "[]",
+        downloads4k: String = "[]"
+    ) throws -> SeerrRequest {
+        let json = """
+        {
+          "id": 16, "status": \(status), "type": "\(type)", "is4k": \(is4k),
+          "seasons": \(seasons),
+          "media": {
+            "id": 3, "tmdbId": 550, "mediaType": "\(type)", "status": \(mediaStatus), "status4k": \(mediaStatus4k),
+            "downloadStatus": \(downloads), "downloadStatus4k": \(downloads4k)
+          }
+        }
+        """
+        return try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
+    }
+
+    private func item(
+        size: Double = 1000,
+        sizeLeft: Double = 250,
+        status: String = "downloading",
+        eta: String = "2026-12-10T09:12:30.000Z",
+        season: Int? = nil
+    ) -> String {
+        let episode = season.map { #", "episode": {"seasonNumber": \#($0), "episodeNumber": 1, "absoluteEpisodeNumber": 1, "id": 9}"# } ?? ""
+        return """
+        {"mediaType": "movie", "externalId": 42, "size": \(size), "sizeLeft": \(sizeLeft),
+         "status": "\(status)", "timeLeft": "00:12:00", "estimatedCompletionTime": "\(eta)",
+         "title": "Release", "downloadId": "abc"\(episode)}
+        """
+    }
+
+    @Test func decodesQueueEntryWithMillisecondDate() throws {
+        let request = try request(downloads: "[\(item())]")
+        let entry = try #require(request.media?.downloadStatus?.first)
+        #expect(entry.size == 1000)
+        #expect(entry.sizeLeft == 250)
+        #expect(entry.estimatedCompletion == Date(timeIntervalSince1970: 1_796_893_950))
+    }
+
+    @Test func olderSeerrWithoutTheFieldStillDecodes() throws {
+        let json = #"{"id": 1, "status": 2, "type": "movie", "media": {"tmdbId": 1, "status": 3}}"#
+        let request = try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
+        #expect(request.media?.downloadStatus == nil)
+        #expect(request.downloadProgress == nil)
+    }
+
+    @Test func emptyQueueMeansNoProgress() throws {
+        #expect(try request().downloadProgress == nil)
+    }
+
+    @Test func singleDownloadReportsFractionAndETA() throws {
+        let progress = try #require(try request(downloads: "[\(item())]").downloadProgress)
+        #expect(progress.phase == .downloading)
+        #expect(progress.fraction == 0.75)
+        #expect(progress.eta != nil)
+    }
+
+    @Test func episodesAddUpBySize() throws {
+        let downloads = "[\(item(size: 1000, sizeLeft: 1000, season: 1)), \(item(size: 3000, sizeLeft: 0, season: 1))]"
+        let request = try request(type: "tv", seasons: #"[{"id": 1, "seasonNumber": 1, "status": 2}]"#, downloads: downloads)
+        #expect(request.downloadProgress?.fraction == 0.75)
+    }
+
+    @Test func seriesOnlyCountsTheSeasonsThisRequestAskedFor() throws {
+        let downloads = "[\(item(season: 1)), \(item(season: 2))]"
+        let request = try request(type: "tv", seasons: #"[{"id": 1, "seasonNumber": 2, "status": 2}]"#, downloads: downloads)
+        #expect(request.activeDownloads.count == 1)
+        #expect(request.activeDownloads.first?.episode?.seasonNumber == 2)
+    }
+
+    @Test func fourKRequestReadsTheFourKQueue() throws {
+        let request = try request(is4k: true, downloads: "[\(item())]", downloads4k: "[]")
+        #expect(request.downloadProgress == nil)
+    }
+
+    @Test func allCompletedMeansImporting() throws {
+        let progress = try #require(try request(downloads: "[\(item(sizeLeft: 0, status: "completed"))]").downloadProgress)
+        #expect(progress.phase == .importing)
+        #expect(progress.fraction == 1)
+    }
+
+    @Test func unknownSizesGiveNoFraction() throws {
+        let progress = try #require(try request(downloads: "[\(item(size: 0, sizeLeft: 0, status: "queued"))]").downloadProgress)
+        #expect(progress.phase == .downloading)
+        #expect(progress.fraction == nil)
+    }
+
+    @Test func inFlightOnlyForApprovedRequestsStillOnTheirWay() throws {
+        #expect(try request(status: 2, mediaStatus: 3).isInFlight)
+        #expect(try request(status: 2, mediaStatus: 5).isInFlight == false)
+        #expect(try request(status: 1, mediaStatus: 2).isInFlight == false)
+        #expect(try request(status: 2, mediaStatus: 4, downloads: "[\(item())]").isInFlight)
+    }
+
+    @Test func aFourKRequestFollowsTheFourKStatus() throws {
+        // The regular copy is on the server, the 4K one still processing.
+        let fourK = try request(mediaStatus: 5, mediaStatus4k: 3, is4k: true)
+        #expect(fourK.mediaStatus == .processing)
+        #expect(fourK.isInFlight)
+        let regular = try request(mediaStatus: 5, mediaStatus4k: 3)
+        #expect(regular.mediaStatus == .available)
+        #expect(regular.isInFlight == false)
+    }
+}
+
+/// `refreshMyRequestsInPlace()` against a list that changed while it waited.
+@MainActor
+struct MyRequestsRefreshInPlaceTests {
+    private struct Boom: Error {}
+
+    private final class Discover: SeerrDiscoverServiceProtocol, @unchecked Sendable {
+        func trending(page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func popularMovies(page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func popularTV(page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func upcomingMovies(page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func upcomingTV(page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func moviesByGenre(genreID: Int, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func tvByGenre(genreID: Int, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func moviesByStudio(studioID: Int, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func tvByNetwork(networkID: Int, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func moviesByWatchProvider(providerID: Int, region: String, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func tvByWatchProvider(providerID: Int, region: String, page: Int) async throws -> SeerrDiscoverResult { throw Boom() }
+        func movieGenres() async throws -> [SeerrGenreSlide] { throw Boom() }
+        func tvGenres() async throws -> [SeerrGenreSlide] { throw Boom() }
+    }
+
+    private final class Media: SeerrMediaServiceProtocol, @unchecked Sendable {
+        func movieDetail(tmdbID: Int) async throws -> SeerrMovieDetail { throw Boom() }
+        func tvDetail(tmdbID: Int) async throws -> SeerrTVDetail { throw Boom() }
+        func tvSeasonDetail(tmdbID: Int, seasonNumber: Int) async throws -> SeerrSeasonDetail { throw Boom() }
+        func collection(collectionID: Int) async throws -> SeerrCollection { throw Boom() }
+        func recommendations(mediaType: SeerrMediaType, tmdbID: Int) async throws -> [SeerrMedia] { [] }
+        func similar(mediaType: SeerrMediaType, tmdbID: Int) async throws -> [SeerrMedia] { [] }
+        func ratings(mediaType: SeerrMediaType, tmdbID: Int) async throws -> SeerrRatings { throw Boom() }
+        func personDetail(tmdbID: Int) async throws -> SeerrPersonDetail { throw Boom() }
+        func personCredits(tmdbID: Int) async throws -> SeerrPersonCredits { throw Boom() }
+        func removeMovieFromRadarr(tmdbID: Int) async throws -> Bool { true }
+        func removeSeriesFromSonarr(tmdbID: Int) async throws -> Bool { true }
+    }
+
+    private final class Requests: SeerrRequestServiceProtocol, @unchecked Sendable {
+        var all: [SeerrRequest] = []
+        /// Runs once while the next list fetch is in flight, after its answer is taken.
+        var whileFetching: (@MainActor () async -> Void)?
+        func myRequests(userID: Int, take: Int, skip: Int, sort: SeerrRequestSort) async throws -> SeerrRequestsResult {
+            let rows = Array(all.dropFirst(skip).prefix(take))
+            let hook = whileFetching
+            whileFetching = nil
+            await hook?()
+            return SeerrRequestsResult(pageInfo: SeerrPageInfo(pages: 2, pageSize: 50, results: all.count, page: 1), results: rows)
+        }
+        func createRequest(mediaType: SeerrMediaType, tmdbID: Int, seasons: [Int]?, serverID: Int?, profileID: Int?, rootFolder: String?, languageProfileID: Int?, tags: [Int]?) async throws -> SeerrRequest { throw Boom() }
+        func allRequests(filter: SeerrRequestFilter, take: Int, skip: Int) async throws -> SeerrRequestsResult { throw Boom() }
+        func approveRequest(requestID: Int) async throws -> SeerrRequest { throw Boom() }
+        func retryRequest(requestID: Int) async throws -> SeerrRequest { throw Boom() }
+        func declineRequest(requestID: Int) async throws -> SeerrRequest { throw Boom() }
+        func deleteRequest(requestID: Int) async throws { throw Boom() }
+        func updateRequest(requestID: Int, body: SeerrRequestUpdateBody) async throws -> SeerrRequest { throw Boom() }
+    }
+
+    private func request(_ id: Int) -> SeerrRequest {
+        let json = "{\"id\": \(id), \"status\": 2, \"type\": \"movie\"}"
+        return try! JSONDecoder().decode(SeerrRequest.self, from: Data(json.utf8))
+    }
+
+    @Test func aPageLoadedDuringTheRefreshIsKept() async {
+        let requests = Requests()
+        requests.all = (1...60).map(request)
+        let vm = CatalogViewModel(discoverService: Discover(), requestService: requests, mediaService: Media())
+        await vm.loadMyRequests(userID: 7)
+        #expect(vm.myRequests.count == 50)
+
+        // The user scrolls to page 2 while the refresh of page 1 is on its way.
+        requests.whileFetching = { await vm.loadMoreMyRequests() }
+        await vm.refreshMyRequestsInPlace()
+
+        #expect(vm.myRequests.map(\.id) == Array(1...60))
+    }
+}
+
+/// Refresh timing for "My Requests" while downloads are in flight.
+struct MyRequestsLiveRefreshTests {
+    private let now = Date(timeIntervalSince1970: 1_796_893_000)
+
+    private func job(next: Date?, cron: String? = "0 * * * * *", running: Bool = false) -> SeerrJob {
+        let iso = next.map { $0.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)) }
+        return SeerrJob(id: SeerrJob.downloadSyncID, cronSchedule: cron, nextExecutionTime: iso, running: running)
+    }
+
+    @Test func nonAdminUsesFallback() {
+        #expect(MyRequestsLiveRefresh.nextDelay(job: nil, now: now) == MyRequestsLiveRefresh.fallbackDelay)
+    }
+
+    @Test func adminWaitsUntilJustAfterTheNextSync() {
+        let delay = MyRequestsLiveRefresh.nextDelay(job: job(next: now.addingTimeInterval(40)), now: now)
+        #expect(delay == 40 + MyRequestsLiveRefresh.syncGrace)
+    }
+
+    @Test func delayIsClamped() {
+        #expect(MyRequestsLiveRefresh.nextDelay(job: job(next: now.addingTimeInterval(0.5)), now: now) >= MyRequestsLiveRefresh.minDelay)
+        #expect(MyRequestsLiveRefresh.nextDelay(job: job(next: now.addingTimeInterval(3600)), now: now) == MyRequestsLiveRefresh.maxDelay)
+    }
+
+    @Test func runningJobRetriesShortly() {
+        let delay = MyRequestsLiveRefresh.nextDelay(job: job(next: nil, running: true), now: now)
+        #expect(delay == MyRequestsLiveRefresh.syncGrace)
+    }
+
+    @Test func pastNextRunFallsBackToCronPeriod() {
+        let delay = MyRequestsLiveRefresh.nextDelay(job: job(next: now.addingTimeInterval(-5), cron: "*/30 * * * * *"), now: now)
+        #expect(delay == 30)
+    }
+
+    @Test func cronPeriods() {
+        #expect(MyRequestsLiveRefresh.period(ofCron: "0 * * * * *") == 60)
+        #expect(MyRequestsLiveRefresh.period(ofCron: "*/30 * * * * *") == 30)
+        #expect(MyRequestsLiveRefresh.period(ofCron: "*/60 * * * * *") == 60)
+        #expect(MyRequestsLiveRefresh.period(ofCron: "0 */2 * * * *") == 120)
+        #expect(MyRequestsLiveRefresh.period(ofCron: "0 0 * * *") == nil)
+    }
+
+    @Test func freshness() {
+        #expect(MyRequestsLiveRefresh.isFresh(job(next: now.addingTimeInterval(10)), now: now))
+        #expect(MyRequestsLiveRefresh.isFresh(job(next: now.addingTimeInterval(-1)), now: now) == false)
+        #expect(MyRequestsLiveRefresh.isFresh(nil, now: now) == false)
+    }
+}

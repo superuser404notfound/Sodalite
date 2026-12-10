@@ -411,6 +411,59 @@ final class CatalogViewModel {
         }
     }
 
+    // MARK: - Live refresh (downloads in flight)
+
+    /// Last `download-sync` schedule read for an admin; reused while its next run is still ahead.
+    private var downloadSyncJob: SeerrJob?
+    /// Set once the schedule could not be read (old Seerr, proxy, revoked admin): no retry for this
+    /// view model, the fixed interval takes over.
+    private var downloadSyncJobUnavailable = false
+
+    /// Something in the loaded list is still on its way (see `SeerrRequest.isInFlight`).
+    var hasInFlightRequests: Bool {
+        myRequests.contains(where: \.isInFlight)
+    }
+
+    /// How long to wait before the next `refreshMyRequestsInPlace()`. Admins get a delay aligned on
+    /// Seerr's next queue sync; everyone else the fixed fallback.
+    func liveRefreshDelay(isAdmin: Bool, now: Date = .now) async -> TimeInterval {
+        guard isAdmin, !downloadSyncJobUnavailable else { return MyRequestsLiveRefresh.fallbackDelay }
+        if !MyRequestsLiveRefresh.isFresh(downloadSyncJob, now: now) {
+            downloadSyncJob = await requestService.downloadSyncJob()
+            if downloadSyncJob == nil { downloadSyncJobUnavailable = true }
+        }
+        return MyRequestsLiveRefresh.nextDelay(job: downloadSyncJob, now: .now)
+    }
+
+    /// Re-reads the pages already on screen and swaps them in place: no spinner, no reset, and the
+    /// rows keep their ids, so scroll position and tvOS focus survive. Errors are ignored; the next
+    /// tick tries again.
+    func refreshMyRequestsInPlace() async {
+        guard let userID = myRequestsUserID,
+              !isLoadingRequests,
+              !isLoadingMoreRequests else { return }
+        let shownIDs = myRequests.map(\.id)
+        guard let result = try? await requestService.myRequests(
+            userID: userID,
+            take: max(shownIDs.count, 50),
+            skip: 0,
+            sort: .added
+        ),
+        // A page loaded or a reload landed meanwhile: these rows are older than the list, drop them.
+        userID == myRequestsUserID, myRequests.map(\.id) == shownIDs else { return }
+
+        let known = Set(myRequests.map(\.id))
+        if result.results != myRequests {
+            myRequests = result.results
+        }
+        myRequestsTotal = result.pageInfo.results
+        myRequestsSkip = result.results.count
+        let additions = result.results.filter { !known.contains($0.id) }
+        if !additions.isEmpty {
+            Task { await enrichRequestMetadata(for: additions) }
+        }
+    }
+
     private func enrichRequestMetadata(for requests: [SeerrRequest]) async {
         // Dedupe not-yet-enriched tmdbIDs, then fetch details in parallel; row bodies read through the dicts and update as entries land.
         var movieIDs = Set<Int>()
