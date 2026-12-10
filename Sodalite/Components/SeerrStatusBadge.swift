@@ -40,8 +40,9 @@ struct SeerrStatusBadge: View {
     }
 }
 
-/// "Downloading · 42 % · 12 min" capsule that fills with the download, or "Importing" once the files
-/// are all down. Compact (poster corner): the icon with a progress ring around it.
+/// "Downloading · 42 %" capsule that fills with the download, or "Importing" once the files are all
+/// down. Compact (poster corner): the icon with a progress ring around it. The time left is not in the
+/// badge: it stays short enough to share the detail title's line, and `SeerrDownloadRemaining` shows it.
 struct SeerrDownloadBadge: View {
     let progress: SeerrDownloadProgress
     var compact: Bool = false
@@ -51,45 +52,44 @@ struct SeerrDownloadBadge: View {
     private var color: Color { isImporting ? .indigo : .blue }
     private var fill: Double { isImporting ? 1 : progress.fraction ?? 0 }
 
+    private var percentText: String? {
+        progress.displayPercent.map { (Double($0) / 100).formatted(.percent.precision(.fractionLength(0))) }
+    }
+
+    private var statusText: String {
+        isImporting
+            ? String(localized: "catalog.status.importing", defaultValue: "Importing")
+            : String(localized: "catalog.status.downloading", defaultValue: "Downloading")
+    }
+
+    private var badgeText: String {
+        guard !isImporting, let percentText else { return statusText }
+        return String(localized: "catalog.status.downloadingProgress \(percentText)")
+    }
+
     var body: some View {
-        if compact {
-            Image(systemName: icon)
-                .font(.caption)
-                .foregroundStyle(.white)
-                .padding(6)
-                .background(color, in: Circle())
-                .overlay {
-                    Circle()
-                        .inset(by: 1.5)
-                        .trim(from: 0, to: fill)
-                        .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
-                .animation(.easeOut(duration: 0.6), value: fill)
-        } else if isImporting {
-            Label {
-                Text("catalog.status.importing")
-                    .font(.caption)
-                    .fontWeight(.medium)
-            } icon: {
+        Group {
+            if compact {
                 Image(systemName: icon)
                     .font(.caption)
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(color, in: Capsule())
-        } else {
-            // The countdown ticks locally off Seerr's completion estimate, so it keeps moving between
-            // two refreshes without asking the server.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(color, in: Circle())
+                    .overlay {
+                        Circle()
+                            .inset(by: 1.5)
+                            .trim(from: 0, to: fill)
+                            .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+            } else {
                 Label {
-                    Text(verbatim: text(now: context.date))
+                    Text(verbatim: badgeText)
                         .font(.caption)
                         .fontWeight(.medium)
                         .monospacedDigit()
                 } icon: {
-                    Image(systemName: "arrow.down.circle")
+                    Image(systemName: isImporting ? icon : "arrow.down.circle")
                         .font(.caption)
                 }
                 .foregroundStyle(.white)
@@ -106,22 +106,41 @@ struct SeerrDownloadBadge: View {
                         .clipShape(Capsule())
                     }
                 }
-                .animation(.easeOut(duration: 0.6), value: fill)
+            }
+        }
+        .animation(.easeOut(duration: 0.6), value: fill)
+        // One element for VoiceOver: the status as the label, the percentage as the value.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: statusText))
+        .accessibilityValue(Text(verbatim: isImporting ? "" : percentText ?? ""))
+    }
+}
+
+/// "12 min remaining" under the detail title while a download runs; nothing once it is importing or
+/// the estimate has passed. Rounded up to the minute and re-read every 15 seconds, not a per-second
+/// countdown.
+struct SeerrDownloadRemaining: View {
+    let progress: SeerrDownloadProgress
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            if let text = Self.text(progress, now: context.date) {
+                Text(verbatim: text)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
         }
     }
 
-    private func text(now: Date) -> String {
-        var parts = [String(localized: "catalog.status.downloading", defaultValue: "Downloading")]
-        if let percent = progress.displayPercent {
-            parts.append((Double(percent) / 100).formatted(.percent.precision(.fractionLength(0))))
+    static func text(_ progress: SeerrDownloadProgress, now: Date) -> String? {
+        guard let minutes = progress.remainingMinutes(now: now) else { return nil }
+        if minutes == 0 {
+            return String(localized: "catalog.download.remainingUnderMinute", defaultValue: "Less than a minute")
         }
-        if let eta = progress.eta, eta > now {
-            let remaining = Duration.seconds(eta.timeIntervalSince(now).rounded(.up))
-            let units: Set<Duration.UnitsFormatStyle.Unit> = remaining < .seconds(60) ? [.seconds] : [.hours, .minutes]
-            parts.append(remaining.formatted(.units(allowed: units, width: .abbreviated, maximumUnitCount: 2)))
-        }
-        return parts.joined(separator: " · ")
+        let duration = Duration.seconds(minutes * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated, maximumUnitCount: 2))
+        return String(localized: "catalog.download.remaining \(duration)")
     }
 }
 

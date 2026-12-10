@@ -77,6 +77,16 @@ struct SeerrDownloadProgress: Equatable, Sendable {
         let percent = Int((fraction * 100).rounded(.down))
         return phase == .downloading ? min(percent, 99) : percent
     }
+
+    /// Whole minutes left, rounded up, for the "12 min remaining" line: 0 means under a minute, nil
+    /// means nothing to show (importing, no estimate, or the estimate already passed). Minutes, not
+    /// seconds: a figure ticking every second on a TV pulls the eye for no gain.
+    func remainingMinutes(now: Date) -> Int? {
+        guard phase == .downloading, let eta else { return nil }
+        let seconds = eta.timeIntervalSince(now)
+        guard seconds > 0 else { return nil }
+        return seconds < 60 ? 0 : Int((seconds / 60).rounded(.up))
+    }
 }
 
 extension SeerrMediaInfo {

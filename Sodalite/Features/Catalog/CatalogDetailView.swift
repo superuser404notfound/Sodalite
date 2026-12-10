@@ -205,29 +205,41 @@ struct CatalogDetailView: View {
 
     @ViewBuilder
     private var heroTitle: some View {
-        if isPhonePortrait {
-            // On the narrow phone the year + status badge would steal the title's line and squeeze it
-            // into a sliver that hard-wraps and truncates. Give the title the full width and drop the
-            // year/badge onto their own row beneath it.
-            VStack(alignment: .leading, spacing: 8) {
-                Text(displayTitle)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .fixedSize(horizontal: false, vertical: true)
-                heroTitleMeta
+        VStack(alignment: .leading, spacing: 8) {
+            if isPhonePortrait {
+                // On the narrow phone the year + status badge would steal the title's line and squeeze it
+                // into a sliver that hard-wraps and truncates. Give the title the full width and drop the
+                // year/badge onto their own row beneath it.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(displayTitle)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .fixedSize(horizontal: false, vertical: true)
+                    heroTitleMeta
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    Text(displayTitle)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                    heroTitleMeta
+                    Spacer(minLength: 0)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text(displayTitle)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                heroTitleMeta
-                Spacer(minLength: 0)
+            // The time left sits under the title rather than in the badge, so the badge stays short.
+            if let downloadRemainingProgress {
+                SeerrDownloadRemaining(progress: downloadRemainingProgress)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         // No extra horizontal padding: DetailContentOverlay's hero slot already insets by 50, lining up with the bubble and request button.
+    }
+
+    /// The download whose time left goes under the title: only while the badge itself shows the download.
+    private var downloadRemainingProgress: SeerrDownloadProgress? {
+        guard let status = mediaStatus, status == .processing || status == .partiallyAvailable,
+              let progress = downloadProgress, progress.phase == .downloading else { return nil }
+        return progress
     }
 
     @ViewBuilder

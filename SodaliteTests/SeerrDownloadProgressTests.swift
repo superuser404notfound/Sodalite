@@ -138,6 +138,23 @@ struct SeerrDownloadProgressTests {
         #expect(progress.fraction == nil)
     }
 
+    @Test func remainingTimeRoundsUpToTheMinute() throws {
+        let progress = try #require(try request(downloads: "[\(item())]").downloadProgress)
+        let eta = Date(timeIntervalSince1970: 1_796_893_950)
+        #expect(progress.remainingMinutes(now: eta.addingTimeInterval(-(12 * 60 + 5))) == 13)
+        #expect(progress.remainingMinutes(now: eta.addingTimeInterval(-12 * 60)) == 12)
+        #expect(progress.remainingMinutes(now: eta.addingTimeInterval(-59)) == 0)
+    }
+
+    @Test func noRemainingTimeOncePastOrImporting() throws {
+        let progress = try #require(try request(downloads: "[\(item())]").downloadProgress)
+        let eta = Date(timeIntervalSince1970: 1_796_893_950)
+        #expect(progress.remainingMinutes(now: eta) == nil)
+        #expect(progress.remainingMinutes(now: eta.addingTimeInterval(30)) == nil)
+        let importing = try #require(try request(downloads: "[\(item(sizeLeft: 0, status: "completed"))]").downloadProgress)
+        #expect(importing.remainingMinutes(now: eta.addingTimeInterval(-600)) == nil)
+    }
+
     @Test func inFlightOnlyForApprovedRequestsStillOnTheirWay() throws {
         #expect(try request(status: 2, mediaStatus: 3).isInFlight)
         #expect(try request(status: 2, mediaStatus: 5).isInFlight == false)
