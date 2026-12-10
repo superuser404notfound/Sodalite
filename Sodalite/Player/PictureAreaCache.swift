@@ -4,7 +4,7 @@ import AetherEngine
 /// Remembers each title's picture area (Sodalite#118), so a Resume or the next launch zooms before
 /// the first frame instead of after a scan. One small JSON file in `Library/Caches`; the oldest
 /// entries go once `capacity` is reached. Losing it costs one scan, nothing else.
-final class PictureAreaCache: @unchecked Sendable {
+nonisolated final class PictureAreaCache: @unchecked Sendable {
     static let shared = PictureAreaCache(
         fileURL: (FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
                   ?? FileManager.default.temporaryDirectory).appendingPathComponent("picture-areas.json"),
