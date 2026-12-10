@@ -5,6 +5,15 @@ import Foundation
 /// `media.downloadStatus` as Seerr serializes it on GET /request, and what the badge makes of it.
 @MainActor
 struct SeerrDownloadProgressTests {
+    @Test func aMovieAlreadyInTheLibraryDropsTheQueueReading() throws {
+        let json = "{\"status\": 3, \"requests\": [], \"downloadStatus\": [{\"size\": 1000, \"sizeLeft\": 200}]}"
+        let info = try JSONDecoder().decode(SeerrMediaInfo.self, from: Data(json.utf8))
+        #expect(info.downloadProgress != nil)
+        let landed = info.markedAvailable
+        #expect(landed.displayStatus == .available)
+        #expect(landed.downloadProgress == nil)
+    }
+
     /// Same key strategy as `SeerrClient`.
     private let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
@@ -100,6 +109,29 @@ struct SeerrDownloadProgressTests {
         #expect(progress.fraction == 1)
     }
 
+    @Test func nothingLeftToTransferMeansImportingEvenBeforeTheQueueSaysSo() throws {
+        let progress = try #require(try request(downloads: "[\(item(sizeLeft: 0, status: "downloading"))]").downloadProgress)
+        #expect(progress.phase == .importing)
+        #expect(progress.displayPercent == 100)
+    }
+
+    @Test func percentRoundsDownAndNeverShowsHundredWhileTransferring() throws {
+        let almost = try #require(try request(downloads: "[\(item(size: 10_000, sizeLeft: 1))]").downloadProgress)
+        #expect(almost.displayPercent == 99)
+        let half = try #require(try request(downloads: "[\(item(size: 1000, sizeLeft: 425))]").downloadProgress)
+        #expect(half.displayPercent == 57)
+    }
+
+    @Test func mediaInfoCarriesTheQueueForCardsAndDetail() throws {
+        let json = """
+        {"id": 3, "tmdbId": 550, "status": 3, "downloadStatus": [\(item())]}
+        """
+        let info = try decoder.decode(SeerrMediaInfo.self, from: Data(json.utf8))
+        #expect(info.downloadProgress?.fraction == 0.75)
+        let bare = try decoder.decode(SeerrMediaInfo.self, from: Data(#"{"id": 3, "status": 3}"#.utf8))
+        #expect(bare.downloadProgress == nil)
+    }
+
     @Test func unknownSizesGiveNoFraction() throws {
         let progress = try #require(try request(downloads: "[\(item(size: 0, sizeLeft: 0, status: "queued"))]").downloadProgress)
         #expect(progress.phase == .downloading)
@@ -124,9 +156,9 @@ struct SeerrDownloadProgressTests {
     }
 }
 
-/// `refreshMyRequestsInPlace()` against a list that changed while it waited.
+/// `CatalogViewModel` updates that patch what is on screen rather than reloading it.
 @MainActor
-struct MyRequestsRefreshInPlaceTests {
+struct CatalogInPlaceUpdateTests {
     private struct Boom: Error {}
 
     private final class Discover: SeerrDiscoverServiceProtocol, @unchecked Sendable {
@@ -196,6 +228,27 @@ struct MyRequestsRefreshInPlaceTests {
         await vm.refreshMyRequestsInPlace()
 
         #expect(vm.myRequests.map(\.id) == Array(1...60))
+    }
+
+    private func media(_ id: Int, type: String = "movie", info: String?) -> SeerrMedia {
+        let mediaInfo = info.map { ", \"mediaInfo\": \($0)" } ?? ""
+        let json = "{\"id\": \(id), \"mediaType\": \"\(type)\"\(mediaInfo)}"
+        return try! JSONDecoder().decode(SeerrMedia.self, from: Data(json.utf8))
+    }
+
+    @Test func aDetailReadingReachesEveryCardOfTheTitle() {
+        let vm = CatalogViewModel(discoverService: Discover(), requestService: Requests(), mediaService: Media())
+        let stale = "{\"status\": 3, \"downloadStatus\": [{\"size\": 1000, \"sizeLeft\": 800}]}"
+        vm.trending.items = [media(550, info: stale), media(551, info: nil)]
+        vm.popularMovies.items = [media(550, info: stale)]
+        // Same TMDB id, other type: a different title.
+        vm.popularTV.items = [media(550, type: "tv", info: stale)]
+
+        vm.applyMediaInfo(of: media(550, info: "{\"status\": 5}"))
+
+        #expect(vm.trending.items.map { $0.mediaInfo?.status } == [.available, nil])
+        #expect(vm.popularMovies.items.first?.mediaInfo?.downloadProgress == nil)
+        #expect(vm.popularTV.items.first?.mediaInfo?.status == .processing)
     }
 }
 

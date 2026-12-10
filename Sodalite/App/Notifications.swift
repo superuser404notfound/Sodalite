@@ -24,6 +24,9 @@ extension Notification.Name {
     static let loginDidComplete = Notification.Name("loginDidComplete")
     /// Posted whenever the set of Seerr requests changed (submitted, or removed from the catalog detail / by a cascading deletion) so CatalogView refreshes loaded request lists. Without it the list keeps its stale rows until an app restart.
     static let seerrRequestsDidChange = Notification.Name("seerrRequestsDidChange")
+    /// Posted by the catalog detail with a `SeerrMedia` carrying the state it now shows, so the Discover
+    /// card the user came from does not keep an older download reading or a stale status.
+    static let seerrMediaInfoDidChange = Notification.Name("seerrMediaInfoDidChange")
     /// A due who's-watching reprompt closes every presented detail cover. `.onReceive`, not a state
     /// flag, because the covers sit under the player when this fires (R-LIFECYCLE-1).
     static let closeDetailCoversForReprompt = Notification.Name("closeDetailCoversForReprompt")

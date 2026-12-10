@@ -24,9 +24,12 @@ struct SeerrDownloadingItem: Codable, Sendable, Equatable {
         let episodeNumber: Int?
     }
 
-    /// Fully downloaded, waiting for (or in) the Radarr/Sonarr import.
+    /// Fully downloaded, waiting for (or in) the Radarr/Sonarr import. The size check covers a client
+    /// that reports the transfer done (seeding) before Radarr/Sonarr flips the queue status.
     var isCompleted: Bool {
-        status?.lowercased() == "completed"
+        if status?.lowercased() == "completed" { return true }
+        guard let size, size > 0, let sizeLeft else { return false }
+        return sizeLeft <= 0
     }
 
     var estimatedCompletion: Date? {
@@ -65,6 +68,21 @@ struct SeerrDownloadProgress: Equatable, Sendable {
             fraction = phase == .importing ? 1 : nil
         }
         eta = items.compactMap(\.estimatedCompletion).max()
+    }
+
+    /// Whole percent for display, rounded down: 99.99 % reads "99 %", never a "100 %" that is still
+    /// transferring. Only a finished download (importing) shows 100.
+    var displayPercent: Int? {
+        guard let fraction else { return nil }
+        let percent = Int((fraction * 100).rounded(.down))
+        return phase == .downloading ? min(percent, 99) : percent
+    }
+}
+
+extension SeerrMediaInfo {
+    /// Queue progress on the regular (non-4K) axis, the one the title badge and the cards follow.
+    var downloadProgress: SeerrDownloadProgress? {
+        SeerrDownloadProgress(items: downloadStatus ?? [])
     }
 }
 

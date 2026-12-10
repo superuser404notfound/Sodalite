@@ -314,7 +314,7 @@ final class CatalogViewModel {
 
     private enum ProviderKind { case network, studio }
 
-    enum DiscoverRow {
+    enum DiscoverRow: CaseIterable {
         case trending, movies, tv, upcomingMovies, upcomingTV
     }
 
@@ -497,6 +497,20 @@ final class CatalogViewModel {
                     }
                 }
             }
+        }
+    }
+
+    /// A detail page saw a newer state for a title: carry it onto the Discover cards showing it.
+    func applyMediaInfo(of updated: SeerrMedia) {
+        for row in DiscoverRow.allCases {
+            var shown = section(for: row)
+            var changed = false
+            for index in shown.items.indices where shown.items[index].stableKey == updated.stableKey
+                && shown.items[index].mediaInfo != updated.mediaInfo {
+                shown.items[index].mediaInfo = updated.mediaInfo
+                changed = true
+            }
+            if changed { updateSection(row, to: shown) }
         }
     }
 

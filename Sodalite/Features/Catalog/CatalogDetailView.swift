@@ -5,6 +5,7 @@ struct CatalogDetailView: View {
     @Environment(\.appState) private var appState
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
 
@@ -131,6 +132,16 @@ struct CatalogDetailView: View {
             }
         }
         .task { await load() }
+        .task(id: isLiveRefreshing) {
+            guard isLiveRefreshing else { return }
+            await liveRefreshLoop()
+        }
+        .onChange(of: shownMediaInfo) { _, info in
+            // The card this page was opened from keeps the state it was loaded with otherwise.
+            var updated = media
+            updated.mediaInfo = info
+            NotificationCenter.default.post(name: .seerrMediaInfoDidChange, object: updated)
+        }
     }
 
     @ViewBuilder
@@ -228,7 +239,7 @@ struct CatalogDetailView: View {
                     .foregroundStyle(.secondary)
             }
             if let status = mediaStatus, status != .unknown {
-                SeerrStatusBadge(status: status)
+                SeerrStatusBadge(status: status, progress: downloadProgress)
             }
         }
     }
@@ -636,8 +647,43 @@ struct CatalogDetailView: View {
         movieDetail?.posterPath ?? tvDetail?.posterPath ?? media.posterPath
     }
 
+    private var currentMediaInfo: SeerrMediaInfo? {
+        movieDetail?.mediaInfo ?? tvDetail?.mediaInfo ?? media.mediaInfo
+    }
+
+    private var downloadProgress: SeerrDownloadProgress? {
+        shownMediaInfo?.downloadProgress
+    }
+
+    /// Seerr still has the movie in flight but Jellyfin already plays it: Seerr only catches up at its
+    /// next library scan, minutes later, and keeps the last queue reading until then.
+    private var isInLibraryAheadOfSeerr: Bool {
+        media.mediaType == .movie && titlePresence == .present
+            && currentMediaInfo?.displayStatus == .processing
+    }
+
+    /// What the page shows, and what it hands back to the cards.
+    private var shownMediaInfo: SeerrMediaInfo? {
+        isInLibraryAheadOfSeerr ? currentMediaInfo?.markedAvailable : currentMediaInfo
+    }
+
+    /// Re-read the detail while the title is on its way, so the badge follows the download and turns
+    /// available without leaving the page. Stops in the background and once the title settles.
+    private var isLiveRefreshing: Bool {
+        guard scenePhase == .active, !isLoading else { return false }
+        return mediaStatus == .processing || downloadProgress != nil
+    }
+
+    private func liveRefreshLoop() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(MyRequestsLiveRefresh.fallbackDelay))
+            guard !Task.isCancelled else { return }
+            await refreshDetailAfterRequest()
+        }
+    }
+
     private var mediaStatus: SeerrMediaStatus? {
-        let info = movieDetail?.mediaInfo ?? tvDetail?.mediaInfo ?? media.mediaInfo
+        let info = shownMediaInfo
         let seerr = info?.displayStatus
         // Jellyfin ground truth: the whole title is gone, so override Seerr's stale "available" badge with .deleted.
         if (seerr == .available || seerr == .partiallyAvailable), titlePresence == .absent {
@@ -765,7 +811,9 @@ struct CatalogDetailView: View {
     private func reconcileAvailability() async {
         guard let userID = appState.activeUser?.id else { return }
         let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
-        guard seerrStatus == .available || seerrStatus == .partiallyAvailable else { return }
+        // A movie in flight may already be imported: the library answers before Seerr's next scan does.
+        let mayHaveLanded = media.mediaType == .movie && seerrStatus == .processing
+        guard seerrStatus == .available || seerrStatus == .partiallyAvailable || mayHaveLanded else { return }
 
         let service = dependencies.jellyfinItemService
         switch media.mediaType {
@@ -780,6 +828,11 @@ struct CatalogDetailView: View {
                 case .unresolved:
                     // Not proven gone: leave Seerr's own status standing.
                     titlePresence = .unknown
+                    return
+                }
+                // Jellyfin lists a movie only once its file is imported, and the title search carries no media sources.
+                if mayHaveLanded {
+                    titlePresence = .present
                     return
                 }
                 // Present only if the matched item carries a real media source; a shell with no file counts as gone.

@@ -3,9 +3,21 @@ import SwiftUI
 struct SeerrStatusBadge: View {
     let status: SeerrMediaStatus
     var compact: Bool = false
+    /// Queue progress Seerr attached to the media. Shown in place of PROCESSING (and of a partial
+    /// availability with more seasons on the way), the states a download hides behind.
+    var progress: SeerrDownloadProgress? = nil
+
+    private var activeProgress: SeerrDownloadProgress? {
+        switch status {
+        case .processing, .partiallyAvailable, .unknown: progress
+        default: nil
+        }
+    }
 
     var body: some View {
-        if compact {
+        if let progress = activeProgress {
+            SeerrDownloadBadge(progress: progress, compact: compact)
+        } else if compact {
             Image(systemName: status.systemImage)
                 .font(.caption)
                 .foregroundStyle(.white)
@@ -28,14 +40,100 @@ struct SeerrStatusBadge: View {
     }
 }
 
+/// "Downloading · 42 % · 12 min" capsule that fills with the download, or "Importing" once the files
+/// are all down. Compact (poster corner): the icon with a progress ring around it.
+struct SeerrDownloadBadge: View {
+    let progress: SeerrDownloadProgress
+    var compact: Bool = false
+
+    private var isImporting: Bool { progress.phase == .importing }
+    private var icon: String { isImporting ? "tray.and.arrow.down" : "arrow.down" }
+    private var color: Color { isImporting ? .indigo : .blue }
+    private var fill: Double { isImporting ? 1 : progress.fraction ?? 0 }
+
+    var body: some View {
+        if compact {
+            Image(systemName: icon)
+                .font(.caption)
+                .foregroundStyle(.white)
+                .padding(6)
+                .background(color, in: Circle())
+                .overlay {
+                    Circle()
+                        .inset(by: 1.5)
+                        .trim(from: 0, to: fill)
+                        .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .animation(.easeOut(duration: 0.6), value: fill)
+        } else if isImporting {
+            Label {
+                Text("catalog.status.importing")
+                    .font(.caption)
+                    .fontWeight(.medium)
+            } icon: {
+                Image(systemName: icon)
+                    .font(.caption)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(color, in: Capsule())
+        } else {
+            // The countdown ticks locally off Seerr's completion estimate, so it keeps moving between
+            // two refreshes without asking the server.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Label {
+                    Text(verbatim: text(now: context.date))
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .monospacedDigit()
+                } icon: {
+                    Image(systemName: "arrow.down.circle")
+                        .font(.caption)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(color.opacity(0.4))
+                            Rectangle()
+                                .fill(color)
+                                .frame(width: geo.size.width * fill)
+                        }
+                        .clipShape(Capsule())
+                    }
+                }
+                .animation(.easeOut(duration: 0.6), value: fill)
+            }
+        }
+    }
+
+    private func text(now: Date) -> String {
+        var parts = [String(localized: "catalog.status.downloading", defaultValue: "Downloading")]
+        if let percent = progress.displayPercent {
+            parts.append((Double(percent) / 100).formatted(.percent.precision(.fractionLength(0))))
+        }
+        if let eta = progress.eta, eta > now {
+            let remaining = Duration.seconds(eta.timeIntervalSince(now).rounded(.up))
+            let units: Set<Duration.UnitsFormatStyle.Unit> = remaining < .seconds(60) ? [.seconds] : [.hours, .minutes]
+            parts.append(remaining.formatted(.units(allowed: units, width: .abbreviated, maximumUnitCount: 2)))
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
 /// Collapses `request.status` × `request.media?.status` into one badge. Two side-by-side badges produced confusing pairs ("Completed · Downloading") and never surfaced a completed-then-deleted item (looked like an endless download).
 struct SeerrEffectiveRequestBadge: View {
     let request: SeerrRequest
 
     var body: some View {
-        if case .downloading(let progress) = effective {
-            downloadingBadge(progress)
-        } else {
+        switch effective {
+        case .downloading(let progress), .importing(let progress):
+            SeerrDownloadBadge(progress: progress)
+        default:
             Label {
                 Text(LocalizedStringKey(text))
                     .font(.caption)
@@ -51,55 +149,11 @@ struct SeerrEffectiveRequestBadge: View {
         }
     }
 
-    /// The capsule fills up with the download. The countdown ticks locally off Seerr's completion
-    /// estimate, so it keeps moving between two list refreshes without asking the server.
-    private func downloadingBadge(_ progress: SeerrDownloadProgress) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            Label {
-                downloadingText(progress, now: context.date)
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .monospacedDigit()
-            } icon: {
-                Image(systemName: icon)
-                    .font(.caption)
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(color.opacity(0.4))
-                        Rectangle()
-                            .fill(color)
-                            .frame(width: geo.size.width * (progress.fraction ?? 0))
-                    }
-                    .clipShape(Capsule())
-                }
-            }
-            .animation(.easeOut(duration: 0.6), value: progress.fraction)
-        }
-    }
-
-    private func downloadingText(_ progress: SeerrDownloadProgress, now: Date) -> Text {
-        var parts = [String(localized: "catalog.status.downloading", defaultValue: "Downloading")]
-        if let fraction = progress.fraction {
-            parts.append(fraction.formatted(.percent.precision(.fractionLength(0))))
-        }
-        if let eta = progress.eta, eta > now {
-            let remaining = Duration.seconds(eta.timeIntervalSince(now).rounded(.up))
-            let units: Set<Duration.UnitsFormatStyle.Unit> = remaining < .seconds(60) ? [.seconds] : [.hours, .minutes]
-            parts.append(remaining.formatted(.units(allowed: units, width: .abbreviated, maximumUnitCount: 2)))
-        }
-        return Text(verbatim: parts.joined(separator: " · "))
-    }
-
     private enum Effective {
         case pending, declined, failed
         case approved, processing
         case downloading(SeerrDownloadProgress)
-        case importing
+        case importing(SeerrDownloadProgress)
         case partiallyAvailable, available
         case removed
     }
@@ -111,7 +165,7 @@ struct SeerrEffectiveRequestBadge: View {
         guard let progress = request.downloadProgress else { return .processing }
         switch progress.phase {
         case .downloading: return .downloading(progress)
-        case .importing: return .importing
+        case .importing: return .importing(progress)
         }
     }
 
