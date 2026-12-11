@@ -100,6 +100,11 @@ final class MusicPlaybackCoordinator {
     /// Sodalite#242: the profile's normalization mode, read at every track load. Set by the container,
     /// which resolves the active profile's preferences.
     var normalizationModeProvider: () -> MusicNormalization = { .off }
+    /// The profile's Atmos heights and bridge mode, read at every track load, so a TrueHD Atmos or
+    /// DTS:X track in the music library keeps its heights as it does under a picture (AE#781).
+    var audioDeliveryProvider: () -> (objectAudio: ObjectAudioRendering, bridgeMode: AudioBridgeMode) = {
+        (.off, .surroundCompat)
+    }
     /// The profile's skip interval for a direction (-1 back, else forward), read at every press.
     var skipSecondsProvider: (Int) -> Int = { _ in 10 }
     /// What the playing track was asked to do, kept until it is replaced so its log line can carry the
@@ -357,10 +362,16 @@ final class MusicPlaybackCoordinator {
             let record = mode == .off ? nil : MusicNormalizationRecord(item: item, mode: mode)
             normalizationRecord = record
 
+            let delivery = audioDeliveryProvider()
             try await engine.load(
                 url: url,
                 startPosition: nil,
-                options: LoadOptions(audioOnly: true, normalizationGainDB: record?.pick?.gainDB)
+                options: LoadOptions(
+                    audioBridgeMode: delivery.bridgeMode,
+                    objectAudioRendering: delivery.objectAudio,
+                    audioOnly: true,
+                    normalizationGainDB: record?.pick?.gainDB
+                )
             )
             guard generation == loadGeneration else { return }
 
