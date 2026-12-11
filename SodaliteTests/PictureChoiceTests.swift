@@ -129,9 +129,9 @@ struct PictureChoiceTests {
 
     @Test("the Fit title names the found ratio and never says Auto")
     func fitTitles() {
-        #expect(PictureChoice.fit.fitTitle(fit: "Fit", detected: nil) == "Fit")
-        #expect(PictureChoice.fit.fitTitle(fit: "Fit", detected: .fullFrame) == "Fit")
-        #expect(PictureChoice.fit.fitTitle(fit: "Fit", detected: scope) == "Fit (2.39:1)")
+        #expect(PictureChoice.fitTitle(fit: "Fit", detected: nil) == "Fit")
+        #expect(PictureChoice.fitTitle(fit: "Fit", detected: .fullFrame) == "Fit")
+        #expect(PictureChoice.fitTitle(fit: "Fit", detected: scope) == "Fit (2.39:1)")
         #expect(PictureChoice.fit.logName == "fit")
     }
 }

@@ -81,7 +81,7 @@ enum PictureChoice: Hashable, Sendable {
     }
 
     /// "Fit", "Fit (2.39:1)" once a ratio was found. Fit has no picked ratios, so it needs no "Auto".
-    func fitTitle(fit: String, detected: PictureArea?) -> String {
+    static func fitTitle(fit: String, detected: PictureArea?) -> String {
         if let found = detected, !found.isFullFrame, let snapped = found.snappedRatio {
             return "\(fit) (\(Self.ratioLabel(snapped)))"
         }

@@ -3293,7 +3293,7 @@ final class PlayerViewModel {
         case .original:
             return String(localized: String.LocalizationValue(PlaybackPreferences.PictureMode.original.titleKey))
         case .fit:
-            return choice.fitTitle(
+            return PictureChoice.fitTitle(
                 fit: String(localized: String.LocalizationValue(PlaybackPreferences.PictureMode.fit.titleKey)),
                 detected: detectedPictureArea)
         case .fill:
