@@ -565,18 +565,19 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
         let layer = avkitPictureLayer()
         let area = viewModel.effectivePictureArea
+        let scaling = viewModel.activePictureChoice.scaling
         // A reused item reports an empty videoRect for a moment around a swap; keep the zoom instead of
         // showing the bars until the next frame. The videoRect KVO re-applies once it is known.
         if area != nil, let layer, layer.videoRect.isEmpty { return }
         var transform = CGAffineTransform.identity
         if let area, let layer, !layer.videoRect.isEmpty {
-            transform = PictureFillGeometry.coverTransform(plane: layer.videoRect, area: area,
-                                                           bounds: layer.bounds.size)
+            transform = PictureFillGeometry.transform(plane: layer.videoRect, area: area,
+                                                      bounds: layer.bounds.size, scaling: scaling)
         } else if let area, layer == nil {
             // No AVKit layer (the software path, or a native one AVKit has not built yet): the held still
             // has to match the engine's zoomed surface under it.
-            transform = PictureFillGeometry.coverTransform(presentationSize: viewModel.videoSize, area: area,
-                                                           bounds: stillView.bounds.size)
+            transform = PictureFillGeometry.transform(presentationSize: viewModel.videoSize, area: area,
+                                                      bounds: stillView.bounds.size, scaling: scaling)
         }
         if let layer, layer.affineTransform() != transform {
             Self.setTransform(transform, on: layer, animated: animated)

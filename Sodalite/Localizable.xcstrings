@@ -83547,6 +83547,328 @@
         }
       }
     },
+    "changelog.1_2_0.pictureFit.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla, takže širokoúhlý film vyplní šířku iPhonu a nahoře a dole zůstanou pruhy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra, så en bred film fylder iPhonens bredde og beholder bjælker over og under."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Ein Breitbildfilm füllt so die Breite eines iPhones und behält oben und unten Balken."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή, ώστε μια ευρεία ταινία να γεμίζει το πλάτος ενός iPhone με λωρίδες πάνω και κάτω."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off, so a wide film fills the width of an iPhone and keeps bars above and below."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada, así una película panorámica llena el ancho de un iPhone y conserva franjas arriba y abajo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään, joten laajakuvaelokuva täyttää iPhonen leveyden ja palkit jäävät ylös ja alas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper, si bien qu'un film large occupe toute la largeur d'un iPhone et garde des bandes en haut et en bas."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja, pa širokokutni film ispuni širinu iPhonea i zadrži trake gore i dolje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le, így egy szélesvásznú film kitölti az iPhone szélességét, fent és lent sávokkal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla, così un film panoramico riempie la larghezza di un iPhone e mantiene le bande sopra e sotto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。ワイドな映画はiPhoneの横幅いっぱいに表示され、上下に黒帯が残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대하므로, 와이드 영화가 iPhone의 가로를 채우고 위아래에 띠가 남습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe, så en bred film fyller bredden på en iPhone og beholder felt over og under."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Een brede film vult zo de breedte van een iPhone en houdt balken boven en onder."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania, więc szeroki film wypełnia szerokość iPhone’a, a pasy zostają u góry i u dołu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada, então um filme largo ocupa a largura de um iPhone e mantém faixas em cima e embaixo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada, por isso um filme largo ocupa a largura de um iPhone e mantém barras em cima e em baixo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic, așa că un film lat umple lățimea unui iPhone și păstrează benzi sus și jos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать: широкий фильм заполняет ширину iPhone, а полосы остаются сверху и снизу."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala, takže širokouhlý film vyplní šírku iPhonu a hore a dole zostanú pruhy."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort, så en bred film fyller en iPhones bredd och behåller fält ovanför och under."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır, böylece geniş bir film iPhone’un genişliğini doldurur ve üstte ve altta bant kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати: широкий фільм заповнює ширину iPhone, а смуги лишаються зверху й знизу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止，因此宽银幕电影能铺满 iPhone 的宽度，上下保留黑边。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止，因此寬銀幕電影能鋪滿 iPhone 的寬度，上下保留黑邊。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.pictureFit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přizpůsobit ukáže celý obraz"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpas viser hele billedet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einpassen zeigt das ganze Bild"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Προσαρμογή κρατά όλη την εικόνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit keeps the whole picture"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar muestra la imagen entera"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovita näyttää koko kuvan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuster garde toute l'image"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prilagodi prikazuje cijelu sliku"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Igazítás a teljes képet mutatja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatta mostra tutta l'immagine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィットで映像全体を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞추기는 화면 전체를 보여 줍니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpass viser hele bildet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passend toont het hele beeld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasuj pokazuje cały obraz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar mostra a imagem inteira"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar mostra a imagem completa"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încadrează arată toată imaginea"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вписать показывает всё изображение"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prispôsobiť ukáže celý obraz"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassa visar hela bilden"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sığdır tüm görüntüyü gösterir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вписати показує все зображення"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适应会显示完整画面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適應會顯示完整畫面"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.plex.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -247892,6 +248214,167 @@
         }
       }
     },
+    "settings.playback.picture.fit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přizpůsobit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einpassen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσαρμογή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuster"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prilagodi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igazítás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞추기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpass"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasuj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încadrează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вписать"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prispôsobiť"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sığdır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вписати"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适应"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適應"
+          }
+        }
+      }
+    },
     "settings.playback.picture.original" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -248059,157 +248542,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak video vyplňuje obrazovku — zachovat poměr stran nebo přiblížit a oříznout."
+            "value" : "Původní ukáže celý snímek, Přizpůsobit přiblíží přes černé pruhy bez ořezu, Vyplnit přiblíží a ořízne."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvordan videoen udfylder skærmen — bevar forholdet eller zoom og beskær."
+            "value" : "Original viser hele billedet, Tilpas zoomer forbi sorte bjælker uden beskæring, Udfyld zoomer og beskærer."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie das Video den Bildschirm füllt — Seitenverhältnis beibehalten oder hineinzoomen und beschneiden."
+            "value" : "Original zeigt das ganze Bild, Einpassen zoomt über schwarze Balken ohne Beschnitt, Vollbild zoomt und beschneidet."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πώς γεμίζει η εικόνα την οθόνη — διατήρηση αναλογίας ή ζουμ και περικοπή."
+            "value" : "Το Αρχικό δείχνει όλο το κάδρο, η Προσαρμογή κάνει ζουμ πέρα από τις μαύρες λωρίδες χωρίς περικοπή, το Πλήρης κάνει ζουμ και περικοπή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How the video fills the screen: preserve aspect or zoom and crop."
+            "value" : "Original keeps the whole frame, Fit zooms past black bars without cropping, Fill zooms and crops."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo llena la pantalla el vídeo: mantener proporción o ampliar y recortar."
+            "value" : "Original muestra todo el encuadre, Ajustar amplía más allá de las franjas negras sin recortar, Llenar amplía y recorta."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miten kuva täyttää näytön — säilytä mittasuhteet tai zoomaa ja rajaa."
+            "value" : "Alkuperäinen näyttää koko kuvan, Sovita zoomaa mustien palkkien ohi rajaamatta, Täytä zoomaa ja rajaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment la vidéo remplit l'écran : conserver le ratio ou zoomer et rogner."
+            "value" : "Original montre toute l'image, Ajuster zoome au-delà des bandes noires sans rogner, Remplir zoome et rogne."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kako video ispunjava zaslon — sačuvaj omjer ili zumiraj i izreži."
+            "value" : "Izvorno prikazuje cijeli kadar, Prilagodi zumira preko crnih traka bez rezanja, Ispuni zumira i reže."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hogyan tölti ki a kép a képernyőt — arány megtartva, vagy ráközelítve és vágva."
+            "value" : "Az Eredeti a teljes képet mutatja, az Igazítás a fekete sávokon túl nagyít vágás nélkül, a Kitölt nagyít és vág."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come il video riempie lo schermo: mantieni proporzioni o zoom e ritaglio."
+            "value" : "Originale mostra tutta l'immagine, Adatta ingrandisce oltre le bande nere senza ritagliare, Riempi ingrandisce e ritaglia."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "映像が画面をどう埋めるか — アスペクト比保持か、ズームして切り抜くか。"
+            "value" : "オリジナルは全体を表示、フィットは切り取らずに黒帯を越えてズーム、フィルはズームして切り抜きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영상이 화면을 채우는 방식 — 비율 유지 또는 확대 후 자르기."
+            "value" : "원본은 전체 화면을 보여 주고, 맞추기는 자르지 않고 검은 띠 너머로 확대하며, 채우기는 확대 후 자릅니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvordan videoen fyller skjermen — behold forhold eller zoom og beskjær."
+            "value" : "Original viser hele bildet, Tilpass zoomer forbi svarte felt uten beskjæring, Fyll zoomer og beskjærer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoe de video het scherm vult — verhouding behouden of zoomen en bijsnijden."
+            "value" : "Origineel toont het hele beeld, Passend zoomt voorbij zwarte balken zonder bij te snijden, Vullen zoomt en snijdt bij."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak wideo wypełnia ekran — zachowaj proporcje lub przybliż i przytnij."
+            "value" : "Oryginalny pokazuje cały kadr, Dopasuj przybliża poza czarne pasy bez przycinania, Wypełnij przybliża i przycina."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o vídeo preenche a tela — preservar proporção ou aproximar e cortar."
+            "value" : "Original mostra o quadro inteiro, Ajustar amplia além das faixas pretas sem cortar, Preencher amplia e corta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o vídeo preenche o ecrã — preservar proporção ou ampliar e cortar."
+            "value" : "Original mostra o enquadramento completo, Ajustar amplia para lá das barras pretas sem cortar, Preencher amplia e corta."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cum umple imaginea ecranul — păstrează raportul sau apropie și decupează."
+            "value" : "Original arată tot cadrul, Încadrează apropie peste benzile negre fără decupare, Umple apropie și decupează."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как видео заполняет экран — сохранить пропорции или увеличить и обрезать."
+            "value" : "Оригинал показывает весь кадр, Вписать увеличивает за чёрные полосы без обрезки, Заполнить увеличивает и обрезает."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ako video vypĺňa obrazovku — zachovať pomer alebo priblížiť a orezať."
+            "value" : "Pôvodné ukáže celý záber, Prispôsobiť priblíži cez čierne pruhy bez orezania, Vyplniť priblíži a oreže."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hur videon fyller skärmen — behåll förhållande eller zooma och beskär."
+            "value" : "Original visar hela bilden, Anpassa zoomar förbi svarta fält utan beskärning, Fyll zoomar och beskär."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntünün ekranı nasıl doldurduğu — oranı koru veya yakınlaştır ve kırp."
+            "value" : "Orijinal tüm kareyi gösterir, Sığdır kırpmadan siyah bantların ötesine yakınlaştırır, Doldur yakınlaştırıp kırpar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Як відео заповнює екран — зберегти співвідношення чи наблизити та обрізати."
+            "value" : "Оригінал показує весь кадр, Вписати збільшує за чорні смуги без обрізання, Заповнити збільшує та обрізає."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "视频如何填充屏幕 — 保持比例或放大裁剪。"
+            "value" : "原始显示完整画面，适应在不裁剪的情况下放大越过黑边，填满放大并裁剪。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "影片如何填滿螢幕 — 保持比例或放大裁切。"
+            "value" : "原始顯示完整畫面，適應在不裁切的情況下放大越過黑邊，填滿放大並裁切。"
           }
         }
       }

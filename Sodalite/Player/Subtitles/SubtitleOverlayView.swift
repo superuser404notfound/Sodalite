@@ -61,6 +61,8 @@ struct SubtitleOverlayView: View {
     /// `.original` (#120).
     /// The part of the picture Fill zooms to cover the screen, nil for Original (Sodalite#118).
     var fillArea: CGRect? = nil
+    /// Whether that area covers the screen (Fill) or fits it (Fit, Sodalite#271).
+    var fillScaling: PictureScaling = .cover
     /// Which share of the cues this instance draws. A folded iPhone Duo splits them over two
     /// instances: everything bound to the picture stays on it, the plain text lines move below the fold.
     var role: Role = .all
@@ -107,7 +109,8 @@ struct SubtitleOverlayView: View {
                 // libass scales PlayResX/Y onto its canvas per axis, so the canvas has to be the
                 // picture, not the screen: on a portrait iPhone the screen-sized canvas stretched
                 // every glyph tall and narrow and sat the lines under the bottom bar.
-                let rect = Self.assCanvasRect(videoSize: videoSize, in: geo.size, fillArea: fillArea)
+                let rect = Self.assCanvasRect(videoSize: videoSize, in: geo.size, fillArea: fillArea,
+                                              scaling: fillScaling)
                 ASSRenderedSubtitles(
                     renderer: assRenderer,
                     reloadSignal: assReloadSignal,
@@ -361,7 +364,7 @@ struct SubtitleOverlayView: View {
             let offset = Self.placedOffset(
                 placement: placement,
                 in: Self.videoRect(videoSize: videoSize, in: size,
-                                   fillArea: fillArea),
+                                   fillArea: fillArea, scaling: fillScaling),
                 container: size,
                 margin: Self.placedMargin,
                 verticalShift: bitmapVerticalShift(in: size),
@@ -649,7 +652,8 @@ struct SubtitleOverlayView: View {
                                         pixelAspect: pixelAspect,
                                         in: size,
                                         verticalShift: bitmapVerticalShift(in: size),
-                                        fillArea: fillArea)
+                                        fillArea: fillArea,
+                                        fillScaling: fillScaling)
         return Image(decorative: image.cgImage, scale: 1, orientation: .up)
             .resizable()
             .interpolation(.high)
@@ -667,8 +671,9 @@ struct SubtitleOverlayView: View {
                                            pixelAspect: CGFloat = 1,
                                            in bounds: CGSize,
                                            verticalShift: CGFloat = 0,
-                                           fillArea: CGRect? = nil) -> CGRect {
-        let videoRect = videoRect(videoSize: videoSize, in: bounds, fillArea: fillArea)
+                                           fillArea: CGRect? = nil,
+                                           fillScaling: PictureScaling = .cover) -> CGRect {
+        let videoRect = videoRect(videoSize: videoSize, in: bounds, fillArea: fillArea, scaling: fillScaling)
         // The canvas is in coded pixels and `videoSize` is presented, so the canvas widens by the
         // pixel aspect first. Without it a 720x576 DVB plane on 16:9 SD covered a 1024x576 picture
         // as a 5:4 shape, 1.42x too tall, and every bottom line landed below the screen.
@@ -741,21 +746,26 @@ struct SubtitleOverlayView: View {
     /// fit rect unconditionally, or every cue placed against the picture stays on a band the picture
     /// left (#120).
     nonisolated static func videoRect(videoSize: CGSize, in bounds: CGSize,
-                                      fillArea: CGRect?) -> CGRect {
+                                      fillArea: CGRect?, scaling: PictureScaling = .cover) -> CGRect {
         guard let fillArea else { return aspectFitRect(videoSize: videoSize, in: bounds) }
         guard videoSize.width > 0, videoSize.height > 0, bounds.width > 0, bounds.height > 0 else {
             return CGRect(origin: .zero, size: bounds)
         }
-        return PictureFillGeometry.planeRect(presentationSize: videoSize, area: fillArea, bounds: bounds)
+        return PictureFillGeometry.planeRect(presentationSize: videoSize, area: fillArea, bounds: bounds,
+                                             scaling: scaling)
     }
 
     /// The libass canvas. Under a letterbox zoom the zoomed plane overhangs the screen, and libass has
     /// no per-line clamp, so dialogue authored in the bottom bar (most SRT-converted tracks) would
     /// draw below the screen. The canvas stays at the full-frame fill instead (the old aspect fill):
-    /// every line readable, typeset signs a little off the zoomed picture (Sodalite#118).
-    nonisolated static func assCanvasRect(videoSize: CGSize, in bounds: CGSize, fillArea: CGRect?) -> CGRect {
-        videoRect(videoSize: videoSize, in: bounds,
-                  fillArea: fillArea == nil ? nil : CGRect(x: 0, y: 0, width: 1, height: 1))
+    /// every line readable, typeset signs a little off the zoomed picture (Sodalite#118). Fit's zoom
+    /// pushes the painted bars past the screen the same way, so its canvas is the plain aspect fit,
+    /// which is all of the frame on screen (Sodalite#271).
+    nonisolated static func assCanvasRect(videoSize: CGSize, in bounds: CGSize, fillArea: CGRect?,
+                                          scaling: PictureScaling = .cover) -> CGRect {
+        let keepsFullFrame = fillArea == nil || scaling == .fit
+        return videoRect(videoSize: videoSize, in: bounds,
+                         fillArea: keepsFullFrame ? nil : CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
     /// Aspect-fit rect of the video plane within the overlay bounds. Full bounds when the

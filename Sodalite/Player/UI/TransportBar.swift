@@ -350,6 +350,7 @@ struct TransportBar: View {
     private var pictureButtonIcon: String {
         switch pictureMode {
         case .original: return "rectangle.ratio.16.to.9"
+        case .fit:      return "arrow.left.and.right.square"
         case .fill:     return "rectangle.expand.vertical"
         }
     }

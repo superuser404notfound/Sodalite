@@ -1,7 +1,7 @@
 import Foundation
 import AetherEngine
 
-/// Sodalite#118: Fill (Auto) learns where the picture sits inside the frame. A scan starts once a
+/// Sodalite#118: Fill (Auto) and Fit (Sodalite#271) learn where the picture sits inside the frame. A scan starts once a
 /// VOD title shows its first frame, runs a first pass over twelve keyframes and then keeps reading
 /// ahead of the playhead, so a wider passage widens the area before it is on screen.
 extension PlayerViewModel {
@@ -16,7 +16,7 @@ extension PlayerViewModel {
 
     static func shouldScanPictureArea(choice: PictureChoice, hasStartedPlaying: Bool,
                                       isLive: Bool, isPreroll: Bool) -> Bool {
-        choice == .fill(.auto) && hasStartedPlaying && !isLive && !isPreroll
+        choice.followsDetection && hasStartedPlaying && !isLive && !isPreroll
     }
 
     var pictureAreaCacheKey: String {
@@ -111,7 +111,7 @@ extension PlayerViewModel {
                 try? await Task.sleep(for: Self.pictureAreaLookAheadInterval)
                 guard !Task.isCancelled, let self, self.isCurrentPictureAreaScan(scanID, generation) else { return }
                 if await scanner.current?.isFullFrame == true { return }
-                guard self.activePictureChoice == .fill(.auto), self.isPlaying else { continue }
+                guard self.activePictureChoice.followsDetection, self.isPlaying else { continue }
                 let playhead = self.pictureAreaPlayhead
                 if let wider = await scanner.advance(playhead: playhead),
                    self.isCurrentPictureAreaScan(scanID, generation) {
