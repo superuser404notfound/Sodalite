@@ -50,7 +50,11 @@ final class DevicePreferences {
         didSet { store.set(showEngineDiagnostics, forKey: Keys.showEngineDiagnostics) }
     }
 
-    /// ON = lossless FLAC for non-stream-copyable (TrueHD/DTS/DTS-HD MA/MP3/Opus), but AVPlayer decodes to LPCM, downmixed to stereo on stereo-only HDMI sinks. OFF (default) = lossy EAC3 5.1 384 kbps, works on all soundbars but caps 7.1->5.1. Recommend ON only with multichannel-LPCM AVR.
+    /// ON (default since 1.2) = lossless FLAC up to 7.1 for what AVPlayer cannot take as it is (TrueHD, DTS,
+    /// DTS-HD MA), sent as multichannel PCM. OFF = Dolby Digital Plus 5.1, the only surround a soundbar on
+    /// legacy ARC takes; ON plays stereo there. On by default to match `trueHDAtmosHeights`, which already
+    /// needs a multichannel-PCM sink (eARC or an AVR). The route cannot tell ARC from eARC (AE#794), so an
+    /// ARC soundbar has to turn both off by hand. A stored false stays off.
     var preferLosslessAudioBridge: Bool {
         didSet { store.set(preferLosslessAudioBridge, forKey: Keys.preferLosslessAudioBridge) }
     }
@@ -237,7 +241,7 @@ final class DevicePreferences {
         self.store = store
         self.showStatsForNerds = store.object(forKey: Keys.showStatsForNerds) as? Bool ?? false
         self.showEngineDiagnostics = store.object(forKey: Keys.showEngineDiagnostics) as? Bool ?? false
-        self.preferLosslessAudioBridge = store.object(forKey: Keys.preferLosslessAudioBridge) as? Bool ?? false
+        self.preferLosslessAudioBridge = store.object(forKey: Keys.preferLosslessAudioBridge) as? Bool ?? true
         self.trueHDAtmosHeights = store.object(forKey: Keys.trueHDAtmosHeights) as? Bool ?? true
         self.objectAudioLayout = store.string(forKey: Keys.objectAudioLayout)
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916

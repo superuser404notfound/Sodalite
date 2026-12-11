@@ -81615,6 +81615,328 @@
         }
       }
     },
+    "changelog.1_2_0.lossless.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopy TrueHD, DTS-HD a 7.1 teď dorazí do receiveru bezeztrátově a se všemi kanály, stejně jako už výškové kanály. U soundbaru připojeného přes ARC (ne eARC) vypněte v Nastavení → Přehrávání „Upřednostnit bezeztrátový zvuk“ a „Výškové kanály“, aby zůstal prostorový zvuk."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- og 7.1-spor når nu din receiver tabsfrit og med alle kanaler, ligesom højdekanalerne allerede gjorde. Med en soundbar på ARC (ikke eARC) skal du slå „Foretræk tabsfri lyd“ og „Højdekanaler“ fra under Indstillinger → Afspilning for at beholde surround."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- und 7.1-Spuren kommen jetzt verlustfrei und mit allen Kanälen beim Receiver an, wie die Höhenkanäle schon bisher. Bei einer Soundbar an ARC (nicht eARC) „Verlustfreies Audio bevorzugen“ und „Höhenkanäle“ in Einstellungen → Wiedergabe ausschalten, damit Surround erhalten bleibt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα κομμάτια TrueHD, DTS-HD και 7.1 φτάνουν πλέον στον ενισχυτή χωρίς απώλειες και με όλα τα κανάλια, όπως ήδη τα κανάλια ύψους. Με soundbar σε ARC (όχι eARC), απενεργοποιήστε τα «Προτίμηση ήχου χωρίς απώλειες» και «Κανάλια ύψους» στις Ρυθμίσεις → Αναπαραγωγή για να διατηρηθεί ο surround ήχος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD, DTS-HD and 7.1 tracks now reach your receiver lossless and with every channel, as the height channels already did. With a soundbar on ARC (not eARC), turn off \"Prefer Lossless Audio\" and \"Height Channels\" in Settings → Playback to keep surround."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las pistas TrueHD, DTS-HD y 7.1 llegan ahora al receptor sin pérdidas y con todos sus canales, como ya pasaba con los canales de altura. Con una barra de sonido por ARC (no eARC), desactiva «Preferir audio sin pérdidas» y «Canales de altura» en Ajustes → Reproducción para conservar el surround."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- ja 7.1-raidat tulevat nyt vahvistimeen häviöttöminä ja kaikkine kanavineen, kuten korkeuskanavat jo ennestään. Jos soundbar on kytketty ARC:llä (ei eARC), poista ”Suosi häviötöntä ääntä” ja ”Korkeuskanavat” käytöstä kohdassa Asetukset → Toisto, niin tilaääni säilyy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pistes TrueHD, DTS-HD et 7.1 arrivent désormais à votre ampli sans perte et avec tous leurs canaux, comme les canaux de hauteur le faisaient déjà. Avec une barre de son en ARC (pas eARC), désactivez « Préférer l’audio sans perte » et « Canaux de hauteur » dans Réglages → Lecture pour garder le son surround."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD, DTS-HD i 7.1 zapisi sada stižu do pojačala bez gubitaka i sa svim kanalima, kao što su već i visinski kanali. Uz soundbar spojen preko ARC-a (ne eARC-a) isključite „Preferiraj zvuk bez gubitaka” i „Visinski kanali” u Postavkama → Reprodukcija da zadržite surround."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TrueHD, DTS-HD és 7.1 sávok mostantól veszteségmentesen és minden csatornával érkeznek az erősítőhöz, ahogy a magassági csatornák eddig is. ARC-ra (nem eARC-ra) kötött hangprojektornál kapcsold ki a „Veszteségmentes hang előnyben részesítése” és a „Magassági csatornák” beállítást a Beállítások → Lejátszás menüben, hogy megmaradjon a térhang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tracce TrueHD, DTS-HD e 7.1 arrivano ora al ricevitore senza perdita e con tutti i canali, come già i canali di altezza. Con una soundbar collegata in ARC (non eARC), disattiva «Preferisci audio lossless» e «Canali di altezza» in Impostazioni → Riproduzione per mantenere il surround."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD、DTS-HD、7.1のトラックが、ハイトチャンネルと同じく、ロスレスかつ全チャンネルでレシーバーに届くようになりました。ARC（eARCではない）接続のサウンドバーでは、サラウンドを保つために設定 → 再生で「ロスレスオーディオを優先」と「ハイトチャンネル」をオフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD, DTS-HD, 7.1 트랙이 이제 높이 채널처럼 무손실로 모든 채널을 유지한 채 리시버에 전달됩니다. ARC(eARC 아님)로 연결된 사운드바에서는 서라운드를 유지하려면 설정 → 재생에서 '무손실 오디오 선호'와 '높이 채널'을 끄세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- og 7.1-spor når nå receiveren tapsfritt og med alle kanaler, slik høydekanalene allerede gjorde. Med en lydplanke på ARC (ikke eARC) slår du av «Foretrekk tapsfri lyd» og «Høydekanaler» under Innstillinger → Avspilling for å beholde surround."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- en 7.1-sporen komen nu lossless en met alle kanalen bij je receiver aan, zoals de hoogtekanalen al deden. Met een soundbar op ARC (geen eARC) zet je ‘Voorkeur voor lossless audio’ en ‘Hoogtekanalen’ uit in Instellingen → Afspelen om surround te houden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ścieżki TrueHD, DTS-HD i 7.1 trafiają teraz do amplitunera bezstratnie i ze wszystkimi kanałami, tak jak już kanały wysokości. Przy soundbarze podłączonym przez ARC (nie eARC) wyłącz „Preferuj dźwięk bezstratny” i „Kanały wysokości” w Ustawieniach → Odtwarzanie, aby zachować dźwięk przestrzenny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixas TrueHD, DTS-HD e 7.1 agora chegam ao receiver sem perdas e com todos os canais, como os canais de altura já faziam. Com uma soundbar via ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Ajustes → Reprodução para manter o surround."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As faixas TrueHD, DTS-HD e 7.1 chegam agora ao recetor sem perdas e com todos os canais, como já acontecia com os canais de altura. Com uma soundbar ligada por ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Definições → Reprodução para manter o surround."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistele TrueHD, DTS-HD și 7.1 ajung acum la receiver fără pierderi și cu toate canalele, cum făceau deja canalele de înălțime. La o bară de sunet conectată prin ARC (nu eARC), dezactivează „Preferă audio fără pierderi” și „Canale de înălțime” în Setări → Redare ca să păstrezi sunetul surround."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дорожки TrueHD, DTS-HD и 7.1 теперь доходят до ресивера без потерь и со всеми каналами, как уже было с высотными каналами. Если саундбар подключён по ARC (не eARC), выключите «Предпочитать аудио без потерь» и «Высотные каналы» в Настройках → Воспроизведение, чтобы сохранить объёмный звук."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopy TrueHD, DTS-HD a 7.1 teraz prídu do receivera bezstratovo a so všetkými kanálmi, rovnako ako už výškové kanály. Pri soundbare pripojenom cez ARC (nie eARC) vypnite v Nastaveniach → Prehrávanie „Uprednostniť bezstratový zvuk“ a „Výškové kanály“, aby zostal priestorový zvuk."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD-, DTS-HD- och 7.1-spår når nu din receiver förlustfritt och med alla kanaler, precis som höjdkanalerna redan gjorde. Med en soundbar på ARC (inte eARC) stänger du av ”Föredra förlustfritt ljud” och ”Höjdkanaler” under Inställningar → Uppspelning för att behålla surround."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD, DTS-HD ve 7.1 parçalar artık yükseklik kanallarında olduğu gibi alıcıya kayıpsız ve tüm kanallarıyla ulaşıyor. ARC (eARC değil) ile bağlı bir soundbar'da surround'u korumak için Ayarlar → Oynatma'da “Kayıpsız sesi tercih et” ve “Yükseklik kanalları” seçeneklerini kapatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доріжки TrueHD, DTS-HD і 7.1 тепер надходять до ресивера без втрат і з усіма каналами, як уже було з висотними каналами. Якщо саундбар під'єднано через ARC (не eARC), вимкніть «Перевага аудіо без втрат» і «Висотні канали» в Параметрах → Відтворення, щоб зберегти об'ємний звук."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD、DTS-HD 和 7.1 音轨现在会以无损方式、保留全部声道传到功放，和高度声道一样。如果回音壁通过 ARC（不是 eARC）连接，请在 设置 → 播放 中关闭“优先使用无损音频”和“高度声道”，以保留环绕声。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD、DTS-HD 和 7.1 音軌現在會以無損方式、保留全部聲道傳到擴大機，和高度聲道一樣。如果聲霸透過 ARC（不是 eARC）連接，請在 設定 → 播放 中關閉「優先使用無損音訊」和「高度聲道」，以保留環繞聲。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.lossless.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezeztrátový zvuk jako výchozí"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabsfri lyd som standard"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlustfreies Audio als Standard"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ήχος χωρίς απώλειες από προεπιλογή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lossless Audio by Default"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio sin pérdidas por defecto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häviötön ääni oletuksena"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio sans perte par défaut"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk bez gubitaka kao zadano"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veszteségmentes hang alapból"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio lossless come predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロスレスオーディオが初期設定に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본으로 켜지는 무손실 오디오"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapsfri lyd som standard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaard lossless audio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dźwięk bezstratny domyślnie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áudio sem perdas por padrão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áudio sem perdas por predefinição"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio fără pierderi implicit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук без потерь по умолчанию"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezstratový zvuk ako predvolený"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlustfritt ljud som standard"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan olarak kayıpsız ses"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук без втрат типово"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认使用无损音频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設使用無損音訊"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.macWindowWidth.body" : {
       "extractionState" : "manual",
       "localizations" : {

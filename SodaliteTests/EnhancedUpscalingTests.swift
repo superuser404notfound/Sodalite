@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import AetherEngine
 import Testing
 @testable import Sodalite
 
@@ -26,6 +27,17 @@ struct EnhancedUpscalingTests {
         #expect(defaults.object(forKey: "playback.enhancedUpscaling") as? Bool == false)
         #expect(!PlaybackPreferences(store: defaults, scope: "s:bob", device: device).enhancedUpscaling)
         #expect(!DevicePreferences(store: defaults).enhancedUpscaling)
+    }
+
+    /// Lossless audio is on by default in 1.2, matching the height channels; both need a multichannel-PCM
+    /// sink, and a stored false (an ARC soundbar) stays off.
+    @Test func losslessAudioAndHeightsDefaultOn() {
+        let defaults = scratch("lossless")
+        let device = DevicePreferences(store: defaults)
+        #expect(device.preferLosslessAudioBridge && device.trueHDAtmosHeights)
+        #expect(PlaybackPreferences(store: defaults, scope: "s:alice", device: device).audioBridgeMode == AudioBridgeMode.lossless)
+        device.preferLosslessAudioBridge = false
+        #expect(!DevicePreferences(store: defaults).preferLosslessAudioBridge)
     }
 
     @Test func statsLabelNamesTheStagesThatRun() {
