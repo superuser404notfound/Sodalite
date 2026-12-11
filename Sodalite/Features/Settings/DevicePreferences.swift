@@ -148,8 +148,10 @@ final class DevicePreferences {
         }
     }
 
-    /// AetherEngine#846, default OFF. Upscales 8-bit SDR below 1080p on this device's GPU before it
-    /// reaches the screen. A device value: what the hardware can afford is not the profile's business.
+    /// AetherEngine#846, default ON since 1.2 (AE#1229 made 720p cheap: 2.6 ms a frame to 4K on an A15
+    /// instead of 34). Upscales SDR below 1080p on this device's GPU before it reaches the screen, and the
+    /// engine steps down or switches off where a device cannot keep up. A device value: what the hardware
+    /// can afford is not the profile's business. A stored false (switched off by hand) stays off.
     var enhancedUpscaling: Bool {
         didSet { store.set(enhancedUpscaling, forKey: Keys.enhancedUpscaling) }
     }
@@ -256,7 +258,7 @@ final class DevicePreferences {
         self.preferHDR10PlusOverForcedDolbyVision =
             store.object(forKey: Keys.preferHDR10PlusOverForcedDolbyVision) as? Bool
             ?? Self.preferHDR10PlusOverForcedDolbyVisionDefault
-        self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? false
+        self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? false
         self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
         self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? false

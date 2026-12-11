@@ -13,17 +13,19 @@ struct EnhancedUpscalingTests {
         return defaults
     }
 
-    @Test func defaultsToOffAndPersistsAsADeviceValue() {
+    /// On by default since 1.2, without animation; a switch turned off by hand stays off.
+    @Test func defaultsToOnAndPersistsAsADeviceValue() {
         let defaults = scratch("persist")
         let device = DevicePreferences(store: defaults)
-        #expect(device.enhancedUpscaling == false)
+        #expect(device.enhancedUpscaling)
+        #expect(!device.lineArtUpscaling)
 
         let alice = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
-        alice.enhancedUpscaling = true
+        alice.enhancedUpscaling = false
 
-        #expect(defaults.bool(forKey: "playback.enhancedUpscaling"))
-        #expect(PlaybackPreferences(store: defaults, scope: "s:bob", device: device).enhancedUpscaling)
-        #expect(DevicePreferences(store: defaults).enhancedUpscaling)
+        #expect(defaults.object(forKey: "playback.enhancedUpscaling") as? Bool == false)
+        #expect(!PlaybackPreferences(store: defaults, scope: "s:bob", device: device).enhancedUpscaling)
+        #expect(!DevicePreferences(store: defaults).enhancedUpscaling)
     }
 
     @Test func statsLabelNamesTheStagesThatRun() {
@@ -61,7 +63,7 @@ struct EnhancedUpscalingTests {
         #expect(!device.fullHDUpscaling)
         let alice = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
         alice.fullHDUpscaling = true
-        #expect(!device.enhancedUpscaling)
+        #expect(device.enhancedUpscaling, "the 1080p switch leaves Enhanced Upscaling at its default")
         #expect(PlaybackPreferences(store: defaults, scope: "s:bob", device: device).fullHDUpscaling)
         #expect(DevicePreferences(store: defaults).fullHDUpscaling)
     }
@@ -93,7 +95,7 @@ struct EnhancedUpscalingTests {
         let defaults = scratch("mode")
         let device = DevicePreferences(store: defaults)
         let prefs = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
-        #expect(prefs.upscalingMode == .off)
+        #expect(prefs.upscalingMode == .on)
         prefs.upscalingMode = .withAnimation
         #expect(device.enhancedUpscaling && device.lineArtUpscaling)
         #expect(DevicePreferences(store: defaults).lineArtUpscaling)
