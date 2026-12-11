@@ -88,6 +88,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.musicAtmos.title",
+                    "changelog.1_2_0.musicAtmos.body",
+                    icon: "hifispeaker.2"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.subtitleFallback.title",
                     "changelog.1_2_0.subtitleFallback.body",
                     icon: "captions.bubble"

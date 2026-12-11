@@ -82903,6 +82903,328 @@
         }
       }
     },
+    "changelog.1_2_0.musicAtmos.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopa TrueHD Atmos nebo DTS:X ve vaší hudební knihovně, například zvukový rip z Blu-ray, se nyní přehrává s výškovými kanály, stejně jako film."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et TrueHD Atmos- eller DTS:X-spor i dit musikbibliotek, for eksempel et Blu-ray-lydrip, afspilles nu med sine højdekanaler, ligesom en film."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine TrueHD-Atmos- oder DTS:X-Spur in deiner Musikbibliothek, etwa ein Blu-ray-Audio-Rip, spielt jetzt mit ihren Höhenkanälen, genau wie ein Film."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα κομμάτι TrueHD Atmos ή DTS:X στη μουσική σας βιβλιοθήκη, όπως ένα rip ήχου από Blu-ray, αναπαράγεται πλέον με τα κανάλια ύψους του, όπως μια ταινία."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TrueHD Atmos or DTS:X track in your music library, such as a Blu-ray audio rip, now plays with its height channels, just like a film."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pista TrueHD Atmos o DTS:X de tu biblioteca de música, como un rip de audio de Blu-ray, ahora se reproduce con sus canales de altura, igual que una película."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musiikkikirjastosi TrueHD Atmos- tai DTS:X-raita, esimerkiksi Blu-ray-äänirippi, toistetaan nyt korkeuskanavineen, aivan kuten elokuva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une piste TrueHD Atmos ou DTS:X de votre bibliothèque musicale, par exemple un rip audio de Blu-ray, est désormais lue avec ses canaux de hauteur, comme un film."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD Atmos ili DTS:X zapis u vašoj glazbenoj biblioteci, primjerice audio rip s Blu-raya, sada se reproducira s visinskim kanalima, baš kao film."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A zenei könyvtáradban lévő TrueHD Atmos vagy DTS:X sáv, például egy Blu-ray hangrip, most a magassági csatornáival szól, akárcsak egy film."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una traccia TrueHD Atmos o DTS:X nella tua libreria musicale, come un rip audio da Blu-ray, ora viene riprodotta con i suoi canali di altezza, proprio come un film."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックライブラリ内のTrueHD AtmosまたはDTS:Xのトラック（Blu-rayの音声リッピングなど）も、映画と同じくハイトチャンネル付きで再生されるようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음악 보관함의 TrueHD Atmos 또는 DTS:X 트랙(예: Blu-ray 오디오 립)도 이제 영화처럼 높이 채널과 함께 재생됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et TrueHD Atmos- eller DTS:X-spor i musikkbiblioteket ditt, for eksempel en lydrip fra Blu-ray, spilles nå av med høydekanalene sine, akkurat som en film."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een TrueHD Atmos- of DTS:X-spoor in je muziekbibliotheek, zoals een Blu-ray-audiorip, speelt nu af met zijn hoogtekanalen, net als een film."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ścieżka TrueHD Atmos lub DTS:X w Twojej bibliotece muzycznej, na przykład rip audio z Blu-ray, odtwarza się teraz z kanałami wysokości, tak jak film."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma faixa TrueHD Atmos ou DTS:X na sua biblioteca de música, como um rip de áudio de Blu-ray, agora toca com seus canais de altura, assim como um filme."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma faixa TrueHD Atmos ou DTS:X na tua biblioteca de música, como um rip de áudio de Blu-ray, é agora reproduzida com os seus canais de altura, tal como um filme."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pistă TrueHD Atmos sau DTS:X din biblioteca ta de muzică, de exemplu un rip audio de pe Blu-ray, se redă acum cu canalele de înălțime, la fel ca un film."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дорожка TrueHD Atmos или DTS:X в вашей музыкальной медиатеке, например аудиорип с Blu-ray, теперь воспроизводится с высотными каналами, как фильм."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopa TrueHD Atmos alebo DTS:X vo vašej hudobnej knižnici, napríklad zvukový rip z Blu-ray, sa teraz prehráva s výškovými kanálmi, rovnako ako film."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett TrueHD Atmos- eller DTS:X-spår i ditt musikbibliotek, till exempel en ljudrip från Blu-ray, spelas nu upp med sina höjdkanaler, precis som en film."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Müzik arşivinizdeki bir TrueHD Atmos veya DTS:X parçası, örneğin bir Blu-ray ses kopyası, artık bir film gibi yükseklik kanallarıyla çalınıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доріжка TrueHD Atmos або DTS:X у вашій музичній бібліотеці, наприклад аудіорип із Blu-ray, тепер відтворюється з висотними каналами, як фільм."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐库中的 TrueHD Atmos 或 DTS:X 音轨（例如 Blu-ray 音频提取文件）现在会像电影一样带着高度声道播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音樂庫中的 TrueHD Atmos 或 DTS:X 音軌（例如 Blu-ray 音訊擷取檔）現在會像電影一樣帶著高度聲道播放。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.musicAtmos.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hudba v Atmos si zachová výškové kanály"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-musik beholder højdekanalerne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-Musik behält ihre Höhenkanäle"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η μουσική Atmos κρατά τα κανάλια ύψους"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos music keeps its heights"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La música Atmos conserva sus canales de altura"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-musiikki säilyttää korkeuskanavat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La musique Atmos garde ses canaux de hauteur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos glazba zadržava visinske kanale"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Atmos zene megtartja a magassági csatornákat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La musica Atmos mantiene i canali di altezza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos音楽もハイトチャンネルを維持"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos 음악도 높이 채널 유지"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-musikk beholder høydekanalene"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-muziek behoudt haar hoogtekanalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muzyka w Atmos zachowuje kanały wysokości"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música em Atmos mantém os canais de altura"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música em Atmos mantém os canais de altura"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muzica Atmos își păstrează canalele de înălțime"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Музыка в Atmos сохраняет высотные каналы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hudba v Atmos si zachová výškové kanály"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos-musik behåller höjdkanalerna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos müzik yükseklik kanallarını korur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Музика в Atmos зберігає висотні канали"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos 音乐保留高度声道"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmos 音樂保留高度聲道"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.narrowActions.body" : {
       "extractionState" : "manual",
       "localizations" : {

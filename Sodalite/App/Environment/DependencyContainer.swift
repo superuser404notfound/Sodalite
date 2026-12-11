@@ -386,6 +386,10 @@ final class DependencyContainer {
         musicPlaybackCoordinator.normalizationModeProvider = { [weak capturedSettings] in
             capturedSettings?.current.playback.musicNormalization ?? .off
         }
+        musicPlaybackCoordinator.audioDeliveryProvider = { [weak capturedSettings] in
+            guard let playback = capturedSettings?.current.playback else { return (.off, .surroundCompat) }
+            return (playback.objectAudioRendering, playback.audioBridgeMode)
+        }
         musicPlaybackCoordinator.skipSecondsProvider = { [weak capturedSettings] direction in
             capturedSettings?.current.playback.skipSeconds(direction: direction) ?? 10
         }
