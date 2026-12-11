@@ -118,6 +118,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .improve,
+                    "changelog.1_2_0.titleAudio.title",
+                    "changelog.1_2_0.titleAudio.body",
+                    icon: "moon"
+                ),
+                ChangelogHighlight(
+                    .improve,
                     "changelog.1_2_0.cardTilt.title",
                     "changelog.1_2_0.cardTilt.body",
                     icon: "rotate.3d"

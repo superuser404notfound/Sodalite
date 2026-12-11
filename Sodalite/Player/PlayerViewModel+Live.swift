@@ -464,7 +464,7 @@ extension PlayerViewModel {
             preferredAudioLanguages: effectivePreferredAudioLanguage().map { [$0] } ?? [],
             teletextPage: preferences.liveTeletextPage.page,
             audioDelaySeconds: preferences.audioDelaySeconds,
-            audioShaping: preferences.audioShaping(),
+            audioShaping: effectiveAudioShaping(),
             deinterlaceDecomb: preferences.deinterlaceDecomb,
             sharedOutputRole: sharedOutputRole,
             hostRetriesExhaustedLiveReplay: true

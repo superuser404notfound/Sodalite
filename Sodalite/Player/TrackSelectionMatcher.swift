@@ -31,6 +31,16 @@ struct TrackMemoryEntry: Codable, Equatable, Sendable {
     /// Seconds added to the global subtitle delay for this one file, nil when none is set. Only
     /// ever written under `TrackSelectionMemory.itemKey`, never under a series key.
     var subtitleOffset: Double? = nil
+    /// This title's dialogue boost and night mode, as raw values, nil while it follows the device
+    /// setting. Written under the series key like the audio pick, so a whole show shares them.
+    /// A cleared one is `TrackSelectionMemory.followsDevice`, not nil, for the same reason as the
+    /// offset: the cloud merge fills nil from the older entry. Strings, not the enums, so a value a
+    /// newer build adds reads as no override instead of failing the whole memory's decode.
+    var dialogueBoost: String? = nil
+    var nightMode: String? = nil
+
+    var dialogueBoostOverride: DialogueBoost? { dialogueBoost.flatMap(DialogueBoost.init(rawValue:)) }
+    var nightModeOverride: NightMode? { nightMode.flatMap(NightMode.init(rawValue:)) }
 }
 
 struct TrackSelectionPlan: Equatable {

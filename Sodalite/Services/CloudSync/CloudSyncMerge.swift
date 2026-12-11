@@ -145,7 +145,8 @@ enum CloudSyncMerge {
     /// does not propagate: an evicted entry coming back from the cloud is less harmful
     /// than a lost selection. The cap is re-applied so both devices converge on one set.
     /// Field-wise on the subtitle offset: a 1.0 device rewrites a movie's entry without the field, and
-    /// the newer entry must not erase an offset set on a newer build (audit SYNC-205).
+    /// the newer entry must not erase an offset set on a newer build (audit SYNC-205). The per-title
+    /// dialogue boost and night mode merge the same way.
     static func unionTrackMemory(local: TrackMemoryPayload, cloud: TrackMemoryPayload) -> TrackMemoryPayload {
         var byKey = local.entries
         for (key, entry) in cloud.entries {
@@ -153,6 +154,8 @@ enum CloudSyncMerge {
             var winner = existing.updatedAt >= entry.updatedAt ? existing : entry
             let loser = existing.updatedAt >= entry.updatedAt ? entry : existing
             if winner.subtitleOffset == nil { winner.subtitleOffset = loser.subtitleOffset }
+            if winner.dialogueBoost == nil { winner.dialogueBoost = loser.dialogueBoost }
+            if winner.nightMode == nil { winner.nightMode = loser.nightMode }
             byKey[key] = winner
         }
         return TrackMemoryPayload(

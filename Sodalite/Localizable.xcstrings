@@ -86767,6 +86767,328 @@
         }
       }
     },
+    "changelog.1_2_0.titleAudio.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvýraznění dialogů a noční režim v nabídce zvuku přehrávače teď platí jen pro film nebo seriál, který právě běží. Vše ostatní si ponechá to, co je nastaveno v Nastavení → Přehrávání."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialogforstærkning og nattilstand i afspillerens lydmenu gælder nu kun for den film eller serie, der kører. Alt andet beholder det, der er valgt under Indstillinger → Afspilning."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialog-Anhebung und Nachtmodus im Tonmenü des Players gelten jetzt nur für den Film oder die Serie, die gerade läuft. Alles andere behält, was in Einstellungen → Wiedergabe eingestellt ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ενίσχυση διαλόγων και η νυχτερινή λειτουργία στο μενού ήχου της αναπαραγωγής ισχύουν πλέον μόνο για την ταινία ή τη σειρά που παίζει. Όλα τα άλλα κρατούν ό,τι έχει οριστεί στις Ρυθμίσεις → Αναπαραγωγή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialogue Boost and Night Mode in the player's audio menu now change only the film or show that is playing. Everything else keeps what is set in Settings → Playback."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El realce de diálogos y el modo nocturno del menú de audio del reproductor ahora solo cambian la película o serie que se está viendo. Todo lo demás conserva lo que indica Ajustes → Reproducción."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soittimen äänivalikon dialogin korostus ja yötila koskevat nyt vain toistettavaa elokuvaa tai sarjaa. Kaikki muu noudattaa kohdan Asetukset → Toisto valintoja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le renforcement des dialogues et le mode nuit du menu audio du lecteur ne changent désormais que le film ou la série en cours. Tout le reste garde ce qui est défini dans Réglages → Lecture."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojačanje dijaloga i noćni način u izborniku zvuka playera sada mijenjaju samo film ili seriju koja se upravo reproducira. Sve ostalo zadržava ono što je postavljeno u Postavkama → Reprodukcija."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lejátszó hangmenüjében a párbeszéd kiemelése és az éjszakai mód mostantól csak az éppen futó filmre vagy sorozatra vonatkozik. Minden más azt használja, ami a Beállítások → Lejátszás menüben van megadva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esalta dialoghi e Modalità notte nel menu audio del player ora valgono solo per il film o la serie in riproduzione. Tutto il resto mantiene ciò che è impostato in Impostazioni → Riproduzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレーヤーのオーディオメニューのダイアログ強調とナイトモードは、再生中の映画や番組だけに適用されるようになりました。それ以外は、設定 → 再生 の内容のままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이어 오디오 메뉴의 대화 강조와 야간 모드는 이제 재생 중인 영화나 시리즈에만 적용됩니다. 나머지는 설정 → 재생의 값을 그대로 따릅니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialogforsterkning og nattmodus i avspillerens lydmeny gjelder nå bare filmen eller serien som spilles. Alt annet beholder det som er valgt under Innstillinger → Avspilling."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialoogversterking en nachtmodus in het audiomenu van de speler gelden nu alleen voor de film of serie die speelt. Al het andere houdt wat in Instellingen → Afspelen staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wzmocnienie dialogów i tryb nocny w menu dźwięku odtwarzacza dotyczą teraz tylko odtwarzanego filmu lub serialu. Wszystko inne zachowuje to, co ustawiono w Ustawieniach → Odtwarzanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O realce de diálogos e o modo noturno no menu de áudio do player agora mudam só o filme ou a série em reprodução. Todo o resto mantém o que está em Ajustes → Reprodução."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O realce de diálogos e o modo noturno no menu de áudio do leitor passam a mudar só o filme ou a série em reprodução. Tudo o resto mantém o que está em Definições → Reprodução."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accentuarea dialogului și modul nocturn din meniul audio al playerului se aplică acum doar filmului sau serialului care rulează. Restul păstrează ce este setat în Setări → Redare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усиление диалогов и ночной режим в меню звука плеера теперь меняются только для фильма или сериала, который сейчас идёт. Всё остальное сохраняет то, что задано в Настройках → Воспроизведение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvýraznenie dialógov a nočný režim v ponuke zvuku prehrávača teraz platia len pre film alebo seriál, ktorý práve beží. Všetko ostatné si ponechá to, čo je nastavené v Nastaveniach → Prehrávanie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialogförstärkning och nattläge i spelarens ljudmeny gäller nu bara filmen eller serien som spelas. Allt annat behåller det som är valt under Inställningar → Uppspelning."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oynatıcının ses menüsündeki diyalog güçlendirme ve gece modu artık yalnızca oynayan film ya da diziyi değiştiriyor. Diğer her şey Ayarlar → Oynatma'daki değeri korur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилення діалогів і нічний режим у меню звуку плеєра тепер змінюються лише для фільму чи серіалу, що зараз грає. Усе інше зберігає те, що задано в Параметрах → Відтворення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器音频菜单中的对白增强和夜间模式现在只作用于正在播放的电影或剧集。其他内容仍使用 设置 → 播放 中的设定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器音訊選單中的對白增強和夜間模式現在只作用於正在播放的電影或影集。其他內容仍使用 設定 → 播放 中的設定。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.titleAudio.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noční režim pro každý titul zvlášť"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nattilstand pr. titel"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtmodus pro Titel"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νυχτερινή λειτουργία ανά τίτλο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night Mode per Title"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo nocturno por título"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yötila nimikekohtaisesti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode nuit par titre"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noćni način po naslovu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éjszakai mód címenként"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità notte per titolo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作品ごとのナイトモード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작품별 야간 모드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nattmodus per tittel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtmodus per titel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb nocny dla każdego tytułu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo noturno por título"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo noturno por título"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mod nocturn pentru fiecare titlu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночной режим для отдельного видео"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nočný režim pre každý titul zvlášť"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nattläge per titel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçerik başına gece modu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічний режим для окремого відео"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按作品设置夜间模式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按作品設定夜間模式"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.topShelfOverPage.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -169474,6 +169796,167 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "夜間模式：%@"
+          }
+        }
+      }
+    },
+    "player.audio.perTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tento titul"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "denne titel"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dieser Titel"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "αυτός ο τίτλος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this title"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este título"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tämä nimike"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ce titre"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ovaj naslov"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ez a cím"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questo titolo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この作品"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 작품"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "denne tittelen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deze titel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ten tytuł"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este título"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este título"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acest titlu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "это видео"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tento titul"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "denna titel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu içerik"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "це відео"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅此作品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅此作品"
           }
         }
       }

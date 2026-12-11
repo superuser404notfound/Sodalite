@@ -3,7 +3,8 @@ import AetherEngine
 
 /// One row of the in-player audio menu: a track, one of the three shaping settings
 /// (AetherEngine#923) or the audio delay (AetherEngine#464), the settings stepped with left/right
-/// like the subtitle timing row.
+/// like the subtitle timing row. Dialogue boost and night mode change for this title only, speakers
+/// and delay for the device.
 enum AudioMenuRow: Equatable {
     case track(id: Int)
     case speakers
@@ -35,11 +36,12 @@ extension PlayerViewModel {
         case .speakers:
             return Self.speakersLabel(preferences.speakerLayout)
         case .dialogue:
-            return Self.dialogueLabel(preferences.dialogueBoost)
+            return Self.dialogueLabel(effectiveDialogueBoost, perTitle: titleAudioEntry?.dialogueBoostOverride != nil)
         case .nightMode:
-            let active = preferences.nightMode == .scheduled
-                ? preferences.device.audioShapingSettings.nightModeActive(at: Date()) : nil
-            return Self.nightModeLabel(preferences.nightMode, scheduledActive: active)
+            let settings = effectiveAudioShapingSettings
+            let active = settings.nightMode == .scheduled ? settings.nightModeActive(at: Date()) : nil
+            return Self.nightModeLabel(settings.nightMode, scheduledActive: active,
+                                       perTitle: titleAudioEntry?.nightModeOverride != nil)
         case .delay:
             return Self.delayLabel(preferences.audioDelayMilliseconds)
         }
@@ -49,10 +51,10 @@ extension PlayerViewModel {
     /// while a value is stepped.
     static var audioSettingLabelCandidates: [String] {
         SpeakerLayout.allCases.map(speakersLabel)
-            + DialogueBoost.allCases.map(dialogueLabel)
+            + DialogueBoost.allCases.map { dialogueLabel($0, perTitle: true) }
             + NightMode.allCases.flatMap { mode in
-                mode == .scheduled ? [true, false].map { nightModeLabel(mode, scheduledActive: $0) }
-                                   : [nightModeLabel(mode, scheduledActive: nil)]
+                mode == .scheduled ? [true, false].map { nightModeLabel(mode, scheduledActive: $0, perTitle: true) }
+                                   : [nightModeLabel(mode, scheduledActive: nil, perTitle: true)]
             }
             + [delayLabel(-AudioDelay.limit)]
     }
@@ -64,9 +66,13 @@ extension PlayerViewModel {
                localizedValue(value.titleKey))
     }
 
-    private static func dialogueLabel(_ value: DialogueBoost) -> String {
+    private static func dialogueLabel(_ value: DialogueBoost, perTitle: Bool) -> String {
         String(format: String(localized: "player.audio.dialogue.value", defaultValue: "Dialogue boost: %@"),
-               localizedValue(value.titleKey))
+               localizedValue(value.titleKey) + perTitleSuffix(perTitle))
+    }
+
+    private static func perTitleSuffix(_ perTitle: Bool) -> String {
+        perTitle ? " \u{00B7} " + String(localized: "player.audio.perTitle", defaultValue: "this title") : ""
     }
 
     static func delayLabel(_ milliseconds: Int) -> String {
@@ -74,11 +80,12 @@ extension PlayerViewModel {
                AudioDelay.label(milliseconds))
     }
 
-    private static func nightModeLabel(_ value: NightMode, scheduledActive: Bool?) -> String {
+    private static func nightModeLabel(_ value: NightMode, scheduledActive: Bool?, perTitle: Bool) -> String {
         var label = localizedValue(value.titleKey)
         if let scheduledActive {
             label += " (" + String(localized: scheduledActive ? "player.audio.nightMode.activeNow" : "player.audio.nightMode.inactiveNow") + ")"
         }
+        label += perTitleSuffix(perTitle)
         return String(format: String(localized: "player.audio.nightMode.value", defaultValue: "Night mode: %@"), label)
     }
 
@@ -107,8 +114,8 @@ extension PlayerViewModel {
         switch row {
         case .track: return
         case .speakers: preferences.speakerLayout = stepped(preferences.speakerLayout)
-        case .dialogue: preferences.dialogueBoost = stepped(preferences.dialogueBoost)
-        case .nightMode: preferences.nightMode = stepped(preferences.nightMode)
+        case .dialogue: setTitleDialogueBoost(stepped(effectiveDialogueBoost))
+        case .nightMode: setTitleNightMode(stepped(effectiveAudioShapingSettings.nightMode))
         case .delay:
             preferences.audioDelayMilliseconds = AudioDelay.stepped(preferences.audioDelayMilliseconds, by: steps)
             applyAudioDelay()
@@ -128,8 +135,8 @@ extension PlayerViewModel {
         switch row {
         case .track: return
         case .speakers: preferences.speakerLayout = next(preferences.speakerLayout)
-        case .dialogue: preferences.dialogueBoost = next(preferences.dialogueBoost)
-        case .nightMode: preferences.nightMode = next(preferences.nightMode)
+        case .dialogue: setTitleDialogueBoost(next(effectiveDialogueBoost))
+        case .nightMode: setTitleNightMode(next(effectiveAudioShapingSettings.nightMode))
         case .delay:
             preferences.audioDelayMilliseconds = 0
             applyAudioDelay()
@@ -143,10 +150,53 @@ extension PlayerViewModel {
     /// Deferred while the audio menu is open, see `isAudioMenuOpen`.
     func applyAudioShaping(at date: Date = Date()) {
         guard !isTearingDown, !isAudioMenuOpen else { return }
-        let next = preferences.audioShaping(at: date).clamped
+        let next = effectiveAudioShaping(at: date).clamped
         guard next != player.audioShaping else { return }
         LogTap.shared.note("[Audio] shaping \(next.summary) (was \(player.audioShaping.summary))")
         player.setAudioShaping(next)
+    }
+
+    // MARK: - Per title
+
+    /// Dialogue boost and night mode set in the player belong to the title, not the device: a film
+    /// that sounds wrong with night mode should not turn it off for everything else. Per series like
+    /// the audio pick, and not behind `rememberTrackSelections`, since the viewer set it on purpose.
+    /// Live has no title to keep it for, so there the rows still write the device setting.
+    var audioShapingKey: String? {
+        guard trackMemory != nil, !isLiveSession else { return nil }
+        return TrackSelectionMemory.scopeKey(userID: userID, itemID: item.id, seriesID: item.seriesId)
+    }
+
+    var titleAudioEntry: TrackMemoryEntry? {
+        audioShapingKey.flatMap { trackMemory?.entry(for: $0) }
+    }
+
+    var effectiveDialogueBoost: DialogueBoost {
+        titleAudioEntry?.dialogueBoostOverride ?? preferences.dialogueBoost
+    }
+
+    /// The device's shaping with this title's dialogue boost and night mode laid over it.
+    var effectiveAudioShapingSettings: AudioShapingSettings {
+        var settings = preferences.device.audioShapingSettings
+        settings.dialogue = effectiveDialogueBoost
+        settings.nightMode = titleAudioEntry?.nightModeOverride ?? settings.nightMode
+        return settings
+    }
+
+    func effectiveAudioShaping(at date: Date = Date()) -> AudioShaping {
+        effectiveAudioShapingSettings.shaping(at: date)
+    }
+
+    /// Stepping back onto the device value drops the override, so a later change in Settings
+    /// reaches this title again.
+    func setTitleDialogueBoost(_ value: DialogueBoost) {
+        guard let key = audioShapingKey else { preferences.dialogueBoost = value; return }
+        trackMemory?.recordDialogueBoost(value == preferences.dialogueBoost ? nil : value, for: key)
+    }
+
+    func setTitleNightMode(_ value: NightMode) {
+        guard let key = audioShapingKey else { preferences.nightMode = value; return }
+        trackMemory?.recordNightMode(value == preferences.nightMode ? nil : value, for: key)
     }
 
     /// The device's audio delay, handed to the engine when it differs from the session's. On the

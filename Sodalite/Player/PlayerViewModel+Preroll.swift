@@ -146,7 +146,7 @@ extension PlayerViewModel {
             preferredAudioLanguages: effectivePreferredAudioLanguage().map { [$0] } ?? [],
             forwardBufferSegments: preferences.networkBufferDepth.forwardBufferSegments,
             audioDelaySeconds: preferences.audioDelaySeconds,
-            audioShaping: preferences.audioShaping()
+            audioShaping: effectiveAudioShaping()
         )
     }
 
