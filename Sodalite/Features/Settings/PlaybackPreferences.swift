@@ -234,9 +234,10 @@ final class PlaybackPreferences {
         }
     }
 
-    /// `original` keeps aspect ratio (letterbox), `fill` crops to cover; maps to AVLayerVideoGravity in the engine.
+    /// `original` keeps aspect ratio (letterbox), `fit` zooms past bars painted into the frame without
+    /// cropping (Sodalite#271), `fill` crops to cover. An older build reads `fit` as its default.
     enum PictureMode: String, CaseIterable, Sendable, Identifiable {
-        case original, fill
+        case original, fit, fill
         var id: String { rawValue }
         var titleKey: String { "settings.playback.picture.\(rawValue)" }
     }

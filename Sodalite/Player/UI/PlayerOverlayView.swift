@@ -966,6 +966,7 @@ private struct SubtitleLayer: View {
                 videoSize: viewModel.videoSize,
                 pixelAspect: viewModel.videoPixelAspect,
                 fillArea: viewModel.effectivePictureArea,
+                fillScaling: viewModel.activePictureChoice.scaling,
                 role: role
             )
         }

@@ -391,6 +391,7 @@ struct PlayerTouchControls: View {
     private var pictureIcon: String {
         switch viewModel.pictureMode {
         case .original: return "rectangle.ratio.16.to.9"
+        case .fit: return "arrow.left.and.right.square"
         case .fill: return "rectangle.expand.vertical"
         }
     }

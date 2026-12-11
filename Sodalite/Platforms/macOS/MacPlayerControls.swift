@@ -450,7 +450,8 @@ struct MacSubtitleLayer: View {
                 hasSecondaryTrack: viewModel.activeSecondarySubtitleIndex != nil,
                 videoSize: viewModel.videoSize,
                 pixelAspect: viewModel.videoPixelAspect,
-                fillArea: viewModel.effectivePictureArea
+                fillArea: viewModel.effectivePictureArea,
+                fillScaling: viewModel.activePictureChoice.scaling
             )
             .allowsHitTesting(false)
         }

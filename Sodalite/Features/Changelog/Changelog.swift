@@ -82,6 +82,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.pictureFit.title",
+                    "changelog.1_2_0.pictureFit.body",
+                    icon: "arrow.left.and.right.square"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.subtitleFallback.title",
                     "changelog.1_2_0.subtitleFallback.body",
                     icon: "captions.bubble"

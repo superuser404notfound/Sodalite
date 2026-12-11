@@ -3236,7 +3236,8 @@ final class PlayerViewModel {
         return (pool.first { $0.codec?.lowercased() == codec?.lowercased() } ?? pool.first)?.index
     }
 
-    /// The part of the picture Fill makes cover the screen (Sodalite#118), nil for Original and while
+    /// The part of the picture Fill makes cover the screen (Sodalite#118) or Fit fits into it
+    /// (Sodalite#271), nil for Original and while
     /// the picture is not on this screen (PiP window, external display, AirPlay).
     var effectivePictureArea: CGRect? {
         guard !pictureZoomSuppressed else { return nil }
@@ -3253,7 +3254,7 @@ final class PlayerViewModel {
     func applyPictureMode(animated: Bool = false) {
         player.videoGravity = .resizeAspect
         let area = effectivePictureArea
-        player.setFillPictureArea(area, animated: animated)
+        player.setFillPictureArea(area, scaling: activePictureChoice.scaling, animated: animated)
         onPictureGeometryChanged?(area, animated)
     }
 
@@ -3275,7 +3276,11 @@ final class PlayerViewModel {
     }
 
     var activePictureChoice: PictureChoice {
-        pictureMode == .original ? .original : .fill(fillRatio)
+        switch pictureMode {
+        case .original: return .original
+        case .fit: return .fit
+        case .fill: return .fill(fillRatio)
+        }
     }
 
     func isPictureChoiceEnabled(_ choice: PictureChoice) -> Bool {
@@ -3287,6 +3292,10 @@ final class PlayerViewModel {
         switch choice {
         case .original:
             return String(localized: String.LocalizationValue(PlaybackPreferences.PictureMode.original.titleKey))
+        case .fit:
+            return choice.fitTitle(
+                fit: String(localized: String.LocalizationValue(PlaybackPreferences.PictureMode.fit.titleKey)),
+                detected: detectedPictureArea)
         case .fill:
             return choice.fillTitle(
                 fill: String(localized: String.LocalizationValue(PlaybackPreferences.PictureMode.fill.titleKey)),

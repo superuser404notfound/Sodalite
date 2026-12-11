@@ -1,4 +1,5 @@
 import Testing
+import AetherEngine
 import Foundation
 import CoreGraphics
 @testable import Sodalite
@@ -167,5 +168,28 @@ struct BitmapSubtitleCanvasTests {
                                                        in: tvBounds, fillArea: pillar)
         expectClose(frame.width, 0.3 * 1920 * (4.0 / 3.0), "width")
         #expect(frame.minX >= -0.5)
+    }
+
+    /// Sodalite#271: under Fit the painted bars leave the screen like under Fill, so libass keeps the
+    /// plain aspect fit (all of the frame on screen) instead of the full-frame fill.
+    @Test func theLibassCanvasUnderFitIsTheAspectFit() {
+        let band = CGRect(x: 0, y: 0.128, width: 1, height: 0.744)
+        let phone = CGSize(width: 2556, height: 1179)
+        let fit = SubtitleOverlayView.assCanvasRect(videoSize: hdCanvas, in: phone, fillArea: band, scaling: .fit)
+        let original = SubtitleOverlayView.assCanvasRect(videoSize: hdCanvas, in: phone, fillArea: nil)
+        #expect(fit == original)
+        #expect(fit.maxY <= phone.height + 0.5 && fit.minY >= -0.5)
+    }
+
+    /// Under Fit a 2.39 band painted into 16:9 runs edge to edge on a phone, and a cue placed at the
+    /// band's left edge lands at the screen's left edge, not past it.
+    @Test func aCueUnderFitFollowsTheZoomedBand() {
+        let band = CGRect(x: 0, y: 0.128, width: 1, height: 0.744)
+        let phone = CGSize(width: 2556, height: 1179)
+        let line = CGRect(x: 0, y: 0.80, width: 0.5, height: 0.05)
+        let frame = SubtitleOverlayView.bitmapCueFrame(position: line, canvas: hdCanvas, videoSize: hdCanvas,
+                                                       in: phone, fillArea: band, fillScaling: .fit)
+        expectClose(frame.minX, 0, "left edge")
+        expectClose(frame.width, phone.width / 2, "half the screen")
     }
 }
