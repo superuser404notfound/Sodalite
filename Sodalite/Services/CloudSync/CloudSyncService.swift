@@ -174,11 +174,11 @@ final class CloudSyncService: CloudSyncServiceProtocol {
     /// target: an unsigned local build aborts inside `CKContainer.__allocating_init` before a
     /// window appears.
     ///
-    /// macOS only, because asking is macOS only: `SecTaskCreateFromSelf` is not public API on iOS
-    /// or tvOS, and the alternative there is reading a provisioning profile that a simulator build
-    /// does not have. It is also where the question arises, since a Mac app can be signed locally
-    /// with no entitlements at all, while an iOS or tvOS build that reaches a device or a simulator
-    /// was signed with them.
+    /// On macOS the running task is asked, since a Mac app can be signed locally with no
+    /// entitlements at all. `SecTaskCreateFromSelf` is not public API on iOS or tvOS, so there the
+    /// embedded provisioning profile is read instead (`CloudKitEntitlement`): a device build signed
+    /// by a free Personal Team has a profile without iCloud and trapped here on launch (#274). A
+    /// build with no profile (simulator, App Store) counts as entitled, as before.
     private static let isEntitledForCloudKit: Bool = {
         #if os(macOS)
         guard let task = SecTaskCreateFromSelf(nil),
@@ -188,7 +188,9 @@ final class CloudSyncService: CloudSyncServiceProtocol {
         else { return false }
         return containers.contains(containerID)
         #else
-        return true
+        return CloudKitEntitlement.isGranted(
+            containerID: containerID, embeddedProfile: CloudKitEntitlement.embeddedProfile()
+        )
         #endif
     }()
 
