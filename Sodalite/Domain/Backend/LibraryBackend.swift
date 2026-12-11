@@ -25,6 +25,11 @@ protocol LibraryBackend: Sendable {
     /// The libraries the user took off the server's own Home Latest rows. Nil for a server
     /// without such a setting; Home then lays its rows out by its own rule.
     func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>?
+    /// The episode of the series the viewer played last, started or finished, by the server's own
+    /// play date. Nil when nothing of it was played, or when the server's Next Up already counts an
+    /// episode in progress (Silo's `play_content_id`, Plex's On Deck), so the series page needs no
+    /// second opinion there.
+    func lastPlayedEpisode(userID: String, seriesID: String) async throws -> MediaItem?
 }
 
 extension LibraryBackend {
@@ -43,6 +48,8 @@ extension LibraryBackend {
     func latestExcludedLibraryIDs(userID: String) async throws -> Set<String>? { nil }
 
     func serverSectionItems(id: String, limit: Int) async throws -> Page<MediaItem> { Page(items: [], total: 0) }
+
+    func lastPlayedEpisode(userID: String, seriesID: String) async throws -> MediaItem? { nil }
 
     /// Test doubles that never open a filter menu list nothing, so the menu shows its fixed groups.
     func getFilterFacets(userID: String, query: MediaQuery) async throws -> ServerFacets { ServerFacets() }

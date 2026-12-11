@@ -54,6 +54,10 @@ final class ActiveLibraryBackend: LibraryBackend {
         try await resolve().getFilterFacets(userID: userID, query: query)
     }
 
+    func lastPlayedEpisode(userID: String, seriesID: String) async throws -> MediaItem? {
+        try await resolve().lastPlayedEpisode(userID: userID, seriesID: seriesID)
+    }
+
     var pagesByOffset: Bool { resolve().pagesByOffset }
 }
 

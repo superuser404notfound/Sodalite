@@ -495,15 +495,25 @@ final class DetailViewModel {
             return
         }
 
-        let nextUpTask: Task<Page<MediaItem>?, Never>? = libraryService.map { libService in
-            Task { try? await libService.getNextUp(userID: userID, seriesID: item.id, limit: 1) }
+        // Next Up and the episode played last, side by side; SeriesLanding picks between them.
+        let landingTask: Task<MediaItem?, Never>? = libraryService.map { libService in
+            let seriesID = item.id
+            let userID = userID
+            return Task { @MainActor [weak self] in
+                async let nextUp = try? await libService.getNextUp(userID: userID, seriesID: seriesID, limit: 1)
+                async let lastPlayed = try? await libService.lastPlayedEpisode(userID: userID, seriesID: seriesID)
+                let (next, last) = await (nextUp?.items.first, lastPlayed ?? nil)
+                guard let self else { return next }
+                return await self.landingEpisode(nextUp: next, lastPlayed: last, seasonsTask: seasonsTask)
+            }
         }
 
-        // On next-up resolve: publish nextUpEpisode + fire loadEpisodes for its season parallel to the still-pending getSeasons, else the three round-trips serialise into the critical path.
-        let earlyEpisodesTask: Task<Void, Never>? = nextUpTask.map { task in
+        // On landing resolve: publish nextUpEpisode + fire loadEpisodes for its season parallel to the still-pending getSeasons, else the round-trips serialise into the critical path.
+        let earlyEpisodesTask: Task<Void, Never>? = landingTask.map { task in
             Task { @MainActor [weak self] in
                 guard let self,
-                      let nextEp = await task.value?.items.first else { return }
+                      let nextEp = await task.value else { return }
+                LogTap.shared.note("[EpisodeRow] landing \(nextEp.id)")
                 self.nextUpEpisode = nextEp
                 // A season the viewer already picked while Next Up was out stays (audit DET-204).
                 // Play still targets Next Up either way, so its id and PlaybackInfo are set regardless.
@@ -580,7 +590,10 @@ final class DetailViewModel {
         switch item.kind {
         case .series:
             // Series Play resumes the next-up/current EPISODE, so position lives on the episode's user state. Refresh next-up + the on-screen season + drop the episode detail cache so an open panel re-enriches fresh.
-            let nextUp = try? await libraryService?.getNextUp(userID: userID, seriesID: item.id, limit: 1)
+            async let nextUpPage = try? await libraryService?.getNextUp(userID: userID, seriesID: item.id, limit: 1)
+            async let lastPlayedEpisode = try? await libraryService?.lastPlayedEpisode(userID: userID, seriesID: item.id)
+            let (nextUpItem, lastPlayed) = await (nextUpPage?.items.first, lastPlayedEpisode ?? nil)
+            let landing = await landingEpisode(nextUp: nextUpItem, lastPlayed: lastPlayed, seasonsTask: nil)
             let seasonEpisodes: (seasonID: String, items: [MediaItem])?
             if let seasonID = selectedSeasonID, !isAnnouncedSeasonSelected,
                let response = try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID) {
@@ -590,7 +603,7 @@ final class DetailViewModel {
             }
             await MainActor.run {
                 episodeDetailCache.removeAll()
-                if let next = nextUp?.items.first {
+                if let next = landing {
                     nextUpEpisode = next
                     currentEpisodeID = next.id
                 }
@@ -649,6 +662,24 @@ final class DetailViewModel {
             playedOverrides[detail.id] = nil
         }
         if !isWritingRating { rating = detail.userState?.rating }
+    }
+
+    /// Where the page lands (`SeriesLanding`). The successor of a finished episode can sit in the next
+    /// season, which needs the season list; on the first load that is still in flight, so it is
+    /// awaited only then.
+    @MainActor
+    private func landingEpisode(
+        nextUp: MediaItem?, lastPlayed: MediaItem?,
+        seasonsTask: Task<Page<MediaItem>?, Never>?
+    ) async -> MediaItem? {
+        await SeriesLanding.target(nextUp: nextUp, lastPlayed: lastPlayed) { finished in
+            if self.seasons.isEmpty, let response = await seasonsTask?.value {
+                self.seasons = response.items
+            }
+            // An announced episode the TVDB plugin lists has no file to play.
+            guard let next = await self.successor(of: finished), !next.isVirtual else { return nil }
+            return next
+        }
     }
 
     /// The episode after `episode` in disc order, crossing into the next season (Sodalite#230). Reads

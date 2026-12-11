@@ -144,7 +144,7 @@ struct SeriesDetailView: View {
     @State private var pendingSeasonOverviewFocus = false
     /// Which card the episode row aims at, so a return from above lands there instead of scrolling the row back to the start. Fed by the way OUT of the row and by the player's in-session item switches; see EpisodeRowAim for why it is never fed on the way in.
     @State private var episodeAim = EpisodeRowAim()
-    /// The episode the player session is on while it sits in front of the page. The row scrolls to it behind the modal, so the card the return restore aims at is already rendered when the player closes.
+    /// The episode the player session is on while it sits in front of the page. The row scrolls to it once the page's handlers run again, which is when the player closes.
     @State private var episodeRowFollowID: String?
     /// Which cast card holds focus, for the row's entry aim (Sodalite#146 round 2). Same rule as the
     /// movie page: the first entry lands on the first card, after that the row remembers.
@@ -198,6 +198,13 @@ struct SeriesDetailView: View {
         episodeAdvance = nil
         returnFocusEpisodeID = nil
         playItem = viewModel?.resolvedForPlayback(episode) ?? episode
+        // A page in episode state still names the episode an earlier session left it on. A card
+        // starts another one, and the page follows it as it follows the player's own switches, or
+        // Play, the ring and the move on after a finish keep naming the old one (measured on the
+        // Apple TV on 2026-12-11, with the ring on S2E2, focus on S2E3 and no advance after S2E3).
+        if !fromPlayButton, let shown = selectedEpisode, shown.id != episode.id {
+            selectedEpisode = episode
+        }
         playFromBeginning = fromBeginning
         playOriginatedFromPlayButton = fromPlayButton
         showPlayer = true
@@ -437,10 +444,10 @@ struct SeriesDetailView: View {
             // ago. Move it along with the session, else every entry into the row (the return from
             // the player included) aims at the episode that was started rather than the one watched.
             episodeAim.sessionMoved(to: episode.id)
-            // Moving the aim is not enough on its own: the row stays parked on the card the session
-            // was started from, the new card sits off-row and unrendered, and the restore's scroll is
-            // still in flight when its focus write lands, so a binge of more than a few episodes came
-            // back on the start card. Scroll the row along now, while nobody is looking at it.
+            // Meant to scroll the row along while nobody looks at it, but the page's onChange handlers
+            // do not run under the player: on the Apple TV this scroll, the ring and the new Next Up
+            // all landed in the same pass as the return (measured 2026-12-11). The return's own
+            // scroll-then-focus is what lands on the card; this only repeats it.
             episodeRowFollowID = episode.id
             // Rolled into the next season: its episode row has to be loaded or the focus restore on
             // dismiss has no card to land on.
@@ -1459,9 +1466,17 @@ struct SeriesDetailView: View {
 
     /// The episode the page shows, when this stop finished it. A stop on any other item, or one short
     /// of the watched threshold, leaves the page where it is.
+    /// The stopped episode when the stop finished it: the one the page shows, or in series state the
+    /// card of the row.
     private func finishedSelectedEpisode(itemID: String?, position: Duration?) -> MediaItem? {
-        guard let itemID, let position, let episode = selectedEpisode,
-              episode.id == itemID, episode.isFinished(byStopAt: position) else { return nil }
+        guard let itemID, let position else { return nil }
+        let episode: MediaItem?
+        if let selectedEpisode {
+            episode = selectedEpisode.id == itemID ? selectedEpisode : nil
+        } else {
+            episode = viewModel?.episodes.first { $0.id == itemID }
+        }
+        guard let episode, episode.isFinished(byStopAt: position) else { return nil }
         return episode
     }
 
@@ -1470,10 +1485,14 @@ struct SeriesDetailView: View {
     /// disc order; after the last one there is none and Play Again stays.
     private func advancePastFinishedEpisode(_ finished: MediaItem?) async -> MediaItem? {
         guard let finished, let vm = viewModel,
-              let next = await vm.successor(of: finished),
-              // The player may have moved the page on its own while the lookup ran.
-              selectedEpisode?.id == finished.id else { return nil }
-        withAnimation(.easeInOut(duration: 0.3)) { selectedEpisode = next }
+              let next = await vm.successor(of: finished) else { return nil }
+        // Episode state moves the page along. The player may have moved it on its own while the
+        // lookup ran, and then the page already shows what it should. Series state keeps its hero;
+        // its Play follows the landing rule, which lands on the same successor.
+        if let shown = selectedEpisode {
+            guard shown.id == finished.id else { return nil }
+            withAnimation(.easeInOut(duration: 0.3)) { selectedEpisode = next }
+        }
         episodeAim.sessionMoved(to: next.id)
         episodeAdvance = (from: finished.id, to: next.id)
         LogTap.shared.note("[EpisodeRow] advance from=\(finished.id) to=\(next.id) playTarget=\(playTarget(vm: vm)?.id ?? "nil")")
@@ -2220,7 +2239,9 @@ struct SeriesDetailView: View {
     /// While a player session is up, the episode it is on wins over next-up: a session that rolled into
     /// the next season rebuilds or re-seats this row, and next-up still names the episode it was loaded with.
     private func scrollToCurrentEpisode(proxy: ScrollViewProxy, vm: DetailViewModel) {
-        guard let currentID = episodeRowFollowID ?? vm.currentEpisodeID,
+        // A return from the player aims focus at its own card in the same pass; scrolling to anything
+        // else would pull the row away from the card the focus write lands on.
+        guard let currentID = pendingEpisodeFocus ?? episodeRowFollowID ?? vm.currentEpisodeID,
               vm.episodes.contains(where: { $0.id == currentID }) else { return }
         deferOnMain(by: 0.1) {
             withAnimation(.easeInOut(duration: 0.3)) {

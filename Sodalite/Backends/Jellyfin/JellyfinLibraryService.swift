@@ -44,6 +44,27 @@ final class JellyfinLibraryService: LibraryBackend {
         return result.response.neutral
     }
 
+    /// Jellyfin's Next Up for one series only looks past the highest PLAYED episode. An episode
+    /// started further on, or a rewatch of a show already seen to the end, does not move it
+    /// (measured on 12.2, E2 played and E4 in progress answers E3, a fresh start at E4 answers E1).
+    /// The play date sees both, since a progress report writes it as well.
+    func lastPlayedEpisode(userID: String, seriesID: String) async throws -> MediaItem? {
+        let page = try await getItems(userID: userID, query: Self.lastPlayedQuery(seriesID: seriesID))
+        return page.items.first { $0.userState?.lastPlayed != nil }
+    }
+
+    /// Never played episodes carry no date and sort last, so the first answer is the newest one.
+    static func lastPlayedQuery(seriesID: String) -> MediaQuery {
+        MediaQuery(
+            parent: seriesID,
+            kinds: [.episode],
+            sort: [.datePlayed],
+            direction: .descending,
+            page: .first(1),
+            fields: .row
+        )
+    }
+
     func getResumeItems(userID: String, mediaType: String, limit: Int) async throws -> Page<MediaItem> {
         let response = try await client.request(
             endpoint: JellyfinEndpoint.resumeItems(userID: userID, mediaType: mediaType, limit: limit),

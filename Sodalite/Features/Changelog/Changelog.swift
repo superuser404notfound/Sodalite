@@ -196,6 +196,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .fix,
+                    "changelog.1_2_0.episodeLanding.title",
+                    "changelog.1_2_0.episodeLanding.body",
+                    icon: "list.number"
+                ),
+                ChangelogHighlight(
+                    .fix,
                     "changelog.1_2_0.resumeGate.title",
                     "changelog.1_2_0.resumeGate.body",
                     icon: "arrow.down.circle"

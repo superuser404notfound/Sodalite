@@ -79039,6 +79039,328 @@
         }
       }
     },
+    "changelog.1_2_0.episodeLanding.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriál, který jste začali uprostřed nebo sledujete znovu, se otevře u dílu, kde jste skončili, a ne u prvního. Po několika dílech za sebou se tlačítko Přehrát i řada dílů posunou s vámi."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En serie, du startede midt i eller ser igen, åbner ved det afsnit, du var nået til, i stedet for det første. Efter flere afsnit i træk følger Afspil og afsnitsrækken med."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Serie, die du mittendrin angefangen hast oder noch einmal schaust, öffnet bei der Folge, an der du warst, statt bei der ersten. Nach mehreren Folgen am Stück ziehen Abspielen und die Folgenliste mit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια σειρά που ξεκίνησες από τη μέση ή βλέπεις ξανά ανοίγει στο επεισόδιο όπου είχες μείνει, όχι στο πρώτο. Μετά από πολλά επεισόδια στη σειρά, η Αναπαραγωγή και η σειρά επεισοδίων σε ακολουθούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A show you started midway, or are watching again, opens on the episode you were on instead of the first one. After several episodes in a row, Play and the episode row follow along."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una serie que empezaste a mitad o estás volviendo a ver se abre en el episodio en el que estabas, no en el primero. Tras varios episodios seguidos, Reproducir y la fila de episodios te siguen."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarja, jonka aloitit kesken tai katsot uudelleen, avautuu jaksoon, jossa olit, eikä ensimmäiseen. Kun katsot useita jaksoja peräkkäin, Toista-painike ja jaksorivi seuraavat mukana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une série commencée en cours de route, ou que vous regardez à nouveau, s’ouvre sur l’épisode où vous en étiez plutôt que sur le premier. Après plusieurs épisodes d’affilée, Lire et la rangée d’épisodes suivent."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serija koju ste započeli usred ili je gledate ponovno otvara se na epizodi na kojoj ste stali, a ne na prvoj. Nakon nekoliko epizoda zaredom, Reproduciraj i niz epizoda prate vas."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy sorozat, amelyet a közepén kezdtél el vagy újranézel, ott nyílik meg, ahol tartottál, nem az első résznél. Több egymás utáni rész után a Lejátszás és a részek sora is követ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una serie iniziata a metà, o che stai riguardando, si apre sull’episodio a cui eri arrivato invece che sul primo. Dopo più episodi di fila, Riproduci e la fila degli episodi ti seguono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "途中から見始めたシリーズや見直し中のシリーズは、最初のエピソードではなく、見ていたエピソードで開きます。続けて何話か観たあとも、再生ボタンとエピソード一覧がついてきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중간부터 보기 시작했거나 다시 보는 시리즈는 첫 에피소드가 아니라 보던 에피소드에서 열립니다. 여러 에피소드를 연달아 본 뒤에도 재생 버튼과 에피소드 줄이 함께 따라옵니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En serie du startet midt i eller ser på nytt, åpner på episoden du var på i stedet for den første. Etter flere episoder på rad følger Spill av og episoderaden med."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een serie die je halverwege begon of opnieuw kijkt, opent bij de aflevering waar je was in plaats van bij de eerste. Na meerdere afleveringen achter elkaar lopen Afspelen en de afleveringenrij mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serial zaczęty od środka lub oglądany ponownie otwiera się na odcinku, na którym skończyłeś, a nie na pierwszym. Po kilku odcinkach z rzędu przycisk Odtwórz i rząd odcinków podążają za tobą."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma série que você começou pelo meio ou está assistindo de novo abre no episódio em que você parou, e não no primeiro. Depois de vários episódios seguidos, Reproduzir e a fileira de episódios acompanham você."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma série que começaste a meio ou estás a rever abre no episódio em que estavas, e não no primeiro. Depois de vários episódios seguidos, Reproduzir e a fila de episódios acompanham-te."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un serial început de la mijloc sau pe care îl revezi se deschide la episodul la care ai rămas, nu la primul. După mai multe episoade la rând, Redă și rândul de episoade te urmează."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сериал, который вы начали с середины или пересматриваете, открывается на серии, где вы остановились, а не на первой. После нескольких серий подряд кнопка «Воспроизвести» и ряд серий следуют за вами."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriál, ktorý ste začali v polovici alebo pozeráte znova, sa otvorí pri diele, kde ste skončili, a nie pri prvom. Po niekoľkých dieloch za sebou sa tlačidlo Prehrať aj rad dielov posunú s vami."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En serie du började mitt i eller ser om öppnas på avsnittet du var på i stället för det första. Efter flera avsnitt i rad följer Spela upp och avsnittsraden med."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortasından başladığın ya da yeniden izlediğin bir dizi, ilk bölüm yerine kaldığın bölümde açılır. Arka arkaya birkaç bölümden sonra Oynat ve bölüm sırası da seninle birlikte ilerler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серіал, який ви почали з середини або переглядаєте знову, відкривається на серії, де ви зупинилися, а не на першій. Після кількох серій поспіль кнопка «Відтворити» й ряд серій рухаються разом із вами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从中间开始看或正在重看的剧集，会打开到你看到的那一集，而不是第一集。连续看完几集后，播放按钮和剧集列表也会跟着走。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從中間開始看或正在重看的影集，會開啟到你看到的那一集，而不是第一集。連續看完幾集後，播放按鈕和影集列表也會跟著走。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.episodeLanding.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriály se otevírají u naposledy sledovaného dílu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serier åbner ved det afsnit, du så sidst"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien öffnen bei der zuletzt gesehenen Folge"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι σειρές ανοίγουν στο επεισόδιο που είδες τελευταίο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows open on the episode you watched last"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las series se abren en el último episodio que viste"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarjat avautuvat viimeksi katsomaasi jaksoon"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les séries s’ouvrent sur le dernier épisode regardé"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serije se otvaraju na posljednjoj gledanoj epizodi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sorozatok az utoljára nézett résznél nyílnak meg"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serie si aprono sull’ultimo episodio guardato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シリーズは最後に観たエピソードから開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시리즈가 마지막으로 본 에피소드에서 열립니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serier åpner på episoden du så sist"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series openen bij de aflevering die je het laatst keek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriale otwierają się na ostatnio oglądanym odcinku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séries abrem no último episódio que você assistiu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As séries abrem no último episódio que viste"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serialele se deschid la ultimul episod vizionat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сериалы открываются на последней просмотренной серии"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriály sa otvárajú pri naposledy pozeranom diele"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serier öppnas på avsnittet du såg senast"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diziler en son izlediğin bölümde açılır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серіали відкриваються на останній переглянутій серії"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剧集会打开到你上次观看的那一集"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影集會開啟到你上次觀看的那一集"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.favoriteTabs.body" : {
       "extractionState" : "manual",
       "localizations" : {
