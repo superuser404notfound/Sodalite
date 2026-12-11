@@ -13,12 +13,12 @@ struct EnhancedUpscalingTests {
         return defaults
     }
 
-    /// On by default since 1.2, without animation; a switch turned off by hand stays off.
+    /// On by default since 1.2, animation included; a switch turned off by hand stays off.
     @Test func defaultsToOnAndPersistsAsADeviceValue() {
         let defaults = scratch("persist")
         let device = DevicePreferences(store: defaults)
         #expect(device.enhancedUpscaling)
-        #expect(!device.lineArtUpscaling)
+        #expect(device.lineArtUpscaling)
 
         let alice = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
         alice.enhancedUpscaling = false
@@ -95,7 +95,7 @@ struct EnhancedUpscalingTests {
         let defaults = scratch("mode")
         let device = DevicePreferences(store: defaults)
         let prefs = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
-        #expect(prefs.upscalingMode == .on)
+        #expect(prefs.upscalingMode == .withAnimation)
         prefs.upscalingMode = .withAnimation
         #expect(device.enhancedUpscaling && device.lineArtUpscaling)
         #expect(DevicePreferences(store: defaults).lineArtUpscaling)

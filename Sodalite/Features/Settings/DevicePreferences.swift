@@ -156,8 +156,9 @@ final class DevicePreferences {
         didSet { store.set(enhancedUpscaling, forKey: Keys.enhancedUpscaling) }
     }
 
-    /// AetherEngine#1039, default OFF, read only while `enhancedUpscaling` is on: animated titles get the
-    /// engine's line-art scaler, which also takes 1080p and 10-bit SDR. A device value like it.
+    /// AetherEngine#1039, default ON since 1.2, read only while `enhancedUpscaling` is on: animated titles get
+    /// the engine's line-art scaler, which also takes 1080p and 10-bit SDR (11 to 17 ms a frame on an A15; an
+    /// overrun drops its restore pass, then falls to Lanczos). A device value like it.
     var lineArtUpscaling: Bool {
         didSet { store.set(lineArtUpscaling, forKey: Keys.lineArtUpscaling) }
     }
@@ -259,7 +260,7 @@ final class DevicePreferences {
             store.object(forKey: Keys.preferHDR10PlusOverForcedDolbyVision) as? Bool
             ?? Self.preferHDR10PlusOverForcedDolbyVisionDefault
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
-        self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? false
+        self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? true
         self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
         self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? false
         self.showTopShelfRow = store.object(forKey: Keys.showTopShelfRow) as? Bool ?? true

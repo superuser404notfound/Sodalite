@@ -87733,6 +87733,328 @@
         }
       }
     },
+    "changelog.1_2_0.upscaling.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vylepšené škálování je nyní ve výchozím stavu zapnuté, včetně škálovače pro animaci. 720p teď používá škálovač Lanczos, který zachová víc detailů a na snímek potřebuje zhruba desetinu času. Vypnout ho můžete v Nastavení → Přehrávání."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbedret opskalering er nu slået til som standard, sammen med skaleringen til animation. 720p bruger nu en Lanczos-skalering, der bevarer flere detaljer og bruger omkring en tiendedel af tiden pr. billede. Du kan slå den fra under Indstillinger → Afspilning."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbessertes Hochskalieren ist jetzt standardmäßig an, zusammen mit dem Skalierer für Animation. 720p nutzt jetzt einen Lanczos-Skalierer, der mehr Details erhält und pro Bild nur etwa ein Zehntel der Zeit braucht. Ausschalten lässt es sich in Einstellungen → Wiedergabe."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή, μαζί με την κλιμάκωση για κινούμενα σχέδια. Το 720p χρησιμοποιεί πλέον κλιμάκωση Lanczos, που κρατά περισσότερη λεπτομέρεια και χρειάζεται περίπου το ένα δέκατο του χρόνου ανά καρέ. Μπορείτε να την απενεργοποιήσετε στις Ρυθμίσεις → Αναπαραγωγή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enhanced Upscaling is now on by default, together with the scaler for animation. 720p now uses a Lanczos scaler, which keeps more detail and needs about a tenth of the time per frame. You can turn it off in Settings → Playback."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El escalado mejorado ahora viene activado, junto con el escalador para animación. El 720p usa ahora un escalador Lanczos, que conserva más detalle y necesita una décima parte del tiempo por fotograma. Puedes desactivarlo en Ajustes → Reproducción."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parannettu skaalaus on nyt oletuksena päällä, samoin animaation skaalain. 720p käyttää nyt Lanczos-skaalainta, joka säilyttää enemmän yksityiskohtia ja vie kuvaa kohden noin kymmenesosan ajasta. Voit poistaa sen käytöstä kohdassa Asetukset → Toisto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mise à l’échelle améliorée est désormais activée par défaut, avec la mise à l’échelle pour l’animation. Le 720p utilise maintenant une mise à l’échelle Lanczos, qui garde plus de détail et demande environ un dixième du temps par image. Vous pouvez la désactiver dans Réglages → Lecture."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poboljšano skaliranje sada je zadano uključeno, zajedno sa skaliranjem za animaciju. 720p sada koristi Lanczos skaliranje, koje čuva više detalja i po slici treba otprilike desetinu vremena. Možete ga isključiti u Postavkama → Reprodukcija."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva, az animációs skálázóval együtt. A 720p mostantól Lanczos-skálázót használ, amely több részletet megőriz, és képkockánként nagyjából tizedannyi időt igényel. Kikapcsolni a Beállítások → Lejátszás menüben lehet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’upscaling avanzato ora è attivo per impostazione predefinita, insieme all’upscaling per l’animazione. Il 720p usa ora un upscaling Lanczos, che conserva più dettaglio e richiede circa un decimo del tempo per fotogramma. Puoi disattivarlo in Impostazioni → Riproduzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高品位アップスケーリングが初期設定でオンになり、アニメ向けのスケーラーも有効になりました。720pには、細部をより多く残し、1フレームあたりの処理時間が約10分の1で済むLanczosスケーラーを使います。設定 → 再生でオフにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "향상된 업스케일링이 이제 애니메이션용 스케일러와 함께 기본으로 켜집니다. 720p는 이제 Lanczos 스케일러를 사용해 디테일을 더 많이 살리고, 프레임당 처리 시간은 약 10분의 1로 줄었습니다. 설정 → 재생에서 끌 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbedret oppskalering er nå på som standard, sammen med skaleringen for animasjon. 720p bruker nå en Lanczos-skalering som beholder flere detaljer og bruker omtrent en tidel av tiden per bilde. Du kan slå den av under Innstillinger → Avspilling."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbeterde upscaling staat nu standaard aan, samen met de schaler voor animatie. 720p gebruikt nu een Lanczos-schaler, die meer detail behoudt en per beeld ongeveer een tiende van de tijd nodig heeft. Je kunt het uitzetten in Instellingen → Afspelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulepszone skalowanie jest teraz domyślnie włączone, razem ze skalowaniem do animacji. 720p korzysta teraz ze skalowania Lanczos, które zachowuje więcej szczegółów i potrzebuje około jednej dziesiątej czasu na klatkę. Można je wyłączyć w Ustawieniach → Odtwarzanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O upscaling aprimorado agora vem ativado, junto com o upscaling para animação. O 720p agora usa um upscaling Lanczos, que preserva mais detalhes e leva cerca de um décimo do tempo por quadro. Você pode desativá-lo em Ajustes → Reprodução."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O upscaling melhorado vem agora ativado, juntamente com o upscaling para animação. O 720p usa agora um upscaling Lanczos, que preserva mais detalhe e demora cerca de um décimo do tempo por fotograma. Pode desativá-lo em Definições → Reprodução."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upscalingul îmbunătățit este acum activat implicit, împreună cu upscalingul pentru animație. 720p folosește acum un upscaling Lanczos, care păstrează mai multe detalii și are nevoie de aproximativ o zecime din timp pe cadru. Îl poți dezactiva în Setări → Redare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Улучшенное масштабирование теперь включено по умолчанию, вместе с масштабированием для анимации. Для 720p теперь используется масштабирование Lanczos: оно сохраняет больше деталей и тратит на кадр примерно в десять раз меньше времени. Выключить его можно в Настройках → Воспроизведение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vylepšené škálovanie je teraz predvolene zapnuté, spolu so škálovačom pre animáciu. 720p teraz používa škálovač Lanczos, ktorý zachová viac detailov a na snímku potrebuje zhruba desatinu času. Vypnúť ho môžete v Nastaveniach → Prehrávanie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbättrad uppskalning är nu på som standard, tillsammans med skalningen för animation. 720p använder nu en Lanczos-skalning som behåller fler detaljer och tar ungefär en tiondel av tiden per bildruta. Du kan stänga av den under Inställningar → Uppspelning."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelişmiş Ölçeklendirme artık animasyon ölçekleyicisiyle birlikte varsayılan olarak açık. 720p artık daha fazla ayrıntıyı koruyan ve kare başına yaklaşık onda bir süre harcayan bir Lanczos ölçekleyici kullanıyor. Ayarlar → Oynatma'dan kapatabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покращене масштабування тепер типово ввімкнене, разом із масштабуванням для анімації. Для 720p тепер використовується масштабування Lanczos: воно зберігає більше деталей і витрачає на кадр приблизно вдесятеро менше часу. Вимкнути його можна в Параметрах → Відтворення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增强型画面放大现在默认开启，并同时启用动画放大器。720p 现在使用 Lanczos 放大器，能保留更多细节，每帧处理时间约为原来的十分之一。可在 设置 → 播放 中关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增強型畫面放大現在預設開啟，並同時啟用動畫放大器。720p 現在使用 Lanczos 放大器，能保留更多細節，每格處理時間約為原來的十分之一。可在 設定 → 播放 中關閉。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.upscaling.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostřejší obraz hned od začátku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpere billede fra start"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schärferes Bild von Anfang an"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιο καθαρή εικόνα από την αρχή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharper Picture From the Start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen más nítida desde el principio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terävämpi kuva heti alusta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une image plus nette dès le départ"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oštrija slika od samog početka"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élesebb kép már az elejétől"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagine più nitida fin dall’inizio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初からより鮮明な映像に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음부터 더 선명한 화면"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpere bilde fra start"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scherper beeld vanaf het begin"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrzejszy obraz od samego początku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem mais nítida desde o início"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem mais nítida desde o início"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagine mai clară de la început"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более чёткая картинка с самого начала"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrejší obraz hneď od začiatku"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpare bild från start"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baştan daha net görüntü"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чіткіше зображення від самого початку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一开始就更清晰的画面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一開始就更清晰的畫面"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.youTubeTrailers.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -234181,157 +234503,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zostří video v SD a 720p pomocí strojového učení přímo v zařízení, než se zobrazí na obrazovce. 1080p, HDR a Dolby Vision se přehrávají jako dosud. Tituly, které ho využívají, běží přes vlastní renderer Sodalite, takže Dolby Atmos zní jako prostorový zvuk bez výškových kanálů a zrnitý film může působit zrnitěji. S volbou „Zapnuto + animace“ používají animované tituly místo toho škálovač pro kresbu, který zaostří i 1080p."
+            "value" : "Zostří video pod 1080p, než se zobrazí na obrazovce: SD pomocí strojového učení přímo v zařízení, 720p škálovačem Lanczos, který zachová jemné detaily. 1080p, HDR a Dolby Vision se přehrávají jako dosud. Tituly, které ho využívají, běží přes vlastní renderer Sodalite, takže Dolby Atmos zní jako prostorový zvuk bez výškových kanálů a zrnitý film může působit zrnitěji. S volbou „Zapnuto + animace“ používají animované tituly místo toho škálovač pro kresbu, který zaostří i 1080p."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gør SD- og 720p-video skarpere med maskinlæring på enheden, før det når skærmen. 1080p, HDR og Dolby Vision afspilles som før. Titler, der bruger det, afspilles gennem Sodalites egen renderer, så Dolby Atmos afspilles som surround uden højdekanaler, og kornet film kan se mere kornet ud. Med „Til + animation“ bruger animerede titler i stedet en skalering til tegnede streger, som også gør 1080p skarpere."
+            "value" : "Gør video under 1080p skarpere, før den når skærmen: SD med maskinlæring på enheden, 720p med en Lanczos-skalering, der bevarer fine detaljer. 1080p, HDR og Dolby Vision afspilles som før. Titler, der bruger det, afspilles gennem Sodalites egen renderer, så Dolby Atmos afspilles som surround uden højdekanaler, og kornet film kan se mere kornet ud. Med „Til + animation“ bruger animerede titler i stedet en skalering til tegnede streger, som også gør 1080p skarpere."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schärft SD- und 720p-Videos mit maschinellem Lernen auf dem Gerät, bevor sie den Bildschirm erreichen. 1080p, HDR und Dolby Vision laufen wie bisher. Titel, die es nutzen, laufen über Sodalites eigenen Renderer, daher spielt Dolby Atmos dort als Surround ohne Höhenkanäle, und körniger Film kann körniger wirken. Mit „Ein + Animation“ nutzen Animationstitel stattdessen einen Skalierer für gezeichnete Linien, der auch 1080p schärft."
+            "value" : "Schärft Videos unter 1080p, bevor sie den Bildschirm erreichen. SD mit maschinellem Lernen auf dem Gerät, 720p mit einem Lanczos-Skalierer, der feine Details erhält. 1080p, HDR und Dolby Vision laufen wie bisher. Titel, die es nutzen, laufen über Sodalites eigenen Renderer, daher spielt Dolby Atmos dort als Surround ohne Höhenkanäle, und körniger Film kann körniger wirken. Mit „Ein + Animation“ nutzen Animationstitel stattdessen einen Skalierer für gezeichnete Linien, der auch 1080p schärft."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάνει πιο ευκρινές το βίντεο SD και 720p με μηχανική μάθηση στη συσκευή, πριν φτάσει στην οθόνη. Τα 1080p, HDR και Dolby Vision αναπαράγονται όπως πριν. Οι τίτλοι που τη χρησιμοποιούν περνούν από τον δικό renderer του Sodalite, οπότε το Dolby Atmos ακούγεται ως surround χωρίς κανάλια ύψους και ένα φιλμ με κόκκο μπορεί να δείχνει πιο κοκκώδες. Με την επιλογή «Ενεργό + Κινούμενα σχέδια», οι τίτλοι κινουμένων σχεδίων χρησιμοποιούν αντί γι’ αυτό μια κλιμάκωση για σχεδιασμένες γραμμές, που κάνει πιο ευκρινές και το 1080p."
+            "value" : "Κάνει πιο ευκρινές το βίντεο κάτω από 1080p πριν φτάσει στην οθόνη: το SD με μηχανική μάθηση στη συσκευή, το 720p με κλιμάκωση Lanczos που κρατά τις λεπτές λεπτομέρειες. Τα 1080p, HDR και Dolby Vision αναπαράγονται όπως πριν. Οι τίτλοι που τη χρησιμοποιούν περνούν από τον δικό renderer του Sodalite, οπότε το Dolby Atmos ακούγεται ως surround χωρίς κανάλια ύψους και ένα φιλμ με κόκκο μπορεί να δείχνει πιο κοκκώδες. Με την επιλογή «Ενεργό + Κινούμενα σχέδια», οι τίτλοι κινουμένων σχεδίων χρησιμοποιούν αντί γι’ αυτό μια κλιμάκωση για σχεδιασμένες γραμμές, που κάνει πιο ευκρινές και το 1080p."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sharpens SD and 720p video with on-device machine learning before it reaches the screen. 1080p, HDR and Dolby Vision play as before. Titles that use it play through Sodalite's own renderer, so Dolby Atmos plays as its surround bed and grainy film can look grainier. With \"On + Animation\", animated titles use a scaler made for drawn lines instead, which also sharpens 1080p."
+            "value" : "Sharpens video below 1080p before it reaches the screen. SD uses on-device machine learning, 720p a Lanczos scaler that keeps fine detail. 1080p, HDR and Dolby Vision play as before. Titles that use it play through Sodalite's own renderer, so Dolby Atmos plays as its surround bed and grainy film can look grainier. With \"On + Animation\", animated titles use a scaler made for drawn lines instead, which also sharpens 1080p."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hace más nítido el vídeo SD y 720p con aprendizaje automático en el dispositivo antes de que llegue a la pantalla. 1080p, HDR y Dolby Vision se reproducen como antes. Los títulos que lo usan pasan por el renderizador propio de Sodalite, así que Dolby Atmos suena como surround sin canales de altura y el cine con grano puede verse más granulado. Con «Activado + animación», los títulos animados usan en su lugar un escalador para líneas dibujadas que también hace más nítido el 1080p."
+            "value" : "Hace más nítido el vídeo por debajo de 1080p antes de que llegue a la pantalla: el SD con aprendizaje automático en el dispositivo y el 720p con un escalador Lanczos que conserva el detalle fino. 1080p, HDR y Dolby Vision se reproducen como antes. Los títulos que lo usan pasan por el renderizador propio de Sodalite, así que Dolby Atmos suena como surround sin canales de altura y el cine con grano puede verse más granulado. Con «Activado + animación», los títulos animados usan en su lugar un escalador para líneas dibujadas que también hace más nítido el 1080p."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terävöittää SD- ja 720p-videota laitteen omalla koneoppimisella ennen kuin kuva päätyy näytölle. 1080p, HDR ja Dolby Vision toistetaan kuten ennenkin. Sitä käyttävät nimikkeet toistetaan Sodaliten omalla renderöijällä, joten Dolby Atmos kuuluu tilaäänenä ilman korkeuskanavia ja rakeinen filmi voi näyttää rakeisemmalta. Valinnalla ”Päällä + animaatio” animaationimikkeet käyttävät sen sijaan piirroslinjoille tehtyä skaalainta, joka terävöittää myös 1080p-kuvaa."
+            "value" : "Terävöittää alle 1080p:n videota ennen kuin kuva päätyy näytölle: SD-kuvaa laitteen omalla koneoppimisella, 720p-kuvaa Lanczos-skaalaimella, joka säilyttää hienot yksityiskohdat. 1080p, HDR ja Dolby Vision toistetaan kuten ennenkin. Sitä käyttävät nimikkeet toistetaan Sodaliten omalla renderöijällä, joten Dolby Atmos kuuluu tilaäänenä ilman korkeuskanavia ja rakeinen filmi voi näyttää rakeisemmalta. Valinnalla ”Päällä + animaatio” animaationimikkeet käyttävät sen sijaan piirroslinjoille tehtyä skaalainta, joka terävöittää myös 1080p-kuvaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rend plus nettes les vidéos SD et 720p grâce à l'apprentissage automatique sur l'appareil, avant qu'elles n'atteignent l'écran. Le 1080p, le HDR et Dolby Vision sont lus comme avant. Les titres concernés passent par le moteur de rendu de Sodalite, donc Dolby Atmos y est lu en surround sans canaux de hauteur et un film granuleux peut paraître plus granuleux. Avec « Activé + animation », les titres d’animation utilisent à la place une mise à l’échelle conçue pour le trait dessiné, qui rend aussi le 1080p plus net."
+            "value" : "Rend plus nettes les vidéos sous le 1080p avant qu'elles n'atteignent l'écran : le SD grâce à l'apprentissage automatique sur l'appareil, le 720p avec une mise à l’échelle Lanczos qui garde les détails fins. Le 1080p, le HDR et Dolby Vision sont lus comme avant. Les titres concernés passent par le moteur de rendu de Sodalite, donc Dolby Atmos y est lu en surround sans canaux de hauteur et un film granuleux peut paraître plus granuleux. Avec « Activé + animation », les titres d’animation utilisent à la place une mise à l’échelle conçue pour le trait dessiné, qui rend aussi le 1080p plus net."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izoštrava SD i 720p video strojnim učenjem na uređaju prije nego što stigne do zaslona. 1080p, HDR i Dolby Vision reproduciraju se kao i prije. Naslovi koji ga koriste reproduciraju se kroz Sodaliteov vlastiti renderer, pa Dolby Atmos svira kao surround bez visinskih kanala, a zrnati film može izgledati zrnatije. Uz „Uključeno + animacija” animirani naslovi umjesto toga koriste skaliranje za crtane linije, koje izoštrava i 1080p."
+            "value" : "Izoštrava video ispod 1080p prije nego što stigne do zaslona: SD strojnim učenjem na uređaju, 720p Lanczos skaliranjem koje čuva sitne detalje. 1080p, HDR i Dolby Vision reproduciraju se kao i prije. Naslovi koji ga koriste reproduciraju se kroz Sodaliteov vlastiti renderer, pa Dolby Atmos svira kao surround bez visinskih kanala, a zrnati film može izgledati zrnatije. Uz „Uključeno + animacija” animirani naslovi umjesto toga koriste skaliranje za crtane linije, koje izoštrava i 1080p."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az eszközön futó gépi tanulással élesíti az SD és 720p videót, mielőtt a képernyőre kerül. Az 1080p, a HDR és a Dolby Vision a megszokott módon játszódik le. Az ezt használó címek a Sodalite saját megjelenítőjén futnak, így a Dolby Atmos magassági csatornák nélküli térhangként szól, a szemcsés film pedig szemcsésebbnek tűnhet. A „Be + animáció” beállítással az animációs címek helyette egy rajzolt vonalakra készült skálázót használnak, amely az 1080p-t is élesíti."
+            "value" : "Élesíti az 1080p alatti videót, mielőtt a képernyőre kerül: az SD-t az eszközön futó gépi tanulással, a 720p-t egy finom részleteket megőrző Lanczos-skálázóval. Az 1080p, a HDR és a Dolby Vision a megszokott módon játszódik le. Az ezt használó címek a Sodalite saját megjelenítőjén futnak, így a Dolby Atmos magassági csatornák nélküli térhangként szól, a szemcsés film pedig szemcsésebbnek tűnhet. A „Be + animáció” beállítással az animációs címek helyette egy rajzolt vonalakra készült skálázót használnak, amely az 1080p-t is élesíti."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rende più nitidi i video SD e 720p con il machine learning sul dispositivo prima che arrivino allo schermo. 1080p, HDR e Dolby Vision vengono riprodotti come prima. I titoli che lo usano passano dal renderer di Sodalite, quindi Dolby Atmos viene riprodotto come surround senza canali di altezza e la pellicola granulosa può apparire più granulosa. Con «Attivato + animazione» i titoli animati usano invece un upscaling pensato per il tratto disegnato, che rende più nitido anche il 1080p."
+            "value" : "Rende più nitidi i video sotto il 1080p prima che arrivino allo schermo: l’SD con il machine learning sul dispositivo, il 720p con un upscaling Lanczos che conserva i dettagli fini. 1080p, HDR e Dolby Vision vengono riprodotti come prima. I titoli che lo usano passano dal renderer di Sodalite, quindi Dolby Atmos viene riprodotto come surround senza canali di altezza e la pellicola granulosa può apparire più granulosa. Con «Attivato + animazione» i titoli animati usano invece un upscaling pensato per il tratto disegnato, che rende più nitido anche il 1080p."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SDと720pの映像を、画面に届く前にデバイス上の機械学習でシャープにします。1080p、HDR、Dolby Visionはこれまでどおり再生されます。この機能を使うタイトルはSodalite独自のレンダラーで再生されるため、Dolby Atmosはハイトチャンネルなしのサラウンドで再生され、粒子の粗いフィルムはより粗く見えることがあります。「オン＋アニメ」では、アニメ作品に線画向けのスケーラーを使い、1080pもシャープにします。"
+            "value" : "1080p未満の映像を、画面に届く前にシャープにします。SDはデバイス上の機械学習で、720pは細部を保つLanczosスケーラーで処理します。1080p、HDR、Dolby Visionはこれまでどおり再生されます。この機能を使うタイトルはSodalite独自のレンダラーで再生されるため、Dolby Atmosはハイトチャンネルなしのサラウンドで再生され、粒子の粗いフィルムはより粗く見えることがあります。「オン＋アニメ」では、アニメ作品に線画向けのスケーラーを使い、1080pもシャープにします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SD 및 720p 영상을 화면에 표시하기 전에 기기 내 머신 러닝으로 선명하게 만듭니다. 1080p, HDR, Dolby Vision은 이전과 같이 재생됩니다. 이 기능을 사용하는 콘텐츠는 Sodalite 자체 렌더러로 재생되므로 Dolby Atmos는 높이 채널 없이 서라운드로 재생되고, 입자가 거친 필름은 더 거칠게 보일 수 있습니다. '켬 + 애니메이션'을 선택하면 애니메이션 콘텐츠에는 선화용 스케일러를 대신 사용하며, 1080p도 선명하게 만듭니다."
+            "value" : "1080p 미만 영상을 화면에 표시하기 전에 선명하게 만듭니다. SD는 기기 내 머신 러닝으로, 720p는 세밀한 디테일을 살리는 Lanczos 스케일러로 처리합니다. 1080p, HDR, Dolby Vision은 이전과 같이 재생됩니다. 이 기능을 사용하는 콘텐츠는 Sodalite 자체 렌더러로 재생되므로 Dolby Atmos는 높이 채널 없이 서라운드로 재생되고, 입자가 거친 필름은 더 거칠게 보일 수 있습니다. '켬 + 애니메이션'을 선택하면 애니메이션 콘텐츠에는 선화용 스케일러를 대신 사용하며, 1080p도 선명하게 만듭니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gjør SD- og 720p-video skarpere med maskinlæring på enheten før det når skjermen. 1080p, HDR og Dolby Vision spilles som før. Titler som bruker det, spilles gjennom Sodalites egen renderer, så Dolby Atmos spilles som surround uten høydekanaler, og kornete film kan se mer kornete ut. Med «På + animasjon» bruker animerte titler i stedet en skalering laget for tegnede streker, som også gjør 1080p skarpere."
+            "value" : "Gjør video under 1080p skarpere før den når skjermen: SD med maskinlæring på enheten, 720p med en Lanczos-skalering som beholder fine detaljer. 1080p, HDR og Dolby Vision spilles som før. Titler som bruker det, spilles gjennom Sodalites egen renderer, så Dolby Atmos spilles som surround uten høydekanaler, og kornete film kan se mer kornete ut. Med «På + animasjon» bruker animerte titler i stedet en skalering laget for tegnede streker, som også gjør 1080p skarpere."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maakt SD- en 720p-video scherper met machine learning op het apparaat, voordat het het scherm bereikt. 1080p, HDR en Dolby Vision spelen zoals voorheen. Titels die het gebruiken lopen via de eigen renderer van Sodalite, dus Dolby Atmos speelt daar als surround zonder hoogtekanalen en korrelige film kan korreliger ogen. Met ‘Aan + animatie’ gebruiken animatietitels in plaats daarvan een schaler voor getekende lijnen, die ook 1080p scherper maakt."
+            "value" : "Maakt video onder 1080p scherper voordat het het scherm bereikt: SD met machine learning op het apparaat, 720p met een Lanczos-schaler die fijne details behoudt. 1080p, HDR en Dolby Vision spelen zoals voorheen. Titels die het gebruiken lopen via de eigen renderer van Sodalite, dus Dolby Atmos speelt daar als surround zonder hoogtekanalen en korrelige film kan korreliger ogen. Met ‘Aan + animatie’ gebruiken animatietitels in plaats daarvan een schaler voor getekende lijnen, die ook 1080p scherper maakt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyostrza wideo SD i 720p za pomocą uczenia maszynowego na urządzeniu, zanim trafi na ekran. 1080p, HDR i Dolby Vision odtwarzają się jak dotąd. Tytuły, które z tego korzystają, przechodzą przez własny renderer Sodalite, więc Dolby Atmos gra jako dźwięk przestrzenny bez kanałów wysokości, a ziarnisty film może wyglądać na bardziej ziarnisty. Przy ustawieniu „Wł. + animacja” tytuły animowane korzystają zamiast tego ze skalowania do rysowanych linii, które wyostrza też 1080p."
+            "value" : "Wyostrza wideo poniżej 1080p, zanim trafi na ekran: SD za pomocą uczenia maszynowego na urządzeniu, 720p skalowaniem Lanczos, które zachowuje drobne szczegóły. 1080p, HDR i Dolby Vision odtwarzają się jak dotąd. Tytuły, które z tego korzystają, przechodzą przez własny renderer Sodalite, więc Dolby Atmos gra jako dźwięk przestrzenny bez kanałów wysokości, a ziarnisty film może wyglądać na bardziej ziarnisty. Przy ustawieniu „Wł. + animacja” tytuły animowane korzystają zamiast tego ze skalowania do rysowanych linii, które wyostrza też 1080p."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixa vídeos SD e 720p mais nítidos com aprendizado de máquina no próprio aparelho antes de chegarem à tela. 1080p, HDR e Dolby Vision são reproduzidos como antes. Títulos que usam o recurso passam pelo renderizador do próprio Sodalite, então o Dolby Atmos toca como surround sem canais de altura e filmes granulados podem parecer mais granulados. Com “Ativado + animação”, títulos animados usam em vez disso um upscaling feito para traços desenhados, que também deixa o 1080p mais nítido."
+            "value" : "Deixa vídeos abaixo de 1080p mais nítidos antes de chegarem à tela: SD com aprendizado de máquina no próprio aparelho, 720p com um upscaling Lanczos que preserva os detalhes finos. 1080p, HDR e Dolby Vision são reproduzidos como antes. Títulos que usam o recurso passam pelo renderizador do próprio Sodalite, então o Dolby Atmos toca como surround sem canais de altura e filmes granulados podem parecer mais granulados. Com “Ativado + animação”, títulos animados usam em vez disso um upscaling feito para traços desenhados, que também deixa o 1080p mais nítido."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna mais nítidos os vídeos SD e 720p com aprendizagem automática no próprio dispositivo antes de chegarem ao ecrã. 1080p, HDR e Dolby Vision são reproduzidos como antes. Os títulos que a usam passam pelo renderizador do próprio Sodalite, por isso o Dolby Atmos é reproduzido como surround sem canais de altura e um filme com grão pode parecer mais granulado. Com “Ativado + animação”, os títulos de animação usam antes um upscaling feito para traços desenhados, que também torna o 1080p mais nítido."
+            "value" : "Torna mais nítidos os vídeos abaixo de 1080p antes de chegarem ao ecrã: o SD com aprendizagem automática no próprio dispositivo, o 720p com um upscaling Lanczos que preserva o detalhe fino. 1080p, HDR e Dolby Vision são reproduzidos como antes. Os títulos que a usam passam pelo renderizador do próprio Sodalite, por isso o Dolby Atmos é reproduzido como surround sem canais de altura e um filme com grão pode parecer mais granulado. Com “Ativado + animação”, os títulos de animação usam antes um upscaling feito para traços desenhados, que também torna o 1080p mais nítido."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clarifică videoclipurile SD și 720p cu învățare automată pe dispozitiv înainte să ajungă pe ecran. 1080p, HDR și Dolby Vision se redau ca înainte. Titlurile care o folosesc trec prin propriul renderer al Sodalite, așa că Dolby Atmos se aude ca surround fără canale de înălțime, iar filmul granulat poate părea mai granulat. Cu „Activat + animație”, titlurile animate folosesc în schimb un upscaling pentru linii desenate, care clarifică și 1080p."
+            "value" : "Clarifică videoclipurile sub 1080p înainte să ajungă pe ecran: SD cu învățare automată pe dispozitiv, 720p cu un upscaling Lanczos care păstrează detaliile fine. 1080p, HDR și Dolby Vision se redau ca înainte. Titlurile care o folosesc trec prin propriul renderer al Sodalite, așa că Dolby Atmos se aude ca surround fără canale de înălțime, iar filmul granulat poate părea mai granulat. Cu „Activat + animație”, titlurile animate folosesc în schimb un upscaling pentru linii desenate, care clarifică și 1080p."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повышает чёткость видео SD и 720p с помощью машинного обучения на устройстве, прежде чем оно попадёт на экран. 1080p, HDR и Dolby Vision воспроизводятся как раньше. Такие видео проходят через собственный рендерер Sodalite, поэтому Dolby Atmos звучит как объёмный звук без каналов высоты, а зернистая плёнка может выглядеть зернистее. С вариантом «Вкл. + анимация» анимационные видео вместо этого используют масштабирование для рисованных линий, которое повышает чёткость и в 1080p."
+            "value" : "Повышает чёткость видео ниже 1080p, прежде чем оно попадёт на экран: SD с помощью машинного обучения на устройстве, 720p с помощью масштабирования Lanczos, сохраняющего мелкие детали. 1080p, HDR и Dolby Vision воспроизводятся как раньше. Такие видео проходят через собственный рендерер Sodalite, поэтому Dolby Atmos звучит как объёмный звук без каналов высоты, а зернистая плёнка может выглядеть зернистее. С вариантом «Вкл. + анимация» анимационные видео вместо этого используют масштабирование для рисованных линий, которое повышает чёткость и в 1080p."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaostrí video v SD a 720p pomocou strojového učenia priamo v zariadení, skôr než sa zobrazí na obrazovke. 1080p, HDR a Dolby Vision sa prehrávajú ako doteraz. Tituly, ktoré ho využívajú, bežia cez vlastný renderer Sodalite, takže Dolby Atmos znie ako priestorový zvuk bez výškových kanálov a zrnitý film môže pôsobiť zrnitejšie. S voľbou „Zapnuté + animácia“ používajú animované tituly namiesto toho škálovač pre kresbu, ktorý zaostrí aj 1080p."
+            "value" : "Zaostrí video pod 1080p, skôr než sa zobrazí na obrazovke: SD pomocou strojového učenia priamo v zariadení, 720p škálovačom Lanczos, ktorý zachová jemné detaily. 1080p, HDR a Dolby Vision sa prehrávajú ako doteraz. Tituly, ktoré ho využívajú, bežia cez vlastný renderer Sodalite, takže Dolby Atmos znie ako priestorový zvuk bez výškových kanálov a zrnitý film môže pôsobiť zrnitejšie. S voľbou „Zapnuté + animácia“ používajú animované tituly namiesto toho škálovač pre kresbu, ktorý zaostrí aj 1080p."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gör SD- och 720p-video skarpare med maskininlärning på enheten innan den når skärmen. 1080p, HDR och Dolby Vision spelas som förut. Titlar som använder det spelas via Sodalites egen renderare, så Dolby Atmos spelas som surround utan höjdkanaler och kornig film kan se kornigare ut. Med ”På + animation” använder animerade titlar i stället en skalning för tecknade linjer, som även gör 1080p skarpare."
+            "value" : "Gör video under 1080p skarpare innan den når skärmen: SD med maskininlärning på enheten, 720p med en Lanczos-skalning som behåller fina detaljer. 1080p, HDR och Dolby Vision spelas som förut. Titlar som använder det spelas via Sodalites egen renderare, så Dolby Atmos spelas som surround utan höjdkanaler och kornig film kan se kornigare ut. Med ”På + animation” använder animerade titlar i stället en skalning för tecknade linjer, som även gör 1080p skarpare."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SD ve 720p videoyu ekrana ulaşmadan önce cihaz üzerinde makine öğrenimiyle keskinleştirir. 1080p, HDR ve Dolby Vision eskisi gibi oynatılır. Bunu kullanan içerikler Sodalite'ın kendi işleyicisinden geçer, bu yüzden Dolby Atmos yükseklik kanalları olmadan surround olarak çalar ve grenli film daha grenli görünebilir. “Açık + Animasyon” seçeneğinde animasyon içerikleri bunun yerine çizimler için yapılmış bir ölçekleyici kullanır ve 1080p’yi de keskinleştirir."
+            "value" : "1080p altındaki videoyu ekrana ulaşmadan önce keskinleştirir: SD'yi cihaz üzerinde makine öğrenimiyle, 720p'yi ince ayrıntıları koruyan bir Lanczos ölçekleyiciyle. 1080p, HDR ve Dolby Vision eskisi gibi oynatılır. Bunu kullanan içerikler Sodalite'ın kendi işleyicisinden geçer, bu yüzden Dolby Atmos yükseklik kanalları olmadan surround olarak çalar ve grenli film daha grenli görünebilir. “Açık + Animasyon” seçeneğinde animasyon içerikleri bunun yerine çizimler için yapılmış bir ölçekleyici kullanır ve 1080p’yi de keskinleştirir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підвищує чіткість відео SD і 720p за допомогою машинного навчання на пристрої, перш ніж воно потрапить на екран. 1080p, HDR і Dolby Vision відтворюються як раніше. Такі відео проходять через власний рендерер Sodalite, тому Dolby Atmos звучить як об'ємний звук без каналів висоти, а зерниста плівка може виглядати зернистішою. З варіантом «Увімк. + анімація» анімаційні відео натомість використовують масштабування для мальованих ліній, яке підвищує чіткість і в 1080p."
+            "value" : "Підвищує чіткість відео нижче 1080p, перш ніж воно потрапить на екран: SD за допомогою машинного навчання на пристрої, 720p за допомогою масштабування Lanczos, що зберігає дрібні деталі. 1080p, HDR і Dolby Vision відтворюються як раніше. Такі відео проходять через власний рендерер Sodalite, тому Dolby Atmos звучить як об'ємний звук без каналів висоти, а зерниста плівка може виглядати зернистішою. З варіантом «Увімк. + анімація» анімаційні відео натомість використовують масштабування для мальованих ліній, яке підвищує чіткість і в 1080p."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在视频显示到屏幕之前，用设备上的机器学习让 SD 和 720p 视频更清晰。1080p、HDR 和 Dolby Vision 照常播放。使用此功能的影片会经由 Sodalite 自己的渲染器播放，因此 Dolby Atmos 将以不含高度声道的环绕声播放，颗粒感强的胶片画面也可能显得更粗糙。选择“开 + 动画”时，动画作品会改用为线条绘画设计的放大器，1080p 画面也会更清晰。"
+            "value" : "在视频显示到屏幕之前，让低于 1080p 的视频更清晰：SD 使用设备上的机器学习，720p 使用保留细节的 Lanczos 放大器。1080p、HDR 和 Dolby Vision 照常播放。使用此功能的影片会经由 Sodalite 自己的渲染器播放，因此 Dolby Atmos 将以不含高度声道的环绕声播放，颗粒感强的胶片画面也可能显得更粗糙。选择“开 + 动画”时，动画作品会改用为线条绘画设计的放大器，1080p 画面也会更清晰。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在影片顯示到螢幕之前，以裝置上的機器學習讓 SD 和 720p 影片更清晰。1080p、HDR 和 Dolby Vision 照常播放。使用此功能的影片會經由 Sodalite 自己的渲染器播放，因此 Dolby Atmos 會以不含高度聲道的環繞聲播放，顆粒感重的底片畫面也可能顯得更粗糙。選擇「開 + 動畫」時，動畫作品會改用為線條繪畫設計的放大器，1080p 畫面也會更清晰。"
+            "value" : "在影片顯示到螢幕之前，讓低於 1080p 的影片更清晰：SD 使用裝置上的機器學習，720p 使用保留細節的 Lanczos 放大器。1080p、HDR 和 Dolby Vision 照常播放。使用此功能的影片會經由 Sodalite 自己的渲染器播放，因此 Dolby Atmos 會以不含高度聲道的環繞聲播放，顆粒感重的底片畫面也可能顯得更粗糙。選擇「開 + 動畫」時，動畫作品會改用為線條繪畫設計的放大器，1080p 畫面也會更清晰。"
           }
         }
       }
