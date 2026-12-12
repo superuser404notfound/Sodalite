@@ -795,7 +795,6 @@ struct PlaybackSettingsView: View {
         )
     }
 
-    /// Uses U+2212 minus (not hyphen) for parity with "+", and trims trailing zeroes.
     static func formatPercent(_ percent: Int) -> String {
         (Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)))
     }
@@ -805,6 +804,7 @@ struct PlaybackSettingsView: View {
         choices.min(by: { abs($0 - value) < abs($1 - value) }) ?? value
     }
 
+    /// Uses U+2212 minus (not hyphen) for parity with "+", and trims trailing zeroes.
     static func formatSubtitleDelay(_ seconds: Double) -> String {
         if seconds == 0 {
             return "0 s"
