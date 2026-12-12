@@ -394,7 +394,9 @@ final class DependencyContainer {
             capturedSettings?.current.playback.skipSeconds(direction: direction) ?? 10
         }
         self.themeSongPlayer = ThemeSongPlayer(
-            output: AVThemeSongOutput(),
+            output: AVThemeSongOutput(peakVolume: { [weak capturedSettings] in
+                (capturedSettings?.current.playback.themeSongVolume ?? .loud).gain
+            }),
             isEnabled: { [weak capturedSettings] in capturedSettings?.current.playback.playThemeSongs ?? false },
             isBlocked: {
                 if PlayerModalPresence.isPlayerActive { return true }

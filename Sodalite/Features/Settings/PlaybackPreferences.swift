@@ -52,6 +52,7 @@ final class PlaybackPreferences {
         static let playerControls = "playback.playerControls"
         static let versionOrder = "playback.versionOrder"
         static let playThemeSongs = "playback.playThemeSongs"
+        static let themeSongVolume = "playback.themeSongVolume"
         static let playPrerolls = "playback.playPrerolls"
         static let showPlayerClock = "playback.showPlayerClock"
         static let musicNormalization = "playback.musicNormalization"
@@ -332,6 +333,11 @@ final class PlaybackPreferences {
     /// Sodalite#219: detail pages play the server's theme song. Off by default, it is sound nobody asked for.
     var playThemeSongs: Bool {
         didSet { store.set(playThemeSongs, forKey: Keys.playThemeSongs) }
+    }
+
+    /// How loud a theme song plays. Loud is the level every build before it used.
+    var themeSongVolume: ThemeSongVolume {
+        didSet { store.set(themeSongVolume.rawValue, forKey: Keys.themeSongVolume) }
     }
 
     /// Sodalite#244: plays the server's pre-rolls (Local Intros plugin) before a start from the beginning.
@@ -759,6 +765,8 @@ final class PlaybackPreferences {
         self.showNextEpisodeCard = store.object(forKey: Keys.showNextEpisodeCard) as? Bool ?? true
         self.askForRatingAfterMovie = store.object(forKey: Keys.askForRatingAfterMovie) as? Bool ?? true
         self.playThemeSongs = store.object(forKey: Keys.playThemeSongs) as? Bool ?? false
+        self.themeSongVolume = store.string(forKey: Keys.themeSongVolume)
+            .flatMap(ThemeSongVolume.init(rawValue:)) ?? .loud
         self.playPrerolls = store.object(forKey: Keys.playPrerolls) as? Bool ?? true
         self.showPlayerClock = store.object(forKey: Keys.showPlayerClock) as? Bool ?? true
         self.versionOrder = store.string(forKey: Keys.versionOrder).flatMap(VersionOrder.init(rawValue:)) ?? .quality
@@ -835,5 +843,27 @@ enum EnhancedUpscalingMode: String, CaseIterable, Sendable, Identifiable {
 
     init(enhanced: Bool, lineArt: Bool) {
         self = !enhanced ? .off : (lineArt ? .withAnimation : .on)
+    }
+}
+
+/// Reddit, 2026-12-12: theme songs were too loud under reading. Each step is half the level of the
+/// one above (6 dB).
+enum ThemeSongVolume: String, CaseIterable, Sendable {
+    case quiet, medium, loud
+
+    var gain: Float {
+        switch self {
+        case .quiet: 0.125
+        case .medium: 0.25
+        case .loud: 0.5
+        }
+    }
+
+    var titleKey: String.LocalizationValue {
+        switch self {
+        case .quiet: "settings.playback.themeSongs.quiet"
+        case .medium: "settings.playback.themeSongs.medium"
+        case .loud: "settings.playback.themeSongs.loud"
+        }
     }
 }

@@ -208,18 +208,24 @@ struct AppearanceSettingsView: View {
                 icon: "music.note",
                 title: "settings.playback.themeSongs",
                 subtitle: "settings.playback.themeSongs.subtitle",
-                options: [false, true],
-                selection: Binding(
-                    get: { playback.playThemeSongs },
-                    set: {
-                        playback.playThemeSongs = $0
-                        dependencies.themeSongPlayer.evaluate()
+                // Off plus the levels in one row, so the level never stands as a row of its own
+                // that does nothing while theme songs are off. nil is Off.
+                options: [nil] + ThemeSongVolume.allCases,
+                selection: Binding<ThemeSongVolume?>(
+                    get: { playback.playThemeSongs ? playback.themeSongVolume : nil },
+                    set: { level in
+                        let player = dependencies.themeSongPlayer
+                        if let level {
+                            playback.themeSongVolume = level
+                            player.volumeDidChange()
+                        }
+                        playback.playThemeSongs = level != nil
+                        player.evaluate()
                     }
                 ),
-                label: { on in
-                    on
-                        ? String(localized: "settings.playback.on", defaultValue: "On")
-                        : String(localized: "settings.playback.off", defaultValue: "Off")
+                label: { level in
+                    level.map { String(localized: $0.titleKey) }
+                        ?? String(localized: "settings.playback.off", defaultValue: "Off")
                 }
             )
         }

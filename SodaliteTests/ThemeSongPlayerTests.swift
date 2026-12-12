@@ -12,6 +12,7 @@ struct ThemeSongPlayerTests {
         private(set) var currentSongID: String?
         private(set) var plays: [String] = []
         private(set) var stops = 0
+        private(set) var volumeChanges = 0
 
         func play(_ target: ThemeSongTarget) {
             currentSongID = target.songID
@@ -21,6 +22,10 @@ struct ThemeSongPlayerTests {
         func stop() {
             if currentSongID != nil { stops += 1 }
             currentSongID = nil
+        }
+
+        func volumeDidChange() {
+            volumeChanges += 1
         }
     }
 
@@ -227,5 +232,19 @@ struct ThemeSongPlayerTests {
         #expect(!ThemeSongPlayer.isQuiet(.paused))
         #expect(!ThemeSongPlayer.isQuiet(.loading))
         #expect(!ThemeSongPlayer.isQuiet(.seeking))
+    }
+
+    @Test("a level change reaches the song that plays without starting it again")
+    func volumeChangeKeepsTheSong() async {
+        let (player, output, switches) = make()
+        _ = player.claim(key: "a", resolve: resolver("song-a", key: "a", switches))
+        await settle()
+        #expect(output.plays == ["song-a"])
+        player.volumeDidChange()
+        player.evaluate()
+        await settle()
+        #expect(output.volumeChanges == 1)
+        #expect(output.plays == ["song-a"])
+        #expect(output.stops == 0)
     }
 }
