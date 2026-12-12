@@ -13,7 +13,7 @@ struct SeerrMedia: Codable, Sendable, Identifiable, Equatable, Hashable {
     let releaseDate: String?
     let firstAirDate: String?
     let voteAverage: Double?
-    let mediaInfo: SeerrMediaInfo?
+    var mediaInfo: SeerrMediaInfo?
 
     var displayTitle: String {
         title ?? name ?? originalTitle ?? originalName ?? ""
@@ -62,6 +62,21 @@ struct SeerrMediaInfo: Codable, Sendable, Equatable {
     let seasons: [SeerrMediaSeason]?
     /// Jellyfin item id, written by Jellyseerr's own library scan. The only exact Seerr-to-Jellyfin link there is: Jellyfin cannot filter by provider id, so resolving the title any other way is a title search plus verification. Absent on Overseerr and on titles Jellyseerr has not matched.
     let jellyfinMediaId: String?
+    /// Radarr/Sonarr queue entries Seerr attaches on every Media load (see `SeerrDownloadingItem`).
+    /// `var` with a default so the existing memberwise call sites and older servers stay valid.
+    var downloadStatus: [SeerrDownloadingItem]? = nil
+    var downloadStatus4k: [SeerrDownloadingItem]? = nil
+}
+
+extension SeerrMediaInfo {
+    /// Seerr marks a title available only at its next Jellyfin scan, minutes after the import, and keeps
+    /// the last queue reading until then. Once the library holds the file, this is what the badge shows.
+    var markedAvailable: SeerrMediaInfo {
+        SeerrMediaInfo(
+            id: id, tmdbId: tmdbId, status: .available, requests: requests,
+            seasons: seasons, jellyfinMediaId: jellyfinMediaId
+        )
+    }
 }
 
 struct SeerrMediaSeason: Codable, Sendable, Equatable, Identifiable {

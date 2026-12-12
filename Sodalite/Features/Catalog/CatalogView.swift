@@ -93,6 +93,10 @@ struct CatalogView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .seerrMediaInfoDidChange)) { note in
+            guard let media = note.object as? SeerrMedia else { return }
+            viewModel?.applyMediaInfo(of: media)
+        }
         .onChange(of: appState.activeUser?.id) { _, _ in
             // Profile switch: cached Seerr state (permission-scoped discover, prior-user My Requests) is stale; reset so bootstrap() rebuilds once Seerr reconnects.
             viewModel = nil

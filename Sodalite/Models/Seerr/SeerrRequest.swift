@@ -23,6 +23,11 @@ struct SeerrRequest: Codable, Sendable, Identifiable, Equatable {
     var isOpen: Bool {
         status == .pendingApproval || status == .approved
     }
+
+    /// The media status on this request's axis: the 4K copy for a 4K request, as `activeDownloads` does.
+    var mediaStatus: SeerrMediaStatus? {
+        is4k == true ? media?.status4k : media?.status
+    }
 }
 
 struct SeerrRequestMedia: Codable, Sendable, Equatable {
@@ -30,10 +35,15 @@ struct SeerrRequestMedia: Codable, Sendable, Equatable {
     let tmdbId: Int?
     let mediaType: SeerrMediaType?
     let status: SeerrMediaStatus?
+    /// The 4K copy's own status; a 4K request follows this one, not `status`.
+    let status4k: SeerrMediaStatus?
     /// Sonarr/Radarr server id the media is attached to.
     let serviceId: Int?
     /// Written by Jellyseerr's library scan; absent on Overseerr and on unmatched titles.
     let jellyfinMediaId: String?
+    /// Radarr/Sonarr queue entries for this media, as of Seerr's last `download-sync`. See `SeerrDownloadingItem`.
+    let downloadStatus: [SeerrDownloadingItem]?
+    let downloadStatus4k: [SeerrDownloadingItem]?
 }
 
 struct SeerrRequestSeason: Codable, Sendable, Identifiable, Equatable {
