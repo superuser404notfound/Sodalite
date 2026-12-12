@@ -362,6 +362,32 @@ struct PlaybackSettingsView: View {
                     label: { String(localized: String.LocalizationValue($0.titleKey)) }
                 )
 
+                if prefs.subtitleBackground == .box {
+                    ValuePickerRow(
+                        icon: "square.fill.on.square",
+                        title: "settings.playback.subtitle.boxOpacity",
+                        subtitle: "settings.playback.subtitle.boxOpacity.subtitle",
+                        options: PlaybackPreferences.subtitleBoxOpacityChoices,
+                        selection: Binding(
+                            get: { Self.nearest(prefs.subtitleBoxOpacity, in: PlaybackPreferences.subtitleBoxOpacityChoices) },
+                            set: { prefs.subtitleBoxOpacity = $0 }
+                        ),
+                        label: Self.formatPercent
+                    )
+                }
+
+                ValuePickerRow(
+                    icon: "circle.lefthalf.filled",
+                    title: "settings.playback.subtitle.textOpacity",
+                    subtitle: "settings.playback.subtitle.textOpacity.subtitle",
+                    options: PlaybackPreferences.subtitleTextOpacityChoices,
+                    selection: Binding(
+                        get: { Self.nearest(prefs.subtitleTextOpacity, in: PlaybackPreferences.subtitleTextOpacityChoices) },
+                        set: { prefs.subtitleTextOpacity = $0 }
+                    ),
+                    label: Self.formatPercent
+                )
+
                 ValuePickerRow(
                     icon: "arrow.up.and.down",
                     title: "settings.playback.subtitle.position",
@@ -770,6 +796,15 @@ struct PlaybackSettingsView: View {
     }
 
     /// Uses U+2212 minus (not hyphen) for parity with "+", and trims trailing zeroes.
+    static func formatPercent(_ percent: Int) -> String {
+        (Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    /// A value off the list (a synced record from a newer build) shows as the closest step.
+    static func nearest(_ value: Int, in choices: [Int]) -> Int {
+        choices.min(by: { abs($0 - value) < abs($1 - value) }) ?? value
+    }
+
     static func formatSubtitleDelay(_ seconds: Double) -> String {
         if seconds == 0 {
             return "0 s"

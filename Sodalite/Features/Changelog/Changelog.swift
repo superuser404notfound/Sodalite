@@ -148,6 +148,18 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .improve,
+                    "changelog.1_2_0.subtitleOpacity.title",
+                    "changelog.1_2_0.subtitleOpacity.body",
+                    icon: "captions.bubble"
+                ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.embyMixedLibrary.title",
+                    "changelog.1_2_0.embyMixedLibrary.body",
+                    icon: "square.stack"
+                ),
+                ChangelogHighlight(
+                    .improve,
                     "changelog.1_2_0.filterSearch.title",
                     "changelog.1_2_0.filterSearch.body",
                     icon: "line.3.horizontal.decrease"

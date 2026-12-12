@@ -119,6 +119,7 @@ Almost everything works the same. Where Emby works differently, Sodalite does it
 | | On Emby |
 |---|---|
 | Sign in, profiles, Home rows, libraries, filters, search | ✓ |
+| Mixed content libraries (movies and shows in one) | ✓, listed under My Media like any other library |
 | Playback, resume, watched, favorites, Top Shelf | ✓ |
 | Downloads on iPhone and iPad | ✓, they use the same stream as playback |
 | Skip Intro and the early next-episode card | ✓, when the server detected intros (an Emby Premiere feature) |
@@ -310,6 +311,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Subtitles always on**: set Settings → Playback → Preferred Subtitle Language, and every title that has a track in that language starts with it on, whatever the audio (a track you picked yourself for that title or series still wins). Left on Auto, subtitles only come on by themselves for foreign audio, if that switch is on.
 - **A second subtitle language**: once a preferred subtitle language is set, Fallback Subtitle Language below it says what to show when a title has none in the first one, for example Swedish, else English. A preferred language that has only forced or signs subtitles counts as missing here. Subtitles on skip back follow the same order.
 - **Remembered tracks**: your audio and subtitle choice comes back for that movie, or for the whole series. Matched by language and type, not track number, and synced with your profile. A remembered track plays from the first second, even when the file has another track in the same language before it.
+- **Subtitle style** (Settings → Playback → Subtitle Style): font, weight, size, color, background, position and delay. Text Opacity makes the words see-through, and with the Box background, Box Opacity sets how dark the box behind them is (60% by default). Both work on text subtitles only; picture-based ones like PGS keep the look they came with.
 
 ### Player controls
 
