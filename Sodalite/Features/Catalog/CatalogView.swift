@@ -78,7 +78,8 @@ struct CatalogView: View {
                     await vm.refreshAllRequestsCounts()
                 }
             case .discover:
-                break
+                // The rows were out of sight on the request lists; catch up on what was held.
+                refreshDiscoverStatusesIfDue()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .seerrRequestsDidChange)) { _ in
@@ -132,8 +133,9 @@ struct CatalogView: View {
 
     private func refreshDiscoverStatusesIfDue(dirty: Bool = false) {
         guard let vm = viewModel else { return }
-        let hidden = !pageIsShown || PlayerModalPresence.isPlayerActive
-            || selectedMedia != nil || selectedFilter != nil
+        // Home's gate: a player cover counts, PiP alone does not (the Catalog is usable next to it).
+        let hidden = !pageIsShown || PlayerModalPresence.isPlayerCoverUp
+            || selectedMedia != nil || selectedFilter != nil || selectedSection != .discover
         Task { await vm.refreshDiscoverStatusesIfDue(hidden: hidden, dirty: dirty) }
     }
 

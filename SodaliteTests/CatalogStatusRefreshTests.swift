@@ -203,6 +203,21 @@ struct CatalogStatusRefreshTests {
         #expect(vm.trending.items.first?.mediaInfo?.status == .pending)
     }
 
+    @Test func aLateOlderLoadDoesNotOverwriteTheNewerRows() async {
+        let discover = Discover()
+        discover.trendingPages = [1: [Self.media(1)]]
+        let vm = CatalogViewModel(discoverService: discover, requestService: Requests(), mediaService: Media())
+        discover.beforeTrending = {
+            // A Retry starts a second load while the first one's answer is still out.
+            discover.trendingPages = [1: [Self.media(9)]]
+            await vm.loadDiscover()
+        }
+        await vm.loadDiscover()
+
+        #expect(vm.trending.items.map(\.id) == [9])
+        #expect(vm.isLoadingDiscover == false)
+    }
+
     @Test func aCatalogCoveredMidRefreshStopsAndKeepsTheChange() async {
         let discover = Discover()
         let vm = await loadedModel(discover)

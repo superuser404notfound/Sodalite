@@ -131,6 +131,7 @@ final class CatalogViewModel {
         isLoadingDiscover = true
         errorMessage = nil
         discoverGeneration &+= 1
+        let generation = discoverGeneration
         // Cleared before the fetch, not after: a change landing while the rows load is newer than them.
         statusesDirty = false
 
@@ -151,6 +152,8 @@ final class CatalogViewModel {
                 trendingTask, moviesTask, tvTask,
                 upcomingMoviesTask, upcomingTVTask
             )
+            // A Retry or reconnect started a newer load meanwhile; its rows and flags are the ones that count.
+            guard generation == discoverGeneration else { return }
             trending = PagedSection(items: t.results, currentPage: 1, totalPages: t.totalPages)
             popularMovies = PagedSection(items: m.results, currentPage: 1, totalPages: m.totalPages)
             popularTV = PagedSection(items: tv.results, currentPage: 1, totalPages: tv.totalPages)
@@ -158,6 +161,7 @@ final class CatalogViewModel {
             upcomingTV = PagedSection(items: ut.results, currentPage: 1, totalPages: ut.totalPages)
             statusesSyncedAt = .now
         } catch {
+            guard generation == discoverGeneration else { return }
             errorMessage = ErrorText.user(for: error)
         }
 
@@ -382,9 +386,12 @@ final class CatalogViewModel {
         isRefreshingStatuses = true
         defer { isRefreshingStatuses = false }
         repeat {
+            // Only a known change stays due after a failed or interrupted pass. One due by age
+            // alone waits for the age rule again, or every trigger would refetch every page.
+            let hadKnownChange = statusesDirty
             statusesDirty = false
             guard await refreshStatusesOnce() else {
-                statusesDirty = true
+                statusesDirty = statusesDirty || hadKnownChange
                 return
             }
         } while statusesDirty && !isHidden

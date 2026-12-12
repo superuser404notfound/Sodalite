@@ -6,6 +6,16 @@ struct SeerrMediaCard: View {
     var isFocused: Bool = false
     /// A poster from elsewhere (a Trakt list entry carries its own), used instead of the TMDB path.
     var posterURL: URL? = nil
+    /// Stored apart from `media` because `SeerrMedia ==` compares only id and type: a status
+    /// patch would read as "no change" to SwiftUI's diff and keep the old badge.
+    private let mediaInfo: SeerrMediaInfo?
+
+    init(media: SeerrMedia, isFocused: Bool = false, posterURL: URL? = nil) {
+        self.media = media
+        self.isFocused = isFocused
+        self.posterURL = posterURL
+        self.mediaInfo = media.mediaInfo
+    }
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -46,7 +56,7 @@ struct SeerrMediaCard: View {
         // covers the neighbour drawn before it (discussion #98).
         .contentShape(RoundedRectangle(cornerRadius: ArtworkCorner.radius))
         .overlay(alignment: .topTrailing) {
-            if let status = media.mediaInfo?.displayStatus, status != .unknown {
+            if let status = mediaInfo?.displayStatus, status != .unknown {
                 SeerrStatusBadge(status: status, compact: true)
                     .padding(8)
             }
