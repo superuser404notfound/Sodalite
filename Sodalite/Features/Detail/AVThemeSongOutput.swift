@@ -8,19 +8,21 @@ import AVFoundation
 /// keeps whatever it finds afterwards, so an `.ambient` set here would carry into every later video.
 @MainActor
 final class AVThemeSongOutput: ThemeSongOutput {
-    /// Theme songs are mastered loud and play under reading, not instead of it.
-    static let peakVolume: Float = 0.5
     static let fadeIn: Duration = .milliseconds(1500)
     static let fadeOut: Duration = .milliseconds(600)
 
     private let player = AVPlayer()
+    /// Theme songs are mastered loud and play under reading, not instead of it, so even the loudest
+    /// level is half of full scale.
+    private let peakVolume: @MainActor () -> Float
     private(set) var currentSongID: String?
     private var fade: Task<Void, Never>?
     private var start: Task<Void, Never>?
     private var loopObserver: NSObjectProtocol?
     private var statusObservation: NSKeyValueObservation?
 
-    init() {
+    init(peakVolume: @escaping @MainActor () -> Float) {
+        self.peakVolume = peakVolume
         #if !os(macOS)
         player.allowsExternalPlayback = false
         #endif
@@ -67,8 +69,14 @@ final class AVThemeSongOutput: ThemeSongOutput {
             Task { @MainActor in LogTap.shared.note("[ThemeSong] stream failed for \(songID): \(reason)") }
         }
         player.play()
-        ramp(to: Self.peakVolume, over: Self.fadeIn)
+        ramp(to: peakVolume(), over: Self.fadeIn)
         LogTap.shared.note("[ThemeSong] playing \(target.songID)")
+    }
+
+    /// The setting changed while a song plays: glide there instead of restarting it.
+    func volumeDidChange() {
+        guard currentSongID != nil, player.currentItem != nil else { return }
+        ramp(to: peakVolume(), over: Self.fadeOut)
     }
 
     /// Seek-to-zero rather than AVPlayerLooper, which does not take the HLS a transcoded song arrives as.

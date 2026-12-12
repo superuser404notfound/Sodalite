@@ -142,6 +142,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .improve,
+                    "changelog.1_2_0.themeSongVolume.title",
+                    "changelog.1_2_0.themeSongVolume.body",
+                    icon: "music.note"
+                ),
+                ChangelogHighlight(
+                    .improve,
                     "changelog.1_2_0.filterSearch.title",
                     "changelog.1_2_0.filterSearch.body",
                     icon: "line.3.horizontal.decrease"

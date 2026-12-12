@@ -258,7 +258,8 @@ Every feature is free. Settings are named as they appear in the app.
 - **YouTube trailers on Apple TV**: tvOS has no way to play YouTube inside an app, so the trailer opens in the YouTube app, right at the video. Without the YouTube app installed, only local trailers show. Menu in YouTube stays in YouTube; use the TV button or the app switcher to come back.
 - **Trailers for titles you don't have yet**: a Seerr page has a Trailer button too, from the trailers TMDB lists for the title.
 - **Pre-rolls** (on by default, Settings → Playback): if your server hands out pre-roll videos, for example through the Local Intros plugin, they play before a movie or episode that starts from the beginning. Skip Pre-roll jumps to the next one or straight to the movie. A resume never plays them.
-- **Theme songs** (optional, Settings → Playback): a movie or show page plays its theme song from your server, fades in and out, and never starts over music from another app.
+- **Theme songs** (optional, Settings → Appearance → Detail Pages): a movie or show page plays its theme song from your server, fades in and out, and never starts over music from another app.
+- **Theme song volume**: the same setting picks Quiet, Medium or Loud. Each step is half as loud as the next one up, and Loud is the level theme songs always had.
 - **Skip Intro and Skip Recap**: one tap, using the markers your server detected. Recap auto-skip has its own setting.
 - **Next episode**: plays automatically with a countdown of 5 to 30 seconds, or none. The countdown can sit on the credits or wait until the episode really ends. Without a countdown, credits and post-credit scenes play out first.
 - **Daily shows**: shows that Jellyfin sorts by air date and not by episode number (talk shows, news) go on to the next air date the same way. Offline, the next air date you downloaded plays.
