@@ -23,6 +23,9 @@ struct SubtitleOverlayView: View {
     /// Foreground colour for text cues; bitmap cues bake colour from source and ignore it.
     let textColor: PlaybackPreferences.SubtitleColor
     let background: PlaybackPreferences.SubtitleBackground
+    /// 0...1 for text cues (glyphs with their outline or shadow) and for the box behind them.
+    var textOpacity: Double = 1
+    var boxOpacity: Double = 0.6
     /// Timing offset in seconds applied to both text and image cues. Positive = subs later.
     let delaySeconds: Double
     /// Vertical position. `default` preserves historical text baseline (height − 100) and
@@ -521,10 +524,13 @@ struct SubtitleOverlayView: View {
                 .font(baseFont)
                 .foregroundStyle(foreground)
                 .multilineTextAlignment(.center)
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
-                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+                .background(.black.opacity(clampedBoxOpacity), in: RoundedRectangle(cornerRadius: 8))
         case .outline:
+            // Without the group each of the nine copies fades on its own and the black ones show
+            // through the glyphs.
             ZStack {
                 ForEach(Self.outlineOffsets, id: \.self) { offset in
                     Text(text)
@@ -538,6 +544,8 @@ struct SubtitleOverlayView: View {
                     .foregroundStyle(foreground)
                     .multilineTextAlignment(.center)
             }
+            .compositingGroup()
+            .opacity(clampedTextOpacity)
             .padding(.horizontal, 20)
             .padding(.vertical, 6)
         case .shadow:
@@ -546,6 +554,8 @@ struct SubtitleOverlayView: View {
                 .foregroundStyle(foreground)
                 .multilineTextAlignment(.center)
                 .shadow(color: .black.opacity(0.85), radius: 3, x: 0, y: 1)
+                .compositingGroup()
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 6)
         case .none:
@@ -553,6 +563,7 @@ struct SubtitleOverlayView: View {
                 .font(baseFont)
                 .foregroundStyle(foreground)
                 .multilineTextAlignment(.center)
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 6)
         }
@@ -572,8 +583,9 @@ struct SubtitleOverlayView: View {
         switch background {
         case .box:
             colored.multilineTextAlignment(.center)
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20).padding(.vertical, 10)
-                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+                .background(.black.opacity(clampedBoxOpacity), in: RoundedRectangle(cornerRadius: 8))
         case .outline:
             ZStack {
                 ForEach(Self.outlineOffsets, id: \.self) { offset in
@@ -582,13 +594,18 @@ struct SubtitleOverlayView: View {
                 }
                 colored.multilineTextAlignment(.center)
             }
+            .compositingGroup()
+            .opacity(clampedTextOpacity)
             .padding(.horizontal, 20).padding(.vertical, 6)
         case .shadow:
             colored.multilineTextAlignment(.center)
                 .shadow(color: .black.opacity(0.85), radius: 3, x: 0, y: 1)
+                .compositingGroup()
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20).padding(.vertical, 6)
         case .none:
             colored.multilineTextAlignment(.center)
+                .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20).padding(.vertical, 6)
         }
     }
@@ -611,6 +628,9 @@ struct SubtitleOverlayView: View {
             acc.append(piece)
         }
     }
+
+    private var clampedTextOpacity: Double { min(max(textOpacity, 0), 1) }
+    private var clampedBoxOpacity: Double { min(max(boxOpacity, 0), 1) }
 
     private var foregroundColor: Color {
         switch textColor {

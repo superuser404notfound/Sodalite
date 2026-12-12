@@ -30,6 +30,13 @@ struct ProfileSyncPayloadsTests {
         #expect(storedSettingNames(of: store) == fields(ProfilePlaybackPayload(collecting: store, stamp: .distantPast)))
     }
 
+    /// The box was a fixed 60% and the text solid before the two settings existed.
+    @Test func subtitleOpacityDefaultsMatchTheOldLook() {
+        let store = PlaybackPreferences(store: scratch("opacityDefaults"))
+        #expect(store.subtitleTextOpacity == 100)
+        #expect(store.subtitleBoxOpacity == 60)
+    }
+
     @Test func everyProfileAppearanceSettingIsInItsPayload() {
         let store = AppearancePreferences(store: scratch("ap"))
         #expect(storedSettingNames(of: store) == fields(ProfileAppearancePayload(collecting: store, stamp: .distantPast)))
@@ -41,6 +48,8 @@ struct ProfileSyncPayloadsTests {
         let source = PlaybackPreferences(store: defaults, scope: "s:a", device: device)
         source.preferredAudioLanguage = "ger"
         source.subtitleBackground = .outline
+        source.subtitleTextOpacity = 70
+        source.subtitleBoxOpacity = 40
         source.nextEpisodeCountdownAnchor = .end
         let look = AppearancePreferences(store: defaults, scope: "s:a", device: device)
         look.hiddenTabs = [.catalog]
@@ -60,6 +69,8 @@ struct ProfileSyncPayloadsTests {
 
         #expect(target.preferredAudioLanguage == "ger")
         #expect(target.subtitleBackground == .outline)
+        #expect(target.subtitleTextOpacity == 70)
+        #expect(target.subtitleBoxOpacity == 40)
         #expect(target.nextEpisodeCountdownAnchor == .end)
         #expect(targetLook.hiddenTabs == [.catalog])
         #expect(targetLook.navigationStyle == .sidebar)

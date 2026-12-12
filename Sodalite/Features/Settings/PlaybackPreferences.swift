@@ -43,6 +43,8 @@ final class PlaybackPreferences {
         static let subtitleVerticalPosition = "playback.subtitleVerticalPosition"
         static let subtitleFont = "playback.subtitleFont"
         static let subtitleWeight = "playback.subtitleWeight"
+        static let subtitleTextOpacity = "playback.subtitleTextOpacity"
+        static let subtitleBoxOpacity = "playback.subtitleBoxOpacity"
         static let pictureMode = "playback.pictureMode"
         static let showScrubPreview = "playback.showScrubPreview"
         static let preferServerTrickplay = "playback.preferServerTrickplay"
@@ -62,6 +64,11 @@ final class PlaybackPreferences {
 
     /// Offered for both directions. Every entry needs an SF Symbol to draw it with, see `SkipGlyph`.
     static let skipIntervalChoices: [Int] = [5, 10, 15, 30]
+
+    /// Percent steps for the subtitle text and the box behind it. The box was a fixed 60% before,
+    /// the text always solid, so the defaults change nothing (Reddit, 2026-12-12).
+    static let subtitleTextOpacityChoices: [Int] = [100, 85, 70, 50]
+    static let subtitleBoxOpacityChoices: [Int] = [20, 40, 60, 80, 100]
 
     /// Countdown lengths offered in Settings. 0 is the countdown switched OFF, never a zero-second
     /// one: on the credits anchor that would be an instant jump, and `autoSkipOutro` already is one.
@@ -504,6 +511,16 @@ final class PlaybackPreferences {
         didSet { store.set(subtitleWeight.rawValue, forKey: Keys.subtitleWeight) }
     }
 
+    /// Percent, text cues only. Outline and shadow fade with the glyphs; the box keeps its own value.
+    var subtitleTextOpacity: Int {
+        didSet { store.set(subtitleTextOpacity, forKey: Keys.subtitleTextOpacity) }
+    }
+
+    /// Percent of the black box behind text cues, read only while the background is `.box`.
+    var subtitleBoxOpacity: Int {
+        didSet { store.set(subtitleBoxOpacity, forKey: Keys.subtitleBoxOpacity) }
+    }
+
     /// Default for new sessions; in-player picture button overrides transiently on PlayerViewModel, not here.
     var pictureMode: PictureMode {
         didSet { store.set(pictureMode.rawValue, forKey: Keys.pictureMode) }
@@ -800,6 +817,8 @@ final class PlaybackPreferences {
             .flatMap(SubtitleFont.init(rawValue:)) ?? .system
         self.subtitleWeight = (store.string(forKey: Keys.subtitleWeight))
             .flatMap(SubtitleWeight.init(rawValue:)) ?? .regular
+        self.subtitleTextOpacity = store.object(forKey: Keys.subtitleTextOpacity) as? Int ?? 100
+        self.subtitleBoxOpacity = store.object(forKey: Keys.subtitleBoxOpacity) as? Int ?? 60
         self.pictureMode = (store.string(forKey: Keys.pictureMode))
             .flatMap(PictureMode.init(rawValue:)) ?? .original
         self.showScrubPreview = store.object(forKey: Keys.showScrubPreview) as? Bool ?? true

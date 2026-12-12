@@ -167,8 +167,12 @@ nonisolated struct JellyfinItemsResponseDTO: Decodable, Sendable {
 
 extension MediaLibrary {
     /// A user view off `/UserViews`, which answers with items.
+    /// A library folder without a `CollectionType` is Emby's "Mixed content" library (measured on
+    /// 4.10.2: `CollectionFolder`, no type). It reads as mixed, or My Media dropped it as unknown.
     init(view item: JellyfinItemDTO) {
-        self.init(id: item.id, name: item.name, collectionType: item.collectionType, artwork: item.artwork)
+        let collectionType = item.collectionType
+            ?? (item.type == .collectionFolder ? LibraryType.mixed.jellyfinCollectionType : nil)
+        self.init(id: item.id, name: item.name, collectionType: collectionType, artwork: item.artwork)
     }
 
     /// A library as a user view describes it. `collectionType` is Jellyfin's raw word for the kind,

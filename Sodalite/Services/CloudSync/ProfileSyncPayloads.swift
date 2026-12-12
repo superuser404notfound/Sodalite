@@ -86,6 +86,10 @@ struct ProfilePlaybackPayload: Codable, Equatable {
     /// Optional for the same reason, so nil keeps the local value. "" is "no fallback", which a nil
     /// could not say.
     var fallbackSubtitleLanguage: String?
+    /// Percent. Optional for the same reason; nil keeps the local value.
+    var subtitleTextOpacity: Int?
+    /// Percent. Optional for the same reason; nil keeps the local value.
+    var subtitleBoxOpacity: Int?
 }
 
 extension ProfilePlaybackPayload {
@@ -130,7 +134,9 @@ extension ProfilePlaybackPayload {
             musicNormalization: p.musicNormalization.rawValue,
             playPrerolls: p.playPrerolls,
             showPlayerClock: p.showPlayerClock,
-            fallbackSubtitleLanguage: p.fallbackSubtitleLanguage ?? ""
+            fallbackSubtitleLanguage: p.fallbackSubtitleLanguage ?? "",
+            subtitleTextOpacity: p.subtitleTextOpacity,
+            subtitleBoxOpacity: p.subtitleBoxOpacity
         )
     }
 
@@ -179,6 +185,8 @@ extension ProfilePlaybackPayload {
         if let fallbackSubtitleLanguage {
             p.fallbackSubtitleLanguage = fallbackSubtitleLanguage.isEmpty ? nil : fallbackSubtitleLanguage
         }
+        if let subtitleTextOpacity { p.subtitleTextOpacity = subtitleTextOpacity }
+        if let subtitleBoxOpacity { p.subtitleBoxOpacity = subtitleBoxOpacity }
     }
 }
 
