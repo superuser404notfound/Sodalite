@@ -125,20 +125,18 @@ struct CatalogFilteredGridView: View {
             // Replace only on actual change: wholesale assignment re-evaluates every cell even with identical ids, read as a reload flash. Compare stableKeys to leave the view tree untouched when nothing rotated.
             let oldKeys = items.map(\.stableKey)
             let newKeys = result.results.map(\.stableKey)
-            if page > 1 {
-                // User already paginated past page 1 during this in-flight refresh; a wholesale replace would yank pages 2+ from under their focus, so only replace when page 1 itself rotated.
-                if oldKeys.prefix(newKeys.count) != ArraySlice(newKeys) {
-                    items = result.results
-                    page = 1
-                }
-                totalPages = result.totalPages
-            } else {
-                if oldKeys != newKeys {
-                    items = result.results
-                }
-                page = 1
-                totalPages = result.totalPages
+            // User already paginated past page 1 during this in-flight refresh; a wholesale replace would yank pages 2+ from under their focus, so only replace when page 1 itself rotated.
+            let rotated = page > 1
+                ? oldKeys.prefix(newKeys.count) != ArraySlice(newKeys)
+                : oldKeys != newKeys
+            if rotated {
+                items = result.results
+            } else if let patched = SeerrMediaStatusMerge.patched(items, with: result.results) {
+                // Same lineup, but the cache-hydrated cards carry the badges of when it was written.
+                items = patched
             }
+            if rotated || page < 1 { page = 1 }
+            totalPages = result.totalPages
             errorMessage = nil
             if let cacheIdentity {
                 FilterCache.shared.setCatalogPage(

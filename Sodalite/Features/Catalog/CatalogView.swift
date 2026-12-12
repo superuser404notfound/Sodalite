@@ -5,6 +5,7 @@ struct CatalogView: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.shellPaysLeadingInset) private var shellPaysLeading
+    @Environment(\.shellPageIsShown) private var pageIsShown
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     private var leadingInset: CGFloat { metrics.rowLeading(shellPaysLeading: shellPaysLeading) }
     @State private var viewModel: CatalogViewModel?
@@ -83,6 +84,7 @@ struct CatalogView: View {
         .onReceive(NotificationCenter.default.publisher(for: .seerrRequestsDidChange)) { _ in
             // Section-switch handlers only load EMPTY lists, so refresh already-loaded ones here; empty lists load on next switch.
             guard let vm = viewModel else { return }
+            refreshDiscoverStatusesIfDue(dirty: true)
             if !vm.myRequests.isEmpty, let userID = appState.activeSeerrUser?.id {
                 Task { await vm.loadMyRequests(userID: userID) }
             }
@@ -93,6 +95,21 @@ struct CatalogView: View {
                 }
             }
         }
+        // A request of the user's moved (e.g. "Ready to watch"); markAllSeen empties the list.
+        .onChange(of: dependencies.myRequestsWatcher.unseenEvents) { _, events in
+            if !events.isEmpty { refreshDiscoverStatusesIfDue(dirty: true) }
+        }
+        // A kept tvOS tab page gets no second onAppear (BRW-204), a background round trip neither (Sodalite#117).
+        .onChange(of: pageIsShown) { _, _ in refreshDiscoverStatusesIfDue() }
+        .onReceive(NotificationCenter.default.publisher(for: AppActivity.didBecomeActive)) { _ in
+            refreshDiscoverStatusesIfDue()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .playerModalPresenceDidChange)) { _ in
+            refreshDiscoverStatusesIfDue()
+        }
+        // A detail or a filtered grid covers the rows; closing it runs what was held meanwhile.
+        .onChange(of: selectedMedia == nil) { _, _ in refreshDiscoverStatusesIfDue() }
+        .onChange(of: selectedFilter == nil) { _, _ in refreshDiscoverStatusesIfDue() }
         .onChange(of: appState.activeUser?.id) { _, _ in
             // Profile switch: cached Seerr state (permission-scoped discover, prior-user My Requests) is stale; reset so bootstrap() rebuilds once Seerr reconnects.
             viewModel = nil
@@ -113,6 +130,13 @@ struct CatalogView: View {
         }
     }
 
+    private func refreshDiscoverStatusesIfDue(dirty: Bool = false) {
+        guard let vm = viewModel else { return }
+        let hidden = !pageIsShown || PlayerModalPresence.isPlayerActive
+            || selectedMedia != nil || selectedFilter != nil
+        Task { await vm.refreshDiscoverStatusesIfDue(hidden: hidden, dirty: dirty) }
+    }
+
     private func bootstrap() {
         guard appState.isSeerrConnected else { return }
         if viewModel == nil {
@@ -124,6 +148,8 @@ struct CatalogView: View {
             )
             viewModel = vm
             Task { await vm.loadDiscover() }
+        } else {
+            refreshDiscoverStatusesIfDue()
         }
     }
 
