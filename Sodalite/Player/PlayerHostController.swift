@@ -913,6 +913,9 @@ final class PlayerHostController: AVPlayerViewController {
                     }
                     continue
                 }
+                // A swapped render layer starts without the Fill zoom, and since 7491668f no videoRect loop
+                // re-applies it by accident. Not seen on a device yet, but this pass finds it for free.
+                if current !== self.pictureLayer { self.applyPictureGeometry() }
                 let r = current.videoRect
                 let t = avPlayer.currentTime().seconds
                 let tcs = avPlayer.timeControlStatus.rawValue
