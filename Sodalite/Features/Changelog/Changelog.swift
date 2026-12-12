@@ -272,6 +272,12 @@ enum Changelog {
                     "changelog.1_2_0.topShelfOverPage.body",
                     icon: "tv"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.catalogBadges.title",
+                    "changelog.1_2_0.catalogBadges.body",
+                    icon: "checkmark.seal"
+                ),
             ]
         ),
         // MARK: 1.1.1

@@ -76141,6 +76141,328 @@
         }
       }
     },
+    "changelog.1_2_0.catalogBadges.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titul, který jste právě vyžádali nebo který se mezitím stal dostupným, nyní hned ukazuje svůj nový stav v řadách Objevovat v katalogu. Dříve odznak zůstal beze změny až do restartu aplikace."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel, du lige har anmodet om, eller som er blevet tilgængelig, viser nu straks sin nye status i katalogets Opdag-rækker. Før blev mærket stående, indtil appen blev genstartet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Titel, den du gerade angefragt hast oder der inzwischen verfügbar ist, zeigt seinen neuen Status jetzt sofort in den Entdecken-Reihen des Katalogs. Bisher blieb das Badge stehen, bis die App neu startete."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας τίτλος που μόλις ζητήσατε ή που έγινε διαθέσιμος δείχνει πλέον αμέσως τη νέα του κατάσταση στις σειρές Ανακάλυψης του καταλόγου. Πριν, η ετικέτα έμενε ίδια μέχρι την επανεκκίνηση της εφαρμογής."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title you just requested, or one that became available, now shows its new status in the Catalog's Discover rows right away. Before, the badge stayed as it was until the app restarted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un título que acabas de solicitar, o que ya está disponible, muestra ahora su nuevo estado en las filas de Descubrir del catálogo al instante. Antes, la insignia no cambiaba hasta reiniciar la app."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juuri pyytämäsi tai saataville tullut nimike näyttää nyt uuden tilansa heti luettelon Löydä-riveillä. Aiemmin merkki pysyi ennallaan, kunnes sovellus käynnistettiin uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titre que vous venez de demander, ou qui est devenu disponible, affiche désormais tout de suite son nouveau statut dans les rangées Découvrir du catalogue. Avant, le badge restait inchangé jusqu'au redémarrage de l'app."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naslov koji ste upravo zatražili ili koji je postao dostupan sada odmah prikazuje svoj novi status u redovima Otkrij u katalogu. Prije je oznaka ostajala ista do ponovnog pokretanja aplikacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az imént kért vagy időközben elérhetővé vált cím most azonnal az új állapotát mutatja a katalógus Felfedezés soraiban. Korábban a jelvény az alkalmazás újraindításáig változatlan maradt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titolo appena richiesto, o diventato disponibile, ora mostra subito il suo nuovo stato nelle righe Scopri del catalogo. Prima il badge restava invariato fino al riavvio dell'app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストしたばかりのタイトルや視聴可能になったタイトルは、カタログの「見つける」列ですぐに新しいステータスを表示するようになりました。以前はアプリを再起動するまでバッジが変わりませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 요청했거나 이용 가능해진 작품이 이제 카탈로그의 탐색 행에서 바로 새 상태를 보여 줍니다. 이전에는 앱을 다시 시작할 때까지 배지가 그대로였습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tittel du nettopp har bedt om, eller som har blitt tilgjengelig, viser nå sin nye status med en gang i katalogens Oppdag-rader. Før ble merket stående til appen ble startet på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een titel die je net hebt aangevraagd, of die beschikbaar is geworden, toont nu meteen zijn nieuwe status in de Ontdek-rijen van de catalogus. Eerder bleef de badge staan tot de app opnieuw startte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł, o który właśnie poprosiłeś lub który stał się dostępny, od razu pokazuje teraz nowy status w rzędach Odkrywaj w katalogu. Wcześniej odznaka nie zmieniała się aż do ponownego uruchomienia aplikacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que você acabou de pedir, ou que ficou disponível, agora mostra o novo status nas fileiras Descobrir do catálogo na hora. Antes, o selo ficava igual até o app ser reiniciado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que acabou de pedir, ou que ficou disponível, mostra agora de imediato o novo estado nas filas Descobrir do catálogo. Antes, o distintivo ficava igual até a app ser reiniciada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titlu pe care tocmai l-ai solicitat sau care a devenit disponibil își arată acum imediat noul statut în rândurile Descoperă din catalog. Înainte, insigna rămânea neschimbată până la repornirea aplicației."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только что запрошенный или ставший доступным тайтл теперь сразу показывает новый статус в рядах «Обзор» каталога. Раньше значок не менялся до перезапуска приложения."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titul, ktorý ste práve vyžiadali alebo ktorý sa medzitým stal dostupným, teraz hneď ukazuje svoj nový stav v radoch Objavovať v katalógu. Predtým odznak zostal bez zmeny až do reštartu aplikácie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel du just har begärt, eller som har blivit tillgänglig, visar nu direkt sin nya status i katalogens Upptäck-rader. Tidigare stod märket kvar tills appen startades om."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az önce istediğin veya kullanılabilir hâle gelen bir başlık artık yeni durumunu kataloğun Keşfet satırlarında hemen gösteriyor. Önceden rozet, uygulama yeniden başlatılana kadar değişmiyordu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щойно запитаний або вже доступний тайтл тепер одразу показує новий статус у рядах «Огляд» каталогу. Раніше значок не змінювався до перезапуску застосунку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚请求的影片或已可观看的影片，现在会立即在目录的“发现”行中显示新状态。以前标记要等到重启 App 才会更新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剛請求的影片或已可觀看的影片，現在會立即在目錄的「探索」列中顯示新狀態。以前標記要等到重新啟動 App 才會更新。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.catalogBadges.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odznaky v katalogu zůstávají aktuální"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogets mærker holder sig opdaterede"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog-Badges bleiben aktuell"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ετικέτες του καταλόγου μένουν ενημερωμένες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalog badges stay current"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las insignias del catálogo se mantienen al día"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luettelon merkit pysyvät ajan tasalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les badges du catalogue restent à jour"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznake u katalogu ostaju ažurne"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A katalógus jelvényei naprakészek maradnak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I badge del catalogo restano aggiornati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログのバッジが最新の状態に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카탈로그 배지가 최신 상태로 유지됩니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogmerkene holder seg oppdatert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badges in de catalogus blijven actueel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odznaki w katalogu są zawsze aktualne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os selos do catálogo ficam atualizados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os distintivos do catálogo mantêm-se atualizados"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insignele din catalog rămân la zi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значки в каталоге больше не устаревают"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odznaky v katalógu zostávajú aktuálne"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogens märken håller sig aktuella"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog rozetleri güncel kalıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значки в каталозі більше не застарівають"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目录标记保持最新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目錄標記保持最新"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.collectionGrid.body" : {
       "extractionState" : "manual",
       "localizations" : {
