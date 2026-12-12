@@ -181,12 +181,11 @@ final class CloudSyncService: CloudSyncServiceProtocol {
     /// build with no profile (simulator, App Store) counts as entitled, as before.
     private static let isEntitledForCloudKit: Bool = {
         #if os(macOS)
-        guard let task = SecTaskCreateFromSelf(nil),
-              let containers = SecTaskCopyValueForEntitlement(
-                  task, "com.apple.developer.icloud-container-identifiers" as CFString, nil
-              ) as? [String]
-        else { return false }
-        return containers.contains(containerID)
+        guard let task = SecTaskCreateFromSelf(nil) else { return false }
+        return CloudKitEntitlement.lists(
+            containerID,
+            in: SecTaskCopyValueForEntitlement(task, CloudKitEntitlement.containersKey as CFString, nil)
+        )
         #else
         return CloudKitEntitlement.isGranted(
             containerID: containerID, embeddedProfile: CloudKitEntitlement.embeddedProfile()

@@ -20,10 +20,16 @@ nonisolated enum CloudKitEntitlement {
         guard let embeddedProfile,
               let entitlements = entitlements(inProfile: embeddedProfile)
         else { return true }
-        switch entitlements[containersKey] {
-        case let containers as [String]: return containers.contains(containerID)
-        case let container as String: return container == containerID
-        default: return false
+        return lists(containerID, in: entitlements[containersKey])
+    }
+
+    /// Whether an entitlement value names the container. Shared with the macOS check, which reads
+    /// the same key from the running task.
+    static func lists(_ containerID: String, in value: Any?) -> Bool {
+        switch value {
+        case let containers as [String]: containers.contains(containerID)
+        case let container as String: container == containerID
+        default: false
         }
     }
 

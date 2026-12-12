@@ -71,6 +71,39 @@ struct CloudKitEntitlementTests {
         #expect(CloudKitEntitlement.isGranted(containerID: container, embeddedProfile: Data("<?xml truncated".utf8)))
     }
 
+    @Test("a plist without an Entitlements dictionary is read as no profile")
+    func profileWithoutEntitlementsIsGranted() {
+        let plist = Data("""
+        <?xml version="1.0" encoding="UTF-8"?>
+        <plist version="1.0"><dict><key>TeamName</key><string>Personal Team</string></dict></plist>
+        """.utf8)
+        #expect(CloudKitEntitlement.entitlements(inProfile: plist) == nil)
+        #expect(CloudKitEntitlement.isGranted(containerID: container, embeddedProfile: plist))
+    }
+
+    @Test("the profile is read from embedded.mobileprovision in the bundle")
+    func embeddedProfileIsFoundInBundle() throws {
+        let fm = FileManager.default
+        let empty = fm.temporaryDirectory.appendingPathComponent("entitlement-\(UUID().uuidString).bundle")
+        let signed = fm.temporaryDirectory.appendingPathComponent("entitlement-\(UUID().uuidString).bundle")
+        try fm.createDirectory(at: empty, withIntermediateDirectories: true)
+        try fm.createDirectory(at: signed, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: empty); try? fm.removeItem(at: signed) }
+        let data = profile(entitlements: iCloudEntitlements)
+        try data.write(to: signed.appendingPathComponent("embedded.mobileprovision"))
+
+        #expect(CloudKitEntitlement.embeddedProfile(in: try #require(Bundle(url: empty))) == nil)
+        #expect(CloudKitEntitlement.embeddedProfile(in: try #require(Bundle(url: signed))) == data)
+    }
+
+    @Test("an entitlement value names the container as a list or a single string")
+    func valueMatching() {
+        #expect(CloudKitEntitlement.lists(container, in: [container]))
+        #expect(CloudKitEntitlement.lists(container, in: container))
+        #expect(!CloudKitEntitlement.lists(container, in: ["iCloud.com.example.Other"]))
+        #expect(!CloudKitEntitlement.lists(container, in: nil))
+    }
+
     @Test("the entitlements are cut out of the CMS envelope")
     func entitlementsAreExtracted() throws {
         let entitlements = try #require(CloudKitEntitlement.entitlements(inProfile: profile(entitlements: iCloudEntitlements)))
