@@ -558,8 +558,11 @@ final class PlayerHostController: AVPlayerViewController {
         #if os(iOS)
         guard !pictureSizeTransitionActive else { return }
         #endif
-        videoGravity = .resizeAspect
-        stillView.videoGravity = .resizeAspect
+        // Only on a change: AVKit reposts videoRect for every gravity write, even an unchanged one, and the
+        // videoRect observer below lands back here. That loop held the main thread at 100% during native
+        // playback (measured on an A15 Apple TV, Release build).
+        if videoGravity != .resizeAspect { videoGravity = .resizeAspect }
+        if stillView.videoGravity != .resizeAspect { stillView.videoGravity = .resizeAspect }
         #if os(tvOS)
         pipController.setVideoGravity(.resizeAspect)
         #endif
@@ -622,7 +625,8 @@ final class PlayerHostController: AVPlayerViewController {
         if let cached = pictureLayer, cached.player === avPlayer, cached.superlayer != nil { return cached }
         guard let found = findAVKitRenderLayer(for: avPlayer) else { return nil }
         pictureLayer = found
-        pictureLayerObservation = found.observe(\.videoRect, options: []) { [weak self] _, _ in
+        pictureLayerObservation = found.observe(\.videoRect, options: [.old, .new]) { [weak self] _, change in
+            guard change.oldValue != change.newValue else { return }
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.applyPictureGeometry() } }
         }
         return found

@@ -127,6 +127,7 @@ final class PlayerPiPController: NSObject {
     func stop() { controller?.stopPictureInPicture() }
 
     func setVideoGravity(_ gravity: AVLayerVideoGravity) {
+        guard sourceView.playerLayer.videoGravity != gravity else { return }
         sourceView.playerLayer.videoGravity = gravity
     }
 
