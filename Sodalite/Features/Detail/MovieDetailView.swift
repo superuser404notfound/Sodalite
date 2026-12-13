@@ -905,67 +905,70 @@ struct MovieDetailView: View {
             )
             .focused($focusedAction, equals: .watched)
 
-            // Sodalite#48: the viewer's own score, Jellyfin's UserData.Rating, so Scrob and the like see it.
-            if dependencies.capabilities(for: vm.item).userRating {
-                GlassActionButton(
-                    title: vm.rating == nil ? "detail.rate" : "detail.rating",
-                    systemImage: vm.rating == nil ? "star" : "star.fill",
-                    subtitle: vm.rating.map(RatingPickerSheet.label),
-                    action: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
-                )
-                .focused($focusedAction, equals: .rating)
-            }
-
-            if vm.item.kind == .movie, dependencies.trakt.isConnected {
-                TraktWatchlistButton(item: vm.item)
-                    .focused($focusedAction, equals: .traktWatchlist)
-            }
-
             #if os(iOS)
             DownloadActionButton(item: vm.item, sourceID: versionSelection.preferredSourceID(for: vm.item), target: $downloadTarget)
             #endif
 
-            // Last of the informational controls, and the page's only route to the full synopsis
-            // and the technical detail (Sodalite#146).
-            GlassActionButton(
-                title: isSynopsisVeiled(vm: vm) ? "spoiler.reveal" : "detail.moreDetails",
-                systemImage: isSynopsisVeiled(vm: vm) ? "eye.circle" : "info.circle",
-                action: {
-                    // One label, one meaning at a time. While the synopsis is veiled this is what
-                    // lifts it, which is the job the focusable box below the fold used to do; the
-                    // reader would otherwise be a way around the spoiler rule (Sodalite#50).
-                    //
-                    // `eye.circle`, not `eye`: the series row already carries a plain `eye` for the
-                    // per-SERIES rule, and two identical glyphs in one row would be a one-off reveal
-                    // and a standing setting wearing the same face. Circular, so it reads as this
-                    // button in another state rather than as a different control.
-                    openMoreDetails(vm: vm)
+            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction)
+    }
+
+    /// The actions behind More, in panel order. A row of a dozen icon-only pills could not be told
+    /// apart without focusing each one, so what a viewer reaches for rarely sits here, labelled.
+    private func moreActions(vm: DetailViewModel) -> [DetailMoreAction] {
+        var actions: [DetailMoreAction] = []
+
+        // Sodalite#48: the viewer's own score, Jellyfin's UserData.Rating, so Scrob and the like see it.
+        if dependencies.capabilities(for: vm.item).userRating {
+            let label = vm.rating.map(RatingPickerSheet.label)
+            actions.append(DetailMoreAction(
+                id: .rating,
+                title: vm.rating == nil ? "detail.rate" : "detail.rating",
+                systemImage: vm.rating == nil ? "star" : "star.fill",
+                trailing: label,
+                pillSubtitle: label,
+                perform: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
+            ))
+        }
+
+        if vm.item.kind == .movie, dependencies.trakt.isConnected {
+            actions.append(.traktWatchlist(item: vm.item, trakt: dependencies.trakt))
+        }
+
+        // The page's only route to the full synopsis and the technical detail (Sodalite#146).
+        // While the synopsis is veiled this is what lifts it, so the reader is never a way around
+        // the spoiler rule (Sodalite#50). `eye.circle`, not `eye`, which the series page uses for
+        // the per-series rule.
+        let veiled = isSynopsisVeiled(vm: vm)
+        actions.append(DetailMoreAction(
+            id: .moreDetails,
+            title: veiled ? "spoiler.reveal" : "detail.moreDetails",
+            systemImage: veiled ? "eye.circle" : "info.circle",
+            perform: { openMoreDetails(vm: vm) }
+        ))
+
+        if session.offersMetadataEditor(for: vm.item.kind, activeUser: appState.activeUser) {
+            actions.append(DetailMoreAction(
+                id: .editMetadata,
+                title: "detail.editMetadata",
+                systemImage: "pencil",
+                perform: {
+                    metadataEditorTarget = MetadataEditorTarget(id: vm.item.id, kind: vm.item.kind, title: vm.item.name)
                 }
-            )
-            .focused($focusedAction, equals: .moreDetails)
+            ))
+        }
 
-            // An admin tool, so it sits with Delete at the far end of the row.
-            if session.offersMetadataEditor(for: vm.item.kind, activeUser: appState.activeUser) {
-                GlassActionButton(
-                    title: "detail.editMetadata",
-                    systemImage: "pencil",
-                    action: {
-                        metadataEditorTarget = MetadataEditorTarget(id: vm.item.id, kind: vm.item.kind, title: vm.item.name)
-                    }
-                )
-                .focused($focusedAction, equals: .editMetadata)
-            }
+        // Episodes only reach here via DetailRouterView's no-parent-series fallback; per-episode deletion isn't supported (delete lives on series detail, matching SeriesDetailView's !isShowingEpisode guard).
+        if canDelete(vm.item) && vm.item.kind != .episode {
+            actions.append(DetailMoreAction(
+                id: .delete,
+                title: "detail.delete.button",
+                systemImage: "trash",
+                isDestructive: true,
+                perform: { isPresentingDeleteSheet = true }
+            ))
+        }
 
-            // Episodes only reach here via DetailRouterView's no-parent-series fallback; per-episode deletion isn't supported (delete lives on series detail, matching SeriesDetailView's !isShowingEpisode guard).
-            if canDelete(vm.item) && vm.item.kind != .episode {
-                GlassActionButton(
-                    title: "detail.delete.button",
-                    systemImage: "trash",
-                    isDestructive: true,
-                    action: { isPresentingDeleteSheet = true }
-                )
-                .focused($focusedAction, equals: .delete)
-            }
+        return actions
     }
 
     // MARK: - Helpers

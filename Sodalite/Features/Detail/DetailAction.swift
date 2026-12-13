@@ -29,4 +29,6 @@ enum DetailAction: Hashable {
     case moreDetails
     case editMetadata
     case delete
+    /// The pill that opens the panel of the rarely used actions (`DetailMoreButton`).
+    case more
 }

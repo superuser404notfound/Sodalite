@@ -77751,6 +77751,330 @@
         }
       }
     },
+    "changelog.1_2_0.detailMore.body" : {
+      "comment" : "1.2.0 changelog highlight body: rarely used detail actions moved behind More",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méně používané akce jako hodnocení, Upravit metadata a Smazat jsou teď na stránce filmu a seriálu za jedním tlačítkem Další, každá se svým názvem. V řadě tak zůstanou jen tlačítka, která mačkáte nejčastěji."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjældent brugte handlinger som bedømmelse, Rediger metadata og Slet ligger nu bag én Mere-knap på film- og seriesider, hver med sit navn. Rækken beholder kun de knapper, du trykker mest på."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selten genutzte Aktionen wie Bewertung, Metadaten bearbeiten und Löschen liegen auf Film- und Serienseiten jetzt hinter einem Knopf Mehr, jede mit ihrem Namen. In der Reihe bleiben nur die Knöpfe, die man am häufigsten drückt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενέργειες που χρησιμοποιούνται σπάνια, όπως η βαθμολογία, η Επεξεργασία μεταδεδομένων και η Διαγραφή, βρίσκονται τώρα πίσω από ένα κουμπί Περισσότερα στις σελίδες ταινιών και σειρών, η καθεμία με το όνομά της. Η σειρά κρατά μόνο τα κουμπιά που πατάτε πιο συχνά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rarely used actions like rating, Edit Metadata and Delete now sit behind one More button on movie and show pages, each with its name. The row keeps only the buttons you press most."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las acciones que se usan poco, como la valoración, Editar metadatos y Eliminar, están ahora detrás de un botón Más en las páginas de películas y series, cada una con su nombre. La fila solo conserva los botones que más pulsas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harvoin käytetyt toiminnot, kuten arvio, Muokkaa metatietoja ja Poista, ovat nyt elokuvan ja sarjan sivulla yhden Lisää-painikkeen takana, kukin omalla nimellään. Rivillä pysyvät vain useimmin painetut painikkeet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les actions peu utilisées, comme la note, Modifier les métadonnées et Supprimer, se trouvent désormais derrière un seul bouton Plus sur les pages de films et de séries, chacune avec son nom. La rangée ne garde que les boutons que vous utilisez le plus."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijetko korištene radnje poput ocjene, Uredi metapodatke i Izbriši sada su na stranici filma i serije iza jednog gumba Više, svaka sa svojim nazivom. U redu ostaju samo gumbi koje najčešće pritišćete."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ritkán használt műveletek, például az értékelés, a Metaadatok szerkesztése és a Törlés, a filmek és sorozatok oldalán mostantól egyetlen Továbbiak gomb mögött vannak, mindegyik a saját nevével. A sorban csak a leggyakrabban használt gombok maradnak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le azioni usate di rado, come la valutazione, Modifica metadati ed Elimina, ora si trovano dietro un unico pulsante Altro nelle pagine di film e serie, ognuna con il suo nome. Nella riga restano solo i pulsanti che premi più spesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評価、メタデータを編集、削除など、あまり使わない操作は、映画や番組のページで「その他」ボタンの中に名前付きでまとめました。並びには、よく押すボタンだけが残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평가, 메타데이터 편집, 삭제처럼 자주 쓰지 않는 동작은 이제 영화와 시리즈 페이지의 더 보기 버튼 안에 이름과 함께 모여 있습니다. 줄에는 자주 누르는 버튼만 남습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjelden brukte handlinger som vurdering, Rediger metadata og Slett ligger nå bak én Mer-knapp på film- og seriesider, hver med sitt navn. Raden beholder bare knappene du trykker mest på."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weinig gebruikte acties zoals de beoordeling, Metadata bewerken en Verwijderen zitten nu achter één knop Meer op film- en seriepagina's, elk met zijn naam. De rij houdt alleen de knoppen die je het vaakst gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rzadko używane działania, takie jak ocena, Edytuj metadane i Usuń, są teraz na stronach filmów i seriali za jednym przyciskiem Więcej, każde z własną nazwą. W rzędzie zostają tylko przyciski, których używasz najczęściej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ações pouco usadas, como a avaliação, Editar metadados e Excluir, agora ficam atrás de um botão Mais nas páginas de filmes e séries, cada uma com seu nome. A fileira mantém só os botões que você mais usa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ações pouco usadas, como a classificação, Editar metadados e Eliminar, estão agora atrás de um botão Mais nas páginas de filmes e séries, cada uma com o seu nome. A fila mantém apenas os botões que mais utiliza."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acțiunile folosite rar, precum evaluarea, Editează metadatele și Șterge, stau acum în spatele unui singur buton Mai multe pe paginile de filme și seriale, fiecare cu numele ei. Rândul păstrează doar butoanele pe care le apeși cel mai des."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редко нужные действия, например оценка, «Изменить метаданные» и «Удалить», теперь собраны за одной кнопкой «Ещё» на страницах фильмов и сериалов, каждое со своим названием. В ряду остаются только кнопки, которые вы нажимаете чаще всего."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zriedka používané akcie, ako hodnotenie, Upraviť metadáta a Odstrániť, sú teraz na stránke filmu a seriálu za jedným tlačidlom Viac, každá so svojím názvom. V rade zostanú len tlačidlá, ktoré stláčate najčastejšie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sällan använda åtgärder som betyg, Redigera metadata och Radera ligger nu bakom en Mer-knapp på film- och seriesidor, var och en med sitt namn. Raden behåller bara knapparna du trycker på mest."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlama, Meta Verileri Düzenle ve Sil gibi nadiren kullanılan işlemler artık film ve dizi sayfalarında tek bir Daha fazla düğmesinin arkasında, her biri kendi adıyla duruyor. Sırada yalnızca en sık bastığınız düğmeler kalıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рідко потрібні дії, як-от оцінка, «Редагувати метадані» та «Видалити», тепер зібрані за однією кнопкою «Більше» на сторінках фільмів і серіалів, кожна зі своєю назвою. У ряду лишаються тільки кнопки, які ви натискаєте найчастіше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分、编辑元数据、删除等不常用的操作，现在在电影和剧集页面上统一放在“更多”按钮里，并各自带有名称。按钮行只保留最常按的按钮。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評分、編輯中繼資料、刪除等不常用的動作，現在在電影和影集頁面上統一放在「更多」按鈕裡，並各自帶有名稱。按鈕列只保留最常按的按鈕。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.detailMore.title" : {
+      "comment" : "1.2.0 changelog highlight title: rarely used detail actions moved behind More",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méně tlačítek na stránkách detailu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færre knapper på detaljesider"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger Knöpfe auf Detailseiten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λιγότερα κουμπιά στις σελίδες λεπτομερειών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer buttons on detail pages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos botones en las páginas de detalle"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vähemmän painikkeita tietosivuilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins de boutons sur les pages de détail"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manje gumba na stranicama detalja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kevesebb gomb a részletoldalakon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno pulsanti nelle pagine di dettaglio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細ページのボタンを整理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 페이지의 버튼 정리"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færre knapper på detaljsider"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minder knoppen op detailpagina's"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej przycisków na stronach szczegółów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos botões nas páginas de detalhes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos botões nas páginas de detalhes"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai puține butoane pe paginile de detalii"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше кнопок на страницах описания"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menej tlačidiel na stránkach detailu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Färre knappar på detaljsidor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntı sayfalarında daha az düğme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менше кнопок на сторінках опису"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情页按钮更少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資訊頁按鈕更少"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.deviceType.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -100463,6 +100787,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將整部影集標記為已觀看？"
+          }
+        }
+      }
+    },
+    "detail.more" : {
+      "comment" : "Action row button opening the panel of rarely used actions (rating, More Details, Edit Metadata, Delete), and that panel's title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περισσότερα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Više"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Továbbiak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai multe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viac"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
           }
         }
       }

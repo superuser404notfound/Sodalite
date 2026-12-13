@@ -153,6 +153,12 @@ enum Changelog {
                     icon: "captions.bubble"
                 ),
                 ChangelogHighlight(
+                    .improve,
+                    "changelog.1_2_0.detailMore.title",
+                    "changelog.1_2_0.detailMore.body",
+                    icon: "ellipsis.circle"
+                ),
+                ChangelogHighlight(
                     .fix,
                     "changelog.1_2_0.embyMixedLibrary.title",
                     "changelog.1_2_0.embyMixedLibrary.body",

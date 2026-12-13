@@ -226,11 +226,12 @@ Every feature is free. Settings are named as they appear in the app.
 - **Where a show opens**: on the episode you watched last. If you stopped inside it, that episode; if you finished it, the next one. This also holds when you started a show midway or are watching it again, where the server's own Next Up points somewhere else. Back from a few episodes in a row, the episode row and Play are on the one you just watched.
 - **Collections and playlists**: open on their list of titles and play in order, starting at the first one you have not finished. A show inside a collection is listed as the show and opens its own page. Play and Shuffle play its episodes, placed between the films by air date. Large collections open as a grid with a Movies / Shows filter. Each collection library and your playlists can get their own Home row.
 - **Search**: across your whole server, results as you type. With Seerr, actors and directors come back as people with photo, biography and filmography.
-- **Detail pages**: the first screen is artwork, with three lines of the plot, year, runtime, ratings and format badges. The info button shows the full plot plus every audio and subtitle track, and the bottom line names the file, size, codecs and bitrate. Further down: cast, director, writer, studios, trailers and extras, and similar titles (what you have, and with Seerr what you could request).
+- **Detail pages**: the first screen is artwork, with three lines of the plot, year, runtime, ratings and format badges. More Details shows the full plot plus every audio and subtitle track, and the bottom line names the file, size, codecs and bitrate. Further down: cast, director, writer, studios, trailers and extras, and similar titles (what you have, and with Seerr what you could request).
+- **The button row**: the actions you use all the time (Play, version, audio and subtitles, restart, trailer, favorite, watched) stay in the row. The rest sits behind More at its end, as a list with names: your rating, the Trakt watchlist, a show's spoiler setting, More Details, Edit Metadata and Delete. When only one of them applies, it shows as its own button instead.
 - **Named ratings**: with Seerr connected, the ratings say where they come from: TMDB for movies and shows, IMDb for movies, and Rotten Tomatoes where your server has no critic score.
 - **An honest Play button**: it names the episode it will start, shows the time left when you can resume, and says Play Again when you have finished.
 - **Format badges**: the detail page shows what your copy really is: 4K, 1080p or 1080i for interlaced TV recordings, Dolby Vision, HDR10+, HDR10 or HLG, the audio codec, and Atmos or DTS:X. Optional badges on poster cards show the same at a glance (Settings → Appearance).
-- **Spoiler protection**: optionally blur episode images and descriptions until you have started them. Each series can override it.
+- **Spoiler protection**: optionally blur episode images and descriptions until you have started them. Each series can override it under More on its page (hold the entry for all three choices).
 - **Title logos and full-bleed artwork**: title logos over the backdrop, full episode synopses, and a page that keeps text readable as you scroll. Both switchable in Appearance.
 - **Watched status**: mark movies, episodes, seasons or whole series as watched or unwatched. Part-watched cards show the time left.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
@@ -246,7 +247,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Scrobbling and sync**: what you watch is scrobbled. Watched status syncs both ways and only ever adds (nothing is marked unwatched by a sync). Marking a whole series or season watched sends only the episodes Trakt is missing, dated when you watched or marked them.
 - **Ratings and resume points**: your ratings go to Trakt, Trakt ratings fill in what you have not rated, and a position you paused at in another Trakt app becomes your Continue Watching spot here.
 - **Watchlist and lists as Home rows**: a title on your server opens its page; one that is missing opens in Seerr so you can request it.
-- **Watchlist button**: movie and show pages have one, and so does a Seerr page for a title that is not on your server yet.
+- **Watchlist button**: movie and show pages have one under More, and so does a Seerr page for a title that is not on your server yet.
 - The connection belongs to one profile on one device. If your server runs the Jellyfin Trakt plugin, use only one of the two. Sodalite uses Trakt but is not endorsed or certified by Trakt.
 
 ### Watch

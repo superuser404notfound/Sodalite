@@ -1147,17 +1147,26 @@ struct SeriesDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func spoilerRuleMenu(seriesID: String) -> some View {
+    /// Checkmark on the active rule, its own symbol otherwise: the menu has to show where the show
+    /// stands, not just what can be picked.
+    private func spoilerRuleMenuItems(seriesID: String) -> [DetailMoreMenuItem] {
         let key = SpoilerPolicy.seriesKey(userID: appState.activeUser?.id ?? "", seriesID: seriesID)
         let current = dependencies.spoilerSeriesRules.rule(for: key)
-        ForEach(SpoilerSeriesRule.allCases, id: \.self) { rule in
-            Button {
-                setSpoilerRule(rule, seriesID: seriesID)
-            } label: {
-                // Checkmark on the active rule, its own symbol otherwise: the menu has to show
-                // where the show stands, not just what can be picked.
-                Label(spoilerRuleTitle(rule), systemImage: rule == current ? "checkmark" : spoilerRuleSymbol(rule))
+        return SpoilerSeriesRule.allCases.map { rule in
+            DetailMoreMenuItem(
+                id: "\(rule)",
+                title: spoilerRuleTitle(rule),
+                systemImage: rule == current ? "checkmark" : spoilerRuleSymbol(rule),
+                perform: { setSpoilerRule(rule, seriesID: seriesID) }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func spoilerRuleMenu(seriesID: String) -> some View {
+        ForEach(spoilerRuleMenuItems(seriesID: seriesID)) { item in
+            Button { item.perform() } label: {
+                Label(item.title, systemImage: item.systemImage)
             }
         }
     }
@@ -1314,38 +1323,6 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .watched)
             }
 
-            // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
-            if !isShowingEpisode, dependencies.capabilities(for: vm.item).userRating {
-                GlassActionButton(
-                    title: vm.rating == nil ? "detail.rate" : "detail.rating",
-                    systemImage: vm.rating == nil ? "star" : "star.fill",
-                    subtitle: vm.rating.map(RatingPickerSheet.label),
-                    action: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
-                )
-                .focused($focusedAction, equals: .rating)
-            }
-
-            if !isShowingEpisode, vm.item.kind == .series, dependencies.trakt.isConnected {
-                TraktWatchlistButton(item: vm.item)
-                    .focused($focusedAction, equals: .traktWatchlist)
-            }
-
-            // Shows the EFFECTIVE state for this series, so a tap always reads as "do the other
-            // thing"; the three explicit states live in the context menu.
-            if !isShowingEpisode {
-                let seriesID = vm.item.id
-                let hidesNow = dependencies
-                    .spoilerPolicy(userID: appState.activeUser?.id)
-                    .effectiveHidesSeries(seriesID)
-                GlassActionButton(
-                    title: hidesNow ? "detail.spoiler.show" : "detail.spoiler.hide",
-                    systemImage: hidesNow ? "eye" : "eye.slash",
-                    action: { setSpoilerRule(hidesNow ? .shown : .hidden, seriesID: seriesID) }
-                )
-                .focused($focusedAction, equals: .spoiler)
-                .contextMenu { spoilerRuleMenu(seriesID: seriesID) }
-            }
-
             // Deliberately selectedEpisode, not playTarget: playTarget also resolves to an episode
             // while the panel is closed, so the series button would silently favorite an episode.
             if isShowingEpisode, let ep = selectedEpisode, FavoritesAvailability.offersAction(dependencies.capabilities(for: ep)) {
@@ -1371,16 +1348,6 @@ struct SeriesDetailView: View {
                 )
                 .focused($focusedAction, equals: .watched)
 
-                if dependencies.capabilities(for: ep).userRating {
-                    GlassActionButton(
-                        title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
-                        systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
-                        subtitle: vm.rating(of: ep).map(RatingPickerSheet.label),
-                        action: { ratingPrompt = RatingPrompt(itemID: ep.id) }
-                    )
-                    .focused($focusedAction, equals: .rating)
-                }
-
                 #if os(iOS)
                 DownloadActionButton(item: ep, sourceID: versionSelection.preferredSourceID(for: ep), target: $downloadTarget)
                 #endif
@@ -1400,48 +1367,95 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .request)
             }
 
-            // Last of the informational controls, and the page's only route to the full synopsis
-            // and the technical detail (Sodalite#146).
-            GlassActionButton(
-                title: isSynopsisVeiled ? "spoiler.reveal" : "detail.moreDetails",
-                systemImage: isSynopsisVeiled ? "eye.circle" : "info.circle",
-                action: {
-                    // One label, one meaning at a time. While the synopsis is veiled this is what
-                    // lifts it, which is the job the focusable box below the fold used to do; the
-                    // reader would otherwise be a way around the spoiler rule (Sodalite#50).
-                    //
-                    // `eye.circle`, not `eye`: the series row already carries a plain `eye` for the
-                    // per-SERIES rule, and two identical glyphs in one row would be a one-off reveal
-                    // and a standing setting wearing the same face. Circular, so it reads as this
-                    // button in another state rather than as a different control.
-                    openMoreDetails()
+            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction)
+    }
+
+    /// The actions behind More, in panel order, for the show or the open episode. A row of a dozen
+    /// icon-only pills could not be told apart without focusing each one, so what a viewer reaches
+    /// for rarely sits here, labelled.
+    private func moreActions(vm: DetailViewModel) -> [DetailMoreAction] {
+        var actions: [DetailMoreAction] = []
+
+        // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
+        if !isShowingEpisode, dependencies.capabilities(for: vm.item).userRating {
+            let label = vm.rating.map(RatingPickerSheet.label)
+            actions.append(DetailMoreAction(
+                id: .rating,
+                title: vm.rating == nil ? "detail.rate" : "detail.rating",
+                systemImage: vm.rating == nil ? "star" : "star.fill",
+                trailing: label,
+                pillSubtitle: label,
+                perform: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
+            ))
+        }
+        if isShowingEpisode, let ep = selectedEpisode, dependencies.capabilities(for: ep).userRating {
+            let label = vm.rating(of: ep).map(RatingPickerSheet.label)
+            actions.append(DetailMoreAction(
+                id: .rating,
+                title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
+                systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
+                trailing: label,
+                pillSubtitle: label,
+                perform: { ratingPrompt = RatingPrompt(itemID: ep.id) }
+            ))
+        }
+
+        if !isShowingEpisode, vm.item.kind == .series, dependencies.trakt.isConnected {
+            actions.append(.traktWatchlist(item: vm.item, trakt: dependencies.trakt))
+        }
+
+        // Shows the EFFECTIVE state for this series, so a press always reads as "do the other
+        // thing"; the three explicit states live in the long-press menu.
+        if !isShowingEpisode {
+            let seriesID = vm.item.id
+            let hidesNow = dependencies
+                .spoilerPolicy(userID: appState.activeUser?.id)
+                .effectiveHidesSeries(seriesID)
+            actions.append(DetailMoreAction(
+                id: .spoiler,
+                title: hidesNow ? "detail.spoiler.show" : "detail.spoiler.hide",
+                systemImage: hidesNow ? "eye" : "eye.slash",
+                menu: spoilerRuleMenuItems(seriesID: seriesID),
+                perform: { setSpoilerRule(hidesNow ? .shown : .hidden, seriesID: seriesID) }
+            ))
+        }
+
+        // The page's only route to the full synopsis and the technical detail (Sodalite#146).
+        // While the synopsis is veiled this is what lifts it, so the reader is never a way around
+        // the spoiler rule (Sodalite#50). `eye.circle`, not `eye`: the spoiler rule above wears the
+        // plain `eye`, and a one-off reveal and a standing setting should not share a face.
+        actions.append(DetailMoreAction(
+            id: .moreDetails,
+            title: isSynopsisVeiled ? "spoiler.reveal" : "detail.moreDetails",
+            systemImage: isSynopsisVeiled ? "eye.circle" : "info.circle",
+            perform: { openMoreDetails() }
+        ))
+
+        // The show's metadata, or the open episode's.
+        if session.offersMetadataEditor(for: displayItem.kind, activeUser: appState.activeUser) {
+            let item = displayItem
+            actions.append(DetailMoreAction(
+                id: .editMetadata,
+                title: "detail.editMetadata",
+                systemImage: "pencil",
+                perform: {
+                    metadataEditorTarget = MetadataEditorTarget(id: item.id, kind: item.kind, title: item.name)
                 }
-            )
-            .focused($focusedAction, equals: .moreDetails)
+            ))
+        }
 
-            // The show's metadata, or the open episode's.
-            if session.offersMetadataEditor(for: displayItem.kind, activeUser: appState.activeUser) {
-                GlassActionButton(
-                    title: "detail.editMetadata",
-                    systemImage: "pencil",
-                    action: {
-                        metadataEditorTarget = MetadataEditorTarget(
-                            id: displayItem.id, kind: displayItem.kind, title: displayItem.name)
-                    }
-                )
-                .focused($focusedAction, equals: .editMetadata)
-            }
+        // Delete last, matching MovieDetailView, so the destructive action sits furthest from Play.
+        if canDelete(displayItem) && !isShowingEpisode {
+            actions.append(DetailMoreAction(
+                id: .delete,
+                title: "detail.delete.button",
+                systemImage: "trash",
+                isDestructive: true,
+                perform: { isPresentingDeleteSheet = true }
+            ))
+        }
 
-            // Delete last, matching MovieDetailView, so the destructive action sits furthest from Play.
-            if canDelete(displayItem) && !isShowingEpisode {
-                GlassActionButton(
-                    title: "detail.delete.button",
-                    systemImage: "trash",
-                    isDestructive: true,
-                    action: { isPresentingDeleteSheet = true }
-                )
-                .focused($focusedAction, equals: .delete)
-            }
+        return actions
     }
 
     /// The rating the panel opens on: the series' own, or the episode's with this session's change applied.
