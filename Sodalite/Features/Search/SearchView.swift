@@ -467,8 +467,9 @@ struct SearchView: View {
             Text("search.recent.title")
                 .font(.rowHeading)
                 .fontWeight(.semibold)
-            // The chips come first and Clear last: Down from the keyboard enters the first control
-            // in order, and with Clear in front one click wiped the list (found on an Apple TV).
+            // Clear sits on its own line under the chips. Down from the keyboard takes the nearest
+            // control below, and wherever Clear shared a line with the chips it won from some key,
+            // so one click wiped the list (found on an Apple TV).
             FlowLayout(spacing: 16) {
                 ForEach(recentTerms, id: \.self) { term in
                     Button {
@@ -485,18 +486,18 @@ struct SearchView: View {
                     }
                     .buttonStyle(SettingsTileButtonStyle())
                 }
-                Button {
-                    recentStore?.clear()
-                    recentTerms = []
-                } label: {
-                    Label("search.recent.clear", systemImage: "xmark")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                }
-                .buttonStyle(SettingsTileButtonStyle())
             }
+            Button {
+                recentStore?.clear()
+                recentTerms = []
+            } label: {
+                Label("search.recent.clear", systemImage: "xmark")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(SettingsTileButtonStyle())
         }
         .padding(.horizontal, leadingInset)
         .padding(.top, 40)
