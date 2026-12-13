@@ -333,7 +333,10 @@ struct MovieDetailView: View {
                     playbackService: session.backend.playback,
                     seerrMediaService: catalogSimilarService,
                     ratingsService: ratingsService,
-                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
+                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() },
+                    preloadsStreams: { [dependencies, serverID = session.server?.id] in
+                        dependencies.streamPreload.preloads(serverID: serverID)
+                    }
                 )
                 viewModel?.trakt = dependencies.trakt
                 Task { await viewModel?.loadFullDetail() }

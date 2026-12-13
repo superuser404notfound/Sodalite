@@ -22,6 +22,7 @@ nonisolated enum SiloCapabilities {
         letterIndex: false,
         playlists: false,
         favorites: true,
-        sessionRevocation: true
+        sessionRevocation: true,
+        streamPreload: false
     )
 }

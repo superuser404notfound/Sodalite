@@ -27,6 +27,7 @@ nonisolated enum PlexCapabilities {
         letterIndex: true,
         playlists: false,
         favorites: false,
-        sessionRevocation: false
+        sessionRevocation: false,
+        streamPreload: true
     )
 }

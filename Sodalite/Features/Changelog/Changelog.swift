@@ -117,6 +117,12 @@ enum Changelog {
                     icon: "line.3.horizontal"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.preloadVideo.title",
+                    "changelog.1_2_0.preloadVideo.body",
+                    icon: "arrow.down.circle"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.upscaling.title",
                     "changelog.1_2_0.upscaling.body",

@@ -728,6 +728,9 @@ final class PlayerViewModel {
     /// A reader, like `serverReachability`: the route pass may move to or off the relay mid-session.
     let plexRelayReader: () -> Bool
     var playsOverPlexRelay: Bool { plexRelayReader() }
+    /// The server's "Preload Video" switch for the next-episode warm (Sodalite#277). A reader, so a
+    /// change in Settings during a binge counts at the next episode.
+    let preloadsStreams: () -> Bool
     /// Only the replaced-item lookup needs it, and only for movies (an episode resolves through the
     /// playback service's own season query). Nil where no caller passes one: live, previews.
     let itemService: ItemsBackend?
@@ -1261,6 +1264,7 @@ final class PlayerViewModel {
         serverName: String = "",
         serverReachability: @escaping () -> ServerReachability = { .unknown },
         playsOverPlexRelay: (() -> Bool)? = nil,
+        preloadsStreams: @escaping () -> Bool = { true },
         localDownload: DownloadedItem? = nil,
         downloadStore: DownloadStore? = nil,
         engine: AetherEngine? = nil,
@@ -1278,6 +1282,7 @@ final class PlayerViewModel {
             guard let container, container.isOnPlexRelay, let resolvedBackend else { return false }
             return resolvedBackend.connection === container.liveConnection
         }
+        self.preloadsStreams = preloadsStreams
         self.userID = userID
         self.preferences = preferences
         self.itemService = itemService

@@ -543,7 +543,10 @@ struct SeriesDetailView: View {
                     seerrMediaService: catalogSimilarService,
                     ratingsService: ratingsService,
                     initialEpisode: initialEpisode,
-                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
+                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() },
+                    preloadsStreams: { [dependencies, serverID = session.server?.id] in
+                        dependencies.streamPreload.preloads(serverID: serverID)
+                    }
                 )
                 viewModel?.trakt = dependencies.trakt
                 Task {

@@ -27,7 +27,8 @@ nonisolated enum JellyfinCapabilities {
         letterIndex: true,
         playlists: true,
         favorites: true,
-        sessionRevocation: true
+        sessionRevocation: true,
+        streamPreload: true
     )
 
     // Emby never returns a Rating and has no Quick Connect. It has no trickplay tiles either, its

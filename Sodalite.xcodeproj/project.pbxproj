@@ -331,6 +331,7 @@
 		18F7695A40F39E7C4AA02E3D /* GuardianPINRecoveryCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 497B7BADCDE76F771616D13D /* GuardianPINRecoveryCandidates.swift */; };
 		18FD187F914536445D0091F9 /* MyMediaTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB4BF41AE13CEB8EE0F6DDE3 /* MyMediaTabView.swift */; };
 		19000DE1FC34B725C3346DEB /* ParticipantPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1866253FFA373B3CD3E2C1BE /* ParticipantPlanner.swift */; };
+		1914EF3992DE243B79973621 /* StreamPreloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD1A32B2587DD300A8149BC /* StreamPreloadTests.swift */; };
 		191E0BBCF974305E422CDAD7 /* CloudSyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05912347F7F8EF15E83E5645 /* CloudSyncSettingsView.swift */; };
 		1937AAAC7CDA3B413E3FF2A8 /* SiloDiscoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AB3B28AA93AC7BA327E2FB /* SiloDiscoveryTests.swift */; };
 		19534051393FA4A734ACC9E4 /* PersonRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CBA535F5E1308F6F2B4EE8 /* PersonRouteTests.swift */; };
@@ -848,6 +849,7 @@
 		3ED1EFBB33AD69F3181A4EE5 /* LiveLineup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C039E3261DA8C86B2179BCCF /* LiveLineup.swift */; };
 		3ED96BA472F227476567CDAA /* LayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 568DC2010C5410E302674F94 /* LayoutMetrics.swift */; };
 		3EEF227FC83FD2BAE8F74504 /* GuideFilterEncodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E50102C919EAE1D0FF6A254 /* GuideFilterEncodingTests.swift */; };
+		3F2C0EB0571B9C6629ADED16 /* StreamPreloadPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378EFF64818B591EAB669B89 /* StreamPreloadPreferences.swift */; };
 		3F30C079A44B8030E6CBD520 /* SodaliteMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3917F8EFB699B1E2EB27E42C /* SodaliteMain.swift */; };
 		3F726A28BD0F71C4C5923E17 /* SeerrEpisodeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77412030533E48E44E837CAC /* SeerrEpisodeCard.swift */; };
 		3F839B4F347FA222BFA71AD3 /* SeerrServiceConfigService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBFD66C8435155A3FFF29632 /* SeerrServiceConfigService.swift */; };
@@ -2285,6 +2287,7 @@
 		AFE94D73AD06731420EA0846 /* SiloItemMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EBD4AD308EE23A610413E3 /* SiloItemMappingTests.swift */; };
 		B0126E30C2FC68A0F997AA20 /* CloudArrivalRestorePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C36FC7C331BCA622DBAD65 /* CloudArrivalRestorePolicy.swift */; };
 		B014219254B464AA71138C53 /* DependencyContainer+Caches.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1379D65D0C8EAC5CB5F97764 /* DependencyContainer+Caches.swift */; };
+		B02357521ECA82203F16E2D6 /* StreamPreloadPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378EFF64818B591EAB669B89 /* StreamPreloadPreferences.swift */; };
 		B0342AC4C8EAB7DB8B81A642 /* PlexItemService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879B13ED6A8843E9EDEFDBD8 /* PlexItemService.swift */; };
 		B03DED08137633751DC38F81 /* SiloProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46491AAFED2703E2A4B13905 /* SiloProbe.swift */; };
 		B05123DE370C77FD3264EAA7 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD612B8B5146AAF6925E6A3 /* StoreKitService.swift */; };
@@ -2443,6 +2446,7 @@
 		BC59CA7F196489AC9FD28ADC /* AlphabetIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E168730BECFF639441E313F3 /* AlphabetIndexTests.swift */; };
 		BC948762BF1C2A2FD9EAC3B1 /* ServerSectionOffers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CAAE96DF1FA5899A3028828 /* ServerSectionOffers.swift */; };
 		BC9958FB9C48FDC846075BE2 /* VersionDistinguishingLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C873364734DF9D2D7E3465B /* VersionDistinguishingLabel.swift */; };
+		BCBA9FAC74019A9615A4D456 /* StreamPreloadPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378EFF64818B591EAB669B89 /* StreamPreloadPreferences.swift */; };
 		BCC1ECCD9035A486F2B9219D /* JellyfinUserDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19DCB63F82493D5362F004F5 /* JellyfinUserDTO.swift */; };
 		BCCA98F65EB9930E16778303 /* SubtitleSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40ACBA3D2A39D41E0D6463FB /* SubtitleSearchView.swift */; };
 		BCDD8F5406D81BBBC6BABE3E /* DownloadActivitySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5591D34A72BB99474F72BB /* DownloadActivitySummary.swift */; };
@@ -3742,6 +3746,7 @@
 		37069EBB512D8095D5F68CED /* ServerRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerRoute.swift; sourceTree = "<group>"; };
 		37269FA68293E784B3E1EE5F /* MediaContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaContextMenu.swift; sourceTree = "<group>"; };
 		378EC7F381338358EE8D8737 /* LogExportPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogExportPanel.swift; sourceTree = "<group>"; };
+		378EFF64818B591EAB669B89 /* StreamPreloadPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPreloadPreferences.swift; sourceTree = "<group>"; };
 		37C22156DDBF38C608220149 /* plex-livetv-channels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plex-livetv-channels.json"; sourceTree = "<group>"; };
 		37F20293DC3BAA83586C3058 /* HomeCustomizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCustomizeView.swift; sourceTree = "<group>"; };
 		380F0010A58E7BD5923B4ED9 /* HomeRowRenameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeRowRenameSheet.swift; sourceTree = "<group>"; };
@@ -4852,6 +4857,7 @@
 		EC9333A21B5087CD2CE53136 /* SiloArtworkResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiloArtworkResolver.swift; sourceTree = "<group>"; };
 		ECB2F471C812F74E010AFA5F /* PlaylistDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistDetailView.swift; sourceTree = "<group>"; };
 		ECCEB2CD2973FB5012B9BF71 /* UpcomingRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingRow.swift; sourceTree = "<group>"; };
+		ECD1A32B2587DD300A8149BC /* StreamPreloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamPreloadTests.swift; sourceTree = "<group>"; };
 		ED1B66962B0EE533D8025B38 /* ServerSyncMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSyncMetadata.swift; sourceTree = "<group>"; };
 		ED1D214148D8B90DA199B490 /* OptionalTabPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionalTabPolicyTests.swift; sourceTree = "<group>"; };
 		ED2184A04D5F19994423DC00 /* LiveStreamCloseRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStreamCloseRouteTests.swift; sourceTree = "<group>"; };
@@ -5862,6 +5868,7 @@
 				04A636E04148D24E9F440F29 /* StreamingQualityPreferencesTests.swift */,
 				90C2AE8D85DBE3B1849DDD3B /* StreamingQualitySwitchTests.swift */,
 				C2408D38990EC4843B382E23 /* StreamingQualityTests.swift */,
+				ECD1A32B2587DD300A8149BC /* StreamPreloadTests.swift */,
 				C492FE69032F25639A76B264 /* StudioFilterCheckTests.swift */,
 				F6DC85EB8F8D5B07F0484812 /* SubtitleAutoPickLogTests.swift */,
 				E1AA445BC4D665A5B2BADCC5 /* SubtitleBurnInTests.swift */,
@@ -6836,6 +6843,7 @@
 				EF5A59F55F073615F8BFA100 /* SettingsScopeCaption.swift */,
 				8BB64AA91C881200F98F790D /* SettingsView.swift */,
 				A41CE6DB37083009351960A5 /* StreamingQuality.swift */,
+				378EFF64818B591EAB669B89 /* StreamPreloadPreferences.swift */,
 				43004940EBB07122F744C1E8 /* TabVisibilitySettingsView.swift */,
 				247F3F4BFD1A383FB168B6F6 /* TrackSelectionMemory.swift */,
 				7BA1B2AA1C02BF1A0BBA1B1B /* TraktSettingsView.swift */,
@@ -8313,6 +8321,7 @@
 				F584FC077EFD2EF5470693CE /* StatusPill.swift in Sources */,
 				482E14E90A205FDF2661FF97 /* StoreKitService.swift in Sources */,
 				3B98BE8D4D438276AF2CA139 /* StoreProducts.swift in Sources */,
+				B02357521ECA82203F16E2D6 /* StreamPreloadPreferences.swift in Sources */,
 				3939A7BA65A5420B1161AD7E /* StreamingQuality.swift in Sources */,
 				81685667F8BC8BCB03C77726 /* StudioFilterCheck.swift in Sources */,
 				001178823C172BDE5EAA63F9 /* SubtitleAutoPickLog.swift in Sources */,
@@ -9167,6 +9176,7 @@
 				72C9E0AB5AA51C4270C6521B /* StatusPill.swift in Sources */,
 				B05123DE370C77FD3264EAA7 /* StoreKitService.swift in Sources */,
 				77D8F9D6494F41AE4EB9FD5A /* StoreProducts.swift in Sources */,
+				3F2C0EB0571B9C6629ADED16 /* StreamPreloadPreferences.swift in Sources */,
 				A5914BD2C54353FBDF0F5C45 /* StreamingQuality.swift in Sources */,
 				2E642BBFF0803DEA5B3416A4 /* StudioFilterCheck.swift in Sources */,
 				0830D98198B433610CD05594 /* SubtitleAutoPickLog.swift in Sources */,
@@ -9839,6 +9849,7 @@
 				59D8D0F89BBABAA4060D1401 /* StatsSectionTests.swift in Sources */,
 				065E2D6A92F560C112495A09 /* StatsTranscodeVideoFactsTests.swift in Sources */,
 				99E2ED4727C95509FE541BF4 /* StatsVideoRangeLabelTests.swift in Sources */,
+				1914EF3992DE243B79973621 /* StreamPreloadTests.swift in Sources */,
 				E81E846148784FCA0D0DB816 /* StreamingQualityPreferencesTests.swift in Sources */,
 				46F3F45612625E71CD730587 /* StreamingQualitySwitchTests.swift in Sources */,
 				C2E68215E126B2FC3BB2048B /* StreamingQualityTests.swift in Sources */,
@@ -10663,6 +10674,7 @@
 				28403CBB03AE8E8912CABC1B /* StatusPill.swift in Sources */,
 				568102BCBD323D73B1DC5806 /* StoreKitService.swift in Sources */,
 				9E16B17848E2E6F0E9A2B2F6 /* StoreProducts.swift in Sources */,
+				BCBA9FAC74019A9615A4D456 /* StreamPreloadPreferences.swift in Sources */,
 				9C80E482AE3298B25A8B11C5 /* StreamingQuality.swift in Sources */,
 				6E2D0A79CDCE3F62831D8ED8 /* StudioFilterCheck.swift in Sources */,
 				C829AEA251F06A6532EA1D31 /* SubtitleAutoPickLog.swift in Sources */,
