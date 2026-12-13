@@ -13,7 +13,7 @@ struct TagRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             (verbatimTitle.map { Text(verbatim: $0) } ?? Text(title))
-                .font(.title3)
+                .font(.rowHeading)
                 .fontWeight(.semibold)
                 .padding(.horizontal, metrics.rowInset)
 

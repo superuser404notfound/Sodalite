@@ -574,7 +574,10 @@ struct HomeHeroCarousel: View {
                     .lineLimit(1)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 14)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial))
+                    // A neutral shade, not material: the material took the art's colour, and on red
+                    // or yellow art the line sat in a tinted capsule that fought with the picture
+                    // (UI round, 2026-12-13). Dark enough for white text on white art.
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.Theme.scrim))
             }
             #else
             // The detail page's glass panel (MovieDetailView.glassPanel): the facts and the overview

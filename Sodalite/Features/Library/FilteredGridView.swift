@@ -335,6 +335,9 @@ struct FilteredGridView: View {
                             gridGeometry.columnMinimum = columnMinimum
                             gridGeometry.spacing = metrics.gridSpacing
                         }
+                        // A title has its column to itself here, so it gets two lines before it is
+                        // cut ("Another Cinderell…" in one, UI round 2026-12-13).
+                        .environment(\.mediaCardTitleLines, 2)
                         .padding(.horizontal, metrics.gridInset)
                         .padding(.trailing, showsRail ? Self.railClearance : 0)
                         .padding(.vertical, 40)

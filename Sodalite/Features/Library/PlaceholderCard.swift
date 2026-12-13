@@ -9,6 +9,7 @@ struct PlaceholderCard: View {
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.mediaCardTitleLines) private var titleLines
 
     private var size: CGSize {
         let base = LayoutMetrics.current(hSizeClass).size(for: style)
@@ -24,7 +25,8 @@ struct PlaceholderCard: View {
                 .overlay(MediaFocusRing(cornerRadius: ArtworkCorner.radius, isFocused: isFocused))
                 .focusTilt(isFocused: isFocused, cornerRadius: ArtworkCorner.radius)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: " ").font(.caption)
+                // The same lines the card reserves, or the slot changes height when its page lands.
+                Text(verbatim: " ").font(.caption).lineLimit(titleLines, reservesSpace: titleLines > 1)
                 Text(verbatim: " ").font(.caption2)
             }
         }

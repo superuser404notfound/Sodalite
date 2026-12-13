@@ -145,7 +145,7 @@ private struct ProgramCategoryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(titleKey)
-                .font(.title3)
+                .font(.rowHeading)
                 .fontWeight(.semibold)
                 .padding(.leading, metrics.rowLeading(shellPaysLeading: shellPaysLeading))
                 .padding(.trailing, metrics.rowInset)

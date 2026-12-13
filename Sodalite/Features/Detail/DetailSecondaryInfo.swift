@@ -154,8 +154,8 @@ struct FittingActionRowLayout: Layout {
 
 /// The metadata line of the detail glass panels, with the tagline set against it on the trailing
 /// edge (Sodalite#15 round 6 follow-up). Baseline-aligned so the two sit level rather than drifting
-/// as independent stacks; the left cell takes layout priority and never truncates, the tagline gets
-/// what is left and truncates first. While detail is in flight the right cell reserves the line so
+/// as independent stacks; the left cell never truncates, and a tagline that does not fit whole is
+/// left out rather than cut. While detail is in flight the right cell reserves the line so
 /// the panel does not grow when the tagline lands.
 ///
 /// Genres and studios used to sit here too, on a second row (Sodalite#146 round 2). With the
@@ -193,18 +193,30 @@ struct DetailInfoRows<LeftPrimary: View>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         } else {
-            HStack(alignment: .firstTextBaseline) {
-                leftPrimary()
-                    .layoutPriority(1)
-                Spacer(minLength: 24)
-                if hasTagline, let tagline {
-                    Text(tagline)
-                        .font(.callout)
-                        .italic()
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                } else if showPlaceholder {
-                    placeholder
+            // A tagline shows whole or not at all. Cut after a row of badges it read as
+            // "Der Schlüssel zur Zukunft wird endlich gefund…", which is noise next to facts
+            // (UI round, 2026-12-13). Its own line would make the panel taller and push the
+            // action row down, so the fallback is the meta line alone.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    leftPrimary()
+                        .layoutPriority(1)
+                    Spacer(minLength: 24)
+                    if hasTagline, let tagline {
+                        Text(tagline)
+                            .font(.callout)
+                            .italic()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                    } else if showPlaceholder {
+                        placeholder
+                    }
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    leftPrimary()
+                    Spacer(minLength: 0)
+                    if showPlaceholder { placeholder }
                 }
             }
         }

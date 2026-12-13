@@ -40,7 +40,7 @@ struct HorizontalMediaRow: View {
                     Text(title)
                 }
             }
-            .font(.title3)
+            .font(.rowHeading)
             .fontWeight(.semibold)
             .padding(.leading, leadingInset)
             .padding(.trailing, rowInset)
