@@ -9,8 +9,13 @@ struct StableTapModifier: ViewModifier {
     let isFocused: Bool
     /// Set on a row that also answers a hold (a `.contextMenu`). The press then decides on RELEASE and
     /// only counts as a click when it was shorter than the menu's own hold, so the row no longer acts
-    /// on the way into its own menu (Sodalite#75). Off elsewhere: a row with nothing to disambiguate
-    /// from keeps firing on the press itself, which is what makes the shell feel immediate.
+    /// on the way into its own menu (Sodalite#75). Off elsewhere: such a row takes a press of any length.
+    ///
+    /// Every row decides through `onPressingChanged`, never through the gesture's own completion. Rows
+    /// without a menu used `onLongPressGesture(minimumDuration: 0.01)`, and a quick click can deliver
+    /// press and release inside those 10 ms, so the gesture failed as too short. Viewers reported the
+    /// first click on My Media tiles and the accent categories going nowhere while posters, already
+    /// on this path, opened at once.
     var longPressOpensMenu: Bool = false
     /// Called when a hold reaches the limit, just before the menu takes focus.
     var onHold: (() -> Void)? = nil
@@ -43,35 +48,30 @@ struct StableTapModifier: ViewModifier {
                 focusAcquiredAt = newValue ? Date() : nil
             }
         #if os(tvOS)
-        return Group {
-            if longPressOpensMenu {
-                tracked.onLongPressGesture(minimumDuration: Self.clickHoldLimit) {
-                    holdReachedLimit = true
-                    onHold?()
-                } onPressingChanged: { pressing in
-                    if pressing {
-                        pressStartedAt = Date()
-                        pressBeganOnStableFocus = isFocusStable(at: Date())
-                        holdReachedLimit = false
-                    } else {
-                        guard let started = pressStartedAt else { return }
-                        pressStartedAt = nil
-                        let duration = Date().timeIntervalSince(started)
-                        let beganOnStableFocus = pressBeganOnStableFocus
-                        // A completed hold reports its end and its completion in either order; the
-                        // decision waits for both.
-                        Task { @MainActor in
-                            guard Self.isClick(
-                                beganOnStableFocus: beganOnStableFocus,
-                                pressDuration: duration,
-                                holdReachedLimit: holdReachedLimit
-                            ) else { return }
-                            action()
-                        }
-                    }
-                }
+        return tracked.onLongPressGesture(minimumDuration: Self.clickHoldLimit) {
+            holdReachedLimit = true
+            if longPressOpensMenu { onHold?() }
+        } onPressingChanged: { pressing in
+            if pressing {
+                pressStartedAt = Date()
+                pressBeganOnStableFocus = isFocusStable(at: Date())
+                holdReachedLimit = false
             } else {
-                tracked.onLongPressGesture(minimumDuration: 0.01) { fireIfStable() }
+                guard let started = pressStartedAt else { return }
+                pressStartedAt = nil
+                let duration = Date().timeIntervalSince(started)
+                let beganOnStableFocus = pressBeganOnStableFocus
+                // A completed hold reports its end and its completion in either order; the
+                // decision waits for both.
+                Task { @MainActor in
+                    guard Self.isClick(
+                        beganOnStableFocus: beganOnStableFocus,
+                        pressDuration: duration,
+                        holdReachedLimit: holdReachedLimit,
+                        longPressOpensMenu: longPressOpensMenu
+                    ) else { return }
+                    action()
+                }
             }
         }
         #else
@@ -88,19 +88,19 @@ struct StableTapModifier: ViewModifier {
         return moment.timeIntervalSince(acquired) >= Self.stableFocusWindow
     }
 
-    private func fireIfStable() {
-        if isFocusStable(at: Date()) { action() }
-    }
-
-    /// Whether a finished press activates the row: it has to have started on steady focus and to have
-    /// ended before the menu's hold claims it. A hold the gesture saw complete never counts, whatever the
-    /// measured duration says.
+    /// Whether a finished press activates the row: it has to have started on steady focus, and on a row
+    /// with a menu it has to have ended before the menu's hold claims it. A hold the gesture saw complete
+    /// never counts there, whatever the measured duration says. A row without a menu takes any press,
+    /// short or held.
     static func isClick(
         beganOnStableFocus: Bool,
         pressDuration: TimeInterval,
-        holdReachedLimit: Bool = false
+        holdReachedLimit: Bool = false,
+        longPressOpensMenu: Bool = true
     ) -> Bool {
-        beganOnStableFocus && !holdReachedLimit && pressDuration < clickHoldLimit
+        guard beganOnStableFocus else { return false }
+        guard longPressOpensMenu else { return true }
+        return !holdReachedLimit && pressDuration < clickHoldLimit
     }
 }
 

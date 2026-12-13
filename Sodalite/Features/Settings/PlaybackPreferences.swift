@@ -45,6 +45,7 @@ final class PlaybackPreferences {
         static let subtitleWeight = "playback.subtitleWeight"
         static let subtitleTextOpacity = "playback.subtitleTextOpacity"
         static let subtitleBoxOpacity = "playback.subtitleBoxOpacity"
+        static let subtitleBoxShadow = "playback.subtitleBoxShadow"
         static let pictureMode = "playback.pictureMode"
         static let showScrubPreview = "playback.showScrubPreview"
         static let preferServerTrickplay = "playback.preferServerTrickplay"
@@ -521,6 +522,12 @@ final class PlaybackPreferences {
         didSet { store.set(subtitleBoxOpacity, forKey: Keys.subtitleBoxOpacity) }
     }
 
+    /// A drop shadow on the text inside the box, read only while the background is `.box`. Helps
+    /// once the box is faint enough that bright scenes show through it.
+    var subtitleBoxShadow: Bool {
+        didSet { store.set(subtitleBoxShadow, forKey: Keys.subtitleBoxShadow) }
+    }
+
     /// Default for new sessions; in-player picture button overrides transiently on PlayerViewModel, not here.
     var pictureMode: PictureMode {
         didSet { store.set(pictureMode.rawValue, forKey: Keys.pictureMode) }
@@ -819,6 +826,7 @@ final class PlaybackPreferences {
             .flatMap(SubtitleWeight.init(rawValue:)) ?? .regular
         self.subtitleTextOpacity = store.object(forKey: Keys.subtitleTextOpacity) as? Int ?? 100
         self.subtitleBoxOpacity = store.object(forKey: Keys.subtitleBoxOpacity) as? Int ?? 60
+        self.subtitleBoxShadow = store.object(forKey: Keys.subtitleBoxShadow) as? Bool ?? false
         self.pictureMode = (store.string(forKey: Keys.pictureMode))
             .flatMap(PictureMode.init(rawValue:)) ?? .original
         self.showScrubPreview = store.object(forKey: Keys.showScrubPreview) as? Bool ?? true

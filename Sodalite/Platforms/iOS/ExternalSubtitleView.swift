@@ -21,6 +21,7 @@ struct ExternalSubtitleView: View {
                     background: viewModel.preferences.subtitleBackground,
                     textOpacity: Double(viewModel.preferences.subtitleTextOpacity) / 100,
                     boxOpacity: Double(viewModel.preferences.subtitleBoxOpacity) / 100,
+                    boxShadow: viewModel.preferences.subtitleBoxShadow,
                     delaySeconds: viewModel.effectiveSubtitleDelay,
                     verticalPosition: viewModel.preferences.subtitleVerticalPosition,
                     font: viewModel.preferences.subtitleFont,

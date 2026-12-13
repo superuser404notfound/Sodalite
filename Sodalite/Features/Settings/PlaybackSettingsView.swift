@@ -374,6 +374,16 @@ struct PlaybackSettingsView: View {
                         ),
                         label: Self.formatPercent
                     )
+
+                    boolRow(
+                        icon: "shadow",
+                        title: "settings.playback.subtitle.boxShadow",
+                        subtitle: "settings.playback.subtitle.boxShadow.subtitle",
+                        value: Binding(
+                            get: { prefs.subtitleBoxShadow },
+                            set: { prefs.subtitleBoxShadow = $0 }
+                        )
+                    )
                 }
 
                 ValuePickerRow(

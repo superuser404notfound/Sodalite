@@ -90,6 +90,8 @@ struct ProfilePlaybackPayload: Codable, Equatable {
     var subtitleTextOpacity: Int?
     /// Percent. Optional for the same reason; nil keeps the local value.
     var subtitleBoxOpacity: Int?
+    /// Optional for the same reason; nil keeps the local value.
+    var subtitleBoxShadow: Bool?
 }
 
 extension ProfilePlaybackPayload {
@@ -136,7 +138,8 @@ extension ProfilePlaybackPayload {
             showPlayerClock: p.showPlayerClock,
             fallbackSubtitleLanguage: p.fallbackSubtitleLanguage ?? "",
             subtitleTextOpacity: p.subtitleTextOpacity,
-            subtitleBoxOpacity: p.subtitleBoxOpacity
+            subtitleBoxOpacity: p.subtitleBoxOpacity,
+            subtitleBoxShadow: p.subtitleBoxShadow
         )
     }
 
@@ -187,6 +190,7 @@ extension ProfilePlaybackPayload {
         }
         if let subtitleTextOpacity { p.subtitleTextOpacity = subtitleTextOpacity }
         if let subtitleBoxOpacity { p.subtitleBoxOpacity = subtitleBoxOpacity }
+        if let subtitleBoxShadow { p.subtitleBoxShadow = subtitleBoxShadow }
     }
 }
 

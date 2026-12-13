@@ -46,14 +46,15 @@ struct CloudSyncSettingsParityTests {
     /// legacy record knows it, and its Stats half still goes out as `showStatsForNerds`. `versionOrder`
     /// and `playThemeSongs` (Sodalite#219) with its `themeSongVolume`, `autoSkipCommercials` (Sodalite#224), `musicNormalization`
     /// (Sodalite#242), `playPrerolls` (Sodalite#244), `showPlayerClock` (Sodalite#251) and
-    /// `fallbackSubtitleLanguage`, `subtitleTextOpacity` and `subtitleBoxOpacity` postdate it the same way.
+    /// `fallbackSubtitleLanguage`, `subtitleTextOpacity`, `subtitleBoxOpacity` and `subtitleBoxShadow` postdate it the same way.
     @Test func everyPlaybackSettingIsInThePayload() {
         let defaults = scratchDefaults("playback")
         let device = storedSettingNames(of: DevicePreferences(store: defaults))
         let profile = storedSettingNames(of: PlaybackPreferences(store: defaults))
             .subtracting(["playerControls", "versionOrder", "playThemeSongs", "themeSongVolume", "autoSkipCommercials",
                           "musicNormalization", "playPrerolls", "showPlayerClock",
-                          "fallbackSubtitleLanguage", "subtitleTextOpacity", "subtitleBoxOpacity"])
+                          "fallbackSubtitleLanguage", "subtitleTextOpacity", "subtitleBoxOpacity",
+                          "subtitleBoxShadow"])
         let payload = payloadFieldNames(.playback)
             .subtracting(["skipIntervalSeconds", "showDiagnosticOverlay", "focusDiagnosticOverlayOnDV"])
         #expect(profile.isDisjoint(with: device))

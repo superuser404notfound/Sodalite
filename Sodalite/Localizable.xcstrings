@@ -80649,6 +80649,328 @@
         }
       }
     },
+    "changelog.1_2_0.firstClick.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlé kliknutí na dlaždici Moje média, kategorii v Barvě zvýraznění nebo jinou dlaždici bez nabídky se mohlo ztratit a bylo nutné stisknout znovu. Teď se počítá každé kliknutí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et hurtigt klik på et felt i Mine medier, en kategori i Fremhævningsfarve eller andre felter uden menu kunne gå tabt, så der skulle trykkes igen. Nu tæller hvert klik."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein schneller Klick auf eine Kachel in Meine Medien, eine Kategorie in Akzentfarbe oder andere Kacheln ohne Menü konnte verloren gehen, dann war ein zweiter Druck nötig. Jetzt zählt jeder Klick."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα γρήγορο κλικ σε πλακίδιο στα Πολυμέσα μου, σε κατηγορία στο Χρώμα έμφασης ή σε άλλα πλακίδια χωρίς μενού μπορούσε να χαθεί και χρειαζόταν δεύτερο πάτημα. Τώρα μετράει κάθε κλικ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quick click on a My Media tile, an Accent Color category or another tile without a menu could get lost, so it took a second press. Every click counts now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic rápido en un mosaico de Mi contenido, una categoría de Color de acento u otro mosaico sin menú podía perderse y había que pulsar otra vez. Ahora cuenta cada clic."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nopea napsautus Oma media -ruutuun, Korostusvärin luokkaan tai muuhun valikottomaan ruutuun saattoi kadota, ja piti painaa uudelleen. Nyt jokainen napsautus toimii."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic rapide sur une tuile de Ma médiathèque, une catégorie de Couleur d’accentuation ou une autre tuile sans menu pouvait se perdre et demandait un second appui. Désormais chaque clic compte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brzi klik na pločicu u Mojim medijima, kategoriju u Naglasnoj boji ili drugu pločicu bez izbornika mogao se izgubiti pa je trebalo pritisnuti ponovno. Sada se računa svaki klik."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy gyors kattintás a Saját média csempéjére, a Kiemelőszín egy kategóriájára vagy más menü nélküli csempére elveszhetett, és újra meg kellett nyomni. Most minden kattintás számít."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic rapido su un riquadro de I miei contenuti, una categoria di Colore d’accento o un altro riquadro senza menu poteva perdersi e serviva una seconda pressione. Ora ogni clic conta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイメディアのタイルやアクセントカラーのカテゴリなど、メニューのないタイルを素早くクリックすると反応せず、もう一度押す必要がありました。今はすべてのクリックが反応します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 미디어 타일, 강조 색상 카테고리 등 메뉴가 없는 타일을 빠르게 누르면 인식되지 않아 다시 눌러야 했습니다. 이제 모든 클릭이 인식됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et raskt klikk på en flis i Mine medier, en kategori i Aksentfarge eller andre fliser uten meny kunne gå tapt, så det trengtes et nytt trykk. Nå teller hvert klikk."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een snelle klik op een tegel in Mijn media, een categorie in Accentkleur of een andere tegel zonder menu kon verloren gaan, zodat je opnieuw moest drukken. Nu telt elke klik."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie kliknięcie kafelka w Moich multimediach, kategorii w Kolorze akcentu lub innego kafelka bez menu mogło przepaść i trzeba było nacisnąć ponownie. Teraz liczy się każde kliknięcie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um clique rápido em um bloco de Minha mídia, uma categoria de Cor de destaque ou outro bloco sem menu podia se perder e exigia um segundo toque. Agora cada clique conta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um clique rápido num mosaico de A minha biblioteca, numa categoria de Cor de realce ou noutro mosaico sem menu podia perder-se e exigia um segundo toque. Agora cada clique conta."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic rapid pe o dală din Media mea, o categorie din Culoare de accent sau altă dală fără meniu se putea pierde și era nevoie de o a doua apăsare. Acum contează fiecare clic."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрое нажатие на плитку в «Моей медиатеке», категорию в «Акцентном цвете» или другую плитку без меню могло потеряться, и приходилось нажимать ещё раз. Теперь срабатывает каждое нажатие."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rýchle kliknutie na dlaždicu v Mojich médiách, kategóriu vo Farbe zvýraznenia alebo inú dlaždicu bez ponuky sa mohlo stratiť a bolo treba stlačiť znova. Teraz sa počíta každé kliknutie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett snabbt klick på en ruta i Mina media, en kategori i Accentfärg eller andra rutor utan meny kunde gå förlorat, så det krävdes ett nytt tryck. Nu räknas varje klick."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medyam kutucuğuna, Vurgu rengi kategorisine veya menüsü olmayan başka bir kutucuğa hızlı bir tıklama kaybolabiliyor ve ikinci kez basmak gerekiyordu. Artık her tıklama sayılıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидке натискання на плитку в «Моїй медіатеці», категорію в «Акцентному кольорі» чи іншу плитку без меню могло загубитися, і доводилося натискати ще раз. Тепер спрацьовує кожне натискання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速点按“我的媒体”磁贴、“强调色”分类或其他没有菜单的磁贴时可能没有反应，需要再按一次。现在每次点按都会生效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速點按「我的媒體」磚塊、「強調色」分類或其他沒有選單的磚塊時可能沒有反應，需要再按一次。現在每次點按都會生效。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.firstClick.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutí funguje napoprvé"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik virker første gang"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicks kommen beim ersten Mal an"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το κλικ λειτουργεί με την πρώτη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clicks land the first time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clic funciona a la primera"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napsautus toimii ensimmäisellä kerralla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le clic marche du premier coup"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik radi iz prve"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kattintás elsőre működik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il clic funziona al primo colpo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回のクリックで反応"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 반응하는 클릭"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikk virker første gang"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikken werken in één keer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie działa za pierwszym razem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O clique funciona de primeira"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O clique funciona à primeira"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clicul merge din prima"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие срабатывает с первого раза"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutie funguje napoprvý raz"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick fungerar på första försöket"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tıklama ilk seferde çalışıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натискання спрацьовує з першого разу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次点按即可生效"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次點按即可生效"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.headphones.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -88383,157 +88705,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vzhled titulků má dvě nová nastavení: Krytí textu pro písmo a Krytí plochy pro plochu za ním. Beze změny vypadají titulky jako dřív."
+            "value" : "Vzhled titulků má dvě nová nastavení: Krytí textu pro písmo a Krytí plochy pro plochu za ním. Beze změny vypadají titulky jako dřív. S plochou lze navíc zapnout Stín v ploše."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Undertekst-stil har to nye indstillinger: Tekstens opacitet til skriften og Boksens opacitet til boksen bag den. Uændret ser underteksterne ud som før."
+            "value" : "Undertekst-stil har to nye indstillinger: Tekstens opacitet til skriften og Boksens opacitet til boksen bag den. Uændret ser underteksterne ud som før. Med boksen kan du også slå Skygge i boksen til."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Untertitel-Stil hat zwei neue Einstellungen: Textdeckkraft für die Schrift und Box-Deckkraft für die Box dahinter. Unverändert sehen Untertitel aus wie bisher."
+            "value" : "Untertitel-Stil hat zwei neue Einstellungen: Textdeckkraft für die Schrift und Box-Deckkraft für die Box dahinter. Unverändert sehen Untertitel aus wie bisher. Mit Box lässt sich zusätzlich Schatten in der Box einschalten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Στιλ υπότιτλων έχει δύο νέες ρυθμίσεις: Αδιαφάνεια κειμένου για τα γράμματα και Αδιαφάνεια πλαισίου για το πλαίσιο πίσω τους. Χωρίς αλλαγές, οι υπότιτλοι φαίνονται όπως πριν."
+            "value" : "Το Στιλ υπότιτλων έχει δύο νέες ρυθμίσεις: Αδιαφάνεια κειμένου για τα γράμματα και Αδιαφάνεια πλαισίου για το πλαίσιο πίσω τους. Χωρίς αλλαγές, οι υπότιτλοι φαίνονται όπως πριν. Με το πλαίσιο μπορείτε επίσης να ενεργοποιήσετε τη Σκιά στο πλαίσιο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subtitle Style has two new settings: Text Opacity for the words, and Box Opacity for the box behind them. Left alone, subtitles look as before."
+            "value" : "Subtitle Style has two new settings: Text Opacity for the words, and Box Opacity for the box behind them. Left alone, subtitles look as before. With the Box background you can also turn on Box Shadow."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo de subtítulos tiene dos ajustes nuevos: Opacidad del texto para las letras y Opacidad de la caja para la caja de detrás. Sin tocarlos, los subtítulos se ven como antes."
+            "value" : "Estilo de subtítulos tiene dos ajustes nuevos: Opacidad del texto para las letras y Opacidad de la caja para la caja de detrás. Sin tocarlos, los subtítulos se ven como antes. Con la caja también puedes activar Sombra en la caja."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekstityksen tyylissä on kaksi uutta asetusta: Tekstin peittävyys tekstille ja Laatikon peittävyys sen takana olevalle laatikolle. Ilman muutoksia tekstitys näyttää samalta kuin ennen."
+            "value" : "Tekstityksen tyylissä on kaksi uutta asetusta: Tekstin peittävyys tekstille ja Laatikon peittävyys sen takana olevalle laatikolle. Ilman muutoksia tekstitys näyttää samalta kuin ennen. Laatikon kanssa voit myös ottaa käyttöön Varjo laatikossa -asetuksen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Style des sous-titres a deux nouveaux réglages : Opacité du texte pour les lettres et Opacité de la boîte pour la boîte derrière. Sans y toucher, les sous-titres restent comme avant."
+            "value" : "Style des sous-titres a deux nouveaux réglages : Opacité du texte pour les lettres et Opacité de la boîte pour la boîte derrière. Sans y toucher, les sous-titres restent comme avant. Avec la boîte, vous pouvez aussi activer Ombre dans la boîte."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil titlova ima dvije nove postavke: Neprozirnost teksta za slova i Neprozirnost okvira za okvir iza njih. Bez promjene titlovi izgledaju kao prije."
+            "value" : "Stil titlova ima dvije nove postavke: Neprozirnost teksta za slova i Neprozirnost okvira za okvir iza njih. Bez promjene titlovi izgledaju kao prije. Uz okvir možete uključiti i Sjenu u okviru."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Felirat stílusa két új beállítást kapott: Szöveg átlátszatlansága a betűkhöz és Doboz átlátszatlansága a mögöttük lévő dobozhoz. Ha nem nyúlsz hozzá, a felirat a régi."
+            "value" : "A Felirat stílusa két új beállítást kapott: Szöveg átlátszatlansága a betűkhöz és Doboz átlátszatlansága a mögöttük lévő dobozhoz. Ha nem nyúlsz hozzá, a felirat a régi. Dobozzal az Árnyék a dobozban is bekapcsolható."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile sottotitoli ha due nuove impostazioni: Opacità del testo per le lettere e Opacità del riquadro per il riquadro dietro. Se non le tocchi, i sottotitoli restano come prima."
+            "value" : "Stile sottotitoli ha due nuove impostazioni: Opacità del testo per le lettere e Opacità del riquadro per il riquadro dietro. Se non le tocchi, i sottotitoli restano come prima. Con il riquadro puoi anche attivare Ombra nel riquadro."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "字幕スタイルに2つの設定が加わりました。文字には「文字の不透明度」、背後のボックスには「ボックスの不透明度」。変更しなければ見た目はこれまでどおりです。"
+            "value" : "字幕スタイルに2つの設定が加わりました。文字には「文字の不透明度」、背後のボックスには「ボックスの不透明度」。変更しなければ見た目はこれまでどおりです。ボックス使用時は「ボックス内の影」もオンにできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자막 스타일에 새 설정 두 가지가 생겼습니다. 글자에는 텍스트 불투명도, 뒤의 상자에는 상자 불투명도. 그대로 두면 자막은 예전과 같습니다."
+            "value" : "자막 스타일에 새 설정 두 가지가 생겼습니다. 글자에는 텍스트 불투명도, 뒤의 상자에는 상자 불투명도. 그대로 두면 자막은 예전과 같습니다. 상자를 쓰면 상자 안 그림자도 켤 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekst-stil har to nye innstillinger: Tekstens dekkevne for skriften og Boksens dekkevne for boksen bak den. Uendret ser tekstingen ut som før."
+            "value" : "Tekst-stil har to nye innstillinger: Tekstens dekkevne for skriften og Boksens dekkevne for boksen bak den. Uendret ser tekstingen ut som før. Med boks kan du også slå på Skygge i boksen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ondertitelstijl heeft twee nieuwe instellingen: Dekking van tekst voor de letters en Dekking van vak voor het vak erachter. Ongewijzigd zien ondertitels eruit als voorheen."
+            "value" : "Ondertitelstijl heeft twee nieuwe instellingen: Dekking van tekst voor de letters en Dekking van vak voor het vak erachter. Ongewijzigd zien ondertitels eruit als voorheen. Met het vak kun je ook Schaduw in vak aanzetten."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styl napisów ma dwa nowe ustawienia: Krycie tekstu dla liter i Krycie pola dla pola za nimi. Bez zmian napisy wyglądają jak dotąd."
+            "value" : "Styl napisów ma dwa nowe ustawienia: Krycie tekstu dla liter i Krycie pola dla pola za nimi. Bez zmian napisy wyglądają jak dotąd. Przy polu możesz też włączyć Cień w polu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo de legendas tem dois ajustes novos: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. Sem mexer, as legendas ficam como antes."
+            "value" : "Estilo de legendas tem dois ajustes novos: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. Sem mexer, as legendas ficam como antes. Com a caixa, você também pode ativar Sombra na caixa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estilo de legendas tem duas definições novas: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. Sem alterações, as legendas ficam como antes."
+            "value" : "Estilo de legendas tem duas definições novas: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. Sem alterações, as legendas ficam como antes. Com a caixa, também pode ativar Sombra na caixa."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stil subtitrări are două setări noi: Opacitatea textului pentru litere și Opacitatea cutiei pentru cutia din spate. Neschimbate, subtitrările arată ca înainte."
+            "value" : "Stil subtitrări are două setări noi: Opacitatea textului pentru litere și Opacitatea cutiei pentru cutia din spate. Neschimbate, subtitrările arată ca înainte. Cu cutia poți activa și Umbră în cutie."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В «Стиле субтитров» две новые настройки: «Непрозрачность текста» для букв и «Непрозрачность подложки» для подложки под ними. Если их не трогать, субтитры выглядят как раньше."
+            "value" : "В «Стиле субтитров» две новые настройки: «Непрозрачность текста» для букв и «Непрозрачность подложки» для подложки под ними. Если их не трогать, субтитры выглядят как раньше. С подложкой можно также включить «Тень на подложке»."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vzhľad titulkov má dve nové nastavenia: Krytie textu pre písmo a Krytie plochy pre plochu za ním. Bez zmeny vyzerajú titulky ako doteraz."
+            "value" : "Vzhľad titulkov má dve nové nastavenia: Krytie textu pre písmo a Krytie plochy pre plochu za ním. Bez zmeny vyzerajú titulky ako doteraz. S plochou možno navyše zapnúť Tieň v ploche."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Undertext-stil har två nya inställningar: Textens opacitet för texten och Rutans opacitet för rutan bakom. Orörda ser undertexterna ut som förut."
+            "value" : "Undertext-stil har två nya inställningar: Textens opacitet för texten och Rutans opacitet för rutan bakom. Orörda ser undertexterna ut som förut. Med rutan kan du också slå på Skugga i rutan."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altyazı stilinde iki yeni ayar var: harfler için Metin opaklığı, arkalarındaki kutu için Kutu opaklığı. Dokunmazsan altyazılar eskisi gibi görünür."
+            "value" : "Altyazı stilinde iki yeni ayar var: harfler için Metin opaklığı, arkalarındaki kutu için Kutu opaklığı. Dokunmazsan altyazılar eskisi gibi görünür. Kutu ile Kutuda gölge ayarını da açabilirsin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У «Стилі субтитрів» дві нові настройки: «Непрозорість тексту» для літер і «Непрозорість підкладки» для підкладки під ними. Якщо їх не чіпати, субтитри виглядають як раніше."
+            "value" : "У «Стилі субтитрів» дві нові настройки: «Непрозорість тексту» для літер і «Непрозорість підкладки» для підкладки під ними. Якщо їх не чіпати, субтитри виглядають як раніше. З підкладкою можна також увімкнути «Тінь на підкладці»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "字幕样式新增两项设置：“文字不透明度”控制文字，“背景框不透明度”控制文字后方的背景框。保持不变时，字幕外观与以前相同。"
+            "value" : "字幕样式新增两项设置：“文字不透明度”控制文字，“背景框不透明度”控制文字后方的背景框。保持不变时，字幕外观与以前相同。使用背景框时，还可以打开“背景框内阴影”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "字幕樣式新增兩項設定：「文字不透明度」控制文字，「背景框不透明度」控制文字後方的背景框。保持不變時，字幕外觀與以前相同。"
+            "value" : "字幕樣式新增兩項設定：「文字不透明度」控制文字，「背景框不透明度」控制文字後方的背景框。保持不變時，字幕外觀與以前相同。使用背景框時，還可以開啟「背景框內陰影」。"
           }
         }
       }
@@ -136425,6 +136747,167 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "排序方式"
+          }
+        }
+      }
+    },
+    "library.watchFilter.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφάνιση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näytä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prikaži"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megjelenítés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weergeven"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afișează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobraziť"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göster"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示"
           }
         }
       }
@@ -259329,6 +259812,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字幕後方背景框的深淺。"
+          }
+        }
+      }
+    },
+    "settings.playback.subtitle.boxShadow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stín v ploše"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skygge i boksen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schatten in der Box"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκιά στο πλαίσιο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box Shadow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombra en la caja"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varjo laatikossa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ombre dans la boîte"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjena u okviru"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Árnyék a dobozban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ombra nel riquadro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボックス内の影"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상자 안 그림자"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skygge i boksen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaduw in vak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cień w polu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombra na caixa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombra na caixa"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbră în cutie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тень на подложке"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieň v ploche"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skugga i rutan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kutuda gölge"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тінь на підкладці"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景框内阴影"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景框內陰影"
+          }
+        }
+      }
+    },
+    "settings.playback.subtitle.boxShadow.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stín pod písmem uvnitř plochy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skygge under teksten i boksen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schatten unter der Schrift in der Box."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σκιά κάτω από τα γράμματα μέσα στο πλαίσιο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shadow under the words inside the box."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sombra bajo las letras dentro de la caja."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varjo laatikon sisällä olevan tekstin alla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une ombre sous les lettres dans la boîte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjena ispod slova unutar okvira."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Árnyék a dobozban lévő betűk alatt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’ombra sotto le lettere nel riquadro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボックス内の文字に影を付けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상자 안 글자에 그림자를 넣습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skygge under teksten i boksen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een schaduw onder de letters in het vak."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cień pod literami w polu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sombra sob as letras dentro da caixa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sombra sob as letras dentro da caixa."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O umbră sub literele din cutie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тень под буквами на подложке."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieň pod písmom vnútri plochy."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skugga under texten i rutan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kutudaki harflerin altında gölge."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тінь під літерами на підкладці."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为背景框内的文字加上阴影。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為背景框內的文字加上陰影。"
           }
         }
       }

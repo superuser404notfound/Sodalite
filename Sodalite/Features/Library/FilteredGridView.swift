@@ -22,6 +22,24 @@ enum WatchStatusFilter: String, CaseIterable, Hashable {
         case .watched: "library.filter.watched"
         }
     }
+
+    var systemImage: String {
+        switch self {
+        case .all: "eye"
+        case .unwatched: "circle"
+        case .watched: "checkmark.circle"
+        }
+    }
+}
+
+private extension View {
+    func headerInsets(metrics: LayoutMetrics, railClearance: CGFloat) -> some View {
+        self
+            .padding(.horizontal, metrics.gridInset)
+            // The rail runs the full height, so the header keeps out of it too.
+            .padding(.trailing, railClearance)
+            .padding(.top, 20)
+    }
 }
 
 struct FilteredGridView: View {
@@ -47,6 +65,7 @@ struct FilteredGridView: View {
     /// non-default sort must not paint the cached default order), and .task runs a frame too late.
     @State private var sort: LibrarySort
     @State private var showSortSheet = false
+    @State private var showWatchFilterSheet = false
     /// The filter menu (Sodalite#252). Not remembered, like the watch choice: a library opens
     /// unfiltered. The panel edits `filterDraft` and the grid adopts it when the panel closes, so
     /// ticking five boxes reloads once.
@@ -214,40 +233,7 @@ struct FilteredGridView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack {
-                    Text(title)
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, metrics.gridInset)
-                        .padding(.top, 20)
-
-                    // Watch-status filter (Sodalite#17). Native segmented
-                    // control per the app's section-picker convention
-                    // (Catalog tabs, Live TV Guide/Recordings).
-                    Picker("", selection: $watchFilter) {
-                        ForEach(WatchStatusFilter.allCases, id: \.self) { filter in
-                            Text(filter.localizedTitle).tag(filter)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, metrics.gridInset)
-                    // The rail runs the full height, so the header keeps out of it too.
-                    .padding(.trailing, showsRail ? Self.railClearance : 0)
-                    .padding(.top, 8)
-
-                    // Fixed-size pills cannot shrink, so a row wider than the screen pushed the whole
-                    // page past both edges (TestFlight, 1.1.1 on an iPhone 15 in Portuguese; English
-                    // is already a few points too wide on a 390 pt iPhone). Shuffle gives up its
-                    // label first because its glyph explains itself, then all three do.
-                    ViewThatFits(in: .horizontal) {
-                        actionRow(collapsesShuffle: false)
-                        actionRow(collapsesShuffle: true)
-                        actionRow(collapsesShuffle: true).environment(\.collapsesActionButtonLabel, true)
-                    }
-                    .padding(.horizontal, metrics.gridInset)
-                    .padding(.trailing, showsRail ? Self.railClearance : 0)
-                    .padding(.top, 8)
-
+                    header
                     if isLoading {
                         VStack(spacing: 16) {
                             ProgressView()
@@ -432,6 +418,15 @@ struct FilteredGridView: View {
             )
             .detailCoverPush()
             .hidesShellTabBar(isTabRoot)
+        }
+        .menuPresentation(isPresented: $showWatchFilterSheet) {
+            WatchFilterSheet(
+                selection: watchFilter,
+                tintColor: dependencies.appearancePreferences.effectiveTint(
+                    isSupporter: dependencies.storeKitService.isSupporter
+                ),
+                onSelect: { watchFilter = $0 }
+            )
         }
         .menuPresentation(isPresented: $showSortSheet) {
             LibrarySortSheet(
@@ -809,10 +804,64 @@ struct FilteredGridView: View {
         return filterSelection.applied(to: base, facets: facets?.byServer[serverID])
     }
 
-    private func actionRow(collapsesShuffle: Bool) -> some View {
+    /// Title and controls on one line, so the first row of posters starts right under them. The
+    /// title, a full-width watch filter and the button row used to take three lines, about 250 pt
+    /// of a 1080 pt screen, and the second row of posters was cut in half (Reddit feedback).
+    /// A phone has no room for one line, so it keeps the title above the controls.
+    @ViewBuilder
+    private var header: some View {
+        if hSizeClass == .compact {
+            VStack(alignment: .leading, spacing: 8) {
+                headerTitle
+                // Fixed-size pills cannot shrink, so a row wider than the screen pushed the whole
+                // page past both edges (TestFlight, 1.1.1 on an iPhone 15 in Portuguese). The
+                // collapsed row keeps only the watch filter's label.
+                ViewThatFits(in: .horizontal) {
+                    controls
+                    controls.environment(\.collapsesActionButtonLabel, true)
+                }
+            }
+            .headerInsets(metrics: metrics, railClearance: showsRail ? Self.railClearance : 0)
+        } else {
+            HStack(alignment: .center, spacing: 24) {
+                headerTitle
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
+                #if os(tvOS)
+                controls
+                    .collapsesActionButtonLabel()
+                #else
+                // A label that opens under focus never opens on a touch screen, so an iPad and a
+                // Mac keep theirs.
+                controls
+                #endif
+            }
+            .headerInsets(metrics: metrics, railClearance: showsRail ? Self.railClearance : 0)
+            // Up from any column lands on the controls, even from a poster far left of them.
+            .focusSectionCompat()
+        }
+    }
+
+    private var headerTitle: some View {
+        Text(title)
+            .font(.title3)
+            .fontWeight(.semibold)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The watch filter names its choice, the others show their glyph and open their label under
+    /// focus (Sodalite#17 for the watch filter, which used to be a segmented control of its own).
+    private var controls: some View {
         HStack {
+            GlassActionButton(
+                title: watchFilter.localizedTitle,
+                systemImage: watchFilter.systemImage,
+                alwaysShowsLabel: true,
+                action: { showWatchFilterSheet = true }
+            )
+            .accessibilityHint(Text("library.watchFilter.title"))
             GlassActionButton(title: "action.shuffle", systemImage: "shuffle", action: shuffle)
-                .environment(\.collapsesActionButtonLabel, collapsesShuffle)
             if sortScope != nil {
                 GlassActionButton(
                     title: "library.sort.action",
@@ -830,7 +879,6 @@ struct FilteredGridView: View {
                 alwaysShowsLabel: !filterSelection.isEmpty,
                 action: openFilterMenu
             )
-            Spacer()
         }
     }
 
