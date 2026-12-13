@@ -177,6 +177,8 @@ final class DependencyContainer {
     /// When each server was last made active here, which orders a combined Home's secondaries.
     let serverActivation: ServerActivationStore
     let combinedServers: CombinedServersPreferences
+    /// Servers this device reads no video from before Play (Sodalite#277).
+    let streamPreload: StreamPreloadPreferences
     /// Compat records this device found or moved off (spec 5.8).
     let siloCompatStore: SiloCompatMoveStore
     /// Records whose move was found in this launch; they are not asked again until the next one.
@@ -274,6 +276,7 @@ final class DependencyContainer {
         self.serverSyncMetadata = ServerSyncMetadataStore(defaults: defaults)
         self.serverActivation = ServerActivationStore(defaults: defaults)
         self.combinedServers = CombinedServersPreferences(defaults: defaults)
+        self.streamPreload = StreamPreloadPreferences(defaults: defaults)
         self.siloCompatStore = SiloCompatMoveStore(defaults: defaults)
         self.keychainService = keychainService
         self.httpClient = httpClient

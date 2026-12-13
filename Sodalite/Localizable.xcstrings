@@ -87257,6 +87257,330 @@
         }
       }
     },
+    "changelog.1_2_0.preloadVideo.body" : {
+      "comment" : "1.2 changelog body: per-server switch for preloading video",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení → Servery má pro každý server přepínač. Když je vypnutý, stránka titulu ani další díl už nenačítají začátek videa před stisknutím Přehrát. Server, který každý stream získává až na vyžádání, tak nic nestahuje zbytečně."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstillinger → Servere har en kontakt pr. server. Når den er slået fra, henter en titelside og næste afsnit ikke længere starten af videoen, før du trykker på Afspil. En server, der først henter hver stream efter behov, downloader så intet unødigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen → Server hat einen Schalter pro Server. Ist er aus, laden Detailseite und nächste Folge den Anfang des Videos nicht mehr vor dem Abspielen. Ein Server, der jeden Stream erst auf Abruf besorgt, lädt dann nichts umsonst herunter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι Ρυθμίσεις → Διακομιστές έχουν έναν διακόπτη ανά διακομιστή. Όταν είναι απενεργοποιημένος, η σελίδα ενός τίτλου και το επόμενο επεισόδιο δεν φορτώνουν πλέον την αρχή του βίντεο πριν πατήσετε Αναπαραγωγή. Ένας διακομιστής που φέρνει κάθε ροή κατ' απαίτηση δεν κατεβάζει έτσι τίποτα άσκοπα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings → Servers has a switch per server. Off, a title's page and the next episode no longer load the start of the video before you press Play, so a server that fetches every stream on demand downloads nothing for nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Servidores tiene un interruptor por servidor. Desactivado, la página de un título y el siguiente episodio ya no cargan el inicio del vídeo antes de pulsar Reproducir, así que un servidor que obtiene cada stream bajo demanda no descarga nada en vano."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asetukset → Palvelimet sisältää kytkimen jokaiselle palvelimelle. Kun se on pois, nimikkeen sivu ja seuraava jakso eivät enää lataa videon alkua ennen kuin painat Toista, joten tarpeen mukaan striimit hakeva palvelin ei lataa mitään turhaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages → Serveurs propose un interrupteur par serveur. Désactivé, la page d'un titre et l'épisode suivant ne chargent plus le début de la vidéo avant que vous appuyiez sur Lire. Un serveur qui récupère chaque flux à la demande ne télécharge donc rien pour rien."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke → Poslužitelji imaju prekidač za svaki poslužitelj. Kad je isključen, stranica naslova i sljedeća epizoda više ne učitavaju početak videa prije nego što pritisnete Reproduciraj, pa poslužitelj koji svaki stream dohvaća na zahtjev ništa ne preuzima uzalud."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Beállítások → Szerverek alatt minden szerverhez tartozik egy kapcsoló. Kikapcsolva egy cím oldala és a következő epizód már nem tölti be a videó elejét a Lejátszás megnyomása előtt, így az igény szerint streamelő szerver semmit sem tölt le feleslegesen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni → Server ha un interruttore per ogni server. Se è spento, la pagina di un titolo e l'episodio successivo non caricano più l'inizio del video prima che premi Riproduci, così un server che recupera ogni stream su richiesta non scarica nulla inutilmente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → サーバに、サーバごとのスイッチを追加しました。オフにすると、タイトルのページや次のエピソードが再生を押す前にビデオの冒頭を読み込まなくなります。ストリームをオンデマンドで取得するサーバが無駄にダウンロードすることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 → 서버에 서버별 스위치가 생겼습니다. 끄면 타이틀 페이지와 다음 에피소드가 재생을 누르기 전에 비디오 시작 부분을 더 이상 불러오지 않으므로, 요청 시 스트림을 가져오는 서버가 불필요하게 다운로드하지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innstillinger → Servere har en bryter per server. Når den er av, laster ikke en tittelside og neste episode lenger inn starten av videoen før du trykker på Spill av, så en server som henter hver strøm ved behov, laster ikke ned noe unødvendig."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen → Servers heeft een schakelaar per server. Staat die uit, dan laden de pagina van een titel en de volgende aflevering het begin van de video niet meer vóór je op Afspelen drukt, zodat een server die elke stream op aanvraag ophaalt niets voor niets downloadt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia → Serwery mają przełącznik dla każdego serwera. Gdy jest wyłączony, strona tytułu i następny odcinek nie wczytują już początku wideo przed naciśnięciem Odtwórz, więc serwer pobierający każdy strumień na żądanie niczego nie pobiera na darmo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Servidores tem um botão por servidor. Desligado, a página de um título e o próximo episódio não carregam mais o início do vídeo antes de você tocar em Reproduzir, então um servidor que busca cada stream sob demanda não baixa nada à toa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições → Servidores tem um interruptor por servidor. Desligado, a página de um título e o episódio seguinte deixam de carregar o início do vídeo antes de premir Reproduzir, por isso um servidor que obtém cada stream a pedido não transfere nada em vão."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setări → Servere are un comutator pentru fiecare server. Când este oprit, pagina unui titlu și episodul următor nu mai încarcă începutul videoclipului înainte să apeși Redare, așa că un server care obține fiecare stream la cerere nu descarcă nimic degeaba."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В «Настройки → Серверы» появился переключатель для каждого сервера. Если он выключен, страница фильма и следующая серия больше не загружают начало видео до нажатия «Воспроизвести», и сервер, получающий каждый поток по запросу, ничего не скачивает зря."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavenia → Servery majú prepínač pre každý server. Keď je vypnutý, stránka titulu ani ďalšia epizóda už nenačítavajú začiatok videa pred stlačením Prehrať, takže server, ktorý každý stream získava na požiadanie, nič nesťahuje zbytočne."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inställningar → Servrar har en reglage per server. När det är av hämtar en titelsida och nästa avsnitt inte längre början av videon innan du trycker på Spela, så en server som hämtar varje ström vid behov laddar inte ner något i onödan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar → Sunucular'da her sunucu için bir anahtar var. Kapalıyken bir içeriğin sayfası ve sonraki bölüm, Oynat'a basmadan önce videonun başını artık yüklemez. Böylece her yayını isteğe bağlı getiren bir sunucu boşuna bir şey indirmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У «Параметри → Сервери» з'явився перемикач для кожного сервера. Якщо його вимкнено, сторінка фільму й наступна серія більше не завантажують початок відео до натискання «Відтворити», тож сервер, що отримує кожен потік на вимогу, нічого не завантажує даремно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 → 服务器中现在每台服务器都有一个开关。关闭后，影片页面和下一集不会再在你按下播放前加载视频开头，按需获取串流的服务器也就不会白白下载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 伺服器中現在每台伺服器都有一個開關。關閉後，影片頁面和下一集不會再在你按下播放前載入影片開頭，隨選取得串流的伺服器也就不會白白下載。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.preloadVideo.title" : {
+      "comment" : "1.2 changelog: per-server switch for preloading video",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předem načíst video pro každý server"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forudindlæs video pr. server"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video vorladen pro Server"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προφόρτωση βίντεο ανά διακομιστή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preload Video per server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precargar vídeo por servidor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esilataa video palvelinkohtaisesti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précharger la vidéo par serveur"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unaprijed učitaj video po poslužitelju"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videó előtöltése szerverenként"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precarica video per server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバごとのビデオ事前読み込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버별 비디오 미리 불러오기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forhåndslast video per server"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video vooraf laden per server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstępne ładowanie wideo dla każdego serwera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-carregar vídeo por servidor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-carregar vídeo por servidor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preîncărcare video pentru fiecare server"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предзагрузка видео для каждого сервера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vopred načítať video pre každý server"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förladda video per server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu başına videoyu önceden yükleme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попереднє завантаження відео для кожного сервера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按服务器预加载视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依伺服器預先載入影片"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.recentSearches.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -279673,6 +279997,492 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "觀看統計"
+          }
+        }
+      }
+    },
+    "settings.streamPreload.footer" : {
+      "comment" : "Footer under the per-server Preload Video switches",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypněte to u serveru, který každý stream získává až při otevření, například u serveru, který stahuje na vyžádání. Přehrávání pak začne o chvilku později."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå det fra for en server, der først henter hver stream, når den åbnes, for eksempel en, der downloader efter behov. Afspilningen starter så et øjeblik senere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte es für einen Server aus, der jeden Stream erst beim Öffnen besorgt, etwa einen, der bei Bedarf herunterlädt. Die Wiedergabe startet dann einen Moment später."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απενεργοποιήστε το για διακομιστή που φέρνει κάθε ροή μόνο όταν ανοίγει, για παράδειγμα έναν που κάνει λήψη κατ' απαίτηση. Η αναπαραγωγή τότε ξεκινά λίγο αργότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn it off for a server that fetches each stream when it is opened, for example one that downloads on demand. Play then starts a moment later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactívalo para un servidor que obtiene cada stream al abrirlo, por ejemplo uno que descarga bajo demanda. La reproducción empieza entonces un momento más tarde."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poista se käytöstä palvelimelta, joka hakee jokaisen striimin vasta avattaessa, esimerkiksi tarpeen mukaan lataavalta. Toisto alkaa silloin hetken myöhemmin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez-le pour un serveur qui récupère chaque flux à son ouverture, par exemple un serveur qui télécharge à la demande. La lecture démarre alors un peu plus tard."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključite ga za poslužitelj koji svaki stream dohvaća tek kad se otvori, na primjer onaj koji preuzima na zahtjev. Reprodukcija tada počinje trenutak kasnije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsold ki olyan szervernél, amely minden streamet csak megnyitáskor szerez be, például igény szerint tölt le. A lejátszás ilyenkor egy pillanattal később indul."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivalo per un server che recupera ogni stream solo all'apertura, ad esempio uno che scarica su richiesta. La riproduzione parte allora un attimo dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストリームを開いた時点で取得するサーバ（オンデマンドでダウンロードするサーバなど）ではオフにしてください。再生の開始が少し遅くなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스트림을 열 때 가져오는 서버(예: 요청 시 다운로드하는 서버)에서는 끄세요. 그러면 재생이 조금 늦게 시작됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå det av for en server som henter hver strøm først når den åpnes, for eksempel en som laster ned ved behov. Avspillingen starter da litt senere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet het uit voor een server die elke stream pas ophaalt wanneer die wordt geopend, bijvoorbeeld een die op aanvraag downloadt. Afspelen start dan een moment later."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz to dla serwera, który pobiera każdy strumień dopiero przy otwarciu, na przykład takiego, który pobiera na żądanie. Odtwarzanie zacznie się wtedy chwilę później."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desative para um servidor que busca cada stream só ao abri-lo, por exemplo um que baixa sob demanda. A reprodução começa então um pouco depois."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desative para um servidor que obtém cada stream só ao abri-lo, por exemplo um que transfere a pedido. A reprodução começa então um pouco mais tarde."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dezactivează-l pentru un server care obține fiecare stream abia la deschidere, de exemplu unul care descarcă la cerere. Redarea pornește atunci puțin mai târziu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключите для сервера, который получает каждый поток только при открытии, например скачивает по запросу. Тогда воспроизведение начнётся чуть позже."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnite to pri serveri, ktorý každý stream získava až pri otvorení, napríklad pri serveri, ktorý sťahuje na požiadanie. Prehrávanie potom začne o chvíľu neskôr."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng av det för en server som hämtar varje ström först när den öppnas, till exempel en som laddar ner vid behov. Uppspelningen startar då en stund senare."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yayını yalnızca açıldığında getiren bir sunucu için, örneğin isteğe bağlı indiren bir sunucu için kapatın. Oynatma o zaman biraz daha geç başlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкніть для сервера, який отримує кожен потік лише під час відкриття, наприклад завантажує на вимогу. Тоді відтворення почнеться трохи пізніше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对于在打开时才获取每个串流的服务器（例如按需下载的服务器），请关闭此项。播放会稍晚一点开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對於在開啟時才取得每個串流的伺服器（例如隨選下載的伺服器），請關閉此項。播放會稍晚一點開始。"
+          }
+        }
+      }
+    },
+    "settings.streamPreload.section" : {
+      "comment" : "Section title above the per-server switches that warm a title's video before Play",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předem načíst video"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forudindlæs video"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video vorladen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προφόρτωση βίντεο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preload Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precargar vídeo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esilataa video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précharger la vidéo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unaprijed učitaj video"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videó előtöltése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precarica video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオを事前読み込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비디오 미리 불러오기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forhåndslast video"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video vooraf laden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstępne ładowanie wideo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-carregar vídeo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-carregar vídeo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preîncarcă videoclipul"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предзагрузка видео"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vopred načítať video"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förladda video"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videoyu önceden yükle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попереднє завантаження відео"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预加载视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預先載入影片"
+          }
+        }
+      }
+    },
+    "settings.streamPreload.server.subtitle" : {
+      "comment" : "Subtitle of one server's Preload Video switch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načte začátek titulu ještě před stisknutím Přehrát"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henter starten af en titel, før du trykker på Afspil"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt den Anfang eines Titels, bevor du auf Abspielen drückst"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φορτώνει την αρχή ενός τίτλου πριν πατήσετε Αναπαραγωγή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loads the start of a title before you press Play"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga el inicio de un título antes de pulsar Reproducir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataa nimikkeen alun ennen kuin painat Toista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge le début d'un titre avant que vous appuyiez sur Lire"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Učitava početak naslova prije nego što pritisnete Reproduciraj"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betölti a cím elejét, mielőtt megnyomod a Lejátszást"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica l'inizio di un titolo prima che premi Riproduci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生を押す前にタイトルの冒頭を読み込みます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생을 누르기 전에 타이틀의 시작 부분을 불러옵니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laster inn starten av en tittel før du trykker på Spill av"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laadt het begin van een titel voordat je op Afspelen drukt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytuje początek tytułu, zanim naciśniesz Odtwórz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrega o início de um título antes de você tocar em Reproduzir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrega o início de um título antes de premir Reproduzir"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încarcă începutul unui titlu înainte să apeși Redare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружает начало фильма или серии до нажатия «Воспроизвести»"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načíta začiatok titulu ešte pred stlačením Prehrať"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtar början av en titel innan du trycker på Spela"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oynat'a basmadan önce bir içeriğin başını yükler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажує початок фільму чи серії ще до натискання «Відтворити»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你按下播放前加载影片开头"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你按下播放前載入影片開頭"
           }
         }
       }

@@ -40,6 +40,13 @@ struct PlayerLauncher: View {
 
     private var serverName: String { serverSession?.server?.name ?? appState.activeServer?.name ?? "" }
 
+    /// The playing server's "Preload Video" switch (Sodalite#277), read when the next episode warms.
+    private var preloadsStreams: () -> Bool {
+        let serverID = serverSession?.server?.id ?? appState.activeServer?.id
+        let preferences = DependencyContainer.shared.streamPreload
+        return { preferences.preloads(serverID: serverID) }
+    }
+
     var body: some View {
         Color.clear
             .allowsHitTesting(false)
@@ -70,6 +77,7 @@ struct PlayerLauncher: View {
             // Handed over as a reader, not a value: a server that dies forty minutes in is exactly
             // the case the player needs it for.
             serverReachability: { state.serverReachability },
+            preloadsStreams: preloadsStreams,
             localDownload: localDownload,
             downloadStore: downloadStore
         )

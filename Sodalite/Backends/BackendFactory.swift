@@ -47,6 +47,16 @@ enum BackendFactory {
         return backend
     }
 
+    /// What a server's backend offers, read off its record, for a screen that lists servers no
+    /// session talks to.
+    static func capabilities(of server: JellyfinServer) -> BackendCapabilities {
+        switch server.backend {
+        case .jellyfin: JellyfinCapabilities.for(server.kind)
+        case .silo: SiloCapabilities.value
+        case .plex: PlexCapabilities.value
+        }
+    }
+
     /// An image on a server no session talks to yet, asked for without a token. A Plex profile's
     /// avatar is a public plex.tv link whose query is the picture's version, so it goes as it is and
     /// keeps that query in its cache key.

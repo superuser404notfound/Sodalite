@@ -15,6 +15,8 @@ struct ServerManagementView: View {
     /// Combine servers for the active profile, and a tick that redraws the per-server rows (Sodalite#85).
     @State private var combining = false
     @State private var combineTick = 0
+    /// Redraws the per-server "Preload Video" rows after a switch (Sodalite#277).
+    @State private var preloadTick = 0
     #if os(iOS)
     @State private var editingURLsFor: JellyfinServer?
     #endif
@@ -56,6 +58,8 @@ struct ServerManagementView: View {
                 if servers.count > 1 {
                     combineSection
                 }
+
+                streamPreloadSection
 
                 if !plexAccounts.isEmpty {
                     plexAccountsSection
@@ -194,6 +198,44 @@ struct ServerManagementView: View {
             }
             .id(combineTick)
             Text("settings.combineServers.footer", bundle: .main)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 4)
+        }
+    }
+
+    /// One switch per server that warms before Play (Sodalite#277). Off, the detail page and the
+    /// next-episode warm read no video from that server until Play.
+    @ViewBuilder
+    private var streamPreloadSection: some View {
+        let preloading = servers.filter { BackendFactory.capabilities(of: $0).streamPreload }
+        if !preloading.isEmpty {
+            Text("settings.streamPreload.section", bundle: .main)
+                .font(.title3)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.top, 24)
+                .padding(.bottom, 4)
+
+            ForEach(preloading) { server in
+                ValuePickerRow(
+                    icon: "server.rack",
+                    title: LocalizedStringKey(server.name),
+                    subtitle: "settings.streamPreload.server.subtitle",
+                    options: [false, true],
+                    selection: Binding(
+                        get: { dependencies.streamPreload.preloads(serverID: server.id) },
+                        set: { newValue in
+                            dependencies.streamPreload.setPreloads(newValue, serverID: server.id)
+                            preloadTick &+= 1
+                        }
+                    ),
+                    label: onOffLabel
+                )
+            }
+            .id(preloadTick)
+
+            Text("settings.streamPreload.footer", bundle: .main)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)

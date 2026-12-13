@@ -28,6 +28,10 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     /// Ends a profile's session on the server, which "Sign out on all devices" needs. Plex has no
     /// such route, so its profiles sign out per plex.tv account instead.
     var sessionRevocation: Bool
+    /// The detail page and the next-episode warm may read a direct-play file's first megabytes before
+    /// Play (AetherEngine#551). Silo opens a stream only with a session, so nothing there warms, and
+    /// Settings offers no switch for it (Sodalite#277).
+    var streamPreload: Bool
 }
 
 /// Which detail-page filters a backend applies when asked.

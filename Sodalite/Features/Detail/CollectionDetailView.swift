@@ -118,7 +118,10 @@ struct CollectionDetailView: View {
                     imageService: dependencies.artworkService,
                     userID: userID,
                     playbackService: session.backend.playback,
-                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() }
+                    streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() },
+                    preloadsStreams: { [dependencies, serverID = session.server?.id] in
+                        dependencies.streamPreload.preloads(serverID: serverID)
+                    }
                 )
                 Task {
                     // loadFullDetail loads collection items internally for .boxSet; a separate loadCollectionItems would be a redundant round trip.

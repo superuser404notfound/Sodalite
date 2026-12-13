@@ -152,6 +152,9 @@ final class DetailViewModel {
     /// The rung a play from this page would start on (Sodalite#87), read per prefetch so a network
     /// change between two prefetches is followed.
     private let streamingQuality: @MainActor () -> StreamingQuality
+    /// The server's "Preload Video" switch (Sodalite#277), read per warm so a change in Settings
+    /// counts from the next page on.
+    private let preloadsStreams: @MainActor () -> Bool
     private let imageService: ArtworkService
     /// nil when Seerr is not connected, or when the caller does not want a catalog row (collections, playlists).
     private let seerrMediaService: SeerrMediaServiceProtocol?
@@ -191,9 +194,11 @@ final class DetailViewModel {
         seerrMediaService: SeerrMediaServiceProtocol? = nil,
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,
-        streamingQuality: @escaping @MainActor () -> StreamingQuality = { .original }
+        streamingQuality: @escaping @MainActor () -> StreamingQuality = { .original },
+        preloadsStreams: @escaping @MainActor () -> Bool = { true }
     ) {
         self.streamingQuality = streamingQuality
+        self.preloadsStreams = preloadsStreams
         self.item = item
         self.isFavorite = item.userState?.favorite ?? false
         self.isPlayed = item.userState?.played ?? false
@@ -1172,7 +1177,7 @@ final class DetailViewModel {
             // the page whose play button opens exactly this.
             guard let offer, let playbackService = self.playbackService,
                   let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
-            await PlaybackStreamSelection.warm(source, using: playbackService)
+            await PlaybackStreamSelection.warm(source, using: playbackService, preloads: self.preloadsStreams())
         }
     }
 

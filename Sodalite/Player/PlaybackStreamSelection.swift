@@ -22,8 +22,15 @@ enum PlaybackStreamSelection {
     /// origin, a transcode route, an origin that ignores ranges) is a reason to do nothing rather
     /// than to tell the user something. The engine logs what it did either way, so the diagnostic
     /// log carries it without this having to.
-    static func warm(_ source: OfferedSource, using service: MediaPlaybackBackend) async {
+    ///
+    /// `preloads` is the server's switch in Settings (Sodalite#277). Off, nothing reads the file
+    /// before Play: a server that fetches streams on demand counts every read as a grab.
+    static func warm(_ source: OfferedSource, using service: MediaPlaybackBackend, preloads: Bool) async {
         guard let route = service.route(for: source), route.isWarmable else { return }
+        guard preloads else {
+            LogTap.shared.note("[SourcePrewarm] skipped, preloading is off for this server")
+            return
+        }
         // Already warm: the engine would fetch the same bytes a second time and throw the first set
         // away, which is the one outcome worse than not warming at all.
         guard !AetherEngine.isPrewarmed(url: route.url) else { return }
