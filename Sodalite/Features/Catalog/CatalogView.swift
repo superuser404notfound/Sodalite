@@ -111,6 +111,10 @@ struct CatalogView: View {
         // A detail or a filtered grid covers the rows; closing it runs what was held meanwhile.
         .onChange(of: selectedMedia == nil) { _, _ in refreshDiscoverStatusesIfDue() }
         .onChange(of: selectedFilter == nil) { _, _ in refreshDiscoverStatusesIfDue() }
+        .onReceive(NotificationCenter.default.publisher(for: .seerrMediaInfoDidChange)) { note in
+            guard let media = note.object as? SeerrMedia else { return }
+            viewModel?.applyMediaInfo(of: media)
+        }
         .onChange(of: appState.activeUser?.id) { _, _ in
             // Profile switch: cached Seerr state (permission-scoped discover, prior-user My Requests) is stale; reset so bootstrap() rebuilds once Seerr reconnects.
             viewModel = nil

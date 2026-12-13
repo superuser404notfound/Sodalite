@@ -57,7 +57,7 @@ struct SeerrMediaCard: View {
         .contentShape(RoundedRectangle(cornerRadius: ArtworkCorner.radius))
         .overlay(alignment: .topTrailing) {
             if let status = mediaInfo?.displayStatus, status != .unknown {
-                SeerrStatusBadge(status: status, compact: true)
+                SeerrStatusBadge(status: status, compact: true, progress: mediaInfo?.downloadProgress)
                     .padding(8)
             }
         }

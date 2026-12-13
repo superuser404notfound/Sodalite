@@ -19,4 +19,9 @@ extension SeerrUser {
         let mask = SeerrPermissions(rawValue: permissions ?? 0)
         return mask.contains(.admin) || mask.contains(.manageRequests)
     }
+
+    /// Full ADMIN bit. Seerr's /settings routes demand exactly this; MANAGE_SETTINGS alone gets a 403.
+    var isAdmin: Bool {
+        SeerrPermissions(rawValue: permissions ?? 0).contains(.admin)
+    }
 }

@@ -64,6 +64,10 @@ enum SeerrEndpoint: APIEndpoint {
     /// DELETE media/file: proxies to Radarr removeMovie / Sonarr removeSeries (deleteFiles:true). Jellyfin already removed the file, so the *arr file-delete is a no-op; we want the DB-entry removal. Needs MANAGE_REQUESTS.
     case mediaFileDelete(seerrMediaID: Int)
 
+    /// GET /api/v1/settings/jobs: scheduled jobs with their cron and next run. ADMIN only (the whole
+    /// /settings router is), 403 otherwise; only asked for users holding the ADMIN bit.
+    case settingsJobs
+
     var path: String {
         switch self {
         case .status: "/api/v1/status"
@@ -111,6 +115,7 @@ enum SeerrEndpoint: APIEndpoint {
         case .sonarrServers: "/api/v1/service/sonarr"
         case .sonarrDetails(let id): "/api/v1/service/sonarr/\(id)"
         case .mediaFileDelete(let id): "/api/v1/media/\(id)/file"
+        case .settingsJobs: "/api/v1/settings/jobs"
         }
     }
 
