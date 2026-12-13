@@ -109,6 +109,8 @@ struct PlexUserStateTests {
             HomeRowConfig(type: .favorites, isEnabled: true, sortOrder: 0),
             HomeRowConfig(type: .favoriteEpisodes, isEnabled: true, sortOrder: 1),
             HomeRowConfig(type: .allMovies, isEnabled: true, sortOrder: 2),
+            HomeRowConfig(type: .favoriteMovies, isEnabled: true, sortOrder: 3),
+            HomeRowConfig(type: .favoriteShows, isEnabled: true, sortOrder: 4),
         ]
         func plan(_ sources: [HomeSource]) -> [String] {
             let model = HomeViewModel(
@@ -117,7 +119,7 @@ struct PlexUserStateTests {
                 userID: "u", serverID: "a-\(UUID().uuidString)", sources: sources)
             return model.plannedRows(from: configs).map(\.id)
         }
-        #expect(plan([source("a", favorites: true)]) == ["favorites", "favoriteEpisodes", "allMovies"])
+        #expect(plan([source("a", favorites: true)]) == ["favorites", "favoriteEpisodes", "allMovies", "favoriteMovies", "favoriteShows"])
         #expect(plan([source("a", favorites: false)]) == ["allMovies"])
     }
 

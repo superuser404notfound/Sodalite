@@ -10,6 +10,10 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
     case myMedia
     case favorites
     case favoriteEpisodes
+    /// The Favorites row split by kind, off by default. Favorites itself keeps movies, shows and
+    /// collections together.
+    case favoriteMovies
+    case favoriteShows
     case latestMovies
     case latestShows
     /// Ordered by release/air date, unlike every Latest row above (those order by DateCreated).
@@ -36,8 +40,10 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The two rows that list the viewer's favorites, which a server without favorites cannot fill.
-    var isFavoritesRow: Bool { self == .favorites || self == .favoriteEpisodes }
+    /// The rows that list the viewer's favorites, which a server without favorites cannot fill.
+    var isFavoritesRow: Bool {
+        self == .favorites || self == .favoriteEpisodes || self == .favoriteMovies || self == .favoriteShows
+    }
 
     /// Cases that exist only as instances reconciliation makes, never from `allCases`.
     var isInstantiatedPerEntry: Bool { self == .libraryLatest || self == .serverSection }
@@ -103,6 +109,8 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
         case .allSeries: "home.allSeries"
         case .favorites: "home.favorites"
         case .favoriteEpisodes: "home.favoriteEpisodes"
+        case .favoriteMovies: "home.favoriteMovies"
+        case .favoriteShows: "home.favoriteShows"
         case .topRatedMovies: "home.topRatedMovies"
         case .topRatedShows: "home.topRatedShows"
         case .recentlyAdded: "home.recentlyAdded"
@@ -131,6 +139,8 @@ enum HomeRowType: String, Codable, Sendable, CaseIterable, Identifiable {
         case .allSeries: "rectangle.stack"
         case .favorites: "heart.fill"
         case .favoriteEpisodes: "heart.rectangle"
+        case .favoriteMovies: "heart.circle"
+        case .favoriteShows: "heart.text.square"
         case .topRatedMovies: "star.fill"
         case .topRatedShows: "star.fill"
         case .recentlyAdded: "clock"
