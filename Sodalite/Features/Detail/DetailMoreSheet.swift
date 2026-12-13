@@ -118,6 +118,15 @@ final class DetailMorePanel {
             if let action { self.run(action) }
             item?.perform()
         }
+        // A row that presents nothing (the watchlist, the spoiler rule, an in-place reveal) leaves
+        // focus on More. Without this the trip would wait for a sheet that never comes, and the
+        // next move out of the row would skip the Play landing once. Rating and the reader present
+        // within a few frames, well inside the second.
+        if phase == .actionLaunched {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                if self.phase == .actionLaunched { self.phase = .backInRow }
+            }
+        }
     }
 }
 
