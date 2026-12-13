@@ -727,7 +727,8 @@ struct CatalogDetailView: View {
 
     private func liveRefreshLoop() async {
         while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(MyRequestsLiveRefresh.fallbackDelay))
+            let delay = downloadProgress != nil ? MyRequestsLiveRefresh.fallbackDelay : MyRequestsLiveRefresh.settleDelay
+            try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
             await refreshDetailAfterRequest()
         }
@@ -881,9 +882,10 @@ struct CatalogDetailView: View {
                     titlePresence = .unknown
                     return
                 }
-                // Jellyfin lists a movie only once its file is imported, and the title search carries no media sources.
+                // Jellyfin lists a movie only once its file is imported, and the title search carries no media
+                // sources (nil). A detail read does, and an empty list there is a leftover item without a file.
                 if mayHaveLanded {
-                    titlePresence = .present
+                    titlePresence = (item.versions.map { !$0.isEmpty } ?? true) ? .present : .absent
                     return
                 }
                 // Present only if the matched item carries a real media source; a shell with no file counts as gone.

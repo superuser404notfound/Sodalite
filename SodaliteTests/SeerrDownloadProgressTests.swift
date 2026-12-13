@@ -162,6 +162,13 @@ struct SeerrDownloadProgressTests {
         #expect(try request(status: 2, mediaStatus: 4, downloads: "[\(item())]").isInFlight)
     }
 
+    @Test func onlyAQueueEntryEarnsTheFastRate() throws {
+        // Processing alone can last months (unreleased, still searched), so it polls slowly.
+        #expect(try request(status: 2, mediaStatus: 3).isDownloading == false)
+        #expect(try request(status: 2, mediaStatus: 3, downloads: "[\(item())]").isDownloading)
+        #expect(try request(status: 1, mediaStatus: 3, downloads: "[\(item())]").isDownloading == false)
+    }
+
     @Test func aFourKRequestFollowsTheFourKStatus() throws {
         // The regular copy is on the server, the 4K one still processing.
         let fourK = try request(mediaStatus: 5, mediaStatus4k: 3, is4k: true)

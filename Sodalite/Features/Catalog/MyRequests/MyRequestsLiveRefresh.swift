@@ -9,6 +9,9 @@ import Foundation
 enum MyRequestsLiveRefresh {
     /// Non-admin rate, and the admin fallback when the schedule cannot be read.
     static let fallbackDelay: TimeInterval = 15
+    /// Nothing in a queue, only Seerr's Processing: an unreleased or still searched title can sit there
+    /// for months, and the next change is Seerr's own library scan, so a slow look is enough.
+    static let settleDelay: TimeInterval = 120
     /// Margin after the job's start so its queue fetch has landed before we read.
     static let syncGrace: TimeInterval = 3
     static let minDelay: TimeInterval = 3
@@ -70,5 +73,10 @@ extension SeerrRequest {
         case .processing, .unknown, nil: return true
         default: return false
         }
+    }
+
+    /// In flight with queue entries: the numbers move between two syncs, so it is worth the fast rate.
+    var isDownloading: Bool {
+        status == .approved && downloadProgress != nil
     }
 }

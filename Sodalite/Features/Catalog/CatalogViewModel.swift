@@ -509,6 +509,7 @@ final class CatalogViewModel {
     /// How long to wait before the next `refreshMyRequestsInPlace()`. Admins get a delay aligned on
     /// Seerr's next queue sync; everyone else the fixed fallback.
     func liveRefreshDelay(isAdmin: Bool, now: Date = .now) async -> TimeInterval {
+        guard myRequests.contains(where: \.isDownloading) else { return MyRequestsLiveRefresh.settleDelay }
         guard isAdmin, !downloadSyncJobUnavailable else { return MyRequestsLiveRefresh.fallbackDelay }
         if !MyRequestsLiveRefresh.isFresh(downloadSyncJob, now: now) {
             downloadSyncJob = await requestService.downloadSyncJob()
