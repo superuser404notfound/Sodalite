@@ -64,7 +64,7 @@ struct HomeHeroCarousel: View {
     /// The pointer is over the banner, or on tvOS focus is on its buttons; either way it holds still.
     @State private var isHovering = false
     #if os(tvOS)
-    private enum HeroFocus: Hashable { case play, info, page(Int) }
+    private enum HeroFocus: Hashable { case play, info }
     @FocusState private var focus: HeroFocus?
     @State private var claimedOpeningFocus = false
     /// The info button opened the cover on screen. It stays reachable until focus is back in the
@@ -75,12 +75,25 @@ struct HomeHeroCarousel: View {
     /// The sidebar shell's rail slot, which the art reaches back under so it fills the screen.
     @Environment(\.shellLeadingSlot) private var leadingSlot
     @Environment(\.shellPageIsShown) private var pageIsShown
+    /// The sidebar shell, where Left past Play opens the rail and so cannot page.
+    @Environment(\.shellPaysLeadingInset) private var shellPaysLeading
     /// Off while the banner is out of the hierarchy (scrolled away, under the UIKit player).
     @State private var isOnScreen = false
 
     /// Paging and the dwell line stop while nobody can see them or someone is reading. Home stays
     /// mounted under the other tabs and under the player, and a running dwell line redraws every frame.
-    private var isHeld: Bool { isHovering || isCovered || !pageIsShown || !isOnScreen }
+    private var isHeld: Bool { isHovering || isCovered || !pageIsShown || !isOnScreen || focusIsElsewhere }
+
+    /// tvOS: the banner moves on only while focus is on its buttons. Down in the rows the viewer is
+    /// choosing something else, and a banner changing behind that is a distraction (UI round,
+    /// 2026-12-13). Before focus first lands, nothing moves either.
+    private var focusIsElsewhere: Bool {
+        #if os(tvOS)
+        focus == nil
+        #else
+        false
+        #endif
+    }
     /// How far below the window's top edge the banner starts: the toolbar's inset plus the stack
     /// spacing above it, and more while the page is pulled past its top. The art grows upward by
     /// exactly that. Measured in window space because every scroll-relative reading falls short:
@@ -604,9 +617,9 @@ struct HomeHeroCarousel: View {
 
     #if os(tvOS)
     /// The detail page's own buttons (GlassActionButton), so the banner's Play reads like every other
-    /// Play in the app, and under them the page dots, which take focus: Left and Right on them page
-    /// through the banner. They sit under the buttons rather than centred at the bottom, or Down from
-    /// Play would aim past them into the rows.
+    /// Play in the app, and under them the page dots, which only show where the banner is and how
+    /// long until it moves on. Left past Play and Right past Info page (`pageOnEdgeMove`), so Down from
+    /// either button goes straight into the first row.
     private func tvButtons(for item: MediaItem) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(spacing: 20) {
@@ -614,40 +627,41 @@ struct HomeHeroCarousel: View {
                     onPlay(item)
                 }
                 .focused($focus, equals: .play)
+                .onMoveCommand { pageOnEdgeMove($0, from: .play) }
                 GlassActionButton(title: "detail.episode.showDetails", systemImage: "info") {
                     infoOpenedCover = true
                     onOpen(item)
                 }
                 .focused($focus, equals: .info)
+                .onMoveCommand { pageOnEdgeMove($0, from: .info) }
                 // The detail page's trick (Sodalite#53): out of reach until focus is in the banner, so
-                // coming in from outside the engine lands on Play (from below on the dots), rather than on the
-                // nearer info button and being corrected afterwards, which twitched.
+                // coming in from outside the engine lands on Play, rather than on the nearer info
+                // button and being corrected afterwards, which twitched.
                 .focusSuppressed(focus == nil && !infoOpenedCover)
             }
             .collapsesActionButtonLabel(true)
             pager
                 .padding(.leading, 8)
-                // The one reachable dot moves right with every page, and with few titles the pill
-                // ends left of the info button, so Down from it fell into the rows (Sodalite#205).
-                // A section the banner's width is under every button and over every card.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .focusSection()
         }
     }
 
-    /// Moving along the dots shows the page under focus. Where focus lands in the first place is
-    /// decided by what is reachable (see the focusSuppressed calls), not corrected here.
+    /// Where focus lands in the first place is decided by what is reachable (see the
+    /// focusSuppressed call), not corrected here.
     private func handleFocusChange(from old: HeroFocus?, to new: HeroFocus?) {
-        // Only the dots hold the banner: the viewer is choosing there. On Play it keeps moving, as
-        // the TV app's does, and since Home opens with focus on Play it never moved at all otherwise.
-        isHovering = isOnDots
         if new != nil { infoOpenedCover = false }
-        if case .page(let page)? = new, page != index { show(page) }
     }
 
-    private var isOnDots: Bool {
-        if case .page? = focus { return true }
-        return false
+    /// Left past Play and Right past Info page through the banner, round at the ends. Focus stays on
+    /// the button, and only the page under it changes. The dots used to be a focus stop of their own
+    /// for this, an extra press between Play and the rows (UI round, 2026-12-13). With the sidebar
+    /// Left past Play is the way into it, so there only Right pages.
+    private func pageOnEdgeMove(_ direction: MoveCommandDirection, from button: HeroFocus) {
+        guard items.count > 1 else { return }
+        switch (direction, button) {
+        case (.left, .play) where !shellPaysLeading: step(-1)
+        case (.right, .info): step(1)
+        default: break
+        }
     }
     #endif
 
@@ -658,12 +672,8 @@ struct HomeHeroCarousel: View {
             HStack(spacing: Self.dot * 8 / 7) {
                 ForEach(items.indices, id: \.self) { page in
                     #if os(tvOS)
+                    // Display only: paging is Left and Right on the buttons.
                     pagerMark(isCurrent: page == index)
-                        .focusable()
-                        .focused($focus, equals: .page(page))
-                        // From outside the dots only the page on screen is reachable, so Up from the
-                        // rows and Down from the buttons land on it; once there, every dot is.
-                        .focusSuppressed(!isOnDots && page != index)
                     #else
                     pagerMark(isCurrent: page == index)
                         .contentShape(Rectangle().inset(by: -4))
@@ -671,37 +681,17 @@ struct HomeHeroCarousel: View {
                     #endif
                 }
             }
-            // The glass the text panel carries, so the dots read on bright art too. With the remote on
-            // the dots the whole pill lifts, brighter and a little larger: the dot under focus is
-            // always the page on screen, so a ring around that one dot only collided with its
-            // neighbours.
+            // The glass the text panel carries, so the dots read on bright art too.
             .padding(.horizontal, Self.dot * 1.4)
             .padding(.vertical, Self.dot)
-            .background(
-                Capsule()
-                    .fill(.ultraThinMaterial)
-                    .overlay(Capsule().fill(Color.Theme.focusFill).opacity(pagerFocused ? 1 : 0))
-            )
-            // An accent ring round the whole pill while it has focus, the way the focused buttons
-            // above it wear the accent, so it reads as selected from across the room.
-            .overlay(Capsule().strokeBorder(.tint, lineWidth: 3).opacity(pagerFocused ? 1 : 0))
-            .scaleEffect(pagerFocused ? 1.15 : 1)
+            .background(Capsule().fill(.ultraThinMaterial))
             #if !os(tvOS)
-            // Only the dots hold the banner for the pointer, as they do for the remote. Held for the
+            // Only the dots hold the banner for the pointer. Held for the
             // pointer anywhere over it, a banner filling most of a Mac window never moved, and even
             // the text and buttons were too much of it.
             .onHover { isHovering = $0 }
             #endif
-            .animation(.easeInOut(duration: 0.2), value: pagerFocused)
         }
-    }
-
-    private var pagerFocused: Bool {
-        #if os(tvOS)
-        isOnDots
-        #else
-        false
-        #endif
     }
 
     /// A dot's size; the line and the gaps scale with it. Larger on tvOS, read from across the room.

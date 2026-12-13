@@ -75819,6 +75819,328 @@
         }
       }
     },
+    "changelog.1_2_0.bannerPaging.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV listujete Home bannerem doleva na Přehrát a doprava na tlačítku info. Dolů vede rovnou do první řady a banner se sám posouvá jen tehdy, když je fokus na jeho tlačítkách."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV blader du i Home-banneret med venstre på Afspil og højre på info-knappen. Ned går direkte til første række, og banneret skifter kun selv, mens fokus er på dets knapper."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Apple TV blätterst du im Home-Banner mit Links auf Abspielen und Rechts auf dem Info-Button. Runter geht direkt in die erste Reihe, und das Banner wechselt nur von selbst, solange der Fokus auf seinen Buttons liegt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο Apple TV ξεφυλλίζετε το banner της Αρχικής με αριστερά στην Αναπαραγωγή και δεξιά στο κουμπί πληροφοριών. Το κάτω πάει κατευθείαν στην πρώτη σειρά, και το banner αλλάζει μόνο του μόνο όσο η εστίαση είναι στα κουμπιά του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Apple TV you page the Home banner with Left on Play and Right on the info button. Down goes straight into the first row, and the banner moves on by itself only while focus is on its buttons."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple TV pasas el banner de Inicio con Izquierda en Reproducir y Derecha en el botón de información. Abajo va directo a la primera fila, y el banner solo avanza solo mientras el foco está en sus botones."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV:ssä selaat Kotinäkymän banneria vasemmalla Toista-painikkeessa ja oikealla info-painikkeessa. Alas vie suoraan ensimmäiselle riville, ja banneri vaihtuu itsestään vain, kun kohdistus on sen painikkeissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’Apple TV, vous feuilletez la bannière d’Accueil avec Gauche sur Lecture et Droite sur le bouton d’infos. Bas mène directement à la première rangée, et la bannière n’avance d’elle-même que lorsque le focus est sur ses boutons."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV-u banner na Početnoj listate lijevo na Reproduciraj i desno na gumbu za informacije. Dolje vodi ravno u prvi red, a banner se sam mijenja samo dok je fokus na njegovim gumbima."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV-n a Kezdőlap bannerét balra a Lejátszáson és jobbra az infó gombon lapozod. A lefelé egyenesen az első sorba visz, és a banner csak akkor vált magától, ha a fókusz a gombjain van."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Apple TV scorri il banner della Home con Sinistra su Riproduci e Destra sul pulsante info. Giù porta subito alla prima riga, e il banner avanza da solo solo mentre il focus è sui suoi pulsanti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TVでは、再生ボタンで左、情報ボタンで右を押すとホームのバナーをめくれます。下を押すとすぐ最初の列へ移動し、バナーはフォーカスがそのボタンにある間だけ自動で切り替わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV에서는 재생에서 왼쪽, 정보 버튼에서 오른쪽을 눌러 홈 배너를 넘깁니다. 아래를 누르면 바로 첫 줄로 가며, 배너는 포커스가 버튼에 있을 때만 저절로 넘어갑니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV blar du i Hjem-banneret med venstre på Spill av og høyre på info-knappen. Ned går rett til første rad, og banneret bytter bare av seg selv mens fokus er på knappene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de Apple TV blader je door de Home-banner met Links op Afspelen en Rechts op de infoknop. Omlaag gaat meteen naar de eerste rij, en de banner wisselt alleen vanzelf zolang de focus op de knoppen staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV przewijasz baner ekranu głównego, naciskając w lewo na Odtwórz i w prawo na przycisku informacji. W dół przechodzi od razu do pierwszego rzędu, a baner zmienia się sam tylko wtedy, gdy fokus jest na jego przyciskach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV você passa o banner do Início com Esquerda em Reproduzir e Direita no botão de informações. Para baixo vai direto à primeira fileira, e o banner só avança sozinho enquanto o foco está nos botões dele."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV percorre o banner do Início com Esquerda em Reproduzir e Direita no botão de informações. Para baixo vai diretamente para a primeira fila, e o banner só avança sozinho enquanto o foco está nos botões."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe Apple TV răsfoiești bannerul din Acasă cu Stânga pe Redă și Dreapta pe butonul de informații. Jos duce direct la primul rând, iar bannerul trece singur mai departe doar cât timp focusul e pe butoanele lui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Apple TV баннер на главной листается влево на кнопке «Воспроизвести» и вправо на кнопке информации. Вниз ведёт сразу в первый ряд, а баннер сам переключается, только пока фокус на его кнопках."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Apple TV listujete bannerom na Domov doľava na Prehrať a doprava na tlačidle info. Dole vedie rovno do prvého radu a banner sa sám posúva len vtedy, keď je fokus na jeho tlačidlách."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Apple TV bläddrar du i Hem-bannern med vänster på Spela upp och höger på infoknappen. Ned går direkt till första raden, och bannern byter bara själv medan fokus ligger på dess knappar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV'de Ana Sayfa banner'ında Oynat'ta sola, bilgi düğmesinde sağa basarak gezinirsin. Aşağı doğrudan ilk sıraya gider, banner da yalnızca odak düğmelerindeyken kendiliğinden ilerler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Apple TV банер на головній гортається вліво на кнопці «Відтворити» і вправо на кнопці інформації. Вниз веде одразу в перший ряд, а банер сам перемикається, лише поки фокус на його кнопках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Apple TV 上，在“播放”上按左、在信息按钮上按右即可翻阅主页横幅。按下会直接进入第一行，横幅只有在焦点位于其按钮上时才会自动切换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Apple TV 上，在「播放」上按左、在資訊按鈕上按右即可翻閱主頁橫幅。按下會直接進入第一列，橫幅只有在焦點位於其按鈕上時才會自動切換。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.bannerPaging.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listování bannerem"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bladr i banneret"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banner blättern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεφύλλισμα του banner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paging the banner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasar páginas del banner"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bannerin selaaminen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feuilleter la bannière"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listanje bannera"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lapozás a bannerben"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scorrere il banner"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バナーのページ送り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배너 넘기기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bla i banneret"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door de banner bladeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewijanie banera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar o banner"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorrer o banner"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Răsfoirea bannerului"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листание баннера"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listovanie bannera"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra i bannern"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banner'da gezinme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гортання банера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻阅横幅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻閱橫幅"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.cardTilt.body" : {
       "extractionState" : "manual",
       "localizations" : {
