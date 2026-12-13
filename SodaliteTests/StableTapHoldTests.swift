@@ -44,3 +44,22 @@ struct StableTapHoldTests {
         #expect(StableTapModifier.clickHoldLimit > StableTapModifier.stableFocusWindow)
     }
 }
+
+/// A row without a menu has nothing to tell a hold from, so any press on steady focus opens it. The
+/// gesture's own completion at 10 ms failed on quick clicks before, and the first press on a My Media
+/// tile or an accent category went nowhere.
+@Suite("Click on a row without a menu")
+struct StableTapPlainRowTests {
+    @Test func aPressOfAnyLengthIsAClick() {
+        for duration in [0.0, 0.005, 0.05, 0.39, 1.2] {
+            #expect(StableTapModifier.isClick(beganOnStableFocus: true, pressDuration: duration, longPressOpensMenu: false))
+        }
+        #expect(StableTapModifier.isClick(
+            beganOnStableFocus: true, pressDuration: 0.4, holdReachedLimit: true, longPressOpensMenu: false
+        ))
+    }
+
+    @Test func focusDriftStillDropsThePress() {
+        #expect(!StableTapModifier.isClick(beganOnStableFocus: false, pressDuration: 0.05, longPressOpensMenu: false))
+    }
+}
