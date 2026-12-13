@@ -827,8 +827,14 @@ struct FilteredGridView: View {
                 headerTitle
                     .layoutPriority(1)
                 Spacer(minLength: 0)
+                #if os(tvOS)
                 controls
                     .collapsesActionButtonLabel()
+                #else
+                // A label that opens under focus never opens on a touch screen, so an iPad and a
+                // Mac keep theirs.
+                controls
+                #endif
             }
             .headerInsets(metrics: metrics, railClearance: showsRail ? Self.railClearance : 0)
             // Up from any column lands on the controls, even from a poster far left of them.
@@ -854,6 +860,7 @@ struct FilteredGridView: View {
                 alwaysShowsLabel: true,
                 action: { showWatchFilterSheet = true }
             )
+            .accessibilityHint(Text("library.watchFilter.title"))
             GlassActionButton(title: "action.shuffle", systemImage: "shuffle", action: shuffle)
             if sortScope != nil {
                 GlassActionButton(
