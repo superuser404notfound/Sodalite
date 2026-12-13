@@ -464,22 +464,11 @@ struct SearchView: View {
     /// of the "start typing" hint while the field holds less than a word (UI round, 2026-12-13).
     private func recentSearches(vm: SearchViewModel) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("search.recent.title")
-                    .font(.rowHeading)
-                    .fontWeight(.semibold)
-                Spacer(minLength: 24)
-                Button {
-                    recentStore?.clear()
-                    recentTerms = []
-                } label: {
-                    Text("search.recent.clear")
-                        .font(.callout)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 10)
-                }
-                .buttonStyle(SettingsTileButtonStyle())
-            }
+            Text("search.recent.title")
+                .font(.rowHeading)
+                .fontWeight(.semibold)
+            // The chips come first and Clear last: Down from the keyboard enters the first control
+            // in order, and with Clear in front one click wiped the list (found on an Apple TV).
             FlowLayout(spacing: 16) {
                 ForEach(recentTerms, id: \.self) { term in
                     Button {
@@ -496,6 +485,17 @@ struct SearchView: View {
                     }
                     .buttonStyle(SettingsTileButtonStyle())
                 }
+                Button {
+                    recentStore?.clear()
+                    recentTerms = []
+                } label: {
+                    Label("search.recent.clear", systemImage: "xmark")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(SettingsTileButtonStyle())
             }
         }
         .padding(.horizontal, leadingInset)
