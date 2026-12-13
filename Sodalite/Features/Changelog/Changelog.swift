@@ -171,6 +171,12 @@ enum Changelog {
                     icon: "hand.tap"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.recentSearches.title",
+                    "changelog.1_2_0.recentSearches.body",
+                    icon: "clock.arrow.circlepath"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.filterSearch.title",
                     "changelog.1_2_0.filterSearch.body",

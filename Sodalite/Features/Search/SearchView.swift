@@ -13,6 +13,7 @@ struct SearchView: View {
     @State private var viewModel: SearchViewModel?
     @State private var prefetchTask: Task<Void, Never>?
     @State private var destination: Destination?
+    @State private var recentTerms: [String] = []
     /// Drives the iOS bar's Cancel button: the keyboard covers the tab bar, so without it Return was
     /// the only way out of the field (Sodalite#208).
     @State private var isSearchFieldEditing = false
@@ -111,6 +112,9 @@ struct SearchView: View {
         .padding(.top, shellBarInset)
         #endif
         .onAppear(perform: bootstrap)
+        .onChange(of: destination == nil) { _, closed in
+            if !closed { recordRecentTerm() }
+        }
         #if os(iOS)
         .onChange(of: appState.requestSearchFieldFocus) { _, _ in
             isSearchFieldEditing = true
@@ -423,6 +427,8 @@ struct SearchView: View {
                     .frame(maxWidth: 500)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if vm.query.trimmingCharacters(in: .whitespaces).count < 2, !recentTerms.isEmpty {
+            recentSearches(vm: vm)
         } else if vm.query.trimmingCharacters(in: .whitespaces).count < 2 {
             VStack(spacing: 12) {
                 Image(systemName: "magnifyingglass")
@@ -454,7 +460,67 @@ struct SearchView: View {
         }
     }
 
+    /// The last searches as chips, so a search can start again without the keyboard. Shown in place
+    /// of the "start typing" hint while the field holds less than a word (UI round, 2026-12-13).
+    private func recentSearches(vm: SearchViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("search.recent.title")
+                    .font(.rowHeading)
+                    .fontWeight(.semibold)
+                Spacer(minLength: 24)
+                Button {
+                    recentStore?.clear()
+                    recentTerms = []
+                } label: {
+                    Text("search.recent.clear")
+                        .font(.callout)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(SettingsTileButtonStyle())
+            }
+            FlowLayout(spacing: 16) {
+                ForEach(recentTerms, id: \.self) { term in
+                    Button {
+                        vm.query = term
+                    } label: {
+                        Label {
+                            Text(verbatim: term)
+                        } icon: {
+                            Image(systemName: "clock.arrow.circlepath")
+                        }
+                        .font(.callout)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                    }
+                    .buttonStyle(SettingsTileButtonStyle())
+                }
+            }
+        }
+        .padding(.horizontal, leadingInset)
+        .padding(.top, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .focusSectionCompat()
+    }
+
+    private var recentStore: RecentSearches? {
+        appState.profileKey.map { RecentSearches(scope: $0.storageScope) }
+    }
+
+    private func loadRecentTerms() {
+        recentTerms = recentStore?.terms ?? []
+    }
+
+    /// A result was opened, so the term found something worth keeping.
+    private func recordRecentTerm() {
+        guard let vm = viewModel, let store = recentStore else { return }
+        store.record(vm.query)
+        recentTerms = store.terms
+    }
+
     private func bootstrap() {
+        loadRecentTerms()
         guard viewModel == nil, let userID = appState.activeUser?.id else { return }
         viewModel = SearchViewModel(
             itemService: dependencies.activeItems,
