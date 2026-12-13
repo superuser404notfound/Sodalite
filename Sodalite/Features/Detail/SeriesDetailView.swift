@@ -79,6 +79,8 @@ struct SeriesDetailView: View {
     @State private var isConfirmingPlayedChange = false
     /// The series' own rating or one episode's, told apart by the prompt's item id (Sodalite#48).
     @State private var ratingPrompt: RatingPrompt?
+    /// The season synopsis open in the reader, from a press on the selected season's tab.
+    @State private var seasonSynopsisText: String?
     @State private var morePanel = DetailMorePanel()
     /// Set on episode "Show Details": the context menu restores focus to its anchor card on dismiss, so the focusedEpisodeID observer bounces focus up to the play button.
     @State private var pendingPlayFocusAfterMenu = false
@@ -1852,6 +1854,17 @@ struct SeriesDetailView: View {
         }
     }
 
+    /// The selected season's synopsis, from a press on its tab: uncovered first while spoilers hide
+    /// it, the whole text after that. Three lines show under the bar, and this is the way to the rest.
+    private func openSeasonSynopsis(vm: DetailViewModel) {
+        guard let season = vm.selectedSeason, let text = seasonOverview(vm: vm) else { return }
+        if SpoilerReveal.isHidden(season, dependencies: dependencies, appState: appState) {
+            SpoilerReveal.reveal(season, dependencies: dependencies, appState: appState)
+        } else {
+            seasonSynopsisText = text
+        }
+    }
+
     /// Up out of the episode row lands on the selected season tab. The season synopsis between the
     /// two is plain text, so it is never a stop.
     private func focusUpFromEpisodeRow(vm: DetailViewModel) {
@@ -1877,6 +1890,12 @@ struct SeriesDetailView: View {
                                     isAnnounced: tab.isAnnounced,
                                     focusedID: $focusedSeasonID,
                                     action: {
+                                        // A press on the season already shown opens its synopsis, which
+                                        // is plain text under the bar and never a stop of its own.
+                                        if vm.selectedSeasonID == tab.id {
+                                            openSeasonSynopsis(vm: vm)
+                                            return
+                                        }
                                         // Don't reset the hero to series root here: flipping the short episode panel to the taller series panel while focus is on the season bar makes tvOS follow the tab and scroll the page down. "Serie anzeigen" resets the hero explicitly.
                                         Task { await vm.selectSeasonTab(tab) }
                                     }
@@ -1942,11 +1961,25 @@ struct SeriesDetailView: View {
             // Down press between the season tabs and the episodes, and its padding left about 180 pt
             // of empty page that kept the episodes below the screen while the tabs had focus (UI
             // round, 2026-12-13). Jellyfin fills Season.Overview from the metadata provider, so it
-            // renders only where the library has one; spoiler mode veils it, and the page's spoiler
-            // button uncovers it.
+            // renders only where the library has one. A press on the selected tab uncovers it under
+            // spoiler mode and opens the whole text after that (openSeasonSynopsis).
             if let season = vm.selectedSeason, let seasonOverview = seasonOverview(vm: vm) {
                 SeasonSynopsisText(text: seasonOverview, season: season)
                     .padding(.horizontal, metrics.rowInset)
+                    #if !os(tvOS)
+                    // Touch has no focus to spend, so the text itself opens, as the box did.
+                    .contentShape(Rectangle())
+                    .onTapGesture { openSeasonSynopsis(vm: vm) }
+                    #endif
+                    .fullScreenCoverCompat(isPresented: Binding(
+                        get: { seasonSynopsisText != nil },
+                        set: { if !$0 { seasonSynopsisText = nil } }
+                    )) {
+                        TextOverlay(text: seasonSynopsisText ?? "", isPresented: Binding(
+                            get: { seasonSynopsisText != nil },
+                            set: { if !$0 { seasonSynopsisText = nil } }
+                        ))
+                    }
             }
 
             // Full-width invisible focus bridge between the season bar and episode row: an up-swipe from a far-right episode lands here before tvOS's picker continues up into the overview/tech-info cards, then redirects by which row the user came from on the next cycle.

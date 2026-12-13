@@ -1193,6 +1193,8 @@ final class DependencyContainer {
         // A Silo account's profiles are device-local, like its tokens: the same account signed in
         // on another device keeps them, so their removal never travels (final review F2).
         let isAccountProfile = remembered.contains { $0.id == id && $0.isAccountProfile }
+        // A search history is personal; it leaves with the profile.
+        RecentSearches(scope: ProfileKey(serverID: serverID, userID: id).storageScope).clear()
         let remaining = remembered.filter { $0.id != id }
         if remaining.isEmpty {
             try? keychainService.delete(

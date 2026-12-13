@@ -33,8 +33,12 @@ struct DetailMoreMenuItem: Identifiable {
 @MainActor
 @Observable
 final class DetailMorePanel {
-    var actions: [DetailMoreAction]?
+    /// Whether the panel is up.
+    fileprivate(set) var isOpen = false
+    /// What the panel draws. Kept until the panel is gone, so its rows do not vanish while it fades.
+    fileprivate(set) var shown: [DetailMoreAction] = []
     fileprivate var pending: DetailMoreAction?
+    fileprivate var pendingMenu: DetailMoreMenuItem?
     fileprivate var failure: Failure?
 
     fileprivate struct Failure {
@@ -53,19 +57,37 @@ final class DetailMorePanel {
         }
     }
 
+    func open(_ actions: [DetailMoreAction]) {
+        shown = actions
+        isOpen = true
+    }
+
     fileprivate func pick(_ action: DetailMoreAction) {
         pending = action
-        actions = nil
+        isOpen = false
+    }
+
+    /// A long-press choice closes the panel too: the panel's rows are a snapshot, and left open
+    /// they would keep showing the state from before the choice.
+    fileprivate func pick(_ item: DetailMoreMenuItem) {
+        pendingMenu = item
+        isOpen = false
     }
 
     /// Every row that presents something (rating, reader, editor, delete) would be dropped if it
     /// presented while the panel is still on its way out, so the pick runs once the panel is gone.
     fileprivate func runPending() {
-        guard let action = pending else { return }
+        shown = []
+        let action = pending
+        let item = pendingMenu
         pending = nil
+        pendingMenu = nil
         // onDismiss can still land inside the cover's teardown transaction on tvOS; one hop puts a
         // following presentation after it.
-        DispatchQueue.main.async { self.run(action) }
+        DispatchQueue.main.async {
+            if let action { self.run(action) }
+            item?.perform()
+        }
     }
 }
 
@@ -91,7 +113,7 @@ struct DetailMoreButton: View {
             GlassActionButton(
                 title: "detail.more",
                 systemImage: "ellipsis",
-                action: { panel.actions = actions }
+                action: { panel.open(actions) }
             )
             .focused(focus, equals: .more)
         }
@@ -112,17 +134,17 @@ private struct DetailMorePanelPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content
             .menuPresentation(
-                isPresented: Binding(get: { panel.actions != nil }, set: { if !$0 { panel.actions = nil } }),
+                isPresented: Binding(get: { panel.isOpen }, set: { if !$0 { panel.isOpen = false } }),
                 onDismiss: { panel.runPending() }
             ) {
                 DetailMoreSheet(
-                    actions: panel.actions ?? [],
+                    actions: panel.shown,
                     tintColor: dependencies.appearancePreferences.effectiveTint(
                         isSupporter: dependencies.storeKitService.isSupporter
-                    )
-                ) { picked in
-                    panel.pick(picked)
-                }
+                    ),
+                    onSelect: { panel.pick($0) },
+                    onMenuPick: { panel.pick($0) }
+                )
             }
             .alert(
                 panel.failure?.title ?? "detail.more",
@@ -140,6 +162,7 @@ struct DetailMoreSheet: View {
     let actions: [DetailMoreAction]
     let tintColor: Color
     let onSelect: (DetailMoreAction) -> Void
+    let onMenuPick: (DetailMoreMenuItem) -> Void
 
     @FocusState private var focused: DetailAction?
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -195,7 +218,9 @@ struct DetailMoreSheet: View {
             compact: isCompact
         )
         .focused($focused, equals: action.id)
-        .detailMoreMenu(action.menu)
+        .detailMoreMenu(action.menu.map { item in
+            DetailMoreMenuItem(id: item.id, title: item.title, systemImage: item.systemImage) { onMenuPick(item) }
+        })
         .stableTap(isFocused: isFocused, longPressOpensMenu: !action.menu.isEmpty) {
             onSelect(action)
         }
