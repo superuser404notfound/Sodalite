@@ -84,16 +84,19 @@ struct HomeHeroCarousel: View {
     /// mounted under the other tabs and under the player, and a running dwell line redraws every frame.
     private var isHeld: Bool { isHovering || isCovered || !pageIsShown || !isOnScreen || focusIsElsewhere }
 
-    /// tvOS: the banner moves on only while focus is on its buttons. Down in the rows the viewer is
-    /// choosing something else, and a banner changing behind that is a distraction (UI round,
-    /// 2026-12-13). Before focus first lands, nothing moves either.
+    /// tvOS: the banner holds while the viewer is down in the rows, choosing something else; a banner
+    /// changing behind that is a distraction (UI round, 2026-12-13). "In the rows" is focus outside
+    /// the banner with the page scrolled past its top, so the banner still moves with focus on the
+    /// tab bar, where Home opens.
     private var focusIsElsewhere: Bool {
         #if os(tvOS)
-        focus == nil
+        focus == nil && scrolledAway
         #else
         false
         #endif
     }
+    /// The banner's top has gone above the window's edge: the page scrolled down into the rows.
+    @State private var scrolledAway = false
     /// How far below the window's top edge the banner starts: the toolbar's inset plus the stack
     /// spacing above it, and more while the page is pulled past its top. The art grows upward by
     /// exactly that. Measured in window space because every scroll-relative reading falls short:
@@ -216,8 +219,9 @@ struct HomeHeroCarousel: View {
                     .padding(.leading, -leadingSlot)
                     .ignoresSafeArea(edges: .horizontal)
                 }
-                .onGeometryChange(for: CGFloat.self) { max(0, $0.frame(in: .global).minY) } action: {
-                    topExtension = $0
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
+                    topExtension = max(0, top)
+                    scrolledAway = top < -1
                 }
                 .overlay(alignment: isPortrait ? .bottom : .bottomLeading) {
                     Group {
