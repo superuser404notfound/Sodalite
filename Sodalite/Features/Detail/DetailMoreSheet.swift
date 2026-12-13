@@ -39,6 +39,18 @@ final class DetailMorePanel {
     fileprivate(set) var shown: [DetailMoreAction] = []
     fileprivate var pending: DetailMoreAction?
     fileprivate var pendingMenu: DetailMoreMenuItem?
+    /// Keeps the row's secondary pills reachable from opening the panel until the viewer leaves the
+    /// row afterwards. The row suppresses them whenever focus is outside it (Sodalite#53), and the
+    /// panel or the sheet a row opened takes focus outside it, so on the way back tvOS could not
+    /// return focus to More and put it on Play, where the next click started playback (UI round,
+    /// 2026-12-13).
+    var holdsRowOpen: Bool { phase != .released }
+
+    /// Where the panel's trip out of the row stands. A picked row runs after the panel is gone, and
+    /// in that gap focus touches More for a moment before the row's own sheet takes it again, so
+    /// "focus is back" alone released the row too early (measured in the tvOS simulator).
+    private enum Phase { case released, panelOpen, actionLaunched, followUpShown, backInRow }
+    private var phase: Phase = .released
     fileprivate var failure: Failure?
 
     fileprivate struct Failure {
@@ -59,7 +71,22 @@ final class DetailMorePanel {
 
     func open(_ actions: [DetailMoreAction]) {
         shown = actions
+        phase = .panelOpen
         isOpen = true
+    }
+
+    /// Called by the page whenever focus enters or leaves the row.
+    func rowFocusChanged(inRow: Bool) {
+        switch phase {
+        case .released, .panelOpen:
+            break
+        case .actionLaunched:
+            if !inRow { phase = .followUpShown }
+        case .followUpShown:
+            if inRow { phase = .backInRow }
+        case .backInRow:
+            if !inRow { phase = .released }
+        }
     }
 
     fileprivate func pick(_ action: DetailMoreAction) {
@@ -82,6 +109,9 @@ final class DetailMorePanel {
         let item = pendingMenu
         pending = nil
         pendingMenu = nil
+        // Cancelled: focus comes straight back to More. Picked: the row's action may present
+        // something of its own first.
+        phase = (action == nil && item == nil) ? .backInRow : .actionLaunched
         // onDismiss can still land inside the cover's teardown transaction on tvOS; one hop puts a
         // following presentation after it.
         DispatchQueue.main.async {
