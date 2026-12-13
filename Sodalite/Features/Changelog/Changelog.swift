@@ -159,6 +159,12 @@ enum Changelog {
                     icon: "square.stack"
                 ),
                 ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.firstClick.title",
+                    "changelog.1_2_0.firstClick.body",
+                    icon: "hand.tap"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.filterSearch.title",
                     "changelog.1_2_0.filterSearch.body",

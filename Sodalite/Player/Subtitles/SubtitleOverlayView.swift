@@ -26,6 +26,8 @@ struct SubtitleOverlayView: View {
     /// 0...1 for text cues (glyphs with their outline or shadow) and for the box behind them.
     var textOpacity: Double = 1
     var boxOpacity: Double = 0.6
+    /// The box style with a drop shadow on its text as well.
+    var boxShadow: Bool = false
     /// Timing offset in seconds applied to both text and image cues. Positive = subs later.
     let delaySeconds: Double
     /// Vertical position. `default` preserves historical text baseline (height − 100) and
@@ -524,6 +526,7 @@ struct SubtitleOverlayView: View {
                 .font(baseFont)
                 .foregroundStyle(foreground)
                 .multilineTextAlignment(.center)
+                .modifier(SubtitleTextShadow(isOn: boxShadow))
                 .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
@@ -553,8 +556,7 @@ struct SubtitleOverlayView: View {
                 .font(baseFont)
                 .foregroundStyle(foreground)
                 .multilineTextAlignment(.center)
-                .shadow(color: .black.opacity(0.85), radius: 3, x: 0, y: 1)
-                .compositingGroup()
+                .modifier(SubtitleTextShadow(isOn: true))
                 .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 6)
@@ -583,6 +585,7 @@ struct SubtitleOverlayView: View {
         switch background {
         case .box:
             colored.multilineTextAlignment(.center)
+                .modifier(SubtitleTextShadow(isOn: boxShadow))
                 .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20).padding(.vertical, 10)
                 .background(.black.opacity(clampedBoxOpacity), in: RoundedRectangle(cornerRadius: 8))
@@ -599,8 +602,7 @@ struct SubtitleOverlayView: View {
             .padding(.horizontal, 20).padding(.vertical, 6)
         case .shadow:
             colored.multilineTextAlignment(.center)
-                .shadow(color: .black.opacity(0.85), radius: 3, x: 0, y: 1)
-                .compositingGroup()
+                .modifier(SubtitleTextShadow(isOn: true))
                 .opacity(clampedTextOpacity)
                 .padding(.horizontal, 20).padding(.vertical, 6)
         case .none:
@@ -1092,5 +1094,22 @@ final class ASSFrameHostView: ASSHostBase {
         }
         hideWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: work)
+    }
+}
+
+/// The shadow style's drop shadow, shared with the box when its shadow is on. The group makes a
+/// faded line fade as one, or the shadow shows through the glyphs.
+private struct SubtitleTextShadow: ViewModifier {
+    let isOn: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn {
+            content
+                .shadow(color: .black.opacity(0.85), radius: 3, x: 0, y: 1)
+                .compositingGroup()
+        } else {
+            content
+        }
     }
 }
