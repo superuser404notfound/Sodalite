@@ -28,6 +28,7 @@ struct MovieDetailView: View {
     @State private var trackPick = TrackPickSelection()
     @State private var trackChoice: TrackPickerChoice?
     @State private var ratingPrompt: RatingPrompt?
+    @State private var morePanel = DetailMorePanel()
     /// The film just played to its end unrated; the prompt goes up once the player has closed.
     @State private var ratingPromptAfterPlayer: RatingPrompt?
     /// Which version the page describes and Play starts; the viewer sets it from the version button (Sodalite#139).
@@ -340,6 +341,7 @@ struct MovieDetailView: View {
             // Open the animation gate once the cover's present transition has settled.
             deferOnMain(by: 0.35) { didSettleIn = true }
         }
+        .detailMorePanel(morePanel)
         .menuPresentation(item: $ratingPrompt) { prompt in
             RatingPickerSheet(
                 rating: viewModel?.rating,
@@ -909,7 +911,7 @@ struct MovieDetailView: View {
             DownloadActionButton(item: vm.item, sourceID: versionSelection.preferredSourceID(for: vm.item), target: $downloadTarget)
             #endif
 
-            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction)
+            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction, panel: morePanel)
     }
 
     /// The actions behind More, in panel order. A row of a dozen icon-only pills could not be told

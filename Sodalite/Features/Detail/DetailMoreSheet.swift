@@ -25,80 +25,24 @@ struct DetailMoreMenuItem: Identifiable {
     let perform: @MainActor () -> Void
 }
 
-/// The row's last control: nothing without actions, the action's own pill for exactly one (a
-/// panel with one entry is a press for nothing), and the More pill with its panel otherwise.
-struct DetailMoreButton: View {
-    let actions: [DetailMoreAction]
-    let focus: FocusState<DetailAction?>.Binding
+/// What the More button hands to the page: the panel's actions while it is up, a pick parked until
+/// the panel is gone, and a failure to show. The page presents both from its root through
+/// `detailMorePanel(_:)`, never from the button, because on tvOS the row's buttons sit under
+/// `focusSuppressed`, which is `.disabled`, and a presentation inherits that: the panel opened from
+/// the button showed focus but ignored every press.
+@MainActor
+@Observable
+final class DetailMorePanel {
+    var actions: [DetailMoreAction]?
+    fileprivate var pending: DetailMoreAction?
+    fileprivate var failure: Failure?
 
-    @Environment(\.dependencies) private var dependencies
-    @State private var isPresented = false
-    @State private var pending: DetailMoreAction?
-    @State private var failure: Failure?
-
-    private struct Failure {
+    fileprivate struct Failure {
         let title: LocalizedStringKey
         let text: String
     }
 
-    var body: some View {
-        if actions.count == 1, let only = actions.first {
-            GlassActionButton(
-                title: only.title,
-                systemImage: only.systemImage,
-                isDestructive: only.isDestructive,
-                subtitle: only.pillSubtitle,
-                action: { run(only) }
-            )
-            .focused(focus, equals: only.id)
-            .detailMoreMenu(only.menu)
-            .alert(failure?.title ?? "detail.more", isPresented: failureShown) {
-                Button("common.ok", role: .cancel) {}
-            } message: {
-                Text(verbatim: failure?.text ?? "")
-            }
-        } else if actions.count > 1 {
-            GlassActionButton(
-                title: "detail.more",
-                systemImage: "ellipsis",
-                action: { isPresented = true }
-            )
-            .focused(focus, equals: .more)
-            // Every row here that presents something (rating, reader, editor, delete) would be
-            // dropped if it presented while this panel is still on its way out, so the pick is
-            // parked and runs once the panel is gone, the way the delete sheet chains its pop.
-            .menuPresentation(isPresented: $isPresented, onDismiss: runPending) {
-                DetailMoreSheet(
-                    actions: actions,
-                    tintColor: dependencies.appearancePreferences.effectiveTint(
-                        isSupporter: dependencies.storeKitService.isSupporter
-                    )
-                ) { picked in
-                    pending = picked
-                    isPresented = false
-                }
-            }
-            .alert(failure?.title ?? "detail.more", isPresented: failureShown) {
-                Button("common.ok", role: .cancel) {}
-            } message: {
-                Text(verbatim: failure?.text ?? "")
-            }
-        }
-    }
-
-    private var failureShown: Binding<Bool> {
-        Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
-    }
-
-    private func runPending() {
-        guard let action = pending else { return }
-        pending = nil
-        // onDismiss can still land inside the cover's teardown transaction on tvOS; one hop
-        // puts a following presentation after it.
-        DispatchQueue.main.async { run(action) }
-    }
-
-    private func run(_ action: DetailMoreAction) {
+    func run(_ action: DetailMoreAction) {
         Task { @MainActor in
             do {
                 try await action.perform()
@@ -107,6 +51,87 @@ struct DetailMoreButton: View {
                 failure = Failure(title: action.failureTitle, text: ErrorText.user(for: error))
             }
         }
+    }
+
+    fileprivate func pick(_ action: DetailMoreAction) {
+        pending = action
+        actions = nil
+    }
+
+    /// Every row that presents something (rating, reader, editor, delete) would be dropped if it
+    /// presented while the panel is still on its way out, so the pick runs once the panel is gone.
+    fileprivate func runPending() {
+        guard let action = pending else { return }
+        pending = nil
+        // onDismiss can still land inside the cover's teardown transaction on tvOS; one hop puts a
+        // following presentation after it.
+        DispatchQueue.main.async { self.run(action) }
+    }
+}
+
+/// The row's last control: nothing without actions, the action's own pill for exactly one (a
+/// panel with one entry is a press for nothing), and the More pill otherwise.
+struct DetailMoreButton: View {
+    let actions: [DetailMoreAction]
+    let focus: FocusState<DetailAction?>.Binding
+    let panel: DetailMorePanel
+
+    var body: some View {
+        if actions.count == 1, let only = actions.first {
+            GlassActionButton(
+                title: only.title,
+                systemImage: only.systemImage,
+                isDestructive: only.isDestructive,
+                subtitle: only.pillSubtitle,
+                action: { panel.run(only) }
+            )
+            .focused(focus, equals: only.id)
+            .detailMoreMenu(only.menu)
+        } else if actions.count > 1 {
+            GlassActionButton(
+                title: "detail.more",
+                systemImage: "ellipsis",
+                action: { panel.actions = actions }
+            )
+            .focused(focus, equals: .more)
+        }
+    }
+}
+
+extension View {
+    /// The More panel and its failure alert, attached at the detail page's root (see `DetailMorePanel`).
+    func detailMorePanel(_ panel: DetailMorePanel) -> some View {
+        modifier(DetailMorePanelPresenter(panel: panel))
+    }
+}
+
+private struct DetailMorePanelPresenter: ViewModifier {
+    @Bindable var panel: DetailMorePanel
+    @Environment(\.dependencies) private var dependencies
+
+    func body(content: Content) -> some View {
+        content
+            .menuPresentation(
+                isPresented: Binding(get: { panel.actions != nil }, set: { if !$0 { panel.actions = nil } }),
+                onDismiss: { panel.runPending() }
+            ) {
+                DetailMoreSheet(
+                    actions: panel.actions ?? [],
+                    tintColor: dependencies.appearancePreferences.effectiveTint(
+                        isSupporter: dependencies.storeKitService.isSupporter
+                    )
+                ) { picked in
+                    panel.pick(picked)
+                }
+            }
+            .alert(
+                panel.failure?.title ?? "detail.more",
+                isPresented: Binding(get: { panel.failure != nil }, set: { if !$0 { panel.failure = nil } })
+            ) {
+                Button("common.ok", role: .cancel) {}
+            } message: {
+                Text(verbatim: panel.failure?.text ?? "")
+            }
     }
 }
 

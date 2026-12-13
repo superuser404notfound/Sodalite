@@ -79,6 +79,7 @@ struct SeriesDetailView: View {
     @State private var isConfirmingPlayedChange = false
     /// The series' own rating or one episode's, told apart by the prompt's item id (Sodalite#48).
     @State private var ratingPrompt: RatingPrompt?
+    @State private var morePanel = DetailMorePanel()
     /// Set on episode "Show Details": the context menu restores focus to its anchor card on dismiss, so the focusedEpisodeID observer bounces focus up to the play button.
     @State private var pendingPlayFocusAfterMenu = false
 
@@ -350,6 +351,7 @@ struct SeriesDetailView: View {
                 sourceID: versionSelection.preferredSourceID(for: episode))
         }
         .youTubeTrailerPresentation($youTubeTrailer)
+        .detailMorePanel(morePanel)
         .menuPresentation(item: $ratingPrompt) { prompt in
             RatingPickerSheet(
                 rating: currentRating(for: prompt),
@@ -1367,7 +1369,7 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .request)
             }
 
-            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction)
+            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction, panel: morePanel)
     }
 
     /// The actions behind More, in panel order, for the show or the open episode. A row of a dozen
