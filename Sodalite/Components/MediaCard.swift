@@ -29,6 +29,8 @@ struct MediaCard: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    /// Two in a library grid, where a title has the column to itself; one in a row.
+    @Environment(\.mediaCardTitleLines) private var titleLines
 
     /// Enlarge factor from Appearance settings (1.0 normal), applied to every style so rows stay proportional.
     private var scale: CGFloat { dependencies.appearancePreferences.cardScale }
@@ -143,7 +145,7 @@ struct MediaCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(displayTitle)
                 .font(.caption)
-                .lineLimit(1)
+                .lineLimit(titleLines, reservesSpace: titleLines > 1)
 
             Text(displaySubtitle ?? " ")
                 .font(.caption2)
@@ -218,4 +220,10 @@ struct MediaCard: View {
         default: "photo"
         }
     }
+}
+
+extension EnvironmentValues {
+    /// How many lines a card's title may take. A grid reserves both lines on every card, so a
+    /// row of cards keeps one baseline whether a title wraps or not.
+    @Entry var mediaCardTitleLines: Int = 1
 }

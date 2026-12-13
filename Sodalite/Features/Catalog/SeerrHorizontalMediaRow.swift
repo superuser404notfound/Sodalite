@@ -18,7 +18,7 @@ struct SeerrHorizontalMediaRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.title3)
+                .font(.rowHeading)
                 .fontWeight(.semibold)
                 .padding(.leading, leadingInset)
                 .padding(.trailing, metrics.rowInset)

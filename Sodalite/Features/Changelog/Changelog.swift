@@ -153,6 +153,12 @@ enum Changelog {
                     icon: "captions.bubble"
                 ),
                 ChangelogHighlight(
+                    .improve,
+                    "changelog.1_2_0.detailMore.title",
+                    "changelog.1_2_0.detailMore.body",
+                    icon: "ellipsis.circle"
+                ),
+                ChangelogHighlight(
                     .fix,
                     "changelog.1_2_0.embyMixedLibrary.title",
                     "changelog.1_2_0.embyMixedLibrary.body",
@@ -163,6 +169,12 @@ enum Changelog {
                     "changelog.1_2_0.firstClick.title",
                     "changelog.1_2_0.firstClick.body",
                     icon: "hand.tap"
+                ),
+                ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.recentSearches.title",
+                    "changelog.1_2_0.recentSearches.body",
+                    icon: "clock.arrow.circlepath"
                 ),
                 ChangelogHighlight(
                     .improve,

@@ -79,7 +79,7 @@ struct MediaCastRow: View {
         VStack(alignment: .leading, spacing: 12) {
             if let title {
                 Text(title)
-                    .font(.title3)
+                    .font(.rowHeading)
                     .fontWeight(.semibold)
                     .padding(.horizontal, rowInset)
             }

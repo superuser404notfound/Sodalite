@@ -79,6 +79,9 @@ struct SeriesDetailView: View {
     @State private var isConfirmingPlayedChange = false
     /// The series' own rating or one episode's, told apart by the prompt's item id (Sodalite#48).
     @State private var ratingPrompt: RatingPrompt?
+    /// The season synopsis open in the reader, from a press on the selected season's tab.
+    @State private var seasonSynopsisText: String?
+    @State private var morePanel = DetailMorePanel()
     /// Set on episode "Show Details": the context menu restores focus to its anchor card on dismiss, so the focusedEpisodeID observer bounces focus up to the play button.
     @State private var pendingPlayFocusAfterMenu = false
 
@@ -141,7 +144,6 @@ struct SeriesDetailView: View {
     /// viewer came back through the row and not through Play.
     @State private var returnFocusEpisodeID: String?
     /// Bridge episode→season synopsis. Plain @State for the same reason as pendingEpisodeFocus: the box owns its own @FocusState and defers the write itself.
-    @State private var pendingSeasonOverviewFocus = false
     /// Which card the episode row aims at, so a return from above lands there instead of scrolling the row back to the start. Fed by the way OUT of the row and by the player's in-session item switches; see EpisodeRowAim for why it is never fed on the way in.
     @State private var episodeAim = EpisodeRowAim()
     /// The episode the player session is on while it sits in front of the page. The row scrolls to it once the page's handlers run again, which is when the player closes.
@@ -351,6 +353,7 @@ struct SeriesDetailView: View {
                 sourceID: versionSelection.preferredSourceID(for: episode))
         }
         .youTubeTrailerPresentation($youTubeTrailer)
+        .detailMorePanel(morePanel)
         .menuPresentation(item: $ratingPrompt) { prompt in
             RatingPickerSheet(
                 rating: currentRating(for: prompt),
@@ -1148,17 +1151,26 @@ struct SeriesDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func spoilerRuleMenu(seriesID: String) -> some View {
+    /// Checkmark on the active rule, its own symbol otherwise: the menu has to show where the show
+    /// stands, not just what can be picked.
+    private func spoilerRuleMenuItems(seriesID: String) -> [DetailMoreMenuItem] {
         let key = SpoilerPolicy.seriesKey(userID: appState.activeUser?.id ?? "", seriesID: seriesID)
         let current = dependencies.spoilerSeriesRules.rule(for: key)
-        ForEach(SpoilerSeriesRule.allCases, id: \.self) { rule in
-            Button {
-                setSpoilerRule(rule, seriesID: seriesID)
-            } label: {
-                // Checkmark on the active rule, its own symbol otherwise: the menu has to show
-                // where the show stands, not just what can be picked.
-                Label(spoilerRuleTitle(rule), systemImage: rule == current ? "checkmark" : spoilerRuleSymbol(rule))
+        return SpoilerSeriesRule.allCases.map { rule in
+            DetailMoreMenuItem(
+                id: "\(rule)",
+                title: spoilerRuleTitle(rule),
+                systemImage: rule == current ? "checkmark" : spoilerRuleSymbol(rule),
+                perform: { setSpoilerRule(rule, seriesID: seriesID) }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func spoilerRuleMenu(seriesID: String) -> some View {
+        ForEach(spoilerRuleMenuItems(seriesID: seriesID)) { item in
+            Button { item.perform() } label: {
+                Label(item.title, systemImage: item.systemImage)
             }
         }
     }
@@ -1315,38 +1327,6 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .watched)
             }
 
-            // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
-            if !isShowingEpisode, dependencies.capabilities(for: vm.item).userRating {
-                GlassActionButton(
-                    title: vm.rating == nil ? "detail.rate" : "detail.rating",
-                    systemImage: vm.rating == nil ? "star" : "star.fill",
-                    subtitle: vm.rating.map(RatingPickerSheet.label),
-                    action: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
-                )
-                .focused($focusedAction, equals: .rating)
-            }
-
-            if !isShowingEpisode, vm.item.kind == .series, dependencies.trakt.isConnected {
-                TraktWatchlistButton(item: vm.item)
-                    .focused($focusedAction, equals: .traktWatchlist)
-            }
-
-            // Shows the EFFECTIVE state for this series, so a tap always reads as "do the other
-            // thing"; the three explicit states live in the context menu.
-            if !isShowingEpisode {
-                let seriesID = vm.item.id
-                let hidesNow = dependencies
-                    .spoilerPolicy(userID: appState.activeUser?.id)
-                    .effectiveHidesSeries(seriesID)
-                GlassActionButton(
-                    title: hidesNow ? "detail.spoiler.show" : "detail.spoiler.hide",
-                    systemImage: hidesNow ? "eye" : "eye.slash",
-                    action: { setSpoilerRule(hidesNow ? .shown : .hidden, seriesID: seriesID) }
-                )
-                .focused($focusedAction, equals: .spoiler)
-                .contextMenu { spoilerRuleMenu(seriesID: seriesID) }
-            }
-
             // Deliberately selectedEpisode, not playTarget: playTarget also resolves to an episode
             // while the panel is closed, so the series button would silently favorite an episode.
             if isShowingEpisode, let ep = selectedEpisode, FavoritesAvailability.offersAction(dependencies.capabilities(for: ep)) {
@@ -1372,16 +1352,6 @@ struct SeriesDetailView: View {
                 )
                 .focused($focusedAction, equals: .watched)
 
-                if dependencies.capabilities(for: ep).userRating {
-                    GlassActionButton(
-                        title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
-                        systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
-                        subtitle: vm.rating(of: ep).map(RatingPickerSheet.label),
-                        action: { ratingPrompt = RatingPrompt(itemID: ep.id) }
-                    )
-                    .focused($focusedAction, equals: .rating)
-                }
-
                 #if os(iOS)
                 DownloadActionButton(item: ep, sourceID: versionSelection.preferredSourceID(for: ep), target: $downloadTarget)
                 #endif
@@ -1401,48 +1371,95 @@ struct SeriesDetailView: View {
                 .focused($focusedAction, equals: .request)
             }
 
-            // Last of the informational controls, and the page's only route to the full synopsis
-            // and the technical detail (Sodalite#146).
-            GlassActionButton(
-                title: isSynopsisVeiled ? "spoiler.reveal" : "detail.moreDetails",
-                systemImage: isSynopsisVeiled ? "eye.circle" : "info.circle",
-                action: {
-                    // One label, one meaning at a time. While the synopsis is veiled this is what
-                    // lifts it, which is the job the focusable box below the fold used to do; the
-                    // reader would otherwise be a way around the spoiler rule (Sodalite#50).
-                    //
-                    // `eye.circle`, not `eye`: the series row already carries a plain `eye` for the
-                    // per-SERIES rule, and two identical glyphs in one row would be a one-off reveal
-                    // and a standing setting wearing the same face. Circular, so it reads as this
-                    // button in another state rather than as a different control.
-                    openMoreDetails()
+            DetailMoreButton(actions: moreActions(vm: vm), focus: $focusedAction, panel: morePanel)
+    }
+
+    /// The actions behind More, in panel order, for the show or the open episode. A row of a dozen
+    /// icon-only pills could not be told apart without focusing each one, so what a viewer reaches
+    /// for rarely sits here, labelled.
+    private func moreActions(vm: DetailViewModel) -> [DetailMoreAction] {
+        var actions: [DetailMoreAction] = []
+
+        // Sodalite#48: Jellyfin keeps a rating per item, the series' own as well as each episode's.
+        if !isShowingEpisode, dependencies.capabilities(for: vm.item).userRating {
+            let label = vm.rating.map(RatingPickerSheet.label)
+            actions.append(DetailMoreAction(
+                id: .rating,
+                title: vm.rating == nil ? "detail.rate" : "detail.rating",
+                systemImage: vm.rating == nil ? "star" : "star.fill",
+                trailing: label,
+                pillSubtitle: label,
+                perform: { ratingPrompt = RatingPrompt(itemID: vm.item.id) }
+            ))
+        }
+        if isShowingEpisode, let ep = selectedEpisode, dependencies.capabilities(for: ep).userRating {
+            let label = vm.rating(of: ep).map(RatingPickerSheet.label)
+            actions.append(DetailMoreAction(
+                id: .rating,
+                title: vm.rating(of: ep) == nil ? "detail.rate" : "detail.rating",
+                systemImage: vm.rating(of: ep) == nil ? "star" : "star.fill",
+                trailing: label,
+                pillSubtitle: label,
+                perform: { ratingPrompt = RatingPrompt(itemID: ep.id) }
+            ))
+        }
+
+        if !isShowingEpisode, vm.item.kind == .series, dependencies.trakt.isConnected {
+            actions.append(.traktWatchlist(item: vm.item, trakt: dependencies.trakt))
+        }
+
+        // Shows the EFFECTIVE state for this series, so a press always reads as "do the other
+        // thing"; the three explicit states live in the long-press menu.
+        if !isShowingEpisode {
+            let seriesID = vm.item.id
+            let hidesNow = dependencies
+                .spoilerPolicy(userID: appState.activeUser?.id)
+                .effectiveHidesSeries(seriesID)
+            actions.append(DetailMoreAction(
+                id: .spoiler,
+                title: hidesNow ? "detail.spoiler.show" : "detail.spoiler.hide",
+                systemImage: hidesNow ? "eye" : "eye.slash",
+                menu: spoilerRuleMenuItems(seriesID: seriesID),
+                perform: { setSpoilerRule(hidesNow ? .shown : .hidden, seriesID: seriesID) }
+            ))
+        }
+
+        // The page's only route to the full synopsis and the technical detail (Sodalite#146).
+        // While the synopsis is veiled this is what lifts it, so the reader is never a way around
+        // the spoiler rule (Sodalite#50). `eye.circle`, not `eye`: the spoiler rule above wears the
+        // plain `eye`, and a one-off reveal and a standing setting should not share a face.
+        actions.append(DetailMoreAction(
+            id: .moreDetails,
+            title: isSynopsisVeiled ? "spoiler.reveal" : "detail.moreDetails",
+            systemImage: isSynopsisVeiled ? "eye.circle" : "info.circle",
+            perform: { openMoreDetails() }
+        ))
+
+        // The show's metadata, or the open episode's.
+        if session.offersMetadataEditor(for: displayItem.kind, activeUser: appState.activeUser) {
+            let item = displayItem
+            actions.append(DetailMoreAction(
+                id: .editMetadata,
+                title: "detail.editMetadata",
+                systemImage: "pencil",
+                perform: {
+                    metadataEditorTarget = MetadataEditorTarget(id: item.id, kind: item.kind, title: item.name)
                 }
-            )
-            .focused($focusedAction, equals: .moreDetails)
+            ))
+        }
 
-            // The show's metadata, or the open episode's.
-            if session.offersMetadataEditor(for: displayItem.kind, activeUser: appState.activeUser) {
-                GlassActionButton(
-                    title: "detail.editMetadata",
-                    systemImage: "pencil",
-                    action: {
-                        metadataEditorTarget = MetadataEditorTarget(
-                            id: displayItem.id, kind: displayItem.kind, title: displayItem.name)
-                    }
-                )
-                .focused($focusedAction, equals: .editMetadata)
-            }
+        // Delete last, matching MovieDetailView, so the destructive action sits furthest from Play.
+        if canDelete(displayItem) && !isShowingEpisode {
+            actions.append(DetailMoreAction(
+                id: .delete,
+                title: "detail.delete.button",
+                systemImage: "trash",
+                isDestructive: true,
+                perform: { isPresentingDeleteSheet = true }
+            ))
+        }
 
-            // Delete last, matching MovieDetailView, so the destructive action sits furthest from Play.
-            if canDelete(displayItem) && !isShowingEpisode {
-                GlassActionButton(
-                    title: "detail.delete.button",
-                    systemImage: "trash",
-                    isDestructive: true,
-                    action: { isPresentingDeleteSheet = true }
-                )
-                .focused($focusedAction, equals: .delete)
-            }
+        return actions
     }
 
     /// The rating the panel opens on: the series' own, or the episode's with this session's change applied.
@@ -1837,15 +1854,23 @@ struct SeriesDetailView: View {
         }
     }
 
-    /// Up out of the episode row. It used to go straight to the season bar, which skipped the season synopsis sitting between the two (reachable downwards, unreachable upwards). Now the synopsis takes the first stop when there is one, and its own up-move carries on to the season bar.
-    private func focusUpFromEpisodeRow(vm: DetailViewModel) {
-        if seasonOverview(vm: vm) != nil {
-            pendingSeasonOverviewFocus = true
+    /// The selected season's synopsis, from a press on its tab: uncovered first while spoilers hide
+    /// it, the whole text after that. Three lines show under the bar, and this is the way to the rest.
+    private func openSeasonSynopsis(vm: DetailViewModel) {
+        guard let season = vm.selectedSeason, let text = seasonOverview(vm: vm) else { return }
+        if SpoilerReveal.isHidden(season, dependencies: dependencies, appState: appState) {
+            SpoilerReveal.reveal(season, dependencies: dependencies, appState: appState)
         } else {
-            // Deferred for the bridge's sake: a @FocusState write on the tick that just committed the bridge's own focus is swallowed.
-            let target = vm.selectedSeasonID
-            deferOnMain(by: 0.03) { focusedSeasonID = target }
+            seasonSynopsisText = text
         }
+    }
+
+    /// Up out of the episode row lands on the selected season tab. The season synopsis between the
+    /// two is plain text, so it is never a stop.
+    private func focusUpFromEpisodeRow(vm: DetailViewModel) {
+        // Deferred for the bridge's sake: a @FocusState write on the tick that just committed the bridge's own focus is swallowed.
+        let target = vm.selectedSeasonID
+        deferOnMain(by: 0.03) { focusedSeasonID = target }
     }
 
     private func seasonSection(vm: DetailViewModel) -> some View {
@@ -1865,6 +1890,12 @@ struct SeriesDetailView: View {
                                     isAnnounced: tab.isAnnounced,
                                     focusedID: $focusedSeasonID,
                                     action: {
+                                        // A press on the season already shown opens its synopsis, which
+                                        // is plain text under the bar and never a stop of its own.
+                                        if vm.selectedSeasonID == tab.id {
+                                            openSeasonSynopsis(vm: vm)
+                                            return
+                                        }
                                         // Don't reset the hero to series root here: flipping the short episode panel to the taller series panel while focus is on the season bar makes tvOS follow the tab and scroll the page down. "Serie anzeigen" resets the hero explicitly.
                                         Task { await vm.selectSeasonTab(tab) }
                                     }
@@ -1926,33 +1957,29 @@ struct SeriesDetailView: View {
                 }
             }
 
-            // Season synopsis, same box as the series overview. Jellyfin fills Season.Overview from the
-            // metadata provider, so it renders only where the library actually has one. Placed below the
-            // bar (it describes the season the tabs just selected) and above the focus bridge, so an
-            // up-swipe out of the episode row still hits the bridge first and its redirect is unchanged.
+            // Season synopsis as plain text, never a focus stop. As a focusable box it was a third
+            // Down press between the season tabs and the episodes, and its padding left about 180 pt
+            // of empty page that kept the episodes below the screen while the tabs had focus (UI
+            // round, 2026-12-13). Jellyfin fills Season.Overview from the metadata provider, so it
+            // renders only where the library has one. A press on the selected tab uncovers it under
+            // spoiler mode and opens the whole text after that (openSeasonSynopsis).
             if let season = vm.selectedSeason, let seasonOverview = seasonOverview(vm: vm) {
-                ExpandableTextBox(
-                    text: seasonOverview,
-                    spoilerItem: season,
-                    // Carry on to the selected tab rather than whatever the geographic picker finds above.
-                    onFocusMovedUp: {
-                        let target = vm.selectedSeasonID
-                        deferOnMain(by: 0.03) { focusedSeasonID = target }
-                    },
-                    // Reading the synopsis counts as coming from above, so the next down-move crosses the bridge into the episode row instead of being bounced back up here.
-                    onFocusChanged: { focused in
-                        if focused { lastFocusedArea = .season }
-                    },
-                    focusRequest: $pendingSeasonOverviewFocus
-                )
-                .padding(.horizontal, metrics.rowInset)
-                // Starts where the first episode card would without a synopsis, below the hero's fade
-                // rather than on it: the bridge and its gap (tvOS only) plus the episode row's own padding.
-                #if os(tvOS)
-                .padding(.top, 24 + 20 + 16)
-                #else
-                .padding(.top, 16)
-                #endif
+                SeasonSynopsisText(text: seasonOverview, season: season)
+                    .padding(.horizontal, metrics.rowInset)
+                    #if !os(tvOS)
+                    // Touch has no focus to spend, so the text itself opens, as the box did.
+                    .contentShape(Rectangle())
+                    .onTapGesture { openSeasonSynopsis(vm: vm) }
+                    #endif
+                    .fullScreenCoverCompat(isPresented: Binding(
+                        get: { seasonSynopsisText != nil },
+                        set: { if !$0 { seasonSynopsisText = nil } }
+                    )) {
+                        TextOverlay(text: seasonSynopsisText ?? "", isPresented: Binding(
+                            get: { seasonSynopsisText != nil },
+                            set: { if !$0 { seasonSynopsisText = nil } }
+                        ))
+                    }
             }
 
             // Full-width invisible focus bridge between the season bar and episode row: an up-swipe from a far-right episode lands here before tvOS's picker continues up into the overview/tech-info cards, then redirects by which row the user came from on the next cycle.
@@ -2248,5 +2275,26 @@ struct SeriesDetailView: View {
                 proxy.scrollTo(currentID, anchor: .center)
             }
         }
+    }
+}
+
+/// The selected season's synopsis under the season tabs: three lines, veiled while spoilers are hidden.
+private struct SeasonSynopsisText: View {
+    let text: String
+    let season: MediaItem
+
+    @Environment(\.dependencies) private var dependencies
+    @Environment(\.appState) private var appState
+
+    var body: some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .lineLimit(3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .spoilerVeil(
+                isHidden: SpoilerReveal.isHidden(season, dependencies: dependencies, appState: appState),
+                style: .text
+            )
     }
 }

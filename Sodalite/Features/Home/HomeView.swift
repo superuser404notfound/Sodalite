@@ -2,6 +2,16 @@ import Combine
 import SwiftUI
 
 struct HomeView: View {
+    /// Space between Home's rows. Each row already pads itself for the focus lift, so on the Apple TV
+    /// 40 read as a second gap on top of that one (UI round, 2026-12-13).
+    static var rowSpacing: CGFloat {
+        #if os(tvOS)
+        28
+        #else
+        40
+        #endif
+    }
+
     /// A deletion or a metadata edit on a detail page.
     private static let itemsChanged = NotificationCenter.default.publisher(for: .homeItemDidDelete)
         .merge(with: NotificationCenter.default.publisher(for: .itemMetadataDidChange))
@@ -487,7 +497,7 @@ struct HomeView: View {
                     },
                     isCovered: homeIsHidden
                 )
-                LazyVStack(alignment: .leading, spacing: 40) {
+                LazyVStack(alignment: .leading, spacing: Self.rowSpacing) {
                     if SiloMoveBanner.slot(sectionCount: vm.orderedSections().count, isLoading: vm.isLoading, isTV: SiloMoveBanner.isTV) == .top {
                         SiloMoveBanner()
                     }
