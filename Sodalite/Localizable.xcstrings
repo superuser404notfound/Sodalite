@@ -77595,6 +77595,328 @@
         }
       }
     },
+    "changelog.1_2_0.catalogDownloads.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžádaný titul ukazuje, jak daleko je jeho stahování: na kartě v katalogu, v Mých žádostech i na své stránce, kde je pod názvem zbývající čas. Jakmile jsou soubory staženy, ukazuje Importuje se, dokud není titul připraven."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel, du har anmodet om, viser nu, hvor langt dens download er: på kortet i kataloget, i Mine anmodninger og på dens side, hvor den resterende tid står under titlen. Når filerne er hentet, står der Importerer, indtil titlen er klar."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein angefragter Titel zeigt jetzt, wie weit sein Download ist: auf der Karte im Katalog, in Meine Anfragen und auf seiner Seite, wo unter dem Titel die Restzeit steht. Sind die Dateien da, steht dort „Wird importiert“, bis der Titel bereitsteht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας τίτλος που ζητήσατε δείχνει πόσο έχει προχωρήσει η λήψη του: στην κάρτα του καταλόγου, στα Αιτήματά μου και στη σελίδα του, όπου ο υπόλοιπος χρόνος εμφανίζεται κάτω από τον τίτλο. Όταν τα αρχεία έχουν κατέβει, γράφει Εισαγωγή μέχρι να είναι έτοιμος ο τίτλος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title you requested shows how far its download is, on its Catalog card, in My Requests and on its page, where the time left sits under the title. Once the files are in, it reads Importing until the title is ready to watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un título que solicitaste muestra cuánto lleva su descarga: en su tarjeta del catálogo, en Mis solicitudes y en su página, donde el tiempo restante aparece bajo el título. Cuando los archivos ya están, indica Importando hasta que el título esté listo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pyytämäsi nimike näyttää, kuinka pitkällä sen lataus on: kortissa katalogissa, Omissa pyynnöissä ja sen sivulla, jossa jäljellä oleva aika näkyy nimen alla. Kun tiedostot ovat perillä, siinä lukee Tuodaan, kunnes nimike on valmis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titre que vous avez demandé indique où en est son téléchargement : sur sa carte du catalogue, dans Mes demandes et sur sa page, où le temps restant s’affiche sous le titre. Une fois les fichiers récupérés, il indique Importation jusqu’à ce que le titre soit prêt."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naslov koji ste zatražili pokazuje koliko je preuzimanje odmaklo: na kartici u katalogu, u Mojim zahtjevima i na svojoj stranici, gdje je preostalo vrijeme ispod naslova. Kad su datoteke preuzete, piše Uvoz dok naslov ne bude spreman."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy kért cím mutatja, hol tart a letöltése: a katalógus kártyáján, a Kéréseim között és a saját oldalán, ahol a cím alatt a hátralévő idő áll. Ha a fájlok megérkeztek, Importálás olvasható, amíg a cím el nem készül."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titolo che hai richiesto mostra a che punto è il suo download: sulla scheda nel catalogo, in Le mie richieste e nella sua pagina, dove il tempo rimanente compare sotto il titolo. Quando i file sono arrivati, indica Importazione finché il titolo non è pronto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストしたタイトルのダウンロードの進み具合が、カタログのカード、マイリクエスト、そしてタイトル下に残り時間が出る詳細ページに表示されます。ファイルが揃うと、視聴できるまで「インポート中」と表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청한 타이틀의 다운로드 진행 상황이 카탈로그 카드, 내 요청, 그리고 제목 아래에 남은 시간이 표시되는 상세 페이지에 나타납니다. 파일이 모두 받아지면 시청할 수 있을 때까지 가져오는 중으로 표시됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tittel du har bedt om, viser nå hvor langt nedlastingen har kommet: på kortet i katalogen, i Mine forespørsler og på siden, der gjenstående tid står under tittelen. Når filene er lastet ned, står det Importerer til tittelen er klar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een titel die je hebt aangevraagd laat zien hoe ver de download is: op de kaart in de catalogus, in Mijn verzoeken en op de pagina, waar de resterende tijd onder de titel staat. Zodra de bestanden binnen zijn, staat er Importeren tot de titel klaar is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł, o który prosisz, pokazuje postęp pobierania: na karcie w katalogu, w Moich prośbach i na swojej stronie, gdzie pod tytułem widać pozostały czas. Gdy pliki są już pobrane, widnieje Importowanie, aż tytuł będzie gotowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que você solicitou mostra quanto do download já foi feito: no card do catálogo, em Minhas solicitações e na página dele, onde o tempo restante aparece abaixo do título. Quando os arquivos chegam, aparece Importando até o título ficar pronto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um título que pediu mostra quanto da transferência já foi feito: no cartão do catálogo, em Os meus pedidos e na página dele, onde o tempo restante aparece por baixo do título. Quando os ficheiros chegam, aparece A importar até o título estar pronto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titlu pe care l-ai cerut arată cât a avansat descărcarea: pe cardul din catalog, în Cererile mele și pe pagina lui, unde timpul rămas apare sub titlu. Când fișierele au sosit, scrie Se importă până când titlul e gata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрошенный тайтл показывает, как идёт его загрузка: на карточке в каталоге, в разделе «Мои запросы» и на своей странице, где под названием указано оставшееся время. Когда файлы получены, отображается «Импорт», пока тайтл не будет готов."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžiadaný titul ukazuje, ako ďaleko je jeho sťahovanie: na karte v katalógu, v Mojich žiadostiach aj na svojej stránke, kde je pod názvom zostávajúci čas. Keď sú súbory stiahnuté, ukazuje Importuje sa, kým titul nie je pripravený."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En titel du har begärt visar nu hur långt nedladdningen har kommit: på kortet i katalogen, i Mina förfrågningar och på sin sida, där återstående tid står under titeln. När filerna är hämtade står det Importerar tills titeln är klar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğiniz bir başlık indirmesinin ne kadar ilerlediğini gösterir: katalogdaki kartında, İsteklerim'de ve kalan sürenin başlığın altında yer aldığı sayfasında. Dosyalar indikten sonra başlık hazır olana kadar İçe aktarılıyor yazar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитаний тайтл показує, як просувається його завантаження: на картці в каталозі, у «Моїх запитах» і на своїй сторінці, де під назвою вказано час, що залишився. Коли файли отримано, відображається «Імпорт», доки тайтл не буде готовий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你请求的影片会显示下载进度：在目录卡片上、我的请求中，以及在标题下方显示剩余时间的详情页上。文件下载完成后，会显示正在导入，直到影片可以观看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你請求的影片會顯示下載進度：在目錄卡片上、我的請求中，以及在標題下方顯示剩餘時間的詳細頁面上。檔案下載完成後，會顯示正在匯入，直到影片可以觀看。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.catalogDownloads.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průběh stahování u žádostí"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadstatus for anmodninger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download-Fortschritt für Anfragen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρόοδος λήψης για αιτήματα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download progress for requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progreso de descarga de las solicitudes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pyyntöjen latauksen edistyminen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression du téléchargement des demandes"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napredak preuzimanja za zahtjeve"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letöltési állapot a kéréseknél"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanzamento del download delle richieste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストのダウンロード進行状況"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청 다운로드 진행률"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastingsstatus for forespørsler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadvoortgang van verzoeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postęp pobierania próśb"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresso do download das solicitações"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresso da transferência dos pedidos"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progresul descărcării pentru cereri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ход загрузки для запросов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priebeh sťahovania pri žiadostiach"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedladdningsstatus för förfrågningar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstekler için indirme ilerlemesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хід завантаження для запитів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求的下载进度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請求的下載進度"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.collectionGrid.body" : {
       "extractionState" : "manual",
       "localizations" : {

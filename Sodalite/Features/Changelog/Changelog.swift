@@ -177,6 +177,12 @@ enum Changelog {
                     icon: "clock.arrow.circlepath"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.catalogDownloads.title",
+                    "changelog.1_2_0.catalogDownloads.body",
+                    icon: "arrow.down.circle"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.bannerPaging.title",
                     "changelog.1_2_0.bannerPaging.body",
