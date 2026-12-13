@@ -61,7 +61,7 @@ struct HomeHeroCarousel: View {
         return page
     }
 
-    /// The pointer is over the banner, or on tvOS focus is on its buttons; either way it holds still.
+    /// The pointer is over the dots (iOS and macOS); the banner holds still then.
     @State private var isHovering = false
     #if os(tvOS)
     private enum HeroFocus: Hashable { case play, info }
@@ -221,6 +221,10 @@ struct HomeHeroCarousel: View {
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
                     topExtension = max(0, top)
+                    // Past the window's edge, not below a remembered resting top: a resting top kept
+                    // as the largest value seen caught an outlier around launch and held the banner
+                    // on the tab bar (tvOS simulator). Focus in the first row scrolls the page well
+                    // past this, since the row sits at the screen's bottom under the banner.
                     scrolledAway = top < -1
                 }
                 .overlay(alignment: isPortrait ? .bottom : .bottomLeading) {
