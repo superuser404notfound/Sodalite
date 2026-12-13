@@ -15,7 +15,8 @@ nonisolated enum HomeMerger {
         case .recentlyReleasedMovies: .premiereDescending
         case .upcoming: .premiereAscending
         case .topRatedMovies, .topRatedShows: .ratingDescending
-        case .allMovies, .allSeries, .favorites, .collections, .playlists: .sortNameAscending
+        case .allMovies, .allSeries, .favorites, .favoriteMovies, .favoriteShows, .collections, .playlists:
+            .sortNameAscending
         case .favoriteEpisodes: .episodeOrder
         // Folded rows carry the series' own dates, so a date sort would invent an order.
         case .nextUp, .latestShows, .recentlyReleasedShows, .libraryLatest, .serverSection,
@@ -29,7 +30,8 @@ nonisolated enum HomeMerger {
         case .continueWatching: mergedContinueWatching ? 32 : 16
         case .nextUp, .upcoming, .latestMovies, .latestShows, .recentlyReleasedShows, .libraryLatest, .serverSection: 16
         case .recentlyReleasedMovies, .recentlyAdded, .topRatedMovies, .topRatedShows: 20
-        case .allMovies, .allSeries, .favorites, .favoriteEpisodes, .collections, .playlists: 30
+        case .allMovies, .allSeries, .favorites, .favoriteEpisodes, .favoriteMovies, .favoriteShows,
+             .collections, .playlists: 30
         case .myMedia, .genres, .discoverProviders, .traktWatchlist, .traktLists: 30
         }
     }

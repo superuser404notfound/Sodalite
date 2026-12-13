@@ -189,6 +189,12 @@ enum Changelog {
                     icon: "arrow.down.circle"
                 ),
                 ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.favoriteSplit.title",
+                    "changelog.1_2_0.favoriteSplit.body",
+                    icon: "heart"
+                ),
+                ChangelogHighlight(
                     .improve,
                     "changelog.1_2_0.bannerPaging.title",
                     "changelog.1_2_0.bannerPaging.body",

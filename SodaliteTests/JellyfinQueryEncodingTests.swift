@@ -193,6 +193,8 @@ struct JellyfinQueryEncodingTests {
         #expect(try grid(.favoriteEpisodes) == ["IncludeItemTypes=Episode", "SortBy=SeriesSortName,ParentIndexNumber,IndexNumber,SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true", "Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"])
         let tail = ["Fields=\(Self.rowFields)", "Recursive=true", "CollapseBoxSetItems=false"]
         #expect(try grid(.favorites) == ["IncludeItemTypes=Movie,Series,BoxSet", "SortBy=SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true"] + tail)
+        #expect(try grid(.favoriteMovies) == ["IncludeItemTypes=Movie", "SortBy=SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true"] + tail)
+        #expect(try grid(.favoriteShows) == ["IncludeItemTypes=Series", "SortBy=SortName", "SortOrder=Ascending", "Limit=50", "IsFavorite=true"] + tail)
         #expect(try grid(.recentlyReleasedMovies) == ["IncludeItemTypes=Movie", "SortBy=PremiereDate,SortName", "SortOrder=Descending", "Limit=50", "MaxPremiereDate=2027-01-15T08:00:00Z"] + tail)
         #expect(try grid(.recentlyReleasedShows) == ["IncludeItemTypes=Episode", "SortBy=PremiereDate,SortName", "SortOrder=Descending", "Limit=50", "IsMissing=false", "MaxPremiereDate=2027-01-15T08:00:00Z"] + tail)
         #expect(try grid(.collections) == ["IncludeItemTypes=BoxSet", "SortBy=SortName", "SortOrder=Ascending", "Limit=50"] + tail)
@@ -268,6 +270,8 @@ struct JellyfinQueryEncodingTests {
             ["IncludeItemTypes=Episode", "SortBy=DatePlayed", "SortOrder=Descending", "Limit=200", "Filters=IsPlayed", "Fields=", "Recursive=true", "CollapseBoxSetItems=false"]
         ])
         #expect(await row(.favorites) == [["IncludeItemTypes=Movie,Series,BoxSet", "SortBy=SortName", "SortOrder=Ascending", "Limit=30", "IsFavorite=true"] + tail])
+        #expect(await row(.favoriteMovies) == [["IncludeItemTypes=Movie", "SortBy=SortName", "SortOrder=Ascending", "Limit=30", "IsFavorite=true"] + tail])
+        #expect(await row(.favoriteShows) == [["IncludeItemTypes=Series", "SortBy=SortName", "SortOrder=Ascending", "Limit=30", "IsFavorite=true"] + tail])
         #expect(await row(.favoriteEpisodes) == [["IncludeItemTypes=Episode", "SortBy=SeriesSortName,ParentIndexNumber,IndexNumber", "SortOrder=Ascending", "Limit=30", "IsFavorite=true"] + tail])
         #expect(await row(.recentlyReleasedMovies) == [["IncludeItemTypes=Movie", "SortBy=PremiereDate,ProductionYear,SortName", "SortOrder=Descending", "Limit=20"] + tail])
         #expect(await row(.recentlyReleasedShows) == [["IncludeItemTypes=Episode", "SortBy=PremiereDate", "SortOrder=Descending", "Limit=64", "IsMissing=false"] + tail])

@@ -71,6 +71,10 @@ enum HomeShowAll {
             return list([.series], sort: .highestRated)
         case .favorites:
             return favoritesGrid
+        case .favoriteMovies:
+            return list([.movie], sort: .default, offersSort: true, isFavorite: true)
+        case .favoriteShows:
+            return list([.series], sort: .default, offersSort: true, isFavorite: true)
         case .favoriteEpisodes:
             return list([.episode], sort: LibrarySort(key: .episodeOrder, descending: false), isFavorite: true)
         case .collections:
@@ -112,6 +116,8 @@ enum HomeShowAll {
         case .topRatedShows: String(localized: "home.topRatedShows")
         case .favorites: String(localized: "home.favorites")
         case .favoriteEpisodes: String(localized: "home.favoriteEpisodes")
+        case .favoriteMovies: String(localized: "home.favoriteMovies")
+        case .favoriteShows: String(localized: "home.favoriteShows")
         case .collections: String(localized: "home.collections")
         case .playlists: String(localized: "home.playlists")
         case .libraryLatest:

@@ -253,10 +253,15 @@ extension HomeViewModel {
                 items = response.items
                 hasMore = Self.leftMore(response, requested: query.page.limit)
 
-            case .favorites:
+            case .favorites, .favoriteMovies, .favoriteShows:
                 guard source.offersFavorites else { return nil }
+                let kinds: [MediaKind] = switch type {
+                case .favoriteMovies: [.movie]
+                case .favoriteShows: [.series]
+                default: [.movie, .series, .boxSet]
+                }
                 let query = MediaQuery(
-                    kinds: [.movie, .series, .boxSet],
+                    kinds: kinds,
                     sort: [.title],
                     direction: .ascending,
                     page: .first(30),
