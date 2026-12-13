@@ -342,6 +342,9 @@ struct MovieDetailView: View {
             deferOnMain(by: 0.35) { didSettleIn = true }
         }
         .detailMorePanel(morePanel)
+        .onChange(of: focusedAction) { _, action in
+            morePanel.rowFocusChanged(inRow: action != nil)
+        }
         .menuPresentation(item: $ratingPrompt) { prompt in
             RatingPickerSheet(
                 rating: viewModel?.rating,
@@ -772,7 +775,7 @@ struct MovieDetailView: View {
                 DetailActionRow {
                     primaryActionButton(vm: vm)
                     secondaryActionButtons(vm: vm)
-                        .focusSuppressed(focusedAction == nil)
+                        .focusSuppressed(focusedAction == nil && !morePanel.holdsRowOpen)
                 }
             }
         }
