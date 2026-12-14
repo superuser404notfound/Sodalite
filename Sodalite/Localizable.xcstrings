@@ -94021,6 +94021,328 @@
         }
       }
     },
+    "changelog.1_2_0.watchLiveSheet.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovat živě na stránce s informacemi o pořadu nebo v seznamu kanálů na iPhonu mohlo přehrávač ihned zavřít a poté se až do restartu aplikace neotevřel žádný kanál. Kanály se odtud nyní otevřou pokaždé."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se live på et programs infoside eller i kanallisten på iPhone kunne lukke afspilleren med det samme, og derefter åbnede ingen kanal, før appen blev genstartet. Kanaler åbner nu derfra hver gang."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Live ansehen“ auf der Infoseite einer Sendung oder in der Senderliste auf dem iPhone konnte den Player sofort wieder schließen, und danach öffnete sich kein Sender mehr, bis die App neu gestartet wurde. Sender öffnen sich von dort jetzt jedes Mal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το «Παρακολούθηση ζωντανά» στη σελίδα πληροφοριών μιας εκπομπής ή στη λίστα καναλιών στο iPhone μπορούσε να κλείσει αμέσως το πρόγραμμα αναπαραγωγής, και μετά κανένα κανάλι δεν άνοιγε μέχρι να γίνει επανεκκίνηση της εφαρμογής. Τα κανάλια ανοίγουν πλέον από εκεί κάθε φορά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Live on a program's info page, or in the channel list on iPhone, could close the player at once, and after that no channel opened until the app was restarted. Channels open from there every time now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver en directo en la página de información de un programa, o en la lista de canales del iPhone, podía cerrar el reproductor al instante, y después no se abría ningún canal hasta reiniciar la app. Ahora los canales se abren desde ahí siempre."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katso suorana ohjelman tietosivulla tai iPhonen kanavaluettelossa saattoi sulkea toistimen heti, eikä mikään kanava sen jälkeen avautunut ennen sovelluksen uudelleenkäynnistystä. Kanavat avautuvat sieltä nyt joka kerta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarder en direct sur la page d'infos d'un programme, ou dans la liste des chaînes sur iPhone, pouvait fermer le lecteur aussitôt, et ensuite aucune chaîne ne s'ouvrait avant un redémarrage de l'app. Les chaînes s'ouvrent désormais à chaque fois."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gledaj uživo na stranici s informacijama o emisiji ili na popisu kanala na iPhoneu moglo je odmah zatvoriti player, a nakon toga se nijedan kanal nije otvarao dok se aplikacija ne bi ponovno pokrenula. Kanali se odande sada otvaraju svaki put."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Nézd élőben egy műsor információs oldalán vagy az iPhone csatornalistájában azonnal bezárhatta a lejátszót, és utána egyetlen csatorna sem nyílt meg az app újraindításáig. A csatornák most már onnan is mindig megnyílnak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda in diretta nella pagina informazioni di un programma, o nell'elenco canali su iPhone, poteva chiudere subito il player, e poi nessun canale si apriva fino al riavvio dell'app. Ora i canali si aprono da lì ogni volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "番組の情報ページやiPhoneのチャンネル一覧で「ライブを見る」を押すと、プレーヤーがすぐに閉じ、その後はアプリを再起動するまでどのチャンネルも開かないことがありました。現在は毎回チャンネルが開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램 정보 페이지나 iPhone의 채널 목록에서 라이브 시청을 누르면 플레이어가 바로 닫히고, 그 후에는 앱을 다시 시작할 때까지 어떤 채널도 열리지 않을 수 있었습니다. 이제 매번 채널이 열립니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se direkte på et programs infoside, eller i kanallisten på iPhone, kunne lukke avspilleren med en gang, og etterpå åpnet ingen kanal seg før appen ble startet på nytt. Kanaler åpnes nå derfra hver gang."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live bekijken op de infopagina van een programma, of in de zenderlijst op de iPhone, kon de speler meteen sluiten, en daarna opende geen enkele zender meer tot de app opnieuw werd gestart. Zenders openen daar nu elke keer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oglądaj na żywo na stronie z informacjami o programie lub na liście kanałów na iPhonie mogło od razu zamknąć odtwarzacz, a potem żaden kanał nie otwierał się aż do ponownego uruchomienia aplikacji. Teraz kanały otwierają się stamtąd za każdym razem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistir ao vivo na página de informações de um programa, ou na lista de canais no iPhone, podia fechar o player na hora, e depois nenhum canal abria até reiniciar o app. Agora os canais abrem dali todas as vezes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver em direto na página de informações de um programa, ou na lista de canais no iPhone, podia fechar o leitor de imediato, e depois nenhum canal abria até reiniciar a app. Agora os canais abrem dali sempre."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vizionează în direct din pagina de informații a unei emisiuni sau din lista de canale pe iPhone putea închide imediat playerul, iar apoi niciun canal nu se mai deschidea până la repornirea aplicației. Acum canalele se deschid de acolo de fiecare dată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Смотреть эфир» на странице передачи или в списке каналов на iPhone могла сразу закрыть плеер, и после этого ни один канал не открывался до перезапуска приложения. Теперь каналы открываются оттуда каждый раз."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovať naživo na stránke s informáciami o relácii alebo v zozname kanálov na iPhone mohlo prehrávač hneď zavrieť a potom sa až do reštartu aplikácie neotvoril žiadny kanál. Kanály sa odtiaľ teraz otvoria zakaždým."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titta live på ett programs infosida, eller i kanallistan på iPhone, kunde stänga spelaren direkt, och efter det öppnades ingen kanal förrän appen startades om. Kanaler öppnas nu därifrån varje gång."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir programın bilgi sayfasında veya iPhone'daki kanal listesinde Canlı İzle, oynatıcıyı hemen kapatabiliyordu ve ardından uygulama yeniden başlatılana kadar hiçbir kanal açılmıyordu. Kanallar artık oradan her seferinde açılıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Дивитися наживо» на сторінці передачі або у списку каналів на iPhone могла одразу закрити плеєр, і після цього жоден канал не відкривався до перезапуску застосунку. Тепер канали відкриваються звідти щоразу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在节目信息页面或 iPhone 的频道列表中点按“观看直播”时，播放器可能会立即关闭，之后在重新启动 App 之前任何频道都无法打开。现在每次都能从这里打开频道。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在節目資訊頁面或 iPhone 的頻道列表中點按「觀看直播」時，播放器可能會立即關閉，之後在重新啟動 App 之前任何頻道都無法開啟。現在每次都能從這裡開啟頻道。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.watchLiveSheet.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovat živě ze stránky pořadu opět funguje"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se live fra en programside virker igen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Live ansehen“ aus der Sendungsseite geht wieder"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το «Παρακολούθηση ζωντανά» από τη σελίδα εκπομπής λειτουργεί ξανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Live from a program page works again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver en directo desde la página de un programa vuelve a funcionar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katso suorana ohjelmasivulta toimii taas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarder en direct depuis la page d'un programme fonctionne à nouveau"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gledaj uživo sa stranice emisije ponovno radi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Nézd élőben a műsor oldaláról újra működik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda in diretta dalla pagina di un programma funziona di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "番組ページからの「ライブを見る」が再び動作するように"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램 페이지에서 라이브 시청이 다시 작동합니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se direkte fra en programside virker igjen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live bekijken vanaf een programmapagina werkt weer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oglądaj na żywo ze strony programu znów działa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistir ao vivo pela página do programa voltou a funcionar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver em direto a partir da página do programa volta a funcionar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vizionează în direct din pagina unei emisiuni funcționează din nou"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Смотреть эфир» со страницы передачи снова работает"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovať naživo zo stránky relácie opäť funguje"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titta live från en programsida fungerar igen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program sayfasından Canlı İzle yeniden çalışıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Дивитися наживо» зі сторінки передачі знову працює"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从节目页面观看直播恢复正常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從節目頁面觀看直播恢復正常"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.youTubeTrailers.body" : {
       "extractionState" : "manual",
       "localizations" : {
