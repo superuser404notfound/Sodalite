@@ -75,26 +75,60 @@ struct PlayerLauncherLatchTests {
         await spin(0.2)
     }
 
-    @Test("a player that leaves with the cover under it still releases its launcher")
-    func playerTakenAwaySendsOnDismiss() async throws {
+    @Test("a player that leaves with the cover under it releases its launcher and closes nothing else")
+    func playerTakenAwayReleasesTheLauncher() async throws {
         let (window, root) = try await makeWindow()
         defer { window.isHidden = true }
-        let cover = UIViewController()
-        root.present(cover, animated: false)
-        await spin(0.2)
+        let detail = UIViewController()
+        root.present(detail, animated: false)
+        await spin(until: { detail.viewIfLoaded?.window != nil && !detail.isBeingPresented })
+        let sheet = UIViewController()
+        detail.present(sheet, animated: false)
+        await spin(until: { sheet.viewIfLoaded?.window != nil && !sheet.isBeingPresented })
 
+        let host = PlayerLauncherHostVC()
         var dismissals = 0
+        var takenAway = 0
         let player = try makePlayer { dismissals += 1 }
+        player.onTakenAway = { [weak host, weak player] in
+            guard let host, let player, host.release(player) else { return }
+            takenAway += 1
+        }
         player.modalPresentationStyle = .fullScreen
-        cover.present(player, animated: false)
+        host.isLaunching = true
+        host.presentedPlayer = player
+        sheet.present(player, animated: false)
         await spin(until: { player.viewIfLoaded?.window != nil && !player.isBeingPresented })
-        #expect(cover.presentedViewController === player)
+        #expect(sheet.presentedViewController === player)
 
-        root.dismiss(animated: false)
-        await spin(until: { dismissals > 0 })
+        // The sheet closes from its presenter and takes the player along.
+        detail.dismiss(animated: false)
+        await spin(until: { takenAway > 0 })
         await spin(0.3)
 
-        #expect(dismissals == 1)
+        #expect(takenAway == 1)
+        #expect(dismissals == 0)
+        #expect(host.presentedPlayer == nil)
+        #expect(!host.isLaunching)
+        // The detail page under the sheet stays.
+        #expect(root.presentedViewController === detail)
+        root.dismiss(animated: false)
+        await spin(0.2)
+    }
+
+    @Test("a host lets go only of the player it still holds")
+    func releaseOnlyMatchesTheHeldPlayer() {
+        let host = PlayerLauncherHostVC()
+        let current = UIViewController()
+        host.presentedPlayer = current
+        host.isLaunching = true
+        // A player the host's own teardown already let go of, while a newer launch holds the latch.
+        #expect(!host.release(UIViewController()))
+        #expect(host.isLaunching)
+        #expect(host.presentedPlayer === current)
+        #expect(host.release(current))
+        #expect(!host.isLaunching)
+        #expect(host.presentedPlayer == nil)
     }
 
     @Test("tearing down a player that is no longer presented still runs the completion")

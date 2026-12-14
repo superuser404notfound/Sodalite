@@ -35,12 +35,14 @@ final class PlayerHostController: AVPlayerViewController {
     var onEnterMultiview: ((PlayerViewModel) -> Bool)?
 
     private var hasLaunched = false
+    /// Called once this controller left with its presenter instead of through its own exit (Sodalite#278: a
+    /// player presented on a sheet that was closing, or closed by `PlayerModalDismisser`). The launcher
+    /// releases its latch and binding there, or no later press opens a player. It must not dismiss anything:
+    /// the dismissal that took this controller is already done.
+    var onTakenAway: (() -> Void)?
     /// Whether `onDismiss` went out since this controller last appeared.
     private var dismissSent = false
-    /// Set when this controller left with its presenter instead of through its own exit (Sodalite#278: a
-    /// player presented on a sheet that was closing). `viewDidDisappear` then sends `onDismiss`, or the
-    /// launcher keeps its latch and its binding, and no later press opens a player.
-    private var owesDismiss = false
+    private var owesTakenAway = false
     /// Set by handOffToMultiview so the dismiss that follows leaves the view model playing.
     private var handingOff = false
     /// An off-screen controller whose view model plays on elsewhere: its engine sinks must not take the surface back.
@@ -1095,10 +1097,10 @@ final class PlayerHostController: AVPlayerViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        if owesDismiss {
-            owesDismiss = false
+        if owesTakenAway {
+            owesTakenAway = false
             LogTap.shared.note("[NowPlaying] host \(diagnosticID) left with its presenter, releasing the launcher")
-            sendDismiss()
+            onTakenAway?()
         }
         PlayerModalPresence.notifyDidChange()
         #if os(tvOS)
@@ -1138,7 +1140,7 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
         let stops = mode.stopsOnDismiss && !handingOff
         unbindForDismissal(path: "viewWillDisappear", stops: stops)
-        if stops, !dismissSent { owesDismiss = true }
+        if stops, !dismissSent { owesTakenAway = true }
         // A tile or a hand-off leaves the view model playing; dropping this surface lets the grid's take the layer back.
         guard stops else {
             detached = true

@@ -75,6 +75,10 @@ struct LivePlayerLauncher: UIViewControllerRepresentable {
                     }
                 }
                 let playerVC = PlayerHostController(viewModel: vm, theme: appearanceTheme, onDismiss: onDismiss)
+                playerVC.onTakenAway = { [weak host, weak playerVC] in
+                    guard let host, let playerVC, host.release(playerVC) else { return }
+                    isPresentedBinding.wrappedValue = false
+                }
                 playerVC.modalPresentationStyle = .fullScreen
                 #if os(tvOS)
                 if let host {

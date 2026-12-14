@@ -115,6 +115,10 @@ struct PlayerLauncher: UIViewControllerRepresentable {
                         host?.tearDownPlayer(nil)
                     }
                 )
+                playerVC.onTakenAway = { [weak host, weak playerVC] in
+                    guard let host, let playerVC, host.release(playerVC) else { return }
+                    isPresentedBinding.wrappedValue = false
+                }
                 playerVC.modalPresentationStyle = .fullScreen
                 #if os(iOS)
                 // Engage the orientation mode BEFORE presenting: the system validates the player VC's
@@ -185,6 +189,15 @@ final class PlayerLauncherHostVC: UIViewController {
         launchGeneration &+= 1
         candidatePresenter = nil
         isLaunching = false
+    }
+
+    /// Lets go of `player` after something else closed it (Sodalite#278), without dismissing anything.
+    /// False when this host no longer holds it: its own teardown already ran, or a newer launch owns the latch.
+    func release(_ player: UIViewController) -> Bool {
+        guard presentedPlayer === player else { return false }
+        presentedPlayer = nil
+        isLaunching = false
+        return true
     }
 
     /// Dismisses the presented player (from whatever VC presented it) and clears
