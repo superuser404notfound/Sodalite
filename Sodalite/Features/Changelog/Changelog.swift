@@ -292,6 +292,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .fix,
+                    "changelog.1_2_0.watchLiveSheet.title",
+                    "changelog.1_2_0.watchLiveSheet.body",
+                    icon: "play.tv"
+                ),
+                ChangelogHighlight(
+                    .fix,
                     "changelog.1_2_0.macWindowWidth.title",
                     "changelog.1_2_0.macWindowWidth.body",
                     icon: "macwindow"

@@ -35,6 +35,12 @@ final class PlayerHostController: AVPlayerViewController {
     var onEnterMultiview: ((PlayerViewModel) -> Bool)?
 
     private var hasLaunched = false
+    /// Whether `onDismiss` went out since this controller last appeared.
+    private var dismissSent = false
+    /// Set when this controller left with its presenter instead of through its own exit (Sodalite#278: a
+    /// player presented on a sheet that was closing). `viewDidDisappear` then sends `onDismiss`, or the
+    /// launcher keeps its latch and its binding, and no later press opens a player.
+    private var owesDismiss = false
     /// Set by handOffToMultiview so the dismiss that follows leaves the view model playing.
     private var handingOff = false
     /// An off-screen controller whose view model plays on elsewhere: its engine sinks must not take the surface back.
@@ -405,7 +411,7 @@ final class PlayerHostController: AVPlayerViewController {
             self.viewModel.hideControls()
             // Same closure the normal exit uses: resets the launcher binding and dismisses this VC
             // (VOD tearDownPlayer / live host.dismiss); playback continues because pipActive is set.
-            self.onDismiss()
+            self.sendDismiss()
             LogTap.shared.note("[PiP] handoff: after onDismiss presenting=\(self.presentingViewController != nil) beingDismissed=\(self.isBeingDismissed)")
             // The launcher holds this VC only weakly (and not at all after a coordinator re-present), so
             // the closure above may be a no-op; the handoff must never depend on it. Same fallback as
@@ -1077,6 +1083,8 @@ final class PlayerHostController: AVPlayerViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        // A PiP restore presents this controller again, and its next exit has to reach the launcher too.
+        dismissSent = false
         PlayerModalPresence.notifyDidChange()
         suppressAVKitGestures()
         suppressAVKitChrome()
@@ -1087,6 +1095,11 @@ final class PlayerHostController: AVPlayerViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        if owesDismiss {
+            owesDismiss = false
+            LogTap.shared.note("[NowPlaying] host \(diagnosticID) left with its presenter, releasing the launcher")
+            sendDismiss()
+        }
         PlayerModalPresence.notifyDidChange()
         #if os(tvOS)
         remoteSurface.stop()
@@ -1125,6 +1138,7 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
         let stops = mode.stopsOnDismiss && !handingOff
         unbindForDismissal(path: "viewWillDisappear", stops: stops)
+        if stops, !dismissSent { owesDismiss = true }
         // A tile or a hand-off leaves the view model playing; dropping this surface lets the grid's take the layer back.
         guard stops else {
             detached = true
@@ -1974,6 +1988,11 @@ final class PlayerHostController: AVPlayerViewController {
         }
     }
 
+    private func sendDismiss() {
+        dismissSent = true
+        onDismiss()
+    }
+
     private func dismissPlayer() {
         #if os(iOS)
         // End the orientation session before the dismissal starts. The mask itself stays in force until
@@ -1988,7 +2007,7 @@ final class PlayerHostController: AVPlayerViewController {
         // controller was already given away, its dismiss belongs to the coordinator.
         guard stops else {
             detached = true
-            if !handingOff { onDismiss() }
+            if !handingOff { sendDismiss() }
             // The coordinator may be zooming back to the grid, or waiting for the zoom in to land first.
             if presentingViewController != nil, !isBeingDismissed, !isBeingPresented { dismiss(animated: false) }
             return
@@ -1996,7 +2015,7 @@ final class PlayerHostController: AVPlayerViewController {
         // stopPlayback fire-and-forgets the reportStop call (DrHurt #12); called inline so synchronous teardown finishes before onDismiss and the back press hits the dismiss animation immediately.
         viewModel.stopPlayback()
         PlayerHostDiagnostics.noteAftermath("stop")
-        onDismiss()
+        sendDismiss()
         #if os(tvOS)
         PiPSessionCoordinator.shared.playerDidDismiss(self)
         #endif

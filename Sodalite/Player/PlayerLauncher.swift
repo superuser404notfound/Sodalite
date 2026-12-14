@@ -156,6 +156,10 @@ final class PlayerLauncherHostVC: UIViewController {
     /// Bumped on every launch request and on cancel so a stale, queued present
     /// attempt bails instead of presenting a player the user no longer wants.
     private var launchGeneration = 0
+    /// The settled top the previous attempt found. A present goes out only when two attempts in a row
+    /// find the same one (Sodalite#278): a sheet or cover closed in the same action as the launch is
+    /// still settled on the first look, and a player presented on it leaves with it.
+    private weak var candidatePresenter: UIViewController?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -172,12 +176,14 @@ final class PlayerLauncherHostVC: UIViewController {
     /// on the scene's top-most view controller settling, then presents from it.
     func presentWhenContextIsFree(_ build: @escaping () -> UIViewController) {
         launchGeneration &+= 1
+        candidatePresenter = nil
         attemptPresent(generation: launchGeneration, build: build, attempts: 0)
     }
 
     /// Invalidates any queued present and clears the launch latch.
     func cancelPendingLaunch() {
         launchGeneration &+= 1
+        candidatePresenter = nil
         isLaunching = false
     }
 
@@ -209,10 +215,13 @@ final class PlayerLauncherHostVC: UIViewController {
             return
         }
 
-        guard let presenter = settledTopPresenter() else {
-            // Chain busy (a sheet is presenting/dismissing) or no window yet. Poll,
-            // bounded to ~3s so a wedged chain can't spin forever.
+        let found = settledTopPresenter()
+        guard let presenter = found, presenter === candidatePresenter else {
+            // Chain busy (a sheet is presenting/dismissing), no window yet, or a top not yet seen twice.
+            // Poll, bounded to ~3s so a wedged chain can't spin forever.
+            candidatePresenter = found
             guard attempts < 60 else {
+                candidatePresenter = nil
                 isLaunching = false
                 return
             }
@@ -221,6 +230,7 @@ final class PlayerLauncherHostVC: UIViewController {
             }
             return
         }
+        candidatePresenter = nil
 
         // Second video while PiP runs: close the PiP session first (progress reported), Netflix behavior.
         #if os(tvOS)
