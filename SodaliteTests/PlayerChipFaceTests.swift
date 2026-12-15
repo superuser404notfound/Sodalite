@@ -110,6 +110,25 @@ struct PlayerChipFaceTests {
         #expect(vm.subtitleMenuRows.contains(.secondaryHeader))
     }
 
+    /// The remote's highlight is a row index, so a Secondary row appearing or vanishing above it
+    /// under an open menu would make Select act on the neighbouring row (#279 review).
+    @Test("an open subtitle menu keeps its rows when the active track changes under it")
+    func openMenuKeepsItsRows() throws {
+        let vm = try makeViewModel()
+        defer { vm.stopPlayback() }
+        vm.subtitleStreams = [stream(3)]
+        vm.openSubtitleDropdown()
+        let opened = vm.subtitleMenuRows
+        #expect(opened.first == .secondaryHeader, "Off leaves the only text track free as a secondary")
+        #expect(vm.trackDropdown == .subtitle(highlighted: 1), "opens on Off")
+
+        vm.activeSubtitleIndex = 3   // a launch pick lands while the menu is open
+        #expect(vm.subtitleMenuRows.prefix(3) == opened.prefix(3))
+
+        vm.trackDropdown = .none
+        #expect(!vm.subtitleMenuRows.contains(.secondaryHeader), "closed, the menu follows the track again")
+    }
+
     @Test("the chip face reads the view model's own state")
     func chipFaceFromViewModel() throws {
         let vm = try makeViewModel()

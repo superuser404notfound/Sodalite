@@ -97,8 +97,19 @@ final class PlayerViewModel {
 
     var controlsFocus: ControlsFocus = .progressBar
     var trackDropdown: TrackDropdown = .none {
-        didSet { if case .audio = oldValue { applyAudioShapingAfterMenu() } }
+        didSet {
+            if case .audio = oldValue { applyAudioShapingAfterMenu() }
+            switch trackDropdown {
+            case .subtitle, .secondarySubtitle: break
+            default: subtitleMenuSecondaryLatch = nil
+            }
+        }
     }
+    /// Whether the open tvOS subtitle menu carries its Secondary row, decided when it opened. The row
+    /// depends on the active track, which a launch pick or a search download can change under an
+    /// open menu, and the remote's highlight is a row index: a row appearing or vanishing above it
+    /// would make Select act on its neighbour. Cleared with the menu by `trackDropdown`.
+    private(set) var subtitleMenuSecondaryLatch: Bool?
     /// The iOS audio panel, which is the touch layout's own state; see `isAudioMenuOpen`.
     var audioPanelOpen = false {
         didSet { if oldValue { applyAudioShapingAfterMenu() } }
@@ -352,10 +363,13 @@ final class PlayerViewModel {
     /// to offer it on every title, and on most it opened onto a lone "Off".
     var subtitleMenuRows: [SubtitleMenuRow] {
         SubtitleMenuLayout.rows(streams: displaySubtitleStreams,
-                                supportsSecondary: !isLiveSession
-                                    && (!secondarySubtitleCandidates.isEmpty || activeSecondarySubtitleIndex != nil),
+                                supportsSecondary: subtitleMenuSecondaryLatch ?? subtitleMenuOffersSecondary,
                                 supportsSearch: supportsSubtitleSearch,
                                 supportsOffset: supportsSubtitleOffset)
+    }
+
+    private var subtitleMenuOffersSecondary: Bool {
+        !isLiveSession && (!secondarySubtitleCandidates.isEmpty || activeSecondarySubtitleIndex != nil)
     }
 
     /// The Secondary row's words, in every subtitle menu.
@@ -4801,6 +4815,8 @@ final class PlayerViewModel {
 
     func openSubtitleDropdown() {
         controlsTimer?.cancel()
+        // Latched first, so the highlight below is computed against the rows the menu will keep.
+        subtitleMenuSecondaryLatch = subtitleMenuOffersSecondary
         trackDropdown = .subtitle(
             highlighted: SubtitleMenuLayout.highlightIndex(forActive: activeSubtitleIndex,
                                                            in: subtitleMenuRows)
