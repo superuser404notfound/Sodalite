@@ -203,7 +203,7 @@ struct PlayerControlsSettingsView: View {
 
     private func tile(_ control: PlayerControl, isFocused: Bool, isMoving: Bool, isVisible: Bool) -> some View {
         HStack(spacing: 20) {
-            Image(systemName: Self.symbol(for: control))
+            Image(systemName: control.symbol)
                 .font(.title3)
                 .frame(width: 44)
                 .foregroundStyle(isVisible ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
@@ -265,6 +265,8 @@ struct PlayerControlsSettingsView: View {
 
     // MARK: - Labels
 
+    /// The long names this list has room for. The player's own surfaces use the short subject of
+    /// `PlayerChipFace` ("Quality: Original"), which has to fit a chip.
     static func label(for control: PlayerControl) -> String {
         switch control {
         case .restart: String(localized: "player.restart", defaultValue: "Restart")
@@ -284,29 +286,6 @@ struct PlayerControlsSettingsView: View {
         case .airPlay: String(localized: "playerControls.control.airPlay", defaultValue: "AirPlay")
         case .brightnessSwipe: String(localized: "playerControls.control.brightnessSwipe", defaultValue: "Brightness (swipe on the left edge)")
         case .volumeSwipe: String(localized: "playerControls.control.volumeSwipe", defaultValue: "Volume (swipe on the right edge)")
-        }
-    }
-
-    /// The glyph the player itself draws for the control, so the list reads like the bar.
-    static func symbol(for control: PlayerControl) -> String {
-        switch control {
-        case .restart: "arrow.counterclockwise"
-        case .episodes: "list.bullet"
-        case .chapters: "rectangle.split.3x1"
-        case .audio: "speaker.wave.2"
-        case .subtitles: "captions.bubble"
-        case .quality: "dial.medium"
-        case .speed: "gauge.with.needle"
-        case .picture: "rectangle.ratio.16.to.9"
-        case .upscaling: "wand.and.sparkles"
-        case .pip: "pip.enter"
-        case .multiview: "rectangle.split.2x2"
-        case .stats: "info.circle"
-        case .rotationLock: "lock.rotation"
-        case .childLock: "lock.fill"
-        case .airPlay: "airplayvideo"
-        case .brightnessSwipe: "sun.max.fill"
-        case .volumeSwipe: "speaker.wave.2.fill"
         }
     }
 }

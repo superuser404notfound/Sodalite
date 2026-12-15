@@ -297,8 +297,10 @@ struct PlayerTouchControls: View {
             if viewModel.isLiveSession && !viewModel.isAtLiveEdge {
                 returnToLiveButton
             }
-            if viewModel.activeSkipSegment != nil {
-                iconButton("forward.end.fill") { viewModel.skipActiveSegment() }
+            if let segment = viewModel.activeSkipSegment {
+                promptButton(segment.kind.buttonLabel, systemImage: "forward.end.fill") {
+                    viewModel.skipActiveSegment()
+                }
             }
             // One list for both session kinds: the touch bar has never had a live row of its own.
             // None of them during a pre-roll: tracks, chapters, quality and Restart all act on the movie.
@@ -310,54 +312,54 @@ struct PlayerTouchControls: View {
         }
     }
 
+    /// Every icon carries its `PlayerChipFace` as its VoiceOver label ("Subtitles: English"), the
+    /// words the tvOS chip shows on focus (Sodalite#279).
     @ViewBuilder
     private func iconRowButton(_ control: PlayerControl) -> some View {
         switch control {
         case .restart where !viewModel.isLiveSession:
-            iconButton("arrow.counterclockwise") { viewModel.restartFromBeginning() }
-                .accessibilityLabel(Text("player.restart"))
+            iconButton(control) { viewModel.restartFromBeginning() }
         case .episodes where viewModel.seasonEpisodes.count > 1:
-            iconButton("list.bullet") { activePicker = .episodes }
+            iconButton(control) { activePicker = .episodes }
         // Gated on chapter data alone (it used to vanish on any series episode), and on a split-bar
         // glyph so it never reads as the episode list it can now stand next to.
         case .chapters where viewModel.chapters.count > 1:
-            iconButton("rectangle.split.3x1") { activePicker = .chapters }
+            iconButton(control) { activePicker = .chapters }
         case .audio where !viewModel.displayAudioTracks.isEmpty:
-            iconButton("speaker.wave.2") { activePicker = .audio }
+            iconButton(control) { activePicker = .audio }
         case .subtitles where !viewModel.displaySubtitleStreams.isEmpty || viewModel.supportsSubtitleSearch:
-            iconButton("captions.bubble") { activePicker = .subtitle }
+            iconButton(control) { activePicker = .subtitle }
         case .quality where viewModel.supportsQualityChoice:
-            iconButton("dial.medium") { activePicker = .quality }
+            iconButton(control) { activePicker = .quality }
         case .speed:
-            iconButton("gauge.with.needle") { activePicker = .speed }
+            iconButton(control) { activePicker = .speed }
         // Sodalite#156: picture mode sets videoGravity on this device's layer, which nobody is
         // looking at while the picture plays on a receiver or an external display.
         case .picture where ExternalPlaybackPresentation.localPictureControlsApply(
             destination: viewModel.externalPlaybackDestination):
-            iconButton(pictureIcon) { activePicker = .picture }
+            iconButton(control) { activePicker = .picture }
         case .upscaling where viewModel.upscaleToggleState != nil:
-            iconButton(viewModel.upscaleChipIcon, active: viewModel.upscaleToggleState != .off) {
-                viewModel.toggleUpscaling()
-            }
-            .accessibilityLabel(Text(viewModel.upscaleChipLabel))
+            iconButton(control) { viewModel.toggleUpscaling() }
         case .stats:
-            iconButton("info.circle", active: viewModel.showStatsOverlay) {
-                viewModel.showStatsOverlay.toggle()
-            }
+            iconButton(control) { viewModel.showStatsOverlay.toggle() }
         default:
             EmptyView()
         }
     }
 
-    private func iconButton(_ systemImage: String, active: Bool = false, action: @escaping () -> Void) -> some View {
-        Button { action(); viewModel.showControlsTemporarily() } label: {
-            Image(systemName: systemImage)
-                .font(.title3)
-                .foregroundStyle(active ? tint : .white)
-                .frame(width: 44, height: 40)
-                .contentShape(Rectangle())
+    @ViewBuilder
+    private func iconButton(_ control: PlayerControl, action: @escaping () -> Void) -> some View {
+        if let face = viewModel.chipFace(for: control) {
+            Button { action(); viewModel.showControlsTemporarily() } label: {
+                Image(systemName: face.icon)
+                    .font(.title3)
+                    .foregroundStyle(face.isNoted ? tint : .white)
+                    .frame(width: 44, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(face.label))
         }
-        .buttonStyle(.plain)
     }
 
     /// The same pill the tvOS bar carries, in this bar's metrics.
@@ -368,14 +370,21 @@ struct PlayerTouchControls: View {
     /// The affordance tvOS offers as a focusable pill, with its label: a bare glyph in a row of
     /// eight is not something anyone finds while the channel sits thirty seconds behind live.
     private var returnToLiveButton: some View {
+        promptButton(String(localized: "livetv.returnToLive", defaultValue: "Return to Live"),
+                     systemImage: "forward.end.alt.fill") { viewModel.returnToLiveEdge() }
+    }
+
+    /// Prompts are not chips: they keep their words in the row, on tvOS and here (Sodalite#279).
+    /// Skip used to turn into a bare glyph once the controls opened.
+    private func promptButton(_ label: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button {
-            viewModel.returnToLiveEdge()
+            action()
             viewModel.showControlsTemporarily()
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "forward.end.alt.fill")
+                Image(systemName: systemImage)
                     .font(.subheadline)
-                Text("livetv.returnToLive")
+                Text(label)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
             }
@@ -386,14 +395,6 @@ struct PlayerTouchControls: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-    }
-
-    private var pictureIcon: String {
-        switch viewModel.pictureMode {
-        case .original: return "rectangle.ratio.16.to.9"
-        case .fit: return "arrow.left.and.right.square"
-        case .fill: return "rectangle.expand.vertical"
-        }
     }
 
     // MARK: - Scrubber
@@ -612,47 +613,41 @@ struct PlayerTouchControls: View {
                 }
             }
         case .subtitle:
-            var rows: [PickerRow] = []
-            // Secondary entry at the top, matching the tvOS dropdown header.
-            if !viewModel.secondarySubtitleCandidates.isEmpty {
-                let secondaryLabel: String
-                if let sidx = viewModel.activeSecondarySubtitleIndex,
-                   let stream = viewModel.secondarySubtitleCandidates.first(where: { $0.index == sidx }) {
-                    secondaryLabel = String(format: String(localized: "player.subtitle.secondary.value", defaultValue: "Secondary: %@"),
-                                            TrackDisplayFormatter.subtitleStreamDisplayName(for: stream))
-                } else {
-                    secondaryLabel = String(localized: "player.subtitle.secondary.none", defaultValue: "Secondary: Off")
+            // The shared layout, so the touch picker cannot drift from tvOS and the Mac (Sodalite#279).
+            return viewModel.subtitleMenuRows.compactMap { row in
+                switch row {
+                case .secondaryHeader:
+                    return PickerRow(label: viewModel.secondarySubtitleMenuLabel,
+                                     isActive: viewModel.activeSecondarySubtitleIndex != nil,
+                                     opensSubmenu: .secondarySubtitle) {}
+                case .off:
+                    return PickerRow(label: String(localized: "player.subtitles.off", defaultValue: "Off"),
+                                     isActive: viewModel.activeSubtitleIndex == nil) {
+                        viewModel.selectSubtitleTrack(id: nil, userInitiated: true)
+                    }
+                case .track(let streamIndex):
+                    guard let stream = viewModel.displaySubtitleStreams
+                        .first(where: { $0.index == streamIndex }) else { return nil }
+                    return PickerRow(label: TrackDisplayFormatter.subtitleStreamDisplayName(for: stream),
+                                     isActive: streamIndex == viewModel.activeSubtitleIndex,
+                                     deleteStreamIndex: stream.isExternal == true ? streamIndex : nil) {
+                        viewModel.selectSubtitleTrack(id: streamIndex, userInitiated: true)
+                    }
+                case .offset:
+                    return PickerRow(
+                        label: String(format: String(localized: "player.subtitle.offset.value", defaultValue: "Timing: %@"),
+                                      PlaybackSettingsView.formatSubtitleDelay(viewModel.itemSubtitleOffset)),
+                        isActive: false,
+                        stepper: { viewModel.stepSubtitleOffset(by: $0) }) {
+                        viewModel.setSubtitleOffset(0)
+                    }
+                case .searchOnline:
+                    return PickerRow(label: String(localized: "player.subtitle.searchOnline", defaultValue: "Search online..."),
+                                     isActive: false) {
+                        viewModel.presentSubtitleSearch()
+                    }
                 }
-                rows.append(PickerRow(label: secondaryLabel,
-                                      isActive: viewModel.activeSecondarySubtitleIndex != nil,
-                                      opensSubmenu: .secondarySubtitle) {})
             }
-            rows.append(PickerRow(label: String(localized: "player.subtitles.off", defaultValue: "Off"),
-                                  isActive: viewModel.activeSubtitleIndex == nil) {
-                viewModel.selectSubtitleTrack(id: nil, userInitiated: true)
-            })
-            rows += viewModel.displaySubtitleStreams.map { stream in
-                PickerRow(label: TrackDisplayFormatter.subtitleStreamDisplayName(for: stream),
-                          isActive: stream.index == viewModel.activeSubtitleIndex,
-                          deleteStreamIndex: stream.isExternal == true ? stream.index : nil) {
-                    viewModel.selectSubtitleTrack(id: stream.index, userInitiated: true)
-                }
-            }
-            if viewModel.supportsSubtitleOffset {
-                rows.append(PickerRow(
-                    label: String(format: String(localized: "player.subtitle.offset.value", defaultValue: "Timing: %@"),
-                                  PlaybackSettingsView.formatSubtitleDelay(viewModel.itemSubtitleOffset)),
-                    isActive: false,
-                    stepper: { viewModel.stepSubtitleOffset(by: $0) }) {
-                    viewModel.setSubtitleOffset(0)
-                })
-            }
-            if viewModel.supportsSubtitleSearch {
-                rows.append(PickerRow(label: String(localized: "player.subtitle.searchOnline", defaultValue: "Search online..."), isActive: false) {
-                    viewModel.presentSubtitleSearch()
-                })
-            }
-            return rows
         case .secondarySubtitle:
             var rows: [PickerRow] = [
                 PickerRow(label: String(localized: "player.subtitles.off", defaultValue: "Off"),
@@ -677,7 +672,7 @@ struct PlayerTouchControls: View {
             }
         case .speed:
             return PlayerViewModel.speedOptions.indices.map { idx in
-                PickerRow(label: TransportBar.speedLabel(for: idx),
+                PickerRow(label: PlayerChipFace.speedValue(index: idx),
                           isActive: idx == viewModel.activeSpeedIndex) {
                     viewModel.selectSpeed(index: idx)
                 }

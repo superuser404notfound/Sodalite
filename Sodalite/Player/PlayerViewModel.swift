@@ -346,12 +346,26 @@ final class PlayerViewModel {
     /// Row order of the in-player subtitle menu, the one description every consumer reads: the item
     /// builders in both transport bars, the highlight navigation, the Select commit and hold-to-delete.
     /// Live drops the secondary header (a VOD feature) and the search footer (no library item to
-    /// search against).
+    /// search against). The touch picker reads it too since Sodalite#279; it used to build its own rows.
+    ///
+    /// The Secondary row shows only with a second text track to pick, or one to turn off. tvOS used
+    /// to offer it on every title, and on most it opened onto a lone "Off".
     var subtitleMenuRows: [SubtitleMenuRow] {
         SubtitleMenuLayout.rows(streams: displaySubtitleStreams,
-                                supportsSecondary: !isLiveSession,
+                                supportsSecondary: !isLiveSession
+                                    && (!secondarySubtitleCandidates.isEmpty || activeSecondarySubtitleIndex != nil),
                                 supportsSearch: supportsSubtitleSearch,
                                 supportsOffset: supportsSubtitleOffset)
+    }
+
+    /// The Secondary row's words, in every subtitle menu.
+    var secondarySubtitleMenuLabel: String {
+        guard let idx = activeSecondarySubtitleIndex,
+              let stream = displaySubtitleStreams.first(where: { $0.index == idx }) else {
+            return String(localized: "player.subtitle.secondary.none", defaultValue: "Secondary: Off")
+        }
+        return String(format: String(localized: "player.subtitle.secondary.value", defaultValue: "Secondary: %@"),
+                      TrackDisplayFormatter.subtitleStreamDisplayName(for: stream))
     }
 
     /// The offset only moves subtitles Sodalite draws itself; AVKit's own rendition ignores it.
