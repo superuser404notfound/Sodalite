@@ -43,7 +43,7 @@ struct PlayerChipFaceTests {
     }
 
     /// Chips carry words only on focus, so a state off the usual one has to show in the glyph.
-    @Test("the accent marks exactly the states away from the usual one")
+    @Test("the accent marks a switch that is on and a picker away from its usual state")
     func noted() {
         #expect(PlayerChipFace.subtitles(trackName: "English").isNoted)
         #expect(!PlayerChipFace.subtitles(trackName: nil).isNoted)
@@ -51,8 +51,9 @@ struct PlayerChipFaceTests {
         #expect(!PlayerChipFace.quality(.original).isNoted)
         #expect(PlayerChipFace.speed(1.25).isNoted)
         #expect(!PlayerChipFace.speed(1).isNoted)
-        #expect(PlayerChipFace.upscaling(.off).isNoted)
-        #expect(!PlayerChipFace.upscaling(.on).isNoted)
+        #expect(PlayerChipFace.upscaling(.on).isNoted)
+        #expect(!PlayerChipFace.upscaling(.off).isNoted)
+        #expect(!PlayerChipFace.upscaling(nil).isNoted)
         #expect(PlayerChipFace.stats(isOpen: true).isNoted)
         #expect(!PlayerChipFace.audio(trackName: "English").isNoted)
         #expect(!PlayerChipFace.picture(.fill).isNoted)

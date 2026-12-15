@@ -538,8 +538,8 @@ struct TransportBar: View {
     /// reaches here only when it is in the order, so nothing below checks its own data again.
     ///
     /// Sodalite#279: a chip shows its words only while focused (an open menu holds focus), as
-    /// "Subject: value". A chip away from its usual state draws its glyph in the accent instead of
-    /// pinning words. Prompts are not chips: Skip and Next Episode always carry their words.
+    /// "Subject: value". A switch that is on, or a picker away from its usual state, draws its glyph
+    /// in the accent instead of pinning words. Prompts are not chips: Skip and Next Episode always carry their words.
     @ViewBuilder
     private func controlButton(_ control: PlayerViewModel.ControlsFocus) -> some View {
         switch control {

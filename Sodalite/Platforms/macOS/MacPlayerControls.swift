@@ -232,8 +232,8 @@ struct MacTransportIconButton: View {
     let control: PlayerControl
     let action: () -> Void
 
-    /// Drawn in the accent while the control sits away from its usual state (Stats open, Upscaling
-    /// off), the same rule as the tvOS chips and the touch row.
+    /// Drawn in the accent while the switch is on (Stats open, Upscaling running), the same rule as
+    /// the tvOS chips and the touch row.
     var body: some View {
         let face = viewModel.chipFace(for: control)
         Button(action: action) {

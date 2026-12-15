@@ -45,7 +45,7 @@ struct TransportTrackLabel: View {
     let icon: String
     let showsLabel: Bool
     let isFocused: Bool
-    /// Away from its usual state (`PlayerChipFace.isNoted`): the glyph takes the accent while the
+    /// On, or away from its usual state (`PlayerChipFace.isNoted`): the glyph takes the accent while the
     /// chip rests, since a resting chip has no words to say so (Sodalite#279).
     var isNoted: Bool = false
     /// Replaces the leading glyph with the autoplay countdown ring (Sodalite#103). Sized to the

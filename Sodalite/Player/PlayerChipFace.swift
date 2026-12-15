@@ -11,9 +11,9 @@ import AetherEngine
 struct PlayerChipFace: Equatable, Sendable {
     let label: String
     let icon: String
-    /// The control sits away from its usual state: a subtitle track on, a capped quality, a speed
-    /// off 1x, Upscaling turned off, the Stats panel open. Chips show words only on focus, so this
-    /// is what keeps such a state visible: the glyph is drawn in the accent.
+    /// A switch that is on (Upscaling running, the Stats panel open), or a picker away from its
+    /// usual state (a subtitle track on, a capped quality, a speed off 1x). Chips show words only on
+    /// focus, so this is what keeps such a state visible: the glyph is drawn in the accent.
     var isNoted: Bool = false
 
     // MARK: Controls with a value
@@ -59,14 +59,14 @@ struct PlayerChipFace: Equatable, Sendable {
             icon: pictureSymbol(mode))
     }
 
-    /// Filled while the stage runs, outline once the viewer turned it off. Off is what gets the
-    /// accent: it is the state the viewer chose against the setting, as a capped quality is.
+    /// Filled while the stage runs, outline once the viewer turned it off. A switch, so on is what
+    /// takes the accent, as Stats does while its panel is open.
     static func upscaling(_ state: PlayerViewModel.UpscaleToggleState?) -> PlayerChipFace {
         state == .off
             ? PlayerChipFace(label: String(localized: "player.chip.upscaling.off", defaultValue: "Upscaling: Off"),
-                             icon: "wand.and.sparkles", isNoted: true)
+                             icon: "wand.and.sparkles")
             : PlayerChipFace(label: String(localized: "player.chip.upscaling.on", defaultValue: "Upscaling: On"),
-                             icon: "wand.and.sparkles.inverse")
+                             icon: "wand.and.sparkles.inverse", isNoted: state == .on)
     }
 
     /// "Chapter: 3 / 12". The position only: a chapter name is unbounded and the chip sits in a row
