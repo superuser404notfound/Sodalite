@@ -65,8 +65,11 @@ struct WhatsNewView: View {
     private var highlightsList: some View {
         LazyVStack(alignment: .leading, spacing: 28) {
             ForEach(Array(entry.highlights.enumerated()), id: \.element.id) { index, highlight in
-                HighlightRow(highlight: highlight)
-                    .prefersDefaultFocusCompat(index == 0, in: focusNamespace)
+                ChangelogHighlightRow(
+                    highlight: highlight,
+                    style: .modal,
+                    defaultFocusScope: index == 0 ? focusNamespace : nil
+                )
             }
         }
         .frame(maxWidth: 760)
@@ -91,62 +94,5 @@ struct WhatsNewView: View {
         }
         .buttonStyle(SettingsTileButtonStyle())
         .padding(.vertical, 30)
-    }
-}
-
-private struct HighlightRow: View {
-    let highlight: ChangelogHighlight
-
-    // @FocusState not @Environment(\.isFocused): latter doesn't propagate into a plain .focusable() View on tvOS.
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 24) {
-            iconBubble
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(highlight.title)
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                if let description = highlight.description {
-                    Text(description)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(isFocused ? Color.Theme.focusFill : .white.opacity(0.05))
-        )
-        // Same SettingsTileButtonStyle accent-tint stroke + lift.
-        .focusStroke(cornerRadius: 16, isFocused: isFocused)
-        .focusResponse(.tile, isFocused: isFocused)
-        // Focusable so the tvOS focus engine has a scroll anchor; without it a long changelog can't be scrolled.
-        .focusableSurface()
-        .focused($isFocused)
-    }
-
-    private var iconBubble: some View {
-        ZStack {
-            Circle()
-                .fill(tintForKind.opacity(0.18))
-            Image(systemName: highlight.systemImage)
-                .font(.title2)
-                .foregroundStyle(tintForKind)
-        }
-        .frame(width: 60, height: 60)
-    }
-
-    private var tintForKind: Color {
-        // Fixed status colours, not the user's accent: these are status indicators, not brand surfaces.
-        switch highlight.kind {
-        case .new: return .blue
-        case .improve: return .green
-        case .fix: return .orange
-        }
     }
 }

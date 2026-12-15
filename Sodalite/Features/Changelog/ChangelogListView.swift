@@ -29,7 +29,7 @@ struct ChangelogListView: View {
                             // 24 + 32 keeps the 56 between releases.
                             .padding(.top, entry.id == Changelog.entries.first?.id ? 0 : 32)
                         ForEach(entry.highlights) { highlight in
-                            HighlightRow(highlight: highlight)
+                            ChangelogHighlightRow(highlight: highlight, style: .list)
                         }
                     }
                 }
@@ -55,57 +55,5 @@ struct ChangelogListView: View {
         .hidesNavigationBarChrome()
         // Belt and braces: catch the Menu button and pop back even if focus drifts off the focusable rows.
         .onExitCommandCompat { dismiss() }
-    }
-}
-
-private struct HighlightRow: View {
-    let highlight: ChangelogHighlight
-
-    // @FocusState not @Environment(\.isFocused): latter doesn't propagate into a plain .focusable() View on tvOS.
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(tintForKind.opacity(0.18))
-                Image(systemName: highlight.systemImage)
-                    .font(.title3)
-                    .foregroundStyle(tintForKind)
-            }
-            .frame(width: 50, height: 50)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(highlight.title)
-                    .font(.body)
-                    .fontWeight(.semibold)
-                if let description = highlight.description {
-                    Text(description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(isFocused ? Color.Theme.focusFill : .white.opacity(0.05))
-        )
-        // Same SettingsTileButtonStyle accent-tint stroke + lift.
-        .focusStroke(cornerRadius: 14, isFocused: isFocused)
-        .focusResponse(.tile, isFocused: isFocused)
-        // Focusable so the tvOS focus engine can step through rows and auto-scroll the list.
-        .focusableSurface()
-        .focused($isFocused)
-    }
-
-    private var tintForKind: Color {
-        switch highlight.kind {
-        case .new: return .blue
-        case .improve: return .green
-        case .fix: return .orange
-        }
     }
 }
