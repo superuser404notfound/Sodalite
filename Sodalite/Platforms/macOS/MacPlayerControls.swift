@@ -25,7 +25,7 @@ struct MacPlayerMenus: View {
             ForEach(controls, id: \.self) { control in
                 switch control {
                 case .restartButton:
-                    MacTransportIconButton(control: .restart) { viewModel.restartFromBeginning() }
+                    MacTransportIconButton(viewModel: viewModel, control: .restart) { viewModel.restartFromBeginning() }
                 case .episodeButton: menu(.episodes) { episodeItems }
                 case .chapterButton: menu(.chapters) { chapterItems }
                 case .audioButton: menu(.audio) { audioItems }
@@ -34,15 +34,14 @@ struct MacPlayerMenus: View {
                 case .speedButton: menu(.speed) { speedItems }
                 case .pictureButton: menu(.picture) { pictureItems }
                 case .upscaleButton:
-                    MacTransportIconButton(control: .upscaling, systemImage: viewModel.upscaleChipIcon,
-                                           help: viewModel.upscaleChipLabel) { viewModel.toggleUpscaling() }
+                    MacTransportIconButton(viewModel: viewModel, control: .upscaling) { viewModel.toggleUpscaling() }
                 case .pipButton:
-                    MacTransportIconButton(control: .pip, systemImage: "pip.enter") {
+                    MacTransportIconButton(viewModel: viewModel, control: .pip) {
                         viewModel.requestPictureInPicture()
                     }
                     .disabled(!viewModel.isPiPPossible)
                 case .infoButton:
-                    MacTransportIconButton(control: .stats, isOn: viewModel.showStatsOverlay) {
+                    MacTransportIconButton(viewModel: viewModel, control: .stats) {
                         viewModel.showStatsOverlay.toggle()
                     }
                 default: EmptyView()
@@ -51,10 +50,14 @@ struct MacPlayerMenus: View {
         }
     }
 
+    /// Icon and tooltip come from the control's `PlayerChipFace`: the tooltip reads "Speed: 1.5×",
+    /// the words the tvOS chip shows on focus (Sodalite#279).
     private func menu<Content: View>(_ control: PlayerControl, @ViewBuilder content: () -> Content) -> some View {
-        Menu(content: content) {
-            Image(systemName: PlayerControlsSettingsView.symbol(for: control))
+        let face = viewModel.chipFace(for: control)
+        return Menu(content: content) {
+            Image(systemName: face?.icon ?? control.symbol)
                 .font(.title3)
+                .foregroundStyle(face?.isNoted == true ? AnyShapeStyle(.tint) : AnyShapeStyle(.white))
                 .frame(width: 34, height: 32)
                 .contentShape(Rectangle())
         }
@@ -62,7 +65,7 @@ struct MacPlayerMenus: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(PlayerControlsSettingsView.label(for: control))
+        .help(face?.label ?? PlayerControlsSettingsView.label(for: control))
     }
 
     // MARK: - Items
@@ -120,7 +123,7 @@ struct MacPlayerMenus: View {
         }
         if viewModel.subtitleMenuRows.contains(.secondaryHeader) {
             Divider()
-            Menu(secondaryTitle) {
+            Menu(viewModel.secondarySubtitleMenuLabel) {
                 choice(String(localized: "player.subtitles.off", defaultValue: "Off"),
                        isOn: viewModel.activeSecondarySubtitleIndex == nil) {
                     viewModel.selectSecondarySubtitleTrack(id: nil)
@@ -162,15 +165,6 @@ struct MacPlayerMenus: View {
         }
     }
 
-    private var secondaryTitle: String {
-        guard let idx = viewModel.activeSecondarySubtitleIndex,
-              let stream = viewModel.subtitleStreams.first(where: { $0.index == idx }) else {
-            return String(localized: "player.subtitle.secondary.none", defaultValue: "Secondary: Off")
-        }
-        return String(format: String(localized: "player.subtitle.secondary.value", defaultValue: "Secondary: %@"),
-                      TrackDisplayFormatter.subtitleStreamDisplayName(for: stream))
-    }
-
     @ViewBuilder private var qualityItems: some View {
         ForEach(viewModel.pickerQualities, id: \.self) { quality in
             let title = String(localized: String.LocalizationValue(quality.titleKey))
@@ -184,7 +178,7 @@ struct MacPlayerMenus: View {
 
     @ViewBuilder private var speedItems: some View {
         ForEach(Array(PlayerViewModel.speedOptions.enumerated()), id: \.offset) { index, rate in
-            choice(Self.speedLabel(rate), isOn: index == viewModel.activeSpeedIndex) {
+            choice(PlayerChipFace.speedValue(rate), isOn: index == viewModel.activeSpeedIndex) {
                 viewModel.selectSpeed(index: index)
             }
         }
@@ -218,11 +212,6 @@ struct MacPlayerMenus: View {
 
     // MARK: - Labels
 
-    /// "1×" / "1.5×", unlocalized like the other platforms' chip.
-    static func speedLabel(_ rate: Float) -> String {
-        rate == rate.rounded() ? "\(Int(rate))×" : "\(rate.formatted(.number.precision(.fractionLength(0...2))))×"
-    }
-
     static func chapterTitle(_ chapter: Chapter, index: Int) -> String {
         let stamp = chapter.start.inSeconds.clockDisplay()
         let name = chapter.name.flatMap { $0.isEmpty ? nil : $0 }
@@ -239,23 +228,23 @@ struct MacPlayerMenus: View {
 
 /// A transport control that acts on click rather than opening a menu.
 struct MacTransportIconButton: View {
+    let viewModel: PlayerViewModel
     let control: PlayerControl
-    var systemImage: String? = nil
-    var help: String? = nil
-    /// Drawn in the accent while on, for a control that toggles a panel.
-    var isOn = false
     let action: () -> Void
 
+    /// Drawn in the accent while the switch is on (Stats open, Upscaling running), the same rule as
+    /// the tvOS chips and the touch row.
     var body: some View {
+        let face = viewModel.chipFace(for: control)
         Button(action: action) {
-            Image(systemName: systemImage ?? PlayerControlsSettingsView.symbol(for: control))
+            Image(systemName: face?.icon ?? control.symbol)
                 .font(.title3)
-                .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.white))
+                .foregroundStyle(face?.isNoted == true ? AnyShapeStyle(.tint) : AnyShapeStyle(.white))
                 .frame(width: 34, height: 32)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(help ?? PlayerControlsSettingsView.label(for: control))
+        .help(face?.label ?? PlayerControlsSettingsView.label(for: control))
     }
 }
 

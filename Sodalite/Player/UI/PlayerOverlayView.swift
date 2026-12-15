@@ -882,7 +882,7 @@ private struct SpeedBadge: View {
     let index: Int
 
     var body: some View {
-        Text(TransportBar.speedLabel(for: index))
+        Text(PlayerChipFace.speedValue(index: index))
             .font(.system(size: 18, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .monospacedDigit()

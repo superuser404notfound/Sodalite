@@ -165,6 +165,12 @@ enum Changelog {
                     icon: "ellipsis.circle"
                 ),
                 ChangelogHighlight(
+                    .improve,
+                    "changelog.1_2_0.playerChips.title",
+                    "changelog.1_2_0.playerChips.body",
+                    icon: "capsule"
+                ),
+                ChangelogHighlight(
                     .fix,
                     "changelog.1_2_0.embyMixedLibrary.title",
                     "changelog.1_2_0.embyMixedLibrary.body",

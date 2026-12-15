@@ -49,15 +49,6 @@ struct LiveTransportBar: View {
         return false
     }
 
-    /// Same label the VOD bar shows on its audio chip: the active track, else the generic word.
-    private var activeAudioLabel: String {
-        guard let track = viewModel.displayAudioTracks
-            .first(where: { $0.id == viewModel.activeAudioIndex }) else {
-            return String(localized: "player.audio", defaultValue: "Audio")
-        }
-        return TrackDisplayFormatter.shortName(for: track)
-    }
-
     /// Rows of the audio menu: every track the channel carries, then the shaping settings. The
     /// highlight index is the host's (`moveDropdownHighlight` walks `audioMenuRows`).
     private var audioDropdownItems: [DropdownItem] {
@@ -68,22 +59,6 @@ struct LiveTransportBar: View {
     /// Same rows the VOD bar shows, which on live means Off plus whatever the channel carries: no
     /// secondary track, no online search. The menu itself is the shared component, only the chip
     /// differs, because this bar speaks in capsules.
-    /// Same label the VOD bar shows on its subtitle chip: the active track, else Off.
-    private var activeSubtitleLabel: String {
-        guard let idx = viewModel.activeSubtitleIndex,
-              let stream = viewModel.displaySubtitleStreams.first(where: { $0.index == idx }) else {
-            return String(localized: "player.subtitles.off", defaultValue: "Off")
-        }
-        return TrackDisplayFormatter.subtitleShortName(for: stream)
-    }
-
-    /// Whether a real subtitle stream is on. Mirrors `activeSubtitleLabel`'s own guard so the chip
-    /// never pins a label that reads "Off".
-    private var hasActiveSubtitle: Bool {
-        guard let idx = viewModel.activeSubtitleIndex else { return false }
-        return viewModel.displaySubtitleStreams.contains(where: { $0.index == idx })
-    }
-
     private var subtitleDropdownItems: [DropdownItem] {
         guard case .subtitle(let highlighted) = viewModel.trackDropdown else { return [] }
         return viewModel.subtitleMenuRows.enumerated().compactMap { index, row in
@@ -183,66 +158,43 @@ struct LiveTransportBar: View {
                 isFocused: returnToLiveFocused
             )
         case .audioButton:
-            // Same gap and the same label rule as the VOD bar (#124): no off-state, so the
-            // chip stays a glyph until focus (or its open menu, which holds focus) asks.
+            // Same gap and the same label rule as the VOD bar (#279): words on focus only, and an
+            // open menu holds focus.
             VStack(spacing: 12) {
                 if isAudioDropdownOpen {
                     PlayerTrackDropdownList(items: audioDropdownItems)
                 }
-                TransportTrackLabel(
-                    label: activeAudioLabel,
-                    icon: "speaker.wave.2",
-                    showsLabel: audioFocused,
-                    isFocused: audioFocused
-                )
+                chip(.audio, focused: audioFocused)
             }
         case .subtitleButton:
             VStack(spacing: 12) {
                 if isSubtitleDropdownOpen {
                     PlayerTrackDropdownList(items: subtitleDropdownItems)
                 }
-                TransportTrackLabel(
-                    label: activeSubtitleLabel,
-                    icon: "captions.bubble",
-                    showsLabel: hasActiveSubtitle || subtitleFocused,
-                    isFocused: subtitleFocused
-                )
+                chip(.subtitles, focused: subtitleFocused)
             }
         case .upscaleButton:
-            TransportTrackLabel(
-                label: viewModel.upscaleChipLabel,
-                icon: viewModel.upscaleChipIcon,
-                showsLabel: viewModel.upscaleToggleState == .off || viewModel.controlsFocus == .upscaleButton,
-                isFocused: viewModel.controlsFocus == .upscaleButton
-            )
+            chip(.upscaling, focused: viewModel.controlsFocus == .upscaleButton)
         case .pipButton:
-            TransportTrackLabel(
-                label: String(localized: "player.pip", defaultValue: "Picture in Picture"),
-                icon: "pip.enter",
-                showsLabel: false,
-                isFocused: pipFocused
-            )
-            .opacity(viewModel.isPiPPossible ? 1.0 : 0.4)
+            chip(.pip, focused: pipFocused)
+                .opacity(viewModel.isPiPPossible ? 1.0 : 0.4)
         case .multiviewButton:
-            TransportTrackLabel(
-                label: viewModel.multiviewReturnsToGrid
-                    ? String(localized: "multiview.backToGrid", defaultValue: "Back to Multiview")
-                    : String(localized: "multiview.button", defaultValue: "Multiview"),
-                icon: "rectangle.split.2x2",
-                showsLabel: viewModel.controlsFocus == .multiviewButton,
-                isFocused: viewModel.controlsFocus == .multiviewButton
-            )
+            chip(.multiview, focused: viewModel.controlsFocus == .multiviewButton)
         case .infoButton:
             // Without this chip the stats panel existed on a live channel and had no way to be
             // opened on tvOS, which is where a live route or a tuner id is worth reading.
-            TransportTrackLabel(
-                label: String(localized: "player.stats", defaultValue: "Stats"),
-                icon: "info.circle",
-                showsLabel: false,
-                isFocused: infoFocused || viewModel.showStatsOverlay
-            )
+            chip(.stats, focused: infoFocused)
         default:
             EmptyView()
+        }
+    }
+
+    /// Same face the VOD bar, the touch row and the Mac read (`PlayerChipFace`).
+    @ViewBuilder
+    private func chip(_ control: PlayerControl, focused: Bool) -> some View {
+        if let face = viewModel.chipFace(for: control) {
+            TransportTrackLabel(label: face.label, icon: face.icon, showsLabel: focused,
+                                isFocused: focused, isNoted: face.isNoted)
         }
     }
 

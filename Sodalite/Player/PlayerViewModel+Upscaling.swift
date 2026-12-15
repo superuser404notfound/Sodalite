@@ -81,18 +81,6 @@ extension PlayerViewModel {
         return nil
     }
 
-    /// Filled while the stage runs, outline once the viewer turned it off, as the setting's own glyph.
-    var upscaleChipIcon: String {
-        upscaleToggleState == .off ? "wand.and.sparkles" : "wand.and.sparkles.inverse"
-    }
-
-    var upscaleChipLabel: String {
-        switch upscaleToggleState {
-        case .off: String(localized: "player.upscaling.off", defaultValue: "Upscaling Off")
-        case .on, nil: String(localized: "player.upscaling.on", defaultValue: "Upscaling On")
-        }
-    }
-
     func toggleUpscaling() {
         guard let state = upscaleToggleState, upscaleToggleTask == nil else { return }
         let enable = state == .off
