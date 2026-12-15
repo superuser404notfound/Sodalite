@@ -22,21 +22,21 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.siloMove.title",
-                    "changelog.1_2_0.siloMove.body",
-                    icon: "arrow.right.circle"
-                ),
-                ChangelogHighlight(
-                    .new,
                     "changelog.1_2_0.plex.title",
                     "changelog.1_2_0.plex.body",
                     icon: "play.rectangle.on.rectangle"
                 ),
                 ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.headphones.title",
-                    "changelog.1_2_0.headphones.body",
+                    "changelog.1_2_0.sound.title",
+                    "changelog.1_2_0.sound.body",
                     icon: "headphones"
+                ),
+                ChangelogHighlight(
+                    .new,
+                    "changelog.1_2_0.picture.title",
+                    "changelog.1_2_0.picture.body",
+                    icon: "rectangle.expand.vertical"
                 ),
                 ChangelogHighlight(
                     .new,
@@ -46,309 +46,63 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.showAll.title",
-                    "changelog.1_2_0.showAll.body",
-                    icon: "square.grid.2x2"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.homeLibraries.title",
-                    "changelog.1_2_0.homeLibraries.body",
-                    icon: "rectangle.stack"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.favoriteTabs.title",
-                    "changelog.1_2_0.favoriteTabs.body",
-                    icon: "heart"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.seerrWatchlist.title",
-                    "changelog.1_2_0.seerrWatchlist.body",
-                    icon: "bookmark"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.youTubeTrailers.title",
-                    "changelog.1_2_0.youTubeTrailers.body",
-                    icon: "play.rectangle"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.smartFill.title",
-                    "changelog.1_2_0.smartFill.body",
-                    icon: "rectangle.expand.vertical"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.pictureFit.title",
-                    "changelog.1_2_0.pictureFit.body",
-                    icon: "arrow.left.and.right.square"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.musicAtmos.title",
-                    "changelog.1_2_0.musicAtmos.body",
-                    icon: "hifispeaker.2"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.subtitleFallback.title",
-                    "changelog.1_2_0.subtitleFallback.body",
-                    icon: "captions.bubble"
-                ),
-                ChangelogHighlight(
-                    .new,
                     "changelog.1_2_0.metadataEditor.title",
                     "changelog.1_2_0.metadataEditor.body",
                     icon: "pencil"
                 ),
                 ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.episodeAirDates.title",
-                    "changelog.1_2_0.episodeAirDates.body",
-                    icon: "calendar"
+                    "changelog.1_2_0.home.title",
+                    "changelog.1_2_0.home.body",
+                    icon: "house"
                 ),
                 ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.decomb.title",
-                    "changelog.1_2_0.decomb.body",
-                    icon: "line.3.horizontal"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.preloadVideo.title",
-                    "changelog.1_2_0.preloadVideo.body",
-                    icon: "arrow.down.circle"
+                    "changelog.1_2_0.detailPages.title",
+                    "changelog.1_2_0.detailPages.body",
+                    icon: "info.circle"
                 ),
                 ChangelogHighlight(
                     .improve,
-                    "changelog.1_2_0.upscaling.title",
-                    "changelog.1_2_0.upscaling.body",
-                    icon: "sparkles.tv"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.lossless.title",
-                    "changelog.1_2_0.lossless.body",
-                    icon: "hifispeaker.2"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.titleAudio.title",
-                    "changelog.1_2_0.titleAudio.body",
-                    icon: "moon"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.cardTilt.title",
-                    "changelog.1_2_0.cardTilt.body",
-                    icon: "rotate.3d"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.themeSongVolume.title",
-                    "changelog.1_2_0.themeSongVolume.body",
-                    icon: "music.note"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.subtitleOpacity.title",
-                    "changelog.1_2_0.subtitleOpacity.body",
-                    icon: "captions.bubble"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.detailMore.title",
-                    "changelog.1_2_0.detailMore.body",
-                    icon: "ellipsis.circle"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.playerChips.title",
-                    "changelog.1_2_0.playerChips.body",
+                    "changelog.1_2_0.playback.title",
+                    "changelog.1_2_0.playback.body",
                     icon: "capsule"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.embyMixedLibrary.title",
-                    "changelog.1_2_0.embyMixedLibrary.body",
-                    icon: "square.stack"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.firstClick.title",
-                    "changelog.1_2_0.firstClick.body",
-                    icon: "hand.tap"
-                ),
-                ChangelogHighlight(
                     .new,
-                    "changelog.1_2_0.recentSearches.title",
-                    "changelog.1_2_0.recentSearches.body",
-                    icon: "clock.arrow.circlepath"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.catalogDownloads.title",
-                    "changelog.1_2_0.catalogDownloads.body",
-                    icon: "arrow.down.circle"
-                ),
-                ChangelogHighlight(
-                    .new,
-                    "changelog.1_2_0.favoriteSplit.title",
-                    "changelog.1_2_0.favoriteSplit.body",
-                    icon: "heart"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.bannerPaging.title",
-                    "changelog.1_2_0.bannerPaging.body",
-                    icon: "rectangle.on.rectangle"
-                ),
-                ChangelogHighlight(
-                    .improve,
-                    "changelog.1_2_0.filterSearch.title",
-                    "changelog.1_2_0.filterSearch.body",
-                    icon: "line.3.horizontal.decrease"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.largePlaylists.title",
-                    "changelog.1_2_0.largePlaylists.body",
-                    icon: "list.number"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.narrowActions.title",
-                    "changelog.1_2_0.narrowActions.body",
-                    icon: "iphone"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.datedEpisodes.title",
-                    "changelog.1_2_0.datedEpisodes.body",
-                    icon: "forward.end"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.deviceType.title",
-                    "changelog.1_2_0.deviceType.body",
-                    icon: "ipad.and.iphone"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.styledSubtitles.title",
-                    "changelog.1_2_0.styledSubtitles.body",
-                    icon: "character.bubble"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.transcodeTracks.title",
-                    "changelog.1_2_0.transcodeTracks.body",
-                    icon: "waveform"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.traditionalChinese.title",
-                    "changelog.1_2_0.traditionalChinese.body",
+                    "changelog.1_2_0.subtitles.title",
+                    "changelog.1_2_0.subtitles.body",
                     icon: "captions.bubble"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.heroFirstPage.title",
-                    "changelog.1_2_0.heroFirstPage.body",
-                    icon: "photo"
+                    .new,
+                    "changelog.1_2_0.search.title",
+                    "changelog.1_2_0.search.body",
+                    icon: "magnifyingglass"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.subPathDownloads.title",
-                    "changelog.1_2_0.subPathDownloads.body",
-                    icon: "arrow.down.circle"
+                    .new,
+                    "changelog.1_2_0.requests.title",
+                    "changelog.1_2_0.requests.body",
+                    icon: "tray.and.arrow.down"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.transcodeGate.title",
-                    "changelog.1_2_0.transcodeGate.body",
-                    icon: "checkmark.shield"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.episodeLanding.title",
-                    "changelog.1_2_0.episodeLanding.body",
-                    icon: "list.number"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.resumeGate.title",
-                    "changelog.1_2_0.resumeGate.body",
-                    icon: "arrow.down.circle"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.signInError.title",
-                    "changelog.1_2_0.signInError.body",
-                    icon: "person.badge.key"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.liveReconnect.title",
-                    "changelog.1_2_0.liveReconnect.body",
+                    .improve,
+                    "changelog.1_2_0.largePlaylists.title",
+                    "changelog.1_2_0.largePlaylists.body",
                     icon: "antenna.radiowaves.left.and.right"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.watchLiveSheet.title",
-                    "changelog.1_2_0.watchLiveSheet.body",
-                    icon: "play.tv"
+                    .improve,
+                    "changelog.1_2_0.look.title",
+                    "changelog.1_2_0.look.body",
+                    icon: "paintbrush"
                 ),
                 ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.macWindowWidth.title",
-                    "changelog.1_2_0.macWindowWidth.body",
-                    icon: "macwindow"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.phoneGrid.title",
-                    "changelog.1_2_0.phoneGrid.body",
-                    icon: "square.grid.3x3"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.duoTabBar.title",
-                    "changelog.1_2_0.duoTabBar.body",
-                    icon: "iphone"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.ipadSidebar.title",
-                    "changelog.1_2_0.ipadSidebar.body",
-                    icon: "sidebar.left"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.collectionShows.title",
-                    "changelog.1_2_0.collectionShows.body",
-                    icon: "rectangle.stack"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.collectionGrid.title",
-                    "changelog.1_2_0.collectionGrid.body",
-                    icon: "square.grid.3x3"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.topShelfOverPage.title",
-                    "changelog.1_2_0.topShelfOverPage.body",
-                    icon: "tv"
-                ),
-                ChangelogHighlight(
-                    .fix,
-                    "changelog.1_2_0.catalogBadges.title",
-                    "changelog.1_2_0.catalogBadges.body",
-                    icon: "checkmark.seal"
+                    .improve,
+                    "changelog.1_2_0.devices.title",
+                    "changelog.1_2_0.devices.body",
+                    icon: "ipad.and.iphone"
                 ),
             ]
         ),
