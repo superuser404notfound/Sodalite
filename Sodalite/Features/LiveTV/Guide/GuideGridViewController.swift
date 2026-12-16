@@ -609,8 +609,12 @@ final class GuideGridViewController: UIViewController,
         return max(1, Int(ceil(minutes / Double(Self.placeholderMinutes))))
     }
 
-    func guideItemXWidth(section: Int, item: Int) -> (x: CGFloat, width: CGFloat) {
-        programXWidth(section: section, item: item)
+    func guideRowXWidths(section: Int) -> [(x: CGFloat, width: CGFloat)] {
+        guard section < rows.count else { return [] }
+        if rows[section].programs.isEmpty {
+            return (0..<placeholderCount).map { programXWidth(section: section, item: $0) }
+        }
+        return rows[section].spans
     }
 
     /// Content-space geometry of a cell. A channel with no EPG data gets one full-width placeholder.

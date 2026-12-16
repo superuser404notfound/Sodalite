@@ -5,9 +5,12 @@ import UIKit
 /// Per-program geometry, supplied by the view controller from `GuideViewModel`.
 protocol GuideGridLayoutDelegate: AnyObject {
     func guideRowCount() -> Int
-    func guideItemCount(section: Int) -> Int
-    /// Content-space x and width in the program area's own coordinates (x 0 is the axis start).
-    func guideItemXWidth(section: Int, item: Int) -> (x: CGFloat, width: CGFloat)
+    /// Content-space x and width of every cell of a row, in item order, in the program area's own
+    /// coordinates (x 0 is the axis start). One call per row, because `prepare` walks the whole
+    /// grid. Asked per item, it copied the row (channel, programs, spans) once per program, which
+    /// was about half of the 100+ ms a first Live TV visit spent in `prepare` on an A15
+    /// (Wohnzimmer, 2026-12-16).
+    func guideRowXWidths(section: Int) -> [(x: CGFloat, width: CGFloat)]
 }
 
 /// Program cells only. The channel column and the ruler are sibling views, so this layout owns no
@@ -41,8 +44,8 @@ final class GuideGridLayout: UICollectionViewLayout {
         contentHeight = CGFloat(sections) * rowHeight
         cellAttributes = (0..<sections).map { section in
             let y = CGFloat(section) * rowHeight
-            return (0..<delegate.guideItemCount(section: section)).map { item in
-                let (x, width) = delegate.guideItemXWidth(section: section, item: item)
+            return delegate.guideRowXWidths(section: section).enumerated().map { item, span in
+                let (x, width) = span
                 let attributes = UICollectionViewLayoutAttributes(
                     forCellWith: IndexPath(item: item, section: section))
                 attributes.frame = CGRect(x: x, y: y, width: max(width, 1), height: rowHeight)
