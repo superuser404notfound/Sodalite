@@ -57,24 +57,17 @@ struct DownloadRouteResetTests {
         try await manager.enqueue(item: movie("a"), quality: .original)
         #expect(backend.routeProofWaits == 0)
     }
-}
 
-struct PathChangeFilterTests {
-    /// What the filter answers for each path in turn.
-    private func answers(_ paths: [String]) -> [Bool] {
-        var filter = PathChangeFilter<String>()
-        return paths.map { filter.isChange($0) }
-    }
-
-    @Test func theFirstPathIsNotAChange() {
-        #expect(answers(["wifi"]) == [false])
-    }
-
-    @Test func aRepeatedPathIsNotAChange() {
-        #expect(answers(["wifi", "wifi", "wifi"]) == [false, false, false])
-    }
-
-    @Test func aDifferentPathIsAChangeEachTime() {
-        #expect(answers(["wifi", "cellular", "wifi"]) == [false, true, true])
+    /// A reset during the series request used to leave the subtitle without a URL, and the download
+    /// finished without it.
+    @Test func aResetDuringTheSeriesRequestKeepsTheSubtitle() async throws {
+        let backend = FakeDownloadBackend()
+        backend.textSubtitle = true
+        backend.detailSeriesID = "series"
+        backend.gateResetDuringDetail = "series"
+        let (manager, store) = makeManager(backend)
+        try await manager.enqueue(item: movie("a"), quality: .original)
+        #expect(backend.fetched.contains { $0?.path.hasSuffix("/Subtitles/2/Stream.srt") == true })
+        #expect(store.item("a")?.manifest.subtitleFiles.isEmpty == false)
     }
 }

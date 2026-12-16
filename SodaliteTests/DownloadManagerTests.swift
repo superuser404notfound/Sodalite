@@ -247,7 +247,7 @@ final class FakeDownloadBackend: DownloadBackend {
         if failingItemIDs.contains(itemID) { throw Refused() }
         let tc = transcodingUrl.map { #","TranscodingUrl":"\#($0)""# } ?? ""
         requestedSourceIDs.append(mediaSourceID)
-        let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}]}]}"#
+        let json = #"{"PlaySessionId":"ps-\#(itemID)","MediaSources":[{"Id":"\#(mediaSourceID ?? "src-\(itemID)")","Container":"mkv","Size":1000,"Bitrate":\#(sourceBitrate)\#(tc),"MediaStreams":[{"Index":0,"Type":"Video","Codec":"hevc"},{"Index":1,"Type":"Audio","Codec":"aac"}\#(textSubtitle ? #",{"Index":2,"Type":"Subtitle","Codec":"subrip","IsExternal":true}"# : "")]}]}"#
         let response = try JSONDecoder().decode(PlaybackInfoResponse.self, from: Data(json.utf8))
         return JellyfinPlaybackRoute.offer(from: response, itemID: itemID)
     }
@@ -259,16 +259,23 @@ final class FakeDownloadBackend: DownloadBackend {
             baseURL = nil
         }
         let userData = detailUserData.map { #","UserData":\#($0)"# } ?? ""
-        return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000\#(userData)}"#.utf8))
+        let series = itemID == detailSeriesID ? "" : detailSeriesID.map { #","SeriesId":"\#($0)""# } ?? ""
+        return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000\#(userData)\#(series)}"#.utf8))
     }
     func seasonEpisodes(seriesID: String, seasonID: String) async throws -> [MediaItem] {
         try seasonEpisodes.map {
             try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#($0)","Name":"e","Type":"Episode","SeriesId":"s","SeasonId":"se","RunTimeTicks":18000000000}"#.utf8))
         }
     }
-    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL? { nil }
+    /// Like Jellyfin's, nil while the address has not proved itself.
+    func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL? {
+        textSubtitle ? baseURL?.appendingPathComponent("Videos/\(itemID)/Subtitles/\(track.index)/Stream.srt") : nil
+    }
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL] { [:] }
-    func fetch(_ request: URLRequest) async throws -> Data { Data() }
+    func fetch(_ request: URLRequest) async throws -> Data {
+        fetched.append(request.url)
+        return Data()
+    }
     func availableCapacity() -> Int64? { available }
     func stopTranscode(_ session: PlaybackSessionHandle) async { killedSessions.append(session.rawValue) }
     var allowsCellular = false
@@ -282,12 +289,14 @@ final class FakeDownloadBackend: DownloadBackend {
     /// Sodalite#280: a path callback resets the route gate while this item's detail request is out,
     /// and the address comes back only through `awaitRouteProof`, unless it never proves again.
     var gateResetDuringDetail: String?
+    var textSubtitle = false
+    var detailSeriesID: String?
+    private(set) var fetched: [URL?] = []
     var provesAgain = true
     private(set) var routeProofWaits = 0
     private var parkedBaseURL: URL?
     func awaitRouteProof() async {
         routeProofWaits += 1
-        try? await Task.sleep(for: .milliseconds(10))
         guard provesAgain, let parked = parkedBaseURL else { return }
         baseURL = parked
         parkedBaseURL = nil

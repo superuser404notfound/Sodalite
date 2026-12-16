@@ -199,11 +199,15 @@ final class DownloadManager {
         guard let source = info.sources.first(where: { $0.id == first.id }) ?? info.sources.first else { throw DownloadEnqueueError.noSource }
 
         let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
+        var series: MediaItem?
+        var season: MediaItem?
+        if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
+        if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
         // A path callback during the awaits above resets the gate, and a LAN address has no
         // `baseURL` until it proves itself again. Waited for here, not read once: read once, Download
         // Season lost the episode whose detail request was out at that moment (Sodalite#280). No
         // await between this and the plan, so `transcodeURL` sees the same proof; without one it
-        // quietly planned the original file at full size.
+        // quietly planned the original file at full size. The detail requests all go before it.
         guard let baseURL = await Self.provenBaseURL(backend) else { throw DownloadEnqueueError.noServer }
         let plan = DownloadPlanner.plan(itemID: item.id, source: source, transcodeURL: backend.transcodeURL(for: source),
                                         quality: quality, runtime: detail.runtime,
@@ -214,11 +218,6 @@ final class DownloadManager {
                                            available: backend.availableCapacity().map { $0 - reserved }) {
             throw DownloadEnqueueError.noSpace
         }
-
-        var series: MediaItem?
-        var season: MediaItem?
-        if let seriesID = detail.seriesId { series = try? await backend.itemDetail(itemID: seriesID) }
-        if let seasonID = detail.seasonId { season = try? await backend.itemDetail(itemID: seasonID) }
 
         var manifest = DownloadManifest(itemID: item.id, seriesID: detail.seriesId, seasonID: detail.seasonId, quality: quality,
                                         route: plan.route, mediaSourceID: source.id,
@@ -341,13 +340,15 @@ final class DownloadManager {
     /// ask leaves the old values, so Retry still tries once.
     func refreshTranscode(itemID: String) async {
         guard let item = store.item(itemID), item.manifest.route == .transcode,
-              let backend = backend(for: item.manifest), let baseURL = backend.baseURL,
+              let backend = backend(for: item.manifest), backend.hasServer,
               let profile = store.activeProfile else { return }
         let manifest = item.manifest
         guard let info = try? await backend.offer(Self.request(
                   for: backend, itemID: itemID, quality: manifest.quality,
                   versionID: manifest.mediaSourceID, audioTrack: manifest.audioStreamIndex)),
-              let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first
+              let source = info.sources.first(where: { $0.id == manifest.mediaSourceID }) ?? info.sources.first,
+              // After the request, and in the same turn as `transcodeURL` (Sodalite#280).
+              let baseURL = await Self.provenBaseURL(backend)
         else { return }
         let plan = DownloadPlanner.plan(itemID: itemID, source: source, transcodeURL: backend.transcodeURL(for: source),
                                         quality: manifest.quality, runtime: manifest.runtime,
@@ -1141,7 +1142,10 @@ final class DownloadManager {
     private func fetchSidecars(plan: DownloadPlanner.Plan, item: DownloadedItem, profile: ProfileKey, backend: any DownloadBackend) async {
         var files: [Int: String] = [:]
         for stream in plan.sidecarStreams {
-            guard let url = backend.subtitleURL(itemID: item.id, versionID: item.manifest.mediaSourceID, track: stream),
+            // The subtitle URL and the header carry the token only while the address is proved, and
+            // a reset between two files would skip the rest without a word (Sodalite#280).
+            guard await Self.provenBaseURL(backend) != nil,
+                  let url = backend.subtitleURL(itemID: item.id, versionID: item.manifest.mediaSourceID, track: stream),
                   let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             let name = "sub-\(stream.index).\(url.pathExtension.isEmpty ? "srt" : url.pathExtension)"
             guard (try? data.write(to: item.directory.appendingPathComponent(name), options: .atomic)) != nil else { continue }
@@ -1153,7 +1157,8 @@ final class DownloadManager {
 
     private func fetchArtwork(for item: MediaItem, into directory: URL, backend: any DownloadBackend) async {
         for (kind, url) in backend.artworkURLs(for: item) {
-            guard let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
+            guard await Self.provenBaseURL(backend) != nil,
+                  let data = try? await backend.fetch(DownloadPlanner.authorizedRequest(url: url, authorization: backend.authorization)) else { continue }
             try? data.write(to: directory.appendingPathComponent(kind.fileName), options: .atomic)
         }
     }
