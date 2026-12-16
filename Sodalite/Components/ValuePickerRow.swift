@@ -46,7 +46,6 @@ struct ValuePickerRow<Value: Hashable>: View {
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.settingsValueScope) private var valueScope
-    @FocusState private var focused: Bool
     @State private var isListPresented = false
 
     /// iPhone compact stacks the picker control under the label (the one-line tvOS row overflows
@@ -54,7 +53,11 @@ struct ValuePickerRow<Value: Hashable>: View {
     private var isCompact: Bool { hSizeClass == .compact }
 
     #if os(tvOS)
-    @State private var focusAcquiredAt: Date?
+    /// Written by the surface when focus arrives, read by Select. A plain reference, so a focus move
+    /// does not invalidate the row.
+    @State private var focusClock = FocusClock()
+    #else
+    @FocusState private var focused: Bool
     #endif
 
     var body: some View {
@@ -62,12 +65,16 @@ struct ValuePickerRow<Value: Hashable>: View {
         // A Button, not `stableTap`: the system routes Select to the focused button's action, while
         // SwiftUI's long-press gesture only saw about one press in five on this row (measured on
         // Wohnzimmer, 2026-10-21: 11 of 11 presses reached the window, a handful the gesture).
-        Button(action: selectPressed) { surface }
+        //
+        // Focus is read from `\.isFocused` inside the label, not from a `@FocusState` here. A
+        // `@FocusState` re-ran this body on EVERY focus move anywhere on the page: 2295 bodies for
+        // 12 presses on Playback's 57 rows (Wohnzimmer, SwiftUI instrument, 2026-12-16), which is
+        // what stuttered on an Apple TV HD. The environment value only changes on the two rows
+        // focus actually leaves and enters.
+        Button(action: selectPressed) {
+            FocusReader(clock: focusClock) { surface(focused: $0) }
+        }
             .buttonStyle(ValuePickerRowButtonStyle())
-            .focused($focused)
-            .onChange(of: focused) { _, isFocused in
-                focusAcquiredAt = isFocused ? Date() : nil
-            }
             .onMoveCommand { direction in
                 switch direction {
                 case .left:  advance(by: -1)
@@ -75,30 +82,40 @@ struct ValuePickerRow<Value: Hashable>: View {
                 default: break
                 }
             }
-            .menuPresentation(isPresented: $isListPresented) {
-                CatalogPickerSheet(
-                    title: title,
-                    options: options.indices.map { .init(id: String($0), label: label(options[$0])) },
-                    selectedID: String(currentIndex),
-                    onSelect: { id in
-                        if let index = Int(id), options.indices.contains(index) {
-                            selection = options[index]
-                        }
-                        isListPresented = false
-                    },
-                    onCancel: { isListPresented = false }
-                )
-            }
+            // Only a row whose Select opens a list carries a cover. A two-value row never presents,
+            // and every cover is one more presentation modifier on a page of 57 rows.
+            .modifier(OptionListCover(
+                enabled: ValuePickerAdvance.selectOpensList(count: options.count),
+                isPresented: $isListPresented,
+                list: optionList
+            ))
         #else
         // iOS uses the tappable chevrons, both directions.
-        surface
+        surface(focused: focused)
             .focusableSurface(true)
             .focused($focused)
         #endif
     }
 
-    private var surface: some View {
-        layout
+    #if os(tvOS)
+    private var optionList: CatalogPickerSheet {
+        CatalogPickerSheet(
+            title: title,
+            options: options.indices.map { .init(id: String($0), label: label(options[$0])) },
+            selectedID: String(currentIndex),
+            onSelect: { id in
+                if let index = Int(id), options.indices.contains(index) {
+                    selection = options[index]
+                }
+                isListPresented = false
+            },
+            onCancel: { isListPresented = false }
+        )
+    }
+    #endif
+
+    private func surface(focused: Bool) -> some View {
+        layout(focused: focused)
             .padding(.horizontal, isCompact ? 16 : 28)
             .padding(.vertical, isCompact ? 16 : 22)
             .background(
@@ -114,7 +131,7 @@ struct ValuePickerRow<Value: Hashable>: View {
     /// Select flips a two-option row and opens the list of a longer one. Dropped while focus is
     /// younger than `StableTapModifier.stableFocusWindow`, the same drift guard every other row has.
     private func selectPressed() {
-        guard let acquired = focusAcquiredAt,
+        guard let acquired = focusClock.acquiredAt,
               Date().timeIntervalSince(acquired) >= StableTapModifier.stableFocusWindow
         else { return }
         if ValuePickerAdvance.selectOpensList(count: options.count) {
@@ -126,7 +143,7 @@ struct ValuePickerRow<Value: Hashable>: View {
     #endif
 
     @ViewBuilder
-    private var layout: some View {
+    private func layout(focused: Bool) -> some View {
         if isCompact {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 16) {
@@ -135,14 +152,14 @@ struct ValuePickerRow<Value: Hashable>: View {
                 }
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    pickerControl
+                    pickerControl(focused: focused)
                 }
             }
         } else {
             HStack(alignment: .center, spacing: 36) {
                 iconView
                 labelView.frame(maxWidth: .infinity, alignment: .leading)
-                pickerControl
+                pickerControl(focused: focused)
             }
         }
     }
@@ -172,7 +189,7 @@ struct ValuePickerRow<Value: Hashable>: View {
         }
     }
 
-    private var pickerControl: some View {
+    private func pickerControl(focused: Bool) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "chevron.left")
                 .font(.body)
@@ -221,6 +238,42 @@ struct ValuePickerRow<Value: Hashable>: View {
 }
 
 #if os(tvOS)
+/// When the row last gained focus. A reference type on purpose: writing it must not invalidate the
+/// row, it is only read when Select arrives.
+private final class FocusClock {
+    var acquiredAt: Date?
+}
+
+/// Hands the label its focus from the environment, the one value a focus move changes only on the
+/// rows it leaves and enters.
+private struct FocusReader<Content: View>: View {
+    let clock: FocusClock
+    @ViewBuilder let content: (Bool) -> Content
+    @Environment(\.isFocused) private var isFocused
+
+    var body: some View {
+        content(isFocused)
+            .onChange(of: isFocused, initial: true) { _, focused in
+                clock.acquiredAt = focused ? Date() : nil
+            }
+    }
+}
+
+/// The option list's cover, attached only to rows that can open it.
+private struct OptionListCover: ViewModifier {
+    let enabled: Bool
+    @Binding var isPresented: Bool
+    let list: CatalogPickerSheet
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.menuPresentation(isPresented: $isPresented) { list }
+        } else {
+            content
+        }
+    }
+}
+
 /// Draws the row as it is: the row carries its own fill, stroke and lift, and a custom style keeps
 /// tvOS from adding its own focus effect on top.
 private struct ValuePickerRowButtonStyle: ButtonStyle {
