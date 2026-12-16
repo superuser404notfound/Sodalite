@@ -200,6 +200,13 @@ extension PlayerViewModel {
             stopContinuousSeek()
             seekReadout = nil
         }
+        // A ring tap just before the jog leaves a skip waiting to commit; the jog takes it over from
+        // where it landed, the way a swipe takes over a scan.
+        if skipCommitTask != nil {
+            skipCommitTask?.cancel()
+            skipCommitTask = nil
+            seekReadout = nil
+        }
         beginScrubIfNeeded()
         controlsTimer?.cancel()
         scrubProgress = clampedScrubProgress(scrubProgress + Float(seconds / dur))

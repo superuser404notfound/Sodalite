@@ -50,4 +50,15 @@ struct JogScrubTests {
         vm.scrub(delta: 0)
         #expect(abs(vm.scrubProgress - 0.6) < 0.0001)
     }
+
+    @Test func aJogTakesOverAPendingSkip() throws {
+        let vm = try makeVM()
+        vm.progress = 0.5
+        vm.seekJump(seconds: 72)
+        #expect(vm.skipCommitTask != nil)
+        vm.jogScrub(seconds: 72)
+        #expect(vm.skipCommitTask == nil, "the skip would seek mid-jog")
+        #expect(vm.isScrubbing)
+        #expect(abs(vm.scrubProgress - 0.52) < 0.0001)
+    }
 }

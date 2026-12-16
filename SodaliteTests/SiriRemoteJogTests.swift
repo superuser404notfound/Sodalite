@@ -118,7 +118,7 @@ struct SiriRemoteJogTests {
         // Sensor jitter of a fraction of a degree on a still thumb.
         var moved = false
         for i in 1...30 {
-            let (x, y) = point(90 + (i.isMultiple(of: 2) ? 0.2 : -0.2))
+            let (x, y) = point(90 + (i.isMultiple(of: 2) ? 3 : -3))
             if case .moved = jog.ingest(x: x, y: y, at: t + Double(i) * 0.016, durationSeconds: 7200) {
                 moved = true
             }
@@ -148,6 +148,61 @@ struct SiriRemoteJogTests {
         let fastSeconds = sweep(&fast, from: 90, to: -270, steps: 20, over: 0.33, startingAt: tf)
         #expect(slowSeconds > 50 && slowSeconds < 70)
         #expect(fastSeconds > 400)
+    }
+
+    /// Review finding: the reference angle used to grow by every delta, and the wrap fixes only one
+    /// turn, so from the second circle on each crossing of the left edge jumped a whole turn the
+    /// other way.
+    @Test(arguments: [1.0, -1.0])
+    func threeTurnsKeepOneDirection(sign: Double) {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        var total = 0.0
+        // Three slow turns, 60 readings each (6 degrees apart) at 15 Hz: 0.25 turns a second.
+        for i in 1...180 {
+            let (x, y) = point(90 - sign * 6 * Double(i))
+            if case .moved(let s) = jog.ingest(x: x, y: y, at: t + Double(i) / 15, durationSeconds: 7200) {
+                #expect(s * sign > 0, "reading \(i) moved \(s) s the wrong way")
+                total += s
+            }
+        }
+        #expect(abs(total - sign * 180) < 5)
+    }
+
+    @Test func aSmallTurnDoesNotOpenAScrub() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        let (x, y) = point(85)
+        #expect(jog.ingest(x: x, y: y, at: t + 0.1, durationSeconds: 7200) == nil)
+    }
+
+    @Test func passingTheStartAngleKeepsTheWholeTurn() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        let (x, y) = point(72)
+        // 18 degrees clockwise, slow: 18/360 of the fine 60 s turn.
+        guard case .moved(let s) = jog.ingest(x: x, y: y, at: t + 1, durationSeconds: 7200) else {
+            Issue.record("no move past the start angle")
+            return
+        }
+        #expect(abs(s - 3) < 0.01)
+    }
+
+    @Test func resetForgetsAnUnfinishedRest() {
+        var jog = SiriRemoteJog()
+        let (x, y) = point(0)
+        _ = jog.ingest(x: x, y: y, at: 0, durationSeconds: 7200)
+        #expect(jog.reset() == nil)
+        // A quick ring click long after must not count the old rest towards the dwell.
+        #expect(jog.ingest(x: x, y: y, at: 5, durationSeconds: 7200) == nil)
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func resetEndsAnEngagedJog() {
+        var jog = SiriRemoteJog()
+        arm(&jog)
+        #expect(jog.reset() == .ended)
+        #expect(!jog.isEngaged)
     }
 }
 #endif

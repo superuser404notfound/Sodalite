@@ -19,8 +19,7 @@ final class SiriRemoteJogTracker {
     ]
 
     /// Whether a jog may act right now and over what span it maps (the item, or a live window).
-    /// nil means not now: the reading still runs through the model so a jog in progress ends cleanly,
-    /// but nothing reaches the host.
+    /// nil means not now: the model is reset, so a jog in progress ends and nothing reaches the host.
     var allowed: () -> Double? = { nil }
     var onEvent: (SiriRemoteJog.Event) -> Void = { _ in }
 
@@ -45,6 +44,9 @@ final class SiriRemoteJogTracker {
     }
 
     func stop() {
+        // A player leaving mid-jog (PiP, a cover on top) still ends the jog, so its scrub gets the
+        // usual 5 s discard instead of staying open.
+        if jog.reset() == .ended { finish() }
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
         observers.removeAll()
         for (id, controller) in attached {
@@ -53,7 +55,6 @@ final class SiriRemoteJogTracker {
         }
         attached.removeAll()
         absoluteBeforeAttach.removeAll()
-        jog = SiriRemoteJog()
     }
 
     private func refreshControllers() {
@@ -84,9 +85,7 @@ final class SiriRemoteJogTracker {
         let span = allowed()
         // A reading while the jog may not act still ends one in progress, and never starts one.
         guard let span else {
-            if jog.isEngaged, jog.ingest(x: 0, y: 0, at: ProcessInfo.processInfo.systemUptime, durationSeconds: 0) == .ended {
-                finish()
-            }
+            if jog.reset() == .ended { finish() }
             return
         }
         guard let event = jog.ingest(x: x, y: y, at: ProcessInfo.processInfo.systemUptime, durationSeconds: span) else {

@@ -95,6 +95,9 @@ final class PlayerHostController: AVPlayerViewController {
     /// The pan that was running when the jog engaged belongs to the jog until the thumb lifts:
     /// circling is also a swipe to UIKit, and its vertical half fired up/down navigation.
     private var panConsumedByJog = false
+    /// When the last jog ended. A click on the ring right after circling is the thumb confirming
+    /// where it stopped, not a skip (see `ringClickConfirmsJog`).
+    private var lastJogEnd: Date?
     #endif
 
     /// Weak ref to our overlay's hosting view so suppressAVKitChrome's class-name heuristic skips it (it sits among AVKit's chrome views).
@@ -1097,13 +1100,9 @@ final class PlayerHostController: AVPlayerViewController {
         suppressAVKitChrome()
         #if os(tvOS)
         remoteSurface.start()
-        // A multiview tile is not driven by its own remote input, and two hosts on one pad would
-        // each take the other's handler.
-        if mode != .multiviewTile {
-            remoteJog.allowed = { [weak self] in self?.jogSpan() }
-            remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
-            remoteJog.start()
-        }
+        remoteJog.allowed = { [weak self] in self?.jogSpan() }
+        remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
+        remoteJog.start()
         #endif
     }
 
@@ -1729,6 +1728,9 @@ final class PlayerHostController: AVPlayerViewController {
         if statsOverlayCapturesPresses { return }
         if viewModel.isDropdownOpen { stepHighlightedSubtitleOffset(by: -1); return }
         if viewModel.isScanLatched { viewModel.stepLatchedScan(direction: -1); return }
+        #if os(tvOS)
+        if ringClickConfirmsJog() { viewModel.commitScrub(); return }
+        #endif
         if viewModel.showControls && viewModel.controlsFocus != .progressBar {
             stepTransportFocus(direction: -1)
             viewModel.scheduleControlsHide()
@@ -1744,6 +1746,9 @@ final class PlayerHostController: AVPlayerViewController {
         if statsOverlayCapturesPresses { return }
         if viewModel.isDropdownOpen { stepHighlightedSubtitleOffset(by: 1); return }
         if viewModel.isScanLatched { viewModel.stepLatchedScan(direction: 1); return }
+        #if os(tvOS)
+        if ringClickConfirmsJog() { viewModel.commitScrub(); return }
+        #endif
         if viewModel.showControls && viewModel.controlsFocus != .progressBar {
             stepTransportFocus(direction: 1)
             viewModel.scheduleControlsHide()
@@ -2070,7 +2075,9 @@ final class PlayerHostController: AVPlayerViewController {
               !viewModel.showControls || viewModel.controlsFocus == .progressBar,
               !viewModel.isSubtitleDeletePromptVisible, !viewModel.subtitleSearchVisible,
               viewModel.errorMessage == nil, !statsOverlayCapturesPresses, !viewModel.isDropdownOpen,
-              !viewModel.showNextEpisodeOverlay
+              !viewModel.showNextEpisodeOverlay,
+              // Holding a ring direction to scan also rests the thumb on the ring.
+              viewModel.continuousSeekTask == nil, !viewModel.isScanLatched
         else { return nil }
         let span = viewModel.scrubReferenceDuration
         return span > 0 ? span : nil
@@ -2083,18 +2090,32 @@ final class PlayerHostController: AVPlayerViewController {
         case .moved(let seconds):
             viewModel.jogScrub(seconds: seconds)
         case .ended:
+            lastJogEnd = Date()
             // Same as a swipe that lifted: the scrub waits for the confirming click, or lapses.
             viewModel.scrubPanEnded()
         }
+    }
+
+    /// With the ring chosen, a left or right click while a jog scrub is open, or just after one, is
+    /// the thumb pressing where it stopped circling. As a skip it moved the target by the interval and
+    /// the viewer landed ten seconds off.
+    private func ringClickConfirmsJog() -> Bool {
+        guard viewModel.preferences.touchpadScrubGesture == .ring, viewModel.isScrubbing else { return false }
+        if remoteJog.isEngaged { return true }
+        guard let lastJogEnd else { return false }
+        return Date().timeIntervalSince(lastJogEnd) < 0.5
     }
     #endif
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
         #if os(tvOS)
+        // Decided afresh for every touch, so a jog that ended without a pan (rest, then lift) or a
+        // pan that ended before the jog cannot leave the flag on for the next swipe.
+        if gesture.state == .began { panConsumedByJog = false }
         if remoteJog.isEngaged { panConsumedByJog = true }
         if panConsumedByJog {
             if gesture.state == .ended || gesture.state == .cancelled {
-                panConsumedByJog = remoteJog.isEngaged
+                panConsumedByJog = false
                 panAxis = .undetermined
                 verticalStepFired = false
                 horizontalStepFired = false

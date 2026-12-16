@@ -28,9 +28,13 @@ struct SiriRemoteJog {
     /// remote's left and right presses) touches it for far less. Same value as the resting-touch reveal
     /// (Sodalite#167), so one rest raises the transport and arms the jog together.
     static let armDwell: TimeInterval = 0.35
-    /// Angle (radians) the thumb has to move before it counts, so a still thumb's sensor jitter does
-    /// not open a scrub. Movement below it is not lost: the reference angle stays put until it is
-    /// cleared, so a very slow turn still adds up.
+    /// Angle (radians, about 10 degrees) the thumb has to turn after arming before anything moves. A
+    /// thumb resting on the ring drifts by a few degrees, and a scrub opened by that drift took the
+    /// next click: it committed the scrub instead of resuming playback. Nothing is lost, the first
+    /// move carries the whole turn.
+    static let startAngle: Double = 0.17
+    /// Once moving, the angle a reading has to cover before it counts, against sensor jitter. Below it
+    /// the reference angle stays put, so a very slow turn still adds up.
     static let deadband: Double = 0.03
 
     /// A slow turn covers this much time per full circle, for finding a line of dialogue.
@@ -42,6 +46,7 @@ struct SiriRemoteJog {
     static let fastTurnsPerSecond: Double = 2.0
 
     private(set) var isEngaged = false
+    private var hasMoved = false
     private var ringSince: TimeInterval?
     private var lastAngle: Double = 0
     private var lastTime: TimeInterval = 0
@@ -75,6 +80,7 @@ struct SiriRemoteJog {
             }
             guard time - since >= Self.armDwell else { return nil }
             isEngaged = true
+            hasMoved = false
             lastAngle = Double(atan2f(y, x))
             lastTime = time
             speed = 0
@@ -82,20 +88,27 @@ struct SiriRemoteJog {
         }
         guard radius >= Self.releaseRadius else { return end() }
 
-        var delta = Double(atan2f(y, x)) - lastAngle
-        // atan2 jumps by a full turn where the circle crosses the left edge.
-        if delta > .pi { delta -= 2 * .pi } else if delta < -.pi { delta += 2 * .pi }
-        guard abs(delta) >= Self.deadband else { return nil }
+        let angle = Double(atan2f(y, x))
+        // atan2 jumps by a full turn where the circle crosses the left edge. The reference is always a
+        // raw atan2 value, so one correction is enough however many turns came before.
+        let delta = remainder(angle - lastAngle, 2 * .pi)
+        guard abs(delta) >= (hasMoved ? Self.deadband : Self.startAngle) else { return nil }
 
         // Only guards a zero interval; the pad reports at roughly 60 Hz.
         let elapsed = max(time - lastTime, 1.0 / 240)
-        lastAngle += delta
+        hasMoved = true
+        lastAngle = angle
         lastTime = time
         // atan2 grows anticlockwise, and clockwise is forward.
         let turns = -delta / (2 * .pi)
         speed = speed == 0 ? abs(turns) / elapsed : speed * 0.6 + abs(turns) / elapsed * 0.4
         return .moved(seconds: turns * Self.secondsPerTurn(turnsPerSecond: speed, durationSeconds: durationSeconds))
     }
+
+    /// Forget the touch: an unfinished rest and an engaged jog. Returns `.ended` if a jog was running.
+    /// For readings the host may not act on, so a rest from before (a click that opened a menu, say)
+    /// cannot count towards the dwell of a later quick click.
+    mutating func reset() -> Event? { end() }
 
     private mutating func end() -> Event? {
         ringSince = nil
