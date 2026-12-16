@@ -25,8 +25,22 @@ struct BackgroundMotionPolicyTests {
             reduceMotion: reduceMotion,
             lowPower: lowPower,
             playerActive: playerActive,
-            covered: covered
+            covered: covered,
+            lowEndDevice: false
         ) == expected)
+    }
+
+    @Test("an Apple TV HD or a first Apple TV 4K keeps the background still")
+    func lowEndDevice() {
+        #expect(!BackgroundMotionPolicy.allowsMotion(
+            sceneActive: true, reduceMotion: false, lowPower: false,
+            playerActive: false, covered: false, lowEndDevice: true
+        ))
+        #expect(BackgroundMotionPolicy.isLowEnd(model: "AppleTV5,3"))
+        #expect(BackgroundMotionPolicy.isLowEnd(model: "AppleTV6,2"))
+        #expect(!BackgroundMotionPolicy.isLowEnd(model: "AppleTV11,1"))
+        #expect(!BackgroundMotionPolicy.isLowEnd(model: "AppleTV14,1"))
+        #expect(!BackgroundMotionPolicy.isLowEnd(model: "arm64"))
     }
 
     @Test("cover tracking is idempotent")

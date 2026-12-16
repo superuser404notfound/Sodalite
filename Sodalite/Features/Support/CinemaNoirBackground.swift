@@ -85,7 +85,7 @@ struct CinemaNoirBackground: View {
     let isAnimating: Bool
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isAnimating)) { timeline in
+        TimelineView(.animation(minimumInterval: BackgroundMotionPolicy.frameInterval, paused: !isAnimating)) { timeline in
             let time = isAnimating
                 ? timeline.date.timeIntervalSinceReferenceDate
                 : 0

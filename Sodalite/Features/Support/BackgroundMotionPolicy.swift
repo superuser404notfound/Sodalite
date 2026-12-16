@@ -7,13 +7,39 @@ enum BackgroundMotionPolicy {
         reduceMotion: Bool,
         lowPower: Bool,
         playerActive: Bool,
-        covered: Bool
+        covered: Bool,
+        lowEndDevice: Bool = isLowEndDevice
     ) -> Bool {
         sceneActive
             && !reduceMotion
             && !lowPower
             && !playerActive
             && !covered
+            && !lowEndDevice
+    }
+
+    /// How often a moving background redraws. Both glows are soft and travel a few points a
+    /// frame at this rate; at 30 every frame under the shell's glass was a fresh blur, which hitched
+    /// a quarter of an idle Home's frames on an A15 (Wohnzimmer, 2026-12-16).
+    static let frameInterval: TimeInterval = 1.0 / 15
+
+    /// The Apple TV HD (A8) and the first Apple TV 4K (A10X) keep the background still. Every
+    /// frame of motion re-blurs each material above it, and on those GPUs that alone was enough
+    /// to make tab switches and settings scroll stutter (Discord report, tvOS 26.6.1).
+    static let isLowEndDevice: Bool = isLowEnd(model: hardwareModel)
+
+    static func isLowEnd(model: String) -> Bool {
+        lowEndModels.contains(model)
+    }
+
+    private static let lowEndModels: Set<String> = ["AppleTV5,3", "AppleTV6,2"]
+
+    private static var hardwareModel: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
     }
 }
 
