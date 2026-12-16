@@ -1,0 +1,153 @@
+import Testing
+import Foundation
+@testable import Sodalite
+
+#if os(tvOS)
+/// Sodalite#281: circling the clickpad ring scrubs. The model sees only absolute pad readings
+/// (-1...1, y up) with a timestamp, so every rule is testable without the remote.
+struct SiriRemoteJogTests {
+
+    private let hour = 3600.0
+
+    /// A point on a circle of `radius`, at `degrees` measured anticlockwise from the right edge.
+    private func point(_ degrees: Double, radius: Double = 0.95) -> (Float, Float) {
+        let r = degrees * .pi / 180
+        return (Float(cos(r) * radius), Float(sin(r) * radius))
+    }
+
+    /// Rests on the ring at `degrees` until the jog arms. Returns the time it armed at.
+    @discardableResult
+    private func arm(_ jog: inout SiriRemoteJog, at degrees: Double = 90, from t0: Double = 0) -> Double {
+        let (x, y) = point(degrees)
+        _ = jog.ingest(x: x, y: y, at: t0, durationSeconds: 2 * hour)
+        let armed = t0 + SiriRemoteJog.armDwell
+        #expect(jog.ingest(x: x, y: y, at: armed, durationSeconds: 2 * hour) == .began)
+        return armed
+    }
+
+    /// Feeds a sweep from `start` to `end` degrees in `steps` samples over `seconds`, summing the
+    /// scrub seconds it produced.
+    private func sweep(_ jog: inout SiriRemoteJog, from start: Double, to end: Double,
+                       steps: Int = 20, over seconds: Double = 1, startingAt t0: Double,
+                       duration: Double = 7200) -> Double {
+        var total = 0.0
+        for i in 1...steps {
+            let deg = start + (end - start) * Double(i) / Double(steps)
+            let (x, y) = point(deg)
+            if case .moved(let s) = jog.ingest(x: x, y: y, at: t0 + seconds * Double(i) / Double(steps),
+                                               durationSeconds: duration) {
+                total += s
+            }
+        }
+        return total
+    }
+
+    @Test func clickShorterThanDwellNeverArms() {
+        var jog = SiriRemoteJog()
+        let (x, y) = point(0)
+        #expect(jog.ingest(x: x, y: y, at: 0, durationSeconds: 7200) == nil)
+        #expect(jog.ingest(x: x, y: y, at: 0.1, durationSeconds: 7200) == nil)
+        #expect(jog.ingest(x: 0, y: 0, at: 0.15, durationSeconds: 7200) == nil)
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func restOnRingArmsAfterDwell() {
+        var jog = SiriRemoteJog()
+        arm(&jog)
+        #expect(jog.isEngaged)
+    }
+
+    @Test func centreTouchNeverArms() {
+        var jog = SiriRemoteJog()
+        for i in 0...20 {
+            #expect(jog.ingest(x: 0.3, y: 0.2, at: Double(i) * 0.1, durationSeconds: 7200) == nil)
+        }
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func clockwiseIsForward() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        // A quarter turn clockwise from the top to the right edge.
+        #expect(sweep(&jog, from: 90, to: 0, startingAt: t) > 0)
+    }
+
+    @Test func anticlockwiseIsBackward() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        #expect(sweep(&jog, from: 90, to: 180, startingAt: t) < 0)
+    }
+
+    @Test func unwrapsAcrossPi() {
+        var jog = SiriRemoteJog()
+        // The left edge is where atan2 flips from +pi to -pi. A slow quarter turn across it must read
+        // as a quarter turn, not as three quarters the other way.
+        let t = arm(&jog, at: 135)
+        let seconds = sweep(&jog, from: 135, to: 225, steps: 40, over: 2, startingAt: t)
+        // Anticlockwise, slow: a quarter of the fine 60 s turn.
+        #expect(seconds < 0)
+        #expect(abs(seconds + 15) < 1)
+    }
+
+    @Test func hysteresisKeepsJogAlive() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        let (x, y) = point(80, radius: 0.7)
+        _ = jog.ingest(x: x, y: y, at: t + 0.05, durationSeconds: 7200)
+        #expect(jog.isEngaged)
+    }
+
+    @Test func dropsBelowReleaseEnds() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        let (x, y) = point(80, radius: 0.4)
+        #expect(jog.ingest(x: x, y: y, at: t + 0.05, durationSeconds: 7200) == .ended)
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func liftEnds() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog)
+        #expect(jog.ingest(x: 0, y: 0, at: t + 0.05, durationSeconds: 7200) == .ended)
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func restingThumbProducesNoScrub() {
+        var jog = SiriRemoteJog()
+        let t = arm(&jog, at: 90)
+        // Sensor jitter of a fraction of a degree on a still thumb.
+        var moved = false
+        for i in 1...30 {
+            let (x, y) = point(90 + (i.isMultiple(of: 2) ? 0.2 : -0.2))
+            if case .moved = jog.ingest(x: x, y: y, at: t + Double(i) * 0.016, durationSeconds: 7200) {
+                moved = true
+            }
+        }
+        #expect(!moved)
+    }
+
+    @Test func slowTurnIsFine() {
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 0.2, durationSeconds: 7200) == 60)
+    }
+
+    @Test func fastTurnIsCoarse() {
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 3, durationSeconds: 7200) == 720)
+    }
+
+    @Test func shortItemNeverBelowFine() {
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 3, durationSeconds: 300) == 60)
+    }
+
+    @Test func fasterTurnCoversMoreTimePerTurn() {
+        var slow = SiriRemoteJog()
+        let ts = arm(&slow, at: 90)
+        let slowSeconds = sweep(&slow, from: 90, to: -270, steps: 120, over: 4, startingAt: ts)
+        var fast = SiriRemoteJog()
+        let tf = arm(&fast, at: 90)
+        // Three turns a second at the pad's roughly 60 Hz: about 20 readings per turn.
+        let fastSeconds = sweep(&fast, from: 90, to: -270, steps: 20, over: 0.33, startingAt: tf)
+        #expect(slowSeconds > 50 && slowSeconds < 70)
+        #expect(fastSeconds > 400)
+    }
+}
+#endif

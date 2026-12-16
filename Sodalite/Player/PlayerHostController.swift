@@ -90,6 +90,11 @@ final class PlayerHostController: AVPlayerViewController {
     /// every click as a plain `.select` regardless of thumb position, so the edge click that the button
     /// remote spells as a left/right press has no other source.
     private let remoteSurface = SiriRemoteSurfaceTracker()
+    /// Sodalite#281: circling the clickpad ring scrubs, when Settings chose the ring over the swipe.
+    private let remoteJog = SiriRemoteJogTracker()
+    /// The pan that was running when the jog engaged belongs to the jog until the thumb lifts:
+    /// circling is also a swipe to UIKit, and its vertical half fired up/down navigation.
+    private var panConsumedByJog = false
     #endif
 
     /// Weak ref to our overlay's hosting view so suppressAVKitChrome's class-name heuristic skips it (it sits among AVKit's chrome views).
@@ -1092,6 +1097,13 @@ final class PlayerHostController: AVPlayerViewController {
         suppressAVKitChrome()
         #if os(tvOS)
         remoteSurface.start()
+        // A multiview tile is not driven by its own remote input, and two hosts on one pad would
+        // each take the other's handler.
+        if mode != .multiviewTile {
+            remoteJog.allowed = { [weak self] in self?.jogSpan() }
+            remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
+            remoteJog.start()
+        }
         #endif
     }
 
@@ -1105,6 +1117,8 @@ final class PlayerHostController: AVPlayerViewController {
         PlayerModalPresence.notifyDidChange()
         #if os(tvOS)
         remoteSurface.stop()
+        remoteJog.stop()
+        panConsumedByJog = false
         #endif
     }
 
@@ -2045,7 +2059,51 @@ final class PlayerHostController: AVPlayerViewController {
     /// Touchpad travel (pt) per dropdown item (cumulative-translation nav). Kept well above verticalFireThreshold (150) because indirect touches over-report translation, so a flick at 120pt jumped 3-4 rows.
     private static let dropdownStepSize: CGFloat = 300
 
+    #if os(tvOS)
+    /// The span a ring jog maps across, or nil while it may not act. It scrubs where the swipe
+    /// would (transport hidden or the progress bar focused, nothing else owning the remote), and only
+    /// paused or over a scrub already open, so a thumb resting on the ring while watching never moves
+    /// the playhead.
+    private func jogSpan() -> Double? {
+        guard viewModel.preferences.touchpadScrubGesture == .ring,
+              !viewModel.isPlaying || viewModel.isScrubbing,
+              !viewModel.showControls || viewModel.controlsFocus == .progressBar,
+              !viewModel.isSubtitleDeletePromptVisible, !viewModel.subtitleSearchVisible,
+              viewModel.errorMessage == nil, !statsOverlayCapturesPresses, !viewModel.isDropdownOpen,
+              !viewModel.showNextEpisodeOverlay
+        else { return nil }
+        let span = viewModel.scrubReferenceDuration
+        return span > 0 ? span : nil
+    }
+
+    private func handleJog(_ event: SiriRemoteJog.Event) {
+        switch event {
+        case .began:
+            panConsumedByJog = true
+        case .moved(let seconds):
+            viewModel.jogScrub(seconds: seconds)
+        case .ended:
+            // Same as a swipe that lifted: the scrub waits for the confirming click, or lapses.
+            viewModel.scrubPanEnded()
+        }
+    }
+    #endif
+
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+        #if os(tvOS)
+        if remoteJog.isEngaged { panConsumedByJog = true }
+        if panConsumedByJog {
+            if gesture.state == .ended || gesture.state == .cancelled {
+                panConsumedByJog = remoteJog.isEngaged
+                panAxis = .undetermined
+                verticalStepFired = false
+                horizontalStepFired = false
+                scrubCommitted = false
+                lastDropdownStep = 0
+            }
+            return
+        }
+        #endif
         // Error screen and subtitle delete prompt: one horizontal swipe = one step between their buttons, like
         // a click. Without this the error screen's swipe fell through to the scrub branch below and the
         // prompt swallowed it, so only clicks moved the highlight.
@@ -2168,7 +2226,9 @@ final class PlayerHostController: AVPlayerViewController {
         // Sodalite#114: with touchpad scrubbing off the horizontal swipe is inert. Deliberately a
         // second gate rather than folding it into horizontalScrubs, which would drop the swipe into
         // the button-nav branch below and turn the gesture the user switched off into a skip.
-        let panScrubs = horizontalScrubs && viewModel.preferences.touchpadScrubbing
+        // Sodalite#281: with the ring chosen the swipe is inert in the same way, the two never share
+        // one thumb.
+        let panScrubs = horizontalScrubs && viewModel.preferences.touchpadScrubGesture == .swipe
 
         switch gesture.state {
         case .began:
