@@ -98,6 +98,8 @@ final class PlayerHostController: AVPlayerViewController {
     /// When the last jog ended. A click on the ring right after circling is the thumb confirming
     /// where it stopped, not a skip (see `ringClickConfirmsJog`).
     private var lastJogEnd: Date?
+    /// What was focused when the thumb last landed, for `jogSpan`.
+    private var jogTouchFocus: PlayerViewModel.ControlsFocus?
     #endif
 
     /// Weak ref to our overlay's hosting view so suppressAVKitChrome's class-name heuristic skips it (it sits among AVKit's chrome views).
@@ -1102,6 +1104,11 @@ final class PlayerHostController: AVPlayerViewController {
         remoteSurface.start()
         remoteJog.allowed = { [weak self] in self?.jogSpan() }
         remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
+        remoteJog.onTouchBegan = { [weak self] in
+            guard let self else { return }
+            // Hidden controls come back on the progress bar.
+            jogTouchFocus = viewModel.showControls ? viewModel.controlsFocus : .progressBar
+        }
         remoteJog.start()
         #endif
     }
@@ -2065,14 +2072,15 @@ final class PlayerHostController: AVPlayerViewController {
     private static let dropdownStepSize: CGFloat = 300
 
     #if os(tvOS)
-    /// The span a ring jog maps across, or nil while it may not act. It scrubs where the swipe
-    /// would (transport hidden or the progress bar focused, nothing else owning the remote), and only
-    /// paused or over a scrub already open, so a thumb resting on the ring while watching never moves
-    /// the playhead.
+    /// The span a ring jog maps across, or nil while it may not act. It scrubs where and when the
+    /// swipe would: playing or paused, transport hidden or the progress bar focused, nothing else
+    /// owning the remote. A thumb resting on the ring while watching cannot move the playhead, because
+    /// arming needs a rest or a sweep along the ring and nothing moves before a 10 degree turn.
     private func jogSpan() -> Double? {
         guard viewModel.preferences.touchpadScrubGesture == .ring,
-              !viewModel.isPlaying || viewModel.isScrubbing,
-              !viewModel.showControls || viewModel.controlsFocus == .progressBar,
+              // Focus as the thumb landed: circling also drives the focus pan, which stepped up to the
+              // button row before the jog engaged and refused every circle after it on the device.
+              !viewModel.showControls || (jogTouchFocus ?? viewModel.controlsFocus) == .progressBar,
               !viewModel.isSubtitleDeletePromptVisible, !viewModel.subtitleSearchVisible,
               viewModel.errorMessage == nil, !statsOverlayCapturesPresses, !viewModel.isDropdownOpen,
               !viewModel.showNextEpisodeOverlay,
@@ -2087,6 +2095,9 @@ final class PlayerHostController: AVPlayerViewController {
         switch event {
         case .began:
             panConsumedByJog = true
+            if viewModel.showControls, viewModel.controlsFocus != .progressBar {
+                viewModel.controlsFocus = .progressBar
+            }
         case .moved(let seconds):
             viewModel.jogScrub(seconds: seconds)
         case .ended:

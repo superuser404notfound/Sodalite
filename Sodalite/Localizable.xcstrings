@@ -79533,157 +79533,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačítka v liště přehrávače ukazují jen ikonu, dokud na ně nepřejdete. Pak uvedou téma a hodnotu, například „Titulky: Angličtina“ nebo „Rychlost: 1,5×“. Když server kvůli nižší kvalitě streamování převádí video, nabídka zvuku znovu ukazuje všechny jazyky a zobrazí se i obrazové titulky jako PGS a DVD. Předem načíst video pro každý server. Nastavení → Servery má pro každý server přepínač. Na Apple TV můžete pozastavené video posouvat kroužením po vnějším kruhu Siri Remote (Nastavení → Přehrávání → Posun dotykem)."
+            "value" : "Tlačítka v liště přehrávače ukazují jen ikonu, dokud na ně nepřejdete. Pak uvedou téma a hodnotu, například „Titulky: Angličtina“ nebo „Rychlost: 1,5×“. Když server kvůli nižší kvalitě streamování převádí video, nabídka zvuku znovu ukazuje všechny jazyky a zobrazí se i obrazové titulky jako PGS a DVD. Předem načíst video pro každý server. Nastavení → Servery má pro každý server přepínač. Na Apple TV můžete video posouvat kroužením po vnějším kruhu Siri Remote (Nastavení → Přehrávání → Posun dotykem)."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knapperne i afspillerens bjælke viser kun deres ikon, indtil du går til en. Så nævner den emne og værdi, fx \"Undertekster: Engelsk\" eller \"Hastighed: 1,5×\". Når din server konverterer videoen til en lavere streamingkvalitet, viser lydmenuen igen alle sprog, og billedbaserede undertekster som PGS og DVD vises. Forudindlæs video pr. server. Indstillinger → Servere har en kontakt pr. server. På Apple TV kan du spole i en video på pause ved at køre i cirkler på Siri Remotes ydre ring (Indstillinger → Afspilning → Spol med berøring)."
+            "value" : "Knapperne i afspillerens bjælke viser kun deres ikon, indtil du går til en. Så nævner den emne og værdi, fx \"Undertekster: Engelsk\" eller \"Hastighed: 1,5×\". Når din server konverterer videoen til en lavere streamingkvalitet, viser lydmenuen igen alle sprog, og billedbaserede undertekster som PGS og DVD vises. Forudindlæs video pr. server. Indstillinger → Servere har en kontakt pr. server. På Apple TV kan du spole i en video ved at køre i cirkler på Siri Remotes ydre ring (Indstillinger → Afspilning → Spol med berøring)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Tasten in der Player-Leiste zeigen nur ihr Symbol, bis du auf eine gehst. Dann nennt sie Thema und Wert, etwa „Untertitel: Englisch“ oder „Tempo: 1,5×“. Wenn dein Server das Video für eine niedrigere Streaming-Qualität umwandelt, zeigt das Audiomenü wieder alle Sprachen, und Bilduntertitel wie PGS und DVD erscheinen. Video vorladen pro Server. Einstellungen → Server hat einen Schalter pro Server. Auf dem Apple TV spulst du ein pausiertes Video, indem du auf dem äußeren Ring der Siri Remote kreist (Einstellungen → Wiedergabe → Spulen per Touch)."
+            "value" : "Die Tasten in der Player-Leiste zeigen nur ihr Symbol, bis du auf eine gehst. Dann nennt sie Thema und Wert, etwa „Untertitel: Englisch“ oder „Tempo: 1,5×“. Wenn dein Server das Video für eine niedrigere Streaming-Qualität umwandelt, zeigt das Audiomenü wieder alle Sprachen, und Bilduntertitel wie PGS und DVD erscheinen. Video vorladen pro Server. Einstellungen → Server hat einen Schalter pro Server. Auf dem Apple TV spulst du in einem Video, indem du auf dem äußeren Ring der Siri Remote kreist (Einstellungen → Wiedergabe → Spulen per Touch)."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα κουμπιά στη γραμμή αναπαραγωγής δείχνουν μόνο το εικονίδιό τους μέχρι να μεταβείτε σε ένα. Τότε αναφέρει θέμα και τιμή, π.χ. «Υπότιτλοι: Αγγλικά» ή «Ταχύτητα: 1,5×». Όταν ο διακομιστής μετατρέπει το βίντεο για χαμηλότερη ποιότητα ροής, το μενού ήχου δείχνει ξανά όλες τις γλώσσες και εμφανίζονται και οι υπότιτλοι εικόνας όπως PGS και DVD. Προφόρτωση βίντεο ανά διακομιστή. Οι Ρυθμίσεις → Διακομιστές έχουν έναν διακόπτη ανά διακομιστή. Στο Apple TV μπορείτε να κυλήσετε ένα βίντεο σε παύση κάνοντας κύκλους στον εξωτερικό δακτύλιο του Siri Remote (Ρυθμίσεις → Αναπαραγωγή → Κύλιση με αφή)."
+            "value" : "Τα κουμπιά στη γραμμή αναπαραγωγής δείχνουν μόνο το εικονίδιό τους μέχρι να μεταβείτε σε ένα. Τότε αναφέρει θέμα και τιμή, π.χ. «Υπότιτλοι: Αγγλικά» ή «Ταχύτητα: 1,5×». Όταν ο διακομιστής μετατρέπει το βίντεο για χαμηλότερη ποιότητα ροής, το μενού ήχου δείχνει ξανά όλες τις γλώσσες και εμφανίζονται και οι υπότιτλοι εικόνας όπως PGS και DVD. Προφόρτωση βίντεο ανά διακομιστή. Οι Ρυθμίσεις → Διακομιστές έχουν έναν διακόπτη ανά διακομιστή. Στο Apple TV μπορείτε να κυλήσετε ένα βίντεο κάνοντας κύκλους στον εξωτερικό δακτύλιο του Siri Remote (Ρυθμίσεις → Αναπαραγωγή → Κύλιση με αφή)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The buttons in the player bar show only their icon until you move to one. Then it names its subject and value, like \"Subtitles: English\" or \"Speed: 1.5×\". When a lower streaming quality has your server convert the video, the audio menu lists every language again and picture-based subtitles like PGS and DVD show up. Preload Video per server. Settings → Servers has a switch per server. On Apple TV you can scrub a paused video by circling the outer ring of the Siri Remote (Settings → Playback → Scrub by Touch)."
+            "value" : "The buttons in the player bar show only their icon until you move to one. Then it names its subject and value, like \"Subtitles: English\" or \"Speed: 1.5×\". When a lower streaming quality has your server convert the video, the audio menu lists every language again and picture-based subtitles like PGS and DVD show up. Preload Video per server. Settings → Servers has a switch per server. On Apple TV you can scrub a video by circling the outer ring of the Siri Remote (Settings → Playback → Scrub by Touch)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los botones de la barra del reproductor muestran solo su icono hasta que te sitúas en uno. Entonces indica tema y valor, como «Subtítulos: Inglés» o «Velocidad: 1,5×». Cuando tu servidor convierte el vídeo por una calidad de streaming menor, el menú de audio vuelve a mostrar todos los idiomas y aparecen los subtítulos de imagen como PGS y DVD. Precargar vídeo por servidor. Ajustes → Servidores tiene un interruptor por servidor. En el Apple TV puedes moverte por un vídeo en pausa girando el dedo en el anillo exterior del Siri Remote (Ajustes → Reproducción → Avanzar al tacto)."
+            "value" : "Los botones de la barra del reproductor muestran solo su icono hasta que te sitúas en uno. Entonces indica tema y valor, como «Subtítulos: Inglés» o «Velocidad: 1,5×». Cuando tu servidor convierte el vídeo por una calidad de streaming menor, el menú de audio vuelve a mostrar todos los idiomas y aparecen los subtítulos de imagen como PGS y DVD. Precargar vídeo por servidor. Ajustes → Servidores tiene un interruptor por servidor. En el Apple TV puedes moverte por un vídeo girando el dedo en el anillo exterior del Siri Remote (Ajustes → Reproducción → Avanzar al tacto)."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soittimen palkin painikkeet näyttävät vain kuvakkeensa, kunnes siirryt yhteen. Silloin se kertoo aiheen ja arvon, esimerkiksi ”Tekstitykset: Englanti” tai ”Nopeus: 1,5×”. Kun palvelin muuntaa videon heikompaa suoratoistolaatua varten, äänivalikko näyttää taas kaikki kielet ja kuvapohjaiset tekstitykset, kuten PGS ja DVD, näkyvät. Esilataa video palvelinkohtaisesti. Asetukset → Palvelimet sisältää kytkimen jokaiselle palvelimelle. Apple TV:ssä voit kelata keskeytettyä videota kiertämällä Siri Remoten ulkokehää (Asetukset → Toisto → Kelaus kosketuksella)."
+            "value" : "Soittimen palkin painikkeet näyttävät vain kuvakkeensa, kunnes siirryt yhteen. Silloin se kertoo aiheen ja arvon, esimerkiksi ”Tekstitykset: Englanti” tai ”Nopeus: 1,5×”. Kun palvelin muuntaa videon heikompaa suoratoistolaatua varten, äänivalikko näyttää taas kaikki kielet ja kuvapohjaiset tekstitykset, kuten PGS ja DVD, näkyvät. Esilataa video palvelinkohtaisesti. Asetukset → Palvelimet sisältää kytkimen jokaiselle palvelimelle. Apple TV:ssä voit kelata videota kiertämällä Siri Remoten ulkokehää (Asetukset → Toisto → Kelaus kosketuksella)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les boutons de la barre du lecteur n'affichent que leur icône jusqu'à ce que vous alliez sur l'un d'eux. Il indique alors son sujet et sa valeur, par exemple « Sous-titres : Anglais » ou « Vitesse : 1,5× ». Quand votre serveur convertit la vidéo pour une qualité de streaming réduite, le menu audio propose de nouveau toutes les langues et les sous-titres en image comme PGS et DVD s'affichent. Précharger la vidéo par serveur. Réglages → Serveurs propose un interrupteur par serveur. Sur Apple TV, vous pouvez parcourir une vidéo en pause en traçant des cercles sur l’anneau extérieur de la Siri Remote (Réglages → Lecture → Défilement tactile)."
+            "value" : "Les boutons de la barre du lecteur n'affichent que leur icône jusqu'à ce que vous alliez sur l'un d'eux. Il indique alors son sujet et sa valeur, par exemple « Sous-titres : Anglais » ou « Vitesse : 1,5× ». Quand votre serveur convertit la vidéo pour une qualité de streaming réduite, le menu audio propose de nouveau toutes les langues et les sous-titres en image comme PGS et DVD s'affichent. Précharger la vidéo par serveur. Réglages → Serveurs propose un interrupteur par serveur. Sur Apple TV, vous pouvez parcourir une vidéo en traçant des cercles sur l’anneau extérieur de la Siri Remote (Réglages → Lecture → Défilement tactile)."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gumbi na traci playera prikazuju samo ikonu dok ne odete na jedan. Tada navodi temu i vrijednost, npr. „Titlovi: Engleski” ili „Brzina: 1,5×”. Kad poslužitelj pretvara video za nižu kvalitetu streaminga, izbornik zvuka opet prikazuje sve jezike, a pojavljuju se i slikovni titlovi poput PGS i DVD. Unaprijed učitaj video po poslužitelju. Postavke → Poslužitelji imaju prekidač za svaki poslužitelj. Na Apple TV-u pauzirani video možete premotavati kruženjem po vanjskom prstenu Siri Remotea (Postavke → Reprodukcija → Premotavanje dodirom)."
+            "value" : "Gumbi na traci playera prikazuju samo ikonu dok ne odete na jedan. Tada navodi temu i vrijednost, npr. „Titlovi: Engleski” ili „Brzina: 1,5×”. Kad poslužitelj pretvara video za nižu kvalitetu streaminga, izbornik zvuka opet prikazuje sve jezike, a pojavljuju se i slikovni titlovi poput PGS i DVD. Unaprijed učitaj video po poslužitelju. Postavke → Poslužitelji imaju prekidač za svaki poslužitelj. Na Apple TV-u video možete premotavati kruženjem po vanjskom prstenu Siri Remotea (Postavke → Reprodukcija → Premotavanje dodirom)."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lejátszósáv gombjai csak az ikonjukat mutatják, amíg nem lépsz rájuk. Ekkor megnevezik a témát és az értéket, például „Feliratok: Angol” vagy „Sebesség: 1,5×”. Ha a szerver alacsonyabb streamelési minőséghez alakítja át a videót, a hangmenü ismét minden nyelvet mutat, és megjelennek a képalapú feliratok, például a PGS és a DVD. Videó előtöltése szerverenként. A Beállítások → Szerverek alatt minden szerverhez tartozik egy kapcsoló. Apple TV-n a szüneteltetett videót a Siri Remote külső gyűrűjén körözve tekerheted (Beállítások → Lejátszás → Tekerés érintéssel)."
+            "value" : "A lejátszósáv gombjai csak az ikonjukat mutatják, amíg nem lépsz rájuk. Ekkor megnevezik a témát és az értéket, például „Feliratok: Angol” vagy „Sebesség: 1,5×”. Ha a szerver alacsonyabb streamelési minőséghez alakítja át a videót, a hangmenü ismét minden nyelvet mutat, és megjelennek a képalapú feliratok, például a PGS és a DVD. Videó előtöltése szerverenként. A Beállítások → Szerverek alatt minden szerverhez tartozik egy kapcsoló. Apple TV-n a videót a Siri Remote külső gyűrűjén körözve tekerheted (Beállítások → Lejátszás → Tekerés érintéssel)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I pulsanti della barra del player mostrano solo la loro icona finché non ti sposti su uno. Allora indica argomento e valore, ad esempio «Sottotitoli: Inglese» o «Velocità: 1,5×». Quando il server converte il video per una qualità di streaming ridotta, il menu audio mostra di nuovo tutte le lingue e compaiono i sottotitoli a immagine come PGS e DVD. Precarica video per server. Impostazioni → Server ha un interruttore per ogni server. Su Apple TV puoi scorrere un video in pausa ruotando il dito sull’anello esterno del Siri Remote (Impostazioni → Riproduzione → Scorrimento al tocco)."
+            "value" : "I pulsanti della barra del player mostrano solo la loro icona finché non ti sposti su uno. Allora indica argomento e valore, ad esempio «Sottotitoli: Inglese» o «Velocità: 1,5×». Quando il server converte il video per una qualità di streaming ridotta, il menu audio mostra di nuovo tutte le lingue e compaiono i sottotitoli a immagine come PGS e DVD. Precarica video per server. Impostazioni → Server ha un interruttore per ogni server. Su Apple TV puoi scorrere un video ruotando il dito sull’anello esterno del Siri Remote (Impostazioni → Riproduzione → Scorrimento al tocco)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレーヤーバーのボタンは、選択するまでアイコンだけを表示します。選択すると「字幕：英語」や「速度：1.5×」のように項目と値を表示します。低いストリーミング画質のためにサーバーが動画を変換する場合も、オーディオメニューにすべての言語が表示され、PGSやDVDなどの画像字幕も表示されます。サーバごとのビデオ事前読み込み。設定 → サーバに、サーバごとのスイッチを追加しました。Apple TVでは、一時停止中にSiri Remoteの外側のリングをなぞってスクラブできます(設定 → 再生 → タッチでスクラブ)。"
+            "value" : "プレーヤーバーのボタンは、選択するまでアイコンだけを表示します。選択すると「字幕：英語」や「速度：1.5×」のように項目と値を表示します。低いストリーミング画質のためにサーバーが動画を変換する場合も、オーディオメニューにすべての言語が表示され、PGSやDVDなどの画像字幕も表示されます。サーバごとのビデオ事前読み込み。設定 → サーバに、サーバごとのスイッチを追加しました。Apple TVでは、Siri Remoteの外側のリングをなぞってスクラブできます(設定 → 再生 → タッチでスクラブ)。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플레이어 바의 버튼은 이동하기 전까지 아이콘만 보여 줍니다. 이동하면 \"자막: 영어\"나 \"속도: 1.5×\"처럼 항목과 값을 표시합니다. 낮은 스트리밍 화질 때문에 서버가 동영상을 변환할 때도 오디오 메뉴에 모든 언어가 다시 표시되고 PGS, DVD 같은 이미지 자막도 나타납니다. 서버별 비디오 미리 불러오기. 설정 → 서버에 서버별 스위치가 생겼습니다. Apple TV에서는 일시 정지한 동영상을 Siri Remote의 바깥쪽 링을 돌려 탐색할 수 있습니다(설정 → 재생 → 터치로 탐색)."
+            "value" : "플레이어 바의 버튼은 이동하기 전까지 아이콘만 보여 줍니다. 이동하면 \"자막: 영어\"나 \"속도: 1.5×\"처럼 항목과 값을 표시합니다. 낮은 스트리밍 화질 때문에 서버가 동영상을 변환할 때도 오디오 메뉴에 모든 언어가 다시 표시되고 PGS, DVD 같은 이미지 자막도 나타납니다. 서버별 비디오 미리 불러오기. 설정 → 서버에 서버별 스위치가 생겼습니다. Apple TV에서는 동영상을 Siri Remote의 바깥쪽 링을 돌려 탐색할 수 있습니다(설정 → 재생 → 터치로 탐색)."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knappene i avspillerlinjen viser bare ikonet til du går til en. Da sier den emne og verdi, for eksempel «Undertekster: Engelsk» eller «Hastighet: 1,5×». Når serveren konverterer videoen for en lavere strømmekvalitet, viser lydmenyen igjen alle språk, og bildebaserte undertekster som PGS og DVD vises. Forhåndslast video per server. Innstillinger → Servere har en bryter per server. På Apple TV kan du spole i en video på pause ved å sirkle på den ytre ringen på Siri Remote (Innstillinger → Avspilling → Spol med berøring)."
+            "value" : "Knappene i avspillerlinjen viser bare ikonet til du går til en. Da sier den emne og verdi, for eksempel «Undertekster: Engelsk» eller «Hastighet: 1,5×». Når serveren konverterer videoen for en lavere strømmekvalitet, viser lydmenyen igjen alle språk, og bildebaserte undertekster som PGS og DVD vises. Forhåndslast video per server. Innstillinger → Servere har en bryter per server. På Apple TV kan du spole i en video ved å sirkle på den ytre ringen på Siri Remote (Innstillinger → Avspilling → Spol med berøring)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De knoppen in de spelerbalk tonen alleen hun symbool tot je naar een knop gaat. Dan noemt die onderwerp en waarde, zoals \"Ondertiteling: Engels\" of \"Snelheid: 1,5×\". Als je server de video omzet voor een lagere streamingkwaliteit, toont het audiomenu weer alle talen en verschijnen ondertitels in beeldformaat zoals PGS en DVD. Video vooraf laden per server. Instellingen → Servers heeft een schakelaar per server. Op de Apple TV spoel je door een gepauzeerde video door rondjes te draaien op de buitenste ring van de Siri Remote (Instellingen → Afspelen → Spoelen met aanraking)."
+            "value" : "De knoppen in de spelerbalk tonen alleen hun symbool tot je naar een knop gaat. Dan noemt die onderwerp en waarde, zoals \"Ondertiteling: Engels\" of \"Snelheid: 1,5×\". Als je server de video omzet voor een lagere streamingkwaliteit, toont het audiomenu weer alle talen en verschijnen ondertitels in beeldformaat zoals PGS en DVD. Video vooraf laden per server. Instellingen → Servers heeft een schakelaar per server. Op de Apple TV spoel je door een video door rondjes te draaien op de buitenste ring van de Siri Remote (Instellingen → Afspelen → Spoelen met aanraking)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyciski na pasku odtwarzacza pokazują tylko ikonę, dopóki na nie nie przejdziesz. Wtedy podają temat i wartość, np. „Napisy: Angielski” albo „Szybkość: 1,5×”. Gdy serwer konwertuje wideo na niższą jakość strumienia, menu dźwięku znów pokazuje wszystkie języki, a napisy obrazkowe, takie jak PGS i DVD, się wyświetlają. Wstępne ładowanie wideo dla każdego serwera. Ustawienia → Serwery mają przełącznik dla każdego serwera. Na Apple TV możesz przewijać zatrzymane wideo, kręcąc palcem po zewnętrznym pierścieniu Siri Remote (Ustawienia → Odtwarzanie → Przewijanie dotykiem)."
+            "value" : "Przyciski na pasku odtwarzacza pokazują tylko ikonę, dopóki na nie nie przejdziesz. Wtedy podają temat i wartość, np. „Napisy: Angielski” albo „Szybkość: 1,5×”. Gdy serwer konwertuje wideo na niższą jakość strumienia, menu dźwięku znów pokazuje wszystkie języki, a napisy obrazkowe, takie jak PGS i DVD, się wyświetlają. Wstępne ładowanie wideo dla każdego serwera. Ustawienia → Serwery mają przełącznik dla każdego serwera. Na Apple TV możesz przewijać wideo, kręcąc palcem po zewnętrznym pierścieniu Siri Remote (Ustawienia → Odtwarzanie → Przewijanie dotykiem)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os botões da barra do player mostram só o ícone até você ir até um deles. Aí ele diz o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming menor, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Ajustes → Servidores tem um botão por servidor. Na Apple TV você pode navegar em um vídeo pausado girando o dedo no anel externo do Siri Remote (Ajustes → Reprodução → Avançar pelo toque)."
+            "value" : "Os botões da barra do player mostram só o ícone até você ir até um deles. Aí ele diz o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming menor, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Ajustes → Servidores tem um botão por servidor. Na Apple TV você pode navegar em um vídeo girando o dedo no anel externo do Siri Remote (Ajustes → Reprodução → Avançar pelo toque)."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os botões da barra do leitor mostram só o ícone até ir para um deles. Aí indica o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming inferior, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Definições → Servidores tem um interruptor por servidor. Na Apple TV pode percorrer um vídeo em pausa rodando o dedo no anel exterior do Siri Remote (Definições → Reprodução → Avançar por toque)."
+            "value" : "Os botões da barra do leitor mostram só o ícone até ir para um deles. Aí indica o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming inferior, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Definições → Servidores tem um interruptor por servidor. Na Apple TV pode percorrer um vídeo rodando o dedo no anel exterior do Siri Remote (Definições → Reprodução → Avançar por toque)."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Butoanele din bara playerului arată doar pictograma până când mergi pe unul. Atunci spune subiectul și valoarea, de exemplu „Subtitrări: Engleză” sau „Viteză: 1,5×”. Când serverul convertește videoclipul pentru o calitate de streaming mai mică, meniul audio arată din nou toate limbile, iar subtitrările de tip imagine, precum PGS și DVD, apar. Preîncărcare video pentru fiecare server. Setări → Servere are un comutator pentru fiecare server. Pe Apple TV poți derula un videoclip pus pe pauză rotind degetul pe inelul exterior al Siri Remote (Setări → Redare → Derulare prin atingere)."
+            "value" : "Butoanele din bara playerului arată doar pictograma până când mergi pe unul. Atunci spune subiectul și valoarea, de exemplu „Subtitrări: Engleză” sau „Viteză: 1,5×”. Când serverul convertește videoclipul pentru o calitate de streaming mai mică, meniul audio arată din nou toate limbile, iar subtitrările de tip imagine, precum PGS și DVD, apar. Preîncărcare video pentru fiecare server. Setări → Servere are un comutator pentru fiecare server. Pe Apple TV poți derula un videoclip rotind degetul pe inelul exterior al Siri Remote (Setări → Redare → Derulare prin atingere)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопки на панели плеера показывают только значок, пока вы не перейдёте на одну из них. Тогда она называет тему и значение, например «Субтитры: Английский» или «Скорость: 1,5×». Когда сервер перекодирует видео под более низкое качество потока, меню звука снова показывает все языки, а графические субтитры вроде PGS и DVD отображаются. Предзагрузка видео для каждого сервера. В «Настройки → Серверы» появился переключатель для каждого сервера. На Apple TV видео на паузе можно перематывать круговым движением по внешнему кольцу Siri Remote (Настройки → Воспроизведение → Перемотка касанием)."
+            "value" : "Кнопки на панели плеера показывают только значок, пока вы не перейдёте на одну из них. Тогда она называет тему и значение, например «Субтитры: Английский» или «Скорость: 1,5×». Когда сервер перекодирует видео под более низкое качество потока, меню звука снова показывает все языки, а графические субтитры вроде PGS и DVD отображаются. Предзагрузка видео для каждого сервера. В «Настройки → Серверы» появился переключатель для каждого сервера. На Apple TV видео можно перематывать круговым движением по внешнему кольцу Siri Remote (Настройки → Воспроизведение → Перемотка касанием)."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačidlá v lište prehrávača ukazujú iba ikonu, kým na ne neprejdete. Potom uvedú tému a hodnotu, napríklad „Titulky: Angličtina“ alebo „Rýchlosť: 1,5×“. Keď server kvôli nižšej kvalite streamovania prevádza video, ponuka zvuku opäť ukazuje všetky jazyky a zobrazia sa aj obrazové titulky ako PGS a DVD. Vopred načítať video pre každý server. Nastavenia → Servery majú prepínač pre každý server. Na Apple TV môžete pozastavené video posúvať krúžením po vonkajšom kruhu Siri Remote (Nastavenia → Prehrávanie → Posun dotykom)."
+            "value" : "Tlačidlá v lište prehrávača ukazujú iba ikonu, kým na ne neprejdete. Potom uvedú tému a hodnotu, napríklad „Titulky: Angličtina“ alebo „Rýchlosť: 1,5×“. Keď server kvôli nižšej kvalite streamovania prevádza video, ponuka zvuku opäť ukazuje všetky jazyky a zobrazia sa aj obrazové titulky ako PGS a DVD. Vopred načítať video pre každý server. Nastavenia → Servery majú prepínač pre každý server. Na Apple TV môžete video posúvať krúžením po vonkajšom kruhu Siri Remote (Nastavenia → Prehrávanie → Posun dotykom)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knapparna i spelarfältet visar bara sin symbol tills du går till en. Då anger den ämne och värde, till exempel ”Undertexter: Engelska” eller ”Hastighet: 1,5×”. När servern konverterar videon för en lägre streamingkvalitet visar ljudmenyn alla språk igen, och bildbaserade undertexter som PGS och DVD visas. Förladda video per server. Inställningar → Servrar har en reglage per server. På Apple TV kan du spola i en pausad video genom att cirkla på Siri Remotes yttre ring (Inställningar → Uppspelning → Spola med beröring)."
+            "value" : "Knapparna i spelarfältet visar bara sin symbol tills du går till en. Då anger den ämne och värde, till exempel ”Undertexter: Engelska” eller ”Hastighet: 1,5×”. När servern konverterar videon för en lägre streamingkvalitet visar ljudmenyn alla språk igen, och bildbaserade undertexter som PGS och DVD visas. Förladda video per server. Inställningar → Servrar har en reglage per server. På Apple TV kan du spola i en video genom att cirkla på Siri Remotes yttre ring (Inställningar → Uppspelning → Spola med beröring)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatıcı çubuğundaki düğmeler, birine gelene kadar yalnızca simgelerini gösterir. O zaman konuyu ve değeri söyler, örneğin \"Altyazı: İngilizce\" ya da \"Hız: 1,5×\". Sunucun videoyu daha düşük bir akış kalitesi için dönüştürdüğünde ses menüsü yine tüm dilleri gösterir ve PGS ile DVD gibi görüntü tabanlı altyazılar görünür. Sunucu başına videoyu önceden yükleme. Ayarlar → Sunucular'da her sunucu için bir anahtar var. Apple TV’de duraklatılmış bir videoyu Siri Remote’un dış halkasında daire çizerek sarabilirsiniz (Ayarlar → Oynatma → Dokunarak sarma)."
+            "value" : "Oynatıcı çubuğundaki düğmeler, birine gelene kadar yalnızca simgelerini gösterir. O zaman konuyu ve değeri söyler, örneğin \"Altyazı: İngilizce\" ya da \"Hız: 1,5×\". Sunucun videoyu daha düşük bir akış kalitesi için dönüştürdüğünde ses menüsü yine tüm dilleri gösterir ve PGS ile DVD gibi görüntü tabanlı altyazılar görünür. Sunucu başına videoyu önceden yükleme. Ayarlar → Sunucular'da her sunucu için bir anahtar var. Apple TV’de bir videoyu Siri Remote’un dış halkasında daire çizerek sarabilirsiniz (Ayarlar → Oynatma → Dokunarak sarma)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопки на панелі плеєра показують лише значок, доки ви не перейдете на одну з них. Тоді вона називає тему і значення, наприклад «Субтитри: Англійська» або «Швидкість: 1,5×». Коли сервер перекодовує відео під нижчу якість потоку, меню звуку знову показує всі мови, а графічні субтитри, як-от PGS і DVD, відображаються. Попереднє завантаження відео для кожного сервера. У «Параметри → Сервери» з'явився перемикач для кожного сервера. На Apple TV відео на паузі можна перемотувати колом по зовнішньому кільцю Siri Remote (Налаштування → Відтворення → Перемотування дотиком)."
+            "value" : "Кнопки на панелі плеєра показують лише значок, доки ви не перейдете на одну з них. Тоді вона називає тему і значення, наприклад «Субтитри: Англійська» або «Швидкість: 1,5×». Коли сервер перекодовує відео під нижчу якість потоку, меню звуку знову показує всі мови, а графічні субтитри, як-от PGS і DVD, відображаються. Попереднє завантаження відео для кожного сервера. У «Параметри → Сервери» з'явився перемикач для кожного сервера. На Apple TV відео можна перемотувати колом по зовнішньому кільцю Siri Remote (Налаштування → Відтворення → Перемотування дотиком)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "播放器栏中的按钮只显示图标，移到按钮上时才会显示项目和值，例如“字幕：英语”或“速度：1.5×”。服务器为较低的串流画质转换视频时，音频菜单也会再次列出所有语言，PGS 和 DVD 等图像字幕也会显示。按服务器预加载视频。设置 → 服务器中现在每台服务器都有一个开关。在 Apple TV 上，暂停时沿 Siri Remote 外圈画圈即可拖动进度（设置 → 播放 → 触控拖动进度）。"
+            "value" : "播放器栏中的按钮只显示图标，移到按钮上时才会显示项目和值，例如“字幕：英语”或“速度：1.5×”。服务器为较低的串流画质转换视频时，音频菜单也会再次列出所有语言，PGS 和 DVD 等图像字幕也会显示。按服务器预加载视频。设置 → 服务器中现在每台服务器都有一个开关。在 Apple TV 上，沿 Siri Remote 外圈画圈即可拖动进度（设置 → 播放 → 触控拖动进度）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "播放器列中的按鈕只顯示圖示，移到按鈕上時才會顯示項目和值，例如「字幕：英文」或「速度：1.5×」。伺服器為較低的串流畫質轉換影片時，音訊選單也會再次列出所有語言，PGS 和 DVD 等影像字幕也會顯示。依伺服器預先載入影片。設定 → 伺服器中現在每台伺服器都有一個開關。在 Apple TV 上，暫停時沿 Siri Remote 外圈畫圈即可拖曳進度（設定 → 播放 → 觸控拖曳進度）。"
+            "value" : "播放器列中的按鈕只顯示圖示，移到按鈕上時才會顯示項目和值，例如「字幕：英文」或「速度：1.5×」。伺服器為較低的串流畫質轉換影片時，音訊選單也會再次列出所有語言，PGS 和 DVD 等影像字幕也會顯示。依伺服器預先載入影片。設定 → 伺服器中現在每台伺服器都有一個開關。在 Apple TV 上，沿 Siri Remote 外圈畫圈即可拖曳進度（設定 → 播放 → 觸控拖曳進度）。"
           }
         }
       }
@@ -246774,157 +246774,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přejetí posouvá tažením po dotykové ploše ovladače. Kroužení po kruhu funguje při pozastavení. Položte palec na vnější kruh a krouživým pohybem po směru hodinových ručiček se posunete vpřed, proti směru zpět (Siri Remote 2. generace nebo novější). Vypnuto posouvají jen tlačítka vlevo a vpravo."
+            "value" : "Přejetí posouvá tažením po dotykové ploše ovladače. S Kroužením po kruhu kružte palcem po vnějším kruhu, po směru hodinových ručiček vpřed, proti směru zpět (Siri Remote 2. generace nebo novější). Vypnuto posouvají jen tlačítka vlevo a vpravo."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stryg trækker hen over fjernbetjeningens berøringsflade. Cirkel på ringen virker på pause. Læg tommelfingeren på den ydre ring, og kør i cirkler med uret for at gå frem og mod uret for at gå tilbage (Siri Remote 2. generation eller nyere). Slået fra spoler kun venstre og højre."
+            "value" : "Stryg trækker hen over fjernbetjeningens berøringsflade. Med Cirkel på ringen kører du tommelfingeren rundt på den ydre ring, med uret for at gå frem og mod uret for at gå tilbage (Siri Remote 2. generation eller nyere). Slået fra spoler kun venstre og højre."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wischen zieht über die Touchfläche der Fernbedienung. Ring kreisen geht bei Pause. Daumen auf den äußeren Ring legen, dann im Uhrzeigersinn vorwärts und gegen den Uhrzeigersinn zurück kreisen (Siri Remote ab 2. Generation). Aus springen nur Links und Rechts."
+            "value" : "Wischen zieht über die Touchfläche der Fernbedienung. Bei Ring kreisen kreist der Daumen auf dem äußeren Ring, im Uhrzeigersinn vorwärts und gegen den Uhrzeigersinn zurück (Siri Remote ab 2. Generation). Aus springen nur Links und Rechts."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η σάρωση σέρνει πάνω στην επιφάνεια αφής του τηλεχειριστηρίου. Η κυκλική κίνηση στον δακτύλιο λειτουργεί σε παύση. Ακουμπήστε τον αντίχειρα στον εξωτερικό δακτύλιο και κάντε κύκλους δεξιόστροφα για εμπρός και αριστερόστροφα για πίσω (Siri Remote 2ης γενιάς ή νεότερο). Όταν είναι απενεργοποιημένο, μόνο αριστερά και δεξιά μετακινούν."
+            "value" : "Η σάρωση σέρνει πάνω στην επιφάνεια αφής του τηλεχειριστηρίου. Με την κυκλική κίνηση στον δακτύλιο κάντε κύκλους με τον αντίχειρα στον εξωτερικό δακτύλιο, δεξιόστροφα για εμπρός και αριστερόστροφα για πίσω (Siri Remote 2ης γενιάς ή νεότερο). Όταν είναι απενεργοποιημένο, μόνο αριστερά και δεξιά μετακινούν."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swipe drags across the remote's touch surface. Circle the Ring works while paused. Rest a thumb on the outer ring, then circle clockwise to go forward and anticlockwise to go back (Siri Remote 2nd generation or later). Off, only left and right seek."
+            "value" : "Swipe drags across the remote's touch surface. With Circle the Ring, circle a thumb around the outer ring, clockwise to go forward and anticlockwise to go back (Siri Remote 2nd generation or later). Off, only left and right seek."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar arrastra sobre la superficie táctil del mando. Girar en el anillo funciona en pausa. Apoya el pulgar en el anillo exterior y gira en sentido horario para avanzar y antihorario para retroceder (Siri Remote de 2.ª generación o posterior). Desactivado, solo izquierda y derecha saltan."
+            "value" : "Deslizar arrastra sobre la superficie táctil del mando. Con Girar en el anillo, gira el pulgar por el anillo exterior, en sentido horario para avanzar y antihorario para retroceder (Siri Remote de 2.ª generación o posterior). Desactivado, solo izquierda y derecha saltan."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pyyhkäisy vetää kaukosäätimen kosketuspinnalla. Kehän kiertäminen toimii taukotilassa. Aseta peukalo ulkokehälle ja kierrä myötäpäivään eteenpäin ja vastapäivään taaksepäin (Siri Remote 2. sukupolvi tai uudempi). Pois päältä vain vasen ja oikea kelaavat."
+            "value" : "Pyyhkäisy vetää kaukosäätimen kosketuspinnalla. Kehän kiertämisessä kierrät peukaloa ulkokehällä, myötäpäivään eteenpäin ja vastapäivään taaksepäin (Siri Remote 2. sukupolvi tai uudempi). Pois päältä vain vasen ja oikea kelaavat."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le balayage glisse sur la surface tactile de la télécommande. Le cercle sur l’anneau fonctionne en pause. Posez le pouce sur l’anneau extérieur, puis tournez dans le sens horaire pour avancer et antihoraire pour reculer (Siri Remote 2e génération ou ultérieure). Désactivé, seuls gauche et droite déplacent la lecture."
+            "value" : "Le balayage glisse sur la surface tactile de la télécommande. Avec le cercle sur l’anneau, tournez le pouce sur l’anneau extérieur, dans le sens horaire pour avancer et antihoraire pour reculer (Siri Remote 2e génération ou ultérieure). Désactivé, seuls gauche et droite déplacent la lecture."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povlačenje klizi po dodirnoj površini daljinskog upravljača. Kruženje po prstenu radi dok je pauzirano. Stavite palac na vanjski prsten i kružite u smjeru kazaljke na satu za naprijed, a suprotno za natrag (Siri Remote 2. generacije ili noviji). Isključeno, premotavaju samo lijevo i desno."
+            "value" : "Povlačenje klizi po dodirnoj površini daljinskog upravljača. Kod kruženja po prstenu kružite palcem po vanjskom prstenu, u smjeru kazaljke na satu za naprijed, a suprotno za natrag (Siri Remote 2. generacije ili noviji). Isključeno, premotavaju samo lijevo i desno."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A húzás a távirányító érintőfelületén mozgat. A körzés a gyűrűn szünetben működik. Tedd a hüvelykujjad a külső gyűrűre, majd körözz az óramutató irányába előre, ellenkező irányba vissza (Siri Remote 2. generáció vagy újabb). Kikapcsolva csak a bal és jobb gomb teker."
+            "value" : "A húzás a távirányító érintőfelületén mozgat. A körzésnél a hüvelykujjaddal körözz a külső gyűrűn, az óramutató irányába előre, ellenkező irányba vissza (Siri Remote 2. generáció vagy újabb). Kikapcsolva csak a bal és jobb gomb teker."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scorri trascina sulla superficie touch del telecomando. Ruota sull’anello funziona in pausa. Appoggia il pollice sull’anello esterno, poi ruota in senso orario per andare avanti e antiorario per tornare indietro (Siri Remote di 2ª generazione o successivo). Disattivato, si sposta solo con sinistra e destra."
+            "value" : "Scorri trascina sulla superficie touch del telecomando. Con Ruota sull’anello fai girare il pollice sull’anello esterno, in senso orario per andare avanti e antiorario per tornare indietro (Siri Remote di 2ª generazione o successivo). Disattivato, si sposta solo con sinistra e destra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スワイプはリモコンのタッチ面をなぞって移動します。リングをなぞるは一時停止中に使えます。親指を外側のリングに置き、時計回りで早送り、反時計回りで巻き戻しします(Siri Remote 第2世代以降)。オフにすると左右ボタンでのみ移動します。"
+            "value" : "スワイプはリモコンのタッチ面をなぞって移動します。リングをなぞるでは、親指で外側のリングをなぞり、時計回りで早送り、反時計回りで巻き戻しします(Siri Remote 第2世代以降)。オフにすると左右ボタンでのみ移動します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스와이프는 리모컨 터치 표면을 끌어 이동합니다. 링 돌리기는 일시 정지 중에 작동합니다. 엄지를 바깥쪽 링에 올린 뒤 시계 방향으로 돌리면 앞으로, 반시계 방향이면 뒤로 이동합니다(Siri Remote 2세대 이상). 끄면 왼쪽과 오른쪽으로만 이동합니다."
+            "value" : "스와이프는 리모컨 터치 표면을 끌어 이동합니다. 링 돌리기는 엄지로 바깥쪽 링을 시계 방향으로 돌리면 앞으로, 반시계 방향이면 뒤로 이동합니다(Siri Remote 2세대 이상). 끄면 왼쪽과 오른쪽으로만 이동합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sveip drar over fjernkontrollens berøringsflate. Sirkel på ringen virker på pause. Legg tommelen på den ytre ringen, og sirkle med klokken for å gå frem og mot klokken for å gå tilbake (Siri Remote 2. generasjon eller nyere). Av spoler bare venstre og høyre."
+            "value" : "Sveip drar over fjernkontrollens berøringsflate. Med Sirkel på ringen fører du tommelen rundt den ytre ringen, med klokken for å gå frem og mot klokken for å gå tilbake (Siri Remote 2. generasjon eller nyere). Av spoler bare venstre og høyre."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vegen sleept over het aanraakoppervlak van de afstandsbediening. Rondjes op de ring werkt tijdens pauze. Leg je duim op de buitenste ring en draai met de klok mee om vooruit te gaan en tegen de klok in om terug te gaan (Siri Remote 2e generatie of nieuwer). Uit spoelen alleen links en rechts."
+            "value" : "Vegen sleept over het aanraakoppervlak van de afstandsbediening. Bij Rondjes op de ring draai je je duim over de buitenste ring, met de klok mee om vooruit te gaan en tegen de klok in om terug te gaan (Siri Remote 2e generatie of nieuwer). Uit spoelen alleen links en rechts."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesunięcie przeciąga po powierzchni dotykowej pilota. Kręcenie po pierścieniu działa podczas pauzy. Połóż kciuk na zewnętrznym pierścieniu i kręć zgodnie z ruchem wskazówek zegara, aby iść do przodu, a przeciwnie, aby cofnąć (Siri Remote 2. generacji lub nowszy). Wyłączone przewijają tylko lewo i prawo."
+            "value" : "Przesunięcie przeciąga po powierzchni dotykowej pilota. Przy kręceniu po pierścieniu kręć kciukiem po zewnętrznym pierścieniu, zgodnie z ruchem wskazówek zegara do przodu, przeciwnie do tyłu (Siri Remote 2. generacji lub nowszy). Wyłączone przewijają tylko lewo i prawo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar arrasta pela superfície de toque do controle. Girar no anel funciona com o vídeo pausado. Apoie o polegar no anel externo e gire no sentido horário para avançar e anti-horário para voltar (Siri Remote de 2ª geração ou posterior). Desativado, só esquerda e direita avançam."
+            "value" : "Deslizar arrasta pela superfície de toque do controle. Com Girar no anel, gire o polegar no anel externo, no sentido horário para avançar e anti-horário para voltar (Siri Remote de 2ª geração ou posterior). Desativado, só esquerda e direita avançam."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslizar arrasta pela superfície tátil do comando. Rodar no anel funciona em pausa. Pouse o polegar no anel exterior e rode no sentido dos ponteiros do relógio para avançar e no sentido contrário para recuar (Siri Remote de 2.ª geração ou posterior). Desativado, só esquerda e direita avançam."
+            "value" : "Deslizar arrasta pela superfície tátil do comando. Com Rodar no anel, rode o polegar no anel exterior, no sentido dos ponteiros do relógio para avançar e no sentido contrário para recuar (Siri Remote de 2.ª geração ou posterior). Desativado, só esquerda e direita avançam."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glisarea trage pe suprafața tactilă a telecomenzii. Rotirea pe inel funcționează în pauză. Pune degetul mare pe inelul exterior, apoi rotește în sensul acelor de ceasornic pentru înainte și invers pentru înapoi (Siri Remote generația a 2-a sau mai nouă). Dezactivat, doar stânga și dreapta derulează."
+            "value" : "Glisarea trage pe suprafața tactilă a telecomenzii. Cu Rotirea pe inel, rotește degetul mare pe inelul exterior, în sensul acelor de ceasornic pentru înainte și invers pentru înapoi (Siri Remote generația a 2-a sau mai nouă). Dezactivat, doar stânga și dreapta derulează."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смахивание перемещает по сенсорной поверхности пульта. Круговое движение по кольцу работает на паузе. Положите большой палец на внешнее кольцо и ведите по часовой стрелке вперёд, против часовой назад (Siri Remote 2-го поколения или новее). Если выключено, перематывают только влево и вправо."
+            "value" : "Смахивание перемещает по сенсорной поверхности пульта. При круговом движении по кольцу ведите большим пальцем по внешнему кольцу, по часовой стрелке вперёд, против часовой назад (Siri Remote 2-го поколения или новее). Если выключено, перематывают только влево и вправо."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potiahnutie posúva po dotykovej ploche ovládača. Krúženie po kruhu funguje pri pozastavení. Položte palec na vonkajší kruh a krúžte v smere hodinových ručičiek dopredu, proti smeru dozadu (Siri Remote 2. generácie alebo novší). Vypnuté posúvajú len tlačidlá vľavo a vpravo."
+            "value" : "Potiahnutie posúva po dotykovej ploche ovládača. Pri krúžení po kruhu krúžte palcom po vonkajšom kruhu, v smere hodinových ručičiek dopredu, proti smeru dozadu (Siri Remote 2. generácie alebo novší). Vypnuté posúvajú len tlačidlá vľavo a vpravo."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svep drar över fjärrkontrollens pekyta. Cirkla på ringen fungerar vid paus. Lägg tummen på den yttre ringen och cirkla medurs för att gå framåt och moturs för att gå bakåt (Siri Remote 2:a generationen eller senare). Av spolar bara vänster och höger."
+            "value" : "Svep drar över fjärrkontrollens pekyta. Med Cirkla på ringen för du tummen runt den yttre ringen, medurs för att gå framåt och moturs för att gå bakåt (Siri Remote 2:a generationen eller senare). Av spolar bara vänster och höger."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydırma, kumandanın dokunmatik yüzeyinde sürükler. Halkada daire çizme duraklatıldığında çalışır. Başparmağınızı dış halkaya koyun, ileri için saat yönünde, geri için saat yönünün tersine çevirin (Siri Remote 2. nesil veya üstü). Kapalıyken yalnızca sol ve sağ sarar."
+            "value" : "Kaydırma, kumandanın dokunmatik yüzeyinde sürükler. Halkada daire çizmede başparmağınızı dış halkada çevirin, ileri için saat yönünde, geri için saat yönünün tersine (Siri Remote 2. nesil veya üstü). Kapalıyken yalnızca sol ve sağ sarar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проведення переміщує по сенсорній поверхні пульта. Коло по кільцю працює на паузі. Покладіть великий палець на зовнішнє кільце й ведіть за годинниковою стрілкою вперед, проти неї назад (Siri Remote 2-го покоління або новіший). Якщо вимкнено, перемотують лише вліво і вправо."
+            "value" : "Проведення переміщує по сенсорній поверхні пульта. Для кола по кільцю ведіть великим пальцем по зовнішньому кільцю, за годинниковою стрілкою вперед, проти неї назад (Siri Remote 2-го покоління або новіший). Якщо вимкнено, перемотують лише вліво і вправо."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻扫是在遥控器触控表面上拖动。沿外圈画圈在暂停时可用。将拇指放在外圈上，顺时针画圈前进，逆时针画圈后退（Siri Remote 第二代或更新机型）。关闭时只有左右键可以跳转。"
+            "value" : "轻扫是在遥控器触控表面上拖动。沿外圈画圈时，用拇指在外圈上顺时针画圈前进，逆时针画圈后退（Siri Remote 第二代或更新机型）。关闭时只有左右键可以跳转。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滑動是在遙控器觸控表面上拖曳。沿外圈畫圈在暫停時可用。將拇指放在外圈上，順時針畫圈前進，逆時針畫圈後退（Siri Remote 第二代或更新機型）。關閉時只有左右鍵可以跳轉。"
+            "value" : "滑動是在遙控器觸控表面上拖曳。沿外圈畫圈時，用拇指在外圈上順時針畫圈前進，逆時針畫圈後退（Siri Remote 第二代或更新機型）。關閉時只有左右鍵可以跳轉。"
           }
         }
       }

@@ -198,6 +198,45 @@ struct SiriRemoteJogTests {
         #expect(!jog.isEngaged)
     }
 
+    /// Device test: circling straight away, without the rest, never armed, because a thumb circling by
+    /// feel dips inside the ring for a reading or two and each dip restarted the dwell.
+    @Test func circlingWithoutRestArms() {
+        var jog = SiriRemoteJog()
+        var events: [SiriRemoteJog.Event] = []
+        var total = 0.0
+        // A slow half turn clockwise from the top, one reading in four dipping to 0.7.
+        for i in 0...60 {
+            let (x, y) = point(90 - 3 * Double(i), radius: i.isMultiple(of: 4) ? 0.7 : 0.9)
+            if let event = jog.ingest(x: x, y: y, at: Double(i) / 30, durationSeconds: 7200) {
+                events.append(event)
+                if case .moved(let s) = event { total += s }
+            }
+        }
+        #expect(events.first == .began)
+        // The arming sweep counts: half a fine turn.
+        #expect(abs(total - 30) < 1)
+    }
+
+    @Test func swipeAcrossThePadNeverArms() {
+        var jog = SiriRemoteJog()
+        // Top edge to bottom edge through the middle.
+        for i in 0...30 {
+            let y = Float(0.95 - 1.9 * Double(i) / 30)
+            #expect(jog.ingest(x: 0.1, y: y, at: Double(i) / 60, durationSeconds: 7200) == nil)
+        }
+        #expect(!jog.isEngaged)
+    }
+
+    @Test func clickOnTheRingNeverArms() {
+        var jog = SiriRemoteJog()
+        // A press wobbles a few degrees in place.
+        for i in 0...10 {
+            let (x, y) = point(i.isMultiple(of: 2) ? 2 : -2)
+            #expect(jog.ingest(x: x, y: y, at: Double(i) / 60, durationSeconds: 7200) == nil)
+        }
+        #expect(!jog.isEngaged)
+    }
+
     @Test func resetEndsAnEngagedJog() {
         var jog = SiriRemoteJog()
         arm(&jog)

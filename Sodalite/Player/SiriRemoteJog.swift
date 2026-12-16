@@ -33,6 +33,14 @@ struct SiriRemoteJog {
     /// next click: it committed the scrub instead of resuming playback. Nothing is lost, the first
     /// move carries the whole turn.
     static let startAngle: Double = 0.17
+    /// Circling straight away arms too, without the rest: the thumb travels this far (radians, about
+    /// 35 degrees) along the outer band. On the device most first circles never armed by rest, because
+    /// a thumb circling by feel dips inward for a reading or two and every dip restarted the dwell. A
+    /// click or a swipe across the pad does not travel along the band.
+    static let armSweep: Double = 0.6
+    /// The band an arming sweep has to stay in. Wider than `ringRadius` for the same reason as
+    /// `releaseRadius`.
+    static let sweepRadius: Float = 0.65
     /// Once moving, the angle a reading has to cover before it counts, against sensor jitter. Below it
     /// the reference angle stays put, so a very slow turn still adds up.
     static let deadband: Double = 0.03
@@ -48,6 +56,9 @@ struct SiriRemoteJog {
     private(set) var isEngaged = false
     private var hasMoved = false
     private var ringSince: TimeInterval?
+    private var sweepStart: (angle: Double, time: TimeInterval)?
+    private var sweepLast: Double = 0
+    private var swept: Double = 0
     private var lastAngle: Double = 0
     private var lastTime: TimeInterval = 0
     /// Smoothed turning speed. One sample's speed is noisy (a 60 Hz stream on a hand-held surface),
@@ -70,6 +81,24 @@ struct SiriRemoteJog {
             return end()
         }
         guard isEngaged else {
+            if radius >= Self.sweepRadius {
+                let angle = Double(atan2f(y, x))
+                if let start = sweepStart {
+                    swept += remainder(angle - sweepLast, 2 * .pi)
+                    sweepLast = angle
+                    if abs(swept) >= Self.armSweep {
+                        // The sweep's own travel counts: the next reading measures from where it began.
+                        engage(angle: start.angle, time: start.time)
+                        return .began
+                    }
+                } else {
+                    sweepStart = (angle, time)
+                    sweepLast = angle
+                    swept = 0
+                }
+            } else {
+                sweepStart = nil
+            }
             guard radius >= Self.ringRadius else {
                 ringSince = nil
                 return nil
@@ -79,11 +108,7 @@ struct SiriRemoteJog {
                 return nil
             }
             guard time - since >= Self.armDwell else { return nil }
-            isEngaged = true
-            hasMoved = false
-            lastAngle = Double(atan2f(y, x))
-            lastTime = time
-            speed = 0
+            engage(angle: Double(atan2f(y, x)), time: time)
             return .began
         }
         guard radius >= Self.releaseRadius else { return end() }
@@ -110,8 +135,19 @@ struct SiriRemoteJog {
     /// cannot count towards the dwell of a later quick click.
     mutating func reset() -> Event? { end() }
 
+    private mutating func engage(angle: Double, time: TimeInterval) {
+        isEngaged = true
+        hasMoved = false
+        lastAngle = angle
+        lastTime = time
+        speed = 0
+        ringSince = nil
+        sweepStart = nil
+    }
+
     private mutating func end() -> Event? {
         ringSince = nil
+        sweepStart = nil
         guard isEngaged else { return nil }
         isEngaged = false
         return .ended

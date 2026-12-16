@@ -22,12 +22,16 @@ final class SiriRemoteJogTracker {
     /// nil means not now: the model is reset, so a jog in progress ends and nothing reaches the host.
     var allowed: () -> Double? = { nil }
     var onEvent: (SiriRemoteJog.Event) -> Void = { _ in }
+    /// The thumb landed on the pad. The host notes what was focused then, because the circle itself
+    /// can move focus before the jog engages.
+    var onTouchBegan: () -> Void = {}
 
     private(set) var jog = SiriRemoteJog()
     private var observers: [NSObjectProtocol] = []
     private var attached: [ObjectIdentifier: GCController] = [:]
     private var absoluteBeforeAttach: [ObjectIdentifier: Bool] = [:]
     private var movedSeconds = 0.0
+    private var touching = false
 
     var isEngaged: Bool { jog.isEngaged }
 
@@ -47,6 +51,7 @@ final class SiriRemoteJogTracker {
         // A player leaving mid-jog (PiP, a cover on top) still ends the jog, so its scrub gets the
         // usual 5 s discard instead of staying open.
         if jog.reset() == .ended { finish() }
+        touching = false
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
         observers.removeAll()
         for (id, controller) in attached {
@@ -82,6 +87,9 @@ final class SiriRemoteJogTracker {
     }
 
     private func ingest(x: Float, y: Float) {
+        let lifted = x == 0 && y == 0
+        if !lifted, !touching { onTouchBegan() }
+        touching = !lifted
         let span = allowed()
         // A reading while the jog may not act still ends one in progress, and never starts one.
         guard let span else {
