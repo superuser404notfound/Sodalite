@@ -61,6 +61,9 @@ struct ProfilePlaybackPayload: Codable, Equatable {
     /// later build and the profile's playback settings never reached another device. nil keeps the
     /// local value.
     var touchpadScrubbing: Bool?
+    /// Sodalite#281, which gesture scrubs when `touchpadScrubbing` is on. Optional for the same
+    /// reason; nil keeps the local value.
+    var ringScrubbing: Bool?
     /// Optional for the same reason. nil keeps the local value.
     var showNextEpisodeCard: Bool?
     /// Optional for the same reason. nil keeps the local value.
@@ -126,6 +129,7 @@ extension ProfilePlaybackPayload {
             rememberTrackSelections: p.rememberTrackSelections,
             subtitlesOnSkipBack: p.subtitlesOnSkipBack,
             touchpadScrubbing: p.touchpadScrubbing,
+            ringScrubbing: p.ringScrubbing,
             showNextEpisodeCard: p.showNextEpisodeCard,
             askForRatingAfterMovie: p.askForRatingAfterMovie,
             playerControls: p.playerControls.encoded(),
@@ -173,6 +177,7 @@ extension ProfilePlaybackPayload {
         p.rememberTrackSelections = rememberTrackSelections
         p.subtitlesOnSkipBack = subtitlesOnSkipBack
         if let touchpadScrubbing { p.touchpadScrubbing = touchpadScrubbing }
+        if let ringScrubbing { p.ringScrubbing = ringScrubbing }
         if let showNextEpisodeCard { p.showNextEpisodeCard = showNextEpisodeCard }
         if let askForRatingAfterMovie { p.askForRatingAfterMovie = askForRatingAfterMovie }
         if let playerControls {

@@ -52,6 +52,7 @@ final class PlaybackPreferences {
         static let rememberTrackSelections = "playback.rememberTrackSelections"
         static let subtitlesOnSkipBack = "playback.subtitlesOnSkipBack"
         static let touchpadScrubbing = "playback.touchpadScrubbing"
+        static let ringScrubbing = "playback.ringScrubbing"
         static let playerControls = "playback.playerControls"
         static let versionOrder = "playback.versionOrder"
         static let playThemeSongs = "playback.playThemeSongs"
@@ -557,6 +558,29 @@ final class PlaybackPreferences {
         didSet { store.set(touchpadScrubbing, forKey: Keys.touchpadScrubbing) }
     }
 
+    /// Sodalite#281 (tvOS): scrub by circling the clickpad's outer ring instead of swiping. A second
+    /// key rather than a new value in `touchpadScrubbing`, so the synced Bool keeps meaning on/off for
+    /// devices on an older build. Default OFF. Read through `touchpadScrubGesture`.
+    var ringScrubbing: Bool {
+        didSet { store.set(ringScrubbing, forKey: Keys.ringScrubbing) }
+    }
+
+    /// Which touch gesture scrubs. Swipe and Ring never run together: circling on the ring is also a
+    /// swipe to UIKit, and both at once made the playhead and the focus move from one thumb.
+    enum TouchpadScrubGesture: CaseIterable, Hashable {
+        case swipe, ring, off
+    }
+
+    /// The one setting over `touchpadScrubbing` and `ringScrubbing`. Off leaves the ring choice alone,
+    /// so turning scrubbing back on returns to the gesture it had.
+    var touchpadScrubGesture: TouchpadScrubGesture {
+        get { !touchpadScrubbing ? .off : (ringScrubbing ? .ring : .swipe) }
+        set {
+            touchpadScrubbing = newValue != .off
+            if newValue != .off { ringScrubbing = newValue == .ring }
+        }
+    }
+
     /// Sodalite#63: after a backward jump, show subtitles until playback reaches the position the jump
     /// started from, like the tvOS system setting. Default ON, which is what the request asked for; a
     /// user who deliberately watches without subtitles turns it off here.
@@ -834,6 +858,7 @@ final class PlaybackPreferences {
         self.rememberTrackSelections = store.object(forKey: Keys.rememberTrackSelections) as? Bool ?? true
         self.subtitlesOnSkipBack = store.object(forKey: Keys.subtitlesOnSkipBack) as? Bool ?? true
         self.touchpadScrubbing = store.object(forKey: Keys.touchpadScrubbing) as? Bool ?? true
+        self.ringScrubbing = store.object(forKey: Keys.ringScrubbing) as? Bool ?? false
         self.playerControls = store.string(forKey: Keys.playerControls)
             .map { PlayerControlsLayout.decoded($0, showsStats: device.showStatsForNerds) }
             ?? .defaults(showsStats: device.showStatsForNerds)

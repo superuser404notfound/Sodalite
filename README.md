@@ -329,7 +329,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Instant skip**: left or right seeks at once; quick presses add up into one seek.
 - **Fast forward and rewind**: hold left or right on the Apple TV remote for 8x, press again for 32x and 128x (256x on long films). Select plays from there, Back cancels.
 - **Separate skip intervals**: 5, 10, 15 or 30 seconds, set separately for back and forward.
-- **Swipe to Scrub**: drag on the Siri Remote touch surface to move the playhead, or turn it off so a resting thumb cannot move the timeline.
+- **Scrub by Touch** (Settings → Playback): pick how the Siri Remote's touch surface moves the playhead. **Swipe** (the default) drags left and right. **Circle the Ring** is the jog gesture from Apple's own player, for the Siri Remote 2nd generation or later. Circle your thumb around the outer ring, clockwise to go forward or anticlockwise to go back. Like a swipe, it works while the video plays or is paused. Turn slowly to find a single line of dialogue, faster to cross a long film. Click to jump there. **Off** leaves only the left and right presses, so a resting thumb cannot move the timeline.
 - **From Start**: jump back to the beginning without leaving the player.
 - **Clock and end time** (on by default, Settings → Playback): while the controls are up, the player shows the time and when the title will end. The end time sits by the remaining time, counts in the playback speed and follows a scrub, so it also says when you would finish from there. Live TV shows the clock only.
 - **Now Playing controls**: the skip buttons in Control Center and the Apple TV Now Playing panel work too. On the Mac, the play/pause key and the other media keys control the player.

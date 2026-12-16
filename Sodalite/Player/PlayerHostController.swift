@@ -90,6 +90,20 @@ final class PlayerHostController: AVPlayerViewController {
     /// every click as a plain `.select` regardless of thumb position, so the edge click that the button
     /// remote spells as a left/right press has no other source.
     private let remoteSurface = SiriRemoteSurfaceTracker()
+    /// Sodalite#281: circling the clickpad ring scrubs, when Settings chose the ring over the swipe.
+    private let remoteJog = SiriRemoteJogTracker()
+    /// The pan that was running when the jog engaged belongs to the jog until the thumb lifts:
+    /// circling is also a swipe to UIKit, and its vertical half fired up/down navigation.
+    private var panConsumedByJog = false
+    /// When the last jog ended. A click on the ring right after circling is the thumb confirming
+    /// where it stopped, not a skip (see `ringClickConfirmsJog`).
+    private var lastJogEnd: Date?
+    /// What was focused when the thumb last landed, for `jogSpan`.
+    private var jogTouchFocus: PlayerViewModel.ControlsFocus?
+    /// Whether the current (or just ended) jog has moved the scrub. Everything a jog takes over (the
+    /// pan, focus, the lapse timer, a ring click) waits for this, because a jog armed by a plain rest
+    /// is also just a thumb parked on the ring after a swipe or a press.
+    private var jogMoved = false
     #endif
 
     /// Weak ref to our overlay's hosting view so suppressAVKitChrome's class-name heuristic skips it (it sits among AVKit's chrome views).
@@ -1092,6 +1106,14 @@ final class PlayerHostController: AVPlayerViewController {
         suppressAVKitChrome()
         #if os(tvOS)
         remoteSurface.start()
+        remoteJog.allowed = { [weak self] in self?.jogSpan() }
+        remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
+        remoteJog.onTouchBegan = { [weak self] in
+            guard let self else { return }
+            // Hidden controls come back on the progress bar.
+            jogTouchFocus = viewModel.showControls ? viewModel.controlsFocus : .progressBar
+        }
+        remoteJog.start()
         #endif
     }
 
@@ -1105,6 +1127,8 @@ final class PlayerHostController: AVPlayerViewController {
         PlayerModalPresence.notifyDidChange()
         #if os(tvOS)
         remoteSurface.stop()
+        remoteJog.stop()
+        panConsumedByJog = false
         #endif
     }
 
@@ -1715,6 +1739,9 @@ final class PlayerHostController: AVPlayerViewController {
         if statsOverlayCapturesPresses { return }
         if viewModel.isDropdownOpen { stepHighlightedSubtitleOffset(by: -1); return }
         if viewModel.isScanLatched { viewModel.stepLatchedScan(direction: -1); return }
+        #if os(tvOS)
+        if ringClickConfirmsJog() { viewModel.commitScrub(); return }
+        #endif
         if viewModel.showControls && viewModel.controlsFocus != .progressBar {
             stepTransportFocus(direction: -1)
             viewModel.scheduleControlsHide()
@@ -1730,6 +1757,9 @@ final class PlayerHostController: AVPlayerViewController {
         if statsOverlayCapturesPresses { return }
         if viewModel.isDropdownOpen { stepHighlightedSubtitleOffset(by: 1); return }
         if viewModel.isScanLatched { viewModel.stepLatchedScan(direction: 1); return }
+        #if os(tvOS)
+        if ringClickConfirmsJog() { viewModel.commitScrub(); return }
+        #endif
         if viewModel.showControls && viewModel.controlsFocus != .progressBar {
             stepTransportFocus(direction: 1)
             viewModel.scheduleControlsHide()
@@ -2045,7 +2075,79 @@ final class PlayerHostController: AVPlayerViewController {
     /// Touchpad travel (pt) per dropdown item (cumulative-translation nav). Kept well above verticalFireThreshold (150) because indirect touches over-report translation, so a flick at 120pt jumped 3-4 rows.
     private static let dropdownStepSize: CGFloat = 300
 
+    #if os(tvOS)
+    /// The span a ring jog maps across, or nil while it may not act. It scrubs where and when the
+    /// swipe would: playing or paused, transport hidden or the progress bar focused, nothing else
+    /// owning the remote. A thumb resting on the ring while watching cannot move the playhead, because
+    /// arming needs a rest or a sweep along the ring and nothing moves before a 10 degree turn.
+    private func jogSpan() -> Double? {
+        guard viewModel.preferences.touchpadScrubGesture == .ring,
+              // Focus as the thumb landed: circling also drives the focus pan, which stepped up to the
+              // button row before the jog engaged and refused every circle after it on the device.
+              !viewModel.showControls || (jogTouchFocus ?? viewModel.controlsFocus) == .progressBar,
+              !viewModel.isSubtitleDeletePromptVisible, !viewModel.subtitleSearchVisible,
+              viewModel.errorMessage == nil, !statsOverlayCapturesPresses, !viewModel.isDropdownOpen,
+              !viewModel.showNextEpisodeOverlay,
+              // Holding a ring direction to scan also rests the thumb on the ring.
+              viewModel.continuousSeekTask == nil, !viewModel.isScanLatched
+        else { return nil }
+        let span = viewModel.scrubReferenceDuration
+        return span > 0 ? span : nil
+    }
+
+    private func handleJog(_ event: SiriRemoteJog.Event) {
+        switch event {
+        case .began:
+            jogMoved = false
+        case .moved(let seconds):
+            if !jogMoved {
+                jogMoved = true
+                panConsumedByJog = true
+                // The circle drove the focus pan before the jog engaged.
+                if viewModel.showControls, viewModel.controlsFocus != .progressBar {
+                    viewModel.controlsFocus = .progressBar
+                }
+            }
+            viewModel.jogScrub(seconds: seconds)
+        case .ended:
+            // A jog that never moved leaves the open scrub alone: it may be a press-skip's or a scan's,
+            // and the lapse timer would throw it away (the swipe path guards the same).
+            guard jogMoved, viewModel.continuousSeekTask == nil else { return }
+            lastJogEnd = Date()
+            // Same as a swipe that lifted: the scrub waits for the confirming click, or lapses.
+            viewModel.scrubPanEnded()
+        }
+    }
+
+    /// With the ring chosen, a left or right click while a jog scrub is open, or just after one, is
+    /// the thumb pressing where it stopped circling. As a skip it moved the target by the interval and
+    /// the viewer landed ten seconds off.
+    private func ringClickConfirmsJog() -> Bool {
+        guard viewModel.preferences.touchpadScrubGesture == .ring, viewModel.isScrubbing, jogMoved else { return false }
+        if remoteJog.isEngaged { return true }
+        guard let lastJogEnd else { return false }
+        return Date().timeIntervalSince(lastJogEnd) < 0.5
+    }
+    #endif
+
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+        #if os(tvOS)
+        // Decided afresh for every touch, so a jog that ended without a pan (rest, then lift) or a
+        // pan that ended before the jog cannot leave the flag on for the next swipe.
+        if gesture.state == .began { panConsumedByJog = false }
+        if remoteJog.isEngaged, jogMoved { panConsumedByJog = true }
+        if panConsumedByJog {
+            if gesture.state == .ended || gesture.state == .cancelled {
+                panConsumedByJog = false
+                panAxis = .undetermined
+                verticalStepFired = false
+                horizontalStepFired = false
+                scrubCommitted = false
+                lastDropdownStep = 0
+            }
+            return
+        }
+        #endif
         // Error screen and subtitle delete prompt: one horizontal swipe = one step between their buttons, like
         // a click. Without this the error screen's swipe fell through to the scrub branch below and the
         // prompt swallowed it, so only clicks moved the highlight.
@@ -2168,7 +2270,9 @@ final class PlayerHostController: AVPlayerViewController {
         // Sodalite#114: with touchpad scrubbing off the horizontal swipe is inert. Deliberately a
         // second gate rather than folding it into horizontalScrubs, which would drop the swipe into
         // the button-nav branch below and turn the gesture the user switched off into a skip.
-        let panScrubs = horizontalScrubs && viewModel.preferences.touchpadScrubbing
+        // Sodalite#281: with the ring chosen the swipe is inert in the same way, the two never share
+        // one thumb.
+        let panScrubs = horizontalScrubs && viewModel.preferences.touchpadScrubGesture == .swipe
 
         switch gesture.state {
         case .began:

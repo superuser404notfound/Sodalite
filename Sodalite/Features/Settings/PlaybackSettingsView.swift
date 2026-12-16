@@ -267,14 +267,25 @@ struct PlaybackSettingsView: View {
                 )
 
                 #if os(tvOS)
-                boolRow(
+                ValuePickerRow(
                     icon: "hand.draw",
-                    title: "settings.playback.touchpadScrubbing",
-                    subtitle: "settings.playback.touchpadScrubbing.subtitle",
-                    value: Binding(
-                        get: { prefs.touchpadScrubbing },
-                        set: { prefs.touchpadScrubbing = $0 }
-                    )
+                    title: "settings.playback.scrubGesture",
+                    subtitle: "settings.playback.scrubGesture.subtitle",
+                    options: PlaybackPreferences.TouchpadScrubGesture.allCases,
+                    selection: Binding(
+                        get: { prefs.touchpadScrubGesture },
+                        set: { prefs.touchpadScrubGesture = $0 }
+                    ),
+                    label: { gesture in
+                        switch gesture {
+                        case .swipe:
+                            String(localized: "settings.playback.scrubGesture.swipe", defaultValue: "Swipe")
+                        case .ring:
+                            String(localized: "settings.playback.scrubGesture.ring", defaultValue: "Circle the Ring")
+                        case .off:
+                            String(localized: "settings.playback.off", defaultValue: "Off")
+                        }
+                    }
                 )
                 #endif
 

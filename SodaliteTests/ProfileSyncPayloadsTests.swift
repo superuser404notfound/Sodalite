@@ -161,6 +161,23 @@ struct ProfileSyncPayloadsTests {
         #expect(store.skipForwardSeconds == 45)
     }
 
+    @Test func theRingChoiceTravels() {
+        let from = PlaybackPreferences(store: scratch("ringFrom"))
+        from.touchpadScrubGesture = .ring
+        let to = PlaybackPreferences(store: scratch("ringTo"))
+        ProfilePlaybackPayload(collecting: from, stamp: .now).apply(to: to)
+        #expect(to.touchpadScrubGesture == .ring)
+    }
+
+    @Test func aRecordWithoutTheRingChoiceKeepsTheLocalValue() {
+        let store = PlaybackPreferences(store: scratch("noRing"))
+        store.touchpadScrubGesture = .ring
+        var payload = ProfilePlaybackPayload(collecting: store, stamp: .now)
+        payload.ringScrubbing = nil
+        payload.apply(to: store)
+        #expect(store.touchpadScrubGesture == .ring)
+    }
+
     @Test func aRecordWithoutTheCardSwitchKeepsTheLocalValue() {
         let store = PlaybackPreferences(store: scratch("noCardSwitch"))
         store.showNextEpisodeCard = false
