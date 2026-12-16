@@ -461,7 +461,7 @@ extension HomeViewModel {
                     var union: [NamedItem] = []
                     for (index, source) in sources.enumerated() {
                         let list = index == 0 ? activeGenres : ((lists[index] ?? nil) ?? [])
-                        for genre in list where GenreFilter.isPrimary(genre.name) && seen.insert(genre.name.lowercased()).inserted {
+                        for genre in GenreFilter.homeTiles(list) where seen.insert(GenreFilter.identity(genre.name)).inserted {
                             union.append(genre)
                             owners[genre.id] = source
                         }
@@ -469,7 +469,7 @@ extension HomeViewModel {
                     tags = union
                 } else {
                     let allGenres = try await libraryService.getGenres(userID: userID)
-                    tags = allGenres.filter { GenreFilter.isPrimary($0.name) }
+                    tags = GenreFilter.homeTiles(allGenres)
                 }
             default:
                 return nil
