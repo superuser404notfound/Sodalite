@@ -254,6 +254,10 @@ final class FakeDownloadBackend: DownloadBackend {
     /// Server `UserData` JSON the detail carries, for the progress a new manifest starts from.
     var detailUserData: String?
     func itemDetail(itemID: String) async throws -> MediaItem {
+        if itemID == gateResetDuringDetail, let url = baseURL {
+            parkedBaseURL = url
+            baseURL = nil
+        }
         let userData = detailUserData.map { #","UserData":\#($0)"# } ?? ""
         return try JSONDecoder().decodeJellyfinItem(from: Data(#"{"Id":"\#(itemID)","Name":"x","Type":"Movie","RunTimeTicks":36000000000\#(userData)}"#.utf8))
     }
@@ -274,6 +278,20 @@ final class FakeDownloadBackend: DownloadBackend {
     var requestedSourceIDs: [String?] = []
     struct Refused: Error {}
     func mediaDuration(of url: URL) async -> Double? { probedDuration }
+
+    /// Sodalite#280: a path callback resets the route gate while this item's detail request is out,
+    /// and the address comes back only through `awaitRouteProof`, unless it never proves again.
+    var gateResetDuringDetail: String?
+    var provesAgain = true
+    private(set) var routeProofWaits = 0
+    private var parkedBaseURL: URL?
+    func awaitRouteProof() async {
+        routeProofWaits += 1
+        try? await Task.sleep(for: .milliseconds(10))
+        guard provesAgain, let parked = parkedBaseURL else { return }
+        baseURL = parked
+        parkedBaseURL = nil
+    }
 }
 
 @MainActor

@@ -33,6 +33,7 @@ final class JellyfinDownloadBackend: DownloadBackend {
     /// route resolve instead of sending its token ahead of it (audit NET-201).
     var baseURL: URL? { connection?.verifiedBaseURL }
     var hasServer: Bool { connection?.baseURL != nil }
+    func awaitRouteProof() async { _ = try? await connection?.admittedBaseURL() }
     /// The MediaBrowser header is Jellyfin's own.
     var authorization: String { (connection as? JellyfinClient)?.verifiedAuthHeader ?? "" }
     var userID: String { (serverID == nil ? container?.activeUserID : secondary?.userID) ?? "" }

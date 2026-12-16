@@ -3,8 +3,9 @@ import Network
 
 /// Debounced NWPathMonitor wrapper. The first callback after start() reports
 /// the current path, not a change, and is latched away so launch does not
-/// double-resolve. 1 s debounce collapses a WiFi handoff burst into one
-/// resolve.
+/// double-resolve. A callback whose path equals the last one is dropped too
+/// (see `PathChangeFilter`). 1 s debounce collapses a WiFi handoff burst into
+/// one resolve.
 ///
 /// The change callback is an iOS concern (route re-resolution on a handoff);
 /// the path *status* is not, which is why start() is unconditional. See
@@ -15,7 +16,7 @@ final class NetworkPathObserver {
 
     private let monitor = NWPathMonitor()
     private var debounceTask: Task<Void, Never>?
-    private var didSeeInitialPath = false
+    private var changes = PathChangeFilter<NWPath>()
     private var isStarted = false
 
     func start() {
@@ -28,7 +29,7 @@ final class NetworkPathObserver {
             // this synchronously and must not race a hop that has not landed yet.
             NetworkPathSnapshot.shared.record(NetworkPathSnapshot.Reading(path))
             Task { @MainActor [weak self] in
-                self?.pathDidUpdate()
+                self?.pathDidUpdate(path)
             }
         }
         monitor.start(queue: DispatchQueue(label: "de.superuser404.Sodalite.pathMonitor"))
@@ -39,11 +40,8 @@ final class NetworkPathObserver {
         debounceTask?.cancel()
     }
 
-    private func pathDidUpdate() {
-        guard didSeeInitialPath else {
-            didSeeInitialPath = true
-            return
-        }
+    private func pathDidUpdate(_ path: NWPath) {
+        guard changes.isChange(path) else { return }
         NotificationCenter.default.post(name: .networkPathWillChange, object: nil)
         debounceTask?.cancel()
         debounceTask = Task { [weak self] in
@@ -51,6 +49,21 @@ final class NetworkPathObserver {
             guard !Task.isCancelled else { return }
             self?.onPathChange?()
         }
+    }
+}
+
+/// Which monitor callbacks are a change of network. NWPathMonitor also calls back with a path equal
+/// to the last one: with Wi-Fi and Tailscale on a Mac, 10 of 11 callbacks in three minutes changed
+/// nothing (Sodalite#280). Each of them reset every route proof, and a LAN server had no address
+/// until it was probed again.
+struct PathChangeFilter<Path: Equatable> {
+    private var last: Path?
+
+    /// False for the first path, which is the current one rather than a change, and for a repeat.
+    mutating func isChange(_ path: Path) -> Bool {
+        defer { last = path }
+        guard let last else { return false }
+        return path != last
     }
 }
 

@@ -31,6 +31,7 @@ enum DownloadEvent: Sendable {
 
 extension DownloadBackend {
     var hasServer: Bool { baseURL != nil }
+    func awaitRouteProof() async {}
 }
 
 /// Foreground API the manager needs; production is `JellyfinDownloadBackend`.
@@ -56,6 +57,8 @@ protocol DownloadBackend: AnyObject {
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack) -> URL?
     func artworkURLs(for item: MediaItem) -> [DownloadArtwork: URL]
     func fetch(_ request: URLRequest) async throws -> Data
+    /// Waits at the route gate the way a request does, so `baseURL` is set again after a reset.
+    func awaitRouteProof() async
     func availableCapacity() -> Int64?
     func stopTranscode(_ session: PlaybackSessionHandle) async
     /// Seconds of media in a finished file, nil when it cannot be read.
@@ -196,10 +199,12 @@ final class DownloadManager {
         guard let source = info.sources.first(where: { $0.id == first.id }) ?? info.sources.first else { throw DownloadEnqueueError.noSource }
 
         let detail = (try? await backend.itemDetail(itemID: item.id)) ?? item
-        // Read after the PlaybackInfo round trip, which waited for a LAN address to prove itself;
-        // read before it, a download tapped in the first moments after launch had no server yet
-        // (audit review R-ROUTE-6).
-        guard let baseURL = backend.baseURL else { throw DownloadEnqueueError.noServer }
+        // A path callback during the awaits above resets the gate, and a LAN address has no
+        // `baseURL` until it proves itself again. Waited for here, not read once: read once, Download
+        // Season lost the episode whose detail request was out at that moment (Sodalite#280). No
+        // await between this and the plan, so `transcodeURL` sees the same proof; without one it
+        // quietly planned the original file at full size.
+        guard let baseURL = await Self.provenBaseURL(backend) else { throw DownloadEnqueueError.noServer }
         let plan = DownloadPlanner.plan(itemID: item.id, source: source, transcodeURL: backend.transcodeURL(for: source),
                                         quality: quality, runtime: detail.runtime,
                                         audioStreamIndex: audio, baseURL: baseURL)
@@ -238,6 +243,16 @@ final class DownloadManager {
         await fetchSidecars(plan: plan, item: created, profile: profile, backend: backend)
         await fetchArtwork(for: detail, into: created.directory, backend: backend)
         pumpQueue()
+    }
+
+    /// The verified address, after waiting at the gate if a reset took it. Twice at most, so a path
+    /// that keeps changing cannot hold an enqueue forever.
+    static func provenBaseURL(_ backend: any DownloadBackend) async -> URL? {
+        for _ in 0..<2 {
+            if let url = backend.baseURL { return url }
+            await backend.awaitRouteProof()
+        }
+        return backend.baseURL
     }
 
     /// Bytes still to come for what is queued, running or paused. What a running download already
