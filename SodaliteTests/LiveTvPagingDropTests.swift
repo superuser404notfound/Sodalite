@@ -19,7 +19,7 @@ struct LiveTvPagingDropTests {
         let model = GuideViewModel(service: service, userID: "u",
                                    timers: LiveTimerStore(service: service, userID: "u"), metrics: .tv)
         await model.load()
-        #expect(service.starts == [0, 200, 1200])
+        #expect(service.starts == Array(stride(from: 0, to: 1450, by: 200)))
         #expect(model.channels.count == 1449)
     }
 
@@ -27,7 +27,7 @@ struct LiveTvPagingDropTests {
         let service = PagingStub(total: 1450, dropOnFirstPage: true)
         let result = await PlayerViewModel.fetchLineup(service: service, userID: "u", filter: .default)
         let lineup = try result.get()
-        #expect(service.starts == [0, 200, 1200])
+        #expect(service.starts == Array(stride(from: 0, to: 1450, by: 200)))
         #expect(lineup.channels.count == 1449)
     }
 }

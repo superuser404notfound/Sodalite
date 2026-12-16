@@ -89,6 +89,13 @@ struct GuideControlsView: View {
                   tint: tint, isFocusable: isFocusable) {
             isSearching = true
         }
+
+        if model.stoppedPartway && !model.isLoadingChannels {
+            GuideChip(title: Text("livetv.channels.loadRemaining"),
+                      isOn: true, tint: tint, isFocusable: isFocusable) {
+                Task { await model.recover() }
+            }
+        }
     }
 
     @ViewBuilder

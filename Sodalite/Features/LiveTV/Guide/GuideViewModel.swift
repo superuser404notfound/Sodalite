@@ -20,6 +20,7 @@ final class GuideViewModel {
     var isLoadingChannels: Bool { lineup.isLoadingChannels }
     var channelsComplete: Bool { lineup.channelsComplete }
     var loadError: String? { lineup.loadError }
+    var stoppedPartway: Bool { lineup.stoppedPartway }
     /// Drives whether the Radio chip is offered at all. Latched: a favourites-only list without a
     /// radio channel must not take the chip away again.
     var hasRadioChannels: Bool { lineup.hasRadioChannels }

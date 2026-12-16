@@ -62,6 +62,7 @@ extension PlayerViewModel {
                 // The kind is narrowed here, not by the server, which ignores Type (#201).
                 channels += fresh.filter(filter.admits(kindOf:))
             } catch {
+                if paging.recordFailure(error) { continue }
                 return .failure(error)
             }
         }
