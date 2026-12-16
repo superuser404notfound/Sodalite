@@ -77923,157 +77923,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řada na stránce Domů, za kterou je víc, nyní končí kartou Zobrazit vše, včetně řady nejnovějších titulů každé knihovny a Oblíbených. Každá knihovna filmů a seriálů teď může mít vlastní řádek Nové, i když je jediná svého druhu. Dva nové řádky na domovské obrazovce ukazují jen oblíbené filmy, nebo jen oblíbené seriály. Oblíbené a Moje média jako karty. Zapni je v Nastavení > Karty."
+            "value" : "Řada na stránce Domů, za kterou je víc, nyní končí kartou Zobrazit vše, včetně řady nejnovějších titulů každé knihovny a Oblíbených. Každá knihovna filmů a seriálů teď může mít vlastní řádek Nové, i když je jediná svého druhu. Dva nové řádky na domovské obrazovce ukazují jen oblíbené filmy, nebo jen oblíbené seriály. Oblíbené a Moje média jako karty. Zapni je v Nastavení > Karty. Řada Žánry nyní ukazuje i žánry, které server vede v jiném jazyce, například Komödie."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En række på Hjem med mere bagved slutter nu med kortet Vis alle, også hvert biblioteks række med det nyeste og Favoritter. Hvert film- og seriebibliotek kan nu have sin egen Nyeste-række, også når det er det eneste af sin slags. To nye rækker på Hjem viser kun dine favoritfilm eller kun dine favoritserier. Favoritter og Mine medier som faner. Slå dem til under Indstillinger > Faner."
+            "value" : "En række på Hjem med mere bagved slutter nu med kortet Vis alle, også hvert biblioteks række med det nyeste og Favoritter. Hvert film- og seriebibliotek kan nu have sin egen Nyeste-række, også når det er det eneste af sin slags. To nye rækker på Hjem viser kun dine favoritfilm eller kun dine favoritserier. Favoritter og Mine medier som faner. Slå dem til under Indstillinger > Faner. Rækken Genrer viser nu også genrer, som din server har på et andet sprog, f.eks. Komödie."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Reihe auf der Startseite, hinter der mehr steckt, endet jetzt mit der Karte Alle anzeigen, auch die Neuesten-Reihe jeder Mediathek und die Favoriten. Jede Film- und Serienmediathek kann jetzt eine eigene Neu-in-Reihe haben, auch wenn sie die einzige ihrer Art ist. Zwei neue Reihen auf der Startseite zeigen nur deine Lieblingsfilme oder nur deine Lieblingsserien. Favoriten und Meine Medien als Tabs. Schalte sie unter Einstellungen > Tabs ein."
+            "value" : "Eine Reihe auf der Startseite, hinter der mehr steckt, endet jetzt mit der Karte Alle anzeigen, auch die Neuesten-Reihe jeder Mediathek und die Favoriten. Jede Film- und Serienmediathek kann jetzt eine eigene Neu-in-Reihe haben, auch wenn sie die einzige ihrer Art ist. Zwei neue Reihen auf der Startseite zeigen nur deine Lieblingsfilme oder nur deine Lieblingsserien. Favoriten und Meine Medien als Tabs. Schalte sie unter Einstellungen > Tabs ein. Die Genres-Reihe zeigt jetzt auch Genres, die dein Server in einer anderen Sprache führt, etwa Komödie."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μια γραμμή της Αρχικής που έχει περισσότερα τελειώνει τώρα με την κάρτα Εμφάνιση όλων, μαζί και η γραμμή με τα πιο πρόσφατα κάθε βιβλιοθήκης και τα Αγαπημένα. Κάθε βιβλιοθήκη ταινιών και σειρών μπορεί πλέον να έχει δική της σειρά Νέα, ακόμη κι αν είναι η μόνη του είδους της. Δύο νέες σειρές στην Αρχική δείχνουν μόνο τις αγαπημένες σου ταινίες ή μόνο τις αγαπημένες σου σειρές. Αγαπημένα και Τα πολυμέσα μου ως καρτέλες. Ενεργοποίησέ τα στις Ρυθμίσεις > Καρτέλες."
+            "value" : "Μια γραμμή της Αρχικής που έχει περισσότερα τελειώνει τώρα με την κάρτα Εμφάνιση όλων, μαζί και η γραμμή με τα πιο πρόσφατα κάθε βιβλιοθήκης και τα Αγαπημένα. Κάθε βιβλιοθήκη ταινιών και σειρών μπορεί πλέον να έχει δική της σειρά Νέα, ακόμη κι αν είναι η μόνη του είδους της. Δύο νέες σειρές στην Αρχική δείχνουν μόνο τις αγαπημένες σου ταινίες ή μόνο τις αγαπημένες σου σειρές. Αγαπημένα και Τα πολυμέσα μου ως καρτέλες. Ενεργοποίησέ τα στις Ρυθμίσεις > Καρτέλες. Η σειρά Είδη δείχνει πλέον και είδη που ο διακομιστής σας ονομάζει σε άλλη γλώσσα, όπως Komödie."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Home row with more behind it now ends in a Show All card, including each library's Latest row and Favorites. Every movie and show library can have its own Latest row now, also when it is the only one of its kind. Two new Home rows list only your favorite movies or only your favorite shows. Favorites and My Media as tabs. Turn them on under Settings > Tabs."
+            "value" : "A Home row with more behind it now ends in a Show All card, including each library's Latest row and Favorites. Every movie and show library can have its own Latest row now, also when it is the only one of its kind. Two new Home rows list only your favorite movies or only your favorite shows. Favorites and My Media as tabs. Turn them on under Settings > Tabs. The Genres row now also shows genres your server names in another language, such as Komödie."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una fila de Inicio con más contenido detrás termina ahora con la tarjeta Ver todo, también la fila de lo último de cada biblioteca y Favoritos. Cada biblioteca de películas y series puede tener ahora su propia fila de novedades, aunque sea la única de su tipo. Dos filas nuevas en Inicio muestran solo tus películas favoritas o solo tus series favoritas. Favoritos y Mi contenido como pestañas. Actívalas en Ajustes > Pestañas."
+            "value" : "Una fila de Inicio con más contenido detrás termina ahora con la tarjeta Ver todo, también la fila de lo último de cada biblioteca y Favoritos. Cada biblioteca de películas y series puede tener ahora su propia fila de novedades, aunque sea la única de su tipo. Dos filas nuevas en Inicio muestran solo tus películas favoritas o solo tus series favoritas. Favoritos y Mi contenido como pestañas. Actívalas en Ajustes > Pestañas. La fila Géneros ahora también muestra los géneros que tu servidor nombra en otro idioma, como Komödie."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koti-näkymän rivi, jonka takana on enemmän, päättyy nyt Näytä kaikki -korttiin, myös jokaisen kirjaston uusimpien rivi ja Suosikit. Jokaisella elokuva- ja sarjakirjastolla voi nyt olla oma Uusimmat-rivi, vaikka se olisi lajinsa ainoa. Kaksi uutta Koti-riviä näyttää vain suosikkielokuvasi tai vain suosikkisarjasi. Suosikit ja Oma media välilehtinä. Ota ne käyttöön kohdassa Asetukset > Välilehdet."
+            "value" : "Koti-näkymän rivi, jonka takana on enemmän, päättyy nyt Näytä kaikki -korttiin, myös jokaisen kirjaston uusimpien rivi ja Suosikit. Jokaisella elokuva- ja sarjakirjastolla voi nyt olla oma Uusimmat-rivi, vaikka se olisi lajinsa ainoa. Kaksi uutta Koti-riviä näyttää vain suosikkielokuvasi tai vain suosikkisarjasi. Suosikit ja Oma media välilehtinä. Ota ne käyttöön kohdassa Asetukset > Välilehdet. Genret-rivi näyttää nyt myös lajityypit, jotka palvelimesi nimeää toisella kielellä, kuten Komödie."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une rangée de l'Accueil qui en contient davantage se termine désormais par la carte Tout afficher, y compris la rangée des derniers ajouts de chaque bibliothèque et les Favoris. Chaque bibliothèque de films et de séries peut désormais avoir sa propre rangée Nouveautés, même si elle est la seule de son type. Deux nouvelles rangées de l'accueil n'affichent que vos films favoris ou que vos séries favorites. Favoris et Ma médiathèque en onglets. Active-les dans Réglages > Onglets."
+            "value" : "Une rangée de l'Accueil qui en contient davantage se termine désormais par la carte Tout afficher, y compris la rangée des derniers ajouts de chaque bibliothèque et les Favoris. Chaque bibliothèque de films et de séries peut désormais avoir sa propre rangée Nouveautés, même si elle est la seule de son type. Deux nouvelles rangées de l'accueil n'affichent que vos films favoris ou que vos séries favorites. Favoris et Ma médiathèque en onglets. Active-les dans Réglages > Onglets. La rangée Genres affiche désormais aussi les genres que votre serveur nomme dans une autre langue, comme Komödie."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redak na Početnoj iza kojeg ima još sada završava karticom Prikaži sve, uključujući redak najnovijeg iz svake biblioteke i Favorite. Svaka biblioteka filmova i serija sada može imati vlastiti red Novo, čak i kad je jedina svoje vrste. Dva nova retka na početnom zaslonu prikazuju samo omiljene filmove ili samo omiljene serije. Favoriti i Moji mediji kao kartice. Uključi ih u Postavke > Kartice."
+            "value" : "Redak na Početnoj iza kojeg ima još sada završava karticom Prikaži sve, uključujući redak najnovijeg iz svake biblioteke i Favorite. Svaka biblioteka filmova i serija sada može imati vlastiti red Novo, čak i kad je jedina svoje vrste. Dva nova retka na početnom zaslonu prikazuju samo omiljene filmove ili samo omiljene serije. Favoriti i Moji mediji kao kartice. Uključi ih u Postavke > Kartice. Red Žanrovi sada prikazuje i žanrove koje vaš poslužitelj vodi na drugom jeziku, poput Komödie."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Kezdőlap minden sora, amely mögött több tartalom van, most egy Összes megjelenítése kártyával végződik, a könyvtárak legújabb sorai és a Kedvencek is. Minden film- és sorozatkönyvtárnak lehet most saját Legújabb sora, akkor is, ha az egyetlen a fajtájából. Két új sor a Kezdőlapon csak a kedvenc filmjeidet vagy csak a kedvenc sorozataidat mutatja. Kedvencek és Saját média lapként. Kapcsold be őket a Beállítások > Lapok alatt."
+            "value" : "A Kezdőlap minden sora, amely mögött több tartalom van, most egy Összes megjelenítése kártyával végződik, a könyvtárak legújabb sorai és a Kedvencek is. Minden film- és sorozatkönyvtárnak lehet most saját Legújabb sora, akkor is, ha az egyetlen a fajtájából. Két új sor a Kezdőlapon csak a kedvenc filmjeidet vagy csak a kedvenc sorozataidat mutatja. Kedvencek és Saját média lapként. Kapcsold be őket a Beállítások > Lapok alatt. A Műfajok sor mostantól azokat a műfajokat is mutatja, amelyeket a szerver más nyelven nevez meg, például Komödie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una riga della Home con altri contenuti ora termina con la scheda Mostra tutto, anche la riga delle novità di ogni libreria e i Preferiti. Ogni libreria di film e serie ora può avere la sua riga Novità, anche quando è l'unica del suo tipo. Due nuove righe della Home mostrano solo i tuoi film preferiti o solo le tue serie preferite. Preferiti e I miei contenuti come schede. Attivale in Impostazioni > Schede."
+            "value" : "Una riga della Home con altri contenuti ora termina con la scheda Mostra tutto, anche la riga delle novità di ogni libreria e i Preferiti. Ogni libreria di film e serie ora può avere la sua riga Novità, anche quando è l'unica del suo tipo. Due nuove righe della Home mostrano solo i tuoi film preferiti o solo le tue serie preferite. Preferiti e I miei contenuti come schede. Attivale in Impostazioni > Schede. La riga Generi ora mostra anche i generi che il tuo server chiama in un'altra lingua, come Komödie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表示しきれない項目があるホームの列の最後に「すべて表示」カードが付くようになりました。各ライブラリの最新の列やお気に入りも対象です。映画とシリーズの各ライブラリに、同じ種類がひとつしかない場合でも、専用の新着列を置けるようになりました。ホームに、お気に入りの映画だけ、またはお気に入りの番組だけを並べる2つの新しい列が加わりました。お気に入りとマイメディアをタブに。設定 > タブでオンにできます。"
+            "value" : "表示しきれない項目があるホームの列の最後に「すべて表示」カードが付くようになりました。各ライブラリの最新の列やお気に入りも対象です。映画とシリーズの各ライブラリに、同じ種類がひとつしかない場合でも、専用の新着列を置けるようになりました。ホームに、お気に入りの映画だけ、またはお気に入りの番組だけを並べる2つの新しい列が加わりました。お気に入りとマイメディアをタブに。設定 > タブでオンにできます。ジャンルの列に、サーバーが別の言語で登録しているジャンル（Komödie など）も表示されるようになりました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 많은 항목이 있는 홈의 줄 끝에 이제 모두 보기 카드가 표시됩니다. 각 보관함의 최신 줄과 즐겨찾기도 포함됩니다. 영화와 시리즈 라이브러리마다 이제 그 종류의 유일한 라이브러리라도 자체 최신 행을 가질 수 있습니다. 홈에 즐겨찾는 영화만 또는 즐겨찾는 시리즈만 보여 주는 새 행 두 개가 생겼습니다. 즐겨찾기와 내 미디어를 탭으로. 설정 > 탭에서 켤 수 있습니다."
+            "value" : "더 많은 항목이 있는 홈의 줄 끝에 이제 모두 보기 카드가 표시됩니다. 각 보관함의 최신 줄과 즐겨찾기도 포함됩니다. 영화와 시리즈 라이브러리마다 이제 그 종류의 유일한 라이브러리라도 자체 최신 행을 가질 수 있습니다. 홈에 즐겨찾는 영화만 또는 즐겨찾는 시리즈만 보여 주는 새 행 두 개가 생겼습니다. 즐겨찾기와 내 미디어를 탭으로. 설정 > 탭에서 켤 수 있습니다.장르 행에 서버가 다른 언어로 등록한 장르(예: Komödie)도 이제 표시됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En rad på Hjem med mer bak seg slutter nå med kortet Vis alle, også hvert biblioteks rad med det nyeste og Favoritter. Hvert film- og seriebibliotek kan nå ha sin egen Nyeste-rad, også når det er det eneste av sitt slag. To nye rader på Hjem viser bare favorittfilmene dine eller bare favorittseriene dine. Favoritter og Mine medier som faner. Slå dem på under Innstillinger > Faner."
+            "value" : "En rad på Hjem med mer bak seg slutter nå med kortet Vis alle, også hvert biblioteks rad med det nyeste og Favoritter. Hvert film- og seriebibliotek kan nå ha sin egen Nyeste-rad, også når det er det eneste av sitt slag. To nye rader på Hjem viser bare favorittfilmene dine eller bare favorittseriene dine. Favoritter og Mine medier som faner. Slå dem på under Innstillinger > Faner. Raden Sjangre viser nå også sjangre som serveren din har på et annet språk, for eksempel Komödie."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een rij op Home met meer erachter eindigt nu met de kaart Alles tonen, ook de rij met het nieuwste van elke bibliotheek en Favorieten. Elke film- en seriebibliotheek kan nu een eigen rij Nieuw hebben, ook als het de enige van zijn soort is. Twee nieuwe rijen op Home tonen alleen je favoriete films of alleen je favoriete series. Favorieten en Mijn media als tabbladen. Zet ze aan via Instellingen > Tabbladen."
+            "value" : "Een rij op Home met meer erachter eindigt nu met de kaart Alles tonen, ook de rij met het nieuwste van elke bibliotheek en Favorieten. Elke film- en seriebibliotheek kan nu een eigen rij Nieuw hebben, ook als het de enige van zijn soort is. Twee nieuwe rijen op Home tonen alleen je favoriete films of alleen je favoriete series. Favorieten en Mijn media als tabbladen. Zet ze aan via Instellingen > Tabbladen. De rij Genres toont nu ook genres die je server in een andere taal noemt, zoals Komödie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rząd na stronie Główna, za którym kryje się więcej, kończy się teraz kartą Pokaż wszystko, także rząd najnowszych z każdej biblioteki i Ulubione. Każda biblioteka filmów i seriali może teraz mieć własny rząd Nowości, także gdy jest jedyną w swoim rodzaju. Dwa nowe rzędy na ekranie głównym pokazują tylko ulubione filmy albo tylko ulubione seriale. Ulubione i Moje multimedia jako karty. Włącz je w Ustawienia > Karty."
+            "value" : "Rząd na stronie Główna, za którym kryje się więcej, kończy się teraz kartą Pokaż wszystko, także rząd najnowszych z każdej biblioteki i Ulubione. Każda biblioteka filmów i seriali może teraz mieć własny rząd Nowości, także gdy jest jedyną w swoim rodzaju. Dwa nowe rzędy na ekranie głównym pokazują tylko ulubione filmy albo tylko ulubione seriale. Ulubione i Moje multimedia jako karty. Włącz je w Ustawienia > Karty. Rząd Gatunki pokazuje teraz także gatunki, które serwer nazywa w innym języku, np. Komödie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma fileira do Início com mais conteúdo agora termina com o cartão Ver tudo, incluindo a fileira de recentes de cada biblioteca e os Favoritos. Cada biblioteca de filmes e séries agora pode ter sua própria fileira de novidades, mesmo quando é a única do tipo. Duas novas fileiras no Início mostram só seus filmes favoritos ou só suas séries favoritas. Favoritos e Minha mídia como abas. Ative-as em Configurações > Abas."
+            "value" : "Uma fileira do Início com mais conteúdo agora termina com o cartão Ver tudo, incluindo a fileira de recentes de cada biblioteca e os Favoritos. Cada biblioteca de filmes e séries agora pode ter sua própria fileira de novidades, mesmo quando é a única do tipo. Duas novas fileiras no Início mostram só seus filmes favoritos ou só suas séries favoritas. Favoritos e Minha mídia como abas. Ative-as em Configurações > Abas. A linha Gêneros agora também mostra gêneros que seu servidor nomeia em outro idioma, como Komödie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma fila do Início com mais conteúdo termina agora com o cartão Ver tudo, incluindo a fila dos mais recentes de cada biblioteca e os Favoritos. Cada biblioteca de filmes e séries pode agora ter a sua própria fila de novidades, mesmo quando é a única do género. Duas novas filas no Início mostram só os teus filmes favoritos ou só as tuas séries favoritas. Favoritos e A minha biblioteca como separadores. Ativa-os em Definições > Separadores."
+            "value" : "Uma fila do Início com mais conteúdo termina agora com o cartão Ver tudo, incluindo a fila dos mais recentes de cada biblioteca e os Favoritos. Cada biblioteca de filmes e séries pode agora ter a sua própria fila de novidades, mesmo quando é a única do género. Duas novas filas no Início mostram só os teus filmes favoritos ou só as tuas séries favoritas. Favoritos e A minha biblioteca como separadores. Ativa-os em Definições > Separadores. A linha Géneros mostra agora também géneros que o seu servidor nomeia noutra língua, como Komödie."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rând de pe Acasă care are mai mult conținut se încheie acum cu cardul Afișează tot, inclusiv rândul cu cele mai noi din fiecare bibliotecă și Favorite. Fiecare bibliotecă de filme și seriale poate avea acum propriul rând Noutăți, chiar dacă este singura de felul ei. Două rânduri noi pe Acasă arată doar filmele tale favorite sau doar serialele tale favorite. Favorite și Media mea ca file. Activează-le din Setări > File."
+            "value" : "Un rând de pe Acasă care are mai mult conținut se încheie acum cu cardul Afișează tot, inclusiv rândul cu cele mai noi din fiecare bibliotecă și Favorite. Fiecare bibliotecă de filme și seriale poate avea acum propriul rând Noutăți, chiar dacă este singura de felul ei. Două rânduri noi pe Acasă arată doar filmele tale favorite sau doar serialele tale favorite. Favorite și Media mea ca file. Activează-le din Setări > File. Rândul Genuri arată acum și genurile pe care serverul le numește în altă limbă, de exemplu Komödie."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ряд на Главной, за которым есть ещё, теперь заканчивается карточкой «Показать все», в том числе ряд новинок каждой медиатеки и Избранное. У каждой медиатеки фильмов и сериалов теперь может быть свой ряд «Новое», даже если она единственная такого типа. Два новых ряда на главном экране показывают только избранные фильмы или только избранные сериалы. Избранное и Моя медиатека во вкладках. Включите их в Настройки > Вкладки."
+            "value" : "Ряд на Главной, за которым есть ещё, теперь заканчивается карточкой «Показать все», в том числе ряд новинок каждой медиатеки и Избранное. У каждой медиатеки фильмов и сериалов теперь может быть свой ряд «Новое», даже если она единственная такого типа. Два новых ряда на главном экране показывают только избранные фильмы или только избранные сериалы. Избранное и Моя медиатека во вкладках. Включите их в Настройки > Вкладки. Ряд «Жанры» теперь показывает и жанры, которые сервер называет на другом языке, например Komödie."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rad na stránke Domov, za ktorým je viac, teraz končí kartou Zobraziť všetko, vrátane radu najnovších titulov každej knižnice a Obľúbených. Každá knižnica filmov a seriálov teraz môže mať vlastný riadok Nové, aj keď je jediná svojho druhu. Dva nové riadky na domovskej obrazovke ukazujú len obľúbené filmy alebo len obľúbené seriály. Obľúbené a Moje médiá ako karty. Zapni ich v Nastavenia > Karty."
+            "value" : "Rad na stránke Domov, za ktorým je viac, teraz končí kartou Zobraziť všetko, vrátane radu najnovších titulov každej knižnice a Obľúbených. Každá knižnica filmov a seriálov teraz môže mať vlastný riadok Nové, aj keď je jediná svojho druhu. Dva nové riadky na domovskej obrazovke ukazujú len obľúbené filmy alebo len obľúbené seriály. Obľúbené a Moje médiá ako karty. Zapni ich v Nastavenia > Karty. Rad Žánre teraz ukazuje aj žánre, ktoré server vedie v inom jazyku, napríklad Komödie."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En rad på Hem med mer bakom sig slutar nu med kortet Visa alla, även varje biblioteks rad med det senaste och Favoriter. Varje film- och seriebibliotek kan nu ha en egen Senaste-rad, även när det är det enda av sitt slag. Två nya rader på Hem visar bara dina favoritfilmer eller bara dina favoritserier. Favoriter och Mina media som flikar. Slå på dem under Inställningar > Flikar."
+            "value" : "En rad på Hem med mer bakom sig slutar nu med kortet Visa alla, även varje biblioteks rad med det senaste och Favoriter. Varje film- och seriebibliotek kan nu ha en egen Senaste-rad, även när det är det enda av sitt slag. Två nya rader på Hem visar bara dina favoritfilmer eller bara dina favoritserier. Favoriter och Mina media som flikar. Slå på dem under Inställningar > Flikar. Raden Genrer visar nu även genrer som din server namnger på ett annat språk, till exempel Komödie."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana Sayfa'da arkasında daha fazlası olan her satır artık Tümünü göster kartıyla bitiyor, her kitaplığın en yeniler satırı ve Favoriler de dahil. Her film ve dizi kütüphanesi artık türünün tek örneği olsa bile kendi En Yeniler satırına sahip olabilir. Ana Sayfa’daki iki yeni satır yalnızca favori filmlerinizi ya da yalnızca favori dizilerinizi gösterir. Favoriler ve Medyam sekme olarak. Ayarlar > Sekmeler bölümünden açabilirsin."
+            "value" : "Ana Sayfa'da arkasında daha fazlası olan her satır artık Tümünü göster kartıyla bitiyor, her kitaplığın en yeniler satırı ve Favoriler de dahil. Her film ve dizi kütüphanesi artık türünün tek örneği olsa bile kendi En Yeniler satırına sahip olabilir. Ana Sayfa’daki iki yeni satır yalnızca favori filmlerinizi ya da yalnızca favori dizilerinizi gösterir. Favoriler ve Medyam sekme olarak. Ayarlar > Sekmeler bölümünden açabilirsin. Türler satırı artık sunucunuzun başka bir dilde adlandırdığı türleri de gösteriyor, örneğin Komödie."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ряд на Головній, за яким є ще, тепер закінчується карткою «Показати все», зокрема ряд новинок кожної медіатеки та Улюблене. Кожна медіатека фільмів і серіалів тепер може мати власний ряд «Нове», навіть якщо вона єдина такого типу. Два нові ряди на головному екрані показують лише улюблені фільми або лише улюблені серіали. Улюблене та Моя медіатека як вкладки. Увімкніть їх у Налаштування > Вкладки."
+            "value" : "Ряд на Головній, за яким є ще, тепер закінчується карткою «Показати все», зокрема ряд новинок кожної медіатеки та Улюблене. Кожна медіатека фільмів і серіалів тепер може мати власний ряд «Нове», навіть якщо вона єдина такого типу. Два нові ряди на головному екрані показують лише улюблені фільми або лише улюблені серіали. Улюблене та Моя медіатека як вкладки. Увімкніть їх у Налаштування > Вкладки. Ряд «Жанри» тепер показує й жанри, які сервер називає іншою мовою, наприклад Komödie."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首页中还有更多内容的行，末尾现在会有一张“显示全部”卡片，包括每个媒体库的最新行和收藏。每个电影和剧集媒体库现在都可以有自己的最新行，即使它是同类中唯一的一个。首页新增两行，只显示你收藏的电影或只显示你收藏的电视剧。收藏和我的媒体可作为标签页。在“设置 > 标签页”中打开。"
+            "value" : "首页中还有更多内容的行，末尾现在会有一张“显示全部”卡片，包括每个媒体库的最新行和收藏。每个电影和剧集媒体库现在都可以有自己的最新行，即使它是同类中唯一的一个。首页新增两行，只显示你收藏的电影或只显示你收藏的电视剧。收藏和我的媒体可作为标签页。在“设置 > 标签页”中打开。“类型”一行现在也会显示服务器以其他语言命名的类型，例如 Komödie。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首頁中還有更多內容的列，結尾現在會有一張「顯示全部」卡片，包括每個媒體庫的最新列和最愛。每個電影和影集媒體庫現在都可以有自己的最新列，即使它是同類中唯一的一個。主畫面新增兩列，只顯示你最愛的電影或只顯示你最愛的影集。最愛和我的媒體可作為標籤頁。在「設定 > 標籤頁」中開啟。"
+            "value" : "首頁中還有更多內容的列，結尾現在會有一張「顯示全部」卡片，包括每個媒體庫的最新列和最愛。每個電影和影集媒體庫現在都可以有自己的最新列，即使它是同類中唯一的一個。主畫面新增兩列，只顯示你最愛的電影或只顯示你最愛的影集。最愛和我的媒體可作為標籤頁。在「設定 > 標籤頁」中開啟。「類型」一列現在也會顯示伺服器以其他語言命名的類型，例如 Komödie。"
           }
         }
       }
