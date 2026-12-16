@@ -31,12 +31,13 @@ struct LiveChannelPaging {
     /// which is what the caller appends. A channel can arrive twice when the server's list shifts
     /// between two requests, and a repeated id would give the guide two rows with one identity.
     ///
-    /// The set ends when the server's `TotalRecordCount` is reached, so a server that hands out
-    /// fewer channels than asked for does not end it early. Without a total a short page ends it,
-    /// and an empty page always does. So do two pages in a row that bring nothing new: a server
-    /// that ignores `StartIndex` answers every request with the first page, and the loop would
-    /// otherwise only stop at the ceiling. One such page is not enough, a list that shifted far
-    /// enough between two requests can produce one and still has channels after it.
+    /// A short page ends the set, unless the server's `TotalRecordCount` says more channels follow:
+    /// a server that hands out fewer than asked for must not end it early. The total never ends the
+    /// set on its own, since a total that is too small would cut the tail off without an error. An
+    /// empty page always ends it. So do two pages in a row that bring nothing new: a server that
+    /// ignores `StartIndex` answers every request with the first page, and the loop would otherwise
+    /// only stop at the ceiling. One such page is not enough, a list that shifted far enough between
+    /// two requests can produce one and still has channels after it.
     mutating func record(_ page: ChannelPage, requestedLimit: Int) -> [Channel] {
         failuresInARow = 0
         startIndex += page.pageCount
@@ -46,12 +47,8 @@ struct LiveChannelPaging {
         } else {
             pagesWithNothingNew = 0
         }
-        let reachedEnd: Bool
-        if let total = page.totalRecordCount, total > 0 {
-            reachedEnd = startIndex >= total
-        } else {
-            reachedEnd = page.pageCount < requestedLimit
-        }
+        let moreToCome = page.totalRecordCount.map { startIndex < $0 } ?? false
+        let reachedEnd = page.pageCount < requestedLimit && !moreToCome
         if reachedEnd || page.pageCount == 0 || pagesWithNothingNew >= 2 || startIndex >= Self.ceiling {
             isComplete = true
         }
@@ -59,11 +56,14 @@ struct LiveChannelPaging {
     }
 
     /// Books a failed request. True when the caller should ask for the same page again (at half the
-    /// size), false when it should stop and show the error. A cancelled request is never retried.
-    /// The count starts over after a success and after giving up, so the user's own retry gets the
-    /// same attempts.
+    /// size), false when it should stop and show the error. The count starts over after a success
+    /// and after giving up, so the user's own retry gets the same attempts.
+    ///
+    /// Only a server that already answered a page is retried, and only for a failure that can pass
+    /// (timeout, dropped connection, 5xx). A server that is down or refuses the token shows its
+    /// error after the first attempt, as before, instead of after three.
     mutating func recordFailure(_ error: Error) -> Bool {
-        if error is CancellationError || (error as? URLError)?.code == .cancelled { return false }
+        guard startIndex > 0, Self.isTransient(error) else { return false }
         failuresInARow += 1
         guard failuresInARow < Self.attemptsPerPage else {
             failuresInARow = 0
@@ -71,5 +71,20 @@ struct LiveChannelPaging {
         }
         limit = max(Self.smallestPageSize, limit / 2)
         return true
+    }
+
+    static func isTransient(_ error: Error) -> Bool {
+        switch error {
+        case let urlError as URLError:
+            return [.timedOut, .networkConnectionLost].contains(urlError.code)
+        case APIError.timeout:
+            return true
+        case APIError.httpError(let status, _):
+            return (500..<600).contains(status)
+        case APIError.networkError(let underlying):
+            return isTransient(underlying)
+        default:
+            return false
+        }
     }
 }

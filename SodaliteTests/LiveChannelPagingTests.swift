@@ -31,12 +31,19 @@ struct LiveChannelPagingTests {
         #expect(paging.startIndex == 150)
     }
 
-    @Test func reachingTheTotalEndsTheSet() {
+    @Test func aShortPageThatReachesTheTotalEndsTheSet() {
         var paging = LiveChannelPaging()
-        _ = paging.record(Self.page(from: 0, count: 200, total: 400), requestedLimit: 200)
+        _ = paging.record(Self.page(from: 0, count: 200, total: 350), requestedLimit: 200)
         #expect(!paging.isComplete)
-        _ = paging.record(Self.page(from: 200, count: 200, total: 400), requestedLimit: 200)
+        _ = paging.record(Self.page(from: 200, count: 150, total: 350), requestedLimit: 200)
         #expect(paging.isComplete)
+    }
+
+    /// A total that is too small must not cut the tail off without an error.
+    @Test func aTotalThatIsTooSmallDoesNotEndTheSet() {
+        var paging = LiveChannelPaging()
+        _ = paging.record(Self.page(from: 0, count: 200, total: 100), requestedLimit: 200)
+        #expect(!paging.isComplete)
     }
 
     @Test func anEmptyPageEndsTheSetEvenWhenTheTotalSaysMore() {
@@ -68,26 +75,34 @@ struct LiveChannelPagingTests {
 
     @Test func aFailedPageIsAskedAgainAtHalfTheSizeThenGivenUp() {
         var paging = LiveChannelPaging()
-        let retry1 = paging.recordFailure(URLError(.timedOut))
-        #expect(retry1)
+        _ = paging.record(Self.page(from: 0, count: 200), requestedLimit: 200)
+        let first = paging.recordFailure(URLError(.timedOut))
+        #expect(first)
         #expect(paging.limit == 100)
-        let retry2 = paging.recordFailure(URLError(.timedOut))
-        #expect(retry2)
+        let second = paging.recordFailure(APIError.httpError(statusCode: 503, data: nil))
+        #expect(second)
         #expect(paging.limit == 50)
-        let retry3 = paging.recordFailure(URLError(.timedOut))
-        #expect(!retry3)
+        let third = paging.recordFailure(APIError.timeout)
+        #expect(!third)
         // The user's own retry gets the same attempts again, and the size never drops below 50.
-        let retry4 = paging.recordFailure(URLError(.timedOut))
-        #expect(retry4)
+        let again = paging.recordFailure(APIError.networkError(URLError(.networkConnectionLost)))
+        #expect(again)
         #expect(paging.limit == 50)
     }
 
-    @Test func aCancelledRequestIsNotRetried() {
+    /// A server that is down or refuses the token shows its error after one attempt, not three.
+    @Test func onlyATransientFailureAfterTheFirstPageIsRetried() {
+        var fresh = LiveChannelPaging()
+        let firstPage = fresh.recordFailure(URLError(.timedOut))
+        #expect(!firstPage)
+
         var paging = LiveChannelPaging()
-        let retry5 = paging.recordFailure(CancellationError())
-        #expect(!retry5)
-        let retry6 = paging.recordFailure(URLError(.cancelled))
-        #expect(!retry6)
+        _ = paging.record(Self.page(from: 0, count: 200), requestedLimit: 200)
+        let unauthorized = paging.recordFailure(APIError.unauthorized(message: nil))
+        let notFound = paging.recordFailure(APIError.httpError(statusCode: 404, data: nil))
+        let unreachable = paging.recordFailure(APIError.serverUnreachable)
+        let cancelled = paging.recordFailure(CancellationError())
+        #expect(!unauthorized && !notFound && !unreachable && !cancelled)
         #expect(paging.limit == 200)
     }
 
@@ -131,8 +146,8 @@ struct LiveChannelPagingTests {
         #expect(model.channels.count == 20_000)
         #expect(model.channelsComplete)
         #expect(Set(service.limits) == [200])
-        // The total ends the set, no empty page is asked for after the last full one.
-        #expect(service.limits.count == 100)
+        // A full last page cannot end the set, so one empty page follows it.
+        #expect(service.limits.count == 101)
     }
 
     @Test func searchFindsAChannelPastTwoThousand() async {

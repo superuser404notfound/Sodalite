@@ -91,7 +91,7 @@ struct LiveZapRequestTests {
     }
 
     @Test func aPressAfterAFailedLoadRetriesAndTunes() async {
-        let stub = LineupStub(failures: LiveChannelPaging.attemptsPerPage)
+        let stub = LineupStub(failures: 1)
         let vm = makeViewModel(liveChannelID: "a1", zapFilter: .default, service: stub)
         var started: String?
         vm.zapStartPlayback = { started = vm.liveChannel?.id }

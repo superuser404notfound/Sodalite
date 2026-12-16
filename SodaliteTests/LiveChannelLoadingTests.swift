@@ -120,7 +120,7 @@ struct LiveChannelRecoveryTests {
 
     @Test func aFailedFirstPageCanBeRetriedInTheGuide() async {
         let service = RecoveryStub()
-        service.failuresLeft = LiveChannelPaging.attemptsPerPage
+        service.failNext = true
         let model = GuideViewModel(service: service, userID: "u",
                                    timers: LiveTimerStore(service: service, userID: "u"), metrics: .tv)
         await model.load()
@@ -135,7 +135,7 @@ struct LiveChannelRecoveryTests {
 
     @Test func aFailedFirstPageCanBeRetriedInTheChannelList() async {
         let service = RecoveryStub()
-        service.failuresLeft = LiveChannelPaging.attemptsPerPage
+        service.failNext = true
         let model = ChannelListViewModel(service: service, userID: "u",
                                          timers: LiveTimerStore(service: service, userID: "u"))
         await model.load()
@@ -160,17 +160,15 @@ struct LiveChannelRecoveryTests {
 }
 
 private final class RecoveryStub: LiveTVBackend, @unchecked Sendable {
-    /// Requests that time out before the stub answers. The pager retries a failed page on its own,
-    /// so a failure the user sees takes `LiveChannelPaging.attemptsPerPage` of them.
-    var failuresLeft = 0
+    var failNext = false
     private(set) var pageRequests = 0
 
     func getChannels(userID: String, startIndex: Int, limit: Int,
                      filter: GuideFilter) async throws -> ChannelPage {
         if limit == 1 { return ChannelPage(items: [], totalRecordCount: 0) }
         pageRequests += 1
-        if failuresLeft > 0 {
-            failuresLeft -= 1
+        if failNext {
+            failNext = false
             throw URLError(.timedOut)
         }
         return ChannelPage(
