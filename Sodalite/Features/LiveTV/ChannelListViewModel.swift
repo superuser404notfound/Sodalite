@@ -13,6 +13,7 @@ final class ChannelListViewModel {
     var programsByChannel: [String: [Program]] { lineup.programsByChannel }
     var isLoading: Bool { lineup.isLoadingChannels }
     var loadError: String? { lineup.loadError }
+    var stoppedPartway: Bool { lineup.stoppedPartway }
     /// Latched, see GuideViewModel.hasRadioChannels.
     var hasRadioChannels: Bool { lineup.hasRadioChannels }
     var filter: GuideFilter { lineup.filter }

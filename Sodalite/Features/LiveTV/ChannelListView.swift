@@ -90,6 +90,14 @@ struct ChannelListView: View {
                     filterChips
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
+                    if model.stoppedPartway && !model.isLoading {
+                        Button {
+                            Task { await model.recover() }
+                        } label: {
+                            Label("livetv.channels.loadRemaining", systemImage: "arrow.clockwise")
+                                .foregroundStyle(tint)
+                        }
+                    }
                 }
                 if model.channels.isEmpty {
                     if model.genres.isResolving || model.categories.isResolving {
@@ -368,6 +376,9 @@ private struct ChannelScheduleSheet: View {
                     onToggleSeriesRecord: { model.timers.toggleSeriesRecord(program: selected.program) })
             }
         }
+        // A Mac sheet sizes itself to its content, and a List has no height of its own, so the
+        // schedule opened as an empty strip.
+        .macSheetFrame(minWidth: 460, minHeight: 560)
     }
 }
 #endif

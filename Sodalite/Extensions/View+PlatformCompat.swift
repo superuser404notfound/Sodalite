@@ -318,8 +318,15 @@ extension View {
     /// around whatever its first row happens to measure.
     @ViewBuilder
     func macCoverFrame() -> some View {
+        macSheetFrame(minWidth: 820, minHeight: 560)
+    }
+
+    /// The same floor for a sheet that is a sheet everywhere. A Mac sheet around a List or a
+    /// ScrollView collapses without one, since neither has a height of its own.
+    @ViewBuilder
+    func macSheetFrame(minWidth: CGFloat, minHeight: CGFloat) -> some View {
         #if os(macOS)
-        frame(minWidth: 820, minHeight: 560)
+        frame(minWidth: minWidth, minHeight: minHeight)
         #else
         self
         #endif

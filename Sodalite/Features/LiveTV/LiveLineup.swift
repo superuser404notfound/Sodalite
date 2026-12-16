@@ -59,6 +59,9 @@ final class LiveLineup {
     }
 
     var hasFetchedChannels: Bool { !fetchedChannels.isEmpty }
+    /// Loading broke off after some channels arrived. The screens keep what they have and offer to
+    /// load the rest, instead of passing the cut-off list for the whole playlist.
+    var stoppedPartway: Bool { loadError != nil && !fetchedChannels.isEmpty }
 
     // MARK: - Window
 
@@ -155,6 +158,9 @@ final class LiveLineup {
                 recomputeVisibleChannels()
             } catch {
                 guard generation == loadGeneration else { return }
+                if paging.recordFailure(error) { continue }
+                // Shown even with channels on screen: a list that silently stops after a few
+                // hundred channels reads as if the playlist ended there.
                 loadError = ErrorText.user(for: error)
                 return
             }
