@@ -36,6 +36,15 @@ struct GenreFilterTests {
         #expect(GenreFilter.homeTiles(genres(names)).map(\.name) == names)
     }
 
+    @Test func mixedMetadataKeepsOneTilePerGenre() {
+        let tiles = GenreFilter.homeTiles(genres(["Krimi", "Comedy", "Crime", "Komödie", "Horror"]))
+        #expect(tiles.map(\.name) == ["Krimi", "Comedy", "Horror"])
+    }
+
+    @Test func turkishWestern() {
+        #expect(GenreFilter.canonical("Vahşi Batı") == "Western")
+    }
+
     @Test func twoServersInDifferentLanguagesShareATile() {
         #expect(GenreFilter.identity("Komödie") == GenreFilter.identity("Comedy"))
         #expect(GenreFilter.identity("Kids") != GenreFilter.identity("Comedy"))

@@ -91,7 +91,7 @@ enum GenreFilter {
             "전쟁", "战争", "戰爭",
         ]),
         ("Western", [
-            "Western", "Faroeste", "Vestern", "Lännenelokuva", "Вестерн", "Γουέστερν", "西部劇", "서부", "西部",
+            "Western", "Faroeste", "Vestern", "Vahşi Batı", "Lännenelokuva", "Вестерн", "Γουέστερν", "西部劇", "서부", "西部",
         ]),
     ]
 
@@ -124,10 +124,12 @@ enum GenreFilter {
         canonical(genreName) ?? key(genreName)
     }
 
-    /// The genres that get a Home tile, in server order. A library whose names the table doesn't
-    /// know at all (a language it lacks) keeps every genre rather than losing the row.
+    /// The genres that get a Home tile, in server order, one per genre: a library with mixed
+    /// metadata that lists both "Krimi" and "Crime" keeps the first. A library whose names the
+    /// table doesn't know at all (a language it lacks) keeps every genre rather than losing the row.
     static func homeTiles(_ genres: [NamedItem]) -> [NamedItem] {
         let primary = genres.filter { isPrimary($0.name) }
-        return primary.isEmpty ? genres : primary
+        var seen = Set<String>()
+        return (primary.isEmpty ? genres : primary).filter { seen.insert(identity($0.name)).inserted }
     }
 }
