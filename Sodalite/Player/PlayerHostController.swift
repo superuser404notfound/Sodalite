@@ -100,6 +100,10 @@ final class PlayerHostController: AVPlayerViewController {
     private var lastJogEnd: Date?
     /// What was focused when the thumb last landed, for `jogSpan`.
     private var jogTouchFocus: PlayerViewModel.ControlsFocus?
+    /// Whether the current (or just ended) jog has moved the scrub. Everything a jog takes over (the
+    /// pan, focus, the lapse timer, a ring click) waits for this, because a jog armed by a plain rest
+    /// is also just a thumb parked on the ring after a swipe or a press.
+    private var jogMoved = false
     #endif
 
     /// Weak ref to our overlay's hosting view so suppressAVKitChrome's class-name heuristic skips it (it sits among AVKit's chrome views).
@@ -2094,13 +2098,21 @@ final class PlayerHostController: AVPlayerViewController {
     private func handleJog(_ event: SiriRemoteJog.Event) {
         switch event {
         case .began:
-            panConsumedByJog = true
-            if viewModel.showControls, viewModel.controlsFocus != .progressBar {
-                viewModel.controlsFocus = .progressBar
-            }
+            jogMoved = false
         case .moved(let seconds):
+            if !jogMoved {
+                jogMoved = true
+                panConsumedByJog = true
+                // The circle drove the focus pan before the jog engaged.
+                if viewModel.showControls, viewModel.controlsFocus != .progressBar {
+                    viewModel.controlsFocus = .progressBar
+                }
+            }
             viewModel.jogScrub(seconds: seconds)
         case .ended:
+            // A jog that never moved leaves the open scrub alone: it may be a press-skip's or a scan's,
+            // and the lapse timer would throw it away (the swipe path guards the same).
+            guard jogMoved, viewModel.continuousSeekTask == nil else { return }
             lastJogEnd = Date()
             // Same as a swipe that lifted: the scrub waits for the confirming click, or lapses.
             viewModel.scrubPanEnded()
@@ -2111,7 +2123,7 @@ final class PlayerHostController: AVPlayerViewController {
     /// the thumb pressing where it stopped circling. As a skip it moved the target by the interval and
     /// the viewer landed ten seconds off.
     private func ringClickConfirmsJog() -> Bool {
-        guard viewModel.preferences.touchpadScrubGesture == .ring, viewModel.isScrubbing else { return false }
+        guard viewModel.preferences.touchpadScrubGesture == .ring, viewModel.isScrubbing, jogMoved else { return false }
         if remoteJog.isEngaged { return true }
         guard let lastJogEnd else { return false }
         return Date().timeIntervalSince(lastJogEnd) < 0.5
@@ -2123,7 +2135,7 @@ final class PlayerHostController: AVPlayerViewController {
         // Decided afresh for every touch, so a jog that ended without a pan (rest, then lift) or a
         // pan that ended before the jog cannot leave the flag on for the next swipe.
         if gesture.state == .began { panConsumedByJog = false }
-        if remoteJog.isEngaged { panConsumedByJog = true }
+        if remoteJog.isEngaged, jogMoved { panConsumedByJog = true }
         if panConsumedByJog {
             if gesture.state == .ended || gesture.state == .cancelled {
                 panConsumedByJog = false

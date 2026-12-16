@@ -227,6 +227,18 @@ struct SiriRemoteJogTests {
         #expect(!jog.isEngaged)
     }
 
+    /// Review finding: a straight swipe off centre changes angle too, and armed the jog.
+    @Test(arguments: [(Float(0.7), true), (Float(0.75), false)])
+    func straightSwipeNearTheEdgeNeverArms(offset: Float, vertical: Bool) {
+        var jog = SiriRemoteJog()
+        for i in 0...40 {
+            let along = Float(-0.65 + 1.3 * Double(i) / 40)
+            let (x, y) = vertical ? (offset, along) : (along, offset)
+            #expect(jog.ingest(x: x, y: y, at: Double(i) / 60, durationSeconds: 7200) == nil)
+        }
+        #expect(!jog.isEngaged)
+    }
+
     @Test func clickOnTheRingNeverArms() {
         var jog = SiriRemoteJog()
         // A press wobbles a few degrees in place.

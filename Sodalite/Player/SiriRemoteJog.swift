@@ -59,6 +59,8 @@ struct SiriRemoteJog {
     private var sweepStart: (angle: Double, time: TimeInterval)?
     private var sweepLast: Double = 0
     private var swept: Double = 0
+    /// Where the sweep was halfway to `armSweep`, for the curve check.
+    private var sweepPoints: (start: SIMD2<Float>, mid: SIMD2<Float>?) = (.zero, nil)
     private var lastAngle: Double = 0
     private var lastTime: TimeInterval = 0
     /// Smoothed turning speed. One sample's speed is noisy (a 60 Hz stream on a hand-held surface),
@@ -83,17 +85,28 @@ struct SiriRemoteJog {
         guard isEngaged else {
             if radius >= Self.sweepRadius {
                 let angle = Double(atan2f(y, x))
+                let here = SIMD2(x, y)
                 if let start = sweepStart {
                     swept += remainder(angle - sweepLast, 2 * .pi)
                     sweepLast = angle
+                    if sweepPoints.mid == nil, abs(swept) >= Self.armSweep / 2 {
+                        sweepPoints.mid = here
+                    }
                     if abs(swept) >= Self.armSweep {
-                        // The sweep's own travel counts: the next reading measures from where it began.
-                        engage(angle: start.angle, time: start.time)
-                        return .began
+                        if let mid = sweepPoints.mid, Self.curves(from: sweepPoints.start, via: mid, to: here, like: swept) {
+                            // The sweep's own travel counts: the next reading measures from where it began.
+                            engage(angle: start.angle, time: start.time)
+                            return .began
+                        }
+                        // A straight swipe near the edge also changes angle. Start over from here.
+                        sweepStart = (angle, time)
+                        sweepPoints = (here, nil)
+                        swept = 0
                     }
                 } else {
                     sweepStart = (angle, time)
                     sweepLast = angle
+                    sweepPoints = (here, nil)
                     swept = 0
                 }
             } else {
@@ -134,6 +147,15 @@ struct SiriRemoteJog {
     /// For readings the host may not act on, so a rest from before (a click that opened a menu, say)
     /// cannot count towards the dwell of a later quick click.
     mutating func reset() -> Event? { end() }
+
+    /// Whether the path bends the way it turns around the centre. Along a circle the direction of travel
+    /// turns with the angle (by half the swept angle between these three points), along a straight line
+    /// it does not turn at all. Half of the circle's bend is required, so a wobbly thumb still passes.
+    static func curves(from a: SIMD2<Float>, via b: SIMD2<Float>, to c: SIMD2<Float>, like swept: Double) -> Bool {
+        let first = b - a, second = c - b
+        let bend = remainder(Double(atan2f(second.y, second.x) - atan2f(first.y, first.x)), 2 * .pi)
+        return bend * swept > 0 && abs(bend) >= abs(swept) / 4
+    }
 
     private mutating func engage(angle: Double, time: TimeInterval) {
         isEngaged = true

@@ -66,6 +66,10 @@ final class SiriRemoteJogTracker {
         let connected = GCController.controllers()
         let live = Set(connected.map(ObjectIdentifier.init))
         for id in attached.keys where !live.contains(id) {
+            // A remote that drops off mid-jog sends no lift, so the jog would stay engaged and the next
+            // touch would turn against the old angle.
+            if jog.reset() == .ended { finish() }
+            touching = false
             absoluteBeforeAttach.removeValue(forKey: id)
             attached.removeValue(forKey: id)?.microGamepad?.dpad.valueChangedHandler = nil
         }
