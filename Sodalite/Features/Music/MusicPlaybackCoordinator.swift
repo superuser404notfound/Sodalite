@@ -510,12 +510,16 @@ final class MusicPlaybackCoordinator {
     /// for example). The queue moves on with a load of ours, which builds a fresh URL.
     func handleFailedAdvance(token: String) {
         guard let staged = stagedTrack, staged.itemID == token, !isStopping, loadTask == nil,
-              staged.index == currentIndex + 1 else {
+              staged.index == currentIndex + 1, queue.indices.contains(staged.index) else {
             LogTap.shared.note("[MusicCoordinator] failed advance to \(token) ignored")
             return
         }
         LogTap.shared.note("[MusicCoordinator] the engine could not open \(token) at the join, loading it again")
-        next()
+        // The current track played to its end, but the engine's failed load already reset the clock, so
+        // a stop at the clock would read zero and not mark it played. The one stop goes out here.
+        reportStopped(at: currentItem?.runtime)
+        currentIndex += 1
+        startLoadingCurrent()
     }
 
     /// A load or stop of ours replaces whatever the engine holds, so an advance still on its way is stale.

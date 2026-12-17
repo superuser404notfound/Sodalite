@@ -81465,157 +81465,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavte Reproduktory na Sluchátka a prostorový zvuk včetně výškových kanálů TrueHD a DTS:X se změní ve stereo, které zní kolem vás, ne uvnitř hlavy. Stopy TrueHD, DTS-HD a 7.1 teď dorazí do receiveru bezeztrátově a se všemi kanály, stejně jako už výškové kanály. U soundbaru připojeného přes ARC (ne eARC) vypněte v Nastavení → Přehrávání „Upřednostnit bezeztrátový zvuk“ a „Výškové kanály“, aby zůstal prostorový zvuk. Alba nyní hrají z jedné skladby do další bez mezery."
+            "value" : "Nastavte Reproduktory na Sluchátka a prostorový zvuk včetně výškových kanálů TrueHD a DTS:X se změní ve stereo, které zní kolem vás, ne uvnitř hlavy. Stopy TrueHD, DTS-HD a 7.1 teď dorazí do receiveru bezeztrátově a se všemi kanály, stejně jako už výškové kanály. U soundbaru připojeného přes ARC (ne eARC) vypněte v Nastavení → Přehrávání „Upřednostnit bezeztrátový zvuk“ a „Výškové kanály“, aby zůstal prostorový zvuk.\n\nAlba nyní hrají z jedné skladby do další bez mezery."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sæt Højttalere til Hovedtelefoner, så bliver surroundlyd og højdekanalerne fra TrueHD og DTS:X til stereo, der lyder omkring dig i stedet for inde i hovedet. TrueHD-, DTS-HD- og 7.1-spor når nu din receiver tabsfrit og med alle kanaler, ligesom højdekanalerne allerede gjorde. Med en soundbar på ARC (ikke eARC) skal du slå „Foretræk tabsfri lyd“ og „Højdekanaler“ fra under Indstillinger → Afspilning for at beholde surround. Album spiller nu fra det ene nummer til det næste uden pause."
+            "value" : "Sæt Højttalere til Hovedtelefoner, så bliver surroundlyd og højdekanalerne fra TrueHD og DTS:X til stereo, der lyder omkring dig i stedet for inde i hovedet. TrueHD-, DTS-HD- og 7.1-spor når nu din receiver tabsfrit og med alle kanaler, ligesom højdekanalerne allerede gjorde. Med en soundbar på ARC (ikke eARC) skal du slå „Foretræk tabsfri lyd“ og „Højdekanaler“ fra under Indstillinger → Afspilning for at beholde surround.\n\nAlbum spiller nu fra det ene nummer til det næste uden pause."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stell Lautsprecher auf Kopfhörer, und Surround-Ton samt den Höhenkanälen von TrueHD und DTS:X wird zu Stereo, das um dich herum klingt statt im Kopf. TrueHD-, DTS-HD- und 7.1-Spuren kommen jetzt verlustfrei und mit allen Kanälen beim Receiver an, wie die Höhenkanäle schon bisher. Bei einer Soundbar an ARC (nicht eARC) „Verlustfreies Audio bevorzugen“ und „Höhenkanäle“ in Einstellungen → Wiedergabe ausschalten, damit Surround erhalten bleibt. Alben laufen jetzt ohne Pause von einem Titel in den nächsten."
+            "value" : "Stell Lautsprecher auf Kopfhörer, und Surround-Ton samt den Höhenkanälen von TrueHD und DTS:X wird zu Stereo, das um dich herum klingt statt im Kopf. TrueHD-, DTS-HD- und 7.1-Spuren kommen jetzt verlustfrei und mit allen Kanälen beim Receiver an, wie die Höhenkanäle schon bisher. Bei einer Soundbar an ARC (nicht eARC) „Verlustfreies Audio bevorzugen“ und „Höhenkanäle“ in Einstellungen → Wiedergabe ausschalten, damit Surround erhalten bleibt.\n\nAlben laufen jetzt ohne Pause von einem Titel in den nächsten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ορίστε τα Ηχεία σε Ακουστικά και ο surround ήχος, μαζί με τα κανάλια ύψους των TrueHD και DTS:X, γίνεται στερεοφωνικός ήχος που ακούγεται γύρω σας αντί για μέσα στο κεφάλι σας. Τα κομμάτια TrueHD, DTS-HD και 7.1 φτάνουν πλέον στον ενισχυτή χωρίς απώλειες και με όλα τα κανάλια, όπως ήδη τα κανάλια ύψους. Με soundbar σε ARC (όχι eARC), απενεργοποιήστε τα «Προτίμηση ήχου χωρίς απώλειες» και «Κανάλια ύψους» στις Ρυθμίσεις → Αναπαραγωγή για να διατηρηθεί ο surround ήχος. Τα άλμπουμ παίζουν πλέον από το ένα κομμάτι στο επόμενο χωρίς κενό."
+            "value" : "Ορίστε τα Ηχεία σε Ακουστικά και ο surround ήχος, μαζί με τα κανάλια ύψους των TrueHD και DTS:X, γίνεται στερεοφωνικός ήχος που ακούγεται γύρω σας αντί για μέσα στο κεφάλι σας. Τα κομμάτια TrueHD, DTS-HD και 7.1 φτάνουν πλέον στον ενισχυτή χωρίς απώλειες και με όλα τα κανάλια, όπως ήδη τα κανάλια ύψους. Με soundbar σε ARC (όχι eARC), απενεργοποιήστε τα «Προτίμηση ήχου χωρίς απώλειες» και «Κανάλια ύψους» στις Ρυθμίσεις → Αναπαραγωγή για να διατηρηθεί ο surround ήχος.\n\nΤα άλμπουμ παίζουν πλέον από το ένα κομμάτι στο επόμενο χωρίς κενό."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set Speakers to Headphones and surround sound, along with the height channels of TrueHD and DTS:X, turns into stereo that sounds around you instead of inside your head. TrueHD, DTS-HD and 7.1 tracks now reach your receiver lossless and with every channel, as the height channels already did. With a soundbar on ARC (not eARC), turn off \"Prefer Lossless Audio\" and \"Height Channels\" in Settings → Playback to keep surround. Albums now play from one track into the next without a gap."
+            "value" : "Set Speakers to Headphones and surround sound, along with the height channels of TrueHD and DTS:X, turns into stereo that sounds around you instead of inside your head. TrueHD, DTS-HD and 7.1 tracks now reach your receiver lossless and with every channel, as the height channels already did. With a soundbar on ARC (not eARC), turn off \"Prefer Lossless Audio\" and \"Height Channels\" in Settings → Playback to keep surround.\n\nAlbums now play from one track into the next without a gap."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pon Altavoces en Auriculares y el sonido envolvente, junto con los canales de altura de TrueHD y DTS:X, se convierte en estéreo que suena a tu alrededor en lugar de dentro de tu cabeza. Las pistas TrueHD, DTS-HD y 7.1 llegan ahora al receptor sin pérdidas y con todos sus canales, como ya pasaba con los canales de altura. Con una barra de sonido por ARC (no eARC), desactiva «Preferir audio sin pérdidas» y «Canales de altura» en Ajustes → Reproducción para conservar el surround. Los álbumes ahora pasan de una pista a la siguiente sin pausa."
+            "value" : "Pon Altavoces en Auriculares y el sonido envolvente, junto con los canales de altura de TrueHD y DTS:X, se convierte en estéreo que suena a tu alrededor en lugar de dentro de tu cabeza. Las pistas TrueHD, DTS-HD y 7.1 llegan ahora al receptor sin pérdidas y con todos sus canales, como ya pasaba con los canales de altura. Con una barra de sonido por ARC (no eARC), desactiva «Preferir audio sin pérdidas» y «Canales de altura» en Ajustes → Reproducción para conservar el surround.\n\nLos álbumes ahora pasan de una pista a la siguiente sin pausa."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valitse Kaiuttimet-kohtaan Kuulokkeet, niin tilaääni ja TrueHD:n ja DTS:X:n korkeuskanavat muuttuvat stereoksi, joka kuuluu ympäriltäsi eikä pään sisältä. TrueHD-, DTS-HD- ja 7.1-raidat tulevat nyt vahvistimeen häviöttöminä ja kaikkine kanavineen, kuten korkeuskanavat jo ennestään. Jos soundbar on kytketty ARC:llä (ei eARC), poista ”Suosi häviötöntä ääntä” ja ”Korkeuskanavat” käytöstä kohdassa Asetukset → Toisto, niin tilaääni säilyy. Albumit soivat nyt kappaleesta seuraavaan ilman taukoa."
+            "value" : "Valitse Kaiuttimet-kohtaan Kuulokkeet, niin tilaääni ja TrueHD:n ja DTS:X:n korkeuskanavat muuttuvat stereoksi, joka kuuluu ympäriltäsi eikä pään sisältä. TrueHD-, DTS-HD- ja 7.1-raidat tulevat nyt vahvistimeen häviöttöminä ja kaikkine kanavineen, kuten korkeuskanavat jo ennestään. Jos soundbar on kytketty ARC:llä (ei eARC), poista ”Suosi häviötöntä ääntä” ja ”Korkeuskanavat” käytöstä kohdassa Asetukset → Toisto, niin tilaääni säilyy.\n\nAlbumit soivat nyt kappaleesta seuraavaan ilman taukoa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglez Haut-parleurs sur Casque et le son surround, avec les canaux de hauteur du TrueHD et du DTS:X, devient une stéréo qui sonne autour de vous plutôt que dans votre tête. Les pistes TrueHD, DTS-HD et 7.1 arrivent désormais à votre ampli sans perte et avec tous leurs canaux, comme les canaux de hauteur le faisaient déjà. Avec une barre de son en ARC (pas eARC), désactivez « Préférer l’audio sans perte » et « Canaux de hauteur » dans Réglages → Lecture pour garder le son surround. Les albums passent désormais d'un morceau au suivant sans blanc."
+            "value" : "Réglez Haut-parleurs sur Casque et le son surround, avec les canaux de hauteur du TrueHD et du DTS:X, devient une stéréo qui sonne autour de vous plutôt que dans votre tête. Les pistes TrueHD, DTS-HD et 7.1 arrivent désormais à votre ampli sans perte et avec tous leurs canaux, comme les canaux de hauteur le faisaient déjà. Avec une barre de son en ARC (pas eARC), désactivez « Préférer l’audio sans perte » et « Canaux de hauteur » dans Réglages → Lecture pour garder le son surround.\n\nLes albums passent désormais d'un morceau au suivant sans blanc."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavite Zvučnike na Slušalice i surround zvuk, zajedno s visinskim kanalima TrueHD-a i DTS:X-a, postaje stereo koji se čuje oko vas, a ne u glavi. TrueHD, DTS-HD i 7.1 zapisi sada stižu do pojačala bez gubitaka i sa svim kanalima, kao što su već i visinski kanali. Uz soundbar spojen preko ARC-a (ne eARC-a) isključite „Preferiraj zvuk bez gubitaka” i „Visinski kanali” u Postavkama → Reprodukcija da zadržite surround. Albumi sada sviraju iz jedne pjesme u sljedeću bez pauze."
+            "value" : "Postavite Zvučnike na Slušalice i surround zvuk, zajedno s visinskim kanalima TrueHD-a i DTS:X-a, postaje stereo koji se čuje oko vas, a ne u glavi. TrueHD, DTS-HD i 7.1 zapisi sada stižu do pojačala bez gubitaka i sa svim kanalima, kao što su već i visinski kanali. Uz soundbar spojen preko ARC-a (ne eARC-a) isključite „Preferiraj zvuk bez gubitaka” i „Visinski kanali” u Postavkama → Reprodukcija da zadržite surround.\n\nAlbumi sada sviraju iz jedne pjesme u sljedeću bez pauze."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Állítsd a Hangszórókat Fejhallgatóra, és a térhangzás a TrueHD és a DTS:X magassági csatornáival együtt olyan sztereóvá válik, amely körülötted szól, nem a fejedben. A TrueHD, DTS-HD és 7.1 sávok mostantól veszteségmentesen és minden csatornával érkeznek az erősítőhöz, ahogy a magassági csatornák eddig is. ARC-ra (nem eARC-ra) kötött hangprojektornál kapcsold ki a „Veszteségmentes hang előnyben részesítése” és a „Magassági csatornák” beállítást a Beállítások → Lejátszás menüben, hogy megmaradjon a térhang. Az albumok most szünet nélkül szólnak egyik számról a másikra."
+            "value" : "Állítsd a Hangszórókat Fejhallgatóra, és a térhangzás a TrueHD és a DTS:X magassági csatornáival együtt olyan sztereóvá válik, amely körülötted szól, nem a fejedben. A TrueHD, DTS-HD és 7.1 sávok mostantól veszteségmentesen és minden csatornával érkeznek az erősítőhöz, ahogy a magassági csatornák eddig is. ARC-ra (nem eARC-ra) kötött hangprojektornál kapcsold ki a „Veszteségmentes hang előnyben részesítése” és a „Magassági csatornák” beállítást a Beállítások → Lejátszás menüben, hogy megmaradjon a térhang.\n\nAz albumok most szünet nélkül szólnak egyik számról a másikra."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta Altoparlanti su Cuffie e l’audio surround, insieme ai canali di altezza di TrueHD e DTS:X, diventa uno stereo che suona intorno a te invece che dentro la testa. Le tracce TrueHD, DTS-HD e 7.1 arrivano ora al ricevitore senza perdita e con tutti i canali, come già i canali di altezza. Con una soundbar collegata in ARC (non eARC), disattiva «Preferisci audio lossless» e «Canali di altezza» in Impostazioni → Riproduzione per mantenere il surround. Gli album ora passano da un brano al successivo senza pause."
+            "value" : "Imposta Altoparlanti su Cuffie e l’audio surround, insieme ai canali di altezza di TrueHD e DTS:X, diventa uno stereo che suona intorno a te invece che dentro la testa. Le tracce TrueHD, DTS-HD e 7.1 arrivano ora al ricevitore senza perdita e con tutti i canali, come già i canali di altezza. Con una soundbar collegata in ARC (non eARC), disattiva «Preferisci audio lossless» e «Canali di altezza» in Impostazioni → Riproduzione per mantenere il surround.\n\nGli album ora passano da un brano al successivo senza pause."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スピーカーをヘッドフォンにすると、サラウンドとTrueHD・DTS:Xの高さチャンネルが、頭の中ではなく周囲から聞こえるステレオになります。TrueHD、DTS-HD、7.1のトラックが、ハイトチャンネルと同じく、ロスレスかつ全チャンネルでレシーバーに届くようになりました。ARC（eARCではない）接続のサウンドバーでは、サラウンドを保つために設定 → 再生で「ロスレスオーディオを優先」と「ハイトチャンネル」をオフにしてください。アルバムは曲と曲の間に途切れなく再生されるようになりました。"
+            "value" : "スピーカーをヘッドフォンにすると、サラウンドとTrueHD・DTS:Xの高さチャンネルが、頭の中ではなく周囲から聞こえるステレオになります。TrueHD、DTS-HD、7.1のトラックが、ハイトチャンネルと同じく、ロスレスかつ全チャンネルでレシーバーに届くようになりました。ARC（eARCではない）接続のサウンドバーでは、サラウンドを保つために設定 → 再生で「ロスレスオーディオを優先」と「ハイトチャンネル」をオフにしてください。\n\nアルバムは曲と曲の間に途切れなく再生されるようになりました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스피커를 헤드폰으로 설정하면 서라운드 사운드와 TrueHD·DTS:X의 높이 채널이 머릿속이 아니라 주변에서 들리는 스테레오로 바뀝니다. TrueHD, DTS-HD, 7.1 트랙이 이제 높이 채널처럼 무손실로 모든 채널을 유지한 채 리시버에 전달됩니다. ARC(eARC 아님)로 연결된 사운드바에서는 서라운드를 유지하려면 설정 → 재생에서 '무손실 오디오 선호'와 '높이 채널'을 끄세요. 이제 앨범이 곡과 곡 사이 끊김 없이 재생됩니다."
+            "value" : "스피커를 헤드폰으로 설정하면 서라운드 사운드와 TrueHD·DTS:X의 높이 채널이 머릿속이 아니라 주변에서 들리는 스테레오로 바뀝니다. TrueHD, DTS-HD, 7.1 트랙이 이제 높이 채널처럼 무손실로 모든 채널을 유지한 채 리시버에 전달됩니다. ARC(eARC 아님)로 연결된 사운드바에서는 서라운드를 유지하려면 설정 → 재생에서 '무손실 오디오 선호'와 '높이 채널'을 끄세요.\n\n이제 앨범이 곡과 곡 사이 끊김 없이 재생됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sett Høyttalere til Hodetelefoner, så blir surroundlyd og høydekanalene fra TrueHD og DTS:X til stereo som høres rundt deg i stedet for inne i hodet. TrueHD-, DTS-HD- og 7.1-spor når nå receiveren tapsfritt og med alle kanaler, slik høydekanalene allerede gjorde. Med en lydplanke på ARC (ikke eARC) slår du av «Foretrekk tapsfri lyd» og «Høydekanaler» under Innstillinger → Avspilling for å beholde surround. Album spiller nå fra ett spor til det neste uten pause."
+            "value" : "Sett Høyttalere til Hodetelefoner, så blir surroundlyd og høydekanalene fra TrueHD og DTS:X til stereo som høres rundt deg i stedet for inne i hodet. TrueHD-, DTS-HD- og 7.1-spor når nå receiveren tapsfritt og med alle kanaler, slik høydekanalene allerede gjorde. Med en lydplanke på ARC (ikke eARC) slår du av «Foretrekk tapsfri lyd» og «Høydekanaler» under Innstillinger → Avspilling for å beholde surround.\n\nAlbum spiller nå fra ett spor til det neste uten pause."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zet Luidsprekers op Koptelefoon en surroundgeluid, samen met de hoogtekanalen van TrueHD en DTS:X, wordt stereo die om je heen klinkt in plaats van in je hoofd. TrueHD-, DTS-HD- en 7.1-sporen komen nu lossless en met alle kanalen bij je receiver aan, zoals de hoogtekanalen al deden. Met een soundbar op ARC (geen eARC) zet je ‘Voorkeur voor lossless audio’ en ‘Hoogtekanalen’ uit in Instellingen → Afspelen om surround te houden. Albums spelen nu zonder pauze van het ene nummer naar het volgende."
+            "value" : "Zet Luidsprekers op Koptelefoon en surroundgeluid, samen met de hoogtekanalen van TrueHD en DTS:X, wordt stereo die om je heen klinkt in plaats van in je hoofd. TrueHD-, DTS-HD- en 7.1-sporen komen nu lossless en met alle kanalen bij je receiver aan, zoals de hoogtekanalen al deden. Met een soundbar op ARC (geen eARC) zet je ‘Voorkeur voor lossless audio’ en ‘Hoogtekanalen’ uit in Instellingen → Afspelen om surround te houden.\n\nAlbums spelen nu zonder pauze van het ene nummer naar het volgende."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw Głośniki na Słuchawki, a dźwięk przestrzenny razem z kanałami wysokości TrueHD i DTS:X zamieni się w stereo, które brzmi wokół ciebie, a nie w głowie. Ścieżki TrueHD, DTS-HD i 7.1 trafiają teraz do amplitunera bezstratnie i ze wszystkimi kanałami, tak jak już kanały wysokości. Przy soundbarze podłączonym przez ARC (nie eARC) wyłącz „Preferuj dźwięk bezstratny” i „Kanały wysokości” w Ustawieniach → Odtwarzanie, aby zachować dźwięk przestrzenny. Albumy grają teraz od jednego utworu do następnego bez przerwy."
+            "value" : "Ustaw Głośniki na Słuchawki, a dźwięk przestrzenny razem z kanałami wysokości TrueHD i DTS:X zamieni się w stereo, które brzmi wokół ciebie, a nie w głowie. Ścieżki TrueHD, DTS-HD i 7.1 trafiają teraz do amplitunera bezstratnie i ze wszystkimi kanałami, tak jak już kanały wysokości. Przy soundbarze podłączonym przez ARC (nie eARC) wyłącz „Preferuj dźwięk bezstratny” i „Kanały wysokości” w Ustawieniach → Odtwarzanie, aby zachować dźwięk przestrzenny.\n\nAlbumy grają teraz od jednego utworu do następnego bez przerwy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina Alto-falantes como Fones de ouvido e o som surround, junto com os canais de altura do TrueHD e do DTS:X, vira um estéreo que soa ao seu redor, e não dentro da cabeça. Faixas TrueHD, DTS-HD e 7.1 agora chegam ao receiver sem perdas e com todos os canais, como os canais de altura já faziam. Com uma soundbar via ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Ajustes → Reprodução para manter o surround. Os álbuns agora passam de uma faixa para a próxima sem pausa."
+            "value" : "Defina Alto-falantes como Fones de ouvido e o som surround, junto com os canais de altura do TrueHD e do DTS:X, vira um estéreo que soa ao seu redor, e não dentro da cabeça. Faixas TrueHD, DTS-HD e 7.1 agora chegam ao receiver sem perdas e com todos os canais, como os canais de altura já faziam. Com uma soundbar via ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Ajustes → Reprodução para manter o surround.\n\nOs álbuns agora passam de uma faixa para a próxima sem pausa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina Altifalantes como Auscultadores e o som surround, com os canais de altura do TrueHD e do DTS:X, passa a um estéreo que soa à sua volta, e não dentro da cabeça. As faixas TrueHD, DTS-HD e 7.1 chegam agora ao recetor sem perdas e com todos os canais, como já acontecia com os canais de altura. Com uma soundbar ligada por ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Definições → Reprodução para manter o surround. Os álbuns passam agora de uma faixa para a seguinte sem pausa."
+            "value" : "Defina Altifalantes como Auscultadores e o som surround, com os canais de altura do TrueHD e do DTS:X, passa a um estéreo que soa à sua volta, e não dentro da cabeça. As faixas TrueHD, DTS-HD e 7.1 chegam agora ao recetor sem perdas e com todos os canais, como já acontecia com os canais de altura. Com uma soundbar ligada por ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Definições → Reprodução para manter o surround.\n\nOs álbuns passam agora de uma faixa para a seguinte sem pausa."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setează Difuzoare pe Căști, iar sunetul surround, împreună cu canalele de înălțime din TrueHD și DTS:X, devine stereo care se aude în jurul tău, nu în interiorul capului. Pistele TrueHD, DTS-HD și 7.1 ajung acum la receiver fără pierderi și cu toate canalele, cum făceau deja canalele de înălțime. La o bară de sunet conectată prin ARC (nu eARC), dezactivează „Preferă audio fără pierderi” și „Canale de înălțime” în Setări → Redare ca să păstrezi sunetul surround. Albumele trec acum de la o piesă la următoarea fără pauză."
+            "value" : "Setează Difuzoare pe Căști, iar sunetul surround, împreună cu canalele de înălțime din TrueHD și DTS:X, devine stereo care se aude în jurul tău, nu în interiorul capului. Pistele TrueHD, DTS-HD și 7.1 ajung acum la receiver fără pierderi și cu toate canalele, cum făceau deja canalele de înălțime. La o bară de sunet conectată prin ARC (nu eARC), dezactivează „Preferă audio fără pierderi” și „Canale de înălțime” în Setări → Redare ca să păstrezi sunetul surround.\n\nAlbumele trec acum de la o piesă la următoarea fără pauză."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Наушники» в пункте «Динамики», и объёмный звук вместе с каналами высоты TrueHD и DTS:X станет стерео, которое звучит вокруг вас, а не внутри головы. Дорожки TrueHD, DTS-HD и 7.1 теперь доходят до ресивера без потерь и со всеми каналами, как уже было с высотными каналами. Если саундбар подключён по ARC (не eARC), выключите «Предпочитать аудио без потерь» и «Высотные каналы» в Настройках → Воспроизведение, чтобы сохранить объёмный звук. Альбомы теперь играют от трека к треку без паузы."
+            "value" : "Выберите «Наушники» в пункте «Динамики», и объёмный звук вместе с каналами высоты TrueHD и DTS:X станет стерео, которое звучит вокруг вас, а не внутри головы. Дорожки TrueHD, DTS-HD и 7.1 теперь доходят до ресивера без потерь и со всеми каналами, как уже было с высотными каналами. Если саундбар подключён по ARC (не eARC), выключите «Предпочитать аудио без потерь» и «Высотные каналы» в Настройках → Воспроизведение, чтобы сохранить объёмный звук.\n\nАльбомы теперь играют от трека к треку без паузы."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavte Reproduktory na Slúchadlá a priestorový zvuk spolu s výškovými kanálmi TrueHD a DTS:X sa zmení na stereo, ktoré znie okolo vás, nie v hlave. Stopy TrueHD, DTS-HD a 7.1 teraz prídu do receivera bezstratovo a so všetkými kanálmi, rovnako ako už výškové kanály. Pri soundbare pripojenom cez ARC (nie eARC) vypnite v Nastaveniach → Prehrávanie „Uprednostniť bezstratový zvuk“ a „Výškové kanály“, aby zostal priestorový zvuk. Albumy teraz hrajú z jednej skladby do ďalšej bez medzery."
+            "value" : "Nastavte Reproduktory na Slúchadlá a priestorový zvuk spolu s výškovými kanálmi TrueHD a DTS:X sa zmení na stereo, ktoré znie okolo vás, nie v hlave. Stopy TrueHD, DTS-HD a 7.1 teraz prídu do receivera bezstratovo a so všetkými kanálmi, rovnako ako už výškové kanály. Pri soundbare pripojenom cez ARC (nie eARC) vypnite v Nastaveniach → Prehrávanie „Uprednostniť bezstratový zvuk“ a „Výškové kanály“, aby zostal priestorový zvuk.\n\nAlbumy teraz hrajú z jednej skladby do ďalšej bez medzery."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ställ Högtalare på Hörlurar så blir surroundljud och höjdkanalerna från TrueHD och DTS:X stereo som låter runt dig i stället för inne i huvudet. TrueHD-, DTS-HD- och 7.1-spår når nu din receiver förlustfritt och med alla kanaler, precis som höjdkanalerna redan gjorde. Med en soundbar på ARC (inte eARC) stänger du av ”Föredra förlustfritt ljud” och ”Höjdkanaler” under Inställningar → Uppspelning för att behålla surround. Album spelas nu från ett spår till nästa utan paus."
+            "value" : "Ställ Högtalare på Hörlurar så blir surroundljud och höjdkanalerna från TrueHD och DTS:X stereo som låter runt dig i stället för inne i huvudet. TrueHD-, DTS-HD- och 7.1-spår når nu din receiver förlustfritt och med alla kanaler, precis som höjdkanalerna redan gjorde. Med en soundbar på ARC (inte eARC) stänger du av ”Föredra förlustfritt ljud” och ”Höjdkanaler” under Inställningar → Uppspelning för att behålla surround.\n\nAlbum spelas nu från ett spår till nästa utan paus."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoparlörler’i Kulaklık yapın; surround ses, TrueHD ve DTS:X’in yükseklik kanallarıyla birlikte kafanızın içinde değil etrafınızda duyulan bir stereoya dönüşür. TrueHD, DTS-HD ve 7.1 parçalar artık yükseklik kanallarında olduğu gibi alıcıya kayıpsız ve tüm kanallarıyla ulaşıyor. ARC (eARC değil) ile bağlı bir soundbar'da surround'u korumak için Ayarlar → Oynatma'da “Kayıpsız sesi tercih et” ve “Yükseklik kanalları” seçeneklerini kapatın. Albümler artık bir parçadan diğerine ara vermeden çalıyor."
+            "value" : "Hoparlörler’i Kulaklık yapın; surround ses, TrueHD ve DTS:X’in yükseklik kanallarıyla birlikte kafanızın içinde değil etrafınızda duyulan bir stereoya dönüşür. TrueHD, DTS-HD ve 7.1 parçalar artık yükseklik kanallarında olduğu gibi alıcıya kayıpsız ve tüm kanallarıyla ulaşıyor. ARC (eARC değil) ile bağlı bir soundbar'da surround'u korumak için Ayarlar → Oynatma'da “Kayıpsız sesi tercih et” ve “Yükseklik kanalları” seçeneklerini kapatın.\n\nAlbümler artık bir parçadan diğerine ara vermeden çalıyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть «Навушники» в пункті «Динаміки», і об’ємний звук разом із каналами висоти TrueHD і DTS:X стане стерео, яке звучить навколо вас, а не всередині голови. Доріжки TrueHD, DTS-HD і 7.1 тепер надходять до ресивера без втрат і з усіма каналами, як уже було з висотними каналами. Якщо саундбар під'єднано через ARC (не eARC), вимкніть «Перевага аудіо без втрат» і «Висотні канали» в Параметрах → Відтворення, щоб зберегти об'ємний звук. Альбоми тепер грають від треку до треку без паузи."
+            "value" : "Виберіть «Навушники» в пункті «Динаміки», і об’ємний звук разом із каналами висоти TrueHD і DTS:X стане стерео, яке звучить навколо вас, а не всередині голови. Доріжки TrueHD, DTS-HD і 7.1 тепер надходять до ресивера без втрат і з усіма каналами, як уже було з висотними каналами. Якщо саундбар під'єднано через ARC (не eARC), вимкніть «Перевага аудіо без втрат» і «Висотні канали» в Параметрах → Відтворення, щоб зберегти об'ємний звук.\n\nАльбоми тепер грають від треку до треку без паузи."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把扬声器设为耳机，环绕声连同 TrueHD 和 DTS:X 的高度声道都会变成立体声，声音来自你周围，而不是在脑袋里。TrueHD、DTS-HD 和 7.1 音轨现在会以无损方式、保留全部声道传到功放，和高度声道一样。如果回音壁通过 ARC（不是 eARC）连接，请在 设置 → 播放 中关闭“优先使用无损音频”和“高度声道”，以保留环绕声。专辑现在可以在曲目之间无缝连续播放。"
+            "value" : "把扬声器设为耳机，环绕声连同 TrueHD 和 DTS:X 的高度声道都会变成立体声，声音来自你周围，而不是在脑袋里。TrueHD、DTS-HD 和 7.1 音轨现在会以无损方式、保留全部声道传到功放，和高度声道一样。如果回音壁通过 ARC（不是 eARC）连接，请在 设置 → 播放 中关闭“优先使用无损音频”和“高度声道”，以保留环绕声。\n\n专辑现在可以在曲目之间无缝连续播放。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把揚聲器設為耳機，環繞聲連同 TrueHD 和 DTS:X 的高度聲道都會變成立體聲，聲音來自你周圍，而不是在腦袋裡。TrueHD、DTS-HD 和 7.1 音軌現在會以無損方式、保留全部聲道傳到擴大機，和高度聲道一樣。如果聲霸透過 ARC（不是 eARC）連接，請在 設定 → 播放 中關閉「優先使用無損音訊」和「高度聲道」，以保留環繞聲。專輯現在可以在曲目之間無縫連續播放。"
+            "value" : "把揚聲器設為耳機，環繞聲連同 TrueHD 和 DTS:X 的高度聲道都會變成立體聲，聲音來自你周圍，而不是在腦袋裡。TrueHD、DTS-HD 和 7.1 音軌現在會以無損方式、保留全部聲道傳到擴大機，和高度聲道一樣。如果聲霸透過 ARC（不是 eARC）連接，請在 設定 → 播放 中關閉「優先使用無損音訊」和「高度聲道」，以保留環繞聲。\n\n專輯現在可以在曲目之間無縫連續播放。"
           }
         }
       }

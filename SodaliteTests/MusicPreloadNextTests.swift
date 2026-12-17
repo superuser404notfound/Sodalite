@@ -228,24 +228,10 @@ struct MusicPreloadNextTests {
         #expect(coordinator.currentIndex == 1)
         #expect(service.stoppedReports.map(\.itemId) == ["A"])
         #expect(service.stoppedReports.first?.mediaSourceId == "src-A")
+        // A played to its end. The engine's failed load of B already reset the clock to zero.
+        #expect(service.stoppedReports.first?.positionTicks == 1_800_000_000)
         // A fresh offer, and with it a fresh URL, for B.
         #expect(service.playbackInfoRequests == ["A", "B", "B"])
-        coordinator.stop()
-    }
-
-    @Test func failedPreparationMidTrackThenErrorDoesNotAdvance() async throws {
-        let service = RecordingPlaybackService()
-        let spy = SpyPreloader()
-        let coordinator = try await stagedCoordinator(service, spy)
-
-        // The engine's probe of B failed while A plays, then A itself fails. Neither is a failed
-        // advance, so nothing reaches the coordinator through the preload seam.
-        spy.preloadedNext = .failed(token: "B")
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(coordinator.currentIndex == 0)
-        #expect(service.stoppedReports.isEmpty)
-        #expect(service.playbackInfoRequests == ["A", "B"])
         coordinator.stop()
     }
 
@@ -293,8 +279,6 @@ final class SpyPreloader: MusicPreloading {
     /// What `preloadNext` and `cancelPreloadedNext` answer; false stands for an engine that committed.
     var accepts = true
     let advance = PassthroughSubject<String, Never>()
-    /// Stands for the engine's slot; the coordinator does not read it.
-    var preloadedNext: PreloadState = .none
     let failAdvance = PassthroughSubject<String, Never>()
 
     func preloadNext(_ item: PreloadItem) -> Bool {

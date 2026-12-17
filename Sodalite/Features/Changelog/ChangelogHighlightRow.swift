@@ -10,7 +10,16 @@ enum ChangelogParagraphs {
     /// About ten lines of tvOS body text in the modal's column.
     static let stopBudget = 480
 
+    /// A blank line in the text always starts a new paragraph, so an unrelated topic gets its own.
     static func split(_ text: String, budget: Int = stopBudget) -> [String] {
+        let blocks = text.components(separatedBy: "\n\n")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard blocks.count > 1 else { return splitBySentence(text, budget: budget) }
+        return blocks.flatMap { splitBySentence($0, budget: budget) }
+    }
+
+    private static func splitBySentence(_ text: String, budget: Int) -> [String] {
         guard weight(text) > budget else { return [text] }
 
         let tokenizer = NLTokenizer(unit: .sentence)
