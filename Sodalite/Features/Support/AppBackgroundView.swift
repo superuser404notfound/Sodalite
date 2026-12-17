@@ -30,7 +30,10 @@ struct AppBackgroundView: View {
             lowPower: lowPower,
             playerActive: isAutomaticRenderer && playerActive,
             covered: isAutomaticRenderer
-                && !visibility.permitsMotion(at: surfaceDepth)
+                && !visibility.permitsMotion(at: surfaceDepth),
+            // Only the shell's background stands still on the old boxes. The Appearance preview
+            // keeps moving, so a Supporter Pack owner there still sees what the theme does.
+            lowEndDevice: isAutomaticRenderer && BackgroundMotionPolicy.isLowEndDevice
         )
     }
 

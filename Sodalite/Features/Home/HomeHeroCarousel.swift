@@ -718,7 +718,11 @@ struct HomeHeroCarousel: View {
             .frame(width: isCurrent ? Self.dot * 26 / 7 : Self.dot, height: Self.dot)
             .overlay(alignment: .leading) {
                 if isCurrent {
-                    TimelineView(.animation(paused: dwellRunningSince == nil)) { context in
+                    // Ten steps a second, not one per frame. The fill grows about 4 pt a second on
+                    // tvOS, so a step is under half a point, while every redraw sits on the dots'
+                    // material and cost a GPU hitch on most frames of an idle Home (Wohnzimmer,
+                    // 2026-12-16).
+                    TimelineView(.animation(minimumInterval: 1.0 / 10, paused: dwellRunningSince == nil)) { context in
                         Capsule()
                             .fill(.white)
                             .frame(width: max(Self.dot, Self.dot * 26 / 7 * dwellProgress(at: context.date)))
