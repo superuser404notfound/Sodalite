@@ -227575,7 +227575,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD jen s AV přijímačem připojeným přímo k Apple TV. Noční režim a zesílení dialogů ho vypnou."
+            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD jen s AV přijímačem připojeným přímo k Apple TV. Noční režim a zvýraznění dialogů ho vypnou."
           }
         },
         "da" : {
@@ -227587,7 +227587,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell. Dein Receiver decodiert die Original-Tonspur. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD nur mit einem AV-Receiver direkt am Apple TV. Nachtmodus und Dialogverstärkung schalten es ab."
+            "value" : "Experimentell. Dein Receiver decodiert die Original-Tonspur. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD nur mit einem AV-Receiver direkt am Apple TV. Nachtmodus und Dialog-Anhebung schalten es ab."
           }
         },
         "el" : {
@@ -227599,7 +227599,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Your receiver decodes the original audio track. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD only with an AV receiver connected directly to the Apple TV. Night mode and dialogue boost turn it off."
+            "value" : "Experimental. Your receiver decodes the original audio track. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD only with an AV receiver connected directly to the Apple TV. Night Mode and Dialogue Boost turn it off."
           }
         },
         "es" : {
@@ -227611,7 +227611,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen. Vastaanottimesi purkaa alkuperäisen ääniraidan. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD vain suoraan Apple TV:hen kytketyllä AV-vastaanottimella. Yötila ja puheen korostus kytkevät sen pois."
+            "value" : "Kokeellinen. Vastaanottimesi purkaa alkuperäisen ääniraidan. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD vain suoraan Apple TV:hen kytketyllä AV-vastaanottimella. Yötila ja dialogin korostus kytkevät sen pois."
           }
         },
         "fr" : {
@@ -227629,13 +227629,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti. Az erősítő dekódolja az eredeti hangsávot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. TrueHD és DTS-HD csak közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel. Az éjszakai mód és a párbeszéd-kiemelés kikapcsolja."
+            "value" : "Kísérleti. Az erősítő dekódolja az eredeti hangsávot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. TrueHD és DTS-HD csak közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel. Az éjszakai mód és a párbeszéd kiemelése kikapcsolja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale. Il tuo ricevitore decodifica la traccia audio originale. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD solo con un ricevitore AV collegato direttamente ad Apple TV. La modalità notte e il potenziamento dei dialoghi lo disattivano."
+            "value" : "Sperimentale. Il tuo ricevitore decodifica la traccia audio originale. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD solo con un ricevitore AV collegato direttamente ad Apple TV. La modalità notte ed Esalta dialoghi lo disattivano."
           }
         },
         "ja" : {
@@ -227683,7 +227683,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Receiverul tău decodează pista audio originală. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD doar cu un receiver AV conectat direct la Apple TV. Modul de noapte și amplificarea dialogului îl dezactivează."
+            "value" : "Experimental. Receiverul tău decodează pista audio originală. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD doar cu un receiver AV conectat direct la Apple TV. Modul nocturn și accentuarea dialogului îl dezactivează."
           }
         },
         "ru" : {
@@ -227695,7 +227695,7 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD len s AV prijímačom pripojeným priamo k Apple TV. Nočný režim a zosilnenie dialógov ho vypnú."
+            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD len s AV prijímačom pripojeným priamo k Apple TV. Nočný režim a zvýraznenie dialógov ho vypnú."
           }
         },
         "sv" : {
