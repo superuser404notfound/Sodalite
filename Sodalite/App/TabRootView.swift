@@ -46,6 +46,7 @@ struct TabRootView: View {
     /// Profiles remembered for the active server, for ActiveUserBadge. Read here because this view is
     /// always on screen and the badge is not until it knows the count (Sodalite#169).
     @State private var rememberedProfileCount = 0
+    @State private var knownServerCount = 0
     #if os(iOS)
     @State private var pushStacks = TabPushStacks()
     /// The tab the iPhone's More slot showed last, so leaving the slot and coming back returns to it,
@@ -102,7 +103,7 @@ struct TabRootView: View {
         #if os(iOS)
         if hSizeClass == .compact { tabs = tabs.filter { $0 != .settings } }
         #elseif os(tvOS)
-        tabs = AppTab.withProfiles(tabs, hasProfiles: rememberedProfileCount > 1)
+        tabs = AppTab.withProfiles(tabs, canSwitch: canSwitchProfileOrServer)
         #elseif os(macOS)
         // The Mac keeps Settings in its own window (Cmd-,), see MacSettingsWindowContent.
         tabs = tabs.filter { $0 != .settings }
@@ -309,7 +310,7 @@ struct TabRootView: View {
         styledTabShell
         // Fresh TabView (fresh UITabBar) when the active server changes while TabRootView stays mounted (deleting the active server auto-promotes a survivor; isAuthenticated never drops, so the view isn't recreated). A fresh bar reads the tinted appearance at creation. NOT bumped on detail return: detail immersion now alpha-hides the bar instead of removing it, so the bar is never re-templated gray and never needs a rebuild.
         .id(appState.activeServer?.id)
-        // Display-only active-profile badge; non-focusable, below the player cover, hidden unless the server has multiple profiles.
+        // Display-only active-profile badge; non-focusable, below the player cover, hidden unless there is a second profile or server to switch to.
         .overlay(alignment: .topTrailing) {
             #if os(iOS)
             if hSizeClass == .compact {
@@ -318,7 +319,7 @@ struct TabRootView: View {
                 // 2 + the badge's own 6 pt trailing inset make the same 8 pt gap as between the
                 // circles; the inset stays in the badge, which the other layouts place on its own.
                 HStack(spacing: 2) {
-                    ActiveUserBadge(rememberedCount: rememberedProfileCount,
+                    ActiveUserBadge(isShown: canSwitchProfileOrServer,
                                     onTap: { appState.requestProfilePicker = true })
                     HStack(spacing: 8) {
                         if !dependencies.downloadStore.items.isEmpty {
@@ -347,14 +348,14 @@ struct TabRootView: View {
                 .allowsHitTesting(!chromeIsPushedAway)
                 .animation(.easeInOut(duration: 0.2), value: chromeIsPushedAway)
             } else {
-                ActiveUserBadge(rememberedCount: rememberedProfileCount,
+                ActiveUserBadge(isShown: canSwitchProfileOrServer,
                                 onTap: { appState.requestProfilePicker = true })
                     // The badge's own -4 lift is tuned against iPad's status-bar inset. A Pro Max in
                     // landscape is regular width with a top inset of 0, so it sat on the screen edge.
                     .padding(.top, vSizeClass == .compact ? 12 : 0)
             }
             #elseif os(macOS)
-            ActiveUserBadge(rememberedCount: rememberedProfileCount,
+            ActiveUserBadge(isShown: canSwitchProfileOrServer,
                             onTap: { appState.requestProfilePicker = true })
             #endif
             // tvOS has no badge: whenever it would show, the profile tab after Settings carries the
@@ -518,8 +519,9 @@ struct TabRootView: View {
                 lastMorePage = tab
             }
             #endif
-            // A profile forgotten on the profile tab changes no identity, so the count is re-read
-            // on the way out, and the tab goes once only one profile is left.
+            // A profile forgotten on the profile tab, or a server removed in Settings, changes no
+            // identity, so both counts are re-read on the way out, and the tab goes once nothing
+            // is left to switch to.
             refreshRememberedProfileCount()
         }
         #if os(iOS)
@@ -560,6 +562,13 @@ struct TabRootView: View {
         rememberedProfileCount = appState.activeServer.map {
             dependencies.listRememberedUsers(serverID: $0.id).count
         } ?? 0
+        knownServerCount = dependencies.listKnownServers().count
+    }
+
+    /// The picker behind the profile tab and badge carries the server card, so a second saved server
+    /// is reason enough to show them. With one profile on each server, Settings was the only way over.
+    private var canSwitchProfileOrServer: Bool {
+        rememberedProfileCount > 1 || knownServerCount > 1
     }
 
     /// Re-evaluates the optional Live TV / Music tabs for the now-active server after a login completion, then publishes only a real change.

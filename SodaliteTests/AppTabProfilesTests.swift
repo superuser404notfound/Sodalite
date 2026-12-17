@@ -3,14 +3,14 @@ import Testing
 @testable import Sodalite
 
 struct AppTabProfilesTests {
-    @Test func theTabFollowsSettingsOnlyWithProfilesToSwitchTo() {
+    @Test func theTabFollowsSettingsOnlyWithSomethingToSwitchTo() {
         let tabs = AppTab.probedTabs(hasLiveTV: true, hasMusic: true)
         #if os(tvOS)
-        #expect(AppTab.withProfiles(tabs, hasProfiles: true) == tabs + [.profiles])
+        #expect(AppTab.withProfiles(tabs, canSwitch: true) == tabs + [.profiles])
         #else
-        #expect(AppTab.withProfiles(tabs, hasProfiles: true) == tabs)
+        #expect(AppTab.withProfiles(tabs, canSwitch: true) == tabs)
         #endif
-        #expect(AppTab.withProfiles(tabs, hasProfiles: false) == tabs)
+        #expect(AppTab.withProfiles(tabs, canSwitch: false) == tabs)
     }
 
     @Test func theProbesAndTheHideListNeverCarryIt() {

@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// Display-only badge: non-focusable (`allowsHitTesting(false)`, no `.focusable`) so an up-press lands on the Home tab (issue #25). Only renders when the active server has >1 remembered profile.
+/// Display-only badge: non-focusable (`allowsHitTesting(false)`, no `.focusable`) so an up-press lands on the Home tab (issue #25). Only renders when there is a second profile on the active server or a second saved server.
 ///
-/// The count is handed in, not read here (Sodalite#169). This view is empty until it knows the count,
+/// Visibility is handed in, not read here (Sodalite#169). This view is empty until it knows the count,
 /// and behind the shell's `if` an empty view is never started: its `.task` never ran, so the count
 /// stayed 0 and the badge never showed (measured on device and reproduced on the tvOS 27 simulator).
 struct ActiveUserBadge: View {
     @Environment(\.appState) private var appState
     @Environment(\.dependencies) private var dependencies
 
-    let rememberedCount: Int
+    let isShown: Bool
     /// iOS: the badge opens the profile picker. nil keeps it display-only, which tvOS needs so an
     /// up-press lands on the Home tab (issue #25).
     var onTap: (() -> Void)? = nil
@@ -28,12 +28,12 @@ struct ActiveUserBadge: View {
 
     var body: some View {
         Group {
-            if let user = appState.activeUser, rememberedCount > 1 {
+            if let user = appState.activeUser, isShown {
                 content(for: user)
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: rememberedCount)
+        .animation(.easeInOut(duration: 0.2), value: isShown)
         .animation(.easeInOut(duration: 0.2), value: appState.activeUser?.id)
     }
 
