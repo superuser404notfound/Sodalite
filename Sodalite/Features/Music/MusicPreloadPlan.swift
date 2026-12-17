@@ -20,8 +20,8 @@ enum MusicPreloadPlan {
 protocol MusicPreloading: AnyObject {
     @discardableResult func preloadNext(_ item: PreloadItem) -> Bool
     @discardableResult func cancelPreloadedNext() -> Bool
-    var preloadedNext: PreloadState { get }
     var didAdvanceToPreloaded: AnyPublisher<String, Never> { get }
+    var didFailAdvanceToPreloaded: AnyPublisher<String, Never> { get }
 }
 
 extension AetherEngine: MusicPreloading {}

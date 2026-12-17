@@ -7,9 +7,7 @@ import AetherEngine
 /// Albums play without a gap: the coordinator hands the engine the next track (`preloadNext`) and,
 /// when the engine moved on by itself, does the bookkeeping of a normal advance without a load
 /// (AetherEngine#1288).
-/// Serialized: the route-change tests post a process-wide notification that every coordinator hears.
 @MainActor
-@Suite(.serialized)
 struct MusicPreloadNextTests {
 
     // MARK: - Plan
@@ -46,7 +44,8 @@ struct MusicPreloadNextTests {
     /// A queue of A, B, C with A's session open and B handed to the spy. A has no audio URL, so its
     /// load stops before the engine and no real engine is involved.
     private func stagedCoordinator(
-        _ service: RecordingPlaybackService, _ spy: SpyPreloader
+        _ service: RecordingPlaybackService, _ spy: SpyPreloader,
+        routeNotifications: NotificationCenter = NotificationCenter()
     ) async throws -> MusicPlaybackCoordinator {
         let url = URL(fileURLWithPath: "/nonexistent/track.flac")
         service.audioStreamURLs = ["B": url, "C": url]
@@ -55,7 +54,8 @@ struct MusicPreloadNextTests {
             playbackService: service,
             imageService: ArtworkService(baseURLProvider: { nil }),
             userIDProvider: { "user" },
-            preloader: spy
+            preloader: spy,
+            routeNotifications: routeNotifications
         )
         coordinator.play(queue: [try track("A"), try track("B"), try track("C")], startAt: 0)
         await waitFor { !coordinator.isLoading }
@@ -141,11 +141,12 @@ struct MusicPreloadNextTests {
     @Test func refusedReplaceKeepsTheStagedTrack() async throws {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
-        let coordinator = try await stagedCoordinator(service, spy)
+        let routes = NotificationCenter()
+        let coordinator = try await stagedCoordinator(service, spy, routeNotifications: routes)
 
         // The engine committed to B, so the replace after a route change is refused.
         spy.accepts = false
-        NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
+        routes.post(name: .serverRouteDidChange, object: nil)
         await waitFor { service.playbackInfoRequests.count == 3 }
         try? await Task.sleep(for: .milliseconds(50))
         spy.accepts = true
@@ -164,9 +165,10 @@ struct MusicPreloadNextTests {
     @Test func routeChangeStagesTheTrackAgain() async throws {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
-        let coordinator = try await stagedCoordinator(service, spy)
+        let routes = NotificationCenter()
+        let coordinator = try await stagedCoordinator(service, spy, routeNotifications: routes)
 
-        NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
+        routes.post(name: .serverRouteDidChange, object: nil)
         await waitFor { spy.preloadedTokens.count == 2 }
 
         #expect(spy.preloadedTokens == ["B", "B"])
@@ -215,32 +217,48 @@ struct MusicPreloadNextTests {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
         let coordinator = try await stagedCoordinator(service, spy)
-
-        // The engine's own load of B failed after A ended. B's new load stops before the engine.
+        // B's new load stops before the engine.
         service.audioStreamURLs["B"] = nil
-        spy.preloadedNext = .failed(token: "B")
-        coordinator.handleEngineError()
+
+        // The engine could not load B after A ended.
+        spy.failAdvance.send("B")
         await waitFor { service.playbackInfoRequests.count == 3 }
+        try? await Task.sleep(for: .milliseconds(50))
 
         #expect(coordinator.currentIndex == 1)
         #expect(service.stoppedReports.map(\.itemId) == ["A"])
+        #expect(service.stoppedReports.first?.mediaSourceId == "src-A")
         // A fresh offer, and with it a fresh URL, for B.
         #expect(service.playbackInfoRequests == ["A", "B", "B"])
         coordinator.stop()
     }
 
-    @Test func errorMidTrackDoesNotAdvance() async throws {
+    @Test func failedPreparationMidTrackThenErrorDoesNotAdvance() async throws {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
         let coordinator = try await stagedCoordinator(service, spy)
 
-        spy.preloadedNext = .ready(token: "B", join: .gapless)
-        coordinator.handleEngineError()
+        // The engine's probe of B failed while A plays, then A itself fails. Neither is a failed
+        // advance, so nothing reaches the coordinator through the preload seam.
+        spy.preloadedNext = .failed(token: "B")
         try? await Task.sleep(for: .milliseconds(100))
 
         #expect(coordinator.currentIndex == 0)
         #expect(service.stoppedReports.isEmpty)
         #expect(service.playbackInfoRequests == ["A", "B"])
+        coordinator.stop()
+    }
+
+    @Test func failedAdvanceForAnotherTokenIsIgnored() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        spy.failAdvance.send("Z")
+        try? await Task.sleep(for: .milliseconds(100))
+
+        #expect(coordinator.currentIndex == 0)
+        #expect(service.stoppedReports.isEmpty)
         coordinator.stop()
     }
 
@@ -275,7 +293,9 @@ final class SpyPreloader: MusicPreloading {
     /// What `preloadNext` and `cancelPreloadedNext` answer; false stands for an engine that committed.
     var accepts = true
     let advance = PassthroughSubject<String, Never>()
+    /// Stands for the engine's slot; the coordinator does not read it.
     var preloadedNext: PreloadState = .none
+    let failAdvance = PassthroughSubject<String, Never>()
 
     func preloadNext(_ item: PreloadItem) -> Bool {
         guard accepts else { return false }
@@ -289,4 +309,5 @@ final class SpyPreloader: MusicPreloading {
     }
 
     var didAdvanceToPreloaded: AnyPublisher<String, Never> { advance.eraseToAnyPublisher() }
+    var didFailAdvanceToPreloaded: AnyPublisher<String, Never> { failAdvance.eraseToAnyPublisher() }
 }

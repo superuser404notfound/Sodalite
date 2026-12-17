@@ -113,6 +113,9 @@ final class MusicPlaybackCoordinator {
 
     /// The engine calls for the gapless handover (AetherEngine#1288). The engine itself outside tests.
     private let preloader: any MusicPreloading
+    /// Where `.serverRouteDidChange` is heard. Tests pass their own, so another suite's route pass
+    /// does not reach them.
+    private let routeNotifications: NotificationCenter
     /// Whether the next track may be read ahead from its server, the stream-preload switch
     /// (Sodalite#277). Set by the container.
     var preloadsAllowedProvider: (MediaItem) -> Bool = { _ in true }
@@ -144,10 +147,12 @@ final class MusicPlaybackCoordinator {
                      secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
                      isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
                      bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil,
-                     preloader: (any MusicPreloading)? = nil) {
+                     preloader: (any MusicPreloading)? = nil,
+                     routeNotifications: NotificationCenter = .default) {
         self.init(engine: engine, playbackServiceProvider: { playbackService }, imageService: imageService,
                   userIDProvider: userIDProvider, secondaryRoute: secondaryRoute, isRoutable: isRoutable,
-                  bindActiveReporter: bindActiveReporter, preloader: preloader)
+                  bindActiveReporter: bindActiveReporter, preloader: preloader,
+                  routeNotifications: routeNotifications)
     }
 
     init(engine: AetherEngine,
@@ -157,9 +162,11 @@ final class MusicPlaybackCoordinator {
          secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
          isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
          bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil,
-         preloader: (any MusicPreloading)? = nil) {
+         preloader: (any MusicPreloading)? = nil,
+         routeNotifications: NotificationCenter = .default) {
         self.engine = engine
         self.preloader = preloader ?? engine
+        self.routeNotifications = routeNotifications
         self.isRoutable = isRoutable
         // The service is taken when a track binds, so its reports stay with that session (LTM-201).
         self.bindActiveReporter = bindActiveReporter ?? { [playbackServiceProvider] in
@@ -499,15 +506,15 @@ final class MusicPlaybackCoordinator {
         }
     }
 
-    /// The engine's own load of the staged track failed after the current one ended (a URL that went
-    /// stale, for example). It publishes `.error` and no `.ended`, so the queue moves on with a load of
-    /// ours, which builds a fresh URL. An error while the current track plays leaves the slot as it
-    /// was and stays the player's error, as before.
-    func handleEngineError() {
-        guard let staged = stagedTrack, !isStopping, loadTask == nil,
-              preloader.preloadedNext == .failed(token: staged.itemID),
-              staged.index == currentIndex + 1 else { return }
-        LogTap.shared.note("[MusicCoordinator] the engine could not open \(staged.itemID) at the join, loading it again")
+    /// The engine could not load the staged track at the current one's end (a URL that went stale,
+    /// for example). The queue moves on with a load of ours, which builds a fresh URL.
+    func handleFailedAdvance(token: String) {
+        guard let staged = stagedTrack, staged.itemID == token, !isStopping, loadTask == nil,
+              staged.index == currentIndex + 1 else {
+            LogTap.shared.note("[MusicCoordinator] failed advance to \(token) ignored")
+            return
+        }
+        LogTap.shared.note("[MusicCoordinator] the engine could not open \(token) at the join, loading it again")
         next()
     }
 
@@ -670,7 +677,6 @@ final class MusicPlaybackCoordinator {
                         self.stop()
                     }
                 }
-                if case .error = state { self.handleEngineError() }
             }
             .store(in: &cancellables)
 
@@ -690,7 +696,7 @@ final class MusicPlaybackCoordinator {
 
         // The staged URL carries the address and token of the moment it was built, and a network item
         // is opened again at the current track's end. Build it again once the route moved.
-        NotificationCenter.default.publisher(for: .serverRouteDidChange)
+        routeNotifications.publisher(for: .serverRouteDidChange)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self, self.stagedTrack != nil || self.preloadTask != nil else { return }
@@ -704,6 +710,12 @@ final class MusicPlaybackCoordinator {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] token in
                 self?.handleAdvanceToPreloaded(token: token)
+            }
+            .store(in: &cancellables)
+        preloader.didFailAdvanceToPreloaded
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] token in
+                self?.handleFailedAdvance(token: token)
             }
             .store(in: &cancellables)
 
