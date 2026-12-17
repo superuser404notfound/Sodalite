@@ -388,7 +388,7 @@ Every feature is free. Settings are named as they appear in the app.
 
 ### Make it yours
 
-- **Appearance**: artwork style, card size, title logos, badges, and whether ratings show at all. Three free accent colors and Graphite Glass or OLED Black backgrounds. The optional Supporter Pack adds Pastel, Bold, Electric and Cinematic palettes and animated Aurora and Noir backgrounds.
+- **Appearance**: artwork style, card size, title logos, badges, and whether ratings show at all. Three free accent colors and Graphite Glass or OLED Black backgrounds. The optional Supporter Pack adds Pastel, Bold, Electric and Cinematic palettes and animated Aurora and Noir backgrounds. On Apple TV HD and Apple TV 4K (1st generation) those two stay still, since the older chips stutter under them.
 - **Tab bar or sidebar** (Apple TV): navigate from the bar at the top or from a sidebar that carries your accent color.
 - **Tabs**: choose which tabs show and in what order. Turning off Catalog also hides Seerr results in Search, for a family setup.
 - **Libraries as tabs** (Apple TV, iPad, iPhone Duo unfolded): pin a library like Movies as its own tab, anywhere between Home and Settings.
