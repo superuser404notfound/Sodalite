@@ -76629,6 +76629,328 @@
         }
       }
     },
+    "changelog.1_2_0.bitstream.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentální, na Apple TV: Nastavení → Přehrávání → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. S AV přijímačem připojeným přímo k Apple TV mohou jít i TrueHD a DTS-HD. Vyžaduje vypnuté souvislé zvukové připojení. Napište nám, co váš přijímač ukazuje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentel, på Apple TV: Indstillinger → Afspilning → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Med en AV-receiver tilsluttet direkte til Apple TV kan TrueHD og DTS-HD også komme med. Kræver at Kontinuerlig lydforbindelse er slået fra. Fortæl os, hvad din receiver viser."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Wiedergabe → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Mit einem AV-Receiver direkt am Apple TV können auch TrueHD und DTS-HD mit. Dafür muss die kontinuierliche Audioverbindung aus sein. Erzähl uns, was dein Receiver anzeigt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Αναπαραγωγή → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Με δέκτη AV συνδεδεμένο απευθείας στο Apple TV μπορούν να περάσουν και TrueHD και DTS-HD. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Πείτε μας τι δείχνει ο δέκτης σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, on Apple TV: Settings → Playback → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. With an AV receiver connected straight to the Apple TV, TrueHD and DTS-HD can go too. Needs Continuous Audio Connection off. Tell us what your receiver shows."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, en Apple TV: Ajustes → Reproducción → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Con un receptor AV conectado directamente al Apple TV también pueden ir TrueHD y DTS-HD. Requiere desactivar Conexión de audio continua. Cuéntanos qué muestra tu receptor."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Toisto → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Suoraan Apple TV:hen kytketyllä AV-vastaanottimella myös TrueHD ja DTS-HD voivat mennä läpi. Vaatii jatkuvan ääniyhteyden pois päältä. Kerro meille, mitä vastaanottimesi näyttää."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental, sur Apple TV : Réglages → Lecture → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Avec un ampli A/V branché directement sur l'Apple TV, le TrueHD et le DTS-HD peuvent aussi passer. Nécessite de désactiver la Connexion audio continue. Dites-nous ce qu'affiche votre ampli."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Reprodukcija → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. S AV prijemnikom spojenim izravno na Apple TV mogu proći i TrueHD i DTS-HD. Potrebno je isključiti neprekidnu audio vezu. Javite nam što vaš prijemnik prikazuje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kísérleti, Apple TV-n: Beállítások → Lejátszás → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel a TrueHD és a DTS-HD is mehet. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Írd meg, mit mutat az erősítőd."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperimentale, su Apple TV: Impostazioni → Riproduzione → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Con un ricevitore AV collegato direttamente ad Apple TV possono passare anche TrueHD e DTS-HD. Richiede Connessione audio continua disattivata. Raccontaci cosa mostra il tuo ricevitore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TVで実験的に提供：設定 → 再生 → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。Apple TVに直接接続したAVアンプなら、TrueHDとDTS-HDも送れます。「連続オーディオ接続」をオフにする必要があります。レシーバーの表示をぜひお知らせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV에서 실험적 기능: 설정 → 재생 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. Apple TV에 직접 연결된 AV 리시버라면 TrueHD와 DTS-HD도 보낼 수 있습니다. 연속 오디오 연결을 꺼야 합니다. 리시버에 무엇이 표시되는지 알려 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentell, på Apple TV: Innstillinger → Avspilling → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Med en AV-receiver koblet direkte til Apple TV kan også TrueHD og DTS-HD gå gjennom. Krever at Kontinuerlig lydtilkobling er slått av. Fortell oss hva receiveren din viser."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimenteel, op Apple TV: Instellingen → Afspelen → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Met een AV-receiver die direct op de Apple TV zit, kunnen ook TrueHD en DTS-HD mee. Vereist dat Continue audioverbinding uit staat. Laat ons weten wat je receiver laat zien."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Odtwarzanie → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Z amplitunerem AV podłączonym bezpośrednio do Apple TV mogą przejść też TrueHD i DTS-HD. Wymaga wyłączenia ciągłego połączenia audio. Daj nam znać, co pokazuje twój amplituner."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, na Apple TV: Ajustes → Reprodução → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Com um receiver AV ligado direto à Apple TV, TrueHD e DTS-HD também podem ir. Exige Conexão de Áudio Contínua desativada. Conte para nós o que o seu receiver mostra."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, na Apple TV: Definições → Reprodução → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Com um recetor AV ligado diretamente à Apple TV, TrueHD e DTS-HD também podem passar. Requer a Ligação de áudio contínua desativada. Diga-nos o que o seu recetor mostra."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, pe Apple TV: Setări → Redare → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Cu un receiver AV conectat direct la Apple TV pot trece și TrueHD și DTS-HD. Necesită Conexiunea audio continuă dezactivată. Spune-ne ce afișează receiverul tău."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментально, на Apple TV: Настройки → Воспроизведение → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. С AV-ресивером, подключённым напрямую к Apple TV, могут пройти и TrueHD с DTS-HD. Нужно выключить «Непрерывное аудиосоединение». Расскажите нам, что показывает ваш ресивер."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentálne, na Apple TV: Nastavenia → Prehrávanie → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. S AV prijímačom pripojeným priamo k Apple TV môžu ísť aj TrueHD a DTS-HD. Vyžaduje vypnuté nepretržité zvukové pripojenie. Napíšte nám, čo váš prijímač ukazuje."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell, på Apple TV: Inställningar → Uppspelning → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Med en AV-receiver ansluten direkt till Apple TV kan även TrueHD och DTS-HD gå igenom. Kräver att Kontinuerlig ljudanslutning är av. Berätta för oss vad din receiver visar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV'de deneysel: Ayarlar → Oynatma → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Doğrudan Apple TV'ye bağlı bir AV alıcıyla TrueHD ve DTS-HD de gidebilir. Sürekli Ses Bağlantısı kapalı olmalıdır. Alıcınızın ne gösterdiğini bize anlatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Експериментально, на Apple TV: Параметри → Відтворення → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. З AV-ресивером, підключеним безпосередньо до Apple TV, можуть пройти й TrueHD та DTS-HD. Потрібно вимкнути «Безперервне аудіопідключення». Розкажіть нам, що показує ваш ресивер."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV 上的实验性功能：设置 → 播放 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。若 AV 功放直接连接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要关闭“连续音频连接”。欢迎告诉我们你的功放显示了什么。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV 上的實驗性功能：設定 → 播放 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。若 AV 擴大機直接連接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要關閉「連續音訊連線」。歡迎告訴我們你的擴大機顯示了什麼。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.bitstream.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do přijímače"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream til din receiver"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream an deinen Receiver"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream στον δέκτη σας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream to Your Receiver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream a tu receptor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream vastaanottimeesi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream vers votre ampli"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream na vaš prijemnik"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream az erősítőre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream al tuo ricevitore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシーバーへビットストリーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리시버로 비트스트림"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream til receiveren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream naar je receiver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do amplitunera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream para o seu receiver"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream para o seu recetor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream către receiver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream на ресивер"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do prijímača"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream till din receiver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcınıza bitstream"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream на ресивер"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "码流直通功放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位元流直通擴大機"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.detailPages.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -226599,6 +226921,811 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當播放的音訊不是您偏好的語言時，自動顯示字幕。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do přijímače"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream til receiver"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream an Receiver"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream στον δέκτη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream to Receiver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream al receptor"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream vastaanottimeen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream vers l'ampli"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream na prijemnik"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream az erősítőre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream al ricevitore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシーバーへビットストリーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리시버로 비트스트림"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream til receiver"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream naar receiver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do amplitunera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream para o receiver"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream para o recetor"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream către receiver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream на ресивер"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream do prijímača"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream till receiver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcıya bitstream"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitstream на ресивер"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "码流直通功放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位元流直通擴大機"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.compressed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+, DTS"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.lossless" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV přijímač)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-Receiver)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (δέκτης AV)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV Receiver)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (receptor AV)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-vastaanotin)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (ampli A/V)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV prijemnik)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-erősítő)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (ricevitore AV)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（AVアンプ）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV 리시버)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (amplituner AV)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (receiver AV)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (recetor AV)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (receiver AV)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-ресивер)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV prijímač)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV alıcı)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (AV-ресивер)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（AV 功放）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（AV 擴大機）"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuto"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανενεργό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pois"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključeno"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ki"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non attivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꺼짐"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dezactivat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выкл."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuté"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимк."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD jen s AV přijímačem připojeným přímo k Apple TV. Noční režim a zesílení dialogů ho vypnou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentel. Din receiver afkoder det originale lydspor. Kræver at Kontinuerlig lydforbindelse er slået fra under Apple TV's lydformat. TrueHD og DTS-HD kun med en AV-receiver tilsluttet direkte til Apple TV. Nattilstand og dialogforstærkning slår det fra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell. Dein Receiver decodiert die Original-Tonspur. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD nur mit einem AV-Receiver direkt am Apple TV. Nachtmodus und Dialogverstärkung schalten es ab."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πειραματικό. Ο δέκτης σας αποκωδικοποιεί το αρχικό κομμάτι ήχου. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου στη μορφή ήχου του Apple TV. TrueHD και DTS-HD μόνο με δέκτη AV συνδεδεμένο απευθείας στο Apple TV. Η νυχτερινή λειτουργία και η ενίσχυση διαλόγων το απενεργοποιούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. Your receiver decodes the original audio track. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD only with an AV receiver connected directly to the Apple TV. Night mode and dialogue boost turn it off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. Tu receptor decodifica la pista de audio original. Requiere desactivar Conexión de audio continua en el formato de audio del Apple TV. TrueHD y DTS-HD solo con un receptor AV conectado directamente al Apple TV. El modo nocturno y el realce de diálogos lo desactivan."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokeellinen. Vastaanottimesi purkaa alkuperäisen ääniraidan. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD vain suoraan Apple TV:hen kytketyllä AV-vastaanottimella. Yötila ja puheen korostus kytkevät sen pois."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental. Votre ampli décode la piste audio d'origine. Nécessite de désactiver la Connexion audio continue dans le format audio de l'Apple TV. TrueHD et DTS-HD uniquement avec un ampli A/V branché directement sur l'Apple TV. Le mode nuit et le renforcement des dialogues le désactivent."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentalno. Vaš prijemnik dekodira izvorni audiozapis. Potrebno je isključiti neprekidnu audio vezu u formatu zvuka na Apple TV-u. TrueHD i DTS-HD samo s AV prijemnikom spojenim izravno na Apple TV. Noćni način i pojačanje dijaloga isključuju ga."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kísérleti. Az erősítő dekódolja az eredeti hangsávot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. TrueHD és DTS-HD csak közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel. Az éjszakai mód és a párbeszéd-kiemelés kikapcsolja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperimentale. Il tuo ricevitore decodifica la traccia audio originale. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD solo con un ricevitore AV collegato direttamente ad Apple TV. La modalità notte e il potenziamento dei dialoghi lo disattivano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実験的機能。元の音声トラックをレシーバー側でデコードします。Apple TVのオーディオフォーマット設定で「連続オーディオ接続」をオフにする必要があります。TrueHDとDTS-HDはApple TVに直接接続したAVアンプのみ対応。ナイトモードとダイアログ強調を使うとオフになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실험적 기능. 원본 오디오 트랙을 리시버가 디코딩합니다. Apple TV 오디오 포맷 설정에서 연속 오디오 연결을 꺼야 합니다. TrueHD와 DTS-HD는 Apple TV에 직접 연결된 AV 리시버에서만 지원됩니다. 야간 모드와 대화 강조를 켜면 꺼집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperimentell. Receiveren din dekoder det originale lydsporet. Krever at Kontinuerlig lydtilkobling er slått av i lydformatet på Apple TV. TrueHD og DTS-HD bare med en AV-receiver koblet direkte til Apple TV. Nattmodus og dialogforsterkning slår det av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimenteel. Je receiver decodeert het originele audiospoor. Vereist dat Continue audioverbinding uit staat in het audioformaat van de Apple TV. TrueHD en DTS-HD alleen met een AV-receiver die direct op de Apple TV is aangesloten. Nachtmodus en dialoogversterking zetten het uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymentalne. Oryginalną ścieżkę dźwiękową dekoduje amplituner. Wymaga wyłączenia ciągłego połączenia audio w formacie dźwięku Apple TV. TrueHD i DTS-HD tylko z amplitunerem AV podłączonym bezpośrednio do Apple TV. Tryb nocny i wzmocnienie dialogów go wyłączają."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. O receiver decodifica a faixa de áudio original. Exige Conexão de Áudio Contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um receiver AV ligado diretamente à Apple TV. O modo noturno e o realce de diálogos o desativam."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. O recetor descodifica a faixa de áudio original. Requer a Ligação de áudio contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um recetor AV ligado diretamente à Apple TV. O modo noturno e o realce de diálogos desativam-no."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. Receiverul tău decodează pista audio originală. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD doar cu un receiver AV conectat direct la Apple TV. Modul de noapte și amplificarea dialogului îl dezactivează."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментально. Исходную звуковую дорожку декодирует ресивер. Нужно выключить «Непрерывное аудиосоединение» в формате аудио Apple TV. TrueHD и DTS-HD только с AV-ресивером, подключённым напрямую к Apple TV. Ночной режим и усиление диалогов отключают его."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD len s AV prijímačom pripojeným priamo k Apple TV. Nočný režim a zosilnenie dialógov ho vypnú."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell. Din receiver avkodar det ursprungliga ljudspåret. Kräver att Kontinuerlig ljudanslutning är av i Apple TV:ns ljudformat. TrueHD och DTS-HD bara med en AV-receiver ansluten direkt till Apple TV. Nattläge och dialogförstärkning stänger av det."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneysel. Özgün ses parçasını alıcınız çözer. Apple TV ses biçimi ayarlarında Sürekli Ses Bağlantısı kapalı olmalıdır. TrueHD ve DTS-HD yalnızca doğrudan Apple TV'ye bağlı bir AV alıcıyla. Gece modu ve diyalog güçlendirme bunu kapatır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Експериментально. Оригінальну звукову доріжку декодує ресивер. Потрібно вимкнути «Безперервне аудіопідключення» у форматі аудіо Apple TV. TrueHD і DTS-HD лише з AV-ресивером, підключеним безпосередньо до Apple TV. Нічний режим і посилення діалогів вимикають його."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性功能。由功放解码原始音轨。需要在 Apple TV 的音频格式设置中关闭“连续音频连接”。TrueHD 和 DTS-HD 仅适用于直接连接 Apple TV 的 AV 功放。夜间模式和对白增强会关闭此功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實驗性功能。由擴大機解碼原始音軌。需要在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。TrueHD 和 DTS-HD 僅適用於直接連接 Apple TV 的 AV 擴大機。夜間模式和對白增強會關閉此功能。"
           }
         }
       }
