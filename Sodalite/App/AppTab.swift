@@ -123,11 +123,12 @@ extension AppTab {
         return tabs
     }
 
-    /// Appended at display time like Downloads: the remembered-profile count is not a server
-    /// property, so the probe sites never see it.
-    static func withProfiles(_ tabs: [AppTab], hasProfiles: Bool) -> [AppTab] {
+    /// Appended at display time like Downloads: remembered profiles and saved servers are not a
+    /// server property, so the probe sites never see them. `canSwitch` is true with a second
+    /// profile on this server or a second saved server, since the page also holds the server card.
+    static func withProfiles(_ tabs: [AppTab], canSwitch: Bool) -> [AppTab] {
         #if os(tvOS)
-        guard hasProfiles, !tabs.contains(.profiles) else { return tabs }
+        guard canSwitch, !tabs.contains(.profiles) else { return tabs }
         return tabs + [.profiles]
         #else
         return tabs

@@ -203,6 +203,7 @@ Every feature is free. Settings are named as they appear in the app.
 
 - **Finds your server**: Jellyfin, Emby, Silo and Plex servers on your network are found automatically, or you type the address.
 - **Several servers**: keep more than one Jellyfin, Emby, Silo or Plex server and switch without logging out (Settings → Servers).
+- **Quick server switch**: with a second server saved, the profile tab on Apple TV (the profile badge on iPhone, iPad and Mac) shows up even if each server has one profile. Its server card under the profiles opens the server list, so you switch without going through Settings.
 - **One Home for all servers**: turn on Combine servers and Home merges up to five servers into one. Continue Watching becomes one timeline, a film on two servers shows once, and a server that does not answer drops out quietly. Combine servers is set on each device and is not synced through iCloud, since who you are on the second server can differ per device. Search, genres, streaming services, Live TV, Music and the Apple TV Top Shelf work across all of them.
 - **Versions from every server**: when a film is on two combined servers, its version menu lists both servers' copies under their names. Picking one from the other server moves the page to that copy, so progress and playback belong to that server.
 - **Local and remote address**: give a server a local and a remote URL. Sodalite uses whichever one answers, so it also works over a VPN. Editable on iPhone and iPad for Jellyfin and Seerr, with a badge for the active route.
