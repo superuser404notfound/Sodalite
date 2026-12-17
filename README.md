@@ -383,7 +383,7 @@ Every feature is free. Settings are named as they appear in the app.
 ### Music
 
 - **Your music library**: browse by album and play with a Now Playing screen, cover art, scrubbing and background playback.
-- **Albums play without a gap**: while a track plays, Sodalite hands the next one to the engine, so a live album or a DJ mix runs from track to track without a pause. It follows the Preload Video switch of the server in Settings → Servers.
+- **Albums play without a gap**: while a track plays, Sodalite hands the next one to the engine, so a live album or a DJ mix runs from track to track without a pause. That holds when both tracks play the same way. A pair the engine plays through different paths (a FLAC followed by an M4A, for example) is loaded at the end instead, with a possible short gap. It follows the Preload Video switch of the server in Settings → Servers.
 - **Ambient Now Playing** (Apple TV): after a few seconds the controls step aside and leave the artwork, like Apple Music.
 - **Atmos music keeps its heights**: a Blu-ray audio rip with TrueHD Atmos or DTS:X in your music library (an `.mka` file, for example) plays with its height channels, like a film does. It follows Height Channels and Prefer Lossless Audio in Settings → Playback.
 - **Volume Normalization** (optional, Settings → Playback → Music): every track plays at the loudness Jellyfin measured, so an old quiet master no longer sits below a loud new one. Per Track evens out every song, Per Album keeps an album's own quiet and loud moments. Quiet tracks are raised too, with a limiter so they don't clip. It needs the LUFS scan on your music library (library settings in Jellyfin, then the Audio Normalization task).

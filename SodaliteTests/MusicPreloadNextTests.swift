@@ -7,7 +7,9 @@ import AetherEngine
 /// Albums play without a gap: the coordinator hands the engine the next track (`preloadNext`) and,
 /// when the engine moved on by itself, does the bookkeeping of a normal advance without a load
 /// (AetherEngine#1288).
+/// Serialized: the route-change tests post a process-wide notification that every coordinator hears.
 @MainActor
+@Suite(.serialized)
 struct MusicPreloadNextTests {
 
     // MARK: - Plan
@@ -136,6 +138,112 @@ struct MusicPreloadNextTests {
         coordinator.stop()
     }
 
+    @Test func refusedReplaceKeepsTheStagedTrack() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        // The engine committed to B, so the replace after a route change is refused.
+        spy.accepts = false
+        NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
+        await waitFor { service.playbackInfoRequests.count == 3 }
+        try? await Task.sleep(for: .milliseconds(50))
+        spy.accepts = true
+
+        spy.advance.send("B")
+        await waitFor { !service.startedReports.isEmpty && spy.preloadedTokens.count == 2 }
+
+        #expect(coordinator.currentIndex == 1)
+        // B's start still carries the offer that was staged first.
+        #expect(service.startedReports.map(\.versionID) == ["src-B"])
+        #expect(service.startedReports.first?.session?.rawValue == "ps-B")
+        #expect(spy.preloadedTokens == ["B", "C"])
+        coordinator.stop()
+    }
+
+    @Test func routeChangeStagesTheTrackAgain() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
+        await waitFor { spy.preloadedTokens.count == 2 }
+
+        #expect(spy.preloadedTokens == ["B", "B"])
+        #expect(service.playbackInfoRequests == ["A", "B", "B"])
+        coordinator.stop()
+    }
+
+    @Test func refusedCancelStillAdvancesOnce() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+        service.audioStreamURLs["B"] = nil
+        spy.accepts = false
+
+        coordinator.next()
+        await waitFor { !coordinator.isLoading }
+        // The engine had committed to B and plays it, then reports the advance.
+        spy.advance.send("B")
+        try? await Task.sleep(for: .milliseconds(100))
+
+        #expect(spy.cancelCount >= 1)
+        #expect(coordinator.currentIndex == 1)
+        #expect(service.stoppedReports.map(\.itemId) == ["A"])
+        coordinator.stop()
+    }
+
+    @Test func advanceDuringOwnLoadIsIgnored() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+        service.hangingItemIDs = ["C"]
+
+        coordinator.skip(toQueueIndex: 2)
+        await waitFor { service.playbackInfoRequests.count == 3 }
+        #expect(coordinator.isLoading)
+        coordinator.handleAdvanceToPreloaded(token: "B")
+        try? await Task.sleep(for: .milliseconds(100))
+
+        #expect(coordinator.currentIndex == 2)
+        #expect(service.stoppedReports.map(\.itemId) == ["A"])
+        #expect(service.startedReports.isEmpty)
+        coordinator.stop()
+    }
+
+    @Test func failedJoinLoadsTheNextTrackItself() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        // The engine's own load of B failed after A ended. B's new load stops before the engine.
+        service.audioStreamURLs["B"] = nil
+        spy.preloadedNext = .failed(token: "B")
+        coordinator.handleEngineError()
+        await waitFor { service.playbackInfoRequests.count == 3 }
+
+        #expect(coordinator.currentIndex == 1)
+        #expect(service.stoppedReports.map(\.itemId) == ["A"])
+        // A fresh offer, and with it a fresh URL, for B.
+        #expect(service.playbackInfoRequests == ["A", "B", "B"])
+        coordinator.stop()
+    }
+
+    @Test func errorMidTrackDoesNotAdvance() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        spy.preloadedNext = .ready(token: "B", join: .gapless)
+        coordinator.handleEngineError()
+        try? await Task.sleep(for: .milliseconds(100))
+
+        #expect(coordinator.currentIndex == 0)
+        #expect(service.stoppedReports.isEmpty)
+        #expect(service.playbackInfoRequests == ["A", "B"])
+        coordinator.stop()
+    }
+
     @Test func switchOffSendsNoPreload() async throws {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
@@ -167,6 +275,7 @@ final class SpyPreloader: MusicPreloading {
     /// What `preloadNext` and `cancelPreloadedNext` answer; false stands for an engine that committed.
     var accepts = true
     let advance = PassthroughSubject<String, Never>()
+    var preloadedNext: PreloadState = .none
 
     func preloadNext(_ item: PreloadItem) -> Bool {
         guard accepts else { return false }

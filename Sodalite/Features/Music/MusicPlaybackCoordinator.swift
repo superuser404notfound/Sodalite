@@ -487,7 +487,7 @@ final class MusicPlaybackCoordinator {
                 url: stream.url,
                 token: item.id,
                 normalizationGainDB: record?.pick?.gainDB,
-                nowPlayingInfo: self.preloadNowPlayingInfo(for: item)
+                nowPlayingInfo: self.baseNowPlayingDict(for: item)
             ))
             guard staged else {
                 LogTap.shared.note("[MusicCoordinator] engine refused the preload of \(item.name)")
@@ -497,6 +497,18 @@ final class MusicPlaybackCoordinator {
                                            playSessionId: stream.session, reportResolver: route.reporter,
                                            normalizationRecord: record)
         }
+    }
+
+    /// The engine's own load of the staged track failed after the current one ended (a URL that went
+    /// stale, for example). It publishes `.error` and no `.ended`, so the queue moves on with a load of
+    /// ours, which builds a fresh URL. An error while the current track plays leaves the slot as it
+    /// was and stays the player's error, as before.
+    func handleEngineError() {
+        guard let staged = stagedTrack, !isStopping, loadTask == nil,
+              preloader.preloadedNext == .failed(token: staged.itemID),
+              staged.index == currentIndex + 1 else { return }
+        LogTap.shared.note("[MusicCoordinator] the engine could not open \(staged.itemID) at the join, loading it again")
+        next()
     }
 
     /// A load or stop of ours replaces whatever the engine holds, so an advance still on its way is stale.
@@ -658,6 +670,7 @@ final class MusicPlaybackCoordinator {
                         self.stop()
                     }
                 }
+                if case .error = state { self.handleEngineError() }
             }
             .store(in: &cancellables)
 
@@ -672,6 +685,16 @@ final class MusicPlaybackCoordinator {
                 guard backend == .native || backend == .software else { return }
                 guard !self.queue.isEmpty else { return }
                 self.yieldToVideo()
+            }
+            .store(in: &cancellables)
+
+        // The staged URL carries the address and token of the moment it was built, and a network item
+        // is opened again at the current track's end. Build it again once the route moved.
+        NotificationCenter.default.publisher(for: .serverRouteDidChange)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.stagedTrack != nil || self.preloadTask != nil else { return }
+                self.planNextPreload()
             }
             .store(in: &cancellables)
 

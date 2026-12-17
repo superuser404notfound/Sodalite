@@ -36,7 +36,9 @@ extension MusicPlaybackCoordinator {
     }
 
     /// Title/artist/album/mediaType + a GUARANTEED-valid artwork. Elapsed, rate and duration come from the engine.
-    private func baseNowPlayingDict(for item: MediaItem) -> [String: Any] {
+    /// Also the identity of a track handed over ahead of time (AetherEngine#1288), whose cover is not
+    /// loaded yet and so gets the placeholder until `applyNowPlayingInfo` runs for it.
+    func baseNowPlayingDict(for item: MediaItem) -> [String: Any] {
         var info: [String: Any] = [:]
         info[MPMediaItemPropertyTitle] = item.name
         info[MPMediaItemPropertyArtist] = item.trackArtistLine ?? ""
@@ -51,19 +53,6 @@ extension MusicPlaybackCoordinator {
             info[MPMediaItemPropertyArtwork] = Self.placeholderArtwork
         }
         return info
-    }
-
-    /// The identity of a track handed to the engine ahead of time (AetherEngine#1288), shown once it
-    /// plays. Its cover is not loaded yet, so the slot gets the placeholder until `applyNowPlayingInfo`
-    /// runs for it.
-    func preloadNowPlayingInfo(for item: MediaItem) -> [String: any Sendable] {
-        [
-            MPMediaItemPropertyTitle: item.name,
-            MPMediaItemPropertyArtist: item.trackArtistLine ?? "",
-            MPMediaItemPropertyAlbumTitle: item.albumArtist ?? "",
-            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
-            MPMediaItemPropertyArtwork: Self.placeholderArtwork,
-        ]
     }
 
     /// Solid placeholder cover used whenever the real album art is missing or still loading, so the Now-Playing
@@ -139,7 +128,3 @@ extension MusicPlaybackCoordinator {
         }
     }
 }
-
-// The placeholder is built once and never changed, and its request handler is @Sendable. MediaPlayer
-// does not mark the class Sendable, but the engine's preload item needs a Sendable dictionary.
-extension MPMediaItemArtwork: @retroactive @unchecked Sendable {}
