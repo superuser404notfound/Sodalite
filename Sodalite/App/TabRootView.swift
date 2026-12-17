@@ -139,7 +139,7 @@ struct TabRootView: View {
     }
 
     private var profileCountIdentity: String {
-        "\(appState.activeServer?.id ?? "")|\(appState.activeUser?.id ?? "")|\(appState.serverDidSwitch)"
+        "\(appState.activeServer?.id ?? "")|\(appState.activeUser?.id ?? "")|\(appState.serverDidSwitch)|\(dependencies.knownServersRevision)"
     }
 
     private var shellLayout: ProfileShellLayout {
@@ -519,9 +519,8 @@ struct TabRootView: View {
                 lastMorePage = tab
             }
             #endif
-            // A profile forgotten on the profile tab, or a server removed in Settings, changes no
-            // identity, so both counts are re-read on the way out, and the tab goes once nothing
-            // is left to switch to.
+            // A profile forgotten on the profile tab changes no identity, so the count is re-read
+            // on the way out, and the tab goes once nothing is left to switch to.
             refreshRememberedProfileCount()
         }
         #if os(iOS)

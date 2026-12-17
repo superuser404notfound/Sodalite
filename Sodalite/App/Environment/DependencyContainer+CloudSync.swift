@@ -144,6 +144,7 @@ extension DependencyContainer {
         }
         if let data = try? JSONEncoder().encode(servers) {
             try? keychainService.save(data, for: KeychainKeys.knownServers)
+            noteKnownServersChanged()
         }
 
         // A synced URL edit to the active server must reach the live client without a relaunch

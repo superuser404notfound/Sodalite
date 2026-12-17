@@ -720,6 +720,13 @@ final class DependencyContainer {
 
     // MARK: - Known Servers
 
+    /// Moves on every write of the saved-server list. The shell re-counts servers off it for the
+    /// profile tab and badge, since a removal in the iPhone Settings sheet, the Mac Settings window
+    /// or a sync from another device changes neither the tab nor the active server.
+    private(set) var knownServersRevision = 0
+
+    func noteKnownServersChanged() { knownServersRevision &+= 1 }
+
     /// All servers ever logged into and not removed, most-recently-upserted first. Empty on fresh install / all removed.
     func listKnownServers() -> [JellyfinServer] {
         guard let data = try? keychainService.loadData(for: KeychainKeys.knownServers)
@@ -739,6 +746,7 @@ final class DependencyContainer {
         servers.insert(merged, at: 0)
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
+        noteKnownServersChanged()
         appState?.updateActiveServer(merged)
         // Signing in is the deliberate act that takes a removal back, so it has to outrank the
         // tombstone rather than be held out by it. Only a re-add moves the stamp: an ordinary
@@ -761,6 +769,7 @@ final class DependencyContainer {
         servers[idx] = server
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
+        noteKnownServersChanged()
     }
 
     /// Rewrites a known server's URL slots (iOS edit sheet). Order-preserving,
@@ -775,6 +784,7 @@ final class DependencyContainer {
         servers[idx] = updated
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
+        noteKnownServersChanged()
         // Stamps the EDIT, not the write. The record-level stamp moves on every republish, so
         // without this a device that slept through the edit won it back with a stale copy. Only a
         // real change counts: saving the sheet unchanged is not news, and stamping it would let a
@@ -1048,6 +1058,7 @@ final class DependencyContainer {
         let servers = listKnownServers().filter { $0.id != serverID }
         let data = try JSONEncoder().encode(servers)
         try keychainService.save(data, for: KeychainKeys.knownServers)
+        noteKnownServersChanged()
 
         if authPreferences.defaultServerID == serverID {
             authPreferences.defaultServerID = nil
@@ -1488,6 +1499,7 @@ final class DependencyContainer {
         }
 
         try? keychainService.delete(for: KeychainKeys.knownServers)
+        noteKnownServersChanged()
         try? keychainService.delete(for: KeychainKeys.activeServerID)
         try? keychainService.delete(for: KeychainKeys.activeUserName)
         try? keychainService.delete(for: KeychainKeys.activeUserImageTag)
