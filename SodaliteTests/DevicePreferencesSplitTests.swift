@@ -142,10 +142,11 @@ struct DevicePreferencesSplitTests {
         device.nightModeEndHour = 11
         device.lfeInStereoDownmix.toggle()
         device.audioDelayMilliseconds = 120
+        device.bitstreamPassthrough = other(device.bitstreamPassthrough)
 
         let names = Set(Mirror(reflecting: device).children.compactMap(\.label)
             .filter { $0.hasPrefix("_") && $0 != "_$observationRegistrar" }.map { String($0.dropFirst()) })
-        #expect(names.count == 27)
+        #expect(names.count == 28)
 
         defaults.removePersistentDomain(forName: suite)
         device.reloadFromStore()
