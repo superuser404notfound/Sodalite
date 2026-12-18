@@ -66,6 +66,12 @@ struct EnhancedUpscalingTests {
         #expect(StatsOverlayView.upscaleLabel(
             sourceSize: CGSize(width: 1920, height: 1080), mlScale: nil, targetSize: CGSize(width: 3840, height: 2160),
             degraded: false, disabledReason: nil, lanczos: true) == "1920×1080 → Lanczos → 3840×2160")
+        #expect(StatsOverlayView.upscaleLabel(
+            sourceSize: CGSize(width: 1280, height: 720), mlScale: nil, targetSize: CGSize(width: 3840, height: 2160),
+            degraded: false, disabledReason: nil, lanczos: true, ewa: true) == "1280×720 → EWA Lanczos → 3840×2160")
+        #expect(StatsOverlayView.upscaleLabel(
+            sourceSize: CGSize(width: 1920, height: 1080), mlScale: nil, targetSize: CGSize(width: 3840, height: 2160),
+            degraded: true, disabledReason: nil, lanczos: true) == "1920×1080 → Lanczos (fallback) → 3840×2160")
     }
 
     /// The 1080p switch is a device value, off by default, apart from Enhanced Upscaling.

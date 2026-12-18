@@ -79533,157 +79533,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté."
+            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté. Škálované video 720p a 1080p na 4K televizoru nyní používá EWA Lanczos, který kreslí šikmé a zakřivené hrany s menšími schody."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard."
+            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard. Opskaleret 720p- og 1080p-video på et 4K-tv bruger nu EWA Lanczos, der tegner skrå og buede kanter med færre trappetrin."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an."
+            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an. Hochskaliertes 720p- und 1080p-Video auf einem 4K-Fernseher nutzt jetzt EWA Lanczos, das schräge und runde Kanten mit weniger Treppenstufen zeichnet."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή."
+            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή. Το αναβαθμισμένο βίντεο 720p και 1080p σε τηλεόραση 4K χρησιμοποιεί πλέον EWA Lanczos, που σχεδιάζει πλάγιες και καμπύλες ακμές με λιγότερα σκαλοπάτια."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default."
+            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default. Upscaled 720p and 1080p video on a 4K TV now uses EWA Lanczos, which draws slanted and curved edges with fewer jagged steps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado."
+            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado. El vídeo 720p y 1080p escalado en un televisor 4K ahora usa EWA Lanczos, que dibuja los bordes inclinados y curvos con menos escalones."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä."
+            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä. Skaalattu 720p- ja 1080p-video 4K-televisiossa käyttää nyt EWA Lanczosia, joka piirtää vinot ja kaarevat reunat vähemmin portain."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut."
+            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut. La vidéo 720p et 1080p mise à l’échelle sur un téléviseur 4K utilise désormais EWA Lanczos, qui dessine les bords obliques et courbes avec moins d’escaliers."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno."
+            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno. Skalirani 720p i 1080p video na 4K televizoru sada koristi EWA Lanczos, koji kose i zakrivljene rubove crta s manje stepenica."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva."
+            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva. A felskálázott 720p-s és 1080p-s videó 4K-s tévén mostantól EWA Lanczost használ, amely a ferde és ívelt éleket kevesebb lépcsővel rajzolja meg."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita."
+            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita. Il video 720p e 1080p ingrandito su un TV 4K ora usa EWA Lanczos, che disegna i bordi obliqui e curvi con meno scalini."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになりました。"
+            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになりました。4Kテレビでアップスケールする720pと1080pの映像はEWA Lanczosを使うようになり、斜めや曲線の輪郭のギザギザが減ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜집니다."
+            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜집니다. 4K TV에서 업스케일되는 720p와 1080p 영상은 이제 EWA Lanczos를 사용해 비스듬한 선과 곡선의 계단 현상이 줄어듭니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard."
+            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard. Oppskalert 720p- og 1080p-video på en 4K-TV bruker nå EWA Lanczos, som tegner skrå og buede kanter med færre trappetrinn."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan."
+            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan. Opgeschaalde 720p- en 1080p-video op een 4K-tv gebruikt nu EWA Lanczos, dat schuine en ronde randen met minder trapjes tekent."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone."
+            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone. Skalowane wideo 720p i 1080p na telewizorze 4K korzysta teraz z EWA Lanczos, który rysuje ukośne i zaokrąglone krawędzie z mniejszymi schodkami."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado."
+            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado. Vídeo 720p e 1080p ampliado em uma TV 4K agora usa EWA Lanczos, que desenha bordas inclinadas e curvas com menos serrilhado."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado."
+            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado. O vídeo 720p e 1080p ampliado numa TV 4K usa agora EWA Lanczos, que desenha contornos inclinados e curvos com menos serrilhado."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit."
+            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit. Videoclipurile 720p și 1080p scalate pe un televizor 4K folosesc acum EWA Lanczos, care desenează marginile oblice și curbe cu mai puține trepte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию."
+            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию. Масштабируемое видео 720p и 1080p на 4K-телевизоре теперь использует EWA Lanczos: наклонные и округлые края получаются с меньшей «лесенкой»."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté."
+            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté. Škálované video 720p a 1080p na 4K televízore teraz používa EWA Lanczos, ktorý kreslí šikmé a zakrivené hrany s menšími schodmi."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard."
+            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard. Uppskalad 720p- och 1080p-video på en 4K-tv använder nu EWA Lanczos, som ritar sneda och böjda kanter med färre trappsteg."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık."
+            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık. 4K televizyonda ölçeklenen 720p ve 1080p video artık EWA Lanczos kullanıyor; eğik ve kavisli kenarlar daha az basamakla çiziliyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене."
+            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене. Масштабоване відео 720p і 1080p на 4K-телевізорі тепер використовує EWA Lanczos: похилі й округлі краї виходять з меншою «драбинкою»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启。"
+            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启。在 4K 电视上放大的 720p 和 1080p 视频现在使用 EWA Lanczos，斜线和曲线边缘的锯齿更少。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟。"
+            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟。在 4K 電視上放大的 720p 和 1080p 影片現在使用 EWA Lanczos，斜線與曲線邊緣的鋸齒更少。"
           }
         }
       }

@@ -355,7 +355,8 @@ struct StatsOverlayView: View {
                 row("player.stats.upscaling", value: Self.upscaleLabel(
                     sourceSize: upscale.sourceSize, mlScale: upscale.mlScale, targetSize: upscale.targetSize,
                     degraded: upscale.degraded, disabledReason: upscale.disabledReason,
-                    lineArt: upscale.scaler == .lineArt, lanczos: upscale.scaler == .lanczos))
+                    lineArt: upscale.scaler == .lineArt, lanczos: upscale.scaler == .lanczos,
+                    ewa: upscale.ewaLanczos != nil))
             }
         }
     }
@@ -583,12 +584,16 @@ struct StatsOverlayView: View {
     /// misses. A degraded line-art stage has dropped the restore pass. Lanczos is one pass to the target.
     static func upscaleLabel(
         sourceSize: CGSize, mlScale: Float?, targetSize: CGSize, degraded: Bool, disabledReason: String?,
-        lineArt: Bool = false, lanczos: Bool = false
+        lineArt: Bool = false, lanczos: Bool = false, ewa: Bool = false
     ) -> String {
         if let disabledReason { return "off (\(disabledReason))" }
         func size(_ s: CGSize) -> String { "\(Int(s.width.rounded()))×\(Int(s.height.rounded()))" }
         var steps = [size(sourceSize)]
-        if lanczos { return (steps + ["Lanczos", size(targetSize)]).joined(separator: " → ") }
+        if lanczos {
+            // degraded on a Lanczos plan means a heavier stage gave way to it: EWA, line art or the ML pass.
+            let scaler = ewa ? "EWA Lanczos" : degraded ? "Lanczos (fallback)" : "Lanczos"
+            return (steps + [scaler, size(targetSize)]).joined(separator: " → ")
+        }
         if lineArt {
             if !degraded { steps.append("Restore") }
             steps.append("Line Art 2x")
