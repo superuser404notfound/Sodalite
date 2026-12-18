@@ -447,6 +447,7 @@ extension PlayerViewModel {
             upscalesLowResolutionVideo: effectiveEnhancedUpscaling,
             upscaleScaler: liveUpscaleScaler,
             upscalesFullHDVideo: effectiveFullHDUpscaling,
+            ewaLanczos: Self.ewaLanczos,
             matchContentEnabled: Self.matchContentEnabled,
             panelIsInHDRMode: Self.panelIsInHDRMode,
             audioBridgeMode: preferences.audioBridgeMode,

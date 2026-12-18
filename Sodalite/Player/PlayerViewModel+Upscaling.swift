@@ -36,6 +36,11 @@ extension PlayerViewModel {
         return animated ? .lineArt : .automatic
     }
 
+    /// Sodalite#282: EWA Lanczos on every load, VOD and live. The engine runs it only where the ratio
+    /// repeats (720p and 1080p to 4K) and keeps the separable Lanczos-3 elsewhere and after an overrun,
+    /// so the host decides nothing. The same value on every load keeps the chip's reload allowed.
+    static let ewaLanczos = EWALanczosSettings()
+
     /// The live paths have no series to ask: a programme's own genres decide.
     var liveUpscaleScaler: UpscaleScaler {
         effectiveEnhancedUpscaling && preferences.lineArtUpscaling && Self.isAnimation(genres: item.genres ?? [])
