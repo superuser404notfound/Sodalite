@@ -142,12 +142,28 @@ struct MediaCard: View {
 
     private var itemInfo: some View {
         // Always render the subtitle slot (even empty) so cards keep equal height; otherwise subtitle-less items stagger title y-positions across the row.
-        VStack(alignment: .leading, spacing: 2) {
-            Text(displayTitle)
-                .font(.caption)
-                .lineLimit(titleLines, reservesSpace: titleLines > 1)
+        // The reserve keeps every card in a grid row the same height, which the alphabet rail's jump
+        // relies on (one cellHeight, Sodalite#86). It sits behind the text instead of inside the
+        // title, so a one-line title has its year right under it and the spare line goes below the
+        // year. Reserved on the title itself, the year dropped to line 3 (Sodalite#283).
+        ZStack(alignment: .topLeading) {
+            Self.infoLines(title: " ", subtitle: " ", titleLines: titleLines, reservesSpace: true)
+                .hidden()
+                .accessibilityHidden(true)
+            Self.infoLines(title: displayTitle, subtitle: displaySubtitle ?? " ",
+                           titleLines: titleLines, reservesSpace: false)
+        }
+    }
 
-            Text(displaySubtitle ?? " ")
+    /// The title and subtitle as a card draws them. `PlaceholderCard` builds its blank footprint from
+    /// the same lines, so a slot keeps its height when its page lands.
+    static func infoLines(title: String, subtitle: String, titleLines: Int, reservesSpace: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title)
+                .font(.caption)
+                .lineLimit(titleLines, reservesSpace: reservesSpace && titleLines > 1)
+
+            Text(verbatim: subtitle)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -223,7 +239,7 @@ struct MediaCard: View {
 }
 
 extension EnvironmentValues {
-    /// How many lines a card's title may take. A grid reserves both lines on every card, so a
-    /// row of cards keeps one baseline whether a title wraps or not.
+    /// How many lines a card's title may take. A grid reserves both lines on every card, below the
+    /// subtitle, so a row of cards keeps one height whether a title wraps or not.
     @Entry var mediaCardTitleLines: Int = 1
 }
