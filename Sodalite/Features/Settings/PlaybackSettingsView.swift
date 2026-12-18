@@ -653,6 +653,22 @@ struct PlaybackSettingsView: View {
                 )
                 .settingsValueScope(.device)
 
+                #if os(tvOS)
+                // AetherEngine: IEC 61937 bursts in PCM, the only way past tvOS's own decoder.
+                ValuePickerRow(
+                    icon: "cable.connector",
+                    title: "settings.playback.bitstream",
+                    subtitle: "settings.playback.bitstream.subtitle",
+                    options: BitstreamPassthroughMode.allCases,
+                    selection: Binding(
+                        get: { prefs.bitstreamPassthrough },
+                        set: { prefs.bitstreamPassthrough = $0 }
+                    ),
+                    label: { String(localized: String.LocalizationValue($0.titleKey)) }
+                )
+                .settingsValueScope(.device)
+                #endif
+
                 // AetherEngine#923: shaping decodes the audio, so it also takes a track off passthrough.
                 ValuePickerRow(
                     icon: "speaker.wave.3",

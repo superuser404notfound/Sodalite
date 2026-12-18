@@ -34,6 +34,12 @@ enum Changelog {
                 ),
                 ChangelogHighlight(
                     .new,
+                    "changelog.1_2_0.bitstream.title",
+                    "changelog.1_2_0.bitstream.body",
+                    icon: "cable.connector"
+                ),
+                ChangelogHighlight(
+                    .new,
                     "changelog.1_2_0.picture.title",
                     "changelog.1_2_0.picture.body",
                     icon: "rectangle.expand.vertical"

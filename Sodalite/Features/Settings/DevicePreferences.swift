@@ -17,6 +17,7 @@ final class DevicePreferences {
         static let preferLosslessAudioBridge = "playback.preferLosslessAudioBridge"
         static let trueHDAtmosHeights = "playback.trueHDAtmosHeights"
         static let objectAudioLayout = "playback.objectAudioLayout"
+        static let bitstreamPassthrough = "playback.bitstreamPassthrough"
         static let playerRotationLocked = "playback.playerRotationLocked"
         static let networkBufferDepth = "playback.networkBufferDepth"
         static let liveBufferDepth = "playback.liveBufferDepth"
@@ -74,6 +75,12 @@ final class DevicePreferences {
     /// choice. Kept apart from the switch so turning heights off and on again keeps the layout.
     var objectAudioLayout: SpatialSpeakerLayout {
         didSet { store.set(objectAudioLayout.rawValue, forKey: Keys.objectAudioLayout) }
+    }
+
+    /// tvOS, experimental: tracks sent to the receiver undecoded. Off by default: it needs Continuous Audio
+    /// Connection off, and with it on, the night mode, dialogue boost and speaker downmix give way.
+    var bitstreamPassthrough: BitstreamPassthroughMode {
+        didSet { store.set(bitstreamPassthrough.rawValue, forKey: Keys.bitstreamPassthrough) }
     }
 
     /// iPhone player orientation (the in-player lock icon's remembered state): true pins the session
@@ -245,6 +252,8 @@ final class DevicePreferences {
         self.trueHDAtmosHeights = store.object(forKey: Keys.trueHDAtmosHeights) as? Bool ?? true
         self.objectAudioLayout = store.string(forKey: Keys.objectAudioLayout)
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916
+        self.bitstreamPassthrough = store.string(forKey: Keys.bitstreamPassthrough)
+            .flatMap(BitstreamPassthroughMode.init(rawValue:)) ?? .off
         self.playerRotationLocked = store.object(forKey: Keys.playerRotationLocked) as? Bool ?? true
         self.networkBufferDepth = store.string(forKey: Keys.networkBufferDepth)
             .flatMap(PlaybackPreferences.NetworkBufferDepth.init(rawValue:)) ?? .system
@@ -293,6 +302,7 @@ final class DevicePreferences {
         update(\.preferLosslessAudioBridge)
         update(\.trueHDAtmosHeights)
         update(\.objectAudioLayout)
+        update(\.bitstreamPassthrough)
         update(\.playerRotationLocked)
         update(\.networkBufferDepth)
         update(\.liveBufferDepth)

@@ -619,6 +619,11 @@ final class PlaybackPreferences {
         set { device.preferLosslessAudioBridge = newValue }
     }
 
+    var bitstreamPassthrough: BitstreamPassthroughMode {
+        get { device.bitstreamPassthrough }
+        set { device.bitstreamPassthrough = newValue }
+    }
+
     var trueHDAtmosHeights: Bool {
         get { device.trueHDAtmosHeights }
         set { device.trueHDAtmosHeights = newValue }

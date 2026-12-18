@@ -1774,7 +1774,7 @@ final class PlayerViewModel {
                     audioDelaySeconds: preferences.audioDelaySeconds,
                     audioShaping: effectiveAudioShaping(),
                     deinterlaceDecomb: preferences.deinterlaceDecomb
-                ),
+                ).withBitstreamPassthrough(preferences.bitstreamPassthrough),
                 audioSourceStreamIndex: rememberedAudioIndex.map { Int32($0) }
             )
 
