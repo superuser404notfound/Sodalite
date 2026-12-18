@@ -146,6 +146,9 @@ final class PlayerHostController: AVPlayerViewController {
     private weak var pictureLayer: AVPlayerLayer?
     private var pictureLayerObservation: NSKeyValueObservation?
     #if os(iOS)
+    /// The layer that carries the zoom on iOS, the render layer's parent (see `pictureZoomTarget`). Kept so
+    /// a swap to a layer under a different parent can take the zoom off the old one.
+    private weak var pictureZoomContainer: CALayer?
     /// True while a rotation or resize is being laid out (see `viewWillTransition`).
     private var pictureSizeTransitionActive = false
     #endif
@@ -604,14 +607,14 @@ final class PlayerHostController: AVPlayerViewController {
             transform = PictureFillGeometry.transform(presentationSize: viewModel.videoSize, area: area,
                                                       bounds: stillView.bounds.size, scaling: scaling)
         }
-        if let layer, layer.affineTransform() != transform {
-            Self.setTransform(transform, on: layer, animated: animated)
+        if let layer, applyPictureZoom(transform, to: layer, animated: animated) {
             let areaText = area.map {
                 String(format: "(%.3f,%.3f,%.3f,%.3f)", $0.minX, $0.minY, $0.width, $0.height)
             } ?? "none"
             LogTap.shared.note("[Picture] choice=\(viewModel.activePictureChoice.logName) area=\(areaText) "
                 + "plane=\(Int(layer.videoRect.width))x\(Int(layer.videoRect.height)) "
-                + String(format: "scale=%.3f", transform.a) + (animated ? " animated" : ""))
+                + String(format: "scale=%.3f", transform.a) + (animated ? " animated" : "")
+                + pictureZoomTargetNote(for: layer))
         }
         #if os(tvOS)
         pipController.setPictureTransform(transform, animated: animated)
@@ -619,16 +622,75 @@ final class PlayerHostController: AVPlayerViewController {
         stillView.layer.sublayerTransform = CATransform3DMakeAffineTransform(transform)
     }
 
+    /// Puts the zoom on AVKit's render layer, or on iOS on its parent. Returns whether anything changed.
+    ///
+    /// iOS: the render layer is the backing layer of a view (`__AVPlayerLayerView`), and UIKit keeps that
+    /// view's frame through a transform by shrinking its bounds. A 1.3 zoom shrank the bounds by 1.3 at
+    /// once, so the picture flashed bigger and came straight back (Sodalite#271, measured in an iOS 26
+    /// simulator 2026-12-18). A sublayerTransform on the parent stays put and leaves the layout alone.
+    /// tvOS keeps the layer's own transform, which holds there.
+    private func applyPictureZoom(_ transform: CGAffineTransform, to layer: AVPlayerLayer, animated: Bool) -> Bool {
+        #if os(iOS)
+        if let container = layer.superlayer, layer.delegate is UIView {
+            if let old = pictureZoomContainer, old !== container, !CATransform3DIsIdentity(old.sublayerTransform) {
+                Self.setTransform(.identity, on: old, keyPath: "sublayerTransform", animated: false)
+            }
+            pictureZoomContainer = container
+            if !CATransform3DIsIdentity(layer.transform) {
+                Self.setTransform(.identity, on: layer, animated: false)
+            }
+            let target = Self.containerTransform(transform, for: layer, in: container)
+            guard CATransform3DGetAffineTransform(container.sublayerTransform) != target else { return false }
+            Self.setTransform(target, on: container, keyPath: "sublayerTransform", animated: animated)
+            return true
+        }
+        // A layer that is not view-backed takes the zoom itself, so a container must not zoom it again.
+        if let old = pictureZoomContainer, !CATransform3DIsIdentity(old.sublayerTransform) {
+            Self.setTransform(.identity, on: old, keyPath: "sublayerTransform", animated: false)
+        }
+        pictureZoomContainer = nil
+        #endif
+        guard layer.affineTransform() != transform else { return false }
+        Self.setTransform(transform, on: layer, animated: animated)
+        return true
+    }
+
+    /// Where the zoom went, for the `[Picture]` line. On iOS the container zooms every sublayer, and the
+    /// simulator showed one empty UIView next to the render view; a device log tells if there is more.
+    private func pictureZoomTargetNote(for layer: AVPlayerLayer) -> String {
+        #if os(iOS)
+        if let container = pictureZoomContainer, layer.superlayer === container {
+            return " target=container siblings=\((container.sublayers?.count ?? 1) - 1)"
+        }
+        #endif
+        return " target=layer"
+    }
+
+    /// A sublayerTransform pivots on the parent's anchor point, the zoom on the layer's own position.
+    /// AVKit lays both out full screen, so this is the zoom itself, but it must not drift if that changes.
+    static func containerTransform(_ transform: CGAffineTransform, for layer: CALayer,
+                                   in container: CALayer) -> CGAffineTransform {
+        let pivot = CGPoint(x: container.bounds.minX + container.bounds.width * container.anchorPoint.x,
+                            y: container.bounds.minY + container.bounds.height * container.anchorPoint.y)
+        let dx = layer.position.x - pivot.x
+        let dy = layer.position.y - pivot.y
+        return CGAffineTransform(translationX: -dx, y: -dy)
+            .concatenating(transform)
+            .concatenating(CGAffineTransform(translationX: dx, y: dy))
+    }
+
     /// An explicit animation, because AVKit's render layer and the tvOS PiP source layer can be a view's
     /// backing layer, and a view answers no action for its layer outside a UIView animation block: a
     /// transaction's duration did nothing there and the zoom jumped.
-    static func setTransform(_ transform: CGAffineTransform, on layer: CALayer, animated: Bool) {
+    static func setTransform(_ transform: CGAffineTransform, on layer: CALayer,
+                             keyPath: String = "transform", animated: Bool) {
         let target = CATransform3DMakeAffineTransform(transform)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         if animated {
-            let animation = CABasicAnimation(keyPath: "transform")
-            animation.fromValue = NSValue(caTransform3D: layer.presentation()?.transform ?? layer.transform)
+            let current = (layer.presentation() ?? layer).value(forKeyPath: keyPath) as? NSValue
+            let animation = CABasicAnimation(keyPath: keyPath)
+            animation.fromValue = current ?? NSValue(caTransform3D: CATransform3DIdentity)
             animation.toValue = NSValue(caTransform3D: target)
             animation.duration = 0.35
             animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -636,7 +698,7 @@ final class PlayerHostController: AVPlayerViewController {
         } else {
             layer.removeAnimation(forKey: "sodalite.fill")
         }
-        layer.transform = target
+        layer.setValue(NSValue(caTransform3D: target), forKeyPath: keyPath)
         CATransaction.commit()
     }
 
@@ -673,10 +735,13 @@ final class PlayerHostController: AVPlayerViewController {
     }
 
     #if os(iOS)
-    /// AVKit's render layer can be a view's backing layer, and UIKit lays a transformed view out
-    /// through its transform: a rotation under a zoom would shrink the layer by the zoom. So the zoom
-    /// comes off for the size change and goes back on once the new bounds are in place.
+    /// The zoom comes off for a rotation or resize and goes back on once the new bounds are in place,
+    /// since the old one is computed for the old plane.
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        if let container = pictureZoomContainer, !CATransform3DIsIdentity(container.sublayerTransform) {
+            Self.setTransform(.identity, on: container, keyPath: "sublayerTransform", animated: false)
+        }
+        // A layer that is not view-backed carries the zoom itself, and UIKit would lay it out through it.
         if let layer = pictureLayer, !CATransform3DIsIdentity(layer.transform) {
             Self.setTransform(.identity, on: layer, animated: false)
         }
