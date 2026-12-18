@@ -613,7 +613,8 @@ final class PlayerHostController: AVPlayerViewController {
             } ?? "none"
             LogTap.shared.note("[Picture] choice=\(viewModel.activePictureChoice.logName) area=\(areaText) "
                 + "plane=\(Int(layer.videoRect.width))x\(Int(layer.videoRect.height)) "
-                + String(format: "scale=%.3f", transform.a) + (animated ? " animated" : ""))
+                + String(format: "scale=%.3f", transform.a) + (animated ? " animated" : "")
+                + pictureZoomTargetNote(for: layer))
         }
         #if os(tvOS)
         pipController.setPictureTransform(transform, animated: animated)
@@ -635,15 +636,34 @@ final class PlayerHostController: AVPlayerViewController {
                 Self.setTransform(.identity, on: old, keyPath: "sublayerTransform", animated: false)
             }
             pictureZoomContainer = container
+            if !CATransform3DIsIdentity(layer.transform) {
+                Self.setTransform(.identity, on: layer, animated: false)
+            }
             let target = Self.containerTransform(transform, for: layer, in: container)
             guard CATransform3DGetAffineTransform(container.sublayerTransform) != target else { return false }
             Self.setTransform(target, on: container, keyPath: "sublayerTransform", animated: animated)
             return true
         }
+        // A layer that is not view-backed takes the zoom itself, so a container must not zoom it again.
+        if let old = pictureZoomContainer, !CATransform3DIsIdentity(old.sublayerTransform) {
+            Self.setTransform(.identity, on: old, keyPath: "sublayerTransform", animated: false)
+        }
+        pictureZoomContainer = nil
         #endif
         guard layer.affineTransform() != transform else { return false }
         Self.setTransform(transform, on: layer, animated: animated)
         return true
+    }
+
+    /// Where the zoom went, for the `[Picture]` line. On iOS the container zooms every sublayer, and the
+    /// simulator showed one empty UIView next to the render view; a device log tells if there is more.
+    private func pictureZoomTargetNote(for layer: AVPlayerLayer) -> String {
+        #if os(iOS)
+        if let container = pictureZoomContainer, layer.superlayer === container {
+            return " target=container siblings=\((container.sublayers?.count ?? 1) - 1)"
+        }
+        #endif
+        return " target=layer"
     }
 
     /// A sublayerTransform pivots on the parent's anchor point, the zoom on the layer's own position.
@@ -720,6 +740,10 @@ final class PlayerHostController: AVPlayerViewController {
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
         if let container = pictureZoomContainer, !CATransform3DIsIdentity(container.sublayerTransform) {
             Self.setTransform(.identity, on: container, keyPath: "sublayerTransform", animated: false)
+        }
+        // A layer that is not view-backed carries the zoom itself, and UIKit would lay it out through it.
+        if let layer = pictureLayer, !CATransform3DIsIdentity(layer.transform) {
+            Self.setTransform(.identity, on: layer, animated: false)
         }
         // The videoRect observation fires while the new size is laid out; it must not put the zoom
         // back before the layout is done.
