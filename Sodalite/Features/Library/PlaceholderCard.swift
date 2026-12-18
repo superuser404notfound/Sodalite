@@ -24,11 +24,8 @@ struct PlaceholderCard: View {
                 .frame(width: size.width, height: size.height)
                 .overlay(MediaFocusRing(cornerRadius: ArtworkCorner.radius, isFocused: isFocused))
                 .focusTilt(isFocused: isFocused, cornerRadius: ArtworkCorner.radius)
-            VStack(alignment: .leading, spacing: 2) {
-                // The same lines the card reserves, or the slot changes height when its page lands.
-                Text(verbatim: " ").font(.caption).lineLimit(titleLines, reservesSpace: titleLines > 1)
-                Text(verbatim: " ").font(.caption2)
-            }
+            // The same lines the card reserves, or the slot changes height when its page lands.
+            MediaCard.infoLines(title: " ", subtitle: " ", titleLines: titleLines, reservesSpace: true)
         }
         .frame(width: size.width)
         .accessibilityHidden(true)
