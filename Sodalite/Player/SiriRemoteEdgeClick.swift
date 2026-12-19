@@ -30,9 +30,11 @@ enum SiriRemoteEdgeClick {
     /// click without lifting it is the confirm of that swipe, so it has to commit. Read as an edge click
     /// it added ten seconds to the target and the preview jumped ahead, until the pan's next update put
     /// the target back (reported on #115). A pending press burst or a latched scan has a readout, and
-    /// there an edge click still adds to it.
-    static func appliesOver(isScrubbing: Bool, readout: SeekReadout?) -> Bool {
+    /// there an edge click still adds to it. So does a scrub that moved less than a deliberate swipe:
+    /// the touchpad sends a little drift before every click, and that alone opens a scrub.
+    static func appliesOver(isScrubbing: Bool, readout: SeekReadout?, swipedSeconds: Double) -> Bool {
         !isScrubbing || readout != nil
+            || swipedSeconds < PlayerViewModel.deliberateScrubThresholdSeconds
     }
 }
 #endif

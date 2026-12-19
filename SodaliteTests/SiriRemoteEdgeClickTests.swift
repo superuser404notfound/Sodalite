@@ -52,18 +52,28 @@ struct SiriRemoteEdgeClickTests {
     /// swipe. Seeking on it moved the preview ten seconds past the swiped-to target (#115).
     @Test("a click over a swipe's scrub confirms it instead of seeking")
     func swipeScrubTakesTheClickAsConfirm() {
-        #expect(!SiriRemoteEdgeClick.appliesOver(isScrubbing: true, readout: nil))
+        #expect(!SiriRemoteEdgeClick.appliesOver(isScrubbing: true, readout: nil, swipedSeconds: 120))
+        #expect(!SiriRemoteEdgeClick.appliesOver(
+            isScrubbing: true, readout: nil,
+            swipedSeconds: PlayerViewModel.deliberateScrubThresholdSeconds))
+    }
+
+    /// The drift the touchpad sends just before a click opens a scrub of its own. That is no swipe,
+    /// so a deliberate edge click over it still seeks.
+    @Test("pre-click drift does not take the edge click away")
+    func preClickDriftKeepsTheEdgeClick() {
+        #expect(SiriRemoteEdgeClick.appliesOver(isScrubbing: true, readout: nil, swipedSeconds: 0.4))
     }
 
     /// A press burst and a latched scan keep the edge click: the second click of a burst must reach
     /// the seek again so it adds up, and a latched scan steps its rate.
     @Test("an edge click still seeks with nothing pending, in a burst and in a scan")
     func pressBurstAndScanKeepTheEdgeClick() {
-        #expect(SiriRemoteEdgeClick.appliesOver(isScrubbing: false, readout: nil))
+        #expect(SiriRemoteEdgeClick.appliesOver(isScrubbing: false, readout: nil, swipedSeconds: 0))
         #expect(SiriRemoteEdgeClick.appliesOver(
-            isScrubbing: true, readout: .press(seconds: 10, count: 1, direction: 1)))
+            isScrubbing: true, readout: .press(seconds: 10, count: 1, direction: 1), swipedSeconds: 10))
         #expect(SiriRemoteEdgeClick.appliesOver(
-            isScrubbing: true, readout: .hold(rate: 2, direction: 1)))
+            isScrubbing: true, readout: .hold(rate: 2, direction: 1), swipedSeconds: 60))
     }
 }
 #endif
