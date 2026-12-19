@@ -467,7 +467,7 @@ extension HomeViewModel {
                             owners[genre.id] = source
                         }
                     }
-                    tags = union
+                    tags = GenreFilter.capped(union)
                 } else {
                     let allGenres = try await libraryService.getGenres(userID: userID)
                     tags = GenreFilter.homeTiles(allGenres, scope: genreScope)
