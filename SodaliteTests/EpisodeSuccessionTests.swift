@@ -19,6 +19,16 @@ struct EpisodeSuccessionTests {
         try item(#"{"Id":"\#(id)","Name":"\#(id)","Type":"Season","IndexNumber":\#(index)}"#)
     }
 
+    /// Sodalite#284: Silo's cards name the season by number only.
+    @Test func anEpisodeWithoutSeasonIDFindsItsSeasonByNumber() throws {
+        let seasons = [try season("s0", index: 0), try season("s1", index: 1), try season("s2", index: 2)]
+        let card = MediaItem(id: "e", name: "E", kind: .episode, seriesId: "show", parentIndexNumber: 2, indexNumber: 3)
+        #expect(EpisodeSuccession.seasonID(of: card, in: seasons) == "s2")
+        #expect(EpisodeSuccession.seasonID(of: try episode("e1", season: "own", index: 1), in: seasons) == "own")
+        let unnumbered = MediaItem(id: "x", name: "X", kind: .episode, seriesId: "show")
+        #expect(EpisodeSuccession.seasonID(of: unnumbered, in: seasons) == nil)
+    }
+
     @Test func nextIsTheLowestLaterIndexWhateverTheListOrder() throws {
         let list = [try episode("e5", index: 5), try episode("e3", index: 3), try episode("e4", index: 4)]
         #expect(EpisodeSuccession.next(after: list[1], in: list)?.id == "e4")

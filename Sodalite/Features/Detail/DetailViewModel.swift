@@ -488,7 +488,14 @@ final class DetailViewModel {
         let seasonsTask = Task { try? await itemService.getSeasons(seriesID: item.id, userID: userID) }
 
         // Opened from a specific episode: land on its season and select it, skipping next-up selection. The view sets selectedEpisode = initialEpisode.
-        if let initialEpisode, let seasonID = initialEpisode.seasonId {
+        // A card that names its season by number only (Silo) waits for the season list to find it.
+        var initialSeasonID = initialEpisode?.seasonId
+        if let initialEpisode, initialSeasonID == nil, initialEpisode.parentIndexNumber != nil,
+           let seasonsResponse = await seasonsTask.value {
+            seasons = seasonsResponse.items
+            initialSeasonID = EpisodeSuccession.seasonID(of: initialEpisode, in: seasons)
+        }
+        if let initialEpisode, let seasonID = initialSeasonID {
             selectedSeasonID = seasonID
             await loadEpisodes(seasonID: seasonID)
             currentEpisodeID = initialEpisode.id
@@ -522,11 +529,16 @@ final class DetailViewModel {
                 self.nextUpEpisode = nextEp
                 // A season the viewer already picked while Next Up was out stays (audit DET-204).
                 // Play still targets Next Up either way, so its id and PlaybackInfo are set regardless.
-                if let seasonID = nextEp.seasonId, self.selectedSeasonID == nil {
+                var landingSeasonID = nextEp.seasonId
+                if landingSeasonID == nil, nextEp.parentIndexNumber != nil,
+                   let response = await seasonsTask.value {
+                    landingSeasonID = EpisodeSuccession.seasonID(of: nextEp, in: response.items)
+                }
+                if let seasonID = landingSeasonID, self.selectedSeasonID == nil {
                     self.selectedSeasonID = seasonID
                     await self.loadEpisodes(seasonID: seasonID)
                 }
-                if nextEp.seasonId != nil {
+                if landingSeasonID != nil {
                     self.currentEpisodeID = nextEp.id
                     self.prefetchPlaybackInfo(for: nextEp.id)
                 }
@@ -643,12 +655,13 @@ final class DetailViewModel {
     func reloadEpisodeAfterMetadataEdit(_ episode: MediaItem) async -> MediaItem? {
         let detail = try? await itemService.getItemDetail(userID: userID, itemID: episode.id)
         var list: Page<MediaItem>?
-        if let seasonID = episode.seasonId {
+        let seasonID = EpisodeSuccession.seasonID(of: episode, in: seasons)
+        if let seasonID {
             list = try? await itemService.getEpisodes(seriesID: item.id, seasonID: seasonID, userID: userID)
         }
         await MainActor.run {
             episodeDetailCache[episode.id] = detail
-            if let seasonID = episode.seasonId, let list {
+            if let seasonID, let list {
                 episodesCache[seasonID] = list.items
                 if selectedSeasonID == seasonID { episodes = list.items }
             }
@@ -690,7 +703,8 @@ final class DetailViewModel {
     /// The episode after `episode` in disc order, crossing into the next season (Sodalite#230). Reads
     /// the season lists the page already holds and fetches only a list it has never loaded.
     func successor(of episode: MediaItem) async -> MediaItem? {
-        guard let seasonID = episode.seasonId, EpisodeSuccession.canAdvance(from: episode) else { return nil }
+        guard let seasonID = EpisodeSuccession.seasonID(of: episode, in: seasons),
+              EpisodeSuccession.canAdvance(from: episode) else { return nil }
         // A season list that failed to load says nothing about the season being over.
         guard let list = await seasonEpisodes(seasonID: seasonID) else { return nil }
         if let next = EpisodeSuccession.next(after: episode, in: list) { return next }

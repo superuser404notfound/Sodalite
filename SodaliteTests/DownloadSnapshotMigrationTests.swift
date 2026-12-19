@@ -223,6 +223,9 @@ struct DownloadSnapshotMigrationTests {
             "primary", "backdrops", "thumb", "logo", "banner", "parentBackdrops", "seriesPrimary", "albumPrimary", "placeholders",
         ])
         #expect(Mirror(reflecting: ExternalIDs()).children.compactMap(\.label) == ["tmdb", "tvdb", "imdb", "others"])
+        #expect(Mirror(reflecting: FormatSummary()).children.compactMap(\.label) == [
+            "lines", "isInterlaced", "dynamicRange", "hasAtmos",
+        ])
         #expect(Mirror(reflecting: MediaTrack(index: 0, kind: .video)).children.compactMap(\.label) == [
             "index", "kind", "codec", "language", "displayTitle", "title", "isDefault", "isForced", "isExternal",
             "height", "width", "channels", "dynamicRange", "averageFrameRate", "realFrameRate", "profile", "bitRate",
@@ -295,6 +298,8 @@ struct DownloadSnapshotMigrationTests {
         // Added for Silo's play_content_id. New and optional, so no version bump: an older build
         // ignores the key and a Jellyfin item leaves it out.
         "playTargetID",
+        // Silo's overlay_summary (Sodalite#284), on the same terms.
+        "formatSummary",
     ]
 
     static let userStateFields: [String] = [

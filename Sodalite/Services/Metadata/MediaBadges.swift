@@ -108,6 +108,24 @@ enum MediaBadgeResolver {
         )
     }
 
+    /// The pills a server's own summary names (Silo). Only the three the poster corner shows: the
+    /// summary has no channel count or codec in a form the detail pills read.
+    static func badges(summary: FormatSummary) -> MediaBadges {
+        let range: MediaBadges.DynamicRange? = switch summary.dynamicRange {
+        case .dolbyVisionHDR10Plus: .dolbyVisionHDR10Plus
+        case .dolbyVision: .dolbyVision
+        case .hdr10Plus: .hdr10Plus
+        case .hdr10: .hdr10
+        case .hlg: .hlg
+        case .sdr, .other, nil: nil
+        }
+        return MediaBadges(
+            resolution: resolution(width: nil, height: summary.lines, interlaced: summary.isInterlaced),
+            dynamicRange: range,
+            audio: summary.hasAtmos ? .atmos : nil
+        )
+    }
+
     private static func area(_ stream: MediaTrack) -> Int {
         (stream.width ?? 0) * (stream.height ?? 0)
     }

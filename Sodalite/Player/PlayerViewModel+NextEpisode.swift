@@ -71,9 +71,16 @@ extension PlayerViewModel {
 
         // Strict physical ordering, see EpisodeSuccession. An episode without an index still has a
         // successor there when it carries an air date (date-based shows).
-        guard let currentSeasonID = item.seasonId, EpisodeSuccession.canAdvance(from: item) else { return }
+        guard EpisodeSuccession.canAdvance(from: item) else { return }
 
         do {
+            // A card that names its season by number only (Silo) reads the season list first.
+            var knownSeasons: [MediaItem]?
+            if current.seasonId == nil, current.parentIndexNumber != nil {
+                knownSeasons = try await playbackService.getSeasons(seriesID: seriesID, userID: userID)
+            }
+            guard let currentSeasonID = EpisodeSuccession.seasonID(of: current, in: knownSeasons ?? []) else { return }
+
             let episodes = try await playbackService.getEpisodes(
                 seriesID: seriesID, seasonID: currentSeasonID, userID: userID
             )
@@ -84,9 +91,12 @@ extension PlayerViewModel {
                 return
             }
 
-            let seasons = try await playbackService.getSeasons(
-                seriesID: seriesID, userID: userID
-            )
+            let seasons: [MediaItem]
+            if let knownSeasons {
+                seasons = knownSeasons
+            } else {
+                seasons = try await playbackService.getSeasons(seriesID: seriesID, userID: userID)
+            }
             guard let nextSeason = EpisodeSuccession.season(after: currentSeasonID, in: seasons) else { return }
 
             let nextSeasonEpisodes = try await playbackService.getEpisodes(
@@ -412,15 +422,26 @@ extension PlayerViewModel {
 
     /// Loads the current season's episodes (in disc order, see `EpisodeSuccession.inDiscOrder`) into `seasonEpisodes` for the transport-bar picker. No-ops for items without a series + season.
     func loadSeasonEpisodes() async {
-        guard let seriesID = item.seriesId,
-              let seasonID = item.seasonId else {
+        let current = item
+        guard let seriesID = current.seriesId else {
             seasonEpisodes = []
             return
         }
         do {
+            var seasonID = current.seasonId
+            if seasonID == nil, current.parentIndexNumber != nil {
+                let seasons = try await playbackService.getSeasons(seriesID: seriesID, userID: userID)
+                seasonID = EpisodeSuccession.seasonID(of: current, in: seasons)
+            }
+            guard let seasonID else {
+                seasonEpisodes = []
+                return
+            }
             let episodes = try await playbackService.getEpisodes(
                 seriesID: seriesID, seasonID: seasonID, userID: userID
             )
+            // The picker may have switched episodes during the reads.
+            guard item.id == current.id else { return }
             seasonEpisodes = EpisodeSuccession.sortedInDiscOrder(episodes)
         } catch {
             #if DEBUG

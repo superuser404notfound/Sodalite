@@ -100,6 +100,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
     /// What Play starts for this card when that is another item: the next or in-progress episode of
     /// a series or season. nil on a server that does not say, and then Play resolves it itself.
     var playTargetID: String?
+    /// The server's own format facts for the card's corner pills. nil where the server sends none.
+    var formatSummary: FormatSummary?
 
     init(
         id: String,
@@ -154,7 +156,8 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         albumId: String? = nil,
         normalizationGain: Double? = nil,
         albumNormalizationGain: Double? = nil,
-        playTargetID: String? = nil
+        playTargetID: String? = nil,
+        formatSummary: FormatSummary? = nil
     ) {
         self.id = id
         self.name = name
@@ -209,6 +212,7 @@ nonisolated struct MediaItem: Codable, Sendable, Identifiable, Hashable {
         self.normalizationGain = normalizationGain
         self.albumNormalizationGain = albumNormalizationGain
         self.playTargetID = playTargetID
+        self.formatSummary = formatSummary
     }
 
     // `==` is deliberately the synthesized structural one, NOT `lhs.id == rhs.id`. An id-only `==`
@@ -395,6 +399,7 @@ extension MediaItem {
         case isAudioPlaylist, serverID, added, lastEpisodeAdded, primaryImageAspectRatio, childCount
         case localTrailerCount, specialFeatureCount, remoteTrailers, externalIDs, chapters, trickplay
         case albumArtist, artists, albumId, normalizationGain, albumNormalizationGain, playTargetID
+        case formatSummary
     }
 
     /// Only the id and the name are required. Anything else a later build wrote and this one cannot
@@ -462,7 +467,8 @@ extension MediaItem {
             albumId: c.lenient(String.self, forKey: .albumId),
             normalizationGain: c.lenient(Double.self, forKey: .normalizationGain),
             albumNormalizationGain: c.lenient(Double.self, forKey: .albumNormalizationGain),
-            playTargetID: c.lenient(String.self, forKey: .playTargetID)
+            playTargetID: c.lenient(String.self, forKey: .playTargetID),
+            formatSummary: c.lenient(FormatSummary.self, forKey: .formatSummary)
         )
     }
 }

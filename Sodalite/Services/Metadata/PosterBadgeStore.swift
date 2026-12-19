@@ -44,6 +44,9 @@ final class PosterBadgeStore {
     /// What the card should paint right now: the free resolution immediately, anything the
     /// enrichment has since found layered on top.
     func badges(for item: MediaItem) -> MediaBadges {
+        if let summary = item.formatSummary, item.tracks == nil {
+            return MediaBadgeResolver.badges(summary: summary)
+        }
         let base = MediaBadgeResolver.badges(width: item.width, height: item.height, streams: item.tracks)
         guard let found = enriched[item.originKey] else { return base }
         return MediaBadges(resolution: found.resolution ?? base.resolution,
@@ -58,13 +61,14 @@ final class PosterBadgeStore {
 
         var direct: [MediaItem] = []
         var series: [MediaItem] = []
-        // An item that already carries its streams (anything fetched with detailFields) answers
-        // itself; asking the server again would buy nothing.
+        // An item that already carries its streams (anything fetched with detailFields) or the
+        // server's own summary (Silo) answers itself; asking the server again would buy nothing.
         // A sparse grid can hold one title in two slots when the server's order shifts between
         // pages (Sodalite#86); asking twice would trap the batch's keyed seed below.
         var seen: Set<String> = []
         for item in items where enriched[item.originKey] == nil && !inFlight.contains(item.originKey)
-                                && item.tracks == nil && seen.insert(item.originKey).inserted {
+                                && item.tracks == nil && item.formatSummary == nil
+                                && seen.insert(item.originKey).inserted {
             switch item.kind {
             case .movie, .episode: direct.append(item)
             case .series:          series.append(item)

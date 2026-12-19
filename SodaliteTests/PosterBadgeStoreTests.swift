@@ -109,6 +109,23 @@ struct PosterBadgeStoreTests {
         #expect(store.badges(for: try Self.item(id: "s1", type: "Series")).isEmpty)
     }
 
+    // MARK: - A server's own summary (Silo, Sodalite#284)
+
+    @Test("a card with the server's summary paints its pills from it and asks nothing")
+    func summaryAnswersWithoutARequest() async throws {
+        let library = LibraryFake()
+        let store = store(library)
+        let movie = MediaItem(id: "m1", name: "M", kind: .movie,
+                              formatSummary: FormatSummary(lines: 2160, dynamicRange: .dolbyVision, hasAtmos: true))
+        let show = MediaItem(id: "s1", name: "S", kind: .series, formatSummary: FormatSummary())
+
+        await store.enrich(userID: "u1", [movie, show])
+
+        #expect(library.queries.isEmpty)
+        #expect(store.badges(for: movie).pills == ["4K", "DV", "ATMOS"])
+        #expect(store.badges(for: show).isEmpty)
+    }
+
     // MARK: - Batching
 
     @Test("a row of movies costs one request, not one per card")

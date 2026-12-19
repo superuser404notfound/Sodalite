@@ -94,6 +94,43 @@ extension SiloCatalogPageDTO {
     }
 }
 
+extension SiloOverlaySummaryDTO {
+    /// Kept when empty too: the card then has no pills, and the badge store asks nothing more about
+    /// it, since a Silo detail carries no streams to read them from.
+    nonisolated func toFormatSummary() -> FormatSummary {
+        FormatSummary(
+            lines: Self.lines(resolution),
+            isInterlaced: resolution?.lowercased().hasSuffix("i") == true,
+            dynamicRange: Self.dynamicRange(hdr),
+            hasAtmos: audio?.localizedCaseInsensitiveContains("atmos") == true
+        )
+    }
+
+    /// "2160p", "1080i", "576p". Silo writes "4K" and "UHD" as "2160p" already.
+    private nonisolated static func lines(_ label: String?) -> Int? {
+        guard let label = label?.trimmingCharacters(in: .whitespaces).lowercased() else { return nil }
+        if label == "4k" || label == "uhd" { return 2160 }
+        let digits = label.prefix { $0.isNumber }
+        guard !digits.isEmpty, let value = Int(digits), value > 0 else { return nil }
+        return value
+    }
+
+    /// "DV" alone or with its base layer ("DV HDR10", "DV HDR10+", "DV HLG"), else the base layer's
+    /// name. A bare "HDR" (a file flagged HDR without a probed type) gets no pill, as on Jellyfin.
+    private nonisolated static func dynamicRange(_ label: String?) -> DynamicRange? {
+        guard let label = label?.trimmingCharacters(in: .whitespaces).uppercased(), !label.isEmpty else { return nil }
+        if label.hasPrefix("DV") {
+            return label.contains("HDR10+") ? .dolbyVisionHDR10Plus : .dolbyVision
+        }
+        switch label {
+        case "HDR10+": return .hdr10Plus
+        case "HDR10": return .hdr10
+        case "HLG": return .hlg
+        default: return nil
+        }
+    }
+}
+
 extension SiloFileVersionDTO {
     nonisolated func toMediaVersion() -> MediaVersion {
         MediaVersion(
@@ -164,7 +201,8 @@ extension SiloCatalogItemDTO {
             localTrailerCount: extrasCount { $0.isTrailer },
             specialFeatureCount: extrasCount { !$0.isTrailer },
             externalIDs: SiloMapping.externalIDs(tmdb: tmdbId, tvdb: tvdbId, imdb: imdbId),
-            playTargetID: SiloMapping.nonEmpty(playContentId)
+            playTargetID: SiloMapping.nonEmpty(playContentId),
+            formatSummary: overlaySummary?.toFormatSummary()
         )
     }
 
