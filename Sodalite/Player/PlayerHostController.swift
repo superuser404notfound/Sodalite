@@ -1687,10 +1687,12 @@ final class PlayerHostController: AVPlayerViewController {
         // press means on the button remote. Deliberately narrow: every branch above keeps the click,
         // so an edge click can never take a button activation, a dropdown confirm or a segment skip.
         // It sits ABOVE the scrub commit so the second click of a burst reaches seekJump again and
-        // accumulates to +20 instead of committing the first jump (the coalescing from #114).
+        // accumulates to +20 instead of committing the first jump (the coalescing from #114). A swipe's
+        // scrub is the exception: there the click confirms the swipe, see `appliesOver`.
         #if os(tvOS)
         if !viewModel.isDropdownOpen,
            !viewModel.showControls || viewModel.controlsFocus == .progressBar,
+           SiriRemoteEdgeClick.appliesOver(isScrubbing: viewModel.isScrubbing, readout: viewModel.seekReadout),
            let direction = remoteSurface.consumeEdgeDirection() {
             if viewModel.isScanLatched {
                 viewModel.stepLatchedScan(direction: direction)

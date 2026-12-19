@@ -23,5 +23,16 @@ enum SiriRemoteEdgeClick {
         guard abs(x) > abs(y) else { return nil }
         return x < 0 ? -1 : 1
     }
+
+    /// Whether an edge click may seek given the scrub that is pending, if any.
+    ///
+    /// A swipe leaves the thumb wherever it stopped, which after a forward swipe is the right edge. A
+    /// click without lifting it is the confirm of that swipe, so it has to commit. Read as an edge click
+    /// it added ten seconds to the target and the preview jumped ahead, until the pan's next update put
+    /// the target back (reported on #115). A pending press burst or a latched scan has a readout, and
+    /// there an edge click still adds to it.
+    static func appliesOver(isScrubbing: Bool, readout: SeekReadout?) -> Bool {
+        !isScrubbing || readout != nil
+    }
 }
 #endif
