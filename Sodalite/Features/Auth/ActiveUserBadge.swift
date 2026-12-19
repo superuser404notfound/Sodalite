@@ -57,15 +57,17 @@ struct ActiveUserBadge: View {
             Capsule().strokeBorder(Color.Theme.panelEdge, lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
+        // The tap belongs to the pill, not to the 360 pt slot below. Shaped after the frame, the
+        // empty slot caught taps meant for the iPad bar's pinned Settings gear in portrait.
+        .contentShape(Capsule())
+        .onTapGesture { onTap?() }
+        .allowsHitTesting(onTap != nil)
+        .accessibilityAddTraits(onTap != nil ? .isButton : [])
         // Width-cap + right-anchor: long names truncate instead of growing left into the tab-bar pills.
         .frame(maxWidth: 360, alignment: .trailing)
         // Title-safe top; negative offset lifts center level with the tab-bar pills (sit above the title-safe inset).
         .padding(.trailing, 6)
         .offset(y: -4)
-        .contentShape(Capsule())
-        .onTapGesture { onTap?() }
-        .allowsHitTesting(onTap != nil)
-        .accessibilityAddTraits(onTap != nil ? .isButton : [])
     }
 
     private func avatar(for user: UserProfile) -> some View {
