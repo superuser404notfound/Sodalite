@@ -237,7 +237,11 @@ struct LocalArtwork: View {
 
     var body: some View {
         if let url, let image = Self.image(at: url) {
-            Image(platformImage: image).resizable().aspectRatio(contentMode: .fill)
+            Color.clear
+                .overlay {
+                    Image(platformImage: image).resizable().aspectRatio(contentMode: .fill)
+                }
+                .clipped()
         } else {
             Rectangle().fill(Color.Theme.restFill)
         }
