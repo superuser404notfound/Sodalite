@@ -457,7 +457,8 @@ struct SeriesDetailView: View {
             episodeRowFollowID = episode.id
             // Rolled into the next season: its episode row has to be loaded or the focus restore on
             // dismiss has no card to land on.
-            if let seasonID = episode.seasonId, viewModel?.selectedSeasonID != seasonID {
+            if let seasonID = EpisodeSuccession.seasonID(of: episode, in: viewModel?.seasons ?? []),
+               viewModel?.selectedSeasonID != seasonID {
                 Task { await viewModel?.loadEpisodes(seasonID: seasonID) }
             }
         }
@@ -489,7 +490,8 @@ struct SeriesDetailView: View {
                 )
                 // After the refresh, which re-fetches the season it started on and would put that
                 // list back over the one loaded here.
-                if let seasonID = successor?.seasonId, viewModel?.selectedSeasonID != seasonID {
+                if let successor, let seasonID = EpisodeSuccession.seasonID(of: successor, in: viewModel?.seasons ?? []),
+                   viewModel?.selectedSeasonID != seasonID {
                     await viewModel?.loadEpisodes(seasonID: seasonID)
                 }
                 if let finished, let successor {
