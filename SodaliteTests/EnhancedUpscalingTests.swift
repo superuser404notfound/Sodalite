@@ -40,6 +40,17 @@ struct EnhancedUpscalingTests {
         #expect(!DevicePreferences(store: defaults).preferLosslessAudioBridge)
     }
 
+    /// Decomb (AetherEngine#1230) is on by default in 1.2; a stored false stays off.
+    @Test func decombDefaultsOnAndAStoredOffStays() {
+        let defaults = scratch("decomb")
+        let device = DevicePreferences(store: defaults)
+        #expect(device.deinterlaceDecomb)
+        #expect(PlaybackPreferences(store: defaults, scope: "s:alice", device: device).deinterlaceDecomb)
+        device.deinterlaceDecomb = false
+        #expect(defaults.object(forKey: "playback.deinterlaceDecomb") as? Bool == false)
+        #expect(!DevicePreferences(store: defaults).deinterlaceDecomb)
+    }
+
     @Test func statsLabelNamesTheStagesThatRun() {
         let sd = CGSize(width: 720, height: 480)
         #expect(StatsOverlayView.upscaleLabel(

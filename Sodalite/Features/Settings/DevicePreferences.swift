@@ -181,9 +181,10 @@ final class DevicePreferences {
         didSet { store.set(fullHDUpscaling, forKey: Keys.fullHDUpscaling) }
     }
 
-    /// AetherEngine#1230, default OFF. Interlaced video runs through bwdecomb instead of bwdif, which weaves
-    /// fields that come from one picture back together (`LoadOptions.deinterlaceDecomb`). A device value:
-    /// the GPU cost is the box's, and it is on trial against bwdif until it has been seen on TVs.
+    /// AetherEngine#1230, default ON since 1.2. Interlaced video runs through bwdecomb instead of bwdif, which
+    /// weaves fields that come from one picture back together (`LoadOptions.deinterlaceDecomb`). A device value,
+    /// since the GPU cost is the box's. The engine only uses it on Apple7 GPUs (A14 and later); measured on an
+    /// A15 it holds the decoder thread for 58% of a 1080i frame, against 43% for bwdif, with no dropped frames.
     var deinterlaceDecomb: Bool {
         didSet { store.set(deinterlaceDecomb, forKey: Keys.deinterlaceDecomb) }
     }
@@ -275,7 +276,7 @@ final class DevicePreferences {
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? true
         self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
-        self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? false
+        self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? true
         self.showTopShelfRow = store.object(forKey: Keys.showTopShelfRow) as? Bool ?? true
         self.topShelfImage = store.string(forKey: Keys.topShelfImage)
             .flatMap(AppearancePreferences.ContinueWatchingImage.init(rawValue:)) ?? .thumb
