@@ -56,6 +56,26 @@ struct SiloItemMappingTests {
         #expect(movie.reportsImages)
     }
 
+    /// Sodalite#284: the poster pills come from the card's `overlay_summary`.
+    @Test func overlaySummaryBecomesTheFormatSummary() throws {
+        func summary(_ json: String) throws -> FormatSummary? {
+            try SiloClient.decoder.decode(SiloCatalogItemDTO.self, from: Data(
+                #"{"content_id":"m","type":"movie","title":"M"\#(json)}"#.utf8)).toMediaItem().formatSummary
+        }
+        let uhd = try #require(try summary(#","overlay_summary":{"resolution":"2160p","hdr":"DV HDR10+","audio":"Atmos"}"#))
+        #expect(uhd == FormatSummary(lines: 2160, dynamicRange: .dolbyVisionHDR10Plus, hasAtmos: true))
+        #expect(MediaBadgeResolver.badges(summary: uhd).pills == ["4K", "DV HDR10+", "ATMOS"])
+
+        let broadcast = try #require(try summary(#","overlay_summary":{"resolution":"1080i","hdr":"HLG","audio":"AC3"}"#))
+        #expect(MediaBadgeResolver.badges(summary: broadcast).pills == ["1080i", "HLG"])
+
+        // A bare "HDR" names no type the pill could print.
+        #expect(try summary(#","overlay_summary":{"resolution":"720p","hdr":"HDR"}"#)?.dynamicRange == nil)
+        #expect(try summary(#","overlay_summary":{"hdr":"DV"}"#)?.dynamicRange == .dolbyVision)
+        #expect(try summary(#","overlay_summary":{"hdr":"HDR10"}"#)?.dynamicRange == .hdr10)
+        #expect(try summary("") == nil)
+    }
+
     @Test func lastPageHasNoCursor() throws {
         let page = try Self.decode(SiloCatalogPageDTO.self, "silo-catalog-page2").toPage()
         #expect(page.nextCursor == nil)

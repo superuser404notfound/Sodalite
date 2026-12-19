@@ -37,6 +37,15 @@ enum EpisodeSuccession {
 
     /// The season after `seasonID` by index. Strictly greater skips Specials (season 0), so a finale
     /// advances to S2E1 and not into the specials.
+    /// The season an episode sits in. Silo's cards name it by number only (an episode on Continue
+    /// Watching, in a search or on Home carries no season id), so without an id the season with that
+    /// number in `seasons` stands in (Sodalite#284).
+    static func seasonID(of episode: MediaItem, in seasons: [MediaItem]) -> String? {
+        if let id = episode.seasonId { return id }
+        guard let number = episode.parentIndexNumber else { return nil }
+        return seasons.first { $0.indexNumber == number }?.id
+    }
+
     static func season(after seasonID: String, in seasons: [MediaItem]) -> MediaItem? {
         guard let current = seasons.first(where: { $0.id == seasonID })?.indexNumber else { return nil }
         return seasons

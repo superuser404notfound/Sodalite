@@ -148,6 +148,7 @@ nonisolated struct SiloCatalogItemDTO: Decodable, Sendable {
     /// adds to them and sends the whole list back.
     let lockedFields: [Int]?
 
+    let overlaySummary: SiloOverlaySummaryDTO?
     let userState: SiloUserStateDTO?
     let userData: SiloWatchRollupDTO?
     /// 1 to 10.
@@ -157,6 +158,14 @@ nonisolated struct SiloCatalogItemDTO: Decodable, Sendable {
     let crew: SiloList<SiloCreditDTO>?
     let versions: SiloList<SiloFileVersionDTO>?
     let extras: SiloList<SiloExtraDTO>?
+}
+
+/// `CatalogItemOverlay`, the server's badges for the item's best file. Labels, not codes:
+/// `resolution` "2160p", `hdr` "DV HDR10+" or "HLG", `audio` "Atmos" or "TrueHD".
+nonisolated struct SiloOverlaySummaryDTO: Decodable, Sendable {
+    let resolution: String?
+    let hdr: String?
+    let audio: String?
 }
 
 /// `Season` of `GET catalog/series/{id}/seasons`.
