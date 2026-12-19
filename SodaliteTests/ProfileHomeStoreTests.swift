@@ -21,6 +21,7 @@ struct ProfileHomeStoreTests {
         HomeRowConfig.setMergeContinueWatchingNextUp(true, scope: server)
         HomeRowConfig.setEnableRewatchingNextUp(true, scope: server)
         HomeRowConfig.setCollectionGrouping(.never, scope: server)
+        HomeGenreScope.setStored(.all, scope: server)
         HomeRowConfig.saveToStorage(Array(HomeRowConfig.defaultConfig().reversed()), scope: server)
         LibrarySortStore.setSort(LibrarySort(key: .dateAdded, descending: true), scope: .library(id: "movies", scope: server))
 
@@ -29,6 +30,13 @@ struct ProfileHomeStoreTests {
         #expect(ProfileHomeStore.collect(scope: target, stamp: .distantPast)
                 == ProfileHomeStore.collect(scope: server, stamp: .distantPast))
         #expect(LibrarySortStore.sort(.library(id: "movies", scope: target)) == LibrarySort(key: .dateAdded, descending: true))
+        #expect(HomeGenreScope.stored(scope: target) == .all)
+    }
+
+    @Test func genreScopeStaysStandardUntilChosen() {
+        let scope = "home-\(UUID().uuidString)"
+        #expect(HomeGenreScope.stored(scope: scope) == .standard)
+        #expect(ProfileHomeStore.collect(scope: scope, stamp: .distantPast).genreScope == nil)
     }
 
     @Test func profileKeyFollowsTheCacheIdentityFallback() {

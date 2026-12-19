@@ -400,6 +400,9 @@ struct ProfileHomePayload: Codable, Equatable {
     var heroExcludedLibraries: [String]?
     /// DroppedSeriesStore's list. Optional so a record from an older build decodes.
     var droppedSeriesJSON: Data?
+    /// The Genres row's HomeGenreScope. Optional so a record from an older build decodes, and nil
+    /// while the profile never chose.
+    var genreScope: String? = nil
 }
 
 /// Type-erased profile payload, the per-profile counterpart of `SettingsSyncPayload`.

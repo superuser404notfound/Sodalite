@@ -127,9 +127,26 @@ enum GenreFilter {
     /// The genres that get a Home tile, in server order, one per genre: a library with mixed
     /// metadata that lists both "Krimi" and "Crime" keeps the first. A library whose names the
     /// table doesn't know at all (a language it lacks) keeps every genre rather than losing the row.
-    static func homeTiles(_ genres: [NamedItem]) -> [NamedItem] {
-        let primary = genres.filter { isPrimary($0.name) }
+    /// `.all` keeps the library's own genres too, such as "Weihnachten".
+    static func homeTiles(_ genres: [NamedItem], scope: HomeGenreScope = .standard) -> [NamedItem] {
+        let primary = scope == .all ? [] : genres.filter { isPrimary($0.name) }
         var seen = Set<String>()
-        return (primary.isEmpty ? genres : primary).filter { seen.insert(identity($0.name)).inserted }
+        return capped((primary.isEmpty ? genres : primary).filter { seen.insert(identity($0.name)).inserted })
+    }
+
+    /// Every tile costs an artwork probe on each Home load and a 50-item grid pre-warm, so a server
+    /// with a few hundred tags must not turn into a few hundred requests (Sodalite#12, audit BROWSE-1).
+    static let maxTiles = 36
+
+    /// Keeps every primary genre, then fills up with the others in server order.
+    static func capped(_ tiles: [NamedItem]) -> [NamedItem] {
+        guard tiles.count > maxTiles else { return tiles }
+        var room = maxTiles - tiles.filter { isPrimary($0.name) }.count
+        return tiles.filter { tile in
+            if isPrimary(tile.name) { return true }
+            guard room > 0 else { return false }
+            room -= 1
+            return true
+        }
     }
 }

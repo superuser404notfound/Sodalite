@@ -1,7 +1,7 @@
 import Foundation
 
-/// Collect, apply and copy one scope's home rows, the two Next Up switches, the collection grouping
-/// and the library sorts as a unit. The profile record carries exactly this, and seeding a profile
+/// Collect, apply and copy one scope's home rows, the two Next Up switches, the collection grouping,
+/// the Genres row's scope and the library sorts as a unit. The profile record carries exactly this, and seeding a profile
 /// copies exactly this. Combine servers is not part of it: which account a second server contributes
 /// is decided per device, so the switch stays on the box that set it (audit SYNC-201).
 enum ProfileHomeStore {
@@ -16,7 +16,8 @@ enum ProfileHomeStore {
             libraryLayoutJSON: LibraryLayout.rawData(scope: scope),
             heroMode: HomeHeroMode.rawStored(scope: scope),
             heroExcludedLibraries: HomeHeroLibraries.rawStored(scope: scope),
-            droppedSeriesJSON: DroppedSeriesStore.rawData(scope: scope)
+            droppedSeriesJSON: DroppedSeriesStore.rawData(scope: scope),
+            genreScope: HomeGenreScope.rawStored(scope: scope)
         )
     }
 
@@ -38,6 +39,7 @@ enum ProfileHomeStore {
         if let mode = payload.heroMode.flatMap(HomeHeroMode.init(rawValue:)) { HomeHeroMode.setStored(mode, scope: scope) }
         if let excluded = payload.heroExcludedLibraries { HomeHeroLibraries.setExcluded(Set(excluded), scope: scope) }
         if let dropped = payload.droppedSeriesJSON { DroppedSeriesStore.setRawData(dropped, scope: scope) }
+        if let genres = payload.genreScope.flatMap(HomeGenreScope.init(rawValue:)) { HomeGenreScope.setStored(genres, scope: scope) }
     }
 
     /// Dropped shows stay behind: they are what one viewer gave up on, not a layout.

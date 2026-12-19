@@ -10,6 +10,7 @@ struct HomeCustomizeView: View {
     @State private var rewatchNextUp = false
     @State private var collectionGrouping: CollectionGrouping = .system
     @State private var heroMode: HomeHeroMode = .default
+    @State private var genreScope: HomeGenreScope = .default
     /// Libraries left out of the banner, by `MediaLibrary.originKey` (Sodalite#238).
     @State private var heroExcluded: Set<String> = []
     /// My Media's libraries across every combined server, and their order and hidden flags (Sodalite#85).
@@ -42,6 +43,7 @@ struct HomeCustomizeView: View {
                 mergeRowToggle
                 rewatchRowToggle
                 collectionGroupingRow
+                genreScopeRow
                 rowList
                 librarySection
                 droppedSeriesSection
@@ -66,6 +68,7 @@ struct HomeCustomizeView: View {
             rewatchNextUp = HomeRowConfig.enableRewatchingNextUp(scope: scope)
             collectionGrouping = HomeRowConfig.collectionGrouping(scope: scope)
             heroMode = HomeHeroMode.stored(scope: scope)
+            genreScope = HomeGenreScope.stored(scope: scope)
             heroExcluded = HomeHeroLibraries.excluded(scope: scope)
             layout = LibraryLayout.load(scope: scope)
             droppedSeries = DroppedSeriesStore.load(scope: scope)
@@ -329,6 +332,34 @@ struct HomeCustomizeView: View {
             }
         )
         .padding(.horizontal, hInset)
+    }
+
+    // MARK: - Genre scope
+
+    /// Main genres only, or every genre the server lists. Hidden while the Genres row is off, since
+    /// it changes nothing then.
+    @ViewBuilder
+    private var genreScopeRow: some View {
+        if configs.contains(where: { $0.type == .genres && $0.isEnabled }) {
+            ValuePickerRow(
+                icon: "tag",
+                title: "home.customize.genreScope",
+                subtitle: "home.customize.genreScope.subtitle",
+                options: HomeGenreScope.allCases,
+                selection: Binding(
+                    get: { genreScope },
+                    set: { newValue in
+                        movingID = nil
+                        movingLibrary = nil
+                        genreScope = newValue
+                        HomeGenreScope.setStored(newValue, scope: scope)
+                        NotificationCenter.default.post(name: .homeConfigDidChange, object: nil)
+                    }
+                ),
+                label: { $0.localizedLabel }
+            )
+            .padding(.horizontal, hInset)
+        }
     }
 
     // MARK: - Collection grouping
