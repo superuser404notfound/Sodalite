@@ -41,6 +41,8 @@ final class MetadataEditorModel {
     private(set) var saveError: String?
 
     var searchName = ""
+    /// Starts empty. A stored year that is off by one (festival run, release in another country)
+    /// hides the right match, so the first search goes by name and the viewer narrows it if needed.
     var searchYear = ""
     var replacesImages = true
     private(set) var isSearching = false
@@ -78,7 +80,6 @@ final class MetadataEditorModel {
             fields = metadata.fields
             texts = Self.texts(from: metadata.draft)
             searchName = metadata.draft.title.isEmpty ? displayTitle : metadata.draft.title
-            searchYear = metadata.draft.year.map(String.init) ?? ""
             phase = .ready
         } catch {
             phase = .failed(ErrorText.user(for: error))
@@ -113,6 +114,14 @@ final class MetadataEditorModel {
                 return false
             }
         }
+    }
+
+    /// Shows Identify and searches the name right away, so the viewer lands on results instead of a
+    /// form. A second visit keeps the results it already has.
+    func openIdentify() async {
+        page = .identify
+        guard matches == nil, !isBusy else { return }
+        await search()
     }
 
     func search() async {

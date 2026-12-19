@@ -89,7 +89,7 @@ struct MetadataEditorSheet: View {
             HStack(spacing: isCompact ? 12 : 24) {
                 if model.canIdentify {
                     GlassActionButton(title: "metadata.identify", systemImage: "magnifyingglass") {
-                        model.page = .identify
+                        Task { await model.openIdentify() }
                     }
                     .disabled(model.isBusy)
                 }

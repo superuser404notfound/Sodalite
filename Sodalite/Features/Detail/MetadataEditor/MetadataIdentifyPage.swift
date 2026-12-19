@@ -9,6 +9,9 @@ struct MetadataIdentifyPage: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     private var isCompact: Bool { hSizeClass == .compact }
 
+    private enum Field { case name, year }
+    @FocusState private var typing: Field?
+
     var body: some View {
         VStack(alignment: .leading, spacing: isCompact ? 14 : 22) {
             Text("metadata.identify.hint")
@@ -52,12 +55,14 @@ struct MetadataIdentifyPage: View {
             TextField("metadata.identify.name", text: $model.searchName)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
-                .onSubmit { Task { await model.search() } }
+                .onSubmit(runSearch)
+                .focused($typing, equals: .name)
                 .metadataFieldSurface(isCompact: isCompact)
             TextField("metadata.field.year", text: $model.searchYear)
                 #if os(iOS)
                 .keyboardType(.numberPad)
                 #endif
+                .focused($typing, equals: .year)
                 .metadataFieldSurface(isCompact: isCompact)
                 .frame(maxWidth: isCompact ? .infinity : 220)
             GlassActionButton(
@@ -65,10 +70,19 @@ struct MetadataIdentifyPage: View {
                 systemImage: "magnifyingglass",
                 isProminent: true,
                 isLoading: model.isSearching,
-                action: { Task { await model.search() } }
+                action: runSearch
             )
             .disabled(model.isBusy || model.searchName.trimmingCharacters(in: .whitespaces).isEmpty)
         }
+    }
+
+    /// On a phone the keyboard covers most of the results, and the year's number pad has no key to
+    /// close it, so a search puts it away.
+    private func runSearch() {
+        #if os(iOS)
+        typing = nil
+        #endif
+        Task { await model.search() }
     }
 
     @ViewBuilder
@@ -94,6 +108,9 @@ struct MetadataIdentifyPage: View {
                     .padding(.vertical, isCompact ? 4 : 16)
                     .padding(.horizontal, isCompact ? 0 : 24)
                 }
+                #if os(iOS)
+                .scrollDismissesKeyboard(.immediately)
+                #endif
             }
         } else {
             Spacer(minLength: 0)
