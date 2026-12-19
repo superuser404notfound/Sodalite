@@ -284,4 +284,52 @@ struct MetadataEditingTests {
         #expect(try !profile(primary: false, role: "admin", permissions: []))
         #expect(try !profile(primary: true, role: "user", permissions: ["marker_edit"]))
     }
+
+    // MARK: - Identify
+
+    @Test func identifyOpensWithANameOnlySearch() async {
+        let backend = IdentifySearchRecorder()
+        let model = MetadataEditorModel(itemID: "1", kind: .movie, displayTitle: "The Jungle Book_t01",
+                                        backend: backend, userID: "u")
+        await model.load()
+        #expect(model.searchYear.isEmpty)
+
+        await model.openIdentify()
+        #expect(model.page == .identify)
+        #expect(backend.searches.count == 1)
+        #expect(backend.searches.first?.name == "The Jungle Book")
+        #expect(backend.searches.first?.year == nil)
+        #expect(model.matches?.count == 1)
+
+        model.page = .fields
+        await model.openIdentify()
+        #expect(backend.searches.count == 1, "a second visit keeps the results it has")
+    }
+}
+
+/// Answers one match per search and records what was asked.
+@MainActor
+private final class IdentifySearchRecorder: MetadataBackend {
+    private(set) var searches: [(name: String, year: Int?)] = []
+
+    func editableMetadata(userID: String, itemID: String) async throws -> EditableMetadata {
+        var draft = MetadataDraft()
+        draft.title = "The Jungle Book"
+        draft.year = 1994
+        return EditableMetadata(itemID: itemID, kind: .movie, draft: draft, fields: [.title, .year])
+    }
+
+    func saveMetadata(userID: String, itemID: String, from original: MetadataDraft, to edited: MetadataDraft) async throws {}
+    func canEdit(_ kind: MediaKind) -> Bool { true }
+    var canClearYear: Bool { true }
+    var offersImageReplacement: Bool { true }
+    func canIdentify(_ kind: MediaKind) -> Bool { true }
+
+    func identifyCandidates(itemID: String, kind: MediaKind, name: String, year: Int?) async throws -> [MetadataMatch] {
+        searches.append((name, year))
+        return [MetadataMatch(id: "m", name: name, year: 1967, overview: nil, imageURL: nil, source: nil, providerIDs: [:])]
+    }
+
+    func applyMatch(_ match: MetadataMatch, itemID: String, replacesImages: Bool) async throws -> String { itemID }
+    func refreshMetadata(itemID: String, mode: MetadataRefreshMode) async throws {}
 }
