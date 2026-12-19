@@ -65,6 +65,23 @@ struct TopShelfMergerTests {
         #expect(merged.first?.sourceServerID == "b")
     }
 
+    /// Theatrical and Extended Cut kept as two items on one server: Jellyfin keys their position by
+    /// the TMDB id, so Items/Resume returns both. One tile each on Home and the shelf, the newer
+    /// first copy; an item without provider ids is never folded.
+    @Test func oneServerShowsTwoCutsOfOneFilmOnce() throws {
+        let tmdb = #""ProviderIds":{"Tmdb":"767"}"#
+        let list = [
+            fixture("extended", server: "a", type: "Movie", played("2026-12-18T20:00:00Z") + "," + tmdb),
+            fixture("theatrical", server: "a", type: "Movie", played("2026-12-18T20:00:00Z") + "," + tmdb),
+            fixture("bare1", server: "a", type: "Movie", played("2026-12-17T20:00:00Z")),
+            fixture("bare2", server: "a", type: "Movie", played("2026-12-16T20:00:00Z")),
+        ]
+        let home = HomeMerger.oneTilePerTitle(try home([list])[0])
+        #expect(home.map(\.id) == ["extended", "bare1", "bare2"])
+        let merged = TopShelfMerger.resume(try shelf([list]), limit: 16)
+        #expect(merged.map(\.id) == home.map(\.id))
+    }
+
     /// Servers write the stamp differently: no fraction, one digit, seven, `Z` or an offset. As text
     /// "20:00:00Z" outranked "20:00:00.5Z" and "21:00+02:00" outranked "20:00Z"; as instants they do not.
     @Test func continueWatchingOrdersMixedStampsAsHomeDoes() throws {

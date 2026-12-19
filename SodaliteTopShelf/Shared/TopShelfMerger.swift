@@ -7,7 +7,7 @@ import Foundation
 nonisolated enum TopShelfMerger {
     /// Home's Continue Watching: newest played first, and of two copies the newer one.
     static func resume(_ lists: [[TopShelfItem]], limit: Int) -> [TopShelfItem] {
-        guard lists.count > 1 else { return lists.first ?? [] }
+        guard lists.count > 1 else { return oneTilePerTitle(lists.first ?? []) }
         let ordered = stableSort(entries(lists)) {
             descending(lastPlayed($0.item), lastPlayed($1.item))
         }
@@ -20,6 +20,16 @@ nonisolated enum TopShelfMerger {
         guard lists.count > 1 else { return lists.first ?? [] }
         let ordered = entries(lists).sorted { ($0.position, $0.source) < ($1.position, $1.source) }
         return Array(deduplicate(ordered, newestWins: false).map(\.item).prefix(limit))
+    }
+
+    /// One server's resume list with one cell per title, as Home's `HomeMerger.oneTilePerTitle`:
+    /// two cuts of one movie share Jellyfin's position and both come back from Items/Resume.
+    static func oneTilePerTitle(_ items: [TopShelfItem]) -> [TopShelfItem] {
+        var seen = Set<String>()
+        return items.filter { item in
+            guard let key = dedupeKey(item) else { return true }
+            return seen.insert(key).inserted
+        }
     }
 
     /// Same title on two servers: type plus the first provider id it carries, as on Home.

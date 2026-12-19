@@ -52,6 +52,17 @@ nonisolated enum HomeMerger {
         return nil
     }
 
+    /// One server's resume list with one tile per title. Jellyfin keys a movie's user data by its
+    /// provider ids, so a Theatrical and an Extended Cut kept as two items share one position and
+    /// Items/Resume returns both. The list is newest first, so the first copy stays.
+    static func oneTilePerTitle(_ items: [MediaItem]) -> [MediaItem] {
+        var seen = Set<String>()
+        return items.filter { item in
+            guard let key = dedupeKey(item) else { return true }
+            return seen.insert(key).inserted
+        }
+    }
+
     /// `limit` overrides the row's own, for a grid that merges a whole list.
     static func merge(_ lists: [[MediaItem]], type: HomeRowType, mergedContinueWatching: Bool, limit: Int? = nil) -> [MediaItem] {
         guard lists.count > 1 else { return lists.first ?? [] }

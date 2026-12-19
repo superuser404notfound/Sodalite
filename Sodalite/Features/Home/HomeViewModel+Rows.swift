@@ -135,16 +135,16 @@ extension HomeViewModel {
                     let rewatching = HomeRowConfig.enableRewatchingNextUp(scope: homeScope)
                     async let resumeResponse = source.libraryService.getResumeItems(userID: source.userID, mediaType: "Video", limit: 16)
                     async let nextUpResponse = source.libraryService.getNextUp(userID: source.userID, seriesID: nil, limit: 16, rewatching: rewatching)
-                    let response = try await resumeResponse
+                    let resume = HomeMerger.oneTilePerTitle(try await resumeResponse.items)
                     let nextUp = (try? await nextUpResponse)?.items ?? []
-                    var seen = Set(response.items.map(\.id))
+                    var seen = Set(resume.map(\.id))
                     items = DroppedSeriesStore.filter(
-                        response.items + nextUp.filter { seen.insert($0.id).inserted },
+                        resume + nextUp.filter { seen.insert($0.id).inserted },
                         serverID: source.serverID, scope: homeScope
                     )
                 } else {
                     let resume = try await source.libraryService.getResumeItems(userID: source.userID, mediaType: "Video", limit: 16).items
-                    items = DroppedSeriesStore.filter(resume, serverID: source.serverID, scope: homeScope)
+                    items = DroppedSeriesStore.filter(HomeMerger.oneTilePerTitle(resume), serverID: source.serverID, scope: homeScope)
                 }
 
             case .nextUp:
