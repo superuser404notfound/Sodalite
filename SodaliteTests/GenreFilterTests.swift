@@ -41,6 +41,12 @@ struct GenreFilterTests {
         #expect(tiles.map(\.name) == ["Krimi", "Comedy", "Horror"])
     }
 
+    /// The commit comment on 507a44e: a library's own genre such as "Weihnachten" needs a way onto the row.
+    @Test func allKeepsTheLibrarysOwnGenres() {
+        let tiles = GenreFilter.homeTiles(genres(["Komödie", "Weihnachten", "Comedy", "TV-Film", "Krimi"]), scope: .all)
+        #expect(tiles.map(\.name) == ["Komödie", "Weihnachten", "TV-Film", "Krimi"])
+    }
+
     @Test func turkishWestern() {
         #expect(GenreFilter.canonical("Vahşi Batı") == "Western")
     }

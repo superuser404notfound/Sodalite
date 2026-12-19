@@ -127,8 +127,9 @@ enum GenreFilter {
     /// The genres that get a Home tile, in server order, one per genre: a library with mixed
     /// metadata that lists both "Krimi" and "Crime" keeps the first. A library whose names the
     /// table doesn't know at all (a language it lacks) keeps every genre rather than losing the row.
-    static func homeTiles(_ genres: [NamedItem]) -> [NamedItem] {
-        let primary = genres.filter { isPrimary($0.name) }
+    /// `.all` keeps the library's own genres too, such as "Weihnachten".
+    static func homeTiles(_ genres: [NamedItem], scope: HomeGenreScope = .standard) -> [NamedItem] {
+        let primary = scope == .all ? [] : genres.filter { isPrimary($0.name) }
         var seen = Set<String>()
         return (primary.isEmpty ? genres : primary).filter { seen.insert(identity($0.name)).inserted }
     }

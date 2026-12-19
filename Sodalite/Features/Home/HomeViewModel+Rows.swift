@@ -441,6 +441,7 @@ extension HomeViewModel {
             var owners: [String: HomeSource] = [:]
             switch type {
             case .genres:
+                let genreScope = HomeGenreScope.stored(scope: homeScope)
                 if sources.count > 1 {
                     let deadline = secondaryDeadline
                     var lists: [Int: [NamedItem]?] = [:]
@@ -461,7 +462,7 @@ extension HomeViewModel {
                     var union: [NamedItem] = []
                     for (index, source) in sources.enumerated() {
                         let list = index == 0 ? activeGenres : ((lists[index] ?? nil) ?? [])
-                        for genre in GenreFilter.homeTiles(list) where seen.insert(GenreFilter.identity(genre.name)).inserted {
+                        for genre in GenreFilter.homeTiles(list, scope: genreScope) where seen.insert(GenreFilter.identity(genre.name)).inserted {
                             union.append(genre)
                             owners[genre.id] = source
                         }
@@ -469,7 +470,7 @@ extension HomeViewModel {
                     tags = union
                 } else {
                     let allGenres = try await libraryService.getGenres(userID: userID)
-                    tags = GenreFilter.homeTiles(allGenres)
+                    tags = GenreFilter.homeTiles(allGenres, scope: genreScope)
                 }
             default:
                 return nil
