@@ -36,18 +36,13 @@ struct LibraryFilterSheet: View {
             if openGroup != nil && isSearchable {
                 searchField
             }
-            ScrollView {
-                LazyVStack(spacing: isCompact ? 12 : 16) {
-                    if openGroup != nil {
-                        ForEach(shownOptions) { option in
-                            optionRow(option)
-                        }
-                        if shownOptions.isEmpty && !searchText.isEmpty {
-                            Text("search.empty.noResults")
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 8)
-                        }
-                    } else {
+            if let openGroup {
+                checklist
+                    // A new page starts at its top, not at the scroll offset of the one before.
+                    .id(openGroup.rawValue)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: rowGap) {
                         if !selection.isEmpty {
                             actionRow(id: "clear-all", title: String(localized: "library.filter.clearAll")) {
                                 selection = LibraryFilterSelection()
@@ -61,12 +56,10 @@ struct LibraryFilterSheet: View {
                                 .padding(.top, 8)
                         }
                     }
+                    .frame(maxWidth: 760)
+                    .padding(.vertical, 8)
                 }
-                .frame(maxWidth: 760)
-                .padding(.vertical, 8)
             }
-            // A new page starts at its top, not at the scroll offset of the one before.
-            .id(openGroup?.rawValue ?? "groups")
         }
         .padding(isCompact ? 24 : 80)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,6 +86,32 @@ struct LibraryFilterSheet: View {
         #if os(iOS)
         .presentationDetents([.medium, .large])
         #endif
+    }
+
+    private var rowGap: CGFloat { isCompact ? 12 : 16 }
+
+    /// A `List`, not a `LazyVStack`. In a lazy stack every row below the focused one took part in
+    /// tvOS's focus search, so one step down cost 3.8 s with 3,629 tags in the tvOS simulator (0.3 s
+    /// with 1,000), while a step up stayed at 0.2 s. A list hands the focus engine only the
+    /// cells on screen: 0.2 s either way.
+    private var checklist: some View {
+        List {
+            ForEach(shownOptions) { option in
+                optionRow(option)
+                    .checklistRow(gap: rowGap)
+            }
+            if shownOptions.isEmpty && !searchText.isEmpty {
+                Text("search.empty.noResults")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .checklistRow(gap: rowGap)
+            }
+        }
+        .listStyle(.plain)
+        #if !os(tvOS)
+        .scrollContentBackground(.hidden)
+        #endif
+        .frame(maxWidth: 760)
     }
 
     private var header: some View {
@@ -384,6 +403,18 @@ struct LibraryFilterSheet: View {
 
     private static func localized(_ key: String) -> String {
         String(localized: String.LocalizationValue(key))
+    }
+}
+
+private extension View {
+    /// A checklist row drawn like the panel's other rows: no list chrome, the same gap between rows.
+    func checklistRow(gap: CGFloat) -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: gap / 2, leading: 0, bottom: gap / 2, trailing: 0))
+            .listRowBackground(Color.clear)
+            #if !os(tvOS)
+            .listRowSeparator(.hidden)
+            #endif
     }
 }
 
