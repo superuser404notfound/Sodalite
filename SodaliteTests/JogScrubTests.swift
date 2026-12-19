@@ -61,4 +61,30 @@ struct JogScrubTests {
         #expect(vm.isScrubbing)
         #expect(abs(vm.scrubProgress - 0.52) < 0.0001)
     }
+
+    /// #115: a swipe takes over a pending press-skip the way the jog does. Left pending, the skip
+    /// committed mid-swipe, and its `.press` readout made the click that ends the swipe count as one
+    /// more edge press instead of the swipe's confirm.
+    @Test func aSwipeTakesOverAPendingSkip() throws {
+        let vm = try makeVM()
+        vm.progress = 0.5
+        vm.seekJump(seconds: 72)
+        vm.scrub(delta: 0)
+        #expect(vm.skipCommitTask == nil, "the skip would seek mid-swipe")
+        #expect(vm.seekReadout == nil)
+        #expect(vm.isScrubbing)
+        #expect(abs(vm.scrubProgress - 0.51) < 0.0001, "the swipe starts where the skip landed")
+    }
+
+    /// Measured from the playhead, so lifting the thumb (which moves `scrubStartProgress` to the
+    /// target) does not make a swipe look like drift to the edge-click rule.
+    @Test func swipedSecondsSurvivesTheLift() throws {
+        let vm = try makeVM()
+        vm.progress = 0.5
+        #expect(vm.swipedSeconds == 0)
+        vm.scrub(delta: 0.1)
+        #expect(abs(vm.swipedSeconds - 216) < 0.01)
+        vm.scrubPanEnded()
+        #expect(abs(vm.swipedSeconds - 216) < 0.01)
+    }
 }

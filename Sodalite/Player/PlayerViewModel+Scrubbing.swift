@@ -170,6 +170,14 @@ extension PlayerViewModel {
         return abs(Double(scrubProgress - progress)) * dur >= Self.deliberateScrubThresholdSeconds
     }
 
+    /// How far the pending scrub stands from the playhead, in seconds. Unlike `scrubMovedMeaningfully`
+    /// this also measures on live, across the rail's block. Measured from the playhead rather than
+    /// `scrubStartProgress`, because lifting the thumb moves that one to the target.
+    var swipedSeconds: Double {
+        guard isScrubbing else { return 0 }
+        return abs(Double(scrubProgress - progress)) * scrubReferenceDuration
+    }
+
     func scrub(delta: CGFloat) {
         let dur = scrubReferenceDuration
         guard dur > 0 else { return }
@@ -177,6 +185,15 @@ extension PlayerViewModel {
         // A swipe takes over a running scan from where it stands.
         if continuousSeekTask != nil {
             stopContinuousSeek()
+            seekReadout = nil
+            scrubStartProgress = scrubProgress
+        }
+        // And a press-skip still waiting to commit, the way the ring jog does. Left pending, the skip
+        // committed partway through the swipe, and its `.press` readout made a click at the end of the
+        // swipe count as one more press instead of the swipe's confirm (#115).
+        if skipCommitTask != nil {
+            skipCommitTask?.cancel()
+            skipCommitTask = nil
             seekReadout = nil
             scrubStartProgress = scrubProgress
         }

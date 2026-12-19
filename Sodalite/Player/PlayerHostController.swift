@@ -1654,6 +1654,7 @@ final class PlayerHostController: AVPlayerViewController {
     }
 
     @objc private func selectPressed() {
+        endSwipeOnPress()
         if viewModel.isSubtitleDeletePromptVisible { viewModel.subtitleDeletePromptConfirm(); return }
         if viewModel.subtitleSearchVisible { viewModel.subtitleSearchConfirm(); return }
         // Error screen: its buttons are SwiftUI, and the overlay takes no interaction on tvOS, so the press
@@ -1687,10 +1688,13 @@ final class PlayerHostController: AVPlayerViewController {
         // press means on the button remote. Deliberately narrow: every branch above keeps the click,
         // so an edge click can never take a button activation, a dropdown confirm or a segment skip.
         // It sits ABOVE the scrub commit so the second click of a burst reaches seekJump again and
-        // accumulates to +20 instead of committing the first jump (the coalescing from #114).
+        // accumulates to +20 instead of committing the first jump (the coalescing from #114). A swipe's
+        // scrub is the exception: there the click confirms the swipe, see `appliesOver`.
         #if os(tvOS)
         if !viewModel.isDropdownOpen,
            !viewModel.showControls || viewModel.controlsFocus == .progressBar,
+           SiriRemoteEdgeClick.appliesOver(isScrubbing: viewModel.isScrubbing, readout: viewModel.seekReadout,
+                                           swipedSeconds: viewModel.swipedSeconds),
            let direction = remoteSurface.consumeEdgeDirection() {
             if viewModel.isScanLatched {
                 viewModel.stepLatchedScan(direction: direction)
@@ -1751,6 +1755,7 @@ final class PlayerHostController: AVPlayerViewController {
     }
 
     @objc private func playPausePressed() {
+        endSwipeOnPress()
         if viewModel.isSubtitleDeletePromptVisible { return }
         if viewModel.subtitleSearchVisible { return }
         switch Self.playPausePress(isScrubbing: viewModel.isScrubbing, isPlaying: viewModel.isPlaying) {
@@ -2128,6 +2133,17 @@ final class PlayerHostController: AVPlayerViewController {
     private var verticalStepFired = false
     private var horizontalStepFired = false
     private var scrubCommitted = false
+    /// Set when a click lands while the thumb is still swiping. The pan keeps sending `.changed` until
+    /// the thumb lifts, and its translation still holds the whole swipe, so after a commit the next
+    /// update opened a fresh scrub that far again from the new position (#115). The rest of that pan
+    /// is ignored until the lift.
+    private var panSpentByPress = false
+
+    /// A click ends the swipe it lands in: whatever it does to the timeline, the thumb's further travel
+    /// is not more of the same swipe.
+    private func endSwipeOnPress() {
+        if panAxis == .horizontal && scrubCommitted { panSpentByPress = true }
+    }
 
     /// Vertical travel (pt) to fire up/down, one fire per gesture (single-shot like arrow keys).
     private static let verticalFireThreshold: CGFloat = 150
@@ -2213,6 +2229,19 @@ final class PlayerHostController: AVPlayerViewController {
             return
         }
         #endif
+        if gesture.state == .began { panSpentByPress = false }
+        if panSpentByPress {
+            // No scrubPanEnded at the lift either: the press owns the scrub now, and the idle lapse
+            // that call arms would sit on top of a press-skip's pending commit.
+            if gesture.state == .ended || gesture.state == .cancelled {
+                panSpentByPress = false
+                panAxis = .undetermined
+                verticalStepFired = false
+                horizontalStepFired = false
+                scrubCommitted = false
+            }
+            return
+        }
         // Error screen and subtitle delete prompt: one horizontal swipe = one step between their buttons, like
         // a click. Without this the error screen's swipe fell through to the scrub branch below and the
         // prompt swallowed it, so only clicks moved the highlight.
