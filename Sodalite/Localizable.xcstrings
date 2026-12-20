@@ -228056,6 +228056,167 @@
         }
       }
     },
+    "settings.playback.bitstream.losslessHighBitRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD přes 8 kanálů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD over 8 kanaler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD über 8 Kanäle"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD μέσω 8 καναλιών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD over 8 Channels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD por 8 canales"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD 8 kanavalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD sur 8 canaux"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD preko 8 kanala"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD 8 csatornán"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD su 8 canali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（8チャンネル）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD (8채널)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD over 8 kanaler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD via 8 kanalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD przez 8 kanałów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD por 8 canais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD por 8 canais"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD pe 8 canale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD по 8 каналам"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD cez 8 kanálov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD över 8 kanaler"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, 8 kanal üzerinden DTS-HD"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD, DTS-HD через 8 каналів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（8 声道）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD、DTS-HD（8 聲道）"
+          }
+        }
+      }
+    },
     "settings.playback.bitstream.off" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -228223,157 +228384,318 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD jen s AV přijímačem připojeným přímo k Apple TV. Noční režim a zvýraznění dialogů ho vypnou."
+            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD jen s AV přijímačem připojeným přímo k Apple TV. Některé přijímače přehrávají DTS-HD přes 8 kanálů jako šum. Noční režim a zvýraznění dialogů ho vypnou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentel. Din receiver afkoder det originale lydspor. Kræver at Kontinuerlig lydforbindelse er slået fra under Apple TV's lydformat. TrueHD og DTS-HD kun med en AV-receiver tilsluttet direkte til Apple TV. Nattilstand og dialogforstærkning slår det fra."
+            "value" : "Eksperimentel. Din receiver afkoder det originale lydspor. Kræver at Kontinuerlig lydforbindelse er slået fra under Apple TV's lydformat. TrueHD og DTS-HD kun med en AV-receiver tilsluttet direkte til Apple TV. Nogle receivere afspiller DTS-HD over 8 kanaler som støj. Nattilstand og dialogforstærkning slår det fra."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell. Dein Receiver decodiert die Original-Tonspur. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD nur mit einem AV-Receiver direkt am Apple TV. Nachtmodus und Dialog-Anhebung schalten es ab."
+            "value" : "Experimentell. Dein Receiver decodiert die Original-Tonspur. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD nur mit einem AV-Receiver direkt am Apple TV. Manche Receiver spielen DTS-HD über 8 Kanäle als Rauschen. Nachtmodus und Dialog-Anhebung schalten es ab."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πειραματικό. Ο δέκτης σας αποκωδικοποιεί το αρχικό κομμάτι ήχου. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου στη μορφή ήχου του Apple TV. TrueHD και DTS-HD μόνο με δέκτη AV συνδεδεμένο απευθείας στο Apple TV. Η νυχτερινή λειτουργία και η ενίσχυση διαλόγων το απενεργοποιούν."
+            "value" : "Πειραματικό. Ο δέκτης σας αποκωδικοποιεί το αρχικό κομμάτι ήχου. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου στη μορφή ήχου του Apple TV. TrueHD και DTS-HD μόνο με δέκτη AV συνδεδεμένο απευθείας στο Apple TV. Ορισμένοι δέκτες αναπαράγουν το DTS-HD μέσω 8 καναλιών ως θόρυβο. Η νυχτερινή λειτουργία και η ενίσχυση διαλόγων το απενεργοποιούν."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Your receiver decodes the original audio track. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD only with an AV receiver connected directly to the Apple TV. Night Mode and Dialogue Boost turn it off."
+            "value" : "Experimental. Your receiver decodes the original audio track. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD only with an AV receiver connected directly to the Apple TV. Some receivers play DTS-HD over 8 channels as noise. Night Mode and Dialogue Boost turn it off."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Tu receptor decodifica la pista de audio original. Requiere desactivar Conexión de audio continua en el formato de audio del Apple TV. TrueHD y DTS-HD solo con un receptor AV conectado directamente al Apple TV. El modo nocturno y el realce de diálogos lo desactivan."
+            "value" : "Experimental. Tu receptor decodifica la pista de audio original. Requiere desactivar Conexión de audio continua en el formato de audio del Apple TV. TrueHD y DTS-HD solo con un receptor AV conectado directamente al Apple TV. Algunos receptores reproducen DTS-HD por 8 canales como ruido. El modo nocturno y el realce de diálogos lo desactivan."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen. Vastaanottimesi purkaa alkuperäisen ääniraidan. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD vain suoraan Apple TV:hen kytketyllä AV-vastaanottimella. Yötila ja dialogin korostus kytkevät sen pois."
+            "value" : "Kokeellinen. Vastaanottimesi purkaa alkuperäisen ääniraidan. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD vain suoraan Apple TV:hen kytketyllä AV-vastaanottimella. Jotkin vastaanottimet toistavat 8 kanavan DTS-HD:n kohinana. Yötila ja dialogin korostus kytkevät sen pois."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expérimental. Votre ampli décode la piste audio d'origine. Nécessite de désactiver la Connexion audio continue dans le format audio de l'Apple TV. TrueHD et DTS-HD uniquement avec un ampli A/V branché directement sur l'Apple TV. Le mode nuit et le renforcement des dialogues le désactivent."
+            "value" : "Expérimental. Votre ampli décode la piste audio d'origine. Nécessite de désactiver la Connexion audio continue dans le format audio de l'Apple TV. TrueHD et DTS-HD uniquement avec un ampli A/V branché directement sur l'Apple TV. Certains amplis restituent le DTS-HD sur 8 canaux sous forme de bruit. Le mode nuit et le renforcement des dialogues le désactivent."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentalno. Vaš prijemnik dekodira izvorni audiozapis. Potrebno je isključiti neprekidnu audio vezu u formatu zvuka na Apple TV-u. TrueHD i DTS-HD samo s AV prijemnikom spojenim izravno na Apple TV. Noćni način i pojačanje dijaloga isključuju ga."
+            "value" : "Eksperimentalno. Vaš prijemnik dekodira izvorni audiozapis. Potrebno je isključiti neprekidnu audio vezu u formatu zvuka na Apple TV-u. TrueHD i DTS-HD samo s AV prijemnikom spojenim izravno na Apple TV. Neki prijemnici reproduciraju DTS-HD preko 8 kanala kao šum. Noćni način i pojačanje dijaloga isključuju ga."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti. Az erősítő dekódolja az eredeti hangsávot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. TrueHD és DTS-HD csak közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel. Az éjszakai mód és a párbeszéd kiemelése kikapcsolja."
+            "value" : "Kísérleti. Az erősítő dekódolja az eredeti hangsávot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. TrueHD és DTS-HD csak közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel. Egyes erősítők a 8 csatornás DTS-HD-t zajként játsszák le. Az éjszakai mód és a párbeszéd kiemelése kikapcsolja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale. Il tuo ricevitore decodifica la traccia audio originale. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD solo con un ricevitore AV collegato direttamente ad Apple TV. La modalità notte ed Esalta dialoghi lo disattivano."
+            "value" : "Sperimentale. Il tuo ricevitore decodifica la traccia audio originale. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD solo con un ricevitore AV collegato direttamente ad Apple TV. Alcuni ricevitori riproducono il DTS-HD su 8 canali come rumore. La modalità notte ed Esalta dialoghi lo disattivano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実験的機能。元の音声トラックをレシーバー側でデコードします。Apple TVのオーディオフォーマット設定で「連続オーディオ接続」をオフにする必要があります。TrueHDとDTS-HDはApple TVに直接接続したAVアンプのみ対応。ナイトモードとダイアログ強調を使うとオフになります。"
+            "value" : "実験的機能。元の音声トラックをレシーバー側でデコードします。Apple TVのオーディオフォーマット設定で「連続オーディオ接続」をオフにする必要があります。TrueHDとDTS-HDはApple TVに直接接続したAVアンプのみ対応。一部のAVアンプでは、8チャンネルのDTS-HDがノイズになります。ナイトモードとダイアログ強調を使うとオフになります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실험적 기능. 원본 오디오 트랙을 리시버가 디코딩합니다. Apple TV 오디오 포맷 설정에서 연속 오디오 연결을 꺼야 합니다. TrueHD와 DTS-HD는 Apple TV에 직접 연결된 AV 리시버에서만 지원됩니다. 야간 모드와 대화 강조를 켜면 꺼집니다."
+            "value" : "실험적 기능. 원본 오디오 트랙을 리시버가 디코딩합니다. Apple TV 오디오 포맷 설정에서 연속 오디오 연결을 꺼야 합니다. TrueHD와 DTS-HD는 Apple TV에 직접 연결된 AV 리시버에서만 지원됩니다. 일부 리시버에서는 8채널 DTS-HD가 잡음으로 재생됩니다. 야간 모드와 대화 강조를 켜면 꺼집니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentell. Receiveren din dekoder det originale lydsporet. Krever at Kontinuerlig lydtilkobling er slått av i lydformatet på Apple TV. TrueHD og DTS-HD bare med en AV-receiver koblet direkte til Apple TV. Nattmodus og dialogforsterkning slår det av."
+            "value" : "Eksperimentell. Receiveren din dekoder det originale lydsporet. Krever at Kontinuerlig lydtilkobling er slått av i lydformatet på Apple TV. TrueHD og DTS-HD bare med en AV-receiver koblet direkte til Apple TV. Noen receivere spiller DTS-HD over 8 kanaler som støy. Nattmodus og dialogforsterkning slår det av."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimenteel. Je receiver decodeert het originele audiospoor. Vereist dat Continue audioverbinding uit staat in het audioformaat van de Apple TV. TrueHD en DTS-HD alleen met een AV-receiver die direct op de Apple TV is aangesloten. Nachtmodus en dialoogversterking zetten het uit."
+            "value" : "Experimenteel. Je receiver decodeert het originele audiospoor. Vereist dat Continue audioverbinding uit staat in het audioformaat van de Apple TV. TrueHD en DTS-HD alleen met een AV-receiver die direct op de Apple TV is aangesloten. Sommige receivers spelen DTS-HD via 8 kanalen af als ruis. Nachtmodus en dialoogversterking zetten het uit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperymentalne. Oryginalną ścieżkę dźwiękową dekoduje amplituner. Wymaga wyłączenia ciągłego połączenia audio w formacie dźwięku Apple TV. TrueHD i DTS-HD tylko z amplitunerem AV podłączonym bezpośrednio do Apple TV. Tryb nocny i wzmocnienie dialogów go wyłączają."
+            "value" : "Eksperymentalne. Oryginalną ścieżkę dźwiękową dekoduje amplituner. Wymaga wyłączenia ciągłego połączenia audio w formacie dźwięku Apple TV. TrueHD i DTS-HD tylko z amplitunerem AV podłączonym bezpośrednio do Apple TV. Niektóre amplitunery odtwarzają DTS-HD przez 8 kanałów jako szum. Tryb nocny i wzmocnienie dialogów go wyłączają."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. O receiver decodifica a faixa de áudio original. Exige Conexão de Áudio Contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um receiver AV ligado diretamente à Apple TV. O modo noturno e o realce de diálogos o desativam."
+            "value" : "Experimental. O receiver decodifica a faixa de áudio original. Exige Conexão de Áudio Contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um receiver AV ligado diretamente à Apple TV. Alguns receivers reproduzem DTS-HD por 8 canais como ruído. O modo noturno e o realce de diálogos o desativam."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. O recetor descodifica a faixa de áudio original. Requer a Ligação de áudio contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um recetor AV ligado diretamente à Apple TV. O modo noturno e o realce de diálogos desativam-no."
+            "value" : "Experimental. O recetor descodifica a faixa de áudio original. Requer a Ligação de áudio contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD só com um recetor AV ligado diretamente à Apple TV. Alguns recetores reproduzem DTS-HD por 8 canais como ruído. O modo noturno e o realce de diálogos desativam-no."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Receiverul tău decodează pista audio originală. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD doar cu un receiver AV conectat direct la Apple TV. Modul nocturn și accentuarea dialogului îl dezactivează."
+            "value" : "Experimental. Receiverul tău decodează pista audio originală. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD doar cu un receiver AV conectat direct la Apple TV. Unele receivere redau DTS-HD pe 8 canale ca zgomot. Modul nocturn și accentuarea dialogului îl dezactivează."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспериментально. Исходную звуковую дорожку декодирует ресивер. Нужно выключить «Непрерывное аудиосоединение» в формате аудио Apple TV. TrueHD и DTS-HD только с AV-ресивером, подключённым напрямую к Apple TV. Ночной режим и усиление диалогов отключают его."
+            "value" : "Экспериментально. Исходную звуковую дорожку декодирует ресивер. Нужно выключить «Непрерывное аудиосоединение» в формате аудио Apple TV. TrueHD и DTS-HD только с AV-ресивером, подключённым напрямую к Apple TV. Некоторые ресиверы воспроизводят DTS-HD по 8 каналам как шум. Ночной режим и усиление диалогов отключают его."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD len s AV prijímačom pripojeným priamo k Apple TV. Nočný režim a zvýraznenie dialógov ho vypnú."
+            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD len s AV prijímačom pripojeným priamo k Apple TV. Niektoré prijímače prehrávajú DTS-HD cez 8 kanálov ako šum. Nočný režim a zvýraznenie dialógov ho vypnú."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell. Din receiver avkodar det ursprungliga ljudspåret. Kräver att Kontinuerlig ljudanslutning är av i Apple TV:ns ljudformat. TrueHD och DTS-HD bara med en AV-receiver ansluten direkt till Apple TV. Nattläge och dialogförstärkning stänger av det."
+            "value" : "Experimentell. Din receiver avkodar det ursprungliga ljudspåret. Kräver att Kontinuerlig ljudanslutning är av i Apple TV:ns ljudformat. TrueHD och DTS-HD bara med en AV-receiver ansluten direkt till Apple TV. Vissa receivrar spelar DTS-HD över 8 kanaler som brus. Nattläge och dialogförstärkning stänger av det."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deneysel. Özgün ses parçasını alıcınız çözer. Apple TV ses biçimi ayarlarında Sürekli Ses Bağlantısı kapalı olmalıdır. TrueHD ve DTS-HD yalnızca doğrudan Apple TV'ye bağlı bir AV alıcıyla. Gece modu ve diyalog güçlendirme bunu kapatır."
+            "value" : "Deneysel. Özgün ses parçasını alıcınız çözer. Apple TV ses biçimi ayarlarında Sürekli Ses Bağlantısı kapalı olmalıdır. TrueHD ve DTS-HD yalnızca doğrudan Apple TV'ye bağlı bir AV alıcıyla. Bazı alıcılar 8 kanal üzerinden DTS-HD'yi parazit olarak çalar. Gece modu ve diyalog güçlendirme bunu kapatır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експериментально. Оригінальну звукову доріжку декодує ресивер. Потрібно вимкнути «Безперервне аудіопідключення» у форматі аудіо Apple TV. TrueHD і DTS-HD лише з AV-ресивером, підключеним безпосередньо до Apple TV. Нічний режим і посилення діалогів вимикають його."
+            "value" : "Експериментально. Оригінальну звукову доріжку декодує ресивер. Потрібно вимкнути «Безперервне аудіопідключення» у форматі аудіо Apple TV. TrueHD і DTS-HD лише з AV-ресивером, підключеним безпосередньо до Apple TV. Деякі ресивери відтворюють DTS-HD через 8 каналів як шум. Нічний режим і посилення діалогів вимикають його."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实验性功能。由功放解码原始音轨。需要在 Apple TV 的音频格式设置中关闭“连续音频连接”。TrueHD 和 DTS-HD 仅适用于直接连接 Apple TV 的 AV 功放。夜间模式和对白增强会关闭此功能。"
+            "value" : "实验性功能。由功放解码原始音轨。需要在 Apple TV 的音频格式设置中关闭“连续音频连接”。TrueHD 和 DTS-HD 仅适用于直接连接 Apple TV 的 AV 功放。部分功放会将 8 声道 DTS-HD 播放为噪音。夜间模式和对白增强会关闭此功能。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "實驗性功能。由擴大機解碼原始音軌。需要在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。TrueHD 和 DTS-HD 僅適用於直接連接 Apple TV 的 AV 擴大機。夜間模式和對白增強會關閉此功能。"
+            "value" : "實驗性功能。由擴大機解碼原始音軌。需要在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。TrueHD 和 DTS-HD 僅適用於直接連接 Apple TV 的 AV 擴大機。部分擴大機會將 8 聲道 DTS-HD 播放為雜訊。夜間模式和對白增強會關閉此功能。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.trueHD" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (bez DTS-HD)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (uden DTS-HD)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (ohne DTS-HD)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (χωρίς DTS-HD)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (no DTS-HD)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (sin DTS-HD)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (ilman DTS-HD:ta)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (sans DTS-HD)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (bez DTS-HD)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (DTS-HD nélkül)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (senza DTS-HD)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD（DTS-HDなし）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (DTS-HD 제외)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (uten DTS-HD)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (zonder DTS-HD)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (bez DTS-HD)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (sem DTS-HD)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (sem DTS-HD)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (fără DTS-HD)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (без DTS-HD)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (bez DTS-HD)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (utan DTS-HD)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (DTS-HD hariç)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD (без DTS-HD)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD（不含 DTS-HD）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ TrueHD（不含 DTS-HD）"
           }
         }
       }
