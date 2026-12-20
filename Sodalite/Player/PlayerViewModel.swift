@@ -4137,7 +4137,10 @@ final class PlayerViewModel {
             // A late answer for the episode the player just left (audit PCORE-206).
             guard generation == sessionGeneration else { return }
             introSegment = segments.intro
-            outroSegment = segments.credits
+            outroSegment = NextEpisodePolicy.endCredits(segments.credits, runtime: item.runtime)
+            if let marker = segments.credits, outroSegment == nil {
+                LogTap.shared.note("[NextEp] outro marker at \(Int(marker.startSeconds))s ignored, too far from the end")
+            }
             recapSegment = segments.recap
             commercialSegments = segments.commercials
         } catch {

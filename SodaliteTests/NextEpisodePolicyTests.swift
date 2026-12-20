@@ -3,6 +3,34 @@ import Testing
 
 struct NextEpisodePolicyTests {
 
+    // MARK: - Which credits count
+
+    /// A one-file two-parter: Intro Skipper marked the first part's credits, 22 minutes into 44.
+    @Test func creditsInTheMiddleOfTheFileAreNotTheEnd() {
+        let mid = Duration.seconds(1260)..<Duration.seconds(1320)
+        #expect(NextEpisodePolicy.endCredits(mid, runtime: .seconds(2640)) == nil)
+    }
+
+    @Test func creditsThatEndTheFileStay() {
+        let end = Duration.seconds(2580)..<Duration.seconds(2640)
+        #expect(NextEpisodePolicy.endCredits(end, runtime: .seconds(2640)) == end)
+    }
+
+    /// A post-credits scene up to five minutes long, or a tenth of a longer runtime, still counts.
+    @Test func aPostCreditsSceneFitsTheAllowance() {
+        let episode = Duration.seconds(2300)..<Duration.seconds(2340)
+        #expect(NextEpisodePolicy.endCredits(episode, runtime: .seconds(2640)) == episode)
+        let film = Duration.seconds(6600)..<Duration.seconds(6900)
+        #expect(NextEpisodePolicy.endCredits(film, runtime: .seconds(7600)) == film)
+        #expect(NextEpisodePolicy.endCredits(film, runtime: .seconds(7800)) == nil)
+    }
+
+    @Test func withoutARuntimeTheMarkerStands() {
+        let mid = Duration.seconds(1260)..<Duration.seconds(1320)
+        #expect(NextEpisodePolicy.endCredits(mid, runtime: nil) == mid)
+        #expect(NextEpisodePolicy.endCredits(nil, runtime: .seconds(2640)) == nil)
+    }
+
     // MARK: - Trigger window
 
     @Test func noOutroMarkerOpensThirtySecondsFromTheEnd() {
