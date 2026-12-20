@@ -227734,6 +227734,1616 @@
         }
       }
     },
+    "settings.playback.bitstream.codec.dolby" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Digital, DD+"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dolby.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Včetně Dolby Atmos v DD+. Funguje i přes televizor."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos i DD+ er med. Virker også gennem et tv."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos in DD+ inklusive. Funktioniert auch über den Fernseher."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιλαμβάνει Dolby Atmos σε DD+. Λειτουργεί και μέσω τηλεόρασης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos in DD+ included. Works through a TV too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluye Dolby Atmos en DD+. Funciona también a través de un televisor."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisältää DD+:n Dolby Atmosin. Toimii myös television kautta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos en DD+ compris. Fonctionne aussi via un téléviseur."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uključuje Dolby Atmos u DD+. Radi i preko televizora."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A DD+-ban lévő Dolby Atmosszal együtt. Tévén keresztül is működik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos in DD+ incluso. Funziona anche tramite un televisore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DD+のDolby Atmosを含みます。テレビ経由でも使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DD+의 Dolby Atmos 포함. TV를 거쳐도 작동합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos i DD+ er med. Fungerer også gjennom en TV."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclusief Dolby Atmos in DD+. Werkt ook via een tv."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Dolby Atmos w DD+. Działa też przez telewizor."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui Dolby Atmos em DD+. Funciona também através da TV."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui Dolby Atmos em DD+. Funciona também através do televisor."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Dolby Atmos în DD+. Funcționează și prin televizor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включая Dolby Atmos в DD+. Работает и через телевизор."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrátane Dolby Atmos v DD+. Funguje aj cez televízor."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos i DD+ ingår. Fungerar även via en tv."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DD+ içindeki Dolby Atmos dahil. TV üzerinden de çalışır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разом із Dolby Atmos у DD+. Працює і через телевізор."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括 DD+ 中的 Dolby Atmos。经由电视也可以。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括 DD+ 中的 Dolby Atmos。經由電視也可以。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dts.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Také DTS-HD jako jeho jádro DTS. Vypněte pro soundbar bez DTS, ten zůstane potichu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også DTS-HD som dens DTS-kerne. Slå fra for en soundbar uden DTS, den forbliver tavs."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch DTS-HD als DTS-Kern. Für eine Soundbar ohne DTS ausschalten, sie bleibt sonst stumm."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Και το DTS-HD ως πυρήνας DTS. Απενεργοποιήστε για soundbar χωρίς DTS, που μένει σιωπηλό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also DTS-HD as its DTS core. Turn it off for a soundbar without DTS, which stays silent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También DTS-HD como su núcleo DTS. Desactívalo en una barra de sonido sin DTS, que se queda en silencio."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myös DTS-HD sen DTS-ytimenä. Kytke pois soundbarille, jossa ei ole DTS:ää, koska se pysyy hiljaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi le DTS-HD sous forme de son cœur DTS. Désactivez-le pour une barre de son sans DTS, qui reste muette."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Također DTS-HD kao njegova DTS jezgra. Isključite za soundbar bez DTS-a, koji ostaje tih."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A DTS-HD is, DTS-magként. Kapcsold ki DTS nélküli hangprojektornál, mert az néma marad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche il DTS-HD come suo nucleo DTS. Disattivalo per una soundbar senza DTS, che resta muta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HDもDTSコアとして送ります。DTS非対応のサウンドバーでは無音になるため、オフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD도 DTS 코어로 전송합니다. DTS를 지원하지 않는 사운드바는 소리가 나지 않으므로 끄세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også DTS-HD som DTS-kjernen. Slå av for en lydplanke uten DTS, som forblir stille."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook DTS-HD als DTS-kern. Zet uit voor een soundbar zonder DTS, die stil blijft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także DTS-HD jako rdzeń DTS. Wyłącz dla soundbara bez DTS, który pozostaje cichy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também DTS-HD como seu núcleo DTS. Desative para uma soundbar sem DTS, que fica em silêncio."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também DTS-HD como o seu núcleo DTS. Desative para uma barra de som sem DTS, que fica em silêncio."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Și DTS-HD ca nucleu DTS. Dezactivează pentru un soundbar fără DTS, care rămâne mut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также DTS-HD в виде ядра DTS. Выключите для саундбара без DTS, иначе он молчит."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aj DTS-HD ako jeho jadro DTS. Vypnite pre soundbar bez DTS, ten zostane potichu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Även DTS-HD som DTS-kärna. Stäng av för en soundbar utan DTS, som annars är tyst."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD de DTS çekirdeği olarak gider. DTS'siz bir ses çubuğunda kapatın, aksi halde sessiz kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також DTS-HD як ядро DTS. Вимкніть для саундбара без DTS, інакше він мовчить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD 也以 DTS 核心发送。没有 DTS 的回音壁会无声，请关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD 也以 DTS 核心傳送。沒有 DTS 的聲霸會無聲，請關閉。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dtsHD" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dtsHD.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA a DTS:X celé. Nejhlasitější snímky jdou jako jádro DTS."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA og DTS:X i fuld kvalitet. De højeste frames går som DTS-kernen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA und DTS:X vollständig. Die lautesten Frames gehen als DTS-Kern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA και DTS:X ολόκληρα. Τα πιο δυνατά καρέ πηγαίνουν ως πυρήνας DTS."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA and DTS:X whole. The loudest frames go as the DTS core."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA y DTS:X completos. Los fotogramas más fuertes van como núcleo DTS."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA ja DTS:X kokonaisina. Äänekkäimmät kehykset menevät DTS-ytimenä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA et DTS:X en entier. Les trames les plus fortes passent sous forme de cœur DTS."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA i DTS:X u cijelosti. Najglasniji okviri idu kao DTS jezgra."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA és DTS:X teljes egészében. A leghangosabb keretek DTS-magként mennek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA e DTS:X interi. I frame più forti passano come nucleo DTS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MAとDTS:Xをそのまま送ります。最も大きな音のフレームはDTSコアとして送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA와 DTS:X를 그대로 전송합니다. 가장 큰 프레임은 DTS 코어로 전송됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA og DTS:X i sin helhet. De høyeste rammene går som DTS-kjernen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA en DTS:X volledig. De luidste frames gaan als DTS-kern."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA i DTS:X w całości. Najgłośniejsze ramki idą jako rdzeń DTS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA e DTS:X completos. Os quadros mais altos vão como núcleo DTS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA e DTS:X completos. As tramas mais altas vão como núcleo DTS."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA și DTS:X întregi. Cadrele cele mai puternice merg ca nucleu DTS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA и DTS:X целиком. Самые громкие кадры идут как ядро DTS."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA a DTS:X celé. Najhlasnejšie snímky idú ako jadro DTS."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA och DTS:X i sin helhet. De starkaste ramarna går som DTS-kärnan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA ve DTS:X eksiksiz. En yüksek sesli kareler DTS çekirdeği olarak gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD MA і DTS:X повністю. Найгучніші кадри йдуть як ядро DTS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整发送 DTS-HD MA 和 DTS:X。音量最大的帧以 DTS 核心发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整傳送 DTS-HD MA 和 DTS:X。音量最大的影格以 DTS 核心傳送。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dtsHDHighBitRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD přes 8 kanálů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD over 8 kanaler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD über 8 Kanäle"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD μέσω 8 καναλιών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD over 8 Channels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD por 8 canales"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD 8 kanavalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD sur 8 canaux"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD preko 8 kanala"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD 8 csatornán"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD su 8 canali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8チャンネルでDTS-HD"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8채널로 DTS-HD"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD over 8 kanaler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD via 8 kanalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD przez 8 kanałów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD por 8 canais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD por 8 canais"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD pe 8 canale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD по 8 каналам"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD cez 8 kanálov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD över 8 kanaler"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 kanal üzerinden DTS-HD"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS-HD через 8 каналів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 8 声道传输 DTS-HD"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 8 聲道傳輸 DTS-HD"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dtsHDHighBitRate.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místo i pro špičky DTS:X. Některé přijímače ho přehrávají jako šum."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plads til DTS:X-toppe. Nogle receivere afspiller det som støj."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz auch für DTS:X-Spitzen. Manche Receiver spielen es als Rauschen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χώρος και για τις κορυφές του DTS:X. Ορισμένοι δέκτες το αναπαράγουν ως θόρυβο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room for DTS:X peaks too. Some receivers play it as noise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio también para los picos de DTS:X. Algunos receptores lo reproducen como ruido."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilaa myös DTS:X-huipuille. Jotkin vastaanottimet toistavat sen kohinana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la place aussi pour les pics DTS:X. Certains amplis le restituent sous forme de bruit."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mjesta i za vrhove DTS:X-a. Neki prijemnici ga reproduciraju kao šum."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hely a DTS:X csúcsainak is. Egyes erősítők zajként játsszák le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio anche per i picchi DTS:X. Alcuni ricevitori lo riproducono come rumore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:Xのピークも収まります。一部のAVアンプではノイズになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X 피크까지 담을 수 있습니다. 일부 리시버에서는 잡음으로 재생됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plass også til DTS:X-topper. Noen receivere spiller det som støy."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook ruimte voor DTS:X-pieken. Sommige receivers spelen het af als ruis."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsce także na szczyty DTS:X. Niektóre amplitunery odtwarzają to jako szum."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço também para os picos de DTS:X. Alguns receivers o reproduzem como ruído."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço também para os picos de DTS:X. Alguns recetores reproduzem-no como ruído."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loc și pentru vârfurile DTS:X. Unele receivere îl redau ca zgomot."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хватает места и для пиков DTS:X. Некоторые ресиверы воспроизводят это как шум."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miesto aj pre špičky DTS:X. Niektoré prijímače ho prehrávajú ako šum."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plats även för DTS:X-toppar. Vissa receivrar spelar det som brus."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X tepelerine de yer kalır. Bazı alıcılar bunu parazit olarak çalar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вистачає місця і для піків DTS:X. Деякі ресивери відтворюють це як шум."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也能容纳 DTS:X 的峰值。部分功放会将其播放为噪音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也能容納 DTS:X 的峰值。部分擴大機會將其播放為雜訊。"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.trueHD" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrueHD"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.trueHD.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Včetně Dolby Atmos. Jde přes 8 kanálů, potřebuje proto přijímač nebo soundbar přímo na HDMI Apple TV. Některé ho přehrávají jako šum."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos er med. Går over 8 kanaler, så den kræver en receiver eller soundbar direkte på Apple TV’ets HDMI. Nogle afspiller den som støj."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos inklusive. Läuft über 8 Kanäle und braucht deshalb einen Receiver oder eine Soundbar direkt am HDMI des Apple TV. Manche spielen es als Rauschen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιλαμβάνει Dolby Atmos. Περνά μέσω 8 καναλιών, γι’ αυτό χρειάζεται δέκτη ή soundbar απευθείας στο HDMI του Apple TV. Ορισμένοι το αναπαράγουν ως θόρυβο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos included. Goes over 8 channels, so it needs a receiver or soundbar on the Apple TV’s own HDMI. Some play it as noise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluye Dolby Atmos. Va por 8 canales, así que necesita un receptor o barra de sonido directamente en el HDMI del Apple TV. Algunos lo reproducen como ruido."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisältää Dolby Atmosin. Kulkee 8 kanavalla, joten se vaatii vastaanottimen tai soundbarin suoraan Apple TV:n HDMI-liitäntään. Jotkin toistavat sen kohinana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos compris. Passe sur 8 canaux, il faut donc un ampli ou une barre de son branché directement à la sortie HDMI de l’Apple TV. Certains le restituent sous forme de bruit."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uključuje Dolby Atmos. Ide preko 8 kanala, pa treba prijemnik ili soundbar izravno na HDMI-ju Apple TV-a. Neki ga reproduciraju kao šum."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmosszal együtt. 8 csatornán megy, ezért közvetlenül az Apple TV HDMI-jére kötött erősítő vagy hangprojektor kell hozzá. Egyesek zajként játsszák le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos incluso. Passa su 8 canali, quindi serve un ricevitore o una soundbar collegati direttamente all’HDMI di Apple TV. Alcuni lo riproducono come rumore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmosを含みます。8チャンネルで送るため、Apple TVのHDMIに直接つないだAVアンプかサウンドバーが必要です。一部の機器ではノイズになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos 포함. 8채널로 전송되므로 Apple TV의 HDMI에 직접 연결된 리시버나 사운드바가 필요합니다. 일부 기기에서는 잡음으로 재생됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos er med. Går over 8 kanaler, så den trenger en receiver eller lydplanke direkte på Apple TV-ens HDMI. Noen spiller den som støy."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclusief Dolby Atmos. Gaat via 8 kanalen en heeft dus een receiver of soundbar direct op de HDMI van de Apple TV nodig. Sommige spelen het af als ruis."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Dolby Atmos. Idzie przez 8 kanałów, więc wymaga amplitunera lub soundbara podłączonego bezpośrednio do HDMI Apple TV. Niektóre odtwarzają go jako szum."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui Dolby Atmos. Vai por 8 canais, por isso precisa de um receiver ou soundbar ligado direto ao HDMI da Apple TV. Alguns o reproduzem como ruído."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui Dolby Atmos. Vai por 8 canais, por isso precisa de um recetor ou barra de som ligado diretamente ao HDMI da Apple TV. Alguns reproduzem-no como ruído."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Dolby Atmos. Merge pe 8 canale, deci are nevoie de un receiver sau soundbar conectat direct la HDMI-ul Apple TV. Unele îl redau ca zgomot."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включая Dolby Atmos. Идёт по 8 каналам, поэтому нужен ресивер или саундбар, подключённый прямо к HDMI Apple TV. Некоторые воспроизводят его как шум."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrátane Dolby Atmos. Ide cez 8 kanálov, preto potrebuje prijímač alebo soundbar priamo na HDMI Apple TV. Niektoré ho prehrávajú ako šum."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos ingår. Går över 8 kanaler och kräver därför en receiver eller soundbar direkt på Apple TV:ns HDMI. Vissa spelar det som brus."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Atmos dahil. 8 kanal üzerinden gider, bu yüzden Apple TV'nin HDMI'ına doğrudan bağlı bir alıcı veya ses çubuğu gerekir. Bazıları bunu parazit olarak çalar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разом із Dolby Atmos. Іде через 8 каналів, тому потрібен ресивер або саундбар, підключений прямо до HDMI Apple TV. Деякі відтворюють його як шум."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括 Dolby Atmos。通过 8 声道传输，因此需要直接连接 Apple TV HDMI 的功放或回音壁。部分设备会将其播放为噪音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括 Dolby Atmos。透過 8 聲道傳輸，因此需要直接連接 Apple TV HDMI 的擴大機或聲霸。部分裝置會將其播放為雜訊。"
+          }
+        }
+      }
+    },
     "settings.playback.bitstream.compressed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -227895,324 +229505,324 @@
         }
       }
     },
+    "settings.playback.bitstream.custom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpasset"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Auswahl"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσαρμογή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oma valinta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisé"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prilagođeno"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyéni"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizzato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 지정"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilpasset"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aangepast"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой выбор"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastné"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власний вибір"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂"
+          }
+        }
+      }
+    },
     "settings.playback.bitstream.lossless" : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV přijímač)"
+            "value" : "Všechny formáty (AV přijímač)"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+            "value" : "Alle formater (AV-receiver)"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-Receiver)"
+            "value" : "Alle Formate (AV-Receiver)"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (δέκτης AV)"
+            "value" : "Όλες οι μορφές (δέκτης AV)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV Receiver)"
+            "value" : "All Formats (AV Receiver)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (receptor AV)"
+            "value" : "Todos los formatos (receptor AV)"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-vastaanotin)"
+            "value" : "Kaikki formaatit (AV-vastaanotin)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (ampli A/V)"
+            "value" : "Tous les formats (ampli A/V)"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV prijemnik)"
+            "value" : "Svi formati (AV prijemnik)"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-erősítő)"
+            "value" : "Minden formátum (AV-erősítő)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (ricevitore AV)"
+            "value" : "Tutti i formati (ricevitore AV)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（AVアンプ）"
+            "value" : "すべてのフォーマット（AVアンプ）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV 리시버)"
+            "value" : "모든 포맷 (AV 리시버)"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+            "value" : "Alle formater (AV-receiver)"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+            "value" : "Alle formaten (AV-receiver)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (amplituner AV)"
+            "value" : "Wszystkie formaty (amplituner AV)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (receiver AV)"
+            "value" : "Todos os formatos (receiver AV)"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (recetor AV)"
+            "value" : "Todos os formatos (recetor AV)"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (receiver AV)"
+            "value" : "Toate formatele (receiver AV)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-ресивер)"
+            "value" : "Все форматы (AV-ресивер)"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV prijímač)"
+            "value" : "Všetky formáty (AV prijímač)"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-receiver)"
+            "value" : "Alla format (AV-receiver)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV alıcı)"
+            "value" : "Tüm biçimler (AV alıcı)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (AV-ресивер)"
+            "value" : "Усі формати (AV-ресивер)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（AV 功放）"
+            "value" : "所有格式（AV 功放）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（AV 擴大機）"
-          }
-        }
-      }
-    },
-    "settings.playback.bitstream.losslessHighBitRate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD přes 8 kanálů"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD over 8 kanaler"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD über 8 Kanäle"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD μέσω 8 καναλιών"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD over 8 Channels"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD por 8 canales"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD 8 kanavalla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD sur 8 canaux"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD preko 8 kanala"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD 8 csatornán"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD su 8 canali"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（8チャンネル）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD (8채널)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD over 8 kanaler"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD via 8 kanalen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD przez 8 kanałów"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD por 8 canais"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD por 8 canais"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD pe 8 canale"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD по 8 каналам"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD cez 8 kanálov"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD över 8 kanaler"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, 8 kanal üzerinden DTS-HD"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD, DTS-HD через 8 каналів"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（8 声道）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD、DTS-HD（8 聲道）"
+            "value" : "所有格式（AV 擴大機）"
           }
         }
       }
@@ -228535,167 +230145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "實驗性功能。由擴大機或聲霸解碼原始音軌，中間接電視也可以。請在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。8 聲道的 TrueHD 和 DTS-HD 需要直接連接的擴大機，部分擴大機會將其播放為雜訊。夜間模式和對白增強會關閉此功能。"
-          }
-        }
-      }
-    },
-    "settings.playback.bitstream.trueHD" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (bez DTS-HD)"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (uden DTS-HD)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (ohne DTS-HD)"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (χωρίς DTS-HD)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (no DTS-HD)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (sin DTS-HD)"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (ilman DTS-HD:ta)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (sans DTS-HD)"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (bez DTS-HD)"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (DTS-HD nélkül)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (senza DTS-HD)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD（DTS-HDなし）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (DTS-HD 제외)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (uten DTS-HD)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (zonder DTS-HD)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (bez DTS-HD)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (sem DTS-HD)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (sem DTS-HD)"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (fără DTS-HD)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (без DTS-HD)"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (bez DTS-HD)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (utan DTS-HD)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (DTS-HD hariç)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD (без DTS-HD)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD（不含 DTS-HD）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ TrueHD（不含 DTS-HD）"
           }
         }
       }

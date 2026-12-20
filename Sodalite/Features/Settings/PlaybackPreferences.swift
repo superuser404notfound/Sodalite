@@ -619,9 +619,20 @@ final class PlaybackPreferences {
         set { device.preferLosslessAudioBridge = newValue }
     }
 
+    /// Picking custom for the first time starts it from the preset it replaces.
     var bitstreamPassthrough: BitstreamPassthroughMode {
         get { device.bitstreamPassthrough }
-        set { device.bitstreamPassthrough = newValue }
+        set {
+            if newValue == .custom, device.bitstreamCustom == nil {
+                device.bitstreamCustom = device.bitstreamPassthrough.seed
+            }
+            device.bitstreamPassthrough = newValue
+        }
+    }
+
+    var bitstreamCustom: BitstreamCustomSelection {
+        get { device.bitstreamCustom ?? device.bitstreamPassthrough.seed }
+        set { device.bitstreamCustom = newValue }
     }
 
     var trueHDAtmosHeights: Bool {
