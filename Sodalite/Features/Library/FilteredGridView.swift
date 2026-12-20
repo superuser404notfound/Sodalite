@@ -143,6 +143,10 @@ struct FilteredGridView: View {
     /// same load as a return to the page.
     let reloadsOn: Notification.Name?
     @State private var externalReloads = 0
+    /// A refresh came due while the grid was out of sight (another tab, the player up). It runs
+    /// once when the grid shows again instead of fetching pages nobody is looking at.
+    @State private var refreshIsDue = false
+    @Environment(\.shellPageIsShown) private var pageIsShown
     @State private var mergedGrid = MergedGridState()
     /// A combined provider grid whose secondary dropped out this round: shown, never cached.
     @State private var combinedIncomplete = false
@@ -527,6 +531,23 @@ struct FilteredGridView: View {
         .onReceive(NotificationCenter.default.publisher(for: reloadsOn ?? Self.neverPosted)) { _ in
             externalReloads &+= 1
         }
+        // On tvOS the detail page is a cover, so closing it never re-runs the keyed task the way a
+        // pop does, and the grid kept whatever it loaded first: metadata edited on another device
+        // showed correctly on the detail page and stale on the grid behind it. Coming back from
+        // a detail page, or to the app the next morning, revalidates in place (focus stays).
+        .onChange(of: selectedItem == nil) { _, closed in
+            if closed { refreshIsDue = false; externalReloads &+= 1 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AppActivity.didBecomeActive)) { _ in
+            requestRefresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .itemMetadataDidChange)) { _ in
+            requestRefresh()
+        }
+        .onChange(of: pageIsShown) { _, _ in runDueRefresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .playerModalPresenceDidChange)) { _ in
+            runDueRefresh()
+        }
         .task(id: LoadTrigger(key: reloadKey, external: externalReloads)) {
             await loadItems()
             // No forced first-item focus: the Picker (always rendered) plus each state's own focusable anchor means back never closes the app. Nudging to item 0 was harmful: a Picker switch clears items, dropping focusedItemID to nil, and this keyed task would yank focus off the Picker mid-browse.
@@ -798,6 +819,34 @@ struct FilteredGridView: View {
 
     private static let neverPosted = Notification.Name("FilteredGridView.neverPosted")
 
+    /// Out of sight means a hidden tab page, the player over it or a detail cover on top; the cover's
+    /// own close reloads anyway.
+    private var isOutOfSight: Bool {
+        !pageIsShown || PlayerModalPresence.isPlayerCoverUp || selectedItem != nil
+    }
+
+    private func requestRefresh() {
+        if isOutOfSight { refreshIsDue = true } else { externalReloads &+= 1 }
+    }
+
+    private func runDueRefresh() {
+        guard refreshIsDue else { return }
+        guard !isOutOfSight else {
+            // The modal chain can still list the player in its didDisappear; look once more, as
+            // HomeView's PlayerCoverTracker does.
+            guard PlayerModalPresence.isPlayerCoverUp else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                guard refreshIsDue, !isOutOfSight else { return }
+                refreshIsDue = false
+                externalReloads &+= 1
+            }
+            return
+        }
+        refreshIsDue = false
+        externalReloads &+= 1
+    }
+
     /// The single-server grid's key into `facets.byServer`.
     private var serverKey: String { session.server?.id ?? "" }
 
@@ -1058,7 +1107,7 @@ struct FilteredGridView: View {
                 loadFailed = items.isEmpty
             case .replaced(let cacheable):
                 loadFailed = false
-                if items.map(\.originKey) != mergedGrid.items.map(\.originKey) { items = mergedGrid.items }
+                if items != mergedGrid.items { items = mergedGrid.items }
                 if cacheable, let scope = cacheScope, !isWatchFiltered, sort == defaultSort {
                     FilterCache.shared.setHomeFilterItems(mergedGrid.items, filterKey: scope.key, identity: scope.identity)
                 }
@@ -1146,7 +1195,7 @@ struct FilteredGridView: View {
                 let merged = isMerged
                     ? CombinedProviderMatch.mergePhases(phase1: phase1, phase2: cachedPhase2Items)
                     : ProviderMatchMerging.merge(phase1: phase1, phase2: cachedPhase2Items)
-                if items.map(\.originKey) != merged.map(\.originKey) { items = merged }
+                if items != merged { items = merged }
                 isLoading = false
                 return
             }
@@ -1163,9 +1212,9 @@ struct FilteredGridView: View {
                 isWatchFiltered: isWatchFiltered
             )
         } else {
-            // No smart filter (broadcast nets, genre/studio tiles): phase 1 is final. Skip the assignment on an unchanged id list (a wholesale replace re-diffs every cell, a reload flash), and keep appended pages when the user paginated (didPaginate; the old prefix heuristic broke on a page-1 server reorder).
+            // No smart filter (broadcast nets, genre/studio tiles): phase 1 is final. Skip the assignment on an unchanged list (a wholesale replace re-diffs every cell, a reload flash). Whole items, not ids: a title renamed or re-postered elsewhere keeps its id and must still reach the grid, and keep appended pages when the user paginated (didPaginate; the old prefix heuristic broke on a page-1 server reorder).
             let pagedPastPhase1 = didPaginate && !items.isEmpty
-            if !pagedPastPhase1, items.map(\.originKey) != phase1.map(\.originKey) {
+            if !pagedPastPhase1, items != phase1 {
                 items = phase1
             }
             isLoading = false
@@ -1223,7 +1272,10 @@ struct FilteredGridView: View {
             return
         }
         let pager = CursorGridPager(library: session.backend.library, userID: userID, query: narrowed)
-        cursorPager = pager
+        // Published only once the refill is through. A load-more fired from the last rows meanwhile
+        // (where focus sits after a detail closes) would otherwise read the same cursor as the refill
+        // loop and skip or double a page; on the old pager it is simply replaced by `loaded`.
+        if refill == 0 { cursorPager = pager }
         do {
             let first = try await pager.nextVisiblePage(filter: browsable)
             var loaded = first
@@ -1233,6 +1285,7 @@ struct FilteredGridView: View {
             guard !Task.isCancelled, generation == loadGeneration else { return }
             loadFailed = false
             didPaginate = loaded.count > first.count
+            cursorPager = pager
             items = loaded
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else { return }
@@ -1283,7 +1336,7 @@ struct FilteredGridView: View {
             isLoading = false
             return
         }
-        if items.map(\.originKey) != merged.map(\.originKey) {
+        if items != merged {
             items = merged
         }
         isLoading = false
