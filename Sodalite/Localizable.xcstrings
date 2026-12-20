@@ -228384,157 +228384,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální. Původní zvukovou stopu dekóduje váš přijímač nebo soundbar, i s televizorem mezi nimi. Vyžaduje vypnuté souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD potřebují 8 kanálů při 192 kHz, které televizor mezi nimi většinou nepředá beze změny. Některé přijímače přehrávají TrueHD a DTS-HD přes 8 kanálů jako šum. Noční režim a zvýraznění dialogů ho vypnou."
+            "value" : "Experimentální. Původní stopu dekóduje váš přijímač nebo soundbar, i s televizorem mezi nimi. Vypněte souvislé zvukové připojení v nastavení formátu zvuku Apple TV. TrueHD a DTS-HD přes 8 kanálů potřebují přijímač připojený přímo a některé přijímače je přehrávají jako šum. Noční režim a zvýraznění dialogů ho vypnou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentel. Din receiver eller soundbar afkoder det originale lydspor, også med et tv imellem. Kræver at Kontinuerlig lydforbindelse er slået fra under Apple TV's lydformat. TrueHD og DTS-HD kræver 8 kanaler ved 192 kHz, som et tv imellem som regel ikke sender uændret videre. Nogle receivere afspiller TrueHD og DTS-HD over 8 kanaler som støj. Nattilstand og dialogforstærkning slår det fra."
+            "value" : "Eksperimentel. Din receiver eller soundbar afkoder det originale spor, også med et tv imellem. Slå Kontinuerlig lydforbindelse fra under Apple TV's lydformat. TrueHD og DTS-HD over 8 kanaler kræver en receiver tilsluttet direkte, og nogle receivere afspiller dem som støj. Nattilstand og dialogforstærkning slår det fra."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell. Dein Receiver oder deine Soundbar decodiert die Original-Tonspur, auch mit Fernseher dazwischen. Dafür muss die kontinuierliche Audioverbindung im Audioformat des Apple TV aus sein. TrueHD und DTS-HD brauchen 8 Kanäle bei 192 kHz, die ein Fernseher dazwischen meist nicht unverändert weitergibt. Manche Receiver spielen TrueHD und DTS-HD über 8 Kanäle als Rauschen. Nachtmodus und Dialog-Anhebung schalten es ab."
+            "value" : "Experimentell. Dein Receiver oder deine Soundbar decodiert die Original-Tonspur, auch mit Fernseher dazwischen. Schalte dafür die kontinuierliche Audioverbindung im Audioformat des Apple TV aus. TrueHD und DTS-HD über 8 Kanäle brauchen einen Receiver direkt am Apple TV, und manche Receiver spielen sie als Rauschen. Nachtmodus und Dialog-Anhebung schalten es ab."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πειραματικό. Ο δέκτης ή το soundbar σας αποκωδικοποιεί το αρχικό κομμάτι ήχου, ακόμη και με τηλεόραση ενδιάμεσα. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου στη μορφή ήχου του Apple TV. Τα TrueHD και DTS-HD χρειάζονται 8 κανάλια στα 192 kHz, που μια ενδιάμεση τηλεόραση συνήθως δεν μεταδίδει αναλλοίωτα. Ορισμένοι δέκτες αναπαράγουν το TrueHD και το DTS-HD μέσω 8 καναλιών ως θόρυβο. Η νυχτερινή λειτουργία και η ενίσχυση διαλόγων το απενεργοποιούν."
+            "value" : "Πειραματικό. Ο δέκτης ή το soundbar σας αποκωδικοποιεί το αρχικό κομμάτι, ακόμη και με τηλεόραση ενδιάμεσα. Απενεργοποιήστε τη Συνεχή σύνδεση ήχου στη μορφή ήχου του Apple TV. Τα TrueHD και DTS-HD μέσω 8 καναλιών χρειάζονται δέκτη συνδεδεμένο απευθείας, και ορισμένοι δέκτες τα αναπαράγουν ως θόρυβο. Η νυχτερινή λειτουργία και η ενίσχυση διαλόγων το απενεργοποιούν."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Your receiver or soundbar decodes the original audio track, also with a TV in between. Needs Continuous Audio Connection off in the Apple TV's audio format settings. TrueHD and DTS-HD need 8 channels at 192 kHz, which a TV in between usually does not pass on unchanged. Some receivers play TrueHD and DTS-HD over 8 channels as noise. Night Mode and Dialogue Boost turn it off."
+            "value" : "Experimental. Your receiver or soundbar decodes the original track, also with a TV in between. Turn off Continuous Audio Connection in the Apple TV's audio format settings. TrueHD and DTS-HD over 8 channels need a receiver connected directly, and some receivers play them as noise. Night Mode and Dialogue Boost turn it off."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Tu receptor o barra de sonido decodifica la pista de audio original, también con un televisor en medio. Requiere desactivar Conexión de audio continua en el formato de audio del Apple TV. TrueHD y DTS-HD necesitan 8 canales a 192 kHz, que un televisor en medio no suele pasar sin cambios. Algunos receptores reproducen TrueHD y DTS-HD por 8 canales como ruido. El modo nocturno y el realce de diálogos lo desactivan."
+            "value" : "Experimental. Tu receptor o barra de sonido decodifica la pista original, también con un televisor en medio. Desactiva Conexión de audio continua en el formato de audio del Apple TV. TrueHD y DTS-HD por 8 canales necesitan un receptor conectado directamente, y algunos receptores los reproducen como ruido. El modo nocturno y el realce de diálogos lo desactivan."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen. Vastaanottimesi tai soundbarisi purkaa alkuperäisen ääniraidan, myös television kautta. Vaatii, että jatkuva ääniyhteys on pois päältä Apple TV:n ääniformaattiasetuksissa. TrueHD ja DTS-HD tarvitsevat 8 kanavaa 192 kHz:llä, joita välissä oleva televisio ei yleensä välitä muuttamattomina. Jotkin vastaanottimet toistavat 8 kanavan TrueHD:n ja DTS-HD:n kohinana. Yötila ja dialogin korostus kytkevät sen pois."
+            "value" : "Kokeellinen. Vastaanottimesi tai soundbarisi purkaa alkuperäisen raidan, myös television kautta. Kytke jatkuva ääniyhteys pois Apple TV:n ääniformaattiasetuksista. 8 kanavan TrueHD ja DTS-HD vaativat suoraan kytketyn vastaanottimen, ja jotkin vastaanottimet toistavat ne kohinana. Yötila ja dialogin korostus kytkevät sen pois."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expérimental. Votre ampli ou barre de son décode la piste audio d'origine, même avec un téléviseur entre les deux. Nécessite de désactiver la Connexion audio continue dans le format audio de l'Apple TV. TrueHD et DTS-HD demandent 8 canaux à 192 kHz, qu'un téléviseur intermédiaire transmet rarement sans les modifier. Certains amplis restituent le TrueHD et le DTS-HD sur 8 canaux sous forme de bruit. Le mode nuit et le renforcement des dialogues le désactivent."
+            "value" : "Expérimental. Votre ampli ou barre de son décode la piste d'origine, même avec un téléviseur entre les deux. Désactivez la Connexion audio continue dans le format audio de l'Apple TV. TrueHD et DTS-HD sur 8 canaux demandent un ampli branché directement, et certains amplis les restituent sous forme de bruit. Le mode nuit et le renforcement des dialogues le désactivent."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentalno. Vaš prijemnik ili soundbar dekodira izvorni audiozapis, i s televizorom između. Potrebno je isključiti neprekidnu audio vezu u formatu zvuka na Apple TV-u. TrueHD i DTS-HD trebaju 8 kanala na 192 kHz, koje televizor između obično ne prosljeđuje nepromijenjene. Neki prijemnici reproduciraju TrueHD i DTS-HD preko 8 kanala kao šum. Noćni način i pojačanje dijaloga isključuju ga."
+            "value" : "Eksperimentalno. Vaš prijemnik ili soundbar dekodira izvorni zapis, i s televizorom između. Isključite neprekidnu audio vezu u formatu zvuka na Apple TV-u. TrueHD i DTS-HD preko 8 kanala trebaju izravno spojen prijemnik, a neki ih prijemnici reproduciraju kao šum. Noćni način i pojačanje dijaloga isključuju ga."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti. Az erősítő vagy hangprojektor dekódolja az eredeti hangsávot, köztes tévével is. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. A TrueHD és a DTS-HD 8 csatornát igényel 192 kHz-en, amit egy köztes tévé általában nem ad tovább változatlanul. Egyes erősítők a 8 csatornás TrueHD-t és DTS-HD-t zajként játsszák le. Az éjszakai mód és a párbeszéd kiemelése kikapcsolja."
+            "value" : "Kísérleti. Az erősítő vagy hangprojektor dekódolja az eredeti sávot, köztes tévével is. Kapcsold ki a Folyamatos hangkapcsolatot az Apple TV hangformátum-beállításaiban. A 8 csatornás TrueHD és DTS-HD közvetlenül csatlakoztatott erősítőt igényel, és egyes erősítők zajként játsszák le. Az éjszakai mód és a párbeszéd kiemelése kikapcsolja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale. Il tuo ricevitore o la tua soundbar decodifica la traccia audio originale, anche con un televisore in mezzo. Richiede Connessione audio continua disattivata nel formato audio di Apple TV. TrueHD e DTS-HD richiedono 8 canali a 192 kHz, che un televisore in mezzo di solito non trasmette invariati. Alcuni ricevitori riproducono TrueHD e DTS-HD su 8 canali come rumore. La modalità notte ed Esalta dialoghi lo disattivano."
+            "value" : "Sperimentale. Il tuo ricevitore o la tua soundbar decodifica la traccia originale, anche con un televisore in mezzo. Disattiva Connessione audio continua nel formato audio di Apple TV. TrueHD e DTS-HD su 8 canali richiedono un ricevitore collegato direttamente, e alcuni ricevitori li riproducono come rumore. La modalità notte ed Esalta dialoghi lo disattivano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実験的機能。元の音声トラックをAVアンプまたはサウンドバー側でデコードします。間にテレビを挟んでも使えます。Apple TVのオーディオフォーマット設定で「連続オーディオ接続」をオフにする必要があります。TrueHDとDTS-HDには192 kHzの8チャンネルが必要で、間に挟んだテレビはたいていこれをそのまま通しません。一部のAVアンプでは、8チャンネルのTrueHDとDTS-HDがノイズになります。ナイトモードとダイアログ強調を使うとオフになります。"
+            "value" : "実験的機能。元の音声トラックをAVアンプまたはサウンドバーでデコードします。間にテレビを挟んでも使えます。Apple TVのオーディオフォーマット設定で「連続オーディオ接続」をオフにしてください。8チャンネルのTrueHDとDTS-HDには直接接続したAVアンプが必要で、一部のAVアンプではノイズになります。ナイトモードとダイアログ強調を使うとオフになります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실험적 기능. 원본 오디오 트랙을 리시버나 사운드바가 디코딩하며, 중간에 TV가 있어도 됩니다. Apple TV 오디오 포맷 설정에서 연속 오디오 연결을 꺼야 합니다. TrueHD와 DTS-HD는 192kHz 8채널이 필요한데, 중간의 TV는 대개 이를 그대로 전달하지 않습니다. 일부 리시버에서는 8채널 TrueHD와 DTS-HD가 잡음으로 재생됩니다. 야간 모드와 대화 강조를 켜면 꺼집니다."
+            "value" : "실험적 기능. 원본 트랙을 리시버나 사운드바가 디코딩하며, 중간에 TV가 있어도 됩니다. Apple TV 오디오 포맷 설정에서 연속 오디오 연결을 끄세요. 8채널 TrueHD와 DTS-HD는 직접 연결된 리시버가 필요하며, 일부 리시버에서는 잡음으로 재생됩니다. 야간 모드와 대화 강조를 켜면 꺼집니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentell. Receiveren eller lydplanken din dekoder det originale lydsporet, også med en TV imellom. Krever at Kontinuerlig lydtilkobling er slått av i lydformatet på Apple TV. TrueHD og DTS-HD trenger 8 kanaler ved 192 kHz, som en TV imellom som regel ikke sender uendret videre. Noen receivere spiller TrueHD og DTS-HD over 8 kanaler som støy. Nattmodus og dialogforsterkning slår det av."
+            "value" : "Eksperimentell. Receiveren eller lydplanken din dekoder det originale sporet, også med en TV imellom. Slå av Kontinuerlig lydtilkobling i lydformatet på Apple TV. TrueHD og DTS-HD over 8 kanaler trenger en receiver koblet direkte, og noen receivere spiller dem som støy. Nattmodus og dialogforsterkning slår det av."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimenteel. Je receiver of soundbar decodeert het originele audiospoor, ook met een tv ertussen. Vereist dat Continue audioverbinding uit staat in het audioformaat van de Apple TV. TrueHD en DTS-HD hebben 8 kanalen op 192 kHz nodig, die een tv ertussen meestal niet ongewijzigd doorgeeft. Sommige receivers spelen TrueHD en DTS-HD via 8 kanalen af als ruis. Nachtmodus en dialoogversterking zetten het uit."
+            "value" : "Experimenteel. Je receiver of soundbar decodeert het originele spoor, ook met een tv ertussen. Zet Continue audioverbinding uit in het audioformaat van de Apple TV. TrueHD en DTS-HD via 8 kanalen hebben een direct aangesloten receiver nodig, en sommige receivers spelen ze af als ruis. Nachtmodus en dialoogversterking zetten het uit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperymentalne. Oryginalną ścieżkę dźwiękową dekoduje amplituner lub soundbar, także z telewizorem pośrodku. Wymaga wyłączenia ciągłego połączenia audio w formacie dźwięku Apple TV. TrueHD i DTS-HD potrzebują 8 kanałów przy 192 kHz, których telewizor pośrodku zwykle nie przekazuje bez zmian. Niektóre amplitunery odtwarzają TrueHD i DTS-HD przez 8 kanałów jako szum. Tryb nocny i wzmocnienie dialogów go wyłączają."
+            "value" : "Eksperymentalne. Oryginalną ścieżkę dekoduje amplituner lub soundbar, także z telewizorem pośrodku. Wyłącz ciągłe połączenie audio w formacie dźwięku Apple TV. TrueHD i DTS-HD przez 8 kanałów wymagają amplitunera podłączonego bezpośrednio, a niektóre amplitunery odtwarzają je jako szum. Tryb nocny i wzmocnienie dialogów go wyłączają."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. O receiver ou a soundbar decodifica a faixa de áudio original, também com uma TV no meio. Exige Conexão de Áudio Contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD precisam de 8 canais a 192 kHz, que uma TV no meio geralmente não repassa sem alterações. Alguns receivers reproduzem TrueHD e DTS-HD por 8 canais como ruído. O modo noturno e o realce de diálogos o desativam."
+            "value" : "Experimental. O receiver ou a soundbar decodifica a faixa original, também com uma TV no meio. Desative a Conexão de Áudio Contínua no formato de áudio da Apple TV. TrueHD e DTS-HD por 8 canais precisam de um receiver ligado diretamente, e alguns receivers os reproduzem como ruído. O modo noturno e o realce de diálogos o desativam."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. O recetor ou a barra de som descodifica a faixa de áudio original, também com um televisor pelo meio. Requer a Ligação de áudio contínua desativada no formato de áudio da Apple TV. TrueHD e DTS-HD precisam de 8 canais a 192 kHz, que um televisor pelo meio normalmente não passa sem alterações. Alguns recetores reproduzem TrueHD e DTS-HD por 8 canais como ruído. O modo noturno e o realce de diálogos desativam-no."
+            "value" : "Experimental. O recetor ou a barra de som descodifica a faixa original, também com um televisor pelo meio. Desative a Ligação de áudio contínua no formato de áudio da Apple TV. TrueHD e DTS-HD por 8 canais precisam de um recetor ligado diretamente, e alguns recetores reproduzem-nos como ruído. O modo noturno e o realce de diálogos desativam-no."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental. Receiverul sau soundbarul tău decodează pista audio originală, și cu un televizor între ele. Necesită Conexiunea audio continuă dezactivată în formatul audio al Apple TV. TrueHD și DTS-HD au nevoie de 8 canale la 192 kHz, pe care un televizor intermediar de obicei nu le transmite neschimbate. Unele receivere redau TrueHD și DTS-HD pe 8 canale ca zgomot. Modul nocturn și accentuarea dialogului îl dezactivează."
+            "value" : "Experimental. Receiverul sau soundbarul tău decodează pista originală, și cu un televizor între ele. Dezactivează Conexiunea audio continuă în formatul audio al Apple TV. TrueHD și DTS-HD pe 8 canale au nevoie de un receiver conectat direct, iar unele receivere le redau ca zgomot. Modul nocturn și accentuarea dialogului îl dezactivează."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспериментально. Исходную звуковую дорожку декодирует ресивер или саундбар, в том числе через телевизор. Нужно выключить «Непрерывное аудиосоединение» в формате аудио Apple TV. TrueHD и DTS-HD требуют 8 каналов при 192 кГц, которые телевизор посередине обычно не передаёт без изменений. Некоторые ресиверы воспроизводят TrueHD и DTS-HD по 8 каналам как шум. Ночной режим и усиление диалогов отключают его."
+            "value" : "Экспериментально. Исходную дорожку декодирует ресивер или саундбар, в том числе через телевизор. Выключите «Непрерывное аудиосоединение» в формате аудио Apple TV. TrueHD и DTS-HD по 8 каналам требуют ресивера, подключённого напрямую, а некоторые ресиверы воспроизводят их как шум. Ночной режим и усиление диалогов отключают его."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne. Pôvodnú zvukovú stopu dekóduje váš prijímač alebo soundbar, aj s televízorom medzi nimi. Vyžaduje vypnuté nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD potrebujú 8 kanálov pri 192 kHz, ktoré televízor medzi nimi väčšinou neodovzdá bez zmeny. Niektoré prijímače prehrávajú TrueHD a DTS-HD cez 8 kanálov ako šum. Nočný režim a zvýraznenie dialógov ho vypnú."
+            "value" : "Experimentálne. Pôvodnú stopu dekóduje váš prijímač alebo soundbar, aj s televízorom medzi nimi. Vypnite nepretržité zvukové pripojenie vo formáte zvuku Apple TV. TrueHD a DTS-HD cez 8 kanálov potrebujú priamo pripojený prijímač a niektoré prijímače ich prehrávajú ako šum. Nočný režim a zvýraznenie dialógov ho vypnú."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell. Din receiver eller soundbar avkodar det ursprungliga ljudspåret, även med en tv emellan. Kräver att Kontinuerlig ljudanslutning är av i Apple TV:ns ljudformat. TrueHD och DTS-HD behöver 8 kanaler vid 192 kHz, som en tv emellan oftast inte skickar vidare oförändrat. Vissa receivrar spelar TrueHD och DTS-HD över 8 kanaler som brus. Nattläge och dialogförstärkning stänger av det."
+            "value" : "Experimentell. Din receiver eller soundbar avkodar det ursprungliga spåret, även med en tv emellan. Stäng av Kontinuerlig ljudanslutning i Apple TV:ns ljudformat. TrueHD och DTS-HD över 8 kanaler kräver en direktansluten receiver, och vissa receivrar spelar dem som brus. Nattläge och dialogförstärkning stänger av det."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deneysel. Özgün ses parçasını alıcınız veya ses çubuğunuz çözer, arada bir TV olsa da. Apple TV ses biçimi ayarlarında Sürekli Ses Bağlantısı kapalı olmalıdır. TrueHD ve DTS-HD, 192 kHz'de 8 kanal gerektirir ve aradaki bir TV bunları genellikle değiştirmeden iletmez. Bazı alıcılar 8 kanal üzerinden TrueHD ve DTS-HD'yi parazit olarak çalar. Gece modu ve diyalog güçlendirme bunu kapatır."
+            "value" : "Deneysel. Özgün parçayı alıcınız veya ses çubuğunuz çözer, arada bir TV olsa da. Apple TV ses biçimi ayarlarında Sürekli Ses Bağlantısı'nı kapatın. 8 kanal üzerinden TrueHD ve DTS-HD doğrudan bağlı bir alıcı gerektirir ve bazı alıcılar bunları parazit olarak çalar. Gece modu ve diyalog güçlendirme bunu kapatır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експериментально. Оригінальну звукову доріжку декодує ресивер або саундбар, зокрема через телевізор. Потрібно вимкнути «Безперервне аудіопідключення» у форматі аудіо Apple TV. TrueHD і DTS-HD потребують 8 каналів при 192 кГц, які телевізор посередині зазвичай не передає без змін. Деякі ресивери відтворюють TrueHD і DTS-HD через 8 каналів як шум. Нічний режим і посилення діалогів вимикають його."
+            "value" : "Експериментально. Оригінальну доріжку декодує ресивер або саундбар, зокрема через телевізор. Вимкніть «Безперервне аудіопідключення» у форматі аудіо Apple TV. TrueHD і DTS-HD через 8 каналів потребують ресивера, підключеного напряму, а деякі ресивери відтворюють їх як шум. Нічний режим і посилення діалогів вимикають його."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实验性功能。由功放或回音壁解码原始音轨，中间接电视也可以。需要在 Apple TV 的音频格式设置中关闭“连续音频连接”。TrueHD 和 DTS-HD 需要 192 kHz 下的 8 声道，中间的电视通常无法原样传递。部分功放会将 8 声道 TrueHD 和 DTS-HD 播放为噪音。夜间模式和对白增强会关闭此功能。"
+            "value" : "实验性功能。由功放或回音壁解码原始音轨，中间接电视也可以。请在 Apple TV 的音频格式设置中关闭“连续音频连接”。8 声道的 TrueHD 和 DTS-HD 需要直接连接的功放，部分功放会将其播放为噪音。夜间模式和对白增强会关闭此功能。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "實驗性功能。由擴大機或聲霸解碼原始音軌，中間接電視也可以。需要在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。TrueHD 和 DTS-HD 需要 192 kHz 下的 8 聲道，中間的電視通常無法原樣傳遞。部分擴大機會將 8 聲道 TrueHD 和 DTS-HD 播放為雜訊。夜間模式和對白增強會關閉此功能。"
+            "value" : "實驗性功能。由擴大機或聲霸解碼原始音軌，中間接電視也可以。請在 Apple TV 的音訊格式設定中關閉「連續音訊連線」。8 聲道的 TrueHD 和 DTS-HD 需要直接連接的擴大機，部分擴大機會將其播放為雜訊。夜間模式和對白增強會關閉此功能。"
           }
         }
       }
