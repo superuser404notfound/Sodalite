@@ -143,6 +143,10 @@ struct FilteredGridView: View {
     /// same load as a return to the page.
     let reloadsOn: Notification.Name?
     @State private var externalReloads = 0
+    /// A refresh came due while the grid was out of sight (another tab, the player up). It runs
+    /// once when the grid shows again instead of fetching pages nobody is looking at.
+    @State private var refreshIsDue = false
+    @Environment(\.shellPageIsShown) private var pageIsShown
     @State private var mergedGrid = MergedGridState()
     /// A combined provider grid whose secondary dropped out this round: shown, never cached.
     @State private var combinedIncomplete = false
@@ -527,6 +531,23 @@ struct FilteredGridView: View {
         .onReceive(NotificationCenter.default.publisher(for: reloadsOn ?? Self.neverPosted)) { _ in
             externalReloads &+= 1
         }
+        // On tvOS the detail page is a cover, so closing it never re-runs the keyed task the way a
+        // pop does, and the grid kept whatever it loaded first: metadata edited on another device
+        // showed correctly on the detail page and stale on the grid behind it. Coming back from
+        // a detail page, or to the app the next morning, revalidates in place (focus stays).
+        .onChange(of: selectedItem == nil) { _, closed in
+            if closed { refreshIsDue = false; externalReloads &+= 1 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AppActivity.didBecomeActive)) { _ in
+            requestRefresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .itemMetadataDidChange)) { _ in
+            requestRefresh()
+        }
+        .onChange(of: pageIsShown) { _, _ in runDueRefresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .playerModalPresenceDidChange)) { _ in
+            runDueRefresh()
+        }
         .task(id: LoadTrigger(key: reloadKey, external: externalReloads)) {
             await loadItems()
             // No forced first-item focus: the Picker (always rendered) plus each state's own focusable anchor means back never closes the app. Nudging to item 0 was harmful: a Picker switch clears items, dropping focusedItemID to nil, and this keyed task would yank focus off the Picker mid-browse.
@@ -797,6 +818,22 @@ struct FilteredGridView: View {
     }
 
     private static let neverPosted = Notification.Name("FilteredGridView.neverPosted")
+
+    /// Out of sight means a hidden tab page, the player over it or a detail cover on top; the cover's
+    /// own close reloads anyway.
+    private var isOutOfSight: Bool {
+        !pageIsShown || PlayerModalPresence.isPlayerCoverUp || selectedItem != nil
+    }
+
+    private func requestRefresh() {
+        if isOutOfSight { refreshIsDue = true } else { externalReloads &+= 1 }
+    }
+
+    private func runDueRefresh() {
+        guard refreshIsDue, !isOutOfSight else { return }
+        refreshIsDue = false
+        externalReloads &+= 1
+    }
 
     /// The single-server grid's key into `facets.byServer`.
     private var serverKey: String { session.server?.id ?? "" }
