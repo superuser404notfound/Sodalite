@@ -43,6 +43,13 @@ struct SkipSegmentsMappingTests {
         #expect(mapped.intro == Duration.seconds(0)..<Duration.seconds(10))
     }
 
+    /// The credits that end the file are the ones the next-episode flow wants.
+    @Test func lastOutroWins() throws {
+        let mapped = SkipSegments(segments: try wire(
+            seg("Outro", 20_000_000_000, 21_000_000_000, id: "b") + "," + seg("Outro", 12_000_000_000, 13_000_000_000, id: "a")))
+        #expect(mapped.credits == Duration.seconds(2000)..<Duration.seconds(2100))
+    }
+
     @Test func aSegmentEndingBeforeItStartsKeepsItsStart() throws {
         let mapped = SkipSegments(segments: try wire(
             seg("Intro", 300, 100, id: "a") + "," + seg("Outro", 8_000_000_000, 100, id: "b")))

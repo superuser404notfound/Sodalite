@@ -47,6 +47,27 @@ enum NextEpisodePolicy {
         }
     }
 
+    /// The credits marker the end-of-episode flow may use, or nil when it sits too far from the end to be
+    /// the credits of THIS item.
+    ///
+    /// A two-parter shipped as one file has the first part's credits in the middle, and Intro Skipper
+    /// marks them as the outro. Taken at face value that opened the Next Episode card halfway through,
+    /// armed the countdown, let outro auto-skip jump to the next episode, and filed a viewer who left
+    /// there as done. A marker is only the credits when at most `creditsTailAllowance` follows it, which
+    /// still leaves room for a post-credits scene. Without a runtime there is nothing to measure against.
+    nonisolated static func endCredits(_ marker: Range<Duration>?, runtime: Duration?) -> Range<Duration>? {
+        guard let marker else { return nil }
+        guard let runtime, runtime > .zero else { return marker }
+        let tail = runtime - marker.upperBound
+        return tail <= creditsTailAllowance(runtime: runtime) ? marker : nil
+    }
+
+    /// Five minutes, or a tenth of the runtime on anything longer than 50 minutes: a film's post-credits
+    /// scene runs longer than an episode's, and an episode's mid-file credits sit far further out.
+    nonisolated static func creditsTailAllowance(runtime: Duration) -> Duration {
+        max(.seconds(300), runtime / 10)
+    }
+
     /// True while the playhead sits in the window that shows the overlay and arms the countdown.
     ///
     /// Single definition on purpose: the clock sink's overlay trigger and the two cancel-latch resets

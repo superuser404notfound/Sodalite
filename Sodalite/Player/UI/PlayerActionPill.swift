@@ -241,6 +241,10 @@ struct NextEpisodePill: View {
     /// episode name off is the far edge of the screen.
     let metadataMaxWidth: CGFloat
     var metrics: PlayerPillMetrics = .current
+    /// Touch only. With these set the pill is its own button and a close button sits to its left;
+    /// tvOS leaves both nil and commits through the Select press machine and the Back button.
+    var onPlay: (() -> Void)? = nil
+    var onDismiss: (() -> Void)? = nil
 
     @State private var pillWidth: CGFloat = 0
     @State private var lineWidth: CGFloat = 0
@@ -261,6 +265,45 @@ struct NextEpisodePill: View {
     }
 
     var body: some View {
+        HStack(spacing: metrics.iconSpacing) {
+            if let onDismiss {
+                Button(action: onDismiss) { closeGlyph }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "common.cancel", defaultValue: "Cancel"))
+            }
+            playable
+                // Carried as an overlay rather than as a stack sibling so it cannot push the pill off
+                // its anchor: a stack sizes to the wider of the two, and the pill would drift away
+                // from the trailing margin by half the title's overhang, differently every episode.
+                // The two pills share that margin, which is the point of the issue. Outside the
+                // button, which clips what draws past its label.
+                .overlay(alignment: .top) {
+                    if let metadata {
+                        metadataLine(metadata)
+                    }
+                }
+                .onPreferenceChange(PillWidthKey.self) { pillWidth = $0 }
+                .onPreferenceChange(MetadataWidthKey.self) { lineWidth = $0 }
+        }
+        // Explicit height so the absolute `.position` in PlayerOverlayView keeps measuring the whole
+        // prompt: the overlay draws outside the pill and contributes nothing to its intrinsic size.
+        .frame(width: width, height: metrics.stackHeight, alignment: .bottomTrailing)
+    }
+
+    /// As tall as the pill beside it, so the two read as one row.
+    private var closeGlyph: some View {
+        Image(systemName: "xmark")
+            .font(metrics.labelFont)
+            .foregroundStyle(.white)
+            .frame(width: metrics.labelLineHeight, height: metrics.labelLineHeight)
+            .padding(metrics.verticalPadding)
+            .background(Circle().fill(.ultraThinMaterial).environment(\.colorScheme, .dark))
+            .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
+            .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
+            .contentShape(Circle())
+    }
+
+    private var pill: some View {
         PlayerPillLabel(title: title, metrics: metrics) {
             CountdownRingIcon(progress: countdownProgress, diameter: metrics.ringDiameter)
         }
@@ -270,20 +313,16 @@ struct NextEpisodePill: View {
                 Color.clear.preference(key: PillWidthKey.self, value: geo.size.width)
             }
         )
-        // Carried as an overlay rather than as a stack sibling so it cannot push the pill off its
-        // anchor: a stack sizes to the wider of the two, and the pill would drift away from the
-        // trailing margin by half the title's overhang, differently every episode. The two pills
-        // share that margin, which is the point of the issue.
-        .overlay(alignment: .top) {
-            if let metadata {
-                metadataLine(metadata)
-            }
+    }
+
+    @ViewBuilder
+    private var playable: some View {
+        if let onPlay {
+            Button(action: onPlay) { pill }
+                .buttonStyle(.plain)
+        } else {
+            pill
         }
-        .onPreferenceChange(PillWidthKey.self) { pillWidth = $0 }
-        .onPreferenceChange(MetadataWidthKey.self) { lineWidth = $0 }
-        // Explicit height so the absolute `.position` in PlayerOverlayView keeps measuring the whole
-        // prompt: the overlay draws outside the pill and contributes nothing to its intrinsic size.
-        .frame(width: width, height: metrics.stackHeight, alignment: .bottomTrailing)
     }
 
     private func metadataLine(_ metadata: String) -> some View {

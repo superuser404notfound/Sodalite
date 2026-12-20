@@ -8,7 +8,8 @@ extension Duration {
 }
 
 extension SkipSegments {
-    /// `/MediaSegments` answers. The first segment of a kind wins, commercials all stay, and Preview
+    /// `/MediaSegments` answers. The first intro and recap win, the LAST outro does (the credits that end
+    /// the file, as on Silo; a one-file two-parter can carry another in the middle), commercials all stay, and Preview
     /// and unknown types are dropped. A segment that ends before it starts keeps its start and gets
     /// an empty range (a `Range` cannot hold it otherwise), so what runs off the start, like the
     /// outro's Up Next window, behaves as it did.
@@ -19,7 +20,7 @@ extension SkipSegments {
         }
         self.init(
             intro: range(segments.first { $0.type == .intro }),
-            credits: range(segments.first { $0.type == .outro }),
+            credits: range(segments.filter { $0.type == .outro }.max { $0.startTicks < $1.startTicks }),
             recap: range(segments.first { $0.type == .recap }),
             commercials: segments.filter { $0.type == .commercial }
                 .sorted { $0.startTicks < $1.startTicks }

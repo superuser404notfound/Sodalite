@@ -483,8 +483,7 @@ struct PlayerOverlayView: View {
             ))
     }
 
-    @ViewBuilder
-    private func nextEpisodePillButton(for episode: MediaItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> some View {
+    private func nextEpisodePillButton(for episode: MediaItem, width: CGFloat, screen: CGSize, marginX: CGFloat, metrics: PlayerPillMetrics) -> NextEpisodePill {
         let pill = NextEpisodePill(
             title: nextEpisodeLabel(for: episode),
             metadata: nextEpisodeMetadata(for: episode),
@@ -497,11 +496,14 @@ struct PlayerOverlayView: View {
             metrics: metrics
         )
         #if os(iOS)
-        // Tappable on touch; tvOS commits via the Select press machine.
-        Button { Task { await viewModel.playNextEpisode() } } label: { pill }
-            .buttonStyle(.plain)
+        // Touch has no Back button, so the close button is the only way to stop the countdown here.
+        // tvOS commits via the Select press machine and cancels with Back.
+        var touchPill = pill
+        touchPill.onPlay = { Task { await viewModel.playNextEpisode() } }
+        touchPill.onDismiss = { viewModel.cancelNextEpisode() }
+        return touchPill
         #else
-        pill
+        return pill
         #endif
     }
 
