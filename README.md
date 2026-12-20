@@ -274,7 +274,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Theme song volume**: the same setting picks Quiet, Medium or Loud. Each step is half as loud as the next one up, and Loud is the level theme songs always had.
 - **Skip Intro and Skip Recap**: one tap, using the markers your server detected. Recap auto-skip has its own setting.
 - **Next episode**: plays automatically with a countdown of 5 to 30 seconds, or none. The countdown can sit on the credits or wait until the episode really ends. Without a countdown, credits and post-credit scenes play out first.
-- **Stopping the countdown**: Back on the Apple TV remote (with the controls hidden), the ✕ next to the button on iPhone and iPad. The episode then plays to its end and moves on from there.
+- **Stopping the countdown**: Back on the Apple TV remote (with the controls hidden), the ✕ next to the button on iPhone and iPad, Escape on the Mac. The episode then plays to its end and moves on from there.
 - **Credits in the middle of a file**: a two-part episode stored as one file has credits halfway through. Sodalite only treats credits as the end when they sit within the last five minutes (a tenth of the runtime for anything longer than 50 minutes), so the card waits for the real end.
 - **Daily shows**: shows that Jellyfin sorts by air date and not by episode number (talk shows, news) go on to the next air date the same way. Offline, the next air date you downloaded plays.
 - **Picture in Picture**: from a player button on Apple TV, automatically when you swipe home on iPhone and iPad. Also works there for titles the software decoder plays.

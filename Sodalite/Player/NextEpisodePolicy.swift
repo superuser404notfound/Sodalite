@@ -55,7 +55,7 @@ enum NextEpisodePolicy {
     /// armed the countdown, let outro auto-skip jump to the next episode, and filed a viewer who left
     /// there as done. A marker is only the credits when at most `creditsTailAllowance` follows it, which
     /// still leaves room for a post-credits scene. Without a runtime there is nothing to measure against.
-    static func endCredits(_ marker: Range<Duration>?, runtime: Duration?) -> Range<Duration>? {
+    nonisolated static func endCredits(_ marker: Range<Duration>?, runtime: Duration?) -> Range<Duration>? {
         guard let marker else { return nil }
         guard let runtime, runtime > .zero else { return marker }
         let tail = runtime - marker.upperBound
@@ -64,7 +64,7 @@ enum NextEpisodePolicy {
 
     /// Five minutes, or a tenth of the runtime on anything longer than 50 minutes: a film's post-credits
     /// scene runs longer than an episode's, and an episode's mid-file credits sit far further out.
-    static func creditsTailAllowance(runtime: Duration) -> Duration {
+    nonisolated static func creditsTailAllowance(runtime: Duration) -> Duration {
         max(.seconds(300), runtime / 10)
     }
 

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Sodalite
 
@@ -29,6 +30,28 @@ struct NextEpisodePolicyTests {
         let mid = Duration.seconds(1260)..<Duration.seconds(1320)
         #expect(NextEpisodePolicy.endCredits(mid, runtime: nil) == mid)
         #expect(NextEpisodePolicy.endCredits(nil, runtime: .seconds(2640)) == nil)
+    }
+
+    private func plexMarkers(_ json: String) throws -> [PlexChapterDTO] {
+        try JSONDecoder().decode([PlexChapterDTO].self, from: Data(json.utf8))
+    }
+
+    /// Plex: credits, a post-credits scene and final credits keep the first of that end run.
+    @Test func plexKeepsTheFirstCreditsOfTheEndRun() throws {
+        let segments = PlexMediaMapping.segments(try plexMarkers(#"""
+        [{"type":"credits","startTimeOffset":2500000,"endTimeOffset":2560000},
+         {"type":"credits","startTimeOffset":2600000,"endTimeOffset":2640000}]
+        """#))
+        #expect(segments.credits == .seconds(2500) ..< .seconds(2560))
+    }
+
+    /// Plex: credits halfway through a one-file two-parter are not part of the end run.
+    @Test func plexSkipsCreditsInTheMiddle() throws {
+        let segments = PlexMediaMapping.segments(try plexMarkers(#"""
+        [{"type":"credits","startTimeOffset":1260000,"endTimeOffset":1320000},
+         {"type":"credits","startTimeOffset":2580000,"endTimeOffset":2640000}]
+        """#))
+        #expect(segments.credits == .seconds(2580) ..< .seconds(2640))
     }
 
     // MARK: - Trigger window

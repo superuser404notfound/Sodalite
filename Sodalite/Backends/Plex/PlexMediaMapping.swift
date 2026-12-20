@@ -142,20 +142,28 @@ nonisolated enum PlexMediaMapping {
         return max(height - height % 2, 2)
     }
 
-    /// Plex's `Marker[]`: intro, credits and commercial breaks, offsets in milliseconds. The first
-    /// credits marker is the one the next-episode countdown wants.
+    /// Plex's `Marker[]`: intro, credits and commercial breaks, offsets in milliseconds. Plex can mark
+    /// credits, a post-credits scene and final credits; the first credits marker of that END run is the
+    /// one the next-episode countdown wants. A credits marker far ahead of the last one (a two-parter in
+    /// one file, credits halfway) is not part of it, measured with the same allowance
+    /// `NextEpisodePolicy.endCredits` uses, the last credits' end standing in for the runtime.
     static func segments(_ markers: [PlexChapterDTO]) -> SkipSegments {
         var segments = SkipSegments()
+        var credits: [Range<Duration>] = []
         let sorted = markers.sorted { ($0.startTimeOffset ?? 0) < ($1.startTimeOffset ?? 0) }
         for marker in sorted {
             guard let start = marker.startTimeOffset, let end = marker.endTimeOffset, start < end else { continue }
             let range = Duration.milliseconds(start) ..< Duration.milliseconds(end)
             switch marker.type?.lowercased() {
             case "intro": if segments.intro == nil { segments.intro = range }
-            case "credits": if segments.credits == nil { segments.credits = range }
+            case "credits": credits.append(range)
             case "commercial": segments.commercials.append(range)
             default: break
             }
+        }
+        if let end = credits.map(\.upperBound).max() {
+            let allowance = NextEpisodePolicy.creditsTailAllowance(runtime: end)
+            segments.credits = credits.first { end - $0.upperBound <= allowance }
         }
         return segments
     }
