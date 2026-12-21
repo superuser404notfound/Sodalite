@@ -29847,7 +29847,7 @@
       }
     },
     "catalog.status.notFound" : {
-      "comment" : "Request badge for an approved, released movie Radarr searched for without finding a release",
+      "comment" : "Request badge for an approved, released movie or aired season Radarr or Sonarr searched for without finding a release",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
@@ -30819,7 +30819,7 @@
       }
     },
     "catalog.status.upcoming %@" : {
-      "comment" : "Request badge for an approved movie not released on digital or disc yet; the argument is the date, e.g. Mar 12, 2027",
+      "comment" : "Request badge for an approved movie not released on digital or disc yet, or a season whose first episode has not aired; the argument is the date, e.g. Mar 12, 2027",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {

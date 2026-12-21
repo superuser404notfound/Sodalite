@@ -53,6 +53,9 @@ struct SeerrTVDetail: Codable, Sendable {
     /// TMDB's next scheduled episode, nil once a show has nothing announced. Feeds the Upcoming row
     /// for series whose Jellyfin library lists no future episode (Sodalite#198).
     let nextEpisodeToAir: SeerrEpisode?
+    /// TMDB's latest aired episode. With `nextEpisodeToAir`, tells whether a season is over when its own
+    /// episode listing was not fetched (`finale(ofSeason:episodes:now:)`).
+    let lastEpisodeToAir: SeerrEpisode?
 
     var displayYear: String? {
         guard let firstAirDate, firstAirDate.count >= 4 else { return nil }
@@ -187,7 +190,7 @@ nonisolated struct SeerrReleases: Codable, Sendable, Equatable {
         let dated = (results ?? []).flatMap { $0.releaseDates ?? [] }
         func earliest(_ types: Set<Int>) -> Date? {
             dated.filter { $0.type.map(types.contains) ?? false }
-                .compactMap { SeerrMovieWait.parseDate($0.releaseDate) }
+                .compactMap { SeerrWait.parseDate($0.releaseDate) }
                 .min()
         }
         earliestHome = earliest([4, 5])

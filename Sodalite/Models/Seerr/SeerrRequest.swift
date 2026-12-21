@@ -24,6 +24,11 @@ struct SeerrRequest: Codable, Sendable, Identifiable, Equatable {
         status == .pendingApproval || status == .approved
     }
 
+    /// Asked for season `n`. A movie request covers no season.
+    func covers(season n: Int) -> Bool {
+        seasons?.contains { $0.seasonNumber == n } == true
+    }
+
     /// The media status on this request's axis: the 4K copy for a 4K request, as `activeDownloads` does.
     var mediaStatus: SeerrMediaStatus? {
         is4k == true ? media?.status4k : media?.status

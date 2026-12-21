@@ -270,14 +270,14 @@ struct CatalogInPlaceUpdateTests {
         // Never seen downloading: an old approval on a released movie reads as nothing found.
         let empty = try approved(downloads: "[]")
         vm.myRequests = [empty]
-        #expect(vm.movieWait(for: empty) == .notFound)
+        #expect(vm.wait(for: empty) == .notFound)
 
         // Seen downloading, then the queue empties: Seerr has not caught up with the import yet.
         vm.myRequests = [try approved(downloads: "[{\"size\": 1000, \"sizeLeft\": 400}]")]
         vm.myRequests = [empty]
-        #expect(vm.movieWait(for: empty) == nil)
-        let later = Date.now.addingTimeInterval(SeerrMovieWait.afterQueueGrace + 60)
-        #expect(vm.movieWait(for: empty, now: later) == .notFound)
+        #expect(vm.wait(for: empty) == nil)
+        let later = Date.now.addingTimeInterval(SeerrWait.afterQueueGrace + 60)
+        #expect(vm.wait(for: empty, now: later) == .notFound)
     }
 
     private func media(_ id: Int, type: String = "movie", info: String?) -> SeerrMedia {

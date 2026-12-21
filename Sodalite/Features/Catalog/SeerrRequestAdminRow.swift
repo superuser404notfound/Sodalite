@@ -6,7 +6,7 @@ struct SeerrRequestAdminRow: View {
     let title: String?
     let year: String?
     let posterURL: URL?
-    var movieWait: ((Date) -> SeerrMovieWait?)? = nil
+    var wait: ((Date) -> SeerrWait?)? = nil
     let onApprove: () -> Void
     let onEdit: () -> Void
     let onDecline: () -> Void
@@ -60,7 +60,7 @@ struct SeerrRequestAdminRow: View {
                     .foregroundStyle(.tertiary)
                 }
 
-                SeerrEffectiveRequestBadge(request: request, movieWait: movieWait)
+                SeerrEffectiveRequestBadge(request: request, wait: wait)
 
                 actionRow
                     .padding(.top, 4)

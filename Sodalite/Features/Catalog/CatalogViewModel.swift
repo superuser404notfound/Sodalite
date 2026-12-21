@@ -119,27 +119,25 @@ final class CatalogViewModel {
         }
     }
 
-    /// Last time each request was read with queue entries, by request id. Written with the lists themselves,
-    /// so it never needs its own observation.
-    @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
+    /// Requests read with queue entries, by request id. Written with the lists themselves, so it never
+    /// needs its own observation.
+    @ObservationIgnored private var queueSightings = SeerrQueueSightings<Int>()
 
     private func noteQueueEntries(in requests: [SeerrRequest]) {
-        let now = Date.now
-        for request in requests where request.downloadProgress != nil {
-            queueLastSeen[request.id] = now
-        }
+        queueSightings.note(requests.filter { $0.downloadProgress != nil }.map(\.id))
     }
 
-    /// Upcoming or nothing found, for an approved movie with an empty queue; needs the movie's release
-    /// dates, so nil until its detail fetch lands. A request seen downloading in the last
-    /// `SeerrMovieWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
+    /// Upcoming or nothing found, for an approved request with an empty queue; needs the title's dates,
+    /// so nil until its detail fetch lands. A request seen downloading in the last
+    /// `SeerrWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
     /// Seerr's library scan.
-    func movieWait(for request: SeerrRequest, now: Date = .now) -> SeerrMovieWait? {
-        guard let tmdbID = request.media?.tmdbId else { return nil }
-        if let seen = queueLastSeen[request.id], now.timeIntervalSince(seen) < SeerrMovieWait.afterQueueGrace {
-            return nil
+    func wait(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
+        guard let tmdbID = request.media?.tmdbId, !queueSightings.seenRecently(request.id, now: now) else { return nil }
+        switch request.type {
+        case .movie: return request.movieWait(homeRelease: self.requestMovieDetails[tmdbID]?.homeReleaseDate, now: now)
+        case .tv: return request.seriesWait(show: self.requestTVDetails[tmdbID], now: now)
+        case .person, .unknown: return nil
         }
-        return request.movieWait(homeRelease: self.requestMovieDetails[tmdbID]?.homeReleaseDate, now: now)
     }
 
     func posterURL(for request: SeerrRequest) -> URL? {

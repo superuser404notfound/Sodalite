@@ -32,6 +32,12 @@ struct SeerrDownloadingItem: Codable, Sendable, Equatable {
         return sizeLeft <= 0
     }
 
+    /// Part of one of `seasons`. An entry without episode info (a season pack) cannot be attributed, so
+    /// it may belong to any of them.
+    func mayBelong(to seasons: Set<Int>) -> Bool {
+        episode?.seasonNumber.map(seasons.contains) ?? true
+    }
+
     var estimatedCompletion: Date? {
         guard let raw = estimatedCompletionTime else { return nil }
         if let date = try? Self.fractional.parse(raw) { return date }
@@ -103,11 +109,7 @@ extension SeerrRequest {
         let items = (is4k == true ? media?.downloadStatus4k : media?.downloadStatus) ?? []
         guard type == .tv, let seasons, !seasons.isEmpty else { return items }
         let requested = Set(seasons.map(\.seasonNumber))
-        return items.filter { item in
-            // An entry without episode info (season pack) cannot be attributed; keep it.
-            guard let season = item.episode?.seasonNumber else { return true }
-            return requested.contains(season)
-        }
+        return items.filter { $0.mayBelong(to: requested) }
     }
 
     var downloadProgress: SeerrDownloadProgress? {
