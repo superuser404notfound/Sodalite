@@ -310,8 +310,9 @@ final class MusicPlaybackCoordinator {
         loadTask?.cancel()
         loadTask = nil
         loadGeneration += 1
-        // The video's load cleared the engine's slot.
-        dropStagedTrack(tellEngine: false)
+        // The video's load comes after this call and may never come (an offer that fails first), so the
+        // staged track is cancelled here, or the engine would cross into it with nobody reporting it.
+        dropStagedTrack(tellEngine: true)
         reportStopped()
         // The engine has already torn the audio host down; its report holds that track's figures.
         logFinishedNormalization()
@@ -476,7 +477,12 @@ final class MusicPlaybackCoordinator {
             return
         }
         let item = queue[index]
-        guard let route = trackRoute(for: item) else { return }
+        guard let route = trackRoute(for: item) else {
+            // A track that lost its route (its server left a combined setup) must not play from what the
+            // engine still holds.
+            if stagedTrack != nil, preloader.cancelPreloadedNext() { stagedTrack = nil }
+            return
+        }
         let generation = loadGeneration
         preloadTask = Task { [weak self] in
             let stream = try? await self?.fetchStream(for: item, route: route)
@@ -510,7 +516,8 @@ final class MusicPlaybackCoordinator {
     /// for example). The queue moves on with a load of ours, which builds a fresh URL.
     func handleFailedAdvance(token: String) {
         guard let staged = stagedTrack, staged.itemID == token, !isStopping, loadTask == nil,
-              staged.index == currentIndex + 1, queue.indices.contains(staged.index) else {
+              staged.index == currentIndex + 1, queue.indices.contains(staged.index),
+              queue[staged.index].id == token else {
             LogTap.shared.note("[MusicCoordinator] failed advance to \(token) ignored")
             return
         }
@@ -526,7 +533,9 @@ final class MusicPlaybackCoordinator {
     private func dropStagedTrack(tellEngine: Bool) {
         preloadTask?.cancel()
         preloadTask = nil
-        if tellEngine, stagedTrack != nil { preloader.cancelPreloadedNext() }
+        // A refused cancel means the join is committed: the advance or failed-advance event still comes
+        // and has to find the track it names.
+        if tellEngine, stagedTrack != nil, !preloader.cancelPreloadedNext() { return }
         stagedTrack = nil
     }
 
@@ -540,8 +549,14 @@ final class MusicPlaybackCoordinator {
             LogTap.shared.note("[MusicCoordinator] advance to \(token) ignored, a load of ours replaces it")
             return
         }
-        if let staged, staged.itemID == token, queue.indices.contains(staged.index),
+        // Staged and already current: our own load of it ran (and may have failed), so it is "already on it".
+        if let staged, staged.itemID == token, staged.index != currentIndex, queue.indices.contains(staged.index),
            queue[staged.index].id == token {
+            guard isRoutable(queue[staged.index]) else {
+                LogTap.shared.note("[MusicCoordinator] advance to \(token) lost its route, stopping")
+                stop()
+                return
+            }
             adoptAdvance(to: staged.index, staged: staged)
             return
         }
@@ -551,7 +566,15 @@ final class MusicPlaybackCoordinator {
         }
         guard let index = queue.indices.first(where: { $0 > currentIndex && queue[$0].id == token })
                 ?? queue.firstIndex(where: { $0.id == token }) else {
-            LogTap.shared.note("[MusicCoordinator] advance to \(token) ignored, not in the queue")
+            // A join committed before the queue changed, whose replacing load failed before the engine
+            // got it. Nobody owns what plays now, so it stops instead of running under another title.
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) is not in the queue, stopping")
+            stop()
+            return
+        }
+        guard isRoutable(queue[index]) else {
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) lost its route, stopping")
+            stop()
             return
         }
         adoptAdvance(to: index, staged: nil)

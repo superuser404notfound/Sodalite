@@ -88,7 +88,9 @@ struct MusicPreloadNextTests {
         coordinator.stop()
     }
 
-    @Test func staleTokenIgnored() async throws {
+    /// The engine moved to a track no queue entry names: nobody owns it, so it stops rather than play
+    /// under another title (review of the #1288 branch).
+    @Test func advanceToATrackOutsideTheQueueStops() async throws {
         let service = RecordingPlaybackService()
         let spy = SpyPreloader()
         let coordinator = try await stagedCoordinator(service, spy)
@@ -96,10 +98,41 @@ struct MusicPreloadNextTests {
         coordinator.handleAdvanceToPreloaded(token: "Z")
         try? await Task.sleep(for: .milliseconds(100))
 
-        #expect(coordinator.currentIndex == 0)
-        #expect(service.stoppedReports.isEmpty)
+        #expect(coordinator.queue.isEmpty)
+        #expect(service.stoppedReports.map(\.itemId) == ["A"])
         #expect(service.startedReports.isEmpty)
-        coordinator.stop()
+    }
+
+    /// The video's load comes after `yieldToVideo`, and may never come, so the staged track is cancelled
+    /// right there.
+    @Test func yieldingToVideoCancelsTheStagedTrack() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+
+        coordinator.yieldToVideo()
+
+        #expect(spy.cancelCount == 1)
+        #expect(coordinator.queue.isEmpty)
+    }
+
+    /// A cancel the engine refused keeps the staged track, so a failed join for it after the queue
+    /// changed is matched and ignored, and a committed join into it stops.
+    @Test func refusedCancelOnANewQueueStopsTheOrphanedJoin() async throws {
+        let service = RecordingPlaybackService()
+        let spy = SpyPreloader()
+        let coordinator = try await stagedCoordinator(service, spy)
+        spy.accepts = false
+
+        coordinator.play(queue: [try track("X"), try track("Y")], startAt: 0)
+        await waitFor { !coordinator.isLoading }
+        spy.failAdvance.send("B")
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(coordinator.currentIndex == 0 && coordinator.queue.map(\.id) == ["X", "Y"])
+
+        spy.advance.send("B")
+        await waitFor { coordinator.queue.isEmpty }
+        #expect(coordinator.queue.isEmpty)
     }
 
     @Test func unexpectedTokenInQueueIsTheTruth() async throws {
