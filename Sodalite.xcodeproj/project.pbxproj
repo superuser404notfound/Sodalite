@@ -3103,6 +3103,7 @@
 		EABD486C41810AF76E61F932 /* ExpandableTextBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484A27C5E575AFDDB1BD1404 /* ExpandableTextBox.swift */; };
 		EAD8886B3F468693F03BB0A9 /* BitstreamPassthroughMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3EEFA8143187AF3EEC27DA /* BitstreamPassthroughMode.swift */; };
 		EAE8B943BB09D49866DD75C3 /* SeerrServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52B58D4E42BF82C030A8DA2 /* SeerrServer.swift */; };
+		EAFEB0DCC199489CC76D6D11 /* BitstreamPassthroughModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFBFD9288F4AA1ABFD21AF0F /* BitstreamPassthroughModeTests.swift */; };
 		EB238E25670B5510E5A2922B /* PlayerViewModel+Upscaling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48CC692BEFDBF26E0D5DE7F2 /* PlayerViewModel+Upscaling.swift */; };
 		EB2ED6C9365354CD809174CC /* ExternalRatings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F97864ABB0F3AAF6CA5423E /* ExternalRatings.swift */; };
 		EB329AE6BD8D2657B636C0F7 /* plex-livetv-channels.json in Resources */ = {isa = PBXBuildFile; fileRef = 37C22156DDBF38C608220149 /* plex-livetv-channels.json */; };
@@ -4929,6 +4930,7 @@
 		EEFA6713DD90B096C1652D4D /* DetailViewModelUserStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModelUserStateTests.swift; sourceTree = "<group>"; };
 		EF5A59F55F073615F8BFA100 /* SettingsScopeCaption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScopeCaption.swift; sourceTree = "<group>"; };
 		EF911AAFCD4B1D1F6C7A903A /* KeychainKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainKeys.swift; sourceTree = "<group>"; };
+		EFBFD9288F4AA1ABFD21AF0F /* BitstreamPassthroughModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitstreamPassthroughModeTests.swift; sourceTree = "<group>"; };
 		EFC5AD5C8E076F0B85D2C86B /* UpcomingRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingRowTests.swift; sourceTree = "<group>"; };
 		EFCAACB091BB6BA1494917BC /* emby-item-numeric-ids.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "emby-item-numeric-ids.json"; sourceTree = "<group>"; };
 		F007CC93E250CC50EFC40C56 /* LiveTranscodeCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscodeCopyTests.swift; sourceTree = "<group>"; };
@@ -5419,6 +5421,7 @@
 				F0775B7110033A2904C61B15 /* BackgroundRendererGeometryTests.swift */,
 				34D645BDAC050F8D2C30C5A3 /* BackgroundRendererMotionTests.swift */,
 				AEA2CF2E69FD9FD5D5D8E747 /* BitmapSubtitleCanvasTests.swift */,
+				EFBFD9288F4AA1ABFD21AF0F /* BitstreamPassthroughModeTests.swift */,
 				55F3667ADD69A9E32E9CF83B /* BufferedProgressTests.swift */,
 				DB844FE566D1DACBB3276FCC /* CachedDataTests.swift */,
 				AE720033B8FCBE57F323FEF7 /* CardTiltTests.swift */,
@@ -9432,6 +9435,7 @@
 				FD73728C6E7EEFEFB25A6098 /* BackgroundRendererGeometryTests.swift in Sources */,
 				28F6E65D5A04655537B7A03B /* BackgroundRendererMotionTests.swift in Sources */,
 				AEB8A371368F211C25D33840 /* BitmapSubtitleCanvasTests.swift in Sources */,
+				EAFEB0DCC199489CC76D6D11 /* BitstreamPassthroughModeTests.swift in Sources */,
 				4C1CFA98092A985FCF100E60 /* BufferedProgressTests.swift in Sources */,
 				AD600D7BF147858FC73B547B /* CachedDataTests.swift in Sources */,
 				1E0825555635EF5E77AFBAE0 /* CardTiltTests.swift in Sources */,
