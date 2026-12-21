@@ -79533,157 +79533,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté. Škálované video 720p a 1080p na 4K televizoru nyní používá EWA Lanczos, který kreslí šikmé a zakřivené hrany s menšími schody.\n\nProkládané vysílání natočené jako celé snímky, například zprávy a studiové pořady, si nyní zachová plnou kresbu na Apple TV 4K (3. generace) a zařízeních s čipem A14 nebo novějším."
+            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté. Škálované video 720p a 1080p na 4K televizoru nyní používá EWA Lanczos, který kreslí šikmé a zakřivené hrany s menšími schody.\n\nProkládané vysílání natočené jako celé snímky, například zprávy a studiové pořady, si nyní zachová plnou kresbu na Apple TV 4K (3. generace) a zařízeních s čipem A14 nebo novějším.\n\nAnimované tituly mají Styl animace: Ostrý, Jemný nebo Přirozený, který zachová filmové zrno. Macy a iPady s čipem M pro ně používají větší síť."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard. Opskaleret 720p- og 1080p-video på et 4K-tv bruger nu EWA Lanczos, der tegner skrå og buede kanter med færre trappetrin.\n\nInterlaced tv, der er optaget som hele billeder, fx nyheder og studieprogrammer, beholder nu alle detaljer på Apple TV 4K (3. generation) og enheder med A14-chip eller nyere."
+            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard. Opskaleret 720p- og 1080p-video på et 4K-tv bruger nu EWA Lanczos, der tegner skrå og buede kanter med færre trappetrin.\n\nInterlaced tv, der er optaget som hele billeder, fx nyheder og studieprogrammer, beholder nu alle detaljer på Apple TV 4K (3. generation) og enheder med A14-chip eller nyere.\n\nAnimerede titler får en Animationsstil: Skarp, Blød eller Naturlig, som bevarer filmkorn. Mac og iPad med M-chip bruger et større netværk til dem."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an. Hochskaliertes 720p- und 1080p-Video auf einem 4K-Fernseher nutzt jetzt EWA Lanczos, das schräge und runde Kanten mit weniger Treppenstufen zeichnet.\n\nInterlaced gesendetes Fernsehen, das als ganze Bilder gedreht wurde, etwa Nachrichten und Studiosendungen, behält auf dem Apple TV 4K (3. Generation) und Geräten ab dem A14-Chip jetzt seine volle Schärfe."
+            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an. Hochskaliertes 720p- und 1080p-Video auf einem 4K-Fernseher nutzt jetzt EWA Lanczos, das schräge und runde Kanten mit weniger Treppenstufen zeichnet.\n\nInterlaced gesendetes Fernsehen, das als ganze Bilder gedreht wurde, etwa Nachrichten und Studiosendungen, behält auf dem Apple TV 4K (3. Generation) und Geräten ab dem A14-Chip jetzt seine volle Schärfe.\n\nAnimationstitel bekommen einen Animationsstil: Scharf, Weich oder Natürlich, der Filmkorn erhält. Macs und iPads mit M-Chip nutzen dafür ein größeres Netz."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή. Το αναβαθμισμένο βίντεο 720p και 1080p σε τηλεόραση 4K χρησιμοποιεί πλέον EWA Lanczos, που σχεδιάζει πλάγιες και καμπύλες ακμές με λιγότερα σκαλοπάτια.\n\nΗ πεπλεγμένη τηλεόραση που γυρίστηκε ως ολόκληρες εικόνες, όπως ειδήσεις και εκπομπές στούντιο, διατηρεί πλέον όλη τη λεπτομέρεια σε Apple TV 4K (3ης γενιάς) και συσκευές με τσιπ A14 ή νεότερο."
+            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή. Το αναβαθμισμένο βίντεο 720p και 1080p σε τηλεόραση 4K χρησιμοποιεί πλέον EWA Lanczos, που σχεδιάζει πλάγιες και καμπύλες ακμές με λιγότερα σκαλοπάτια.\n\nΗ πεπλεγμένη τηλεόραση που γυρίστηκε ως ολόκληρες εικόνες, όπως ειδήσεις και εκπομπές στούντιο, διατηρεί πλέον όλη τη λεπτομέρεια σε Apple TV 4K (3ης γενιάς) και συσκευές με τσιπ A14 ή νεότερο.\n\nΟι τίτλοι κινουμένων σχεδίων αποκτούν Στυλ κινουμένων σχεδίων: Ευκρινές, Απαλό ή Φυσικό, που κρατά τον κόκκο του φιλμ. Τα Mac και τα iPad με τσιπ M χρησιμοποιούν γι’ αυτούς μεγαλύτερο δίκτυο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default. Upscaled 720p and 1080p video on a 4K TV now uses EWA Lanczos, which draws slanted and curved edges with fewer jagged steps.\n\nInterlaced TV filmed as whole pictures, like news and studio shows, now keeps its full detail on Apple TV 4K (3rd generation) and devices with an A14 chip or newer."
+            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default. Upscaled 720p and 1080p video on a 4K TV now uses EWA Lanczos, which draws slanted and curved edges with fewer jagged steps.\n\nInterlaced TV filmed as whole pictures, like news and studio shows, now keeps its full detail on Apple TV 4K (3rd generation) and devices with an A14 chip or newer.\n\nAnimated titles get an Animation Style: Sharp, Soft or Natural, which keeps film grain. Macs and iPads with an M chip use a larger network for them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado. El vídeo 720p y 1080p escalado en un televisor 4K ahora usa EWA Lanczos, que dibuja los bordes inclinados y curvos con menos escalones.\n\nLa televisión entrelazada grabada como imágenes completas, como noticias y programas de plató, ahora conserva todo su detalle en el Apple TV 4K (3.ª generación) y en dispositivos con chip A14 o posterior."
+            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado. El vídeo 720p y 1080p escalado en un televisor 4K ahora usa EWA Lanczos, que dibuja los bordes inclinados y curvos con menos escalones.\n\nLa televisión entrelazada grabada como imágenes completas, como noticias y programas de plató, ahora conserva todo su detalle en el Apple TV 4K (3.ª generación) y en dispositivos con chip A14 o posterior.\n\nLos títulos animados tienen un Estilo de animación: Nítido, Suave o Natural, que conserva el grano de película. Los Mac y los iPad con chip M usan para ellos una red más grande."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä. Skaalattu 720p- ja 1080p-video 4K-televisiossa käyttää nyt EWA Lanczosia, joka piirtää vinot ja kaarevat reunat vähemmin portain.\n\nKokonaisina kuvina kuvattu lomitettu tv, kuten uutiset ja studio-ohjelmat, säilyttää nyt kaikki yksityiskohdat Apple TV 4K:lla (3. sukupolvi) ja laitteilla, joissa on A14-siru tai uudempi."
+            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä. Skaalattu 720p- ja 1080p-video 4K-televisiossa käyttää nyt EWA Lanczosia, joka piirtää vinot ja kaarevat reunat vähemmin portain.\n\nKokonaisina kuvina kuvattu lomitettu tv, kuten uutiset ja studio-ohjelmat, säilyttää nyt kaikki yksityiskohdat Apple TV 4K:lla (3. sukupolvi) ja laitteilla, joissa on A14-siru tai uudempi.\n\nAnimaationimikkeille tulee Animaatiotyyli: Terävä, Pehmeä tai Luonnollinen, joka säilyttää filmirakeen. M-sirulliset Macit ja iPadit käyttävät niihin suurempaa verkkoa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut. La vidéo 720p et 1080p mise à l’échelle sur un téléviseur 4K utilise désormais EWA Lanczos, qui dessine les bords obliques et courbes avec moins d’escaliers.\n\nLa télévision entrelacée tournée en images complètes, comme les journaux et les émissions de plateau, garde désormais tout son détail sur l’Apple TV 4K (3e génération) et les appareils dotés d’une puce A14 ou plus récente."
+            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut. La vidéo 720p et 1080p mise à l’échelle sur un téléviseur 4K utilise désormais EWA Lanczos, qui dessine les bords obliques et courbes avec moins d’escaliers.\n\nLa télévision entrelacée tournée en images complètes, comme les journaux et les émissions de plateau, garde désormais tout son détail sur l’Apple TV 4K (3e génération) et les appareils dotés d’une puce A14 ou plus récente.\n\nLes titres d’animation ont un Style d’animation : Net, Doux ou Naturel, qui garde le grain du film. Les Mac et iPad à puce M utilisent pour eux un réseau plus grand."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno. Skalirani 720p i 1080p video na 4K televizoru sada koristi EWA Lanczos, koji kose i zakrivljene rubove crta s manje stepenica.\n\nIsprepletena televizija snimljena kao cijele slike, poput vijesti i studijskih emisija, sada zadržava punu oštrinu na Apple TV 4K (3. generacija) i uređajima s čipom A14 ili novijim."
+            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno. Skalirani 720p i 1080p video na 4K televizoru sada koristi EWA Lanczos, koji kose i zakrivljene rubove crta s manje stepenica.\n\nIsprepletena televizija snimljena kao cijele slike, poput vijesti i studijskih emisija, sada zadržava punu oštrinu na Apple TV 4K (3. generacija) i uređajima s čipom A14 ili novijim.\n\nAnimirani naslovi dobivaju Stil animacije: Oštro, Meko ili Prirodno, koje zadržava filmsko zrno. Mac i iPad s M čipom za njih koriste veću mrežu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva. A felskálázott 720p-s és 1080p-s videó 4K-s tévén mostantól EWA Lanczost használ, amely a ferde és ívelt éleket kevesebb lépcsővel rajzolja meg.\n\nA teljes képként felvett, váltottsorosan sugárzott tévéműsorok, például hírek és stúdióműsorok, mostantól megtartják teljes részletességüket az Apple TV 4K-n (3. generáció) és az A14 vagy újabb chippel rendelkező eszközökön."
+            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva. A felskálázott 720p-s és 1080p-s videó 4K-s tévén mostantól EWA Lanczost használ, amely a ferde és ívelt éleket kevesebb lépcsővel rajzolja meg.\n\nA teljes képként felvett, váltottsorosan sugárzott tévéműsorok, például hírek és stúdióműsorok, mostantól megtartják teljes részletességüket az Apple TV 4K-n (3. generáció) és az A14 vagy újabb chippel rendelkező eszközökön.\n\nAz animációs címekhez Animációs stílus tartozik: Éles, Lágy vagy Természetes, amely megtartja a filmszemcsét. Az M chipes Macek és iPadek nagyobb hálózatot használnak hozzájuk."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita. Il video 720p e 1080p ingrandito su un TV 4K ora usa EWA Lanczos, che disegna i bordi obliqui e curvi con meno scalini.\n\nLa TV interlacciata girata come immagini intere, come telegiornali e programmi in studio, ora mantiene tutto il dettaglio su Apple TV 4K (3ª generazione) e sui dispositivi con chip A14 o successivo."
+            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita. Il video 720p e 1080p ingrandito su un TV 4K ora usa EWA Lanczos, che disegna i bordi obliqui e curvi con meno scalini.\n\nLa TV interlacciata girata come immagini intere, come telegiornali e programmi in studio, ora mantiene tutto il dettaglio su Apple TV 4K (3ª generazione) e sui dispositivi con chip A14 o successivo.\n\nI titoli animati hanno uno Stile animazione: Nitido, Morbido o Naturale, che conserva la grana della pellicola. Mac e iPad con chip M usano per loro una rete più grande."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになりました。4Kテレビでアップスケールする720pと1080pの映像はEWA Lanczosを使うようになり、斜めや曲線の輪郭のギザギザが減ります。\n\nニュースやスタジオ番組など、フレーム単位で撮影されインターレースで放送される番組が、Apple TV 4K（第3世代）およびA14チップ以降のデバイスで本来の精細さを保つようになりました。"
+            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになりました。4Kテレビでアップスケールする720pと1080pの映像はEWA Lanczosを使うようになり、斜めや曲線の輪郭のギザギザが減ります。\n\nニュースやスタジオ番組など、フレーム単位で撮影されインターレースで放送される番組が、Apple TV 4K（第3世代）およびA14チップ以降のデバイスで本来の精細さを保つようになりました。\n\nアニメ作品に「アニメーションのスタイル」を追加しました：シャープ、ソフト、フィルムグレインを残すナチュラルから選べます。Mチップ搭載のMacとiPadではより大きなネットワークを使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜집니다. 4K TV에서 업스케일되는 720p와 1080p 영상은 이제 EWA Lanczos를 사용해 비스듬한 선과 곡선의 계단 현상이 줄어듭니다.\n\n뉴스와 스튜디오 프로그램처럼 온전한 프레임으로 촬영되어 인터레이스로 방송되는 프로그램이 이제 Apple TV 4K(3세대) 및 A14 칩 이상 기기에서 원래의 디테일을 유지합니다."
+            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜집니다. 4K TV에서 업스케일되는 720p와 1080p 영상은 이제 EWA Lanczos를 사용해 비스듬한 선과 곡선의 계단 현상이 줄어듭니다.\n\n뉴스와 스튜디오 프로그램처럼 온전한 프레임으로 촬영되어 인터레이스로 방송되는 프로그램이 이제 Apple TV 4K(3세대) 및 A14 칩 이상 기기에서 원래의 디테일을 유지합니다.\n\n애니메이션 작품에 애니메이션 스타일이 추가되었습니다: 선명하게, 부드럽게, 그리고 필름 그레인을 살리는 자연스럽게. M 칩이 탑재된 Mac과 iPad는 더 큰 네트워크를 사용합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard. Oppskalert 720p- og 1080p-video på en 4K-TV bruker nå EWA Lanczos, som tegner skrå og buede kanter med færre trappetrinn.\n\nLinjeflettet TV som er filmet som hele bilder, som nyheter og studioprogrammer, beholder nå alle detaljer på Apple TV 4K (3. generasjon) og enheter med A14-brikke eller nyere."
+            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard. Oppskalert 720p- og 1080p-video på en 4K-TV bruker nå EWA Lanczos, som tegner skrå og buede kanter med færre trappetrinn.\n\nLinjeflettet TV som er filmet som hele bilder, som nyheter og studioprogrammer, beholder nå alle detaljer på Apple TV 4K (3. generasjon) og enheter med A14-brikke eller nyere.\n\nAnimerte titler får en Animasjonsstil: Skarp, Myk eller Naturlig, som beholder filmkorn. Mac og iPad med M-brikke bruker et større nettverk til dem."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan. Opgeschaalde 720p- en 1080p-video op een 4K-tv gebruikt nu EWA Lanczos, dat schuine en ronde randen met minder trapjes tekent.\n\nInterlaced tv die als hele beelden is opgenomen, zoals nieuws en studioprogramma’s, houdt nu al zijn detail op de Apple TV 4K (3e generatie) en apparaten met een A14-chip of nieuwer."
+            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan. Opgeschaalde 720p- en 1080p-video op een 4K-tv gebruikt nu EWA Lanczos, dat schuine en ronde randen met minder trapjes tekent.\n\nInterlaced tv die als hele beelden is opgenomen, zoals nieuws en studioprogramma’s, houdt nu al zijn detail op de Apple TV 4K (3e generatie) en apparaten met een A14-chip of nieuwer.\n\nAnimatietitels krijgen een Animatiestijl: Scherp, Zacht of Natuurlijk, dat filmkorrel behoudt. Macs en iPads met een M-chip gebruiken er een groter netwerk voor."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone. Skalowane wideo 720p i 1080p na telewizorze 4K korzysta teraz z EWA Lanczos, który rysuje ukośne i zaokrąglone krawędzie z mniejszymi schodkami.\n\nTelewizja z przeplotem nagrana jako pełne klatki, np. wiadomości i programy studyjne, zachowuje teraz pełną szczegółowość na Apple TV 4K (3. generacji) i urządzeniach z układem A14 lub nowszym."
+            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone. Skalowane wideo 720p i 1080p na telewizorze 4K korzysta teraz z EWA Lanczos, który rysuje ukośne i zaokrąglone krawędzie z mniejszymi schodkami.\n\nTelewizja z przeplotem nagrana jako pełne klatki, np. wiadomości i programy studyjne, zachowuje teraz pełną szczegółowość na Apple TV 4K (3. generacji) i urządzeniach z układem A14 lub nowszym.\n\nTytuły animowane mają Styl animacji: Ostry, Miękki lub Naturalny, który zachowuje ziarno filmu. Maki i iPady z czipem M używają dla nich większej sieci."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado. Vídeo 720p e 1080p ampliado em uma TV 4K agora usa EWA Lanczos, que desenha bordas inclinadas e curvas com menos serrilhado.\n\nA TV entrelaçada gravada como imagens inteiras, como telejornais e programas de estúdio, agora mantém todo o detalhe na Apple TV 4K (3ª geração) e em dispositivos com chip A14 ou mais recente."
+            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado. Vídeo 720p e 1080p ampliado em uma TV 4K agora usa EWA Lanczos, que desenha bordas inclinadas e curvas com menos serrilhado.\n\nA TV entrelaçada gravada como imagens inteiras, como telejornais e programas de estúdio, agora mantém todo o detalhe na Apple TV 4K (3ª geração) e em dispositivos com chip A14 ou mais recente.\n\nTítulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém a granulação do filme. Macs e iPads com chip M usam uma rede maior para eles."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado. O vídeo 720p e 1080p ampliado numa TV 4K usa agora EWA Lanczos, que desenha contornos inclinados e curvos com menos serrilhado.\n\nA televisão entrelaçada gravada como imagens completas, como noticiários e programas de estúdio, mantém agora todo o detalhe na Apple TV 4K (3.ª geração) e em dispositivos com chip A14 ou mais recente."
+            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado. O vídeo 720p e 1080p ampliado numa TV 4K usa agora EWA Lanczos, que desenha contornos inclinados e curvos com menos serrilhado.\n\nA televisão entrelaçada gravada como imagens completas, como noticiários e programas de estúdio, mantém agora todo o detalhe na Apple TV 4K (3.ª geração) e em dispositivos com chip A14 ou mais recente.\n\nOs títulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém o grão do filme. Os Mac e iPad com chip M usam uma rede maior para eles."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit. Videoclipurile 720p și 1080p scalate pe un televizor 4K folosesc acum EWA Lanczos, care desenează marginile oblice și curbe cu mai puține trepte.\n\nTeleviziunea întrețesută filmată ca imagini întregi, precum știrile și emisiunile de studio, își păstrează acum toate detaliile pe Apple TV 4K (generația a 3-a) și pe dispozitivele cu cip A14 sau mai nou."
+            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit. Videoclipurile 720p și 1080p scalate pe un televizor 4K folosesc acum EWA Lanczos, care desenează marginile oblice și curbe cu mai puține trepte.\n\nTeleviziunea întrețesută filmată ca imagini întregi, precum știrile și emisiunile de studio, își păstrează acum toate detaliile pe Apple TV 4K (generația a 3-a) și pe dispozitivele cu cip A14 sau mai nou.\n\nTitlurile animate primesc un Stil animație: Clar, Moale sau Natural, care păstrează granulația filmului. Mac-urile și iPad-urile cu cip M folosesc pentru ele o rețea mai mare."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию. Масштабируемое видео 720p и 1080p на 4K-телевизоре теперь использует EWA Lanczos: наклонные и округлые края получаются с меньшей «лесенкой».\n\nЧересстрочное ТВ, снятое целыми кадрами, например новости и студийные программы, теперь сохраняет полную детализацию на Apple TV 4K (3-го поколения) и устройствах с чипом A14 или новее."
+            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию. Масштабируемое видео 720p и 1080p на 4K-телевизоре теперь использует EWA Lanczos: наклонные и округлые края получаются с меньшей «лесенкой».\n\nЧересстрочное ТВ, снятое целыми кадрами, например новости и студийные программы, теперь сохраняет полную детализацию на Apple TV 4K (3-го поколения) и устройствах с чипом A14 или новее.\n\nУ анимационных тайтлов появился Стиль анимации: Чёткий, Мягкий или Естественный, который сохраняет зерно плёнки. Mac и iPad с чипом M используют для них более крупную сеть."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté. Škálované video 720p a 1080p na 4K televízore teraz používa EWA Lanczos, ktorý kreslí šikmé a zakrivené hrany s menšími schodmi.\n\nPrekladané vysielanie natočené ako celé snímky, napríklad správy a štúdiové relácie, si teraz zachová plnú kresbu na Apple TV 4K (3. generácia) a zariadeniach s čipom A14 alebo novším."
+            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté. Škálované video 720p a 1080p na 4K televízore teraz používa EWA Lanczos, ktorý kreslí šikmé a zakrivené hrany s menšími schodmi.\n\nPrekladané vysielanie natočené ako celé snímky, napríklad správy a štúdiové relácie, si teraz zachová plnú kresbu na Apple TV 4K (3. generácia) a zariadeniach s čipom A14 alebo novším.\n\nAnimované tituly majú Štýl animácie: Ostrý, Jemný alebo Prirodzený, ktorý zachová filmové zrno. Macy a iPady s čipom M pre ne používajú väčšiu sieť."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard. Uppskalad 720p- och 1080p-video på en 4K-tv använder nu EWA Lanczos, som ritar sneda och böjda kanter med färre trappsteg.\n\nSammanflätad tv som filmats som hela bilder, som nyheter och studioprogram, behåller nu alla detaljer på Apple TV 4K (3:e generationen) och enheter med A14-chip eller senare."
+            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard. Uppskalad 720p- och 1080p-video på en 4K-tv använder nu EWA Lanczos, som ritar sneda och böjda kanter med färre trappsteg.\n\nSammanflätad tv som filmats som hela bilder, som nyheter och studioprogram, behåller nu alla detaljer på Apple TV 4K (3:e generationen) och enheter med A14-chip eller senare.\n\nAnimerade titlar får en Animationsstil: Skarp, Mjuk eller Naturlig, som behåller filmkorn. Mac och iPad med M-chip använder ett större nätverk för dem."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık. 4K televizyonda ölçeklenen 720p ve 1080p video artık EWA Lanczos kullanıyor; eğik ve kavisli kenarlar daha az basamakla çiziliyor.\n\nHaberler ve stüdyo programları gibi tam kare olarak çekilip geçmeli yayınlanan programlar artık Apple TV 4K (3. nesil) ve A14 ya da daha yeni çipli aygıtlarda tüm ayrıntılarını koruyor."
+            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık. 4K televizyonda ölçeklenen 720p ve 1080p video artık EWA Lanczos kullanıyor; eğik ve kavisli kenarlar daha az basamakla çiziliyor.\n\nHaberler ve stüdyo programları gibi tam kare olarak çekilip geçmeli yayınlanan programlar artık Apple TV 4K (3. nesil) ve A14 ya da daha yeni çipli aygıtlarda tüm ayrıntılarını koruyor.\n\nAnimasyon yapımları için Animasyon stili geldi: Keskin, Yumuşak veya film grenini koruyan Doğal. M çipli Mac ve iPad'ler bunlar için daha büyük bir ağ kullanır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене. Масштабоване відео 720p і 1080p на 4K-телевізорі тепер використовує EWA Lanczos: похилі й округлі краї виходять з меншою «драбинкою».\n\nЧерезрядкове ТБ, зняте цілими кадрами, як-от новини та студійні програми, тепер зберігає повну деталізацію на Apple TV 4K (3-го покоління) і пристроях із чипом A14 або новішим."
+            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене. Масштабоване відео 720p і 1080p на 4K-телевізорі тепер використовує EWA Lanczos: похилі й округлі краї виходять з меншою «драбинкою».\n\nЧерезрядкове ТБ, зняте цілими кадрами, як-от новини та студійні програми, тепер зберігає повну деталізацію на Apple TV 4K (3-го покоління) і пристроях із чипом A14 або новішим.\n\nАнімаційні тайтли отримали Стиль анімації: Чіткий, М’який або Природний, що зберігає зерно плівки. Mac і iPad із чипом M використовують для них більшу мережу."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启。在 4K 电视上放大的 720p 和 1080p 视频现在使用 EWA Lanczos，斜线和曲线边缘的锯齿更少。\n\n新闻、演播室节目等以完整画面拍摄、以隔行方式播出的电视节目，现在在 Apple TV 4K（第三代）及搭载 A14 或更新芯片的设备上会保留全部细节。"
+            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启。在 4K 电视上放大的 720p 和 1080p 视频现在使用 EWA Lanczos，斜线和曲线边缘的锯齿更少。\n\n新闻、演播室节目等以完整画面拍摄、以隔行方式播出的电视节目，现在在 Apple TV 4K（第三代）及搭载 A14 或更新芯片的设备上会保留全部细节。\n\n动画作品新增“动画风格”：锐利、柔和，或保留胶片颗粒的自然。配备 M 芯片的 Mac 和 iPad 会为其使用更大的网络。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟。在 4K 電視上放大的 720p 和 1080p 影片現在使用 EWA Lanczos，斜線與曲線邊緣的鋸齒更少。\n\n新聞、攝影棚節目等以完整畫面拍攝、以隔行方式播出的電視節目，現在在 Apple TV 4K（第三代）及搭載 A14 或更新晶片的裝置上會保留全部細節。"
+            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟。在 4K 電視上放大的 720p 和 1080p 影片現在使用 EWA Lanczos，斜線與曲線邊緣的鋸齒更少。\n\n新聞、攝影棚節目等以完整畫面拍攝、以隔行方式播出的電視節目，現在在 Apple TV 4K（第三代）及搭載 A14 或更新晶片的裝置上會保留全部細節。\n\n動畫作品新增「動畫風格」：銳利、柔和，或保留底片顆粒的自然。配備 M 晶片的 Mac 與 iPad 會為其使用更大的網路。"
           }
         }
       }
@@ -224341,6 +224341,811 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "家長控制"
+          }
+        }
+      }
+    },
+    "settings.playback.animationStyle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styl animace"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animationsstil"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animationsstil"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στυλ κινουμένων σχεδίων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation Style"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo de animación"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animaatiotyyli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style d’animation"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil animacije"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animációs stílus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stile animazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アニメーションのスタイル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "애니메이션 스타일"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animasjonsstil"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animatiestijl"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styl animacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo de animação"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo de animação"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil animație"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль анимации"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Štýl animácie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animationsstil"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animasyon stili"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль анімації"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动画风格"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動畫風格"
+          }
+        }
+      }
+    },
+    "settings.playback.animationStyle.natural" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přirozený"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturlig"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natürlich"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φυσικό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natural"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natural"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luonnollinen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturel"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prirodno"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Természetes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ナチュラル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자연스럽게"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturlig"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natuurlijk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturalny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natural"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natural"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natural"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Естественный"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prirodzený"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naturlig"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Природний"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自然"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自然"
+          }
+        }
+      }
+    },
+    "settings.playback.animationStyle.sharp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrý"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarp"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scharf"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ευκρινές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nítido"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terävä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oštro"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nitido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シャープ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선명하게"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarp"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scherp"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostry"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nítido"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nítido"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёткий"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrý"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarp"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чіткий"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锐利"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銳利"
+          }
+        }
+      }
+    },
+    "settings.playback.animationStyle.soft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemný"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blød"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weich"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απαλό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suave"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pehmeä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doux"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meko"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lágy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morbido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソフト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부드럽게"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacht"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miękki"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suave"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suave"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мягкий"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemný"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mjuk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumuşak"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "М’який"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "柔和"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "柔和"
+          }
+        }
+      }
+    },
+    "settings.playback.animationStyle.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak vypadají animované tituly, když zvětšování zahrnuje animaci. Ostrý odstraní rozmazání a stopy komprese a vykreslí linie tmavší, což sedí většině anime. Jemný je šetrnější, pro čisté zdroje 720p. Přirozený jen zaostří a zachová filmové zrno i malované textury. Macy a iPady s čipem M používají větší síť; zařízení, které nestíhá, samo sníží úroveň."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan animerede titler ser ud, når opskaleringen omfatter animation. Skarp fjerner sløring og komprimeringsspor og tegner stregerne mørkere, hvilket passer til det meste anime. Blød er mildere, til rene 720p-kilder. Naturlig gør kun skarpere og bevarer filmkorn og malede teksturer. Mac og iPad med M-chip bruger et større netværk; en enhed, der ikke kan følge med, går selv et trin ned."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie Animationstitel aussehen, wenn das Hochskalieren Animation einschließt. Scharf entfernt Unschärfe und Kompressionsspuren und zeichnet Linien dunkler, das passt zu den meisten Anime. Weich geht sanfter vor, für saubere 720p-Quellen. Natürlich schärft nur und behält Filmkorn und gemalte Texturen. Macs und iPads mit M-Chip nutzen ein größeres Netz; ein Gerät, das nicht mitkommt, schaltet selbst eine Stufe herunter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πώς φαίνονται οι τίτλοι κινουμένων σχεδίων όταν η κλιμάκωση περιλαμβάνει κινούμενα σχέδια. Το Ευκρινές καθαρίζει το θάμπωμα και τα ίχνη συμπίεσης και σκουραίνει τις γραμμές, κάτι που ταιριάζει στα περισσότερα anime. Το Απαλό είναι πιο ήπιο, για καθαρές πηγές 720p. Το Φυσικό μόνο οξύνει και κρατά τον κόκκο του φιλμ και τις ζωγραφισμένες υφές. Τα Mac και τα iPad με τσιπ M χρησιμοποιούν μεγαλύτερο δίκτυο· μια συσκευή που δεν προλαβαίνει κατεβαίνει μόνη της ένα επίπεδο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How animated titles look when upscaling includes animation. Sharp cleans up blur and compression and draws lines darker, which suits most anime. Soft is gentler, for clean 720p sources. Natural only sharpens and keeps film grain and painted texture. Macs and iPads with an M chip use a larger network; a device that cannot keep up steps down by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se ven los títulos animados cuando el escalado incluye la animación. Nítido limpia el desenfoque y los restos de compresión y oscurece las líneas, lo que va bien con la mayoría del anime. Suave es más delicado, para fuentes 720p limpias. Natural solo enfoca y conserva el grano de película y las texturas pintadas. Los Mac y los iPad con chip M usan una red más grande; un dispositivo que no da abasto baja de nivel por sí solo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miltä animaationimikkeet näyttävät, kun skaalaus koskee myös animaatiota. Terävä poistaa sumeutta ja pakkausjälkiä ja piirtää viivat tummempina, mikä sopii useimpiin animeihin. Pehmeä on hellävaraisempi, puhtaille 720p-lähteille. Luonnollinen vain terävöittää ja säilyttää filmirakeen ja maalatut pinnat. M-sirulliset Macit ja iPadit käyttävät suurempaa verkkoa; laite, joka ei pysy perässä, laskee tasoa itse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aspect des titres d’animation quand la mise à l’échelle inclut l’animation. Net enlève le flou et les traces de compression et assombrit les traits, ce qui convient à la plupart des anime. Doux est plus délicat, pour des sources 720p propres. Naturel ne fait qu’affiner et garde le grain du film et les textures peintes. Les Mac et iPad à puce M utilisent un réseau plus grand ; un appareil qui ne suit pas descend d’un cran de lui-même."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kako izgledaju animirani naslovi kada povećanje uključuje animaciju. Oštro uklanja zamućenje i tragove kompresije te crta linije tamnije, što odgovara većini animea. Meko je blaže, za čiste izvore u 720p. Prirodno samo izoštrava i zadržava filmsko zrno i oslikane teksture. Mac i iPad s M čipom koriste veću mrežu; uređaj koji ne stiže sam se spušta za stupanj."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milyen legyenek az animációs címek, ha a felskálázás az animációra is kiterjed. Az Éles eltávolítja az elmosódást és a tömörítési nyomokat, és sötétebben rajzolja a vonalakat, ez a legtöbb animéhez illik. A Lágy kíméletesebb, tiszta 720p-s forrásokhoz. A Természetes csak élesít, és megtartja a filmszemcsét és a festett textúrákat. Az M chipes Macek és iPadek nagyobb hálózatot használnak; az az eszköz, amely nem bírja, magától visszalép egy fokozatot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come appaiono i titoli animati quando l’upscaling include l’animazione. Nitido elimina sfocatura e artefatti di compressione e scurisce le linee, adatto alla maggior parte degli anime. Morbido è più delicato, per sorgenti 720p pulite. Naturale rende solo più nitido e conserva la grana della pellicola e le texture dipinte. Mac e iPad con chip M usano una rete più grande; un dispositivo che non tiene il passo scende da solo di un livello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップスケールがアニメにも適用されるときの、アニメ作品の見え方です。シャープはぼやけや圧縮ノイズを取り除き、線を濃く描きます。ほとんどのアニメに合います。ソフトはより穏やかで、きれいな720pソース向けです。ナチュラルはシャープにするだけで、フィルムグレインや描き込まれた質感を残します。Mチップ搭載のMacとiPadはより大きなネットワークを使います。処理が追いつかないデバイスは自動で一段下げます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업스케일링이 애니메이션에도 적용될 때 애니메이션 작품이 보이는 방식입니다. 선명하게는 흐림과 압축 흔적을 정리하고 선을 더 진하게 그려 대부분의 애니메이션에 어울립니다. 부드럽게는 더 순하게 처리하며 깨끗한 720p 소스에 맞습니다. 자연스럽게는 선명하게만 하고 필름 그레인과 그려진 질감을 그대로 둡니다. M 칩이 탑재된 Mac과 iPad는 더 큰 네트워크를 사용하며, 처리가 따라가지 못하는 기기는 스스로 한 단계 낮춥니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan animerte titler ser ut når oppskaleringen gjelder animasjon. Skarp fjerner uskarphet og komprimeringsspor og tegner strekene mørkere, noe som passer det meste av anime. Myk er mildere, for rene 720p-kilder. Naturlig gjør bare skarpere og beholder filmkorn og malte teksturer. Mac og iPad med M-brikke bruker et større nettverk; en enhet som ikke henger med, går selv ett trinn ned."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe animatietitels eruitzien wanneer opschalen ook animatie omvat. Scherp ruimt onscherpte en compressiesporen op en tekent lijnen donkerder, wat bij de meeste anime past. Zacht is milder, voor schone 720p-bronnen. Natuurlijk maakt alleen scherper en behoudt filmkorrel en geschilderde texturen. Macs en iPads met een M-chip gebruiken een groter netwerk; een apparaat dat het niet bijhoudt, schakelt zelf een stap terug."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak wyglądają tytuły animowane, gdy skalowanie obejmuje animację. Ostry usuwa rozmycie i ślady kompresji oraz rysuje linie ciemniej, co pasuje do większości anime. Miękki działa łagodniej, dla czystych źródeł 720p. Naturalny tylko wyostrza i zachowuje ziarno filmu oraz malowane faktury. Maki i iPady z czipem M używają większej sieci; urządzenie, które nie nadąża, samo schodzi o stopień niżej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como os títulos animados aparecem quando o upscaling inclui animação. Nítido limpa o desfoque e as marcas de compressão e desenha as linhas mais escuras, o que combina com a maioria dos animes. Suave é mais delicado, para fontes 720p limpas. Natural só deixa mais nítido e mantém a granulação do filme e as texturas pintadas. Macs e iPads com chip M usam uma rede maior; um dispositivo que não acompanha desce um nível sozinho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como os títulos animados aparecem quando o upscaling inclui animação. Nítido limpa a desfocagem e as marcas de compressão e desenha as linhas mais escuras, o que se adequa à maioria dos anime. Suave é mais delicado, para fontes 720p limpas. Natural apenas aumenta a nitidez e mantém o grão do filme e as texturas pintadas. Os Mac e iPad com chip M usam uma rede maior; um dispositivo que não consegue acompanhar desce um nível sozinho."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cum arată titlurile animate când scalarea include animația. Clar elimină neclaritatea și urmele de compresie și desenează liniile mai închis, potrivit pentru majoritatea anime-urilor. Moale este mai blând, pentru surse 720p curate. Natural doar accentuează claritatea și păstrează granulația filmului și texturile pictate. Mac-urile și iPad-urile cu cip M folosesc o rețea mai mare; un dispozitiv care nu face față coboară singur o treaptă."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как выглядят анимационные тайтлы, когда масштабирование включает анимацию. Чёткий убирает размытие и следы сжатия и рисует линии темнее — это подходит большинству аниме. Мягкий действует деликатнее, для чистых источников 720p. Естественный только повышает резкость и сохраняет зерно плёнки и рисованные текстуры. Mac и iPad с чипом M используют более крупную сеть; устройство, которое не справляется, само переходит на ступень ниже."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako vyzerajú animované tituly, keď zväčšovanie zahŕňa animáciu. Ostrý odstráni rozmazanie a stopy kompresie a vykreslí čiary tmavšie, čo sedí väčšine anime. Jemný je šetrnejší, pre čisté zdroje 720p. Prirodzený len zaostrí a zachová filmové zrno aj maľované textúry. Macy a iPady s čipom M používajú väčšiu sieť; zariadenie, ktoré nestíha, samo zníži úroveň."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur animerade titlar ser ut när uppskalningen omfattar animation. Skarp tar bort oskärpa och komprimeringsspår och ritar linjerna mörkare, vilket passar det mesta av anime. Mjuk är mildare, för rena 720p-källor. Naturlig gör bara skarpare och behåller filmkorn och målade texturer. Mac och iPad med M-chip använder ett större nätverk; en enhet som inte hinner med går själv ner ett steg."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçekleme animasyonu da kapsadığında animasyon yapımlarının nasıl göründüğü. Keskin bulanıklığı ve sıkıştırma izlerini temizler, çizgileri daha koyu çizer; çoğu anime için uygundur. Yumuşak daha naziktir, temiz 720p kaynaklar içindir. Doğal yalnızca keskinleştirir, film greni ve boyalı dokuları korur. M çipli Mac ve iPad'ler daha büyük bir ağ kullanır; yetişemeyen bir cihaz kendiliğinden bir kademe düşer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як виглядають анімаційні тайтли, коли масштабування охоплює анімацію. Чіткий прибирає розмиття й сліди стиснення та малює лінії темнішими — це пасує більшості аніме. М’який діє делікатніше, для чистих джерел 720p. Природний лише підвищує різкість і зберігає зерно плівки та мальовані текстури. Mac і iPad із чипом M використовують більшу мережу; пристрій, що не встигає, сам переходить на щабель нижче."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启动画放大时动画作品的观感。锐利会清除模糊和压缩痕迹，并把线条画得更深，适合大多数动画。柔和更温和，适合干净的 720p 片源。自然只做锐化，保留胶片颗粒和手绘质感。配备 M 芯片的 Mac 和 iPad 使用更大的网络；跟不上的设备会自动降一级。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟動畫放大時動畫作品的觀感。銳利會清除模糊與壓縮痕跡，並把線條畫得更深，適合大多數動畫。柔和較溫和，適合乾淨的 720p 片源。自然只做銳化，保留底片顆粒與手繪質感。配備 M 晶片的 Mac 與 iPad 使用更大的網路；跟不上的裝置會自動降一級。"
           }
         }
       }

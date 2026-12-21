@@ -603,6 +603,23 @@ struct PlaybackSettingsView: View {
                 )
                 .settingsValueScope(.device)
 
+                // AetherEngine#1317: three fixed looks for the line-art scaler. Only animated titles use it,
+                // so the row means something only under "On + Animation".
+                ValuePickerRow(
+                    icon: "paintbrush.pointed",
+                    title: "settings.playback.animationStyle",
+                    subtitle: "settings.playback.animationStyle.subtitle",
+                    options: AnimationUpscalingStyle.allCases,
+                    selection: Binding(
+                        get: { prefs.animationStyle },
+                        set: { prefs.animationStyle = $0 }
+                    ),
+                    label: { String(localized: String.LocalizationValue($0.titleKey)) }
+                )
+                .settingsValueScope(.device)
+                .disabled(prefs.upscalingMode != .withAnimation)
+                .opacity(prefs.upscalingMode == .withAnimation ? 1 : 0.4)
+
                 // The Apple TV scales 1080p to a 4K panel bilinearly; the engine's Lanczos keeps more detail.
                 boolRow(
                     icon: "arrow.up.left.and.arrow.down.right",
