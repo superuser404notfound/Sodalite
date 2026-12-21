@@ -1,6 +1,8 @@
 import AetherEngine
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// Sodalite#223: Enhanced Upscaling on or off for the video that is playing, without touching the
 /// setting. The chip exists only while the engine upscales this session or the viewer turned it off.
@@ -46,10 +48,16 @@ extension PlayerViewModel {
     /// Medium on a Mac and on an iPad with 8 GB or more (the M-chip ones), small everywhere else. A base M1
     /// runs Sharp medium on 1080p in 21.9 ms (the budget is 37.5 ms at 24 fps), an A15 Apple TV would
     /// need about 39 ms. An iPhone's screen is rarely larger than the 2x picture anyway.
-    static let lineArtSize: LineArtSettings.Size = lineArtSize(
-        isMac: ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp,
-        isPad: UIDevice.current.userInterfaceIdiom == .pad,
-        physicalMemory: ProcessInfo.processInfo.physicalMemory)
+    static let lineArtSize: LineArtSettings.Size = {
+        #if os(macOS)
+        return .medium
+        #else
+        return lineArtSize(
+            isMac: ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp,
+            isPad: UIDevice.current.userInterfaceIdiom == .pad,
+            physicalMemory: ProcessInfo.processInfo.physicalMemory)
+        #endif
+    }()
 
     nonisolated static func lineArtSize(isMac: Bool, isPad: Bool, physicalMemory: UInt64) -> LineArtSettings.Size {
         if isMac { return .medium }
