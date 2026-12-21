@@ -26,7 +26,7 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 | Device | Connected | Plays | Does not play | Suggested setting |
 | --- | --- | --- | --- | --- |
 | Samsung HW-Q990F | Directly | DD+, DTS, TrueHD, DTS-HD over 8 channels | | All Formats, then Custom with "DTS-HD over 8 Channels" on |
-| Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). Over 8 channels not tested yet | Custom with "DTS-HD over 8 Channels" on |
+| Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). DTS-HD over 8 channels: the picture flickers, then it plays as LPCM (FunnyBoy, Discord) | Custom with DTS-HD off, so DTS-HD goes as its DTS core |
 | Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | Custom with DTS off, so DTS plays decoded |
 | Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | Dolby Digital, DD+, DTS |
 | Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
