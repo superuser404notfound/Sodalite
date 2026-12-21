@@ -168,8 +168,35 @@ struct SeerrReleases: Codable, Sendable, Equatable {
     }
     struct ReleaseDate: Codable, Sendable, Equatable {
         let certification: String?
+        /// TMDB release type: 1 premiere, 2 limited theatrical, 3 theatrical, 4 digital, 5 physical, 6 TV.
+        let type: Int?
+        /// ISO 8601 stamp, e.g. "2026-03-12T00:00:00.000Z".
+        let releaseDate: String?
     }
     let results: [RegionReleases]?
+    /// Earliest digital (4) or physical (5) release in any region, and earliest theatrical one (2, 3).
+    /// Worked out once at decode: the badges read them on every render.
+    let earliestHome: Date?
+    let earliestTheatrical: Date?
+
+    private enum CodingKeys: String, CodingKey { case results }
+
+    init(results: [RegionReleases]?) {
+        self.results = results
+        let dated = (results ?? []).flatMap { $0.releaseDates ?? [] }
+        func earliest(_ types: Set<Int>) -> Date? {
+            dated.filter { $0.type.map(types.contains) ?? false }
+                .compactMap { SeerrMovieWait.parseDate($0.releaseDate) }
+                .min()
+        }
+        earliestHome = earliest([4, 5])
+        earliestTheatrical = earliest([2, 3])
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(results: try container.decodeIfPresent([RegionReleases].self, forKey: .results))
+    }
 }
 
 /// Rotten Tomatoes rating from `/movie/{id}/ratings` (or `/tv/...`); `criticsScore` is the Tomatometer (0-100), fresh/rotten splits at 60 (matches Jellyfin badge). The endpoint also returns criticsRating/audienceScore/audienceRating/url, which are intentionally not decoded since only the Tomatometer is surfaced.

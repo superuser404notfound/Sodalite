@@ -254,6 +254,32 @@ struct CatalogInPlaceUpdateTests {
         #expect(vm.myRequests.map(\.id) == Array(1...60))
     }
 
+    @Test func aQueueThatJustEmptiedIsAnImportNotANoSourceFound() throws {
+        let vm = CatalogViewModel(discoverService: Discover(), requestService: Requests(), mediaService: Media())
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let detail = "{\"id\": 550, \"title\": \"American Gangster\", \"releaseDate\": \"2007-11-02\"}"
+        vm.requestMovieDetails[550] = try decoder.decode(SeerrMovieDetail.self, from: Data(detail.utf8))
+        func approved(downloads: String) throws -> SeerrRequest {
+            let json = """
+            {"id": 21, "status": 2, "type": "movie", "updatedAt": "2026-01-01T00:00:00.000Z",
+             "media": {"id": 3, "tmdbId": 550, "status": 3, "downloadStatus": \(downloads)}}
+            """
+            return try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
+        }
+        // Never seen downloading: an old approval on a released movie reads as nothing found.
+        let empty = try approved(downloads: "[]")
+        vm.myRequests = [empty]
+        #expect(vm.movieWait(for: empty) == .notFound)
+
+        // Seen downloading, then the queue empties: Seerr has not caught up with the import yet.
+        vm.myRequests = [try approved(downloads: "[{\"size\": 1000, \"sizeLeft\": 400}]")]
+        vm.myRequests = [empty]
+        #expect(vm.movieWait(for: empty) == nil)
+        let later = Date.now.addingTimeInterval(SeerrMovieWait.afterQueueGrace + 60)
+        #expect(vm.movieWait(for: empty, now: later) == .notFound)
+    }
+
     private func media(_ id: Int, type: String = "movie", info: String?) -> SeerrMedia {
         let mediaInfo = info.map { ", \"mediaInfo\": \($0)" } ?? ""
         let json = "{\"id\": \(id), \"mediaType\": \"\(type)\"\(mediaInfo)}"

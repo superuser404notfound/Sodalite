@@ -28,7 +28,9 @@ final class CatalogViewModel {
     /// Provider tiles whose page-1 is known-empty (nothing in the region). Computed once per load (cache + live resolve) to avoid ~41 sync FilterCache disk reads per body render.
     private(set) var hiddenNetworkIDs: Set<Int> = []
     private(set) var hiddenStudioIDs: Set<Int> = []
-    var myRequests: [SeerrRequest] = []
+    var myRequests: [SeerrRequest] = [] {
+        didSet { noteQueueEntries(in: myRequests) }
+    }
     var isLoadingMoreRequests: Bool = false
     private var myRequestsTotal: Int = 0
     private var myRequestsSkip: Int = 0
@@ -36,7 +38,9 @@ final class CatalogViewModel {
 
     // MARK: - Admin requests (Phase B)
     /// Via `allRequests(filter:)`; visible only when the SeerrUser has MANAGE_REQUESTS or ADMIN.
-    var allRequests: [SeerrRequest] = []
+    var allRequests: [SeerrRequest] = [] {
+        didSet { noteQueueEntries(in: allRequests) }
+    }
     var allRequestsFilter: SeerrRequestFilter = .pending
     /// Per-filter total for chip badges; fetched in parallel on load + after each mutation, no full reload.
     var allRequestsCounts: [SeerrRequestFilter: Int] = [:]
@@ -113,6 +117,29 @@ final class CatalogViewModel {
         case .tv:     return requestTVDetails[tmdbID]?.displayYear
         case .person, .unknown: return nil
         }
+    }
+
+    /// Last time each request was read with queue entries, by request id. Written with the lists themselves,
+    /// so it never needs its own observation.
+    @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
+
+    private func noteQueueEntries(in requests: [SeerrRequest]) {
+        let now = Date.now
+        for request in requests where request.downloadProgress != nil {
+            queueLastSeen[request.id] = now
+        }
+    }
+
+    /// Upcoming or nothing found, for an approved movie with an empty queue; needs the movie's release
+    /// dates, so nil until its detail fetch lands. A request seen downloading in the last
+    /// `SeerrMovieWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
+    /// Seerr's library scan.
+    func movieWait(for request: SeerrRequest, now: Date = .now) -> SeerrMovieWait? {
+        guard let tmdbID = request.media?.tmdbId else { return nil }
+        if let seen = queueLastSeen[request.id], now.timeIntervalSince(seen) < SeerrMovieWait.afterQueueGrace {
+            return nil
+        }
+        return request.movieWait(homeRelease: self.requestMovieDetails[tmdbID]?.homeReleaseDate, now: now)
     }
 
     func posterURL(for request: SeerrRequest) -> URL? {

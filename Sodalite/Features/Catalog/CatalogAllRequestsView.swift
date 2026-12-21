@@ -142,6 +142,7 @@ struct CatalogAllRequestsView: View {
                             title: viewModel.title(for: request),
                             year: viewModel.year(for: request),
                             posterURL: viewModel.posterURL(for: request),
+                            movieWait: { viewModel.movieWait(for: request, now: $0) },
                             onApprove: { Task { await viewModel.approveRequest(request) } },
                             onEdit:    { requestBeingEdited = request },
                             onDecline: { requestPendingDecline = request },

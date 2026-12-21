@@ -34,6 +34,9 @@ struct CatalogDetailView: View {
 
     /// Jellyfin ground-truth reconcile of Seerr's cached availability. Seerr's mediaInfo.status stays "available" after a Radarr/Sonarr deletion until its ~6h availability-sync runs; Sodalite is the Jellyfin client, so it cross-checks the library directly and overrides stale "available" with .deleted. .unknown = trust Seerr (no Jellyfin user, lookup failed, or Seerr never claimed availability).
     @State private var titlePresence: JellyfinPresence = .unknown
+    /// The first Jellyfin cross-check has answered (or could not run). Until then a processing movie may
+    /// already be in the library, so the page does not call it "No source found".
+    @State private var presenceChecked = false
     /// Per-season episode-file presence in Jellyfin (seasonNumber -> hasFiles); nil until the reconcile runs for a present series. A Seerr-available season absent here (or false) was deleted server-side.
     @State private var jellyfinSeasonHasFiles: [Int: Bool]?
 
@@ -255,7 +258,7 @@ struct CatalogDetailView: View {
                     .foregroundStyle(.secondary)
             }
             if let status = mediaStatus, status != .unknown {
-                SeerrStatusBadge(status: status, progress: downloadProgress)
+                SeerrStatusBadge(status: status, progress: downloadProgress, movieWait: movieWait)
             }
         }
     }
@@ -706,6 +709,12 @@ struct CatalogDetailView: View {
         shownMediaInfo?.downloadProgress
     }
 
+    /// Upcoming or nothing found, for a Processing movie with an empty queue.
+    private var movieWait: SeerrMovieWait? {
+        let wait = shownMediaInfo?.movieWait(homeRelease: movieDetail?.homeReleaseDate)
+        return wait == .notFound && !presenceChecked ? nil : wait
+    }
+
     /// Seerr still has the movie in flight but Jellyfin already plays it: Seerr only catches up at its
     /// next library scan, minutes later, and keeps the last queue reading until then.
     private var isInLibraryAheadOfSeerr: Bool {
@@ -861,6 +870,7 @@ struct CatalogDetailView: View {
 
     /// Cross-checks Seerr's cached availability against the Jellyfin library (the playability ground truth). Runs only when Seerr claims available/partially-available; degrades to .unknown (trust Seerr) on any lookup failure, never a false "deleted". For series it also builds the per-season episode-file map so individually deleted seasons surface even when the show is otherwise present.
     private func reconcileAvailability() async {
+        defer { presenceChecked = true }
         guard let userID = appState.activeUser?.id else { return }
         let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
         // A movie in flight may already be imported: the library answers before Seerr's next scan does.

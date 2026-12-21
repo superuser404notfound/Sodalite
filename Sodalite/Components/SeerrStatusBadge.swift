@@ -6,6 +6,8 @@ struct SeerrStatusBadge: View {
     /// Queue progress Seerr attached to the media. Shown in place of PROCESSING (and of a partial
     /// availability with more seasons on the way), the states a download hides behind.
     var progress: SeerrDownloadProgress? = nil
+    /// What a Processing movie with an empty queue waits for; replaces the Processing badge.
+    var movieWait: SeerrMovieWait? = nil
 
     private var activeProgress: SeerrDownloadProgress? {
         switch status {
@@ -17,25 +19,45 @@ struct SeerrStatusBadge: View {
     var body: some View {
         if let progress = activeProgress {
             SeerrDownloadBadge(progress: progress, compact: compact)
-        } else if compact {
-            Image(systemName: status.systemImage)
+        } else if let movieWait {
+            SeerrMovieWaitBadge(wait: movieWait, compact: compact)
+        } else {
+            SeerrBadgeLabel(
+                text: Text(LocalizedStringKey(status.localizationKey)),
+                icon: status.systemImage, color: status.color, compact: compact
+            )
+        }
+    }
+}
+
+/// White label on a colored capsule, or the icon alone in a colored circle on a poster corner. The
+/// shape every non-download Seerr badge shares.
+struct SeerrBadgeLabel: View {
+    let text: Text
+    let icon: String
+    let color: Color
+    var compact: Bool = false
+
+    var body: some View {
+        if compact {
+            Image(systemName: icon)
                 .font(.caption)
                 .foregroundStyle(.white)
                 .padding(6)
-                .background(status.color, in: Circle())
+                .background(color, in: Circle())
         } else {
             Label {
-                Text(LocalizedStringKey(status.localizationKey))
+                text
                     .font(.caption)
                     .fontWeight(.medium)
             } icon: {
-                Image(systemName: status.systemImage)
+                Image(systemName: icon)
                     .font(.caption)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(status.color, in: Capsule())
+            .background(color, in: Capsule())
         }
     }
 }
@@ -116,6 +138,45 @@ struct SeerrDownloadBadge: View {
     }
 }
 
+/// "Out Mar 12, 2027" (blue, like the Processing it replaces) for a movie not released yet, or
+/// "No source found" for one Radarr searched for without finding a release.
+struct SeerrMovieWaitBadge: View {
+    let wait: SeerrMovieWait
+    var compact: Bool = false
+
+    private var icon: String {
+        switch wait {
+        case .upcoming: "calendar"
+        case .notFound: "magnifyingglass"
+        }
+    }
+
+    private var color: Color {
+        switch wait {
+        case .upcoming: .blue
+        case .notFound: .pink
+        }
+    }
+
+    private var text: String {
+        switch wait {
+        case .upcoming(let date):
+            // TMDB dates are midnight UTC: read in the device's zone, west of UTC shows the day before.
+            var style = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+            style.timeZone = .gmt
+            let day = date.formatted(style)
+            return String(localized: "catalog.status.upcoming \(day)")
+        case .notFound:
+            return String(localized: "catalog.status.notFound", defaultValue: "No source found")
+        }
+    }
+
+    var body: some View {
+        SeerrBadgeLabel(text: Text(verbatim: text), icon: icon, color: color, compact: compact)
+            .accessibilityLabel(Text(verbatim: text))
+    }
+}
+
 /// "12 min remaining" under the detail title while a download runs; nothing once it is importing or
 /// the estimate has passed. Rounded up to the minute and re-read every 15 seconds, not a per-second
 /// countdown.
@@ -147,24 +208,36 @@ struct SeerrDownloadRemaining: View {
 /// Collapses `request.status` × `request.media?.status` into one badge. Two side-by-side badges produced confusing pairs ("Completed · Downloading") and never surfaced a completed-then-deleted item (looked like an endless download).
 struct SeerrEffectiveRequestBadge: View {
     let request: SeerrRequest
+    /// `SeerrRequest.movieWait` at a given time, worked out by the list that holds the movie's release
+    /// dates. Re-read every few minutes: the lists only re-render when Seerr's data changes, and the
+    /// release date or the search grace can pass while nothing else does.
+    var movieWait: ((Date) -> SeerrMovieWait?)? = nil
+
+    static let movieWaitRecheck: TimeInterval = 300
 
     var body: some View {
-        switch effective {
-        case .downloading(let progress), .importing(let progress):
-            SeerrDownloadBadge(progress: progress)
-        default:
-            Label {
-                Text(LocalizedStringKey(text))
-                    .font(.caption)
-                    .fontWeight(.medium)
-            } icon: {
-                Image(systemName: icon)
-                    .font(.caption)
+        if let movieWait {
+            TimelineView(.periodic(from: .now, by: Self.movieWaitRecheck)) { context in
+                badge(wait: movieWait(context.date))
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(color, in: Capsule())
+        } else {
+            badge(wait: nil)
+        }
+    }
+
+    // A wait is only ever found for an approved, processing movie with an empty queue, which `effective`
+    // reads as `.processing`; the request-level rule lives in `SeerrRequest.movieWait`.
+    @ViewBuilder
+    private func badge(wait: SeerrMovieWait?) -> some View {
+        if let wait {
+            SeerrMovieWaitBadge(wait: wait)
+        } else {
+            switch effective {
+            case .downloading(let progress), .importing(let progress):
+                SeerrDownloadBadge(progress: progress)
+            default:
+                SeerrBadgeLabel(text: Text(LocalizedStringKey(text)), icon: icon, color: color)
+            }
         }
     }
 
@@ -177,9 +250,9 @@ struct SeerrEffectiveRequestBadge: View {
         case removed
     }
 
-    /// Seerr's own PROCESSING covers "searching", "not released yet", "downloading" and "importing";
-    /// the queue entries split off the last two. An empty queue stays `.processing`: nothing tells a
-    /// pending search from an unreleased title (see the `.approved` comment below).
+    /// Seerr's own PROCESSING covers "searching", "not released yet", "nothing found", "downloading" and
+    /// "importing"; the queue entries split off the last two. An empty queue stays `.processing` here: for
+    /// a movie, `movieWait` splits off "not released yet" and "nothing found" from its release dates.
     private var processingOrQueue: Effective {
         guard let progress = request.downloadProgress else { return .processing }
         switch progress.phase {
