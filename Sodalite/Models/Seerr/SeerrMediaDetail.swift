@@ -161,7 +161,8 @@ struct SeerrWatchProviderRegion: Codable, Sendable, Equatable {
 
 // MARK: - Certification
 
-struct SeerrReleases: Codable, Sendable, Equatable {
+/// Nonisolated: decoded off the main actor, and its decoder works out the release dates.
+nonisolated struct SeerrReleases: Codable, Sendable, Equatable {
     struct RegionReleases: Codable, Sendable, Equatable {
         let iso31661: String
         let releaseDates: [ReleaseDate]?

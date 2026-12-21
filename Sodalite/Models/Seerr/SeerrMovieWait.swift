@@ -5,7 +5,8 @@ import Foundation
 /// Neither Seerr nor Sodalite sees Radarr's search results, so this is inferred from the release dates
 /// and from how long ago Radarr got the movie. The queue still wins: once Radarr grabs a release, the
 /// badge shows the download instead.
-enum SeerrMovieWait: Equatable, Sendable {
+/// Nonisolated: `SeerrReleases` parses its dates while the detail decodes, off the main actor.
+nonisolated enum SeerrMovieWait: Equatable, Sendable {
     /// Not out on digital or disc yet, so the indexers have nothing to offer before that date.
     case upcoming(Date)
     /// Out, and Radarr has had the movie long enough to search for it, yet nothing is in its queue.
@@ -41,7 +42,7 @@ enum SeerrMovieWait: Equatable, Sendable {
     /// Seerr stamps and TMDB dates, or a bare day ("2007-11-02") read as midnight UTC.
     static func parseDate(_ raw: String?) -> Date? {
         guard let raw, !raw.isEmpty else { return nil }
-        return SeerrDate.parse(raw.contains("T") ? raw : raw + "T00:00:00Z")
+        return ISODateParser.parse(raw.contains("T") ? raw : raw + "T00:00:00Z")
     }
 }
 
