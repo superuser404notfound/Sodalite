@@ -144,10 +144,11 @@ struct DevicePreferencesSplitTests {
         device.lfeInStereoDownmix.toggle()
         device.audioDelayMilliseconds = 120
         device.bitstreamPassthrough = other(device.bitstreamPassthrough)
+        device.bitstreamCustom = BitstreamCustomSelection(dolby: true, trueHD: true, dts: false, dtsHD: false)
 
         let names = Set(Mirror(reflecting: device).children.compactMap(\.label)
             .filter { $0.hasPrefix("_") && $0 != "_$observationRegistrar" }.map { String($0.dropFirst()) })
-        #expect(names.count == 29)
+        #expect(names.count == 30)
 
         defaults.removePersistentDomain(forName: suite)
         device.reloadFromStore()

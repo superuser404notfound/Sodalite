@@ -18,6 +18,7 @@ final class DevicePreferences {
         static let trueHDAtmosHeights = "playback.trueHDAtmosHeights"
         static let objectAudioLayout = "playback.objectAudioLayout"
         static let bitstreamPassthrough = "playback.bitstreamPassthrough"
+        static let bitstreamCustom = "playback.bitstreamCustom"
         static let playerRotationLocked = "playback.playerRotationLocked"
         static let networkBufferDepth = "playback.networkBufferDepth"
         static let liveBufferDepth = "playback.liveBufferDepth"
@@ -82,6 +83,12 @@ final class DevicePreferences {
     /// Connection off, and with it on, the night mode, dialogue boost and speaker downmix give way.
     var bitstreamPassthrough: BitstreamPassthroughMode {
         didSet { store.set(bitstreamPassthrough.rawValue, forKey: Keys.bitstreamPassthrough) }
+    }
+
+    /// The formats `bitstreamPassthrough` `.custom` sends. Nil until custom is first picked, when it starts
+    /// from the preset it replaces.
+    var bitstreamCustom: BitstreamCustomSelection? {
+        didSet { store.set(bitstreamCustom?.stored, forKey: Keys.bitstreamCustom) }
     }
 
     /// iPhone player orientation (the in-player lock icon's remembered state): true pins the session
@@ -262,6 +269,7 @@ final class DevicePreferences {
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916
         self.bitstreamPassthrough = store.string(forKey: Keys.bitstreamPassthrough)
             .flatMap(BitstreamPassthroughMode.init(rawValue:)) ?? .off
+        self.bitstreamCustom = store.string(forKey: Keys.bitstreamCustom).map(BitstreamCustomSelection.init(stored:))
         self.playerRotationLocked = store.object(forKey: Keys.playerRotationLocked) as? Bool ?? true
         self.networkBufferDepth = store.string(forKey: Keys.networkBufferDepth)
             .flatMap(PlaybackPreferences.NetworkBufferDepth.init(rawValue:)) ?? .system
@@ -313,6 +321,7 @@ final class DevicePreferences {
         update(\.trueHDAtmosHeights)
         update(\.objectAudioLayout)
         update(\.bitstreamPassthrough)
+        update(\.bitstreamCustom)
         update(\.playerRotationLocked)
         update(\.networkBufferDepth)
         update(\.liveBufferDepth)
