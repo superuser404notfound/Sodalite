@@ -445,6 +445,8 @@ Discord is the fast lane, GitHub is the record: anything that should still be fi
 
 What is planned next is in [ROADMAP.md](ROADMAP.md).
 
+New issues and pull requests are first read by Quint, an automated assistant (Claude). It labels an issue and asks for missing details, and it reviews a pull request after every push. It never merges, closes or decides anything; a person reads everything too.
+
 ## Build from source
 
 ```bash
