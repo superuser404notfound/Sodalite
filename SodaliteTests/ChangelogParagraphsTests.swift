@@ -25,6 +25,11 @@ struct ChangelogParagraphsTests {
         #expect(parts == [long, "Short one."])
     }
 
+    @Test func blankLineStartsANewParagraph() {
+        #expect(ChangelogParagraphs.split("One topic. More of it.\n\nAnother topic.", budget: 100)
+            == ["One topic. More of it.", "Another topic."])
+    }
+
     @Test func cjkCountsDouble() {
         #expect(ChangelogParagraphs.weight("abc") == 3)
         #expect(ChangelogParagraphs.weight("字幕") == 4)

@@ -396,6 +396,12 @@ final class DependencyContainer {
         musicPlaybackCoordinator.skipSecondsProvider = { [weak capturedSettings] direction in
             capturedSettings?.current.playback.skipSeconds(direction: direction) ?? 10
         }
+        // The server the next track is read from: its own in a combined setup, else the active one.
+        let capturedStreamPreload = streamPreload
+        musicPlaybackCoordinator.preloadsAllowedProvider = { item in
+            let serverID = item.serverID ?? (try? capturedKeychain.loadString(for: KeychainKeys.activeServerID))
+            return capturedStreamPreload.preloads(serverID: serverID)
+        }
         self.themeSongPlayer = ThemeSongPlayer(
             output: AVThemeSongOutput(peakVolume: { [weak capturedSettings] in
                 (capturedSettings?.current.playback.themeSongVolume ?? .loud).gain

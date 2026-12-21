@@ -28,8 +28,10 @@ struct PlayerLauncherLatchTests {
         try? await Task.sleep(for: .seconds(seconds))
     }
 
-    /// UIKit finishes even an unanimated dismissal a few hundred ms later in the simulator.
-    private func spin(until done: () -> Bool, timeout: TimeInterval = 4) async {
+    /// UIKit finishes even an unanimated dismissal a few hundred ms later in the simulator. Under the full
+    /// suite a present took over 4 s once (the launch itself was accepted), so the budget is generous; it
+    /// is a wait for a condition and costs nothing when UIKit is quick.
+    private func spin(until done: () -> Bool, timeout: TimeInterval = 15) async {
         let end = Date().addingTimeInterval(timeout)
         while !done(), Date() < end { await spin(0.05) }
     }
