@@ -76635,157 +76635,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální, na Apple TV: Nastavení → Přehrávání → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. S AV přijímačem připojeným přímo k Apple TV mohou jít i TrueHD a DTS-HD. Vyžaduje vypnuté souvislé zvukové připojení. Napište nám, co váš přijímač ukazuje."
+            "value" : "Experimentální, na Apple TV: Nastavení → Přehrávání → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. S AV přijímačem připojeným přímo k Apple TV mohou jít i TrueHD a DTS-HD. Vyžaduje vypnuté souvislé zvukové připojení. Volba Vlastní umožňuje vybrat každý formát zvlášť. Napište nám, co váš přijímač ukazuje."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentel, på Apple TV: Indstillinger → Afspilning → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Med en AV-receiver tilsluttet direkte til Apple TV kan TrueHD og DTS-HD også komme med. Kræver at Kontinuerlig lydforbindelse er slået fra. Fortæl os, hvad din receiver viser."
+            "value" : "Eksperimentel, på Apple TV: Indstillinger → Afspilning → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Med en AV-receiver tilsluttet direkte til Apple TV kan TrueHD og DTS-HD også komme med. Kræver at Kontinuerlig lydforbindelse er slået fra. Med Tilpasset vælger du selv hvert format. Fortæl os, hvad din receiver viser."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Wiedergabe → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Mit einem AV-Receiver direkt am Apple TV können auch TrueHD und DTS-HD mit. Dafür muss die kontinuierliche Audioverbindung aus sein. Erzähl uns, was dein Receiver anzeigt."
+            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Wiedergabe → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Mit einem AV-Receiver direkt am Apple TV können auch TrueHD und DTS-HD mit. Dafür muss die kontinuierliche Audioverbindung aus sein. Mit „Eigene Auswahl“ legst du jedes Format selbst fest. Erzähl uns, was dein Receiver anzeigt."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Αναπαραγωγή → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Με δέκτη AV συνδεδεμένο απευθείας στο Apple TV μπορούν να περάσουν και TrueHD και DTS-HD. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Πείτε μας τι δείχνει ο δέκτης σας."
+            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Αναπαραγωγή → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Με δέκτη AV συνδεδεμένο απευθείας στο Apple TV μπορούν να περάσουν και TrueHD και DTS-HD. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Με την Προσαρμογή επιλέγετε μόνοι σας κάθε μορφή. Πείτε μας τι δείχνει ο δέκτης σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, on Apple TV: Settings → Playback → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. With an AV receiver connected straight to the Apple TV, TrueHD and DTS-HD can go too. Needs Continuous Audio Connection off. Tell us what your receiver shows."
+            "value" : "Experimental, on Apple TV: Settings → Playback → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. With an AV receiver connected straight to the Apple TV, TrueHD and DTS-HD can go too. Needs Continuous Audio Connection off. With Custom you pick each format yourself. Tell us what your receiver shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, en Apple TV: Ajustes → Reproducción → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Con un receptor AV conectado directamente al Apple TV también pueden ir TrueHD y DTS-HD. Requiere desactivar Conexión de audio continua. Cuéntanos qué muestra tu receptor."
+            "value" : "Experimental, en Apple TV: Ajustes → Reproducción → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Con un receptor AV conectado directamente al Apple TV también pueden ir TrueHD y DTS-HD. Requiere desactivar Conexión de audio continua. Con Personalizado eliges tú cada formato. Cuéntanos qué muestra tu receptor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Toisto → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Suoraan Apple TV:hen kytketyllä AV-vastaanottimella myös TrueHD ja DTS-HD voivat mennä läpi. Vaatii jatkuvan ääniyhteyden pois päältä. Kerro meille, mitä vastaanottimesi näyttää."
+            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Toisto → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Suoraan Apple TV:hen kytketyllä AV-vastaanottimella myös TrueHD ja DTS-HD voivat mennä läpi. Vaatii jatkuvan ääniyhteyden pois päältä. Oma valinta -asetuksella valitset jokaisen formaatin itse. Kerro meille, mitä vastaanottimesi näyttää."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expérimental, sur Apple TV : Réglages → Lecture → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Avec un ampli A/V branché directement sur l'Apple TV, le TrueHD et le DTS-HD peuvent aussi passer. Nécessite de désactiver la Connexion audio continue. Dites-nous ce qu'affiche votre ampli."
+            "value" : "Expérimental, sur Apple TV : Réglages → Lecture → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Avec un ampli A/V branché directement sur l'Apple TV, le TrueHD et le DTS-HD peuvent aussi passer. Nécessite de désactiver la Connexion audio continue. Avec Personnalisé, vous choisissez chaque format vous-même. Dites-nous ce qu'affiche votre ampli."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Reprodukcija → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. S AV prijemnikom spojenim izravno na Apple TV mogu proći i TrueHD i DTS-HD. Potrebno je isključiti neprekidnu audio vezu. Javite nam što vaš prijemnik prikazuje."
+            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Reprodukcija → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. S AV prijemnikom spojenim izravno na Apple TV mogu proći i TrueHD i DTS-HD. Potrebno je isključiti neprekidnu audio vezu. Uz Prilagođeno sami birate svaki format. Javite nam što vaš prijemnik prikazuje."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti, Apple TV-n: Beállítások → Lejátszás → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel a TrueHD és a DTS-HD is mehet. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Írd meg, mit mutat az erősítőd."
+            "value" : "Kísérleti, Apple TV-n: Beállítások → Lejátszás → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Közvetlenül az Apple TV-hez csatlakoztatott AV-erősítővel a TrueHD és a DTS-HD is mehet. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Az Egyéni beállítással minden formátumot külön választhatsz. Írd meg, mit mutat az erősítőd."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale, su Apple TV: Impostazioni → Riproduzione → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Con un ricevitore AV collegato direttamente ad Apple TV possono passare anche TrueHD e DTS-HD. Richiede Connessione audio continua disattivata. Raccontaci cosa mostra il tuo ricevitore."
+            "value" : "Sperimentale, su Apple TV: Impostazioni → Riproduzione → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Con un ricevitore AV collegato direttamente ad Apple TV possono passare anche TrueHD e DTS-HD. Richiede Connessione audio continua disattivata. Con Personalizzato scegli tu ogni formato. Raccontaci cosa mostra il tuo ricevitore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TVで実験的に提供：設定 → 再生 → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。Apple TVに直接接続したAVアンプなら、TrueHDとDTS-HDも送れます。「連続オーディオ接続」をオフにする必要があります。レシーバーの表示をぜひお知らせください。"
+            "value" : "Apple TVで実験的に提供：設定 → 再生 → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。Apple TVに直接接続したAVアンプなら、TrueHDとDTS-HDも送れます。「連続オーディオ接続」をオフにする必要があります。「カスタム」ではフォーマットごとに選べます。レシーバーの表示をぜひお知らせください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV에서 실험적 기능: 설정 → 재생 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. Apple TV에 직접 연결된 AV 리시버라면 TrueHD와 DTS-HD도 보낼 수 있습니다. 연속 오디오 연결을 꺼야 합니다. 리시버에 무엇이 표시되는지 알려 주세요."
+            "value" : "Apple TV에서 실험적 기능: 설정 → 재생 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. Apple TV에 직접 연결된 AV 리시버라면 TrueHD와 DTS-HD도 보낼 수 있습니다. 연속 오디오 연결을 꺼야 합니다. 사용자 지정에서는 포맷마다 직접 고를 수 있습니다. 리시버에 무엇이 표시되는지 알려 주세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentell, på Apple TV: Innstillinger → Avspilling → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Med en AV-receiver koblet direkte til Apple TV kan også TrueHD og DTS-HD gå gjennom. Krever at Kontinuerlig lydtilkobling er slått av. Fortell oss hva receiveren din viser."
+            "value" : "Eksperimentell, på Apple TV: Innstillinger → Avspilling → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Med en AV-receiver koblet direkte til Apple TV kan også TrueHD og DTS-HD gå gjennom. Krever at Kontinuerlig lydtilkobling er slått av. Med Tilpasset velger du hvert format selv. Fortell oss hva receiveren din viser."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimenteel, op Apple TV: Instellingen → Afspelen → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Met een AV-receiver die direct op de Apple TV zit, kunnen ook TrueHD en DTS-HD mee. Vereist dat Continue audioverbinding uit staat. Laat ons weten wat je receiver laat zien."
+            "value" : "Experimenteel, op Apple TV: Instellingen → Afspelen → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Met een AV-receiver die direct op de Apple TV zit, kunnen ook TrueHD en DTS-HD mee. Vereist dat Continue audioverbinding uit staat. Met Aangepast kies je elk formaat zelf. Laat ons weten wat je receiver laat zien."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Odtwarzanie → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Z amplitunerem AV podłączonym bezpośrednio do Apple TV mogą przejść też TrueHD i DTS-HD. Wymaga wyłączenia ciągłego połączenia audio. Daj nam znać, co pokazuje twój amplituner."
+            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Odtwarzanie → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Z amplitunerem AV podłączonym bezpośrednio do Apple TV mogą przejść też TrueHD i DTS-HD. Wymaga wyłączenia ciągłego połączenia audio. W opcji Własne wybierasz każdy format osobno. Daj nam znać, co pokazuje twój amplituner."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Ajustes → Reprodução → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Com um receiver AV ligado direto à Apple TV, TrueHD e DTS-HD também podem ir. Exige Conexão de Áudio Contínua desativada. Conte para nós o que o seu receiver mostra."
+            "value" : "Experimental, na Apple TV: Ajustes → Reprodução → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Com um receiver AV ligado direto à Apple TV, TrueHD e DTS-HD também podem ir. Exige Conexão de Áudio Contínua desativada. Em Personalizado você escolhe cada formato. Conte para nós o que o seu receiver mostra."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Definições → Reprodução → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Com um recetor AV ligado diretamente à Apple TV, TrueHD e DTS-HD também podem passar. Requer a Ligação de áudio contínua desativada. Diga-nos o que o seu recetor mostra."
+            "value" : "Experimental, na Apple TV: Definições → Reprodução → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Com um recetor AV ligado diretamente à Apple TV, TrueHD e DTS-HD também podem passar. Requer a Ligação de áudio contínua desativada. Em Personalizado escolhe cada formato. Diga-nos o que o seu recetor mostra."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, pe Apple TV: Setări → Redare → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Cu un receiver AV conectat direct la Apple TV pot trece și TrueHD și DTS-HD. Necesită Conexiunea audio continuă dezactivată. Spune-ne ce afișează receiverul tău."
+            "value" : "Experimental, pe Apple TV: Setări → Redare → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Cu un receiver AV conectat direct la Apple TV pot trece și TrueHD și DTS-HD. Necesită Conexiunea audio continuă dezactivată. Cu Personalizat alegi singur fiecare format. Spune-ne ce afișează receiverul tău."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспериментально, на Apple TV: Настройки → Воспроизведение → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. С AV-ресивером, подключённым напрямую к Apple TV, могут пройти и TrueHD с DTS-HD. Нужно выключить «Непрерывное аудиосоединение». Расскажите нам, что показывает ваш ресивер."
+            "value" : "Экспериментально, на Apple TV: Настройки → Воспроизведение → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. С AV-ресивером, подключённым напрямую к Apple TV, могут пройти и TrueHD с DTS-HD. Нужно выключить «Непрерывное аудиосоединение». В режиме «Свой выбор» каждый формат можно выбрать отдельно. Расскажите нам, что показывает ваш ресивер."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne, na Apple TV: Nastavenia → Prehrávanie → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. S AV prijímačom pripojeným priamo k Apple TV môžu ísť aj TrueHD a DTS-HD. Vyžaduje vypnuté nepretržité zvukové pripojenie. Napíšte nám, čo váš prijímač ukazuje."
+            "value" : "Experimentálne, na Apple TV: Nastavenia → Prehrávanie → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. S AV prijímačom pripojeným priamo k Apple TV môžu ísť aj TrueHD a DTS-HD. Vyžaduje vypnuté nepretržité zvukové pripojenie. Voľba Vlastné umožňuje vybrať každý formát zvlášť. Napíšte nám, čo váš prijímač ukazuje."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, på Apple TV: Inställningar → Uppspelning → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Med en AV-receiver ansluten direkt till Apple TV kan även TrueHD och DTS-HD gå igenom. Kräver att Kontinuerlig ljudanslutning är av. Berätta för oss vad din receiver visar."
+            "value" : "Experimentell, på Apple TV: Inställningar → Uppspelning → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Med en AV-receiver ansluten direkt till Apple TV kan även TrueHD och DTS-HD gå igenom. Kräver att Kontinuerlig ljudanslutning är av. Med Anpassat väljer du varje format själv. Berätta för oss vad din receiver visar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV'de deneysel: Ayarlar → Oynatma → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Doğrudan Apple TV'ye bağlı bir AV alıcıyla TrueHD ve DTS-HD de gidebilir. Sürekli Ses Bağlantısı kapalı olmalıdır. Alıcınızın ne gösterdiğini bize anlatın."
+            "value" : "Apple TV'de deneysel: Ayarlar → Oynatma → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Doğrudan Apple TV'ye bağlı bir AV alıcıyla TrueHD ve DTS-HD de gidebilir. Sürekli Ses Bağlantısı kapalı olmalıdır. Özel seçeneğiyle her formatı kendiniz seçersiniz. Alıcınızın ne gösterdiğini bize anlatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експериментально, на Apple TV: Параметри → Відтворення → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. З AV-ресивером, підключеним безпосередньо до Apple TV, можуть пройти й TrueHD та DTS-HD. Потрібно вимкнути «Безперервне аудіопідключення». Розкажіть нам, що показує ваш ресивер."
+            "value" : "Експериментально, на Apple TV: Параметри → Відтворення → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. З AV-ресивером, підключеним безпосередньо до Apple TV, можуть пройти й TrueHD та DTS-HD. Потрібно вимкнути «Безперервне аудіопідключення». У режимі «Власний вибір» кожен формат можна вибрати окремо. Розкажіть нам, що показує ваш ресивер."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的实验性功能：设置 → 播放 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。若 AV 功放直接连接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要关闭“连续音频连接”。欢迎告诉我们你的功放显示了什么。"
+            "value" : "Apple TV 上的实验性功能：设置 → 播放 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。若 AV 功放直接连接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要关闭“连续音频连接”。选择“自定义”可逐个格式设置。欢迎告诉我们你的功放显示了什么。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的實驗性功能：設定 → 播放 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。若 AV 擴大機直接連接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要關閉「連續音訊連線」。歡迎告訴我們你的擴大機顯示了什麼。"
+            "value" : "Apple TV 上的實驗性功能：設定 → 播放 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。若 AV 擴大機直接連接 Apple TV，TrueHD 和 DTS-HD 也能直通。需要關閉「連續音訊連線」。選擇「自訂」可逐一設定每種格式。歡迎告訴我們你的擴大機顯示了什麼。"
           }
         }
       }
