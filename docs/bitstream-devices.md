@@ -42,6 +42,7 @@ Sources: the tester reports in [AetherEngine#1302](https://github.com/superuser4
 
 - **Silence for one format**: your device probably has no decoder for it, or does not recognise it in stereo. Turn that format off under Custom and it plays decoded. For DTS-HD, try "DTS-HD over 8 Channels" first.
 - **Noise with TrueHD or DTS-HD**: your device does not recognise eight channels. Turn TrueHD and "DTS-HD over 8 Channels" off.
+- **An HDMI audio extractor does not cure noise.** It helps where the TV in between offers only 48 kHz. It cannot make a receiver recognise eight channels it plays as noise when connected directly.
 - **Nothing works at all**: check Continuous Audio Connection is off, then start the title again.
 
 Night Mode, Dialogue Boost and Speakers need the decoded sound, so with one of them on, a track plays decoded. Live TV, speeds other than 1x, AirPlay and Bluetooth always play decoded.
