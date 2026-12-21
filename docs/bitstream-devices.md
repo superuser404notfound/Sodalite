@@ -44,7 +44,9 @@ A TV in between does one of three things with the sound, as Leon, Zappy's develo
 
 - **Passes it as it is.** The soundbar or receiver has to recognise Dolby or DTS by itself.
 - **Notices Dolby or DTS marked as PCM and breaks it.** The TV sends it through its own PCM path, so even a soundbar that would recognise it gets a broken stream.
-- **Notices it and fixes the mark.** Then a receiver that plays noise when connected directly works behind it. Rooted LGs and some Sony and TCL TVs do this, but not every model of these brands.
+- **Notices it and fixes the mark.** Rooted LGs and some Sony and TCL TVs do this, but not every model of these brands.
+
+In the list below, receivers that played noise when connected directly worked behind some Sony TVs. For a rooted LG there are only soundbar results so far.
 
 - **Sony A90J and Bravia 8 II** pass TrueHD and DTS:X. A Marantz Cinema 40 and a Cinema 70s play them behind these TVs, though not when connected directly. The list says the Sony "adds the missing flag" ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **Sony A95L** passes. A Sony STR-AN1000 that played static on everything when connected directly plays every format behind it ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
