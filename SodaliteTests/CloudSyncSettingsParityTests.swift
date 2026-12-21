@@ -84,7 +84,7 @@ struct CloudSyncSettingsParityTests {
             .subtracting(["streamingQualityWifi", "streamingQualityCellular", "trueHDAtmosHeights", "objectAudioLayout", "liveDelay",
                           "speakerLayout", "dialogueBoost", "nightMode", "nightModeStartHour", "nightModeEndHour", "lfeInStereoDownmix",
                           "enhancedUpscaling", "lineArtUpscaling", "fullHDUpscaling", "deinterlaceDecomb", "audioDelayMilliseconds",
-                          "preferHDR10PlusOverForcedDolbyVision", "bitstreamPassthrough"])
+                          "preferHDR10PlusOverForcedDolbyVision", "bitstreamPassthrough", "bitstreamCustom"])
         let playback = device.intersection(payloadFieldNames(.playback))
         let appearance = device.intersection(payloadFieldNames(.appearance))
         #expect(playback.isDisjoint(with: appearance))
