@@ -14,6 +14,8 @@ These are reports from single setups, not promises. A different firmware, TV or 
 
 Before any of this, turn off Continuous Audio Connection in the Apple TV's Settings → Video and Audio → Audio Format.
 
+Turn off Navigation Clicks too (Settings → Video and Audio). tvOS mixes the click into the same sound, and the device then plays loud static. A Samsung HW-Q990F user heard it on every seek and when the playback menu opened ([AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302)).
+
 ## Two words you will see below
 
 - **Stereo transport**: Dolby Digital, DD+, DTS, and DTS-HD unless you pick "over 8 channels". Most devices recognise it.
@@ -27,6 +29,9 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 | --- | --- | --- | --- | --- |
 | Samsung HW-Q990F | Directly | DD+, DTS, TrueHD, DTS-HD over 8 channels | | All Formats, then Custom with "DTS-HD over 8 Channels" on |
 | Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). DTS-HD over 8 channels: the picture flickers, then it plays as LPCM (FunnyBoy, Discord) | Custom with DTS-HD off, so DTS-HD goes as its DTS core |
+| Samsung HW-Q990C | Directly | DD, DD+ Atmos | TrueHD and DTS-HD over 8 channels (static). DTS-HD in stereo failed for one tester. Tested in NuvioTVOS, which uses the same engine | Dolby Digital, DD+, DTS |
+| Samsung HW-Q990D | Directly | TrueHD Atmos, DTS-HD. Tested in NuvioTVOS | Short TrueHD dropouts in loud scenes, a fix in the engine is not in a Sodalite build yet | All Formats |
+| LG S80TR | Behind an unmodified LG G6 on eARC (Pass Through) | DD+, TrueHD Atmos. Tested in NuvioTVOS | The same TrueHD dropouts as the HW-Q990D | Custom with TrueHD on |
 | Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | Custom with DTS off, so DTS plays decoded |
 | Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | Dolby Digital, DD+, DTS |
 | Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
@@ -52,6 +57,7 @@ In the list below, receivers that played noise when connected directly worked be
 - **Sony A95L** passes. A Sony STR-AN1000 that played static on everything when connected directly plays every format behind it ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **Sony Bravia 8** passes TrueHD Atmos, DTS-HD and DTS:X to a Samsung HW-Q930F ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **Sony XH9505** does not pass TrueHD or DTS-HD ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
+- **LG G6** passed TrueHD Atmos to an LG S80TR soundbar without being rooted (tested in NuvioTVOS, [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302)).
 - **LG (C3, G4, C6)** passes TrueHD only when rooted with the [lg-earc-192k](https://github.com/qooode/lg-earc-192k) unlock, so far only to soundbars. Unrooted, only the lossy formats get through ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **LG C6** passes no DTS at all, rooted or not, and the list says the same of every LG from 2025 on ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **Hisense U7N** passes TrueHD Atmos to a Sonos Beam (Gen 2) ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
@@ -69,6 +75,7 @@ Sources: the tester reports in [AetherEngine#1302](https://github.com/superuser4
 - **Noise with TrueHD or DTS-HD**: your device does not recognise eight channels. Turn TrueHD and "DTS-HD over 8 Channels" off.
 - **Noise on a receiver that is connected directly**: some Sony TVs in between fixed it for Zappy's testers (see [Which TVs pass eight channels](#which-tvs-pass-eight-channels)). An HDMI audio extractor does not, since the receiver still gets the same signal (Leon, Zappy's developer, on Discord).
 - **An HDMI audio extractor helps a soundbar behind a TV that changes the stream.** Pick one with an eARC output. The Apple TV plugs into the extractor, the picture goes on to the TV, and the sound goes straight to the soundbar, so the TV can neither cap it at 48 kHz nor mix eight channels down. Results so far are mixed ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/), Zappy's testers). An ezcoo EZ-EX11HA21-EO got TrueHD Atmos onto a Sonos Beam (Gen 2), with lip sync off. Another ezcoo to a Sonos Arc Ultra fell back to PCM and is still being debugged. A FeinTech AX310 gave static on a Sonos Beam (Gen 2). A FeinTech AX340 used as a TV bypass did not help, because it kept the Sonos at 48 kHz.
+- **Loud static when you seek or open a menu**: turn off Navigation Clicks in the Apple TV's Settings → Video and Audio.
 - **Nothing works at all**: check Continuous Audio Connection is off, then start the title again.
 
 Night Mode, Dialogue Boost and Speakers need the decoded sound, so with one of them on, a track plays decoded. Live TV, speeds other than 1x, AirPlay and Bluetooth always play decoded.
