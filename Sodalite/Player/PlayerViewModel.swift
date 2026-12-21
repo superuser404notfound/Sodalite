@@ -1741,6 +1741,7 @@ final class PlayerViewModel {
                     upscaleScaler: upscaleScaler,
                     upscalesFullHDVideo: effectiveFullHDUpscaling,
                     ewaLanczos: Self.ewaLanczos,
+                    lineArt: lineArtSettings,
                     matchContentEnabled: Self.matchContentEnabled,
                     panelIsInHDRMode: Self.panelIsInHDRMode,
                     audioBridgeMode: preferences.audioBridgeMode,

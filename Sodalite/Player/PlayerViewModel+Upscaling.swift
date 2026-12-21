@@ -1,5 +1,6 @@
 import AetherEngine
 import Foundation
+import UIKit
 
 /// Sodalite#223: Enhanced Upscaling on or off for the video that is playing, without touching the
 /// setting. The chip exists only while the engine upscales this session or the viewer turned it off.
@@ -34,6 +35,26 @@ extension PlayerViewModel {
         let animated = Self.isAnimation(genres: genres)
         LogTap.shared.note("[Upscale] scaler \(animated ? "line art" : "automatic") (genres: \(genres.joined(separator: ", ")))")
         return animated ? .lineArt : .automatic
+    }
+
+    /// AetherEngine#1317: the Anime4K rung a line-art load asks for, the style from the setting and the size
+    /// from the device. The engine steps a size down by itself where the device cannot keep up.
+    var lineArtSettings: LineArtSettings {
+        LineArtSettings(mode: preferences.animationStyle.lineArtMode, size: Self.lineArtSize)
+    }
+
+    /// Medium on a Mac and on an iPad with 8 GB or more (the M-chip ones), small everywhere else. A base M1
+    /// runs Sharp medium on 1080p in 21.9 ms (the budget is 37.5 ms at 24 fps), an A15 Apple TV would
+    /// need about 39 ms. An iPhone's screen is rarely larger than the 2x picture anyway.
+    static let lineArtSize: LineArtSettings.Size = lineArtSize(
+        isMac: ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp,
+        isPad: UIDevice.current.userInterfaceIdiom == .pad,
+        physicalMemory: ProcessInfo.processInfo.physicalMemory)
+
+    nonisolated static func lineArtSize(isMac: Bool, isPad: Bool, physicalMemory: UInt64) -> LineArtSettings.Size {
+        if isMac { return .medium }
+        if isPad, physicalMemory >= 7 << 30 { return .medium }
+        return .small
     }
 
     /// Sodalite#282: EWA Lanczos on every load, VOD and live. The engine runs it only where the ratio

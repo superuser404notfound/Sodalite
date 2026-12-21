@@ -356,7 +356,7 @@ struct StatsOverlayView: View {
                     sourceSize: upscale.sourceSize, mlScale: upscale.mlScale, targetSize: upscale.targetSize,
                     degraded: upscale.degraded, disabledReason: upscale.disabledReason,
                     lineArt: upscale.scaler == .lineArt, lanczos: upscale.scaler == .lanczos,
-                    ewa: upscale.ewaLanczos != nil))
+                    ewa: upscale.ewaLanczos != nil, lineArtRung: upscale.lineArt))
             }
         }
     }
@@ -581,10 +581,12 @@ struct StatsOverlayView: View {
     /// Lanczos the rest of the way unless the ML output already is the target. The engine stopped using
     /// MetalFX there, and a stage that dropped its ML pass reports itself as Lanczos.
     /// AetherEngine#1039: the line-art scaler restores, then upscales 2x, then resamples bilinearly where 2x
-    /// misses. A degraded line-art stage has dropped the restore pass. Lanczos is one pass to the target.
+    /// misses. AetherEngine#1317: `lineArtRung` names the restore network and the size that run, which an
+    /// overrun steps down; without it, a degraded stage has dropped the restore pass. Lanczos is one pass
+    /// to the target.
     static func upscaleLabel(
         sourceSize: CGSize, mlScale: Float?, targetSize: CGSize, degraded: Bool, disabledReason: String?,
-        lineArt: Bool = false, lanczos: Bool = false, ewa: Bool = false
+        lineArt: Bool = false, lanczos: Bool = false, ewa: Bool = false, lineArtRung: LineArtSettings? = nil
     ) -> String {
         if let disabledReason { return "off (\(disabledReason))" }
         func size(_ s: CGSize) -> String { "\(Int(s.width.rounded()))×\(Int(s.height.rounded()))" }
@@ -595,8 +597,18 @@ struct StatsOverlayView: View {
             return (steps + [scaler, size(targetSize)]).joined(separator: " → ")
         }
         if lineArt {
-            if !degraded { steps.append("Restore") }
-            steps.append("Line Art 2x")
+            if let rung = lineArtRung {
+                let size = switch rung.size { case .small: "S"; case .medium: "M"; case .large: "L" }
+                switch rung.mode {
+                case .restore: steps.append("Restore \(size)")
+                case .restoreSoft: steps.append("Restore Soft \(size)")
+                case .denoise, .upscaleOnly: break
+                }
+                steps.append(rung.mode == .denoise ? "Line Art 2x Denoise \(size)" : "Line Art 2x \(size)")
+            } else {
+                if !degraded { steps.append("Restore") }
+                steps.append("Line Art 2x")
+            }
             let landsOnTarget = abs(sourceSize.width * 2 - targetSize.width) <= 1
                 && abs(sourceSize.height * 2 - targetSize.height) <= 1
             if !landsOnTarget { steps.append("Bilinear") }

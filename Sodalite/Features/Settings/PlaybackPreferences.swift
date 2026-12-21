@@ -718,6 +718,11 @@ final class PlaybackPreferences {
         set { device.lineArtUpscaling = newValue }
     }
 
+    var animationStyle: AnimationUpscalingStyle {
+        get { device.animationStyle }
+        set { device.animationStyle = newValue }
+    }
+
     var fullHDUpscaling: Bool {
         get { device.fullHDUpscaling }
         set { device.fullHDUpscaling = newValue }
@@ -900,6 +905,24 @@ enum EnhancedUpscalingMode: String, CaseIterable, Sendable, Identifiable {
 
     init(enhanced: Bool, lineArt: Bool) {
         self = !enhanced ? .off : (lineArt ? .withAnimation : .on)
+    }
+}
+
+/// AetherEngine#1317: the look of the line-art scaler, three fixed presets over the engine's Anime4K modes.
+/// Sharp is mode A (restore, then upscale), Soft mode B (a gentler restore), Natural the bare upscale,
+/// which keeps film grain and painted texture. The network size is the device's business
+/// (`PlayerViewModel.lineArtSize`), not a setting.
+enum AnimationUpscalingStyle: String, CaseIterable, Sendable, Identifiable {
+    case sharp, soft, natural
+    var id: String { rawValue }
+    var titleKey: String { "settings.playback.animationStyle.\(rawValue)" }
+
+    var lineArtMode: LineArtSettings.Mode {
+        switch self {
+        case .sharp: .restore
+        case .soft: .restoreSoft
+        case .natural: .upscaleOnly
+        }
     }
 }
 
