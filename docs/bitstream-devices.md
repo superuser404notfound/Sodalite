@@ -8,9 +8,9 @@ These are reports from single setups, not promises. A different firmware, TV or 
 
 | Your setup | Start with | Then try |
 | --- | --- | --- |
-| Soundbar or receiver behind a TV (eARC) | **Dolby Digital, DD+, DTS** | For TrueHD: an HDMI audio extractor with eARC out (see below). Without one, TrueHD and DTS-HD whole rarely get through a TV. |
+| Soundbar or receiver behind a TV (eARC) | **Dolby Digital, DD+, DTS** | **Custom** with TrueHD on, if your TV passes it untouched (see [Which TVs pass eight channels](#which-tvs-pass-eight-channels)). Otherwise an HDMI audio extractor with eARC out. |
 | Soundbar connected straight to the Apple TV | **All Formats (AV Receiver)** | If one format is silent or noisy, switch to **Custom** and turn that one off. |
-| AV receiver connected straight to the Apple TV | **Dolby Digital, DD+, DTS** | **Custom** with TrueHD on, tested on a short clip. Many receivers play it as noise. |
+| AV receiver connected straight to the Apple TV | **Dolby Digital, DD+, DTS** | **Custom** with TrueHD on, tested on a short clip. Many receivers play it as noise. Some Sony TVs fix that when they sit in between. |
 
 Before any of this, turn off Continuous Audio Connection in the Apple TV's Settings → Video and Audio → Audio Format.
 
@@ -36,13 +36,25 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 
 DTS-HD in stereo leaves no room for the loudest DTS:X frames, so those go as the DTS core for a moment. That is why some receivers show plain DTS in loud scenes.
 
+## Which TVs pass eight channels
+
+These reports come from testers of another tvOS player that sends eight channels the same way, collected on the community list [passthrough-chains](https://veranuvw.github.io/passthrough-chains/). They apply to Sodalite because the TV sees the same signal.
+
+- **Sony Bravia (A95L, A90J, Bravia 8, Bravia 8 II)**: pass TrueHD and DTS:X untouched and also add the mark that tells the receiver it is getting Dolby or DTS. Receivers that play noise straight from the Apple TV played TrueHD Atmos behind one of them (Marantz Cinema 40 and 70s, Sony STR-AN1000). An older Sony XH9505 did not.
+- **LG**: only when rooted with the [lg-earc-192k](https://github.com/qooode/lg-earc-192k) unlock (C3, G4 and C6 reported). Turn its AV Receiver Fix on for a receiver. Unrooted LGs pass only Dolby Digital, DD+ and DTS. LG TVs from 2025 on (C5, G5, C6) have no DTS at all, rooted or not.
+- **Hisense U7N** passed TrueHD Atmos to a Sonos Beam (Gen 2).
+- **Samsung (S90D, S90F), Philips and Panasonic HZ1000** change the stream. TrueHD arrives as PCM or not at all.
+
+If your receiver plays noise straight from the Apple TV and no TV in your chain adds that mark, eight channels will not work in your setup. Keep TrueHD and "DTS-HD over 8 Channels" off.
+
 Sources: the tester reports in [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302), the Sodalite Discord, and our own Sonos tests. The engine keeps the same list with technical detail in its [formats doc](https://github.com/superuser404notfound/AetherEngine/blob/main/docs/formats.md).
 
 ## Silence or noise
 
 - **Silence for one format**: your device probably has no decoder for it, or does not recognise it in stereo. Turn that format off under Custom and it plays decoded. For DTS-HD, try "DTS-HD over 8 Channels" first.
 - **Noise with TrueHD or DTS-HD**: your device does not recognise eight channels. Turn TrueHD and "DTS-HD over 8 Channels" off.
-- **An HDMI audio extractor helps a soundbar behind a TV, not a receiver that plays noise.** Pick one with an eARC output. The Apple TV plugs into the extractor, the picture goes on to the TV, and the sound goes straight to the soundbar, so the TV can neither cap it at 48 kHz nor mix eight channels down. The extractor tells the Apple TV it takes eight channels at 192 kHz. That is how testers of another tvOS player got TrueHD onto a Sonos Arc. It cannot make a receiver recognise eight channels it already plays as noise when connected directly.
+- **Noise on a receiver that is connected directly**: a Sony TV in between can fix it (see [Which TVs pass eight channels](#which-tvs-pass-eight-channels)). An HDMI audio extractor cannot.
+- **An HDMI audio extractor helps a soundbar behind a TV that changes the stream.** Pick one with an eARC output. The Apple TV plugs into the extractor, the picture goes on to the TV, and the sound goes straight to the soundbar, so the TV can neither cap it at 48 kHz nor mix eight channels down. Results so far are mixed. An ezcoo EZ-EX11HA21-EO got TrueHD Atmos onto a Sonos Beam (Gen 2), with lip sync off. Another ezcoo to a Sonos Arc Ultra fell back to PCM, a FeinTech AX310 gave static, and a FeinTech AX340 capped the Sonos at 48 kHz.
 - **Nothing works at all**: check Continuous Audio Connection is off, then start the title again.
 
 Night Mode, Dialogue Boost and Speakers need the decoded sound, so with one of them on, a track plays decoded. Live TV, speeds other than 1x, AirPlay and Bluetooth always play decoded.
