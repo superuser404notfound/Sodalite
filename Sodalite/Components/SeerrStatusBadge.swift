@@ -161,7 +161,8 @@ extension SeerrWait {
     var color: Color {
         switch self {
         case .upcoming: .blue
-        case .notFound: .pink
+        // Neutral on purpose: nothing failed, Radarr keeps looking. The icon tells it from "Removed".
+        case .notFound: .gray
         }
     }
 
