@@ -154,7 +154,7 @@ extension SeerrWait {
     var systemImage: String {
         switch self {
         case .upcoming: "calendar"
-        case .notFound: "magnifyingglass"
+        case .notFound: "questionmark.square.dashed"
         }
     }
 
