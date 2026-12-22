@@ -86,17 +86,23 @@ final class CatalogViewModel {
     private let mediaService: SeerrMediaServiceProtocol
     /// Scope for the cached discover pages. Seerr's data is TMDB-shaped, but its session is per Jellyfin identity, so the pages belong to one profile like the Home tiles do. nil leaves them uncached.
     private let cacheIdentity: CacheIdentity?
+    /// Asks the library whether it already holds a file of what was requested; nil when it could not be
+    /// asked. Without a check at all (no library user), the lists go by Seerr alone.
+    typealias LibraryCheck = (SeerrRequest, SeerrRequestedTitle) async -> Bool?
+    private let libraryCheck: LibraryCheck?
 
     init(
         discoverService: SeerrDiscoverServiceProtocol,
         requestService: SeerrRequestServiceProtocol,
         mediaService: SeerrMediaServiceProtocol,
-        cacheIdentity: CacheIdentity? = nil
+        cacheIdentity: CacheIdentity? = nil,
+        libraryCheck: LibraryCheck? = nil
     ) {
         self.discoverService = discoverService
         self.requestService = requestService
         self.mediaService = mediaService
         self.cacheIdentity = cacheIdentity
+        self.libraryCheck = libraryCheck
     }
 
     // MARK: - Request enrichment
@@ -119,24 +125,67 @@ final class CatalogViewModel {
         }
     }
 
-    /// Requests read with queue entries, by request id. Written with the lists themselves, so it never
-    /// needs its own observation.
-    @ObservationIgnored private var queueSightings = SeerrQueueSightings<Int>()
+    /// Last time each request was read with queue entries, by request id. Written with the lists themselves,
+    /// so it never needs its own observation.
+    @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
 
     private func noteQueueEntries(in requests: [SeerrRequest]) {
-        queueSightings.note(requests.filter { $0.downloadProgress != nil }.map(\.id))
+        let now = Date.now
+        for request in requests where request.downloadProgress != nil {
+            queueLastSeen[request.id] = now
+        }
     }
 
     /// Upcoming or nothing found, for an approved request with an empty queue; needs the title's dates,
     /// so nil until its detail fetch lands. A request seen downloading in the last
     /// `SeerrWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
-    /// Seerr's library scan.
+    /// Seerr's library scan. A download that ran while the app was closed leaves no such trace, so "No
+    /// source found" also waits for the library to answer that it does not hold the title.
     func wait(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
-        guard let tmdbID = request.media?.tmdbId, !queueSightings.seenRecently(request.id, now: now) else { return nil }
+        let wait = waitBeforeLibraryCheck(for: request, now: now)
+        guard wait == .notFound, libraryCheck != nil else { return wait }
+        return libraryAnswers[request.id]?.holdsFile == false ? wait : nil
+    }
+
+    private func waitBeforeLibraryCheck(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
+        let lastSeen = queueLastSeen[request.id]
+        switch requestedTitle(of: request) {
+        case .movie(let movie): return request.movieWait(homeRelease: movie.homeRelease, queueLastSeen: lastSeen, now: now)
+        case .series(let show): return request.seriesWait(show: show, queueLastSeen: lastSeen, now: now)
+        case nil: return nil
+        }
+    }
+
+    private func requestedTitle(of request: SeerrRequest) -> SeerrRequestedTitle? {
+        guard let tmdbID = request.media?.tmdbId else { return nil }
         switch request.type {
-        case .movie: return request.movieWait(homeRelease: self.requestMovieDetails[tmdbID]?.homeReleaseDate, now: now)
-        case .tv: return request.seriesWait(show: self.requestTVDetails[tmdbID], now: now)
+        case .movie: return requestMovieDetails[tmdbID].map(SeerrRequestedTitle.movie)
+        case .tv: return requestTVDetails[tmdbID].map(SeerrRequestedTitle.series)
         case .person, .unknown: return nil
+        }
+    }
+
+    /// The library's answer per request: two requests for one series ask about different seasons. The last one stands while it is asked again.
+    private var libraryAnswers: [Int: (holdsFile: Bool, at: Date)] = [:]
+    @ObservationIgnored private var libraryChecksRunning: Set<Int> = []
+    private static let libraryAnswerLifetime: TimeInterval = 10 * 60
+
+    /// One lookup for each row that would read "No source found", so the usual list costs none. A failed
+    /// lookup leaves the row on Processing until the next refresh asks again.
+    func checkLibrary(for requests: [SeerrRequest]) async {
+        guard let libraryCheck else { return }
+        for request in requests {
+            guard let title = requestedTitle(of: request),
+                  waitBeforeLibraryCheck(for: request) == .notFound,
+                  !libraryChecksRunning.contains(request.id) else { continue }
+            if let answer = libraryAnswers[request.id], Date.now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
+                continue
+            }
+            libraryChecksRunning.insert(request.id)
+            if let holdsFile = await libraryCheck(request, title) {
+                libraryAnswers[request.id] = (holdsFile, .now)
+            }
+            libraryChecksRunning.remove(request.id)
         }
     }
 
@@ -567,8 +616,9 @@ final class CatalogViewModel {
         myRequestsTotal = result.pageInfo.results
         myRequestsSkip = result.results.count
         let additions = result.results.filter { !known.contains($0.id) }
-        if !additions.isEmpty {
-            Task { await enrichRequestMetadata(for: additions) }
+        Task {
+            if !additions.isEmpty { await enrichRequestMetadata(for: additions) }
+            await checkLibrary(for: myRequests)
         }
     }
 
@@ -606,6 +656,7 @@ final class CatalogViewModel {
                 }
             }
         }
+        await checkLibrary(for: requests)
     }
 
     /// A detail page saw a newer state for a title: carry it onto the Discover cards showing it.

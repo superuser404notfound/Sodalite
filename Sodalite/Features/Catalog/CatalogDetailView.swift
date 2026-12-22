@@ -37,8 +37,10 @@ struct CatalogDetailView: View {
     /// The first Jellyfin cross-check has answered (or could not run). Until then a processing movie or
     /// season may already be in the library, so the page does not call it "No source found".
     @State private var presenceChecked = false
-    /// Seasons read with queue entries: one whose queue just emptied is most likely importing.
-    @State private var seasonQueueSightings = SeerrQueueSightings<Int>()
+    /// When this page last read the movie, or each season, with queue entries: a queue that just emptied is
+    /// most likely an import, not a failed search.
+    @State private var queueLastSeen: Date?
+    @State private var seasonQueueLastSeen: [Int: Date] = [:]
     /// Per-season episode-file presence in Jellyfin (seasonNumber -> hasFiles); nil until the reconcile runs for a present series. A Seerr-available season absent here (or false) was deleted server-side.
     @State private var jellyfinSeasonHasFiles: [Int: Bool]?
 
@@ -150,9 +152,6 @@ struct CatalogDetailView: View {
             var updated = media
             updated.mediaInfo = info
             NotificationCenter.default.post(name: .seerrMediaInfoDidChange, object: updated)
-        }
-        .onChange(of: tvDetail?.mediaInfo?.downloadStatus) { _, items in
-            seasonQueueSightings.note((items ?? []).compactMap { $0.episode?.seasonNumber })
         }
     }
 
@@ -664,6 +663,9 @@ struct CatalogDetailView: View {
                 seasonNumber: seasonNumber
             )
             seasonEpisodes[seasonNumber] = detail.episodes ?? []
+            // The listing can be what makes a season read "No source found": ask the library now rather than
+            // at the next refresh.
+            if !presenceChecked { Task { await reconcileAvailability() } }
         } catch {
             // Best-effort: leave the cache empty so "no episodes" renders; a banner would compete with the request-error label.
         }
@@ -727,7 +729,7 @@ struct CatalogDetailView: View {
     /// series' Processing seasons taken together (`SeerrWait.combined`).
     private var titleWait: SeerrWait? {
         guard media.mediaType == .tv else {
-            let wait = shownMediaInfo?.movieWait(homeRelease: movieDetail?.homeReleaseDate)
+            let wait = shownMediaInfo?.movieWait(homeRelease: movieDetail?.homeRelease, queueLastSeen: queueLastSeen)
             return wait == .notFound && !presenceChecked ? nil : wait
         }
         guard let tvDetail else { return nil }
@@ -744,8 +746,10 @@ struct CatalogDetailView: View {
     /// Upcoming or nothing found, for a Processing season with nothing of it in the queue. "No source
     /// found" waits for the Jellyfin check: Sonarr's import can reach the library before Seerr's scan.
     private func seasonWait(number n: Int) -> SeerrWait? {
-        guard let tvDetail, !seasonQueueSightings.seenRecently(n),
-              let wait = tvDetail.mediaInfo?.seasonWait(n, show: tvDetail, episodes: seasonEpisodes[n])
+        guard let tvDetail,
+              let wait = tvDetail.mediaInfo?.seasonWait(
+                  n, show: tvDetail, episodes: seasonEpisodes[n], queueLastSeen: seasonQueueLastSeen[n]
+              )
         else { return nil }
         if wait == .notFound, !presenceChecked || jellyfinSeasonHasFiles?[n] == true { return nil }
         return wait
@@ -877,13 +881,13 @@ struct CatalogDetailView: View {
         do {
             switch media.mediaType {
             case .movie:
-                movieDetail = try await dependencies.seerrMediaService.movieDetail(tmdbID: media.id)
+                show(try await dependencies.seerrMediaService.movieDetail(tmdbID: media.id))
                 // Background: reconcile Seerr's cached availability against the Jellyfin library; patches the badge after first paint, never blocks.
                 Task { await reconcileAvailability() }
                 return
             case .tv:
                 let detail = try await dependencies.seerrMediaService.tvDetail(tmdbID: media.id)
-                tvDetail = detail
+                show(detail)
                 Task { await reconcileAvailability() }
                 // Default to the lowest real season (skip specials/season 0) synchronously so the episode block has content the instant loading ends.
                 let realSeasons = (detail.seasons ?? [])
@@ -904,11 +908,25 @@ struct CatalogDetailView: View {
         }
     }
 
+    /// Every reading counts as a sighting, also one identical to the last (a paused download).
+    private func show(_ detail: SeerrMovieDetail) {
+        movieDetail = detail
+        if detail.mediaInfo?.downloadProgress != nil { queueLastSeen = .now }
+    }
+
+    private func show(_ detail: SeerrTVDetail) {
+        tvDetail = detail
+        for n in detail.seasonsInQueue { seasonQueueLastSeen[n] = .now }
+    }
+
     /// Cross-checks Seerr's cached availability against the Jellyfin library (the playability ground truth). Runs only when Seerr claims available/partially-available; degrades to .unknown (trust Seerr) on any lookup failure, never a false "deleted". For series it also builds the per-season episode-file map so individually deleted seasons surface even when the show is otherwise present.
     private func reconcileAvailability() async {
+        let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
+        // Nothing to ask about yet, so nothing was checked: a season that reads "No source found" later
+        // still waits for its own lookup.
+        if media.mediaType == .tv, seerrStatus == .processing, !aSeasonMayBeNotFound { return }
         defer { presenceChecked = true }
         guard let userID = appState.activeUser?.id else { return }
-        let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
         // A movie or season in flight may already be imported: the library answers before Seerr's next scan
         // does. A series is only looked up when a season would otherwise read "No source found".
         let mayHaveLanded = seerrStatus == .processing && (media.mediaType == .movie || aSeasonMayBeNotFound)
@@ -1026,9 +1044,9 @@ struct CatalogDetailView: View {
         do {
             switch media.mediaType {
             case .movie:
-                movieDetail = try await dependencies.seerrMediaService.movieDetail(tmdbID: media.id)
+                show(try await dependencies.seerrMediaService.movieDetail(tmdbID: media.id))
             case .tv:
-                tvDetail = try await dependencies.seerrMediaService.tvDetail(tmdbID: media.id)
+                show(try await dependencies.seerrMediaService.tvDetail(tmdbID: media.id))
             case .person, .unknown:
                 break
             }

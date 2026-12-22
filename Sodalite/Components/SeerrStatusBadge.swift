@@ -215,15 +215,18 @@ struct SeerrEffectiveRequestBadge: View {
     /// a release date or the search grace can pass while nothing else does.
     var wait: ((Date) -> SeerrWait?)? = nil
 
+    /// A hidden tab stays mounted: the clock stops there, and the badge is read again on return.
+    @Environment(\.shellPageIsShown) private var pageIsShown
+
     static let waitRecheck: TimeInterval = 300
 
     var body: some View {
-        if let wait {
+        if let wait, pageIsShown, request.isInFlight {
             TimelineView(.periodic(from: .now, by: Self.waitRecheck)) { context in
                 badge(wait: wait(context.date))
             }
         } else {
-            badge(wait: nil)
+            badge(wait: wait?(.now))
         }
     }
 
