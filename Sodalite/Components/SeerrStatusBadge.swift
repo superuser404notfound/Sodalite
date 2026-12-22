@@ -154,7 +154,8 @@ struct SeerrMovieWaitBadge: View {
     private var color: Color {
         switch wait {
         case .upcoming: .blue
-        case .notFound: .pink
+        // Neutral on purpose: nothing failed, Radarr keeps looking. The icon tells it from "Removed".
+        case .notFound: .gray
         }
     }
 
