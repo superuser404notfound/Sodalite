@@ -147,7 +147,7 @@ struct SeerrMovieWaitBadge: View {
     private var icon: String {
         switch wait {
         case .upcoming: "calendar"
-        case .notFound: "magnifyingglass"
+        case .notFound: "questionmark.square.dashed"
         }
     }
 
