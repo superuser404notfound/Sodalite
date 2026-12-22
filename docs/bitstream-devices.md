@@ -37,9 +37,11 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 | Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
 | Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels still unclear | Custom with TrueHD and "DTS-HD over 8 Channels" off |
-| Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | Custom with TrueHD off. If the switching bothers you, turn DTS and DTS-HD off too, then DTS:X plays decoded and lossless |
+| Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | Custom with TrueHD off, and Decode DTS:X on if the switching bothers you |
 
 DTS-HD in stereo leaves no room for the loudest DTS:X frames, so those go as the DTS core for a moment. That is why some receivers show plain DTS in loud scenes.
+
+If your receiver drops out at each of these switches, turn on **Decode DTS:X** under Custom. DTS:X then plays decoded and lossless, and other DTS still goes to the receiver. A few DTS:X tracks are labelled as plain DTS-HD and go out anyway. With "DTS-HD over 8 Channels" on, DTS:X still goes whole if the Apple TV gets its eight channels.
 
 ## Which TVs pass eight channels
 

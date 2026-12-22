@@ -40,6 +40,9 @@ struct BitstreamCustomSelection: Equatable, Sendable {
     var dtsHD: Bool
     /// DTS-HD over eight channels at 192 kHz instead of stereo. Only counts with `dtsHD`.
     var dtsHDHighBitRate = false
+    /// DTS:X decodes while other DTS still goes, for a receiver that drops out when DTS:X frames only fit as
+    /// their core (AetherEngine#1302). Over eight channels it still goes whole.
+    var decodesDTSX = false
 
     var codecs: Set<BitstreamCodec> {
         var set = Set<BitstreamCodec>()
@@ -52,17 +55,19 @@ struct BitstreamCustomSelection: Equatable, Sendable {
 
     private static let names: [(String, WritableKeyPath<BitstreamCustomSelection, Bool>)] = [
         ("dolby", \.dolby), ("trueHD", \.trueHD), ("dts", \.dts), ("dtsHD", \.dtsHD),
-        ("dtsHDHighBitRate", \.dtsHDHighBitRate),
+        ("dtsHDHighBitRate", \.dtsHDHighBitRate), ("decodesDTSX", \.decodesDTSX),
     ]
 
     var stored: String { Self.names.filter { self[keyPath: $0.1] }.map(\.0).joined(separator: ",") }
 
-    init(dolby: Bool, trueHD: Bool, dts: Bool, dtsHD: Bool, dtsHDHighBitRate: Bool = false) {
+    init(dolby: Bool, trueHD: Bool, dts: Bool, dtsHD: Bool, dtsHDHighBitRate: Bool = false,
+         decodesDTSX: Bool = false) {
         self.dolby = dolby
         self.trueHD = trueHD
         self.dts = dts
         self.dtsHD = dtsHD
         self.dtsHDHighBitRate = dtsHDHighBitRate
+        self.decodesDTSX = decodesDTSX
     }
 
     init(stored: String) {
@@ -76,6 +81,7 @@ extension LoadOptions {
     func withBitstreamPassthrough(_ mode: BitstreamPassthroughMode,
                                   custom: BitstreamCustomSelection? = nil) -> LoadOptions {
         var options = self
+        options.audioBitstreamDecodesDTSX = false
         switch mode {
         case .off:
             options.audioBitstreamPassthroughCodecs = []
@@ -90,6 +96,7 @@ extension LoadOptions {
             let selection = custom ?? mode.seed
             options.audioBitstreamPassthroughCodecs = selection.codecs
             options.audioBitstreamDTSHDHighBitRate = selection.dtsHD && selection.dtsHDHighBitRate
+            options.audioBitstreamDecodesDTSX = selection.decodesDTSX
         }
         return options
     }

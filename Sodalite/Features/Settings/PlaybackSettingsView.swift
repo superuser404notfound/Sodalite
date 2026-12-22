@@ -847,6 +847,12 @@ struct PlaybackSettingsView: View {
                               subtitle: "settings.playback.bitstream.codec.dtsHDHighBitRate.subtitle",
                               \.dtsHDHighBitRate)
         }
+        if prefs.bitstreamCustom.dts || prefs.bitstreamCustom.dtsHD {
+            bitstreamCodecRow(icon: "waveform.badge.magnifyingglass",
+                              title: "settings.playback.bitstream.codec.decodesDTSX",
+                              subtitle: "settings.playback.bitstream.codec.decodesDTSX.subtitle",
+                              \.decodesDTSX)
+        }
     }
 
     private func bitstreamCodecRow(

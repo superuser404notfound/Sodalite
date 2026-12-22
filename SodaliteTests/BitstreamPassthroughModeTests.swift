@@ -33,6 +33,24 @@ struct BitstreamPassthroughModeTests {
                 "eight channels only count for DTS-HD sent whole")
     }
 
+    @Test("DTS:X decodes only when a custom selection asks for it")
+    func dtsXDecodes() {
+        let base = LoadOptions()
+        let selection = BitstreamCustomSelection(dolby: true, trueHD: false, dts: true, dtsHD: true, decodesDTSX: true)
+        let custom = base.withBitstreamPassthrough(.custom, custom: selection)
+        #expect(custom.audioBitstreamDecodesDTSX)
+        #expect(!custom.withBitstreamPassthrough(.lossless, custom: selection).audioBitstreamDecodesDTSX)
+        #expect(BitstreamCustomSelection(stored: selection.stored) == selection)
+        #expect(!BitstreamCustomSelection(stored: "dolby,dts,dtsHD").decodesDTSX)
+    }
+
+    @Test("Sodalite never asks for the undocumented media clock property")
+    func mediaClockStaysOff() {
+        for mode in BitstreamPassthroughMode.allCases {
+            #expect(!LoadOptions().withBitstreamPassthrough(mode).audioBitstreamMediaClock)
+        }
+    }
+
     @Test("a custom selection survives storage, and an unknown name reads as off")
     func customStorage() {
         let selection = BitstreamCustomSelection(dolby: true, trueHD: false, dts: true, dtsHD: true,

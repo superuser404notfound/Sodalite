@@ -228539,6 +228539,328 @@
         }
       }
     },
+    "settings.playback.bitstream.codec.decodesDTSX" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekódovat DTS:X"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkod DTS:X"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X dekodieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκωδικοποίηση DTS:X"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decode DTS:X"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decodificar DTS:X"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pura DTS:X"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décoder le DTS:X"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekodiraj DTS:X"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X dekódolása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decodifica DTS:X"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:Xをデコード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X 디코딩"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekod DTS:X"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X decoderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekoduj DTS:X"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decodificar DTS:X"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descodificar DTS:X"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decodează DTS:X"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Декодировать DTS:X"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekódovať DTS:X"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avkoda DTS:X"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X kodunu çöz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Декодувати DTS:X"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解码 DTS:X"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解碼 DTS:X"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.decodesDTSX.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez výpadků, pokud receiver u DTS:X stále přepíná. Ostatní DTS jde do receiveru dál."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen udfald, hvis din receiver bliver ved med at skifte ved DTS:X. Andet DTS sendes stadig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aussetzer, falls dein Receiver bei DTS:X ständig umschaltet. Anderes DTS geht weiter an den Receiver."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χωρίς διακοπές, αν ο δέκτης σας αλλάζει συνεχώς στο DTS:X. Τα άλλα DTS στέλνονται κανονικά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dropouts if your receiver keeps switching on DTS:X. Other DTS still goes to the receiver."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cortes si tu receptor cambia continuamente con DTS:X. El resto de DTS se sigue enviando al receptor."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei katkoksia, jos vastaanotin vaihtelee jatkuvasti DTS:X:llä. Muu DTS menee yhä vastaanottimelle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de coupures si votre ampli change sans cesse avec le DTS:X. Les autres DTS vont toujours à l'ampli."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez prekida ako se prijamnik kod DTS:X stalno prebacuje. Ostali DTS i dalje ide prijamniku."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs kihagyás, ha az erősítő DTS:X-nél folyton vált. A többi DTS továbbra is az erősítőhöz megy."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna interruzione se il ricevitore continua a cambiare con DTS:X. Gli altri DTS vanno sempre al ricevitore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:Xでレシーバーが何度も切り替わる場合の音切れを防ぎます。ほかのDTSは引き続きレシーバーに送ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DTS:X에서 리시버가 계속 전환될 때 끊김을 막습니다. 다른 DTS는 계속 리시버로 보냅니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen utfall hvis receiveren stadig bytter ved DTS:X. Annen DTS sendes fortsatt til receiveren."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen haperingen als je receiver bij DTS:X blijft wisselen. Andere DTS gaat nog steeds naar de receiver."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez przerw, jeśli amplituner ciągle przełącza się przy DTS:X. Pozostałe DTS nadal trafia do amplitunera."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem falhas se o receiver fica alternando com DTS:X. Os outros DTS continuam indo para o receiver."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem falhas se o recetor estiver sempre a alternar com DTS:X. Os outros DTS continuam a ir para o recetor."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fără întreruperi dacă receiverul comută mereu la DTS:X. Celelalte DTS merg în continuare la receiver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без пропаданий звука, если ресивер постоянно переключается на DTS:X. Остальной DTS по-прежнему идёт на ресивер."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez výpadkov, ak receiver pri DTS:X stále prepína. Ostatné DTS ide do receivera ďalej."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga avbrott om din receiver växlar hela tiden vid DTS:X. Annan DTS skickas fortfarande till receivern."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcınız DTS:X'te sürekli geçiş yapıyorsa ses kesilmez. Diğer DTS'ler yine alıcıya gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без зникнення звуку, якщо ресивер постійно перемикається на DTS:X. Інший DTS і далі йде на ресивер."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果功放播放 DTS:X 时反复切换，可避免声音中断。其他 DTS 仍会发送到功放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果擴大機播放 DTS:X 時反覆切換，可避免聲音中斷。其他 DTS 仍會傳送到擴大機。"
+          }
+        }
+      }
+    },
     "settings.playback.bitstream.codec.dolby" : {
       "extractionState" : "manual",
       "localizations" : {
