@@ -345,6 +345,22 @@ struct CatalogInPlaceUpdateTests {
         #expect(await restricted.holdsFile(of: linked, title: title) == nil)
     }
 
+    @Test func aSeasonsEpisodeCountIsReadOnEveryBackend() async throws {
+        func season(_ n: Int, _ count: String) throws -> MediaItem {
+            try JSONDecoder().decodeJellyfinItem(from: Data(
+                "{\"Id\": \"s\(n)\", \"Name\": \"S\", \"Type\": \"Season\", \"IndexNumber\": \(n)\(count)}".utf8
+            ))
+        }
+        let spy = ServerTwinsTests.Spy()
+        // Jellyfin and Silo, Plex, an emptied season, no count at all.
+        spy.seasons = [
+            try season(1, ", \"ChildCount\": 3"), try season(2, ", \"RecursiveItemCount\": 3"),
+            try season(3, ", \"ChildCount\": 0"), try season(4, ""),
+        ]
+        let lookup = SeerrLibraryLookup(service: spy, userID: "u", seesWholeLibrary: true)
+        #expect(try await lookup.seasonsWithFiles(seriesID: "x") == [1: true, 2: true, 3: false, 4: false])
+    }
+
     @Test func twoRequestsForOneSeriesAskTheLibrarySeparately() async throws {
         // The library holds season 1 only.
         let vm = try releasedMovieList(libraryCheck: { request, _ in request.covers(season: 1) })

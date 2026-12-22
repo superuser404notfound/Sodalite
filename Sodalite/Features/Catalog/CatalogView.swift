@@ -146,22 +146,28 @@ struct CatalogView: View {
     private func bootstrap() {
         guard appState.isSeerrConnected else { return }
         if viewModel == nil {
-            let lookup = appState.activeUser.map {
-                SeerrLibraryLookup(
-                    service: dependencies.activeItems, userID: $0.id, seesWholeLibrary: $0.seesWholeLibrary
-                )
-            }
             let vm = CatalogViewModel(
                 discoverService: dependencies.seerrDiscoverService,
                 requestService: dependencies.seerrRequestService,
                 mediaService: dependencies.seerrMediaService,
                 cacheIdentity: appState.cacheIdentity,
-                libraryCheck: lookup.map { lookup in { await lookup.holdsFile(of: $0, title: $1) } }
+                libraryCheck: libraryCheck
             )
             viewModel = vm
             Task { await vm.loadDiscover() }
         } else {
             refreshDiscoverStatusesIfDue()
+        }
+    }
+
+    /// Reads the user at each check: their permissions can land after the view model was built.
+    private var libraryCheck: CatalogViewModel.LibraryCheck? {
+        guard let userID = appState.activeUser?.id else { return nil }
+        return { [appState, items = dependencies.activeItems] request, title in
+            guard let user = appState.activeUser, user.id == userID else { return nil }
+            return await SeerrLibraryLookup(
+                service: items, userID: userID, seesWholeLibrary: user.seesWholeLibrary
+            ).holdsFile(of: request, title: title)
         }
     }
 

@@ -43,11 +43,12 @@ struct SeerrLibraryLookup {
         ).map(Match.found) ?? .noMatch
     }
 
-    /// Whether each listed season holds episode files. Rides on the seasons endpoint's ChildCount field.
+    /// Whether each listed season holds episode files. Jellyfin and Silo count a season's episodes in
+    /// `childCount`, Plex in `recursiveItemCount`.
     func seasonsWithFiles(seriesID: String) async throws -> [Int: Bool] {
         var hasFiles: [Int: Bool] = [:]
         for season in try await service.getSeasons(seriesID: seriesID, userID: userID).items {
-            if let n = season.indexNumber { hasFiles[n] = (season.childCount ?? 0) > 0 }
+            if let n = season.indexNumber { hasFiles[n] = (season.childCount ?? season.recursiveItemCount ?? 0) > 0 }
         }
         return hasFiles
     }
