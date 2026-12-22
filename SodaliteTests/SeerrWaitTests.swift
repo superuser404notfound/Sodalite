@@ -50,34 +50,17 @@ struct SeerrWaitTests {
 
     // MARK: - Resolve
 
-    @Test func aMovieNotOutYetIsUpcoming() {
-        let out = date("2027-03-12T00:00:00.000Z")
-        #expect(SeerrWait.resolve(release: out, handedOverAt: date("2026-12-01T00:00:00Z"), now: now) == .upcoming(out))
-    }
-
-    @Test func aReleasedMovieRadarrHadForHoursIsNotFound() {
-        let wait = SeerrWait.resolve(
-            release: date("2008-02-19T00:00:00.000Z"), handedOverAt: date("2026-12-20T09:00:00.000Z"), now: now
-        )
-        #expect(wait == .notFound)
-    }
-
-    @Test func aFreshRequestIsStillSearching() {
-        let wait = SeerrWait.resolve(
-            release: date("2008-02-19T00:00:00.000Z"), handedOverAt: date("2026-12-20T11:00:00.000Z"), now: now
-        )
-        #expect(wait == nil)
-    }
-
-    @Test func aMovieOutSinceThisMorningGetsADay() {
-        let wait = SeerrWait.resolve(
-            release: date("2026-12-20T00:00:00.000Z"), handedOverAt: date("2026-11-01T00:00:00.000Z"), now: now
-        )
-        #expect(wait == nil)
-    }
-
-    @Test func noDateKeepsProcessing() {
-        #expect(SeerrWait.resolve(release: nil, handedOverAt: date("2026-01-01T00:00:00Z"), now: now) == nil)
+    @Test func aReleaseAndTheSearchGraceDecide() {
+        func resolve(_ release: String?, handedOver: String) -> SeerrWait? {
+            SeerrWait.resolve(release: release.map(date), handedOverAt: date(handedOver), now: now)
+        }
+        #expect(resolve("2027-03-12", handedOver: "2026-12-01") == .upcoming(date("2027-03-12")))
+        #expect(resolve("2008-02-19", handedOver: "2026-12-20T09:00:00.000Z") == .notFound)
+        // Requested an hour ago: still searching.
+        #expect(resolve("2008-02-19", handedOver: "2026-12-20T11:00:00.000Z") == nil)
+        // Out since this morning: the indexers get a day.
+        #expect(resolve("2026-12-20", handedOver: "2026-11-01") == nil)
+        #expect(resolve(nil, handedOver: "2026-01-01") == nil)
     }
 
     @Test func anEstimatedReleaseIsNeverShownAsADate() {
@@ -107,25 +90,16 @@ struct SeerrWaitTests {
 
     private let released = SeerrHomeRelease(date: SeerrWait.parseDate("2008-02-19T00:00:00.000Z")!)
 
-    @Test func anApprovedProcessingMovieWithAnEmptyQueueIsNotFound() throws {
+    @Test func onlyApprovedProcessingMoviesWithAnEmptyQueueQualify() throws {
         #expect(try request().movieWait(homeRelease: released, now: now) == .notFound)
-    }
-
-    @Test func aQueueEntryLeavesItToTheDownloadBadge() throws {
-        let downloading = try request(downloads: "[{\"size\": 1000, \"sizeLeft\": 400, \"status\": \"downloading\"}]")
-        #expect(downloading.movieWait(homeRelease: released, now: now) == nil)
-    }
-
-    @Test func onlyApprovedProcessingMoviesQualify() throws {
-        #expect(try request(type: "tv").movieWait(homeRelease: released, now: now) == nil)
-        #expect(try request(status: 1).movieWait(homeRelease: released, now: now) == nil)
-        #expect(try request(status: 5, mediaStatus: 5).movieWait(homeRelease: released, now: now) == nil)
-        #expect(try request(mediaStatus: 5).movieWait(homeRelease: released, now: now) == nil)
-    }
-
-    @Test func a4KRequestKeepsSeerrsStatus() throws {
+        let downloading = "[{\"size\": 1000, \"sizeLeft\": 400, \"status\": \"downloading\"}]"
+        for other in try [
+            request(downloads: downloading), request(type: "tv"), request(status: 1),
+            request(status: 5, mediaStatus: 5), request(mediaStatus: 5), request(is4k: true),
+        ] {
+            #expect(other.movieWait(homeRelease: released, now: now) == nil)
+        }
         let upcoming = SeerrHomeRelease(date: date("2027-03-12"))
-        #expect(try request(is4k: true).movieWait(homeRelease: released, now: now) == nil)
         #expect(try request(is4k: true).movieWait(homeRelease: upcoming, now: now) == nil)
     }
 
@@ -164,25 +138,17 @@ struct SeerrWaitTests {
 
     // MARK: - Seasons
 
-    @Test func aSeasonNotOnAirYetIsUpcoming() {
-        let premiere = date("2027-01-08")
-        #expect(SeerrWait.resolveSeason(premiere: premiere, finale: nil, handedOverAt: date("2026-12-01"), now: now) == .upcoming(premiere))
-    }
-
-    @Test func aSeasonStillOnAirStaysProcessing() {
-        // The first attempt read this empty queue as "nothing found": Sonarr grabs each episode as it airs.
-        #expect(SeerrWait.resolveSeason(premiere: date("2026-10-01"), finale: nil, handedOverAt: date("2026-10-01"), now: now) == nil)
-    }
-
-    @Test func aSeasonOverForADayWithNothingQueuedIsNotFound() {
-        let wait = SeerrWait.resolveSeason(
-            premiere: date("2026-09-01"), finale: date("2026-11-20"), handedOverAt: date("2026-12-01"), now: now
-        )
-        #expect(wait == .notFound)
-        let finaleLastNight = SeerrWait.resolveSeason(
-            premiere: date("2026-09-01"), finale: date("2026-12-20"), handedOverAt: date("2026-12-01"), now: now
-        )
-        #expect(finaleLastNight == nil)
+    @Test func aSeasonWaitsForItsPremiereThenItsFinale() {
+        func resolve(premiere: String, finale: String?) -> SeerrWait? {
+            SeerrWait.resolveSeason(
+                premiere: date(premiere), finale: finale.map(date), handedOverAt: date("2026-12-01"), now: now
+            )
+        }
+        #expect(resolve(premiere: "2027-01-08", finale: nil) == .upcoming(date("2027-01-08")))
+        // On air: Sonarr grabs each episode as it comes, so an empty queue says nothing.
+        #expect(resolve(premiere: "2026-10-01", finale: nil) == nil)
+        #expect(resolve(premiere: "2026-09-01", finale: "2026-11-20") == .notFound)
+        #expect(resolve(premiere: "2026-09-01", finale: "2026-12-20") == nil)
     }
 
     @Test func seasonsTakenTogether() {
@@ -195,7 +161,7 @@ struct SeerrWaitTests {
 
     private func show(
         seasons: [(Int, String?)], last: (Int, String)? = nil, next: (Int, String)? = nil,
-        lastNumber: Int = 1, episodeCount: Int? = nil, downloads: String = "[]"
+        lastNumber: Int = 1, episodeCount: Int? = 1, downloads: String = "[]"
     ) throws -> SeerrTVDetail {
         func episode(_ value: (Int, String)?, number: Int = 1) -> String {
             value.map { "{\"id\": 9, \"episodeNumber\": \(number), \"seasonNumber\": \($0.0), \"airDate\": \"\($0.1)\"}" } ?? "null"
@@ -250,6 +216,14 @@ struct SeerrWaitTests {
         #expect(try seriesRequest(seasons: [2]).seriesWait(show: onBreak, now: now) == nil)
         let over = try show(seasons: seasons, last: (2, "2026-11-20"), lastNumber: 10, episodeCount: 10)
         #expect(over.finale(ofSeason: 2, episodes: nil, now: now) == date("2026-11-20"))
+        // The page's listing may lack the undated episodes, and the count may be missing.
+        let listed = episodes(["2026-09-01", "2026-11-20"])
+        #expect(onBreak.finale(ofSeason: 2, episodes: listed, now: now) == nil)
+        let uncounted = try show(seasons: seasons, last: (2, "2026-11-20"), lastNumber: 5, episodeCount: nil)
+        #expect(uncounted.finale(ofSeason: 2, episodes: listed, now: now) == nil)
+        #expect(uncounted.finale(ofSeason: 2, episodes: nil, now: now) == nil)
+        // A season the show has moved past is over whatever the count says.
+        #expect(uncounted.finale(ofSeason: 1, episodes: listed, now: now) == date("2026-11-20"))
     }
 
     @Test func specialsDoNotSpeakForTheRequest() throws {
@@ -259,11 +233,14 @@ struct SeerrWaitTests {
         #expect(try seriesRequest(seasons: [0]).seriesWait(show: tv, now: now) == nil)
     }
 
-    @Test func aSeriesFollowsTheMovieRulesFor4KServerAndQueue() throws {
+    @Test func aSeriesFollowsTheMovieRules() throws {
         let tv = try show(seasons: [(1, "2024-01-01"), (2, "2026-09-01")], last: (2, "2026-11-20"))
         #expect(try seriesRequest(seasons: [2]).seriesWait(show: tv, now: now) == .notFound)
         #expect(try seriesRequest(seasons: [2], is4k: true).seriesWait(show: tv, now: now) == nil)
         #expect(try seriesRequest(seasons: [2], serviceId: "null").seriesWait(show: tv, now: now) == nil)
+        #expect(try seriesRequest(seasons: [2], mediaStatus: 4).seriesWait(show: tv, now: now) == nil)
+        let queued = "[{\"size\": 1000, \"sizeLeft\": 400}]"
+        #expect(try seriesRequest(seasons: [2], downloads: queued).seriesWait(show: tv, now: now) == nil)
         let justNow = now.addingTimeInterval(-60)
         #expect(try seriesRequest(seasons: [2]).seriesWait(show: tv, queueLastSeen: justNow, now: now) == nil)
     }
@@ -301,16 +278,6 @@ struct SeerrWaitTests {
         // A season on air keeps the whole request on Processing.
         let airing = try show(seasons: seasons, last: (2, "2026-12-13"), next: (2, "2026-12-27"))
         #expect(try seriesRequest(seasons: [1, 2]).seriesWait(show: airing, now: now) == nil)
-    }
-
-    @Test func aSeriesRequestLeavesQueuesAndPartialAvailabilityAlone() throws {
-        let tv = try show(seasons: [(1, "2024-01-01"), (2, "2026-09-01")], last: (2, "2026-11-20"))
-        let queued = try seriesRequest(
-            seasons: [1, 2], downloads: "[{\"size\": 1000, \"sizeLeft\": 400, \"episode\": {\"seasonNumber\": 2}}]"
-        )
-        #expect(queued.seriesWait(show: tv, now: now) == nil)
-        #expect(try seriesRequest(seasons: [1, 2], mediaStatus: 4).seriesWait(show: tv, now: now) == nil)
-        #expect(try seriesRequest(seasons: [1, 2]).movieWait(homeRelease: released, now: now) == nil)
     }
 
     private func seriesInfo(downloads: String) throws -> SeerrMediaInfo {

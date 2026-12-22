@@ -147,7 +147,9 @@ struct CatalogView: View {
         guard appState.isSeerrConnected else { return }
         if viewModel == nil {
             let lookup = appState.activeUser.map {
-                SeerrLibraryLookup(service: dependencies.activeItems, userID: $0.id)
+                SeerrLibraryLookup(
+                    service: dependencies.activeItems, userID: $0.id, seesWholeLibrary: $0.seesWholeLibrary
+                )
             }
             let vm = CatalogViewModel(
                 discoverService: dependencies.seerrDiscoverService,

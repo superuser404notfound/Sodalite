@@ -211,9 +211,8 @@ struct SeerrDownloadRemaining: View {
 /// Collapses `request.status` × `request.media?.status` into one badge. Two side-by-side badges produced confusing pairs ("Completed · Downloading") and never surfaced a completed-then-deleted item (looked like an endless download).
 struct SeerrEffectiveRequestBadge: View {
     let request: SeerrRequest
-    /// `SeerrRequest.movieWait` or `seriesWait` at a given time, worked out by the list that holds the
-    /// title's dates. Re-read every few minutes: the lists only re-render when Seerr's data changes, and
-    /// a release date or the search grace can pass while nothing else does.
+    /// Worked out by the list, which holds the title's dates. Re-read every few minutes: a release date or
+    /// the search grace can pass while Seerr's data does not change.
     var wait: ((Date) -> SeerrWait?)? = nil
 
     /// A hidden tab stays mounted: the clock stops there, and the badge is read again on return.
@@ -231,8 +230,6 @@ struct SeerrEffectiveRequestBadge: View {
         }
     }
 
-    // A wait is only ever found for an approved, processing request with an empty queue, which
-    // `effective` reads as `.processing`; the request-level rules live in `SeerrWait.swift`.
     @ViewBuilder
     private func badge(wait: SeerrWait?) -> some View {
         if let wait {

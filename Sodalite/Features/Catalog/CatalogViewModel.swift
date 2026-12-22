@@ -125,22 +125,18 @@ final class CatalogViewModel {
         }
     }
 
-    /// Last time each request was read with queue entries, by request id. Written with the lists themselves,
-    /// so it never needs its own observation.
+    /// Last time each request was read with queue entries, by request id.
     @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
 
-    private func noteQueueEntries(in requests: [SeerrRequest]) {
-        let now = Date.now
+    private func noteQueueEntries(in requests: [SeerrRequest], at now: Date = .now) {
         for request in requests where request.downloadProgress != nil {
             queueLastSeen[request.id] = now
         }
     }
 
-    /// Upcoming or nothing found, for an approved request with an empty queue; needs the title's dates,
-    /// so nil until its detail fetch lands. A request seen downloading in the last
-    /// `SeerrWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
-    /// Seerr's library scan. A download that ran while the app was closed leaves no such trace, so "No
-    /// source found" also waits for the library to answer that it does not hold the title.
+    /// Nil keeps Seerr's status, also until the title's detail fetch lands. "No source found" waits for the
+    /// library to answer that it does not hold the title: a download that ran while the app was closed left
+    /// no queue sighting here.
     func wait(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
         let wait = waitBeforeLibraryCheck(for: request, now: now)
         guard wait == .notFound, libraryCheck != nil else { return wait }
@@ -165,26 +161,24 @@ final class CatalogViewModel {
         }
     }
 
-    /// The library's answer per request: two requests for one series ask about different seasons. The last one stands while it is asked again.
+    /// By request, not title: two requests for one series ask about different seasons.
     private var libraryAnswers: [Int: (holdsFile: Bool, at: Date)] = [:]
     @ObservationIgnored private var libraryChecksRunning: Set<Int> = []
     private static let libraryAnswerLifetime: TimeInterval = 10 * 60
 
-    /// One lookup for each row that would read "No source found", so the usual list costs none. A failed
-    /// lookup leaves the row on Processing until the next refresh asks again.
-    func checkLibrary(for requests: [SeerrRequest]) async {
+    /// Only rows that would read "No source found" cost a lookup. A failed one drops the previous answer: the
+    /// row is back on Processing until the next refresh asks again.
+    func checkLibrary(for requests: [SeerrRequest], now: Date = .now) async {
         guard let libraryCheck else { return }
         for request in requests {
             guard let title = requestedTitle(of: request),
-                  waitBeforeLibraryCheck(for: request) == .notFound,
+                  waitBeforeLibraryCheck(for: request, now: now) == .notFound,
                   !libraryChecksRunning.contains(request.id) else { continue }
-            if let answer = libraryAnswers[request.id], Date.now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
+            if let answer = libraryAnswers[request.id], now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
                 continue
             }
             libraryChecksRunning.insert(request.id)
-            if let holdsFile = await libraryCheck(request, title) {
-                libraryAnswers[request.id] = (holdsFile, .now)
-            }
+            libraryAnswers[request.id] = await libraryCheck(request, title).map { (holdsFile: $0, at: now) }
             libraryChecksRunning.remove(request.id)
         }
     }
@@ -595,7 +589,7 @@ final class CatalogViewModel {
     /// Re-reads the pages already on screen and swaps them in place: no spinner, no reset, and the
     /// rows keep their ids, so scroll position and tvOS focus survive. Errors are ignored; the next
     /// tick tries again.
-    func refreshMyRequestsInPlace() async {
+    func refreshMyRequestsInPlace(now: Date = .now) async {
         guard let userID = myRequestsUserID,
               !isLoadingRequests,
               !isLoadingMoreRequests else { return }
@@ -610,6 +604,8 @@ final class CatalogViewModel {
         userID == myRequestsUserID, myRequests.map(\.id) == shownIDs else { return }
 
         let known = Set(myRequests.map(\.id))
+        // Every reading counts as a sighting, also one identical to the last (a paused download).
+        noteQueueEntries(in: result.results, at: now)
         if result.results != myRequests {
             myRequests = result.results
         }
