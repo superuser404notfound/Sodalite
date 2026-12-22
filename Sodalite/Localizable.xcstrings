@@ -80823,157 +80823,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyžádaný titul ukazuje, jak daleko je jeho stahování: na kartě v katalogu, v Mých žádostech i na své stránce. Titul, který lze jen vyžádat přes Seerr, má nyní také tlačítko Watchlist, pokud je Trakt připojen."
+            "value" : "Vyžádaný titul ukazuje, jak daleko je jeho stahování: na kartě v katalogu, v Mých žádostech i na své stránce. Titul, který lze jen vyžádat přes Seerr, má nyní také tlačítko Watchlist, pokud je Trakt připojen. Film, který ještě nevyšel, ukazuje datum vydání, a pokud pro něj nebyl nalezen zdroj, uvidíte to také."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En titel, du har anmodet om, viser nu, hvor langt dens download er: på kortet i kataloget, i Mine anmodninger og på dens side. En titel, du kun kan anmode om via Seerr, har nu også Watchlist-knappen, så længe Trakt er forbundet."
+            "value" : "En titel, du har anmodet om, viser nu, hvor langt dens download er: på kortet i kataloget, i Mine anmodninger og på dens side. En titel, du kun kan anmode om via Seerr, har nu også Watchlist-knappen, så længe Trakt er forbundet. En film, der ikke er udkommet endnu, viser sin udgivelsesdato, og er der ikke fundet en kilde til den, står det der også."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein angefragter Titel zeigt jetzt, wie weit sein Download ist: auf der Karte im Katalog, in Meine Anfragen und auf seiner Seite. Auch ein Titel, den du nur über Seerr anfragen kannst, hat jetzt den Watchlist-Knopf, solange Trakt verbunden ist."
+            "value" : "Ein angefragter Titel zeigt jetzt, wie weit sein Download ist: auf der Karte im Katalog, in Meine Anfragen und auf seiner Seite. Auch ein Titel, den du nur über Seerr anfragen kannst, hat jetzt den Watchlist-Knopf, solange Trakt verbunden ist. Ein Film, der noch nicht erschienen ist, zeigt sein Erscheinungsdatum, und wenn keine Quelle für ihn gefunden wurde, steht das jetzt auch da."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένας τίτλος που ζητήσατε δείχνει πόσο έχει προχωρήσει η λήψη του: στην κάρτα του καταλόγου, στα Αιτήματά μου και στη σελίδα του. Ένας τίτλος που μπορείτε μόνο να ζητήσετε μέσω Seerr έχει τώρα κι αυτός το κουμπί Watchlist, όσο το Trakt είναι συνδεδεμένο."
+            "value" : "Ένας τίτλος που ζητήσατε δείχνει πόσο έχει προχωρήσει η λήψη του: στην κάρτα του καταλόγου, στα Αιτήματά μου και στη σελίδα του. Ένας τίτλος που μπορείτε μόνο να ζητήσετε μέσω Seerr έχει τώρα κι αυτός το κουμπί Watchlist, όσο το Trakt είναι συνδεδεμένο. Μια ταινία που δεν έχει κυκλοφορήσει ακόμη δείχνει την ημερομηνία κυκλοφορίας της, και αν δεν βρέθηκε πηγή γι’ αυτήν, το βλέπετε επίσης."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A title you requested shows how far its download is, on its Catalog card, in My Requests and on its page. A title you can only request through Seerr now has the Watchlist button too, as long as Trakt is connected."
+            "value" : "A title you requested shows how far its download is, on its Catalog card, in My Requests and on its page. A title you can only request through Seerr now has the Watchlist button too, as long as Trakt is connected. A movie that is not out yet shows its release date, and one no source was found for now says so."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un título que solicitaste muestra cuánto lleva su descarga: en su tarjeta del catálogo, en Mis solicitudes y en su página. Un título que solo puedes solicitar a través de Seerr ahora también tiene el botón de Watchlist, mientras Trakt esté conectado."
+            "value" : "Un título que solicitaste muestra cuánto lleva su descarga: en su tarjeta del catálogo, en Mis solicitudes y en su página. Un título que solo puedes solicitar a través de Seerr ahora también tiene el botón de Watchlist, mientras Trakt esté conectado. Una película que aún no ha salido muestra su fecha de estreno, y si no se encontró ninguna fuente para ella, también se indica."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pyytämäsi nimike näyttää, kuinka pitkällä sen lataus on: kortissa katalogissa, Omissa pyynnöissä ja sen sivulla. Nimikkeellä, jota voit vain pyytää Seerrin kautta, on nyt myös Watchlist-painike, kun Trakt on yhdistetty."
+            "value" : "Pyytämäsi nimike näyttää, kuinka pitkällä sen lataus on: kortissa katalogissa, Omissa pyynnöissä ja sen sivulla. Nimikkeellä, jota voit vain pyytää Seerrin kautta, on nyt myös Watchlist-painike, kun Trakt on yhdistetty. Elokuva, joka ei ole vielä ilmestynyt, näyttää julkaisupäivänsä, ja jos sille ei löytynyt lähdettä, sekin kerrotaan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un titre que vous avez demandé indique où en est son téléchargement : sur sa carte du catalogue, dans Mes demandes et sur sa page. Un titre que vous pouvez seulement demander via Seerr a désormais aussi le bouton Watchlist, tant que Trakt est connecté."
+            "value" : "Un titre que vous avez demandé indique où en est son téléchargement : sur sa carte du catalogue, dans Mes demandes et sur sa page. Un titre que vous pouvez seulement demander via Seerr a désormais aussi le bouton Watchlist, tant que Trakt est connecté. Un film qui n’est pas encore sorti affiche sa date de sortie, et si aucune source n’a été trouvée, c’est désormais indiqué."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naslov koji ste zatražili pokazuje koliko je preuzimanje odmaklo: na kartici u katalogu, u Mojim zahtjevima i na svojoj stranici. Naslov koji možete samo zatražiti putem Seerra sada također ima gumb Watchlist dok je Trakt povezan."
+            "value" : "Naslov koji ste zatražili pokazuje koliko je preuzimanje odmaklo: na kartici u katalogu, u Mojim zahtjevima i na svojoj stranici. Naslov koji možete samo zatražiti putem Seerra sada također ima gumb Watchlist dok je Trakt povezan. Film koji još nije izašao prikazuje datum izlaska, a ako za njega nije pronađen izvor, i to se vidi."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egy kért cím mutatja, hol tart a letöltése: a katalógus kártyáján, a Kéréseim között és a saját oldalán. Egy cím, amelyet csak a Seerren keresztül kérhetsz, most szintén megkapja a Watchlist gombot, amíg a Trakt csatlakoztatva van."
+            "value" : "Egy kért cím mutatja, hol tart a letöltése: a katalógus kártyáján, a Kéréseim között és a saját oldalán. Egy cím, amelyet csak a Seerren keresztül kérhetsz, most szintén megkapja a Watchlist gombot, amíg a Trakt csatlakoztatva van. Egy még meg nem jelent film a megjelenési dátumát mutatja, és ha nem található hozzá forrás, az is látszik."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un titolo che hai richiesto mostra a che punto è il suo download: sulla scheda nel catalogo, in Le mie richieste e nella sua pagina. Anche un titolo che puoi solo richiedere tramite Seerr ora ha il pulsante Watchlist, finché Trakt è collegato."
+            "value" : "Un titolo che hai richiesto mostra a che punto è il suo download: sulla scheda nel catalogo, in Le mie richieste e nella sua pagina. Anche un titolo che puoi solo richiedere tramite Seerr ora ha il pulsante Watchlist, finché Trakt è collegato. Un film non ancora uscito mostra la data di uscita, e se non è stata trovata nessuna fonte ora viene indicato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リクエストしたタイトルのダウンロードの進み具合が、カタログのカード、マイリクエスト、そしてタイトルの詳細ページに表示されます。Seerrでリクエストするしかないタイトルにも、Traktに接続している間はウォッチリストボタンが表示されます。"
+            "value" : "リクエストしたタイトルのダウンロードの進み具合が、カタログのカード、マイリクエスト、そしてタイトルの詳細ページに表示されます。Seerrでリクエストするしかないタイトルにも、Traktに接続している間はウォッチリストボタンが表示されます。まだ公開されていない映画には公開日が表示され、ソースが見つからない場合はそのことも表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청한 타이틀의 다운로드 진행 상황이 카탈로그 카드, 내 요청, 상세 페이지에 나타납니다. Seerr로만 요청할 수 있는 작품에도 이제 Trakt가 연결되어 있으면 워치리스트 버튼이 표시됩니다."
+            "value" : "요청한 타이틀의 다운로드 진행 상황이 카탈로그 카드, 내 요청, 상세 페이지에 나타납니다. Seerr로만 요청할 수 있는 작품에도 이제 Trakt가 연결되어 있으면 워치리스트 버튼이 표시됩니다. 아직 공개되지 않은 영화에는 공개일이 표시되고, 소스를 찾지 못한 영화에는 그 사실이 표시됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En tittel du har bedt om, viser nå hvor langt nedlastingen har kommet: på kortet i katalogen, i Mine forespørsler og på siden. En tittel du bare kan be om via Seerr, har nå også Watchlist-knappen så lenge Trakt er tilkoblet."
+            "value" : "En tittel du har bedt om, viser nå hvor langt nedlastingen har kommet: på kortet i katalogen, i Mine forespørsler og på siden. En tittel du bare kan be om via Seerr, har nå også Watchlist-knappen så lenge Trakt er tilkoblet. En film som ikke er ute ennå, viser utgivelsesdatoen, og hvis ingen kilde ble funnet, står det der også."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een titel die je hebt aangevraagd laat zien hoe ver de download is: op de kaart in de catalogus, in Mijn verzoeken en op de pagina. Een titel die je alleen via Seerr kunt aanvragen, heeft nu ook de Watchlist-knop, zolang Trakt gekoppeld is."
+            "value" : "Een titel die je hebt aangevraagd laat zien hoe ver de download is: op de kaart in de catalogus, in Mijn verzoeken en op de pagina. Een titel die je alleen via Seerr kunt aanvragen, heeft nu ook de Watchlist-knop, zolang Trakt gekoppeld is. Een film die nog niet uit is, toont zijn releasedatum, en als er geen bron voor is gevonden, staat dat er nu ook bij."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tytuł, o który prosisz, pokazuje postęp pobierania: na karcie w katalogu, w Moich prośbach i na swojej stronie. Tytuł, o który możesz tylko poprosić przez Seerr, ma teraz także przycisk Watchlist, gdy Trakt jest połączony."
+            "value" : "Tytuł, o który prosisz, pokazuje postęp pobierania: na karcie w katalogu, w Moich prośbach i na swojej stronie. Tytuł, o który możesz tylko poprosić przez Seerr, ma teraz także przycisk Watchlist, gdy Trakt jest połączony. Film, który jeszcze się nie ukazał, pokazuje datę premiery, a jeśli nie znaleziono dla niego źródła, też to widać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um título que você solicitou mostra quanto do download já foi feito: no card do catálogo, em Minhas solicitações e na página dele. Um título que você só pode pedir pelo Seerr agora também tem o botão Watchlist, enquanto o Trakt estiver conectado."
+            "value" : "Um título que você solicitou mostra quanto do download já foi feito: no card do catálogo, em Minhas solicitações e na página dele. Um título que você só pode pedir pelo Seerr agora também tem o botão Watchlist, enquanto o Trakt estiver conectado. Um filme que ainda não foi lançado mostra a data de lançamento e, se nenhuma fonte foi encontrada, isso agora também aparece."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um título que pediu mostra quanto da transferência já foi feito: no cartão do catálogo, em Os meus pedidos e na página dele. Um título que só pode pedir através do Seerr passa a ter também o botão Watchlist, enquanto o Trakt estiver ligado."
+            "value" : "Um título que pediu mostra quanto da transferência já foi feito: no cartão do catálogo, em Os meus pedidos e na página dele. Um título que só pode pedir através do Seerr passa a ter também o botão Watchlist, enquanto o Trakt estiver ligado. Um filme que ainda não estreou mostra a data de estreia e, se não foi encontrada nenhuma fonte, isso agora também é indicado."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un titlu pe care l-ai cerut arată cât a avansat descărcarea: pe cardul din catalog, în Cererile mele și pe pagina lui. Un titlu pe care îl poți doar solicita prin Seerr are acum și butonul Watchlist, cât timp Trakt este conectat."
+            "value" : "Un titlu pe care l-ai cerut arată cât a avansat descărcarea: pe cardul din catalog, în Cererile mele și pe pagina lui. Un titlu pe care îl poți doar solicita prin Seerr are acum și butonul Watchlist, cât timp Trakt este conectat. Un film care nu a apărut încă își arată data lansării, iar dacă nu s-a găsit nicio sursă pentru el, apare și asta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запрошенный тайтл показывает, как идёт его загрузка: на карточке в каталоге, в разделе «Мои запросы» и на своей странице. У тайтла, который можно только запросить через Seerr, теперь тоже есть кнопка Watchlist, пока Trakt подключён."
+            "value" : "Запрошенный тайтл показывает, как идёт его загрузка: на карточке в каталоге, в разделе «Мои запросы» и на своей странице. У тайтла, который можно только запросить через Seerr, теперь тоже есть кнопка Watchlist, пока Trakt подключён. У ещё не вышедшего фильма видна дата выхода, а если источник для него не найден, это тоже указано."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyžiadaný titul ukazuje, ako ďaleko je jeho sťahovanie: na karte v katalógu, v Mojich žiadostiach aj na svojej stránke. Titul, ktorý môžete iba vyžiadať cez Seerr, má teraz tiež tlačidlo Watchlist, kým je Trakt pripojený."
+            "value" : "Vyžiadaný titul ukazuje, ako ďaleko je jeho sťahovanie: na karte v katalógu, v Mojich žiadostiach aj na svojej stránke. Titul, ktorý môžete iba vyžiadať cez Seerr, má teraz tiež tlačidlo Watchlist, kým je Trakt pripojený. Film, ktorý ešte nevyšiel, ukazuje dátum vydania, a ak sa preň nenašiel zdroj, uvidíte to tiež."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En titel du har begärt visar nu hur långt nedladdningen har kommit: på kortet i katalogen, i Mina förfrågningar och på sin sida. En titel som du bara kan begära via Seerr har nu också Watchlist-knappen, så länge Trakt är anslutet."
+            "value" : "En titel du har begärt visar nu hur långt nedladdningen har kommit: på kortet i katalogen, i Mina förfrågningar och på sin sida. En titel som du bara kan begära via Seerr har nu också Watchlist-knappen, så länge Trakt är anslutet. En film som inte har släppts än visar sitt releasedatum, och om ingen källa hittades står det också."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğiniz bir başlık indirmesinin ne kadar ilerlediğini gösterir: katalogdaki kartında, İsteklerim'de ve sayfasında. Yalnızca Seerr üzerinden isteyebildiğin bir yapımda da artık Trakt bağlı olduğu sürece Watchlist düğmesi var."
+            "value" : "İstediğiniz bir başlık indirmesinin ne kadar ilerlediğini gösterir: katalogdaki kartında, İsteklerim'de ve sayfasında. Yalnızca Seerr üzerinden isteyebildiğin bir yapımda da artık Trakt bağlı olduğu sürece Watchlist düğmesi var. Henüz çıkmamış bir film çıkış tarihini gösterir, kaynak bulunamadıysa bu da artık belirtilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запитаний тайтл показує, як просувається його завантаження: на картці в каталозі, у «Моїх запитах» і на своїй сторінці. Тайтл, який можна лише запросити через Seerr, тепер теж має кнопку Watchlist, поки Trakt підключено."
+            "value" : "Запитаний тайтл показує, як просувається його завантаження: на картці в каталозі, у «Моїх запитах» і на своїй сторінці. Тайтл, який можна лише запросити через Seerr, тепер теж має кнопку Watchlist, поки Trakt підключено. Для фільму, який ще не вийшов, видно дату виходу, а якщо джерело для нього не знайдено, це теж вказано."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你请求的影片会显示下载进度：在目录卡片上、我的请求中，以及详情页上。只能通过 Seerr 请求的影片现在也有待看清单按钮，前提是已连接 Trakt。"
+            "value" : "你请求的影片会显示下载进度：在目录卡片上、我的请求中，以及详情页上。只能通过 Seerr 请求的影片现在也有待看清单按钮，前提是已连接 Trakt。尚未上线的电影会显示上线日期，找不到来源的电影也会注明。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你請求的影片會顯示下載進度：在目錄卡片上、我的請求中，以及詳細頁面上。只能透過 Seerr 請求的影片現在也有待看清單按鈕，前提是已連接 Trakt。"
+            "value" : "你請求的影片會顯示下載進度：在目錄卡片上、我的請求中，以及詳細頁面上。只能透過 Seerr 請求的影片現在也有待看清單按鈕，前提是已連接 Trakt。尚未上線的電影會顯示上線日期，找不到來源的電影也會註明。"
           }
         }
       }

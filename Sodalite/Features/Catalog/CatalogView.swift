@@ -146,11 +146,15 @@ struct CatalogView: View {
     private func bootstrap() {
         guard appState.isSeerrConnected else { return }
         if viewModel == nil {
+            let lookup = appState.activeUser.map {
+                SeerrLibraryLookup(service: dependencies.activeItems, userID: $0.id)
+            }
             let vm = CatalogViewModel(
                 discoverService: dependencies.seerrDiscoverService,
                 requestService: dependencies.seerrRequestService,
                 mediaService: dependencies.seerrMediaService,
-                cacheIdentity: appState.cacheIdentity
+                cacheIdentity: appState.cacheIdentity,
+                libraryCheck: lookup.map { lookup in { await lookup.holdsFile(of: $0, movie: $1) } }
             )
             viewModel = vm
             Task { await vm.loadDiscover() }

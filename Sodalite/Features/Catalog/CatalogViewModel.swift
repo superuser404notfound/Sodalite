@@ -86,17 +86,23 @@ final class CatalogViewModel {
     private let mediaService: SeerrMediaServiceProtocol
     /// Scope for the cached discover pages. Seerr's data is TMDB-shaped, but its session is per Jellyfin identity, so the pages belong to one profile like the Home tiles do. nil leaves them uncached.
     private let cacheIdentity: CacheIdentity?
+    /// Asks the library whether it already holds a requested movie; nil when it could not be asked. Without
+    /// a check at all (no library user), the lists go by Seerr alone.
+    typealias LibraryCheck = (SeerrRequest, SeerrMovieDetail) async -> Bool?
+    private let libraryCheck: LibraryCheck?
 
     init(
         discoverService: SeerrDiscoverServiceProtocol,
         requestService: SeerrRequestServiceProtocol,
         mediaService: SeerrMediaServiceProtocol,
-        cacheIdentity: CacheIdentity? = nil
+        cacheIdentity: CacheIdentity? = nil,
+        libraryCheck: LibraryCheck? = nil
     ) {
         self.discoverService = discoverService
         self.requestService = requestService
         self.mediaService = mediaService
         self.cacheIdentity = cacheIdentity
+        self.libraryCheck = libraryCheck
     }
 
     // MARK: - Request enrichment
@@ -133,13 +139,45 @@ final class CatalogViewModel {
     /// Upcoming or nothing found, for an approved movie with an empty queue; needs the movie's release
     /// dates, so nil until its detail fetch lands. A request seen downloading in the last
     /// `SeerrMovieWait.afterQueueGrace` stays on Processing: its import has most likely landed ahead of
-    /// Seerr's library scan.
+    /// Seerr's library scan. A download that ran while the app was closed leaves no such trace, so "No
+    /// source found" also waits for the library to answer that it does not hold the movie.
     func movieWait(for request: SeerrRequest, now: Date = .now) -> SeerrMovieWait? {
+        let wait = movieWaitBeforeLibraryCheck(for: request, now: now)
+        guard wait == .notFound, libraryCheck != nil, let tmdbID = request.media?.tmdbId else { return wait }
+        return libraryAnswers[tmdbID]?.holdsFile == false ? wait : nil
+    }
+
+    private func movieWaitBeforeLibraryCheck(for request: SeerrRequest, now: Date = .now) -> SeerrMovieWait? {
         guard let tmdbID = request.media?.tmdbId else { return nil }
-        if let seen = queueLastSeen[request.id], now.timeIntervalSince(seen) < SeerrMovieWait.afterQueueGrace {
-            return nil
+        return request.movieWait(
+            homeRelease: self.requestMovieDetails[tmdbID]?.homeRelease,
+            queueLastSeen: queueLastSeen[request.id],
+            now: now
+        )
+    }
+
+    /// The library's answer per movie (TMDB id). The last one stands while it is asked again.
+    private var libraryAnswers: [Int: (holdsFile: Bool, at: Date)] = [:]
+    @ObservationIgnored private var libraryChecksRunning: Set<Int> = []
+    private static let libraryAnswerLifetime: TimeInterval = 10 * 60
+
+    /// One lookup for each row that would read "No source found", so the usual list costs none. A failed
+    /// lookup leaves the row on Processing until the next refresh asks again.
+    func checkLibrary(for requests: [SeerrRequest]) async {
+        guard let libraryCheck else { return }
+        for request in requests {
+            guard let tmdbID = request.media?.tmdbId, let detail = requestMovieDetails[tmdbID],
+                  movieWaitBeforeLibraryCheck(for: request) == .notFound,
+                  !libraryChecksRunning.contains(tmdbID) else { continue }
+            if let answer = libraryAnswers[tmdbID], Date.now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
+                continue
+            }
+            libraryChecksRunning.insert(tmdbID)
+            if let holdsFile = await libraryCheck(request, detail) {
+                libraryAnswers[tmdbID] = (holdsFile, .now)
+            }
+            libraryChecksRunning.remove(tmdbID)
         }
-        return request.movieWait(homeRelease: self.requestMovieDetails[tmdbID]?.homeReleaseDate, now: now)
     }
 
     func posterURL(for request: SeerrRequest) -> URL? {
@@ -569,8 +607,9 @@ final class CatalogViewModel {
         myRequestsTotal = result.pageInfo.results
         myRequestsSkip = result.results.count
         let additions = result.results.filter { !known.contains($0.id) }
-        if !additions.isEmpty {
-            Task { await enrichRequestMetadata(for: additions) }
+        Task {
+            if !additions.isEmpty { await enrichRequestMetadata(for: additions) }
+            await checkLibrary(for: myRequests)
         }
     }
 
@@ -608,6 +647,7 @@ final class CatalogViewModel {
                 }
             }
         }
+        await checkLibrary(for: requests)
     }
 
     /// A detail page saw a newer state for a title: carry it onto the Discover cards showing it.

@@ -213,15 +213,18 @@ struct SeerrEffectiveRequestBadge: View {
     /// release date or the search grace can pass while nothing else does.
     var movieWait: ((Date) -> SeerrMovieWait?)? = nil
 
+    /// A hidden tab stays mounted: the clock stops there, and the badge is read again on return.
+    @Environment(\.shellPageIsShown) private var pageIsShown
+
     static let movieWaitRecheck: TimeInterval = 300
 
     var body: some View {
-        if let movieWait {
+        if let movieWait, pageIsShown, request.isInFlight {
             TimelineView(.periodic(from: .now, by: Self.movieWaitRecheck)) { context in
                 badge(wait: movieWait(context.date))
             }
         } else {
-            badge(wait: nil)
+            badge(wait: movieWait?(.now))
         }
     }
 

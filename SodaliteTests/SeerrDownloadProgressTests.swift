@@ -263,7 +263,7 @@ struct CatalogInPlaceUpdateTests {
         func approved(downloads: String) throws -> SeerrRequest {
             let json = """
             {"id": 21, "status": 2, "type": "movie", "updatedAt": "2026-01-01T00:00:00.000Z",
-             "media": {"id": 3, "tmdbId": 550, "status": 3, "downloadStatus": \(downloads)}}
+             "media": {"id": 3, "tmdbId": 550, "status": 3, "serviceId": 0, "downloadStatus": \(downloads)}}
             """
             return try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
         }
@@ -278,6 +278,62 @@ struct CatalogInPlaceUpdateTests {
         #expect(vm.movieWait(for: empty) == nil)
         let later = Date.now.addingTimeInterval(SeerrMovieWait.afterQueueGrace + 60)
         #expect(vm.movieWait(for: empty, now: later) == .notFound)
+    }
+
+    @Test func theListsAskTheLibraryBeforeNoSourceFound() async throws {
+        var answer: Bool?
+        var lookups = 0
+        let vm = CatalogViewModel(
+            discoverService: Discover(), requestService: Requests(), mediaService: Media(),
+            libraryCheck: { _, _ in lookups += 1; return answer }
+        )
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let detail = "{\"id\": 550, \"title\": \"American Gangster\", \"releaseDate\": \"2007-11-02\"}"
+        vm.requestMovieDetails[550] = try decoder.decode(SeerrMovieDetail.self, from: Data(detail.utf8))
+        func approved(status: Int = 3) throws -> SeerrRequest {
+            let json = """
+            {"id": 21, "status": 2, "type": "movie", "updatedAt": "2026-01-01T00:00:00.000Z",
+             "media": {"id": 3, "tmdbId": 550, "status": \(status), "serviceId": 0, "downloadStatus": []}}
+            """
+            return try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
+        }
+        let waiting = try approved()
+
+        // An available movie costs no lookup.
+        await vm.checkLibrary(for: [try approved(status: 5)])
+        #expect(lookups == 0)
+
+        // Not asked yet, then a failed lookup: Processing.
+        #expect(vm.movieWait(for: waiting) == nil)
+        await vm.checkLibrary(for: [waiting])
+        #expect(lookups == 1)
+        #expect(vm.movieWait(for: waiting) == nil)
+
+        // The failure is not kept; the library's "no" is, and not asked again right away.
+        answer = false
+        await vm.checkLibrary(for: [waiting])
+        await vm.checkLibrary(for: [waiting])
+        #expect(lookups == 2)
+        #expect(vm.movieWait(for: waiting) == .notFound)
+    }
+
+    @Test func aMovieAlreadyInTheLibraryStaysOnProcessing() async throws {
+        let vm = CatalogViewModel(
+            discoverService: Discover(), requestService: Requests(), mediaService: Media(),
+            libraryCheck: { _, _ in true }
+        )
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let detail = "{\"id\": 550, \"title\": \"American Gangster\", \"releaseDate\": \"2007-11-02\"}"
+        vm.requestMovieDetails[550] = try decoder.decode(SeerrMovieDetail.self, from: Data(detail.utf8))
+        let json = """
+        {"id": 21, "status": 2, "type": "movie", "updatedAt": "2026-01-01T00:00:00.000Z",
+         "media": {"id": 3, "tmdbId": 550, "status": 3, "serviceId": 0, "downloadStatus": []}}
+        """
+        let imported = try decoder.decode(SeerrRequest.self, from: Data(json.utf8))
+        await vm.checkLibrary(for: [imported])
+        #expect(vm.movieWait(for: imported) == nil)
     }
 
     private func media(_ id: Int, type: String = "movie", info: String?) -> SeerrMedia {
