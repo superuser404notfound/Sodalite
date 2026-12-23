@@ -16,6 +16,8 @@ Before any of this, turn off Continuous Audio Connection in the Apple TV's Setti
 
 Turn off Navigation Clicks too (Settings → Video and Audio). tvOS mixes the click into the same sound, and the device then plays loud static. A Samsung HW-Q990F user heard it on every seek and when the playback menu opened ([AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302)).
 
+If a format still sounds wrong, also turn off Enhance Dialogue, Reduce Loud Sounds, and Sound Effects and Music on the same page. One tester had clean DTS:X and DTS-HD only with all four off (longlongdede, Discord). We have not tested which of them matters.
+
 ## Two words you will see below
 
 - **Stereo transport**: Dolby Digital, DD+, DTS, and DTS-HD unless you pick "over 8 channels". Most devices recognise it.
@@ -31,10 +33,12 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 | Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). DTS-HD over 8 channels: the picture flickers, then it plays decoded. The log shows a bug in the engine, a fix is not in a Sodalite build yet (FunnyBoy, Discord) | Custom with DTS-HD off, so DTS-HD goes as its DTS core |
 | Samsung HW-Q990C | Directly | DD, DD+ Atmos | TrueHD and DTS-HD over 8 channels (static). DTS-HD in stereo failed for one tester. Tested in NuvioTVOS, which uses the same engine | Dolby Digital, DD+, DTS |
 | Samsung HW-Q990D | Directly | TrueHD Atmos, DTS-HD. Tested in NuvioTVOS | Short TrueHD dropouts in loud scenes, a fix in the engine is not in a Sodalite build yet | All Formats |
+| Samsung HW-Q990D (another one) | Directly, and behind a Samsung S90F on eARC (Pass-through) | Only decoded sound was clean | Static with every format when connected directly, and with DD+ behind the TV. Cause unknown, no log yet (Mozart, Discord) | Off until we know more. Check Continuous Audio Connection and Navigation Clicks first |
 | LG S80TR | Behind an unmodified LG G6 on eARC (Pass Through) | DD+, TrueHD Atmos. Tested in NuvioTVOS | The same TrueHD dropouts as the HW-Q990D | Custom with TrueHD on |
 | Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | Custom with DTS off, so DTS plays decoded |
 | Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | Dolby Digital, DD+, DTS |
 | Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
+| Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 file showed "LPCM", unclear why (BurgerMage27, Discord) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels still unclear | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | Custom with TrueHD off, and Decode DTS:X on if the switching bothers you |
