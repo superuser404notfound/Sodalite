@@ -48,6 +48,33 @@ struct LogPseudonymsTests {
         #expect(LogHostAliases.apply(to: "203.0.113.45 203.0.113.4:8096") == "203.0.113.45 \(alias):8096")
     }
 
+    @Test("a host inside a longer, unrelated one stays, the own domain behind a dot goes")
+    func nameBoundary() {
+        register("https://pseudonym-d.example")
+        let alias = LogHostAliases.alias(for: "pseudonym-d.example")
+        for foreign in ["notpseudonym-d.example", "my-pseudonym-d.example", "pseudonym-d.examples"] {
+            #expect(LogHostAliases.apply(to: foreign) == foreign)
+        }
+        #expect(LogHostAliases.apply(to: "auth.pseudonym-d.example->x") == "auth.\(alias)->x")
+    }
+
+    @Test("a half typed LAN address is not taken out of the full one")
+    func partialAddress() {
+        register("http://192.168.78")
+        #expect(LogHostAliases.apply(to: "http://192.168.78.50:8096") == "http://192.168.78.50:8096")
+    }
+
+    @Test("a redirect to a sibling of the server is hidden, one to an image host is not")
+    func redirects() {
+        let server = URL(string: "https://tv.pseudonym-e.example/a")
+        register("https://tv.pseudonym-e.example")
+        LogHostAliases.registerRedirect(from: server, to: URL(string: "https://auth.pseudonym-e.example/login"))
+        LogHostAliases.registerRedirect(from: server, to: URL(string: "https://images.pseudonym-cdn.example/p.jpg"))
+        #expect(LogHostAliases.apply(to: "auth.pseudonym-e.example")
+            == LogHostAliases.alias(for: "auth.pseudonym-e.example"))
+        #expect(LogHostAliases.apply(to: "images.pseudonym-cdn.example") == "images.pseudonym-cdn.example")
+    }
+
     @Test("the public address in a plex.direct name goes, although the redactor took its hash first")
     func plexDirect() {
         let url = "https://203-0-113-9.0123456789abcdef0123456789abcdef.plex.direct:32400"

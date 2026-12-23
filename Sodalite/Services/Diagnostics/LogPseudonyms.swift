@@ -29,7 +29,7 @@ nonisolated enum LogHostAliases {
     private struct Entry {
         let needle: [UInt8]
         let alias: [UInt8]
-        let isAddress: Bool
+        let isIPv4: Bool
     }
 
     private static let lock = NSLock()
@@ -44,25 +44,42 @@ nonisolated enum LogHostAliases {
         return fresh
     }()
 
-    static func alias(for host: String) -> String {
-        let digest = SHA256.hash(data: Data((salt + host.lowercased()).utf8))
-        return "host-" + digest.prefix(4).map { String(format: "%02x", $0) }.joined()
+    static func alias(for host: String) -> String { "host-" + saltedDigest(host.lowercased()) }
+
+    /// For a value short enough to guess, a domain or a numeric plex.tv account id.
+    static func saltedDigest(_ value: String) -> String {
+        SHA256.hash(data: Data((salt + value).utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
     }
 
     static func register(_ url: URL?) {
         guard let url, let host = url.host(), !host.isEmpty, !isLocal(url, host: host) else { return }
+        // `192.168.1`, typed half way, would otherwise be taken out of every LAN address.
+        let isNumeric = host.allSatisfy { $0.isNumber || $0 == "." }
+        if isNumeric, host.split(separator: ".").count != 4 { return }
         lock.lock()
         defer { lock.unlock() }
         guard registered.insert(host).inserted else { return }
         let alias = Array(alias(for: host).utf8)
-        let isAddress = host.contains(":") || host.allSatisfy { $0.isNumber || $0 == "." }
         // `LogRedaction` runs first and has already taken the hash out of a plex.direct host.
         let redacted = LogRedaction.redact("https://\(host)").dropFirst("https://".count)
         for form in Set([host, host.lowercased(), String(redacted)]) {
-            entries.append(Entry(needle: Array(form.utf8), alias: alias, isAddress: isAddress))
+            entries.append(Entry(needle: Array(form.utf8), alias: alias, isIPv4: isNumeric))
         }
         // Longest first, so `tv.example.com` goes whole when `example.com` is registered too.
         entries.sort { $0.needle.count > $1.needle.count }
+    }
+
+    /// A redirect often leads to the login page of the user's own proxy, a sibling of the server's name
+    /// that no record holds. Only siblings count: posters redirect to public image hosts, and those
+    /// have to stay readable.
+    static func registerRedirect(from: URL?, to: URL?) {
+        guard let source = from?.host()?.lowercased(), let target = to?.host()?.lowercased() else { return }
+        let parent = source.split(separator: ".").suffix(2).joined(separator: ".")
+        guard parent.contains("."), target == parent || target.hasSuffix("." + parent) else { return }
+        lock.lock()
+        let isOurs = registered.contains { $0.lowercased() == source }
+        lock.unlock()
+        if isOurs { register(to) }
     }
 
     static func register(_ server: JellyfinServer) {
@@ -89,8 +106,7 @@ nonisolated enum LogHostAliases {
         for entry in entries {
             var from = 0
             while let hit = firstRange(of: entry.needle, in: bytes, from: from) {
-                // `81.2.3.4` is not a part of `81.2.3.45`.
-                if entry.isAddress, touchesDigit(hit, in: bytes) {
+                if continuesHost(hit, in: bytes, isIPv4: entry.isIPv4) {
                     from = hit.lowerBound + 1
                     continue
                 }
@@ -122,10 +138,22 @@ nonisolated enum LogHostAliases {
         }
     }
 
-    private static func touchesDigit(_ range: Range<Int>, in bytes: [UInt8]) -> Bool {
-        func isDigit(_ index: Int) -> Bool {
-            bytes.indices.contains(index) && (UInt8(ascii: "0") ... UInt8(ascii: "9")).contains(bytes[index])
+    /// Whether the match is a piece of a longer host: `example.com` in `notexample.com`, `81.2.3.4` in
+    /// `81.2.3.45`. A name still matches behind a dot, `auth.example.com` gives the domain away too.
+    private static func continuesHost(_ range: Range<Int>, in bytes: [UInt8], isIPv4: Bool) -> Bool {
+        func byte(_ index: Int) -> UInt8? { bytes.indices.contains(index) ? bytes[index] : nil }
+        func isAlphanumeric(_ byte: UInt8?) -> Bool {
+            guard let byte else { return false }
+            return (0x30 ... 0x39).contains(byte) || (0x41 ... 0x5A).contains(byte) || (0x61 ... 0x7A).contains(byte)
         }
-        return isDigit(range.lowerBound - 1) || isDigit(range.upperBound)
+        func joins(_ separator: UInt8?, _ beyond: UInt8?) -> Bool {
+            guard isAlphanumeric(beyond) else { return false }
+            return separator == UInt8(ascii: "-") || (isIPv4 && separator == UInt8(ascii: "."))
+        }
+        let start = range.lowerBound, end = range.upperBound
+        // The `2F` of an escaped slash is not a part of the host behind it.
+        let followsEscape = byte(start - 3) == UInt8(ascii: "%")
+        if !followsEscape, isAlphanumeric(byte(start - 1)) || joins(byte(start - 1), byte(start - 2)) { return true }
+        return isAlphanumeric(byte(end)) || joins(byte(end), byte(end + 1))
     }
 }

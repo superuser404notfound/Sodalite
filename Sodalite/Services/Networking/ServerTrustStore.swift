@@ -428,8 +428,7 @@ extension ServerTrustDelegate {
     ) {
         let previous = task.currentRequest ?? task.originalRequest
         let fromHost = previous?.url?.host() ?? "?", toHost = request.url?.host() ?? "?"
-        // Often the login page of the user's own proxy, on a domain no server record names.
-        LogHostAliases.register(request.url)
+        LogHostAliases.registerRedirect(from: previous?.url, to: request.url)
         switch RedirectPolicy.decide(request, from: previous, original: task.originalRequest) {
         case .refuse(.downgrade):
             LogTap.shared.note("[http] refused a redirect from https to http at \(toHost)")

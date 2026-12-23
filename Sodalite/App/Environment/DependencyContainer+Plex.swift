@@ -504,13 +504,13 @@ extension DependencyContainer {
             guard var latest = plexAccounts.load(accountID) else { return nil }
             latest.token = renewed
             try? plexAccounts.save(latest)
-            sessionNote("the plex.tv account \(CloudSyncAccountTransition.fingerprint(accountID)) renewed its sign-in.")
+            sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) renewed its sign-in.")
             return latest
         } catch PlexAccountError.ended {
             endPlexAccount(accountID, refused: true)
             return nil
         } catch {
-            sessionNote("the plex.tv account \(CloudSyncAccountTransition.fingerprint(accountID)) could not renew its sign-in now: \(error)")
+            sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) could not renew its sign-in now: \(error)")
             return record
         }
     }
@@ -685,7 +685,7 @@ extension DependencyContainer {
             }
         }
         guard hadRecord || removed > 0 else { return }
-        sessionNote("the plex.tv account \(CloudSyncAccountTransition.fingerprint(accountID)) \(refused ? "was signed out by plex.tv" : "signed out"); removed \(removed) profile(s).")
+        sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) \(refused ? "was signed out by plex.tv" : "signed out"); removed \(removed) profile(s).")
         refreshSessionRegistry()
         if reroute { requestSessionReroute() }
     }

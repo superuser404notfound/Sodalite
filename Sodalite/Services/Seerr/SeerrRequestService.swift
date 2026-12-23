@@ -126,9 +126,9 @@ final class SeerrRequestService: SeerrRequestServiceProtocol {
             LogTap.shared.note(
                 "[seerr] createRequest undecodable: HTTP \(response.statusCode), \(data.count) bytes, error: \(error)"
             )
-            LogTap.shared.note(
-                "[seerr] createRequest body: \(String(decoding: data.prefix(4096), as: UTF8.self))"
-            )
+            // Keys only: the values hold the requester's name and email.
+            let keys = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?.keys.sorted()
+            LogTap.shared.note("[seerr] createRequest keys: \(keys?.joined(separator: ", ") ?? "not an object")")
             // Unknown 2xx error variant: show the server's own message over a generic decode failure.
             if let message = (try? await client.decode(SeerrErrorBody.self, from: data))?.message {
                 throw SeerrRequestError.serverRejected(message: message)
