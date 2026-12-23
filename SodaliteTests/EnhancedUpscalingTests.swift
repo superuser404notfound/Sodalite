@@ -110,6 +110,14 @@ struct EnhancedUpscalingTests {
         #expect(PlayerViewModel.upscaleSwitch(true, override: true) == true)
         #expect(PlayerViewModel.upscaleSwitch(true, override: nil) == true)
         #expect(PlayerViewModel.upscaleSwitch(true, override: false) == false)
+        #expect(PlayerViewModel.upscaleSwitch(true, override: nil, isMultiviewTile: true) == false)
+    }
+
+    /// Turned back on, but the engine kept the title native: the chip goes instead of reading On.
+    @Test func chipDoesNotClaimAnUpscaleTheEngineRefused() {
+        #expect(PlayerViewModel.overrideAfterReload(true, backend: .native) == nil)
+        #expect(PlayerViewModel.overrideAfterReload(true, backend: .software) == true)
+        #expect(PlayerViewModel.overrideAfterReload(false, backend: .native) == false)
     }
 
     @Test func lineArtLabelNamesTheResampleOnlyWhenTwoTimesMisses() {

@@ -12,11 +12,21 @@ extension PlayerViewModel {
     }
 
     /// Follows the setting, SD to 1080p alike. The player chip can only turn it off for this video, and
-    /// turning it back on returns to the setting.
-    var effectiveEnhancedUpscaling: Bool { Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride) }
+    /// turning it back on returns to the setting. Never in a Multiview tile: up to four channels share one
+    /// GPU, and a stage that overruns there stays off for that kind of channel until the app restarts.
+    var effectiveEnhancedUpscaling: Bool {
+        Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride, isMultiviewTile: isMultiviewTile)
+    }
 
-    static func upscaleSwitch(_ setting: Bool, override: Bool?) -> Bool {
-        override == false ? false : setting
+    static func upscaleSwitch(_ setting: Bool, override: Bool?, isMultiviewTile: Bool = false) -> Bool {
+        override == false || isMultiviewTile ? false : setting
+    }
+
+    /// The override once a toggle's reload is done. The engine can answer "on" with the native path (the
+    /// viewer picked a DD+ Atmos track meanwhile), and an override kept there would read On with nothing
+    /// upscaled.
+    static func overrideAfterReload(_ override: Bool?, backend: PlaybackBackend) -> Bool? {
+        override == true && backend == .native ? nil : override
     }
 
     /// AetherEngine#1039: the scaler for this load. The line-art scaler only for drawn content, which the
@@ -129,9 +139,13 @@ extension PlayerViewModel {
                     $0.upscalesLowResolutionVideo = upscales
                     $0.upscalesFullHDVideo = upscales
                 }
+                guard upscaleToggleGeneration == generation else { return }
+                upscalingOverride = Self.overrideAfterReload(upscalingOverride, backend: player.playbackBackend)
             } catch AetherEngineError.sessionNotReloadable(.upscaleRouteNeedsFreshLoad) where isLiveSession {
                 // A live source keeps its route on a rebuild; the load that decides it again is a retune.
                 await retuneLiveStream()
+                guard upscaleToggleGeneration == generation else { return }
+                upscalingOverride = Self.overrideAfterReload(upscalingOverride, backend: player.playbackBackend)
             } catch is CancellationError {
             } catch {
                 LogTap.shared.note("[Upscale] toggle refused: \(error)")
