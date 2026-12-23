@@ -271,6 +271,12 @@ final class PlaybackPreferences {
             case .unlimited:   return Int.max   // AE#207 whole-source sentinel, engine clamps to 2700
             }
         }
+
+        /// `LoadOptions.vodSegmentDuration`: a start or a seek waits for a whole segment, so a 1 s cut
+        /// has the first one ready sooner than the engine's 4 s. Only at `.system`, where the engine
+        /// widens its window to keep the same seconds. The other stages count segments, and at 1 s
+        /// their 60 s would shrink to 15.
+        var vodSegmentDuration: Double? { self == .system ? 1 : nil }
     }
 
     /// Sodalite#104: how much of a live channel the session records behind the live edge, which is

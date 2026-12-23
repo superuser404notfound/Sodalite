@@ -145,6 +145,8 @@ extension PlayerViewModel {
             objectAudioRendering: preferences.objectAudioRendering,
             preferredAudioLanguages: effectivePreferredAudioLanguage().map { [$0] } ?? [],
             forwardBufferSegments: preferences.networkBufferDepth.forwardBufferSegments,
+            vodSegmentDuration: preferences.networkBufferDepth.vodSegmentDuration,
+            vodStartsPromptly: true,
             audioDelaySeconds: preferences.audioDelaySeconds,
             audioShaping: effectiveAudioShaping()
         )
