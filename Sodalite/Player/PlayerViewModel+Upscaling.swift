@@ -11,12 +11,9 @@ extension PlayerViewModel {
         case on, off
     }
 
-    /// Both switches follow their settings. The player chip can only turn them off for this video, and
-    /// turning it back on restores each from its own setting: the chip may show for 1080p alone, and
-    /// forcing both on would start ML upscaling for SD that the viewer has off.
+    /// Follows the setting, SD to 1080p alike. The player chip can only turn it off for this video, and
+    /// turning it back on returns to the setting.
     var effectiveEnhancedUpscaling: Bool { Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride) }
-
-    var effectiveFullHDUpscaling: Bool { Self.upscaleSwitch(preferences.fullHDUpscaling, override: upscalingOverride) }
 
     static func upscaleSwitch(_ setting: Bool, override: Bool?) -> Bool {
         override == false ? false : setting
@@ -127,11 +124,10 @@ extension PlayerViewModel {
             guard let self else { return }
             defer { if upscaleToggleGeneration == generation { upscaleToggleTask = nil } }
             do {
-                let lowResolution = effectiveEnhancedUpscaling
-                let fullHD = effectiveFullHDUpscaling
+                let upscales = effectiveEnhancedUpscaling
                 try await player.reloadAtCurrentPosition {
-                    $0.upscalesLowResolutionVideo = lowResolution
-                    $0.upscalesFullHDVideo = fullHD
+                    $0.upscalesLowResolutionVideo = upscales
+                    $0.upscalesFullHDVideo = upscales
                 }
             } catch AetherEngineError.sessionNotReloadable(.upscaleRouteNeedsFreshLoad) where isLiveSession {
                 // A live source keeps its route on a rebuild; the load that decides it again is a retune.

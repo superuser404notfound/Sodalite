@@ -588,7 +588,7 @@ struct PlaybackSettingsView: View {
                 .disabled(displayHasDolbyVision)
                 .opacity(displayHasDolbyVision ? 0.4 : 1)
 
-                // AetherEngine#846: sub-1080p 8-bit SDR only, the engine leaves everything else alone.
+                // AetherEngine#846: SDR up to 1080p (Sodalite#286), the engine leaves everything else alone.
                 // AetherEngine#1039: the third value adds the line-art scaler for animated titles.
                 ValuePickerRow(
                     icon: "wand.and.sparkles",
@@ -619,18 +619,6 @@ struct PlaybackSettingsView: View {
                 .settingsValueScope(.device)
                 .disabled(prefs.upscalingMode != .withAnimation)
                 .opacity(prefs.upscalingMode == .withAnimation ? 1 : 0.4)
-
-                // The Apple TV scales 1080p to a 4K panel bilinearly; the engine's Lanczos keeps more detail.
-                boolRow(
-                    icon: "arrow.up.left.and.arrow.down.right",
-                    title: "settings.playback.fullHDUpscaling",
-                    subtitle: "settings.playback.fullHDUpscaling.subtitle",
-                    value: Binding(
-                        get: { prefs.fullHDUpscaling },
-                        set: { prefs.fullHDUpscaling = $0 }
-                    )
-                )
-                .settingsValueScope(.device)
 
                 // AetherEngine#1230: on trial against bwdif, so it stays a switch of its own and off by default.
                 boolRow(

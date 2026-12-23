@@ -132,7 +132,6 @@ struct DevicePreferencesSplitTests {
         device.enhancedUpscaling.toggle()
         device.lineArtUpscaling.toggle()
         device.animationStyle = other(device.animationStyle)
-        device.fullHDUpscaling.toggle()
         device.deinterlaceDecomb.toggle()
         device.showTopShelfRow.toggle()
         device.topShelfImage = other(device.topShelfImage)
