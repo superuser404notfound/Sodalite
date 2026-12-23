@@ -4,7 +4,9 @@ import Foundation
 final class SeerrClient {
     let httpClient: HTTPClientProtocol
 
-    var baseURL: URL?
+    var baseURL: URL? {
+        didSet { LogHostAliases.register(baseURL) }
+    }
     var sessionCookie: String? {
         didSet { if let sessionCookie { onSessionCookieSet?(sessionCookie) } }
     }

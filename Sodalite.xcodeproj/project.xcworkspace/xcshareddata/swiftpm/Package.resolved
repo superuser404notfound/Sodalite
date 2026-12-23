@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superuser404notfound/AetherEngine",
       "state" : {
-        "revision" : "da31ca6ab0286ae2363c6a53b728f7379e81bd76"
+        "revision" : "7e0235fae75e58f2ba6c9ff0fa9aefaca74a5c66"
       }
     },
     {
@@ -23,8 +23,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superuser404notfound/FFmpegBuild",
       "state" : {
-        "revision" : "1640e724dd7502ce0daf02fb57d1bf630a2f8055",
-        "version" : "4.2.0"
+        "revision" : "1d079deaf86e1bc54e223951a77920bcb266db05",
+        "version" : "4.2.2"
       }
     },
     {

@@ -111,6 +111,32 @@ final class MusicPlaybackCoordinator {
     /// engine's figures.
     private var normalizationRecord: MusicNormalizationRecord?
 
+    /// The engine calls for the gapless handover (AetherEngine#1288). The engine itself outside tests.
+    private let preloader: any MusicPreloading
+    /// Where `.serverRouteDidChange` is heard. Tests pass their own, so another suite's route pass
+    /// does not reach them.
+    private let routeNotifications: NotificationCenter
+    /// Whether the next track may be read ahead from its server, the stream-preload switch
+    /// (Sodalite#277). Set by the container.
+    var preloadsAllowedProvider: (MediaItem) -> Bool = { _ in true }
+
+    /// A track handed to the engine, with what its reports and its normalization line need once it plays.
+    private struct StagedTrack {
+        let index: Int
+        let itemID: String
+        let mediaSourceId: String
+        let playSessionId: String?
+        let reportResolver: () -> (any PlaybackReporting)?
+        let normalizationRecord: MusicNormalizationRecord?
+    }
+    /// What the engine holds for after the current track. Kept when a replace is refused, because the
+    /// engine has committed to it and plays it anyway.
+    private var stagedTrack: StagedTrack?
+    private var preloadTask: Task<Void, Never>?
+
+    /// True while a track load of ours is in flight.
+    var isLoading: Bool { loadTask != nil }
+
     /// Minimum spacing between fire-and-forget progress reports.
     private static let progressReportInterval: TimeInterval = 10
 
@@ -120,10 +146,13 @@ final class MusicPlaybackCoordinator {
                      userIDProvider: @escaping () -> String?,
                      secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
                      isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
-                     bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
+                     bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil,
+                     preloader: (any MusicPreloading)? = nil,
+                     routeNotifications: NotificationCenter = .default) {
         self.init(engine: engine, playbackServiceProvider: { playbackService }, imageService: imageService,
                   userIDProvider: userIDProvider, secondaryRoute: secondaryRoute, isRoutable: isRoutable,
-                  bindActiveReporter: bindActiveReporter)
+                  bindActiveReporter: bindActiveReporter, preloader: preloader,
+                  routeNotifications: routeNotifications)
     }
 
     init(engine: AetherEngine,
@@ -132,8 +161,12 @@ final class MusicPlaybackCoordinator {
          userIDProvider: @escaping () -> String?,
          secondaryRoute: @escaping (MediaItem) -> (service: MediaPlaybackBackend, userID: String)? = { _ in nil },
          isRoutable: @escaping (MediaItem) -> Bool = { _ in true },
-         bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil) {
+         bindActiveReporter: (() -> () -> (any PlaybackReporting)?)? = nil,
+         preloader: (any MusicPreloading)? = nil,
+         routeNotifications: NotificationCenter = .default) {
         self.engine = engine
+        self.preloader = preloader ?? engine
+        self.routeNotifications = routeNotifications
         self.isRoutable = isRoutable
         // The service is taken when a track binds, so its reports stay with that session (LTM-201).
         self.bindActiveReporter = bindActiveReporter ?? { [playbackServiceProvider] in
@@ -249,6 +282,8 @@ final class MusicPlaybackCoordinator {
         loadTask?.cancel()
         loadTask = nil
         loadGeneration += 1
+        // engine.stop() clears the engine's slot itself.
+        dropStagedTrack(tellEngine: false)
         reportStopped()
         logFinishedNormalization()
         engine.stop()
@@ -275,6 +310,9 @@ final class MusicPlaybackCoordinator {
         loadTask?.cancel()
         loadTask = nil
         loadGeneration += 1
+        // The video's load comes after this call and may never come (an offer that fails first), so the
+        // staged track is cancelled here, or the engine would cross into it with nobody reporting it.
+        dropStagedTrack(tellEngine: true)
         reportStopped()
         // The engine has already torn the audio host down; its report holds that track's figures.
         logFinishedNormalization()
@@ -300,6 +338,8 @@ final class MusicPlaybackCoordinator {
         currentMediaSourceId = nil
         playSessionId = nil
         reportResolver = nil
+        // The engine could move on to the staged track while this load still fetches its offer.
+        dropStagedTrack(tellEngine: true)
         loadTask?.cancel()
         loadGeneration += 1
         let generation = loadGeneration
@@ -311,20 +351,11 @@ final class MusicPlaybackCoordinator {
     }
 
     private func loadAndPlayCurrent(generation: Int) async {
-        guard let item = currentItem else { return }
-        guard isRoutable(item) else {
-            LogTap.shared.note("[MusicCoordinator] \(item.name) belongs to a server that left the combined setup")
-            return
-        }
-        let route = secondaryRoute(item)
-        guard let userID = route?.userID ?? userIDProvider() else { return }
-        let playbackService = route?.service ?? self.playbackService
+        guard let item = currentItem, let route = trackRoute(for: item) else { return }
+        let userID = route.userID
+        let playbackService = route.service
         // Bound before the first await: the reports of this track go out under the session it started in.
-        if let route {
-            reportResolver = { route.service }
-        } else {
-            reportResolver = bindActiveReporter()
-        }
+        reportResolver = route.reporter
 
         configureAudioSessionIfNeeded()
 
@@ -383,6 +414,7 @@ final class MusicPlaybackCoordinator {
             engine.play()
 
             reportStart()
+            planNextPreload()
         } catch is CancellationError {
             // Our own supersession (loadTask.cancel() or engine generation bump); newer load owns state.
             return
@@ -391,6 +423,196 @@ final class MusicPlaybackCoordinator {
             LogTap.shared.note("[MusicCoordinator] load failed for \(item.name): \(error)")
             // Leave state sane: don't advance, don't flip isPlaying true.
             isPlaying = false
+        }
+    }
+
+    private struct TrackRoute {
+        let service: MediaPlaybackBackend
+        let userID: String
+        let reporter: () -> (any PlaybackReporting)?
+    }
+
+    /// The service and user a track streams from, and the reporter its reports go through. Call it
+    /// synchronously, since the reporter is bound to the session active at that moment (LTM-201).
+    private func trackRoute(for item: MediaItem) -> TrackRoute? {
+        guard isRoutable(item) else {
+            LogTap.shared.note("[MusicCoordinator] \(item.name) belongs to a server that left the combined setup")
+            return nil
+        }
+        let route = secondaryRoute(item)
+        guard let userID = route?.userID ?? userIDProvider() else { return nil }
+        if let route {
+            return TrackRoute(service: route.service, userID: userID, reporter: { route.service })
+        }
+        return TrackRoute(service: playbackService, userID: userID, reporter: bindActiveReporter())
+    }
+
+    /// The offer and stream URL of a track, as its own load would fetch them.
+    private func fetchStream(for item: MediaItem, route: TrackRoute) async throws -> (source: OfferedSource, session: String?, url: URL)? {
+        let offer = try await route.service.offer(PlaybackRequest(
+            itemID: item.id,
+            userID: route.userID,
+            capabilities: nil,
+            purpose: .music
+        ))
+        guard let source = offer.sources.first,
+              let url = route.service.audioStreamURL(itemID: item.id, versionID: source.id,
+                                                     container: source.version.container)
+        else { return nil }
+        return (source, offer.session?.rawValue, url)
+    }
+
+    // MARK: - Gapless handover (AetherEngine#1288)
+
+    /// Hands the engine the track after the current one, so it plays on without a gap. Called once
+    /// the current track plays and after every advance. A second call replaces what is staged.
+    func planNextPreload() {
+        preloadTask?.cancel()
+        preloadTask = nil
+        let queue = queue
+        let allowed = preloadsAllowedProvider
+        guard let index = MusicPreloadPlan.nextIndex(current: currentIndex, queueCount: queue.count,
+                                                     preloadsAllowed: { allowed(queue[$0]) }) else {
+            if stagedTrack != nil, preloader.cancelPreloadedNext() { stagedTrack = nil }
+            return
+        }
+        let item = queue[index]
+        guard let route = trackRoute(for: item) else {
+            // A track that lost its route (its server left a combined setup) must not play from what the
+            // engine still holds.
+            if stagedTrack != nil, preloader.cancelPreloadedNext() { stagedTrack = nil }
+            return
+        }
+        let generation = loadGeneration
+        preloadTask = Task { [weak self] in
+            let stream = try? await self?.fetchStream(for: item, route: route)
+            guard let self, !Task.isCancelled, generation == self.loadGeneration,
+                  self.currentIndex + 1 == index, self.queue.indices.contains(index),
+                  self.queue[index].id == item.id else { return }
+            self.preloadTask = nil
+            guard let stream else {
+                LogTap.shared.note("[MusicCoordinator] no stream to preload for \(item.name)")
+                return
+            }
+            let mode = self.normalizationModeProvider()
+            let record = mode == .off ? nil : MusicNormalizationRecord(item: item, mode: mode)
+            let staged = self.preloader.preloadNext(PreloadItem(
+                url: stream.url,
+                token: item.id,
+                normalizationGainDB: record?.pick?.gainDB,
+                nowPlayingInfo: self.baseNowPlayingDict(for: item)
+            ))
+            guard staged else {
+                LogTap.shared.note("[MusicCoordinator] engine refused the preload of \(item.name)")
+                return
+            }
+            self.stagedTrack = StagedTrack(index: index, itemID: item.id, mediaSourceId: stream.source.id,
+                                           playSessionId: stream.session, reportResolver: route.reporter,
+                                           normalizationRecord: record)
+        }
+    }
+
+    /// The engine could not load the staged track at the current one's end (a URL that went stale,
+    /// for example). The queue moves on with a load of ours, which builds a fresh URL.
+    func handleFailedAdvance(token: String) {
+        guard let staged = stagedTrack, staged.itemID == token, !isStopping, loadTask == nil,
+              staged.index == currentIndex + 1, queue.indices.contains(staged.index),
+              queue[staged.index].id == token else {
+            LogTap.shared.note("[MusicCoordinator] failed advance to \(token) ignored")
+            return
+        }
+        LogTap.shared.note("[MusicCoordinator] the engine could not open \(token) at the join, loading it again")
+        // The current track played to its end, but the engine's failed load already reset the clock, so
+        // a stop at the clock would read zero and not mark it played. The one stop goes out here.
+        reportStopped(at: currentItem?.runtime)
+        currentIndex += 1
+        startLoadingCurrent()
+    }
+
+    /// A load or stop of ours replaces whatever the engine holds, so an advance still on its way is stale.
+    private func dropStagedTrack(tellEngine: Bool) {
+        preloadTask?.cancel()
+        preloadTask = nil
+        // A refused cancel means the join is committed: the advance or failed-advance event still comes
+        // and has to find the track it names.
+        if tellEngine, stagedTrack != nil, !preloader.cancelPreloadedNext() { return }
+        stagedTrack = nil
+    }
+
+    /// The engine moved on to a track it was handed. Does what `next()` does, without the load, since
+    /// the engine already plays it. The event is the truth, so a token other than the staged one (a
+    /// replace the engine refused) still moves the queue when the track is in it.
+    func handleAdvanceToPreloaded(token: String) {
+        let staged = stagedTrack
+        stagedTrack = nil
+        guard !queue.isEmpty, !isStopping, loadTask == nil else {
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) ignored, a load of ours replaces it")
+            return
+        }
+        // Staged and already current: our own load of it ran (and may have failed), so it is "already on it".
+        if let staged, staged.itemID == token, staged.index != currentIndex, queue.indices.contains(staged.index),
+           queue[staged.index].id == token {
+            guard isRoutable(queue[staged.index]) else {
+                LogTap.shared.note("[MusicCoordinator] advance to \(token) lost its route, stopping")
+                stop()
+                return
+            }
+            adoptAdvance(to: staged.index, staged: staged)
+            return
+        }
+        guard token != currentItem?.id else {
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) ignored, already on it")
+            return
+        }
+        guard let index = queue.indices.first(where: { $0 > currentIndex && queue[$0].id == token })
+                ?? queue.firstIndex(where: { $0.id == token }) else {
+            // A join committed before the queue changed, whose replacing load failed before the engine
+            // got it. Nobody owns what plays now, so it stops instead of running under another title.
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) is not in the queue, stopping")
+            stop()
+            return
+        }
+        guard isRoutable(queue[index]) else {
+            LogTap.shared.note("[MusicCoordinator] advance to \(token) lost its route, stopping")
+            stop()
+            return
+        }
+        adoptAdvance(to: index, staged: nil)
+    }
+
+    private func adoptAdvance(to index: Int, staged: StagedTrack?) {
+        // The engine's clock may already count the new track. The old one played to its end, and a
+        // stop at zero would not mark it played.
+        reportStopped(at: currentItem?.runtime)
+        logFinishedNormalization(withEngineReport: false)
+        currentIndex = index
+        currentTime = 0
+        if engine.duration > 0 { duration = engine.duration }
+        currentMediaSourceId = staged?.mediaSourceId
+        playSessionId = staged?.playSessionId
+        reportResolver = staged?.reportResolver
+        normalizationRecord = staged?.normalizationRecord
+        applyNowPlayingInfo()
+        if staged != nil {
+            reportStart()
+        } else {
+            adoptSession(forIndex: index)
+        }
+        planNextPreload()
+    }
+
+    /// The engine plays a track whose offer we did not keep. Fetch one for its reports.
+    private func adoptSession(forIndex index: Int) {
+        guard let item = currentItem, let route = trackRoute(for: item) else { return }
+        reportResolver = route.reporter
+        let generation = loadGeneration
+        Task { [weak self] in
+            let stream = try? await self?.fetchStream(for: item, route: route)
+            guard let self, let stream, generation == self.loadGeneration, self.currentIndex == index,
+                  self.currentItem?.id == item.id, self.currentMediaSourceId == nil else { return }
+            self.currentMediaSourceId = stream.source.id
+            self.playSessionId = stream.session
+            self.reportStart()
         }
     }
 
@@ -416,11 +638,12 @@ final class MusicPlaybackCoordinator {
     // MARK: - Normalization (Sodalite#242)
 
     /// Writes the outgoing track's line. Call before the engine loads or stops anything else.
-    private func logFinishedNormalization() {
+    /// `withEngineReport` is false after a handover, where the engine's report already describes the new track.
+    private func logFinishedNormalization(withEngineReport: Bool = true) {
         guard let record = normalizationRecord else { return }
         normalizationRecord = nil
         // Without a gain the engine ran no stage, and its report would be an older track's.
-        let report = record.pick?.gainDB == nil ? nil : engine.normalizationGainReport
+        let report = record.pick?.gainDB == nil || !withEngineReport ? nil : engine.normalizationGainReport
         LogTap.shared.note(record.logLine(report: report))
     }
 
@@ -433,6 +656,8 @@ final class MusicPlaybackCoordinator {
         let record = mode == .off ? nil : MusicNormalizationRecord(item: item, mode: mode)
         normalizationRecord = record
         engine.setNormalizationGain(record?.pick?.gainDB)
+        // The staged track carries the old gain; hand it over again with the new one.
+        if stagedTrack != nil { planNextPreload() }
     }
 
     // MARK: - Engine observation
@@ -496,6 +721,31 @@ final class MusicPlaybackCoordinator {
             }
             .store(in: &cancellables)
 
+        // The staged URL carries the address and token of the moment it was built, and a network item
+        // is opened again at the current track's end. Build it again once the route moved.
+        routeNotifications.publisher(for: .serverRouteDidChange)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.stagedTrack != nil || self.preloadTask != nil else { return }
+                self.planNextPreload()
+            }
+            .store(in: &cancellables)
+
+        // At a handover there is no `.ended`; the `.ended` sink above stays for the last track and a
+        // failed preload.
+        preloader.didAdvanceToPreloaded
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] token in
+                self?.handleAdvanceToPreloaded(token: token)
+            }
+            .store(in: &cancellables)
+        preloader.didFailAdvanceToPreloaded
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] token in
+                self?.handleFailedAdvance(token: token)
+            }
+            .store(in: &cancellables)
+
         // Re-publish now-playing on foreground/background. tvOS sources the Home Now-Playing badge
         // from an update landing around the background transition; if the last write was while
         // foreground (music started before minimizing) the badge never appears. Re-publishing here
@@ -548,9 +798,9 @@ final class MusicPlaybackCoordinator {
         Task { try? await pinned.progress(at: position, isPaused: isPaused, method: .directPlay) }
     }
 
-    private func reportStopped() {
+    private func reportStopped(at endPosition: Duration? = nil) {
         guard let session = reportSession else { return }
-        let position = position
+        let position = endPosition ?? position
         guard let pinned = session.pinned() else { return }
         Task { try? await pinned.stop(at: position, method: .directPlay, liveTuner: nil) }
     }

@@ -428,6 +428,7 @@ extension ServerTrustDelegate {
     ) {
         let previous = task.currentRequest ?? task.originalRequest
         let fromHost = previous?.url?.host() ?? "?", toHost = request.url?.host() ?? "?"
+        LogHostAliases.registerRedirect(from: previous?.url, to: request.url)
         switch RedirectPolicy.decide(request, from: previous, original: task.originalRequest) {
         case .refuse(.downgrade):
             LogTap.shared.note("[http] refused a redirect from https to http at \(toHost)")

@@ -312,7 +312,7 @@ struct ServerManagementView: View {
             // dead-end alert. Nothing was written, so the current session stands (Sodalite#74).
             appState.pendingProfilePickerServerID = server.id
         } catch {
-            dependencies.sessionNote("switch to \(server.name) failed: \(error)")
+            dependencies.sessionNote("switch to \(LogName.server(server.id)) failed: \(error)")
             switchFailure = ErrorText.user(for: error)
         }
         load()

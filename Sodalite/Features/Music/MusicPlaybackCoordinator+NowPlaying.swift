@@ -36,7 +36,9 @@ extension MusicPlaybackCoordinator {
     }
 
     /// Title/artist/album/mediaType + a GUARANTEED-valid artwork. Elapsed, rate and duration come from the engine.
-    private func baseNowPlayingDict(for item: MediaItem) -> [String: Any] {
+    /// Also the identity of a track handed over ahead of time (AetherEngine#1288), whose cover is not
+    /// loaded yet and so gets the placeholder until `applyNowPlayingInfo` runs for it.
+    func baseNowPlayingDict(for item: MediaItem) -> [String: Any] {
         var info: [String: Any] = [:]
         info[MPMediaItemPropertyTitle] = item.name
         info[MPMediaItemPropertyArtist] = item.trackArtistLine ?? ""

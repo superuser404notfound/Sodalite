@@ -224,7 +224,12 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
         )
         return JellyfinLiveRoute.offer(from: response, itemID: itemID)
     }
-    func reportStart(_ event: PlaybackEvent) async throws {}
+    private var _startedReports: [PlaybackEvent] = []
+    /// Each start in the order it arrived.
+    var startedReports: [PlaybackEvent] { lock.withLock { _startedReports } }
+    func reportStart(_ event: PlaybackEvent) async throws {
+        lock.withLock { _startedReports.append(event) }
+    }
     private var _progressReports = 0
     var progressReports: Int { lock.withLock { _progressReports } }
     func reportProgress(_ event: PlaybackEvent) async throws {
@@ -271,7 +276,11 @@ final class RecordingPlaybackService: MediaPlaybackBackend, LivePlaybackServing,
         if let introsError { throw introsError }
         return introsByItem[itemID] ?? []
     }
-    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }
+    /// Audio stream URLs by item id; nil for the rest, so a music load stops before the engine.
+    var audioStreamURLs: [String: URL] = [:]
+    func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? {
+        audioStreamURLs[itemID]
+    }
     func subtitleURL(itemID: String, versionID: String, track: MediaTrack, format: String) -> URL? { nil }
     func trickplayTileURL(itemID: String, width: Int, tileIndex: Int) -> URL? { nil }
     /// Holds `searchRemoteSubtitles` at this gate (each call passes it once) before answering `[]`.

@@ -441,10 +441,10 @@ extension DependencyContainer {
                 appState?.siloCompatVerdicts[server.id] = nil
             case .move(let plan):
                 siloCompatChecked.insert(server.id)
-                sessionNote("\(server.name) [\(server.id.prefix(8))] is Silo's compat layer; native at \(plan.signInHost) as \(plan.nativeServerID.prefix(8)).")
+                sessionNote("\(LogName.server(server.id)) is Silo's compat layer; native at \(plan.signInHost) as \(plan.nativeServerID.prefix(8)).")
                 appState?.siloCompatVerdicts[server.id] = verdict
             case .nativeUnreachable:
-                sessionNote("\(server.name) [\(server.id.prefix(8))] is Silo's compat layer; its native port did not answer, staying on compat.")
+                sessionNote("\(LogName.server(server.id)) is Silo's compat layer; its native port did not answer, staying on compat.")
                 appState?.siloCompatVerdicts[server.id] = verdict
             }
         }

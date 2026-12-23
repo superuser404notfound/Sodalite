@@ -603,6 +603,23 @@ struct PlaybackSettingsView: View {
                 )
                 .settingsValueScope(.device)
 
+                // AetherEngine#1317: three fixed looks for the line-art scaler. Only animated titles use it,
+                // so the row means something only under "On + Animation".
+                ValuePickerRow(
+                    icon: "paintbrush.pointed",
+                    title: "settings.playback.animationStyle",
+                    subtitle: "settings.playback.animationStyle.subtitle",
+                    options: AnimationUpscalingStyle.allCases,
+                    selection: Binding(
+                        get: { prefs.animationStyle },
+                        set: { prefs.animationStyle = $0 }
+                    ),
+                    label: { String(localized: String.LocalizationValue($0.titleKey)) }
+                )
+                .settingsValueScope(.device)
+                .disabled(prefs.upscalingMode != .withAnimation)
+                .opacity(prefs.upscalingMode == .withAnimation ? 1 : 0.4)
+
                 // The Apple TV scales 1080p to a 4K panel bilinearly; the engine's Lanczos keeps more detail.
                 boolRow(
                     icon: "arrow.up.left.and.arrow.down.right",
@@ -667,6 +684,10 @@ struct PlaybackSettingsView: View {
                     label: { String(localized: String.LocalizationValue($0.titleKey)) }
                 )
                 .settingsValueScope(.device)
+
+                if prefs.bitstreamPassthrough == .custom {
+                    bitstreamCodecRows
+                }
                 #endif
 
                 // AetherEngine#923: shaping decodes the audio, so it also takes a track off passthrough.
@@ -807,6 +828,40 @@ struct PlaybackSettingsView: View {
     }
 
     // MARK: - Rows
+
+    #if os(tvOS)
+    /// One switch per format the receiver shows, for a sink that decodes some and not others.
+    @ViewBuilder
+    private var bitstreamCodecRows: some View {
+        bitstreamCodecRow(icon: "speaker.wave.3", title: "settings.playback.bitstream.codec.dolby",
+                          subtitle: "settings.playback.bitstream.codec.dolby.subtitle", \.dolby)
+        bitstreamCodecRow(icon: "hifispeaker.2", title: "settings.playback.bitstream.codec.trueHD",
+                          subtitle: "settings.playback.bitstream.codec.trueHD.subtitle", \.trueHD)
+        bitstreamCodecRow(icon: "speaker.wave.2", title: "settings.playback.bitstream.codec.dts",
+                          subtitle: "settings.playback.bitstream.codec.dts.subtitle", \.dts)
+        bitstreamCodecRow(icon: "waveform", title: "settings.playback.bitstream.codec.dtsHD",
+                          subtitle: "settings.playback.bitstream.codec.dtsHD.subtitle", \.dtsHD)
+        if prefs.bitstreamCustom.dtsHD {
+            bitstreamCodecRow(icon: "cable.connector.horizontal",
+                              title: "settings.playback.bitstream.codec.dtsHDHighBitRate",
+                              subtitle: "settings.playback.bitstream.codec.dtsHDHighBitRate.subtitle",
+                              \.dtsHDHighBitRate)
+        }
+    }
+
+    private func bitstreamCodecRow(
+        icon: String,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        _ path: WritableKeyPath<BitstreamCustomSelection, Bool>
+    ) -> some View {
+        boolRow(icon: icon, title: title, subtitle: subtitle, value: Binding(
+            get: { prefs.bitstreamCustom[keyPath: path] },
+            set: { prefs.bitstreamCustom[keyPath: path] = $0 }
+        ))
+        .settingsValueScope(.device)
+    }
+    #endif
 
     private var countdownApplies: Bool {
         prefs.autoplayNextEpisode && prefs.showNextEpisodeCard

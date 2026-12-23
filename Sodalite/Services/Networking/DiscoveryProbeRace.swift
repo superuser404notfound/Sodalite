@@ -157,6 +157,7 @@ nonisolated enum DiscoveryProbeRace {
         describe: @Sendable (Success) -> String,
         body: @Sendable () async throws -> Success
     ) async -> Result<Success, APIError> {
+        LogHostAliases.register(url)
         let start = ContinuousClock.now
         do {
             let value = try await body()

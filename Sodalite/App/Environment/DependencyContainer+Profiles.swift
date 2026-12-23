@@ -69,7 +69,7 @@ extension DependencyContainer {
             // NET-202).
             guard await refusalCounts(at: askedURL, server: server) else {
                 guard isActiveProfile(profile) else { return superseded }
-                sessionNote("a refusal for \(server.name) came from \(askedURL?.host() ?? "?"), which did not answer as that server; keeping the profile.")
+                sessionNote("a refusal for \(LogName.server(server.id)) came from \(askedURL?.host() ?? "?"), which did not answer as that server; keeping the profile.")
                 return .unreachable(APIError.serverUnreachable)
             }
             guard isActiveProfile(profile) else { return superseded }
@@ -78,17 +78,17 @@ extension DependencyContainer {
             if server.backend == .plex,
                let entry = listRememberedUsers(serverID: server.id).first(where: { $0.id == userID }),
                entry.asksServerPIN {
-                sessionNote("\(server.name) refused the saved sign-in for \(entry.name); its Plex PIN is asked again.")
+                sessionNote("\(LogName.server(server.id)) refused the saved sign-in for \(LogName.profile(entry.id, serverID: server.id)); its Plex PIN is asked again.")
                 endPlexPINSession(entry, serverID: server.id)
                 return .rejected(profileName: nil)
             }
             if let recovered = await reauthenticateWithStoredPassword(server: server, userID: userID) {
-                sessionNote("token for \(recovered.name) on \(server.name) was refused, the stored password minted a fresh one.")
+                sessionNote("token for \(LogName.profile(recovered.id, serverID: server.id)) on \(LogName.server(server.id)) was refused, the stored password minted a fresh one.")
                 return .valid(recovered)
             }
             guard isActiveProfile(profile) else { return superseded }
             let name = listRememberedUsers(serverID: server.id).first { $0.id == userID }?.name
-            sessionNote("\(server.name) refused the saved sign-in for \(name ?? userID), dropping the profile.")
+            sessionNote("\(LogName.server(server.id)) refused the saved sign-in for \(LogName.profile(userID, serverID: server.id)), dropping the profile.")
             dropActiveProfile(serverID: server.id, userID: userID)
             // Set here, at the one place a profile is dropped for being refused, so every path that
             // ends on the picker can say why the card is gone without carrying the reason itself.
@@ -149,8 +149,7 @@ extension DependencyContainer {
         guard let server = activeServer,
               let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: server.id))
         else { return }
-        let name = listRememberedUsers(serverID: server.id).first { $0.id == userID }?.name
-        sessionNote("removing the signed-in profile \(name ?? userID) from \(server.name).")
+        sessionNote("removing the signed-in \(LogName.profile(userID, serverID: server.id)) from \(LogName.server(server.id)).")
         dropActiveProfile(serverID: server.id, userID: userID)
         requestSessionReroute()
     }
@@ -194,7 +193,7 @@ extension DependencyContainer {
             // Without a refresh token a Silo 401 only says the access token expired; the login
             // session may still be alive on the server, so nothing counts as revoked.
             guard accountCanRenew else {
-                sessionNote("\(server.name) refused the expired token of \(user.name) and there is no refresh token to renew it; nothing removed.")
+                sessionNote("\(LogName.server(server.id)) refused the expired token of \(LogName.profile(user.id, serverID: server.id)) and there is no refresh token to renew it; nothing removed.")
                 throw APIError.unauthorized(message: nil)
             }
             // Only this server's 401 means the token is already gone; from anybody else it means
@@ -202,13 +201,13 @@ extension DependencyContainer {
             // (audit review R-ROUTE-4).
             if verifiesServerIdentity {
                 guard let url = backend.baseURL, await serverIdentity(url, server.backend, server.id) == .matches else {
-                    sessionNote("a refusal of \(user.name)'s token came from an address that did not answer as \(server.name); nothing removed.")
+                    sessionNote("a refusal of the token of \(LogName.profile(user.id, serverID: server.id)) came from an address that did not answer as \(LogName.server(server.id)); nothing removed.")
                     throw APIError.serverUnreachable
                 }
             }
-            sessionNote("\(server.name) had already dropped the token of \(user.name).")
+            sessionNote("\(LogName.server(server.id)) had already dropped the token of \(LogName.profile(user.id, serverID: server.id)).")
         }
-        sessionNote("revoked the token of \(user.name) on \(server.name), removing the profile on every device.")
+        sessionNote("revoked the token of \(LogName.profile(user.id, serverID: server.id)) on \(LogName.server(server.id)), removing the profile on every device.")
 
         // A Silo profile's token is the account's: revoking it signed out every profile of it.
         if user.isAccountProfile {
@@ -306,8 +305,7 @@ extension DependencyContainer {
         )
 
         for id in stale {
-            let name = remembered.first { $0.id == id }?.name ?? id
-            sessionNote("\(name) is not a user on \(server.name) any more, dropping the remembered profile.")
+            sessionNote("\(LogName.profile(id, serverID: server.id)) is not a user on \(LogName.server(server.id)) any more, dropping the remembered profile.")
             try? forgetUser(id: id, serverID: server.id)
         }
         return ReconcileOutcome(

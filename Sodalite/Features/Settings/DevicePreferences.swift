@@ -18,6 +18,7 @@ final class DevicePreferences {
         static let trueHDAtmosHeights = "playback.trueHDAtmosHeights"
         static let objectAudioLayout = "playback.objectAudioLayout"
         static let bitstreamPassthrough = "playback.bitstreamPassthrough"
+        static let bitstreamCustom = "playback.bitstreamCustom"
         static let playerRotationLocked = "playback.playerRotationLocked"
         static let networkBufferDepth = "playback.networkBufferDepth"
         static let liveBufferDepth = "playback.liveBufferDepth"
@@ -29,6 +30,7 @@ final class DevicePreferences {
         static let preferHDR10PlusOverForcedDolbyVision = "playback.preferHDR10PlusOverForcedDolbyVision"
         static let enhancedUpscaling = "playback.enhancedUpscaling"
         static let lineArtUpscaling = "playback.lineArtUpscaling"
+        static let animationStyle = "playback.animationStyle"
         static let fullHDUpscaling = "playback.fullHDUpscaling"
         static let deinterlaceDecomb = "playback.deinterlaceDecomb"
         static let showTopShelfRow = "appearance.showTopShelfRow"
@@ -81,6 +83,12 @@ final class DevicePreferences {
     /// Connection off, and with it on, the night mode, dialogue boost and speaker downmix give way.
     var bitstreamPassthrough: BitstreamPassthroughMode {
         didSet { store.set(bitstreamPassthrough.rawValue, forKey: Keys.bitstreamPassthrough) }
+    }
+
+    /// The formats `bitstreamPassthrough` `.custom` sends. Nil until custom is first picked, when it starts
+    /// from the preset it replaces.
+    var bitstreamCustom: BitstreamCustomSelection? {
+        didSet { store.set(bitstreamCustom?.stored, forKey: Keys.bitstreamCustom) }
     }
 
     /// iPhone player orientation (the in-player lock icon's remembered state): true pins the session
@@ -174,6 +182,12 @@ final class DevicePreferences {
         didSet { store.set(lineArtUpscaling, forKey: Keys.lineArtUpscaling) }
     }
 
+    /// AetherEngine#1317: how the line-art scaler draws animated titles, read only while `lineArtUpscaling`
+    /// applies. Default Sharp, the Anime4K mode the scaler ran before there was a choice.
+    var animationStyle: AnimationUpscalingStyle {
+        didSet { store.set(animationStyle.rawValue, forKey: Keys.animationStyle) }
+    }
+
     /// Default OFF. 1080p SDR goes to the display through the engine's Lanczos scaler instead of the Apple
     /// TV's own bilinear one (`LoadOptions.upscalesFullHDVideo`). Its own switch, apart from
     /// `enhancedUpscaling`, because it puts most of a library on the software player.
@@ -255,6 +269,7 @@ final class DevicePreferences {
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916
         self.bitstreamPassthrough = store.string(forKey: Keys.bitstreamPassthrough)
             .flatMap(BitstreamPassthroughMode.init(rawValue:)) ?? .off
+        self.bitstreamCustom = store.string(forKey: Keys.bitstreamCustom).map(BitstreamCustomSelection.init(stored:))
         self.playerRotationLocked = store.object(forKey: Keys.playerRotationLocked) as? Bool ?? true
         self.networkBufferDepth = store.string(forKey: Keys.networkBufferDepth)
             .flatMap(PlaybackPreferences.NetworkBufferDepth.init(rawValue:)) ?? .system
@@ -275,6 +290,8 @@ final class DevicePreferences {
             ?? Self.preferHDR10PlusOverForcedDolbyVisionDefault
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? true
+        self.animationStyle = store.string(forKey: Keys.animationStyle)
+            .flatMap(AnimationUpscalingStyle.init(rawValue:)) ?? .sharp
         self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
         self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? true
         self.showTopShelfRow = store.object(forKey: Keys.showTopShelfRow) as? Bool ?? true
@@ -304,6 +321,7 @@ final class DevicePreferences {
         update(\.trueHDAtmosHeights)
         update(\.objectAudioLayout)
         update(\.bitstreamPassthrough)
+        update(\.bitstreamCustom)
         update(\.playerRotationLocked)
         update(\.networkBufferDepth)
         update(\.liveBufferDepth)
@@ -315,6 +333,7 @@ final class DevicePreferences {
         update(\.preferHDR10PlusOverForcedDolbyVision)
         update(\.enhancedUpscaling)
         update(\.lineArtUpscaling)
+        update(\.animationStyle)
         update(\.fullHDUpscaling)
         update(\.deinterlaceDecomb)
         update(\.showTopShelfRow)
