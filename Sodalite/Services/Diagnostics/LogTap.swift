@@ -70,7 +70,7 @@ final class LogTap: ObservableObject {
         let stamp = LogTimestamp.stamp()
         // Stamp AFTER redaction, so the redactor never scans the stamp and the offsets it reports (were
         // it ever to report any) stay offsets into the line its author wrote.
-        let line = "\(stamp)  \(LogRedaction.redact(line))"
+        let line = "\(stamp)  \(LogHostAliases.apply(to: LogRedaction.redact(line)))"
         // Mirror to console on diagnostic builds so host notes appear in an Xcode/Console capture alongside engine prints.
         if Self.isDiagnosticBuild {
             print(line)
@@ -185,7 +185,7 @@ final class LogTap: ObservableObject {
         // mid-session toggle, so every persisted segment names the build that wrote it
         // (Audit 2026-09-25 DIAG-5, the AetherPlayer#7 failure mode environmentLine exists to
         // prevent).
-        LogTap.shared.note("[LogTap] file sink armed at \(url.path) | \(environmentLine)")
+        LogTap.shared.note("[LogTap] file sink armed at \(url.lastPathComponent) | \(environmentLine)")
     }
 
     nonisolated private func appendToFile(_ line: String) {
@@ -266,7 +266,8 @@ final class LogTap: ObservableObject {
         #if os(tvOS)
         guard let file = ShelfLogFile.shared else { return }
         DispatchQueue.global(qos: .utility).async {
-            let imported = file.drain()
+            // The extension redacts but holds no host list, and a TLS error quotes the host.
+            let imported = file.drain().map(LogHostAliases.apply)
             guard !imported.isEmpty else { return }
             // Already stamped and redacted, so this skips note(_:) for the same re-stamping reason
             // as the ring merge below, but that meant these lines never reached the persisted file

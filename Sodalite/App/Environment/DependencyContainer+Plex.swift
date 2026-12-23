@@ -29,6 +29,7 @@ extension DependencyContainer {
     /// import holds it, else of the first owned server, else of the first one.
     func importPlexAccount(token: PlexAccountToken, servers: [PlexResource], homeUsers: [PlexHomeUser],
                            pickerServerID: String? = nil) async throws {
+        for resource in servers { resource.connections.map(PlexConnection.init).forEach(LogHostAliases.register) }
         let client = plexAccountClient()
         let previous = plexAccounts.load(token.accountID)
         let profileAccountID = PlexAccountRecord.profileAccountID(token.accountID)
@@ -38,7 +39,7 @@ extension DependencyContainer {
             if let server = JellyfinServer(plexResource: resource) {
                 records.append((server, resource))
             } else {
-                sessionNote("plex.tv lists \(resource.name) [\(resource.clientIdentifier.prefix(8))] without a connection to try; not added.")
+                sessionNote("plex.tv lists \(LogName.server(resource.clientIdentifier)) without a connection to try; not added.")
             }
         }
 
@@ -89,7 +90,7 @@ extension DependencyContainer {
                         imported[record.server.id, default: []].append(profile(serverToken, on: record.server))
                     }
                 } catch {
-                    sessionNote("could not switch to the Plex Home user \(person.name): \(error); left out.")
+                    sessionNote("could not switch to the Plex Home user \(CloudSyncAccountTransition.fingerprint(person.uuid)): \(error); left out.")
                 }
             }
             members.append(member)
@@ -246,7 +247,7 @@ extension DependencyContainer {
               var current = listRememberedUsers(serverID: server.id).first(where: { $0.id == user.id })
         else { return user }
         if fresh.protected, !current.asksServerPIN {
-            sessionNote("the Plex Home user \(current.name) has a PIN now; asking it.")
+            sessionNote("\(LogName.profile(current.id, serverID: server.id)) has a PIN now; asking it.")
             current = current.withToken("")
             current.pinLocked = true
             try? storeAccountEntry(current)
@@ -296,7 +297,7 @@ extension DependencyContainer {
                 return .lockedOut(until: Date.now.addingTimeInterval(TimeInterval(seconds)))
             }
         } catch PlexAccessError.noAccessToServer {
-            sessionNote("the Plex Home user \(entry.name) has no access to \(server.name); removing the profile there.")
+            sessionNote("\(LogName.profile(entry.id, serverID: server.id)) has no access to \(LogName.server(server.id)); removing the profile there.")
             if removePlexProfile(profileID, serverID: server.id) { requestSessionReroute() }
             appState?.plexNoAccessProfileName = entry.name
             return .noAccess
@@ -418,7 +419,7 @@ extension DependencyContainer {
         else { return .unavailable }
         guard let account = await validPlexAccount(bareID) else { return .refused }
         guard let plexToken = account.plexToken(forProfile: entry.id) else {
-            sessionNote("\(entry.name) was refused on \(serverID.prefix(8)) and has no plex.tv token here; the PIN brings a new one.")
+            sessionNote("\(LogName.profile(entry.id, serverID: serverID)) was refused on \(serverID.prefix(8)) and has no plex.tv token here; the PIN brings a new one.")
             return .refused
         }
         let resources: [PlexResource]
@@ -427,26 +428,26 @@ extension DependencyContainer {
         } catch PlexAccountError.ended {
             return .refused
         } catch {
-            sessionNote("\(entry.name) was refused on \(serverID.prefix(8)); plex.tv could not be asked for a new token: \(error)")
+            sessionNote("\(LogName.profile(entry.id, serverID: serverID)) was refused on \(serverID.prefix(8)); plex.tv could not be asked for a new token: \(error)")
             return .unavailable
         }
         guard let resource = resources.first(where: { $0.clientIdentifier == serverID }),
               let fresh = resource.accessToken, !fresh.isEmpty
         else {
-            sessionNote("plex.tv lists no token for \(entry.name) on \(serverID.prefix(8)); the refusal stands.")
+            sessionNote("plex.tv lists no token for \(LogName.profile(entry.id, serverID: serverID)) on \(serverID.prefix(8)); the refusal stands.")
             return .refused
         }
         // plex.tv still names the refused token: plex.tv and the server disagree, which proves
         // nothing about the profile, so it stays.
         guard fresh != rejected else {
-            sessionNote("plex.tv repeats the refused token for \(entry.name) on \(serverID.prefix(8)); keeping the profile.")
+            sessionNote("plex.tv repeats the refused token for \(LogName.profile(entry.id, serverID: serverID)) on \(serverID.prefix(8)); keeping the profile.")
             return .unavailable
         }
         LogSecrets.register(fresh)
         plexTokenRenewals[serverID, default: [:]][rejected] = fresh
         storeRenewedPlexToken(fresh, replacing: rejected, profileID: entry.id, serverID: serverID)
         storeRefreshedPlexConnections(resource.connections.map(PlexConnection.init), serverID: serverID)
-        sessionNote("plex.tv handed out a new server token for \(entry.name) on \(serverID.prefix(8)).")
+        sessionNote("plex.tv handed out a new server token for \(LogName.profile(entry.id, serverID: serverID)) on \(serverID.prefix(8)).")
         return .renewed(fresh)
     }
 
@@ -503,13 +504,13 @@ extension DependencyContainer {
             guard var latest = plexAccounts.load(accountID) else { return nil }
             latest.token = renewed
             try? plexAccounts.save(latest)
-            sessionNote("the plex.tv account \(accountID) renewed its sign-in.")
+            sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) renewed its sign-in.")
             return latest
         } catch PlexAccountError.ended {
             endPlexAccount(accountID, refused: true)
             return nil
         } catch {
-            sessionNote("the plex.tv account \(accountID) could not renew its sign-in now: \(error)")
+            sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) could not renew its sign-in now: \(error)")
             return record
         }
     }
@@ -568,6 +569,7 @@ extension DependencyContainer {
     /// new list. nil when nothing changed.
     @discardableResult
     func storeRefreshedPlexConnections(_ connections: [PlexConnection], serverID: String) -> JellyfinServer? {
+        connections.forEach(LogHostAliases.register)
         guard !connections.isEmpty,
               let stored = listKnownServers().first(where: { $0.id == serverID }) ?? appState?.activeServer.flatMap({ $0.id == serverID ? $0 : nil }),
               stored.backend == .plex,
@@ -683,7 +685,7 @@ extension DependencyContainer {
             }
         }
         guard hadRecord || removed > 0 else { return }
-        sessionNote("the plex.tv account \(accountID) \(refused ? "was signed out by plex.tv" : "signed out"); removed \(removed) profile(s).")
+        sessionNote("the plex.tv account \(LogHostAliases.saltedDigest(accountID)) \(refused ? "was signed out by plex.tv" : "signed out"); removed \(removed) profile(s).")
         refreshSessionRegistry()
         if reroute { requestSessionReroute() }
     }
