@@ -3046,7 +3046,7 @@ final class PlayerViewModel {
             }
         }
         resetSessionState(.sameItemReload)
-        player.stop()
+        stopForRestart()
         guard isLiveSession else {
             beginPlayback()
             return
@@ -3085,8 +3085,15 @@ final class PlayerViewModel {
         clearError()
         resetSessionState(.sameItemReload)
         forgetPictureArea()
-        player.stop()
+        stopForRestart()
         beginPlayback()
+    }
+
+    /// Stops the engine for a session that starts again at once. A final stop would clear
+    /// `pictureInPictureActive` under an open software PiP window, and in the background the restarted
+    /// session then plays its sound without a picture. Leaving the player still does the final stop.
+    private func stopForRestart() {
+        player.stop(finalTeardown: false)
     }
 
     /// Whether this session offers a rung choice: not on live, which has its own ladder, and not on a
@@ -3179,7 +3186,7 @@ final class PlayerViewModel {
         outageWatchdog?.reset()
         clearError()
         resetSessionState(.sameItemReload)
-        player.stop()
+        stopForRestart()
         closeServerSession()
         beginPlayback()
     }
@@ -4286,9 +4293,18 @@ final class PlayerViewModel {
         // Subtitle picked while the video lives in the PiP window (next-episode auto-advance runs the
         // new session's auto-pick through here): the load's deselect pin cleared the native rendition,
         // re-select the one matching this track so the window keeps rendering subtitles (#32, AE#158).
-        if player.pictureInPictureActive {
+        // The software path has no rendition: the engine draws the cues into the window's frames itself, and
+        // the overlay, once hidden here, would stay hidden back in fullscreen.
+        if Self.subtitlePickNeedsNativeRendition(pictureInPictureActive: player.pictureInPictureActive,
+                                                 backend: player.playbackBackend) {
             enterNativeSubtitleRendering()
         }
+    }
+
+    nonisolated static func subtitlePickNeedsNativeRendition(
+        pictureInPictureActive: Bool, backend: PlaybackBackend
+    ) -> Bool {
+        pictureInPictureActive && backend == .native
     }
 
     /// Sodalite#63: open the temporary subtitle window for a committed backward jump. Consumes the

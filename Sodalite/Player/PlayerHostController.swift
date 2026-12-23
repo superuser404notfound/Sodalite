@@ -246,13 +246,13 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
         delegate = self
 
-        #if os(tvOS)
+        // iOS: empty until a software PiP window has to go on with a native item (`showInOpenWindow`).
         if let overlay = contentOverlayView {
             pipController.sourceView.frame = overlay.bounds
             pipController.sourceView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            pipController.sourceView.isUserInteractionEnabled = false
             overlay.addSubview(pipController.sourceView)
         }
-        #endif
         if let overlay = contentOverlayView {
             stillView.frame = overlay.bounds
             stillView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -296,26 +296,15 @@ final class PlayerHostController: AVPlayerViewController {
                         return
                     }
                     #endif
-                    self.player = avPlayer
-                    // Each `self.player` assignment resets videoGravity and AVKit may build a new render
-                    // layer, so re-apply the picture after every rebind or an audio-switch reload drops Fill.
-                    self.applyPictureGeometry()
-                    #if os(tvOS)
-                    self.pipController.bind(player: avPlayer)
-                    self.updatePiPAvailability()
-                    #endif
-                    self.observeAVKitRenderLayer(for: avPlayer)
-                    // Sodalite#65: textStyleRules are per ITEM, and every engine reload brings a new one, so
-                    // the invisible styling has to be re-applied on each rebind. Without it the item is only
-                    // styled when a subtitle pick happened to run, and anything that selects the rendition
-                    // behind our back (iOS automatic captions) draws a caption box in fullscreen.
-                    if !self.nativeSubtitleRenderingApplied {
-                        self.viewModel.setNativeSubtitleRenditionVisible(false)
-                    }
                     #if os(iOS)
-                    self.observeExternalPlayback(for: avPlayer)
-                    self.registerExternalScreenObservers()
+                    // AVKit stays unbound like on tvOS, two players' worth of PiP would fight over one
+                    // AVPlayer. onDidStop binds it.
+                    if self.pipController.showInOpenWindow(avPlayer) {
+                        self.syncNativeSubtitleRendering()
+                        return
+                    }
                     #endif
+                    self.bindToAVKit(avPlayer)
                 } else {
                     self.player = nil
                     #if os(tvOS)
@@ -480,6 +469,12 @@ final class PlayerHostController: AVPlayerViewController {
             guard let self else { return }
             self.pipActive = false
             self.viewModel.player.pictureInPictureActive = false
+            // The window went on with a native item (`showInOpenWindow`): AVKit takes the player now.
+            self.pipController.releaseNativeWindow()
+            if !self.detached, let avPlayer = self.viewModel.player.currentAVPlayer, self.player !== avPlayer {
+                self.bindToAVKit(avPlayer)
+            }
+            self.syncNativeSubtitleRendering()
         }
         #endif
 
@@ -572,6 +567,30 @@ final class PlayerHostController: AVPlayerViewController {
             self, selector: #selector(appWillResignActive),
             name: UIApplication.willResignActiveNotification, object: nil
         )
+    }
+
+    /// Hands the engine's player to AVKit, on every new player and after a PiP window of ours showed it.
+    private func bindToAVKit(_ avPlayer: AVPlayer) {
+        self.player = avPlayer
+        // Each `self.player` assignment resets videoGravity and AVKit may build a new render
+        // layer, so re-apply the picture after every rebind or an audio-switch reload drops Fill.
+        applyPictureGeometry()
+        #if os(tvOS)
+        pipController.bind(player: avPlayer)
+        updatePiPAvailability()
+        #endif
+        observeAVKitRenderLayer(for: avPlayer)
+        // Sodalite#65: textStyleRules are per ITEM, and every engine reload brings a new one, so
+        // the invisible styling has to be re-applied on each rebind. Without it the item is only
+        // styled when a subtitle pick happened to run, and anything that selects the rendition
+        // behind our back (iOS automatic captions) draws a caption box in fullscreen.
+        if !nativeSubtitleRenderingApplied {
+            viewModel.setNativeSubtitleRenditionVisible(false)
+        }
+        #if os(iOS)
+        observeExternalPlayback(for: avPlayer)
+        registerExternalScreenObservers()
+        #endif
     }
 
     /// Sodalite#118: Fill as a zoom on the AVPlayerLayer AVKit renders the native path with (the engine's
@@ -1246,6 +1265,16 @@ final class PlayerHostController: AVPlayerViewController {
         unmountAetherViewIfNeeded()
         viewModel.player.unbindStillView(stillView)
         player = nil
+        #if os(iOS)
+        // Playback ends here, so a window of ours goes with it instead of staying up black. Its did-stop
+        // would arrive when the engine may already play the next title, so it is not listened to.
+        if stops, pipController.isActive {
+            pipController.onDidStop = nil
+            pipController.stop()
+            pipActive = false
+            viewModel.player.pictureInPictureActive = false
+        }
+        #endif
         let bound = playerBoundAt.map { String(format: "%.1fs", Date().timeIntervalSince($0)) } ?? "never"
         LogTap.shared.note(
             "[NowPlaying] host \(diagnosticID) unbind path=\(path) mode=\(mode) stops=\(stops) "
