@@ -170,7 +170,8 @@ final class DevicePreferences {
 
     /// AetherEngine#846, default ON since 1.2 (AE#1229 made 720p cheap: 2.6 ms a frame to 4K on an A15
     /// instead of 34). Upscales SDR up to 1080p (Sodalite#286) on this device's GPU before it reaches the
-    /// screen. A title that starts on DD+ Atmos stays native on Apple TV (`upscaleYieldsToAtmos`). The
+    /// screen. With height channels off, a title that starts on DD+ Atmos stays native on Apple TV
+    /// (`upscaleYieldsToAtmos`). The
     /// engine steps down or switches off where a device cannot keep up. A device value: what the hardware
     /// can afford is not the profile's business. A stored false (switched off by hand) stays off.
     var enhancedUpscaling: Bool {

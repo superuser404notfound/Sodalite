@@ -234830,157 +234830,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zostří video v SD, 720p a 1080p, než se zobrazí na obrazovce: SD pomocí strojového učení přímo v zařízení, 720p a 1080p škálovačem Lanczos, který zachová jemné detaily. HDR a Dolby Vision se přehrávají jako dosud. Na Apple TV se tituly, které začínají s Dolby Atmos v Dolby Digital Plus, neškálují, takže přijímač o Atmos nepřijde. Všechny ostatní běží přes vlastní renderer Sodalite, kde může zrnitý film působit zrnitěji. S volbou „Zapnuto + animace“ používají animované tituly místo toho škálovač pro kresbu."
+            "value" : "Zostří video v SD, 720p a 1080p, než se zobrazí na obrazovce: SD pomocí strojového učení přímo v zařízení, 720p a 1080p škálovačem Lanczos, který zachová jemné detaily. HDR a Dolby Vision se přehrávají jako dosud. Pokud jsou na Apple TV vypnuté Výškové kanály, tituly, které začínají s Dolby Atmos v Dolby Digital Plus, se neškálují, aby o Atmos nepřišly. Všechny ostatní běží přes vlastní renderer Sodalite, kde může zrnitý film působit zrnitěji. S volbou „Zapnuto + animace“ používají animované tituly místo toho škálovač pro kresbu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gør video i SD, 720p og 1080p skarpere, før den når skærmen: SD med maskinlæring på enheden, 720p og 1080p med en Lanczos-skalering, der bevarer fine detaljer. HDR og Dolby Vision afspilles som før. På Apple TV opskaleres titler, der starter med Dolby Atmos i Dolby Digital Plus, ikke, så din receiver beholder Atmos. Alle andre afspilles gennem Sodalites egen renderer, hvor kornet film kan se mere kornet ud. Med „Til + animation“ bruger animerede titler i stedet en skalering til tegnede streger."
+            "value" : "Gør video i SD, 720p og 1080p skarpere, før den når skærmen: SD med maskinlæring på enheden, 720p og 1080p med en Lanczos-skalering, der bevarer fine detaljer. HDR og Dolby Vision afspilles som før. Hvis Højdekanaler er slået fra på Apple TV, opskaleres titler, der starter med Dolby Atmos i Dolby Digital Plus, ikke, så de beholder deres Atmos. Alle andre afspilles gennem Sodalites egen renderer, hvor kornet film kan se mere kornet ud. Med „Til + animation“ bruger animerede titler i stedet en skalering til tegnede streger."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schärft Videos in SD, 720p und 1080p, bevor sie den Bildschirm erreichen. SD mit maschinellem Lernen auf dem Gerät, 720p und 1080p mit einem Lanczos-Skalierer, der feine Details erhält. HDR und Dolby Vision laufen wie bisher. Auf dem Apple TV werden Titel, die mit Dolby Atmos in Dolby Digital Plus starten, nicht hochskaliert, damit dein Receiver das Atmos behält. Alle anderen laufen über Sodalites eigenen Renderer, wo körniger Film körniger wirken kann. Mit „Ein + Animation“ nutzen Animationstitel stattdessen einen Skalierer für gezeichnete Linien."
+            "value" : "Schärft Videos in SD, 720p und 1080p, bevor sie den Bildschirm erreichen. SD mit maschinellem Lernen auf dem Gerät, 720p und 1080p mit einem Lanczos-Skalierer, der feine Details erhält. HDR und Dolby Vision laufen wie bisher. Sind auf dem Apple TV die Höhenkanäle aus, werden Titel, die mit Dolby Atmos in Dolby Digital Plus starten, nicht hochskaliert, damit ihr Atmos erhalten bleibt. Alle anderen laufen über Sodalites eigenen Renderer, wo körniger Film körniger wirken kann. Mit „Ein + Animation“ nutzen Animationstitel stattdessen einen Skalierer für gezeichnete Linien."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάνει πιο ευκρινές το βίντεο SD, 720p και 1080p πριν φτάσει στην οθόνη: το SD με μηχανική μάθηση στη συσκευή, τα 720p και 1080p με κλιμάκωση Lanczos που κρατά τις λεπτές λεπτομέρειες. Τα HDR και Dolby Vision αναπαράγονται όπως πριν. Στο Apple TV, οι τίτλοι που ξεκινούν με Dolby Atmos σε Dolby Digital Plus δεν αναβαθμίζονται, ώστε ο δέκτης σας να διατηρεί το Atmos. Όλοι οι άλλοι περνούν από τον δικό renderer του Sodalite, όπου ένα φιλμ με κόκκο μπορεί να δείχνει πιο κοκκώδες. Με την επιλογή «Ενεργό + Κινούμενα σχέδια», οι τίτλοι κινουμένων σχεδίων χρησιμοποιούν αντί γι’ αυτό μια κλιμάκωση για σχεδιασμένες γραμμές."
+            "value" : "Κάνει πιο ευκρινές το βίντεο SD, 720p και 1080p πριν φτάσει στην οθόνη: το SD με μηχανική μάθηση στη συσκευή, τα 720p και 1080p με κλιμάκωση Lanczos που κρατά τις λεπτές λεπτομέρειες. Τα HDR και Dolby Vision αναπαράγονται όπως πριν. Αν στο Apple TV τα Κανάλια ύψους είναι ανενεργά, οι τίτλοι που ξεκινούν με Dolby Atmos σε Dolby Digital Plus δεν αναβαθμίζονται, ώστε να διατηρούν το Atmos. Όλοι οι άλλοι περνούν από τον δικό renderer του Sodalite, όπου ένα φιλμ με κόκκο μπορεί να δείχνει πιο κοκκώδες. Με την επιλογή «Ενεργό + Κινούμενα σχέδια», οι τίτλοι κινουμένων σχεδίων χρησιμοποιούν αντί γι’ αυτό μια κλιμάκωση για σχεδιασμένες γραμμές."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sharpens SD, 720p and 1080p video before it reaches the screen. SD uses on-device machine learning, 720p and 1080p a Lanczos scaler that keeps fine detail. HDR and Dolby Vision play as before. On Apple TV, titles that start with Dolby Atmos in Dolby Digital Plus are not upscaled, so your receiver keeps the Atmos. All others play through Sodalite's own renderer, where grainy film can look grainier. With \"On + Animation\", animated titles use a scaler made for drawn lines instead."
+            "value" : "Sharpens SD, 720p and 1080p video before it reaches the screen. SD uses on-device machine learning, 720p and 1080p a Lanczos scaler that keeps fine detail. HDR and Dolby Vision play as before. If Height Channels is off on Apple TV, titles that start with Dolby Atmos in Dolby Digital Plus are not upscaled, so they keep their Atmos. All others play through Sodalite's own renderer, where grainy film can look grainier. With \"On + Animation\", animated titles use a scaler made for drawn lines instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hace más nítido el vídeo SD, 720p y 1080p antes de que llegue a la pantalla: el SD con aprendizaje automático en el dispositivo y el 720p y 1080p con un escalador Lanczos que conserva el detalle fino. HDR y Dolby Vision se reproducen como antes. En el Apple TV, los títulos que empiezan con Dolby Atmos en Dolby Digital Plus no se escalan, para que tu receptor conserve el Atmos. Todos los demás pasan por el renderizador propio de Sodalite, donde el cine con grano puede verse más granulado. Con «Activado + animación», los títulos animados usan en su lugar un escalador para líneas dibujadas."
+            "value" : "Hace más nítido el vídeo SD, 720p y 1080p antes de que llegue a la pantalla: el SD con aprendizaje automático en el dispositivo y el 720p y 1080p con un escalador Lanczos que conserva el detalle fino. HDR y Dolby Vision se reproducen como antes. Si los Canales de altura están desactivados en el Apple TV, los títulos que empiezan con Dolby Atmos en Dolby Digital Plus no se escalan, para que conserven el Atmos. Todos los demás pasan por el renderizador propio de Sodalite, donde el cine con grano puede verse más granulado. Con «Activado + animación», los títulos animados usan en su lugar un escalador para líneas dibujadas."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terävöittää SD-, 720p- ja 1080p-videota ennen kuin kuva päätyy näytölle: SD-kuvaa laitteen omalla koneoppimisella, 720p- ja 1080p-kuvaa Lanczos-skaalaimella, joka säilyttää hienot yksityiskohdat. HDR ja Dolby Vision toistetaan kuten ennenkin. Apple TV:ssä nimikkeitä, jotka alkavat Dolby Digital Plus -muotoisella Dolby Atmos -raidalla, ei skaalata, joten vastaanotin säilyttää Atmosin. Kaikki muut toistetaan Sodaliten omalla renderöijällä, jossa rakeinen filmi voi näyttää rakeisemmalta. Valinnalla ”Päällä + animaatio” animaationimikkeet käyttävät sen sijaan piirroslinjoille tehtyä skaalainta."
+            "value" : "Terävöittää SD-, 720p- ja 1080p-videota ennen kuin kuva päätyy näytölle: SD-kuvaa laitteen omalla koneoppimisella, 720p- ja 1080p-kuvaa Lanczos-skaalaimella, joka säilyttää hienot yksityiskohdat. HDR ja Dolby Vision toistetaan kuten ennenkin. Jos Korkeuskanavat on pois päältä Apple TV:ssä, nimikkeitä, jotka alkavat Dolby Digital Plus -muotoisella Dolby Atmos -raidalla, ei skaalata, jotta niiden Atmos säilyy. Kaikki muut toistetaan Sodaliten omalla renderöijällä, jossa rakeinen filmi voi näyttää rakeisemmalta. Valinnalla ”Päällä + animaatio” animaationimikkeet käyttävät sen sijaan piirroslinjoille tehtyä skaalainta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rend plus nettes les vidéos SD, 720p et 1080p avant qu'elles n'atteignent l'écran : le SD grâce à l'apprentissage automatique sur l'appareil, le 720p et le 1080p avec une mise à l’échelle Lanczos qui garde les détails fins. Le HDR et Dolby Vision sont lus comme avant. Sur Apple TV, les titres qui démarrent avec du Dolby Atmos en Dolby Digital Plus ne sont pas mis à l’échelle, pour que votre récepteur garde l’Atmos. Tous les autres passent par le moteur de rendu de Sodalite, où un film granuleux peut paraître plus granuleux. Avec « Activé + animation », les titres d’animation utilisent à la place une mise à l’échelle conçue pour le trait dessiné."
+            "value" : "Rend plus nettes les vidéos SD, 720p et 1080p avant qu'elles n'atteignent l'écran : le SD grâce à l'apprentissage automatique sur l'appareil, le 720p et le 1080p avec une mise à l’échelle Lanczos qui garde les détails fins. Le HDR et Dolby Vision sont lus comme avant. Si les Canaux de hauteur sont désactivés sur Apple TV, les titres qui démarrent avec du Dolby Atmos en Dolby Digital Plus ne sont pas mis à l’échelle, pour garder leur Atmos. Tous les autres passent par le moteur de rendu de Sodalite, où un film granuleux peut paraître plus granuleux. Avec « Activé + animation », les titres d’animation utilisent à la place une mise à l’échelle conçue pour le trait dessiné."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izoštrava SD, 720p i 1080p video prije nego što stigne do zaslona: SD strojnim učenjem na uređaju, 720p i 1080p Lanczos skaliranjem koje čuva sitne detalje. HDR i Dolby Vision reproduciraju se kao i prije. Na Apple TV-u naslovi koji počinju s Dolby Atmosom u Dolby Digital Plusu ne skaliraju se, pa vaš prijamnik zadržava Atmos. Svi ostali reproduciraju se kroz Sodaliteov vlastiti renderer, gdje zrnati film može izgledati zrnatije. Uz „Uključeno + animacija” animirani naslovi umjesto toga koriste skaliranje za crtane linije."
+            "value" : "Izoštrava SD, 720p i 1080p video prije nego što stigne do zaslona: SD strojnim učenjem na uređaju, 720p i 1080p Lanczos skaliranjem koje čuva sitne detalje. HDR i Dolby Vision reproduciraju se kao i prije. Ako su na Apple TV-u isključeni Visinski kanali, naslovi koji počinju s Dolby Atmosom u Dolby Digital Plusu ne skaliraju se, pa zadržavaju Atmos. Svi ostali reproduciraju se kroz Sodaliteov vlastiti renderer, gdje zrnati film može izgledati zrnatije. Uz „Uključeno + animacija” animirani naslovi umjesto toga koriste skaliranje za crtane linije."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Élesíti az SD, 720p és 1080p videót, mielőtt a képernyőre kerül: az SD-t az eszközön futó gépi tanulással, a 720p-t és az 1080p-t egy finom részleteket megőrző Lanczos-skálázóval. A HDR és a Dolby Vision a megszokott módon játszódik le. Apple TV-n a Dolby Digital Plus formátumú Dolby Atmosszal induló címeket nem skálázza fel, így az erősítő megtartja az Atmost. Az összes többi a Sodalite saját megjelenítőjén fut, ahol a szemcsés film szemcsésebbnek tűnhet. A „Be + animáció” beállítással az animációs címek helyette egy rajzolt vonalakra készült skálázót használnak."
+            "value" : "Élesíti az SD, 720p és 1080p videót, mielőtt a képernyőre kerül: az SD-t az eszközön futó gépi tanulással, a 720p-t és az 1080p-t egy finom részleteket megőrző Lanczos-skálázóval. A HDR és a Dolby Vision a megszokott módon játszódik le. Ha Apple TV-n a Magassági csatornák ki vannak kapcsolva, a Dolby Digital Plus formátumú Dolby Atmosszal induló címeket nem skálázza fel, így megtartják az Atmost. Az összes többi a Sodalite saját megjelenítőjén fut, ahol a szemcsés film szemcsésebbnek tűnhet. A „Be + animáció” beállítással az animációs címek helyette egy rajzolt vonalakra készült skálázót használnak."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rende più nitidi i video SD, 720p e 1080p prima che arrivino allo schermo: l’SD con il machine learning sul dispositivo, il 720p e il 1080p con un upscaling Lanczos che conserva i dettagli fini. HDR e Dolby Vision vengono riprodotti come prima. Su Apple TV i titoli che iniziano con Dolby Atmos in Dolby Digital Plus non vengono ingranditi, così il ricevitore mantiene l’Atmos. Tutti gli altri passano dal renderer di Sodalite, dove la pellicola granulosa può apparire più granulosa. Con «Attivato + animazione» i titoli animati usano invece un upscaling pensato per il tratto disegnato."
+            "value" : "Rende più nitidi i video SD, 720p e 1080p prima che arrivino allo schermo: l’SD con il machine learning sul dispositivo, il 720p e il 1080p con un upscaling Lanczos che conserva i dettagli fini. HDR e Dolby Vision vengono riprodotti come prima. Se su Apple TV i Canali di altezza sono disattivati, i titoli che iniziano con Dolby Atmos in Dolby Digital Plus non vengono ingranditi, così mantengono l’Atmos. Tutti gli altri passano dal renderer di Sodalite, dove la pellicola granulosa può apparire più granulosa. Con «Attivato + animazione» i titoli animati usano invece un upscaling pensato per il tratto disegnato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SD、720p、1080pの映像を、画面に届く前にシャープにします。SDはデバイス上の機械学習で、720pと1080pは細部を保つLanczosスケーラーで処理します。HDRとDolby Visionはこれまでどおり再生されます。Apple TVでは、Dolby Digital PlusのDolby Atmosで始まるタイトルはアップスケールされないため、レシーバーでAtmosのまま再生されます。それ以外のタイトルはSodalite独自のレンダラーで再生され、粒子の粗いフィルムはより粗く見えることがあります。「オン＋アニメ」では、アニメ作品に線画向けのスケーラーを使います。"
+            "value" : "SD、720p、1080pの映像を、画面に届く前にシャープにします。SDはデバイス上の機械学習で、720pと1080pは細部を保つLanczosスケーラーで処理します。HDRとDolby Visionはこれまでどおり再生されます。Apple TVで「ハイトチャンネル」がオフの場合、Dolby Digital PlusのDolby Atmosで始まるタイトルはAtmosを保つためアップスケールされません。それ以外のタイトルはSodalite独自のレンダラーで再生され、粒子の粗いフィルムはより粗く見えることがあります。「オン＋アニメ」では、アニメ作品に線画向けのスケーラーを使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SD, 720p, 1080p 영상을 화면에 표시하기 전에 선명하게 만듭니다. SD는 기기 내 머신 러닝으로, 720p와 1080p는 세밀한 디테일을 살리는 Lanczos 스케일러로 처리합니다. HDR과 Dolby Vision은 이전과 같이 재생됩니다. Apple TV에서는 Dolby Digital Plus의 Dolby Atmos로 시작하는 콘텐츠를 업스케일하지 않으므로 리시버에서 Atmos가 유지됩니다. 나머지는 모두 Sodalite 자체 렌더러로 재생되며, 입자가 거친 필름은 더 거칠게 보일 수 있습니다. '켬 + 애니메이션'을 선택하면 애니메이션 콘텐츠에는 선화용 스케일러를 대신 사용합니다."
+            "value" : "SD, 720p, 1080p 영상을 화면에 표시하기 전에 선명하게 만듭니다. SD는 기기 내 머신 러닝으로, 720p와 1080p는 세밀한 디테일을 살리는 Lanczos 스케일러로 처리합니다. HDR과 Dolby Vision은 이전과 같이 재생됩니다. Apple TV에서 높이 채널이 꺼져 있으면 Dolby Digital Plus의 Dolby Atmos로 시작하는 콘텐츠는 Atmos를 유지하기 위해 업스케일하지 않습니다. 나머지는 모두 Sodalite 자체 렌더러로 재생되며, 입자가 거친 필름은 더 거칠게 보일 수 있습니다. '켬 + 애니메이션'을 선택하면 애니메이션 콘텐츠에는 선화용 스케일러를 대신 사용합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gjør video i SD, 720p og 1080p skarpere før den når skjermen: SD med maskinlæring på enheten, 720p og 1080p med en Lanczos-skalering som beholder fine detaljer. HDR og Dolby Vision spilles som før. På Apple TV oppskaleres ikke titler som starter med Dolby Atmos i Dolby Digital Plus, så mottakeren din beholder Atmos. Alle andre spilles gjennom Sodalites egen renderer, der kornete film kan se mer kornete ut. Med «På + animasjon» bruker animerte titler i stedet en skalering laget for tegnede streker."
+            "value" : "Gjør video i SD, 720p og 1080p skarpere før den når skjermen: SD med maskinlæring på enheten, 720p og 1080p med en Lanczos-skalering som beholder fine detaljer. HDR og Dolby Vision spilles som før. Hvis Høydekanaler er av på Apple TV, oppskaleres ikke titler som starter med Dolby Atmos i Dolby Digital Plus, så de beholder Atmos. Alle andre spilles gjennom Sodalites egen renderer, der kornete film kan se mer kornete ut. Med «På + animasjon» bruker animerte titler i stedet en skalering laget for tegnede streker."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maakt SD-, 720p- en 1080p-video scherper voordat het het scherm bereikt: SD met machine learning op het apparaat, 720p en 1080p met een Lanczos-schaler die fijne details behoudt. HDR en Dolby Vision spelen zoals voorheen. Op Apple TV worden titels die beginnen met Dolby Atmos in Dolby Digital Plus niet opgeschaald, zodat je receiver Atmos behoudt. Alle andere lopen via de eigen renderer van Sodalite, waar korrelige film korreliger kan ogen. Met ‘Aan + animatie’ gebruiken animatietitels in plaats daarvan een schaler voor getekende lijnen."
+            "value" : "Maakt SD-, 720p- en 1080p-video scherper voordat het het scherm bereikt: SD met machine learning op het apparaat, 720p en 1080p met een Lanczos-schaler die fijne details behoudt. HDR en Dolby Vision spelen zoals voorheen. Staan Hoogtekanalen uit op Apple TV, dan worden titels die beginnen met Dolby Atmos in Dolby Digital Plus niet opgeschaald, zodat ze hun Atmos behouden. Alle andere lopen via de eigen renderer van Sodalite, waar korrelige film korreliger kan ogen. Met ‘Aan + animatie’ gebruiken animatietitels in plaats daarvan een schaler voor getekende lijnen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyostrza wideo SD, 720p i 1080p, zanim trafi na ekran: SD za pomocą uczenia maszynowego na urządzeniu, 720p i 1080p skalowaniem Lanczos, które zachowuje drobne szczegóły. HDR i Dolby Vision odtwarzają się jak dotąd. Na Apple TV tytuły, które zaczynają się z Dolby Atmos w Dolby Digital Plus, nie są skalowane, więc amplituner zachowuje Atmos. Wszystkie inne przechodzą przez własny renderer Sodalite, gdzie ziarnisty film może wyglądać na bardziej ziarnisty. Przy ustawieniu „Wł. + animacja” tytuły animowane korzystają zamiast tego ze skalowania do rysowanych linii."
+            "value" : "Wyostrza wideo SD, 720p i 1080p, zanim trafi na ekran: SD za pomocą uczenia maszynowego na urządzeniu, 720p i 1080p skalowaniem Lanczos, które zachowuje drobne szczegóły. HDR i Dolby Vision odtwarzają się jak dotąd. Jeśli na Apple TV Kanały wysokości są wyłączone, tytuły, które zaczynają się z Dolby Atmos w Dolby Digital Plus, nie są skalowane, aby zachować Atmos. Wszystkie inne przechodzą przez własny renderer Sodalite, gdzie ziarnisty film może wyglądać na bardziej ziarnisty. Przy ustawieniu „Wł. + animacja” tytuły animowane korzystają zamiast tego ze skalowania do rysowanych linii."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixa vídeos SD, 720p e 1080p mais nítidos antes de chegarem à tela: SD com aprendizado de máquina no próprio aparelho, 720p e 1080p com um upscaling Lanczos que preserva os detalhes finos. HDR e Dolby Vision são reproduzidos como antes. Na Apple TV, títulos que começam com Dolby Atmos em Dolby Digital Plus não são ampliados, para que seu receiver mantenha o Atmos. Todos os outros passam pelo renderizador do próprio Sodalite, onde filmes granulados podem parecer mais granulados. Com “Ativado + animação”, títulos animados usam em vez disso um upscaling feito para traços desenhados."
+            "value" : "Deixa vídeos SD, 720p e 1080p mais nítidos antes de chegarem à tela: SD com aprendizado de máquina no próprio aparelho, 720p e 1080p com um upscaling Lanczos que preserva os detalhes finos. HDR e Dolby Vision são reproduzidos como antes. Se os Canais de altura estiverem desativados na Apple TV, títulos que começam com Dolby Atmos em Dolby Digital Plus não são ampliados, para manter o Atmos. Todos os outros passam pelo renderizador do próprio Sodalite, onde filmes granulados podem parecer mais granulados. Com “Ativado + animação”, títulos animados usam em vez disso um upscaling feito para traços desenhados."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna mais nítidos os vídeos SD, 720p e 1080p antes de chegarem ao ecrã: o SD com aprendizagem automática no próprio dispositivo, o 720p e o 1080p com um upscaling Lanczos que preserva o detalhe fino. HDR e Dolby Vision são reproduzidos como antes. Na Apple TV, os títulos que começam com Dolby Atmos em Dolby Digital Plus não são ampliados, para que o seu recetor mantenha o Atmos. Todos os outros passam pelo renderizador do próprio Sodalite, onde um filme com grão pode parecer mais granulado. Com “Ativado + animação”, os títulos de animação usam antes um upscaling feito para traços desenhados."
+            "value" : "Torna mais nítidos os vídeos SD, 720p e 1080p antes de chegarem ao ecrã: o SD com aprendizagem automática no próprio dispositivo, o 720p e o 1080p com um upscaling Lanczos que preserva o detalhe fino. HDR e Dolby Vision são reproduzidos como antes. Se os Canais de altura estiverem desativados na Apple TV, os títulos que começam com Dolby Atmos em Dolby Digital Plus não são ampliados, para manterem o Atmos. Todos os outros passam pelo renderizador do próprio Sodalite, onde um filme com grão pode parecer mais granulado. Com “Ativado + animação”, os títulos de animação usam antes um upscaling feito para traços desenhados."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clarifică videoclipurile SD, 720p și 1080p înainte să ajungă pe ecran: SD cu învățare automată pe dispozitiv, 720p și 1080p cu un upscaling Lanczos care păstrează detaliile fine. HDR și Dolby Vision se redau ca înainte. Pe Apple TV, titlurile care încep cu Dolby Atmos în Dolby Digital Plus nu sunt scalate, astfel încât receiverul tău păstrează Atmos. Toate celelalte trec prin propriul renderer al Sodalite, unde filmul granulat poate părea mai granulat. Cu „Activat + animație”, titlurile animate folosesc în schimb un upscaling pentru linii desenate."
+            "value" : "Clarifică videoclipurile SD, 720p și 1080p înainte să ajungă pe ecran: SD cu învățare automată pe dispozitiv, 720p și 1080p cu un upscaling Lanczos care păstrează detaliile fine. HDR și Dolby Vision se redau ca înainte. Dacă pe Apple TV opțiunea Canale de înălțime este dezactivată, titlurile care încep cu Dolby Atmos în Dolby Digital Plus nu sunt scalate, ca să își păstreze Atmos. Toate celelalte trec prin propriul renderer al Sodalite, unde filmul granulat poate părea mai granulat. Cu „Activat + animație”, titlurile animate folosesc în schimb un upscaling pentru linii desenate."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повышает чёткость видео SD, 720p и 1080p, прежде чем оно попадёт на экран: SD с помощью машинного обучения на устройстве, 720p и 1080p с помощью масштабирования Lanczos, сохраняющего мелкие детали. HDR и Dolby Vision воспроизводятся как раньше. На Apple TV видео, которые начинаются с Dolby Atmos в Dolby Digital Plus, не масштабируются, поэтому ресивер сохраняет Atmos. Все остальные проходят через собственный рендерер Sodalite, где зернистая плёнка может выглядеть зернистее. С вариантом «Вкл. + анимация» анимационные видео вместо этого используют масштабирование для рисованных линий."
+            "value" : "Повышает чёткость видео SD, 720p и 1080p, прежде чем оно попадёт на экран: SD с помощью машинного обучения на устройстве, 720p и 1080p с помощью масштабирования Lanczos, сохраняющего мелкие детали. HDR и Dolby Vision воспроизводятся как раньше. Если на Apple TV выключены «Высотные каналы», видео, которые начинаются с Dolby Atmos в Dolby Digital Plus, не масштабируются, чтобы сохранить Atmos. Все остальные проходят через собственный рендерер Sodalite, где зернистая плёнка может выглядеть зернистее. С вариантом «Вкл. + анимация» анимационные видео вместо этого используют масштабирование для рисованных линий."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaostrí video v SD, 720p a 1080p, skôr než sa zobrazí na obrazovke: SD pomocou strojového učenia priamo v zariadení, 720p a 1080p škálovačom Lanczos, ktorý zachová jemné detaily. HDR a Dolby Vision sa prehrávajú ako doteraz. Na Apple TV sa tituly, ktoré začínajú s Dolby Atmos v Dolby Digital Plus, neškálujú, takže prijímač o Atmos nepríde. Všetky ostatné bežia cez vlastný renderer Sodalite, kde môže zrnitý film pôsobiť zrnitejšie. S voľbou „Zapnuté + animácia“ používajú animované tituly namiesto toho škálovač pre kresbu."
+            "value" : "Zaostrí video v SD, 720p a 1080p, skôr než sa zobrazí na obrazovke: SD pomocou strojového učenia priamo v zariadení, 720p a 1080p škálovačom Lanczos, ktorý zachová jemné detaily. HDR a Dolby Vision sa prehrávajú ako doteraz. Ak sú na Apple TV vypnuté Výškové kanály, tituly, ktoré začínajú s Dolby Atmos v Dolby Digital Plus, sa neškálujú, aby o Atmos neprišli. Všetky ostatné bežia cez vlastný renderer Sodalite, kde môže zrnitý film pôsobiť zrnitejšie. S voľbou „Zapnuté + animácia“ používajú animované tituly namiesto toho škálovač pre kresbu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gör video i SD, 720p och 1080p skarpare innan den når skärmen: SD med maskininlärning på enheten, 720p och 1080p med en Lanczos-skalning som behåller fina detaljer. HDR och Dolby Vision spelas som förut. På Apple TV skalas titlar som börjar med Dolby Atmos i Dolby Digital Plus inte upp, så din receiver behåller Atmos. Alla andra spelas via Sodalites egen renderare, där kornig film kan se kornigare ut. Med ”På + animation” använder animerade titlar i stället en skalning för tecknade linjer."
+            "value" : "Gör video i SD, 720p och 1080p skarpare innan den når skärmen: SD med maskininlärning på enheten, 720p och 1080p med en Lanczos-skalning som behåller fina detaljer. HDR och Dolby Vision spelas som förut. Om Höjdkanaler är av på Apple TV skalas titlar som börjar med Dolby Atmos i Dolby Digital Plus inte upp, så att de behåller Atmos. Alla andra spelas via Sodalites egen renderare, där kornig film kan se kornigare ut. Med ”På + animation” använder animerade titlar i stället en skalning för tecknade linjer."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SD, 720p ve 1080p videoyu ekrana ulaşmadan önce keskinleştirir: SD'yi cihaz üzerinde makine öğrenimiyle, 720p ve 1080p'yi ince ayrıntıları koruyan bir Lanczos ölçekleyiciyle. HDR ve Dolby Vision eskisi gibi oynatılır. Apple TV'de Dolby Digital Plus içinde Dolby Atmos ile başlayan içerikler ölçeklenmez, böylece alıcınız Atmos'u korur. Diğer tüm içerikler Sodalite'ın kendi işleyicisinden geçer; burada grenli film daha grenli görünebilir. “Açık + Animasyon” seçeneğinde animasyon içerikleri bunun yerine çizimler için yapılmış bir ölçekleyici kullanır."
+            "value" : "SD, 720p ve 1080p videoyu ekrana ulaşmadan önce keskinleştirir: SD'yi cihaz üzerinde makine öğrenimiyle, 720p ve 1080p'yi ince ayrıntıları koruyan bir Lanczos ölçekleyiciyle. HDR ve Dolby Vision eskisi gibi oynatılır. Apple TV'de Yükseklik kanalları kapalıysa Dolby Digital Plus içinde Dolby Atmos ile başlayan içerikler Atmos'larını korumak için ölçeklenmez. Diğer tüm içerikler Sodalite'ın kendi işleyicisinden geçer; burada grenli film daha grenli görünebilir. “Açık + Animasyon” seçeneğinde animasyon içerikleri bunun yerine çizimler için yapılmış bir ölçekleyici kullanır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підвищує чіткість відео SD, 720p і 1080p, перш ніж воно потрапить на екран: SD за допомогою машинного навчання на пристрої, 720p і 1080p за допомогою масштабування Lanczos, що зберігає дрібні деталі. HDR і Dolby Vision відтворюються як раніше. На Apple TV відео, які починаються з Dolby Atmos у Dolby Digital Plus, не масштабуються, тому ресивер зберігає Atmos. Усі інші проходять через власний рендерер Sodalite, де зерниста плівка може виглядати зернистішою. З варіантом «Увімк. + анімація» анімаційні відео натомість використовують масштабування для мальованих ліній."
+            "value" : "Підвищує чіткість відео SD, 720p і 1080p, перш ніж воно потрапить на екран: SD за допомогою машинного навчання на пристрої, 720p і 1080p за допомогою масштабування Lanczos, що зберігає дрібні деталі. HDR і Dolby Vision відтворюються як раніше. Якщо на Apple TV вимкнено «Висотні канали», відео, які починаються з Dolby Atmos у Dolby Digital Plus, не масштабуються, щоб зберегти Atmos. Усі інші проходять через власний рендерер Sodalite, де зерниста плівка може виглядати зернистішою. З варіантом «Увімк. + анімація» анімаційні відео натомість використовують масштабування для мальованих ліній."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在视频显示到屏幕之前，让 SD、720p 和 1080p 视频更清晰：SD 使用设备上的机器学习，720p 和 1080p 使用保留细节的 Lanczos 放大器。HDR 和 Dolby Vision 照常播放。在 Apple TV 上，以 Dolby Digital Plus 格式的 Dolby Atmos 音轨开始播放的影片不会放大，因此功放仍能收到 Atmos。其他影片会经由 Sodalite 自己的渲染器播放，颗粒感强的胶片画面可能显得更粗糙。选择“开 + 动画”时，动画作品会改用为线条绘画设计的放大器。"
+            "value" : "在视频显示到屏幕之前，让 SD、720p 和 1080p 视频更清晰：SD 使用设备上的机器学习，720p 和 1080p 使用保留细节的 Lanczos 放大器。HDR 和 Dolby Vision 照常播放。在 Apple TV 上关闭“高度声道”时，以 Dolby Digital Plus 格式的 Dolby Atmos 音轨开始播放的影片不会放大，以保留 Atmos。其他影片会经由 Sodalite 自己的渲染器播放，颗粒感强的胶片画面可能显得更粗糙。选择“开 + 动画”时，动画作品会改用为线条绘画设计的放大器。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在影片顯示到螢幕之前，讓 SD、720p 和 1080p 影片更清晰：SD 使用裝置上的機器學習，720p 和 1080p 使用保留細節的 Lanczos 放大器。HDR 和 Dolby Vision 照常播放。在 Apple TV 上，以 Dolby Digital Plus 格式的 Dolby Atmos 音軌開始播放的影片不會放大，因此擴大機仍能收到 Atmos。其他影片會經由 Sodalite 自己的渲染器播放，顆粒感重的底片畫面可能顯得更粗糙。選擇「開 + 動畫」時，動畫作品會改用為線條繪畫設計的放大器。"
+            "value" : "在影片顯示到螢幕之前，讓 SD、720p 和 1080p 影片更清晰：SD 使用裝置上的機器學習，720p 和 1080p 使用保留細節的 Lanczos 放大器。HDR 和 Dolby Vision 照常播放。在 Apple TV 上關閉「高度聲道」時，以 Dolby Digital Plus 格式的 Dolby Atmos 音軌開始播放的影片不會放大，以保留 Atmos。其他影片會經由 Sodalite 自己的渲染器播放，顆粒感重的底片畫面可能顯得更粗糙。選擇「開 + 動畫」時，動畫作品會改用為線條繪畫設計的放大器。"
           }
         }
       }
