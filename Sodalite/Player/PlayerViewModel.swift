@@ -4286,9 +4286,18 @@ final class PlayerViewModel {
         // Subtitle picked while the video lives in the PiP window (next-episode auto-advance runs the
         // new session's auto-pick through here): the load's deselect pin cleared the native rendition,
         // re-select the one matching this track so the window keeps rendering subtitles (#32, AE#158).
-        if player.pictureInPictureActive {
+        // The software path has no rendition: the engine draws the cues into the window's frames itself, and
+        // the overlay, once hidden here, would stay hidden back in fullscreen.
+        if Self.subtitlePickNeedsNativeRendition(pictureInPictureActive: player.pictureInPictureActive,
+                                                 backend: player.playbackBackend) {
             enterNativeSubtitleRendering()
         }
+    }
+
+    nonisolated static func subtitlePickNeedsNativeRendition(
+        pictureInPictureActive: Bool, backend: PlaybackBackend
+    ) -> Bool {
+        pictureInPictureActive && backend == .native
     }
 
     /// Sodalite#63: open the temporary subtitle window for a committed backward jump. Consumes the
