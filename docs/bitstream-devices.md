@@ -6,11 +6,15 @@ These are reports from single setups, not promises. A different firmware, TV or 
 
 ## Where to start
 
-| Your setup | Start with | Then try |
-| --- | --- | --- |
-| Soundbar or receiver behind a TV (eARC) | **Dolby Digital, DD+, DTS** | **Custom** with TrueHD on, if your TV passes it untouched (see [Which TVs pass eight channels](#which-tvs-pass-eight-channels)). Otherwise an HDMI audio extractor with eARC out. |
-| Soundbar connected straight to the Apple TV | **All Formats (AV Receiver)** | If one format is silent or noisy, switch to **Custom** and turn that one off. |
-| AV receiver connected straight to the Apple TV | **Dolby Digital, DD+, DTS** | **Custom** with TrueHD on, tested on a short clip. Many receivers play it as noise. Some Sony TVs fix that when they sit in between. |
+Turn on **Bitstream to Receiver** and leave the switches as they are. Dolby Digital, DD+ and DTS then go to your device.
+
+| What you want or hear | What to do |
+| --- | --- |
+| A format stays silent or plays noise | Turn that format off. The Apple TV then decodes it. |
+| DTS-HD lossless instead of plain DTS | Turn on **DTS-HD** and try a short clip. Some devices stay silent. |
+| The sound drops out in DTS:X films | Turn off **DTS:X**, below DTS-HD. |
+
+TrueHD is not in the list of switches, the Apple TV always decodes it. [Why TrueHD is decoded](#why-truehd-is-decoded) explains it.
 
 Before any of this, turn off Continuous Audio Connection in the Apple TV's Settings → Video and Audio → Audio Format.
 
@@ -18,38 +22,50 @@ Turn off Navigation Clicks too (Settings → Video and Audio). tvOS mixes the cl
 
 If a format still sounds wrong, also turn off Enhance Dialogue, Reduce Loud Sounds, and Sound Effects and Music on the same page. One tester had clean DTS:X and DTS-HD only with all four off (longlongdede, Discord). We have not tested which of them matters.
 
-## Two words you will see below
-
-- **Stereo transport**: Dolby Digital, DD+, DTS, and DTS-HD unless you pick "over 8 channels". Most devices recognise it.
-- **Eight channels**: TrueHD, and DTS-HD with "DTS-HD over 8 Channels" turned on. Fewer devices recognise it. The ones that do not play noise or nothing.
-
-An app on Apple TV can only mark its sound as plain PCM. The device has to notice the Dolby or DTS track inside by itself, which is why results differ so much from one model to the next.
-
 ## What testers reported
+
+Some reports come from Sodalite builds that could still send TrueHD, and DTS-HD over eight channels. The table keeps them, the last column only names what you can set today. "In stereo" is how Sodalite sends DTS-HD.
 
 | Device | Connected | Plays | Does not play | Suggested setting |
 | --- | --- | --- | --- | --- |
-| Samsung HW-Q990F | Directly | DD+, DTS, TrueHD, DTS-HD over 8 channels | | All Formats, then Custom with "DTS-HD over 8 Channels" on |
-| Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). DTS-HD over 8 channels: the picture flickers, then it plays decoded. The log shows a bug in the engine, a fix is not in a Sodalite build yet (FunnyBoy, Discord) | Custom with DTS-HD off, so DTS-HD goes as its DTS core |
-| Samsung HW-Q990C | Directly | DD, DD+ Atmos | TrueHD and DTS-HD over 8 channels (static). DTS-HD in stereo failed for one tester. Tested in NuvioTVOS, which uses the same engine | Dolby Digital, DD+, DTS |
-| Samsung HW-Q990D | Directly | TrueHD Atmos, DTS-HD. Tested in NuvioTVOS | Short TrueHD dropouts in loud scenes, a fix in the engine is not in a Sodalite build yet | All Formats |
+| Samsung HW-Q990F | Directly | DD+, DTS, TrueHD, DTS-HD over 8 channels | | Leave the switches as they are, then try DTS-HD on a short clip. In stereo it was not reported |
+| Samsung HW-Q995GF | Directly | DD, DD+, DTS, TrueHD | DTS-HD in stereo (silent). DTS-HD over 8 channels: the picture flickers, then it plays decoded. The log shows a bug in the engine, a fix is not in a Sodalite build yet (FunnyBoy, Discord) | DTS-HD off, so DTS-HD goes as plain DTS |
+| Samsung HW-Q990C | Directly | DD, DD+ Atmos | TrueHD and DTS-HD over 8 channels (static). DTS-HD in stereo failed for one tester. Tested in NuvioTVOS, which uses the same engine | DTS-HD off |
+| Samsung HW-Q990D | Directly | TrueHD Atmos, DTS-HD. Tested in NuvioTVOS | Short TrueHD dropouts in loud scenes, a fix in the engine is not in a Sodalite build yet | Leave the switches as they are, then try DTS-HD on a short clip |
 | Samsung HW-Q990D (another one) | Directly, and behind a Samsung S90F on eARC (Pass-through) | Only decoded sound was clean | Static with every format when connected directly, and with DD+ behind the TV. Cause unknown, no log yet (Mozart, Discord) | Off until we know more. Check Continuous Audio Connection and Navigation Clicks first |
-| LG S80TR | Behind an unmodified LG G6 on eARC (Pass Through) | DD+, TrueHD Atmos. Tested in NuvioTVOS | The same TrueHD dropouts as the HW-Q990D | Custom with TrueHD on |
-| Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | Custom with DTS off, so DTS plays decoded |
-| Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | Dolby Digital, DD+, DTS |
-| Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
-| Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 file showed "LPCM", unclear why (BurgerMage27, Discord) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
-| Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
-| Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels still unclear | Custom with TrueHD and "DTS-HD over 8 Channels" off |
-| Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | Custom with TrueHD off, and Decode DTS:X on if the switching bothers you |
+| LG S80TR | Behind an unmodified LG G6 on eARC (Pass Through) | DD+, TrueHD Atmos. Tested in NuvioTVOS | The same TrueHD dropouts as the HW-Q990D | Start with DTS-HD off, DTS was not reported |
+| Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | DTS off, so DTS plays decoded |
+| Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | DTS-HD off |
+| Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | DTS-HD off |
+| Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 file showed "LPCM", unclear why (BurgerMage27, Discord) | DTS-HD on. DTS:X off if the dropouts bother you |
+| Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | DTS-HD on |
+| Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels still unclear | DTS-HD on |
+| Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | DTS-HD on. DTS:X off if the switching bothers you |
 
 DTS-HD in stereo leaves no room for the loudest DTS:X frames, so those go as the DTS core for a moment. That is why some receivers show plain DTS in loud scenes.
 
-If your receiver drops out at each of these switches, turn on **Decode DTS:X** under Custom. DTS:X then plays decoded and lossless, and other DTS still goes to the receiver. A few DTS:X tracks are labelled as plain DTS-HD and go out anyway. With "DTS-HD over 8 Channels" on, DTS:X still goes whole if the Apple TV gets its eight channels.
+If your receiver drops out at each of these switches, turn **DTS:X** off. DTS:X then plays decoded and lossless, and other DTS still goes to the receiver. A few DTS:X tracks are labelled as plain DTS-HD and go out anyway.
 
-## Which TVs pass eight channels
+Sources: the tester reports in [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302), the Sodalite Discord, our own Sonos tests, and the community list [passthrough-chains](https://veranuvw.github.io/passthrough-chains/) for TVs and extractors. The engine keeps the same list with technical detail in its [formats doc](https://github.com/superuser404notfound/AetherEngine/blob/main/docs/formats.md).
 
-These reports come from testers of Zappy, another tvOS player that sends eight channels the same way. A Zappy tester collects them on the community list [passthrough-chains](https://veranuvw.github.io/passthrough-chains/). They apply to Sodalite because the TV sees the same signal, but none of them was tested with Sodalite yet.
+## Silence or noise
+
+- **Silence for one format**: your device probably has no decoder for it, or does not recognise it in stereo. Turn that format off and it plays decoded.
+- **Noise**: your device does not recognise the format. Turn it off and it plays decoded.
+- **Loud static when you seek or open a menu**: turn off Navigation Clicks in the Apple TV's Settings → Video and Audio.
+- **Nothing works at all**: check Continuous Audio Connection is off, then start the title again.
+
+Night Mode, Dialogue Boost and Speakers need the decoded sound, so with one of them on, a track plays decoded. Live TV, speeds other than 1x, AirPlay and Bluetooth always play decoded.
+
+## Why TrueHD is decoded
+
+TrueHD, and DTS-HD over eight channels, need an audio setting in tvOS that Apple does not document. Apps in the App Store may only use documented ones ([App Review Guidelines, 2.5.1](https://developer.apple.com/app-store/review/guidelines/)). So the Apple TV decodes TrueHD, and DTS-HD goes in stereo. We asked Apple for a documented way.
+
+The rest of this section collects what testers found out about eight channels. You only need it for other players that send them.
+
+### Which TVs pass eight channels
+
+These reports come from testers of Zappy, another tvOS player that sends eight channels the same way. A Zappy tester collects them on the community list [passthrough-chains](https://veranuvw.github.io/passthrough-chains/). None of them was tested with Sodalite.
 
 A TV in between does one of three things with the sound, as Leon, Zappy's developer, sorts it (Discord, 2026-12-21):
 
@@ -71,20 +87,12 @@ In the list below, receivers that played noise when connected directly worked be
 - **Philips OLED951** does not pass TrueHD. The list says Philips Pentonic TVs block it in firmware ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 - **Panasonic HZ1000** changes the stream. Even DD and DD+ fail through it ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/)).
 
-If your receiver plays noise straight from the Apple TV and no TV in your chain makes it lock on, eight channels will not work in your setup (Leon, Zappy's developer, on Discord). Keep TrueHD and "DTS-HD over 8 Channels" off.
+If your receiver plays noise straight from the Apple TV and no TV in your chain makes it lock on, eight channels will not work in your setup (Leon, Zappy's developer, on Discord).
 
-Sources: the tester reports in [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302), the Sodalite Discord, our own Sonos tests, and the community list [passthrough-chains](https://veranuvw.github.io/passthrough-chains/) for TVs and extractors. The engine keeps the same list with technical detail in its [formats doc](https://github.com/superuser404notfound/AetherEngine/blob/main/docs/formats.md).
+### Fixing noise with eight channels
 
-## Silence or noise
-
-- **Silence for one format**: your device probably has no decoder for it, or does not recognise it in stereo. Turn that format off under Custom and it plays decoded. For DTS-HD, try "DTS-HD over 8 Channels" first.
-- **Noise with TrueHD or DTS-HD**: your device does not recognise eight channels. Turn TrueHD and "DTS-HD over 8 Channels" off.
-- **Noise on a receiver that is connected directly**: some Sony TVs in between fixed it for Zappy's testers (see [Which TVs pass eight channels](#which-tvs-pass-eight-channels)). An HDMI audio extractor does not, since the receiver still gets the same signal (Leon, Zappy's developer, on Discord).
+- **Noise on a receiver that is connected directly**: some Sony TVs in between fixed it for Zappy's testers (see the list above). An HDMI audio extractor does not, since the receiver still gets the same signal (Leon, Zappy's developer, on Discord).
 - **An HDMI audio extractor helps a soundbar behind a TV that changes the stream.** Pick one with an eARC output. The Apple TV plugs into the extractor, the picture goes on to the TV, and the sound goes straight to the soundbar, so the TV can neither cap it at 48 kHz nor mix eight channels down. Results so far are mixed ([passthrough-chains](https://veranuvw.github.io/passthrough-chains/), Zappy's testers). An ezcoo EZ-EX11HA21-EO got TrueHD Atmos onto a Sonos Beam (Gen 2), with lip sync off. Another ezcoo to a Sonos Arc Ultra fell back to PCM and is still being debugged. A FeinTech AX310 gave static on a Sonos Beam (Gen 2). A FeinTech AX340 used as a TV bypass did not help, because it kept the Sonos at 48 kHz.
-- **Loud static when you seek or open a menu**: turn off Navigation Clicks in the Apple TV's Settings → Video and Audio.
-- **Nothing works at all**: check Continuous Audio Connection is off, then start the title again.
-
-Night Mode, Dialogue Boost and Speakers need the decoded sound, so with one of them on, a track plays decoded. Live TV, speeds other than 1x, AirPlay and Bluetooth always play decoded.
 
 ## Add your device
 
