@@ -103,6 +103,8 @@ final class PlayerPiPController: NSObject {
                     sampleBufferDisplayLayer: source.layer,
                     playbackDelegate: self
                 )
+                // After the swap: a window whose own layer loses its player may close.
+                sourceView.playerLayer.player = nil
             }
             return
         }
@@ -122,6 +124,34 @@ final class PlayerPiPController: NSObject {
             Task { @MainActor [weak self] in self?.onPossibleChanged?(possible) }
         }
     }
+
+    #if os(iOS)
+    /// A software session's window stays open when the next item takes the native path: hand it a layer
+    /// with the new player. Left on the old sample-buffer layer it showed nothing while the sound ran.
+    /// False when no window of ours is open, and AVKit's own player shows the item as usual.
+    func showInOpenWindow(_ player: AVPlayer) -> Bool {
+        guard let controller, controller.isPictureInPictureActive else { return false }
+        let layer = sourceView.playerLayer
+        layer.player = player
+        boundSoftwareSource = nil
+        if controller.contentSource?.playerLayer !== layer {
+            LogTap.shared.note("[PiP] contentSource swap to the native player")
+            controller.contentSource = AVPictureInPictureController.ContentSource(playerLayer: layer)
+        }
+        return true
+    }
+
+    /// The window is gone and AVKit's player takes a native item back, with its own PiP. A software
+    /// session keeps the controller, it arms the next swipe home.
+    func releaseNativeWindow() {
+        sourceView.playerLayer.player = nil
+        guard boundSoftwareSource == nil else { return }
+        possibleObservation?.invalidate()
+        possibleObservation = nil
+        controller = nil
+        onPossibleChanged?(false)
+    }
+    #endif
 
     func start() { controller?.startPictureInPicture() }
     func stop() { controller?.stopPictureInPicture() }

@@ -3046,7 +3046,7 @@ final class PlayerViewModel {
             }
         }
         resetSessionState(.sameItemReload)
-        player.stop()
+        stopForRestart()
         guard isLiveSession else {
             beginPlayback()
             return
@@ -3085,8 +3085,15 @@ final class PlayerViewModel {
         clearError()
         resetSessionState(.sameItemReload)
         forgetPictureArea()
-        player.stop()
+        stopForRestart()
         beginPlayback()
+    }
+
+    /// Stops the engine for a session that starts again at once. A final stop would clear
+    /// `pictureInPictureActive` under an open software PiP window, and in the background the restarted
+    /// session then plays its sound without a picture. Leaving the player still does the final stop.
+    private func stopForRestart() {
+        player.stop(finalTeardown: false)
     }
 
     /// Whether this session offers a rung choice: not on live, which has its own ladder, and not on a
@@ -3179,7 +3186,7 @@ final class PlayerViewModel {
         outageWatchdog?.reset()
         clearError()
         resetSessionState(.sameItemReload)
-        player.stop()
+        stopForRestart()
         closeServerSession()
         beginPlayback()
     }

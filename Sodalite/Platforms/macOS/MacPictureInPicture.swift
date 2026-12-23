@@ -145,6 +145,8 @@ extension MacPictureInPicture: @preconcurrency AVPictureInPictureControllerDeleg
     func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
         LogTap.shared.note("[PiP] mac didStop")
         setActive(false)
+        // A subtitle pick in a native window hid the on-frame overlay for the rendition.
+        if viewModel?.nativeSubtitleRenderingActive == true { viewModel?.exitNativeSubtitleRendering() }
         // A reload that landed while the window floated was held off; bind what is there now.
         rebind()
     }
