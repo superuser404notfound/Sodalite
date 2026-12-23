@@ -114,6 +114,14 @@ struct EnhancedUpscalingTests {
         #expect(PlayerViewModel.upscaleSwitch(true, override: nil, needsNativePath: true) == false)
     }
 
+    /// The Off that Picture in Picture set goes along to the next episode in the window, and only there.
+    @Test func theOffFollowsTheWindowToTheNextEpisode() {
+        #expect(PlayerViewModel.overrideForNextItem(false, inPictureInPicture: true) == false)
+        #expect(PlayerViewModel.overrideForNextItem(false, inPictureInPicture: false) == nil)
+        #expect(PlayerViewModel.overrideForNextItem(nil, inPictureInPicture: true) == nil)
+        #expect(PlayerViewModel.overrideForNextItem(true, inPictureInPicture: true) == nil)
+    }
+
     /// Turned back on, but the engine kept the title native: the chip goes instead of reading On.
     @Test func chipDoesNotClaimAnUpscaleTheEngineRefused() {
         #expect(PlayerViewModel.overrideAfterReload(true, backend: .native) == nil)

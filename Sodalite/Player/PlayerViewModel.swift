@@ -2143,6 +2143,9 @@ final class PlayerViewModel {
         // cancel throws CancellationError out of player.load()) so a back-press-during-load can't resume
         // into player.load() after the player.stop() below.
         isTearingDown = true
+        #if os(tvOS)
+        cancelPendingPictureInPicture()
+        #endif
         loadTask?.cancel()
         loadTask = nil
         finishPrerollWait(.tornDown)

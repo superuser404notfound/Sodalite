@@ -12,8 +12,9 @@ extension PlayerViewModel {
     }
 
     /// Follows the setting, SD to 1080p alike. The player chip can only turn it off for this video, and
-    /// turning it back on returns to the setting. Never in a Multiview tile: up to four channels share one
-    /// GPU, and a stage that overruns there stays off for that kind of channel until the app restarts.
+    /// turning it back on returns to the setting. Never for a channel tuned in a Multiview tile: up to four
+    /// share one GPU, and a stage that overruns there stays off for that kind of channel until the app
+    /// restarts. The channel the grid was opened from keeps the stage it has.
     var effectiveEnhancedUpscaling: Bool {
         #if os(tvOS)
         // The next episode in an open window: tvOS shows no Picture in Picture for the software path.
@@ -144,7 +145,10 @@ extension PlayerViewModel {
             defer { if upscaleToggleGeneration == generation { upscaleToggleTask = nil } }
             do {
                 let upscales = effectiveEnhancedUpscaling
+                // A load made while upscaling was off asked for the automatic scaler.
+                let scaler = isLiveSession ? liveUpscaleScaler : await upscaleScalerForLoad()
                 try await player.reloadAtCurrentPosition {
+                    if upscales { $0.upscaleScaler = scaler }
                     $0.upscalesLowResolutionVideo = upscales
                     $0.upscalesFullHDVideo = upscales
                 }
@@ -183,6 +187,13 @@ extension PlayerViewModel {
                 if isLiveSession {
                     // A live source keeps the software path on a rebuild; only a new tune decides it again.
                     await retuneLiveStream()
+                    guard upscaleToggleGeneration == generation else { return }
+                    // The retune shows its own error (a busy tuner). The next tune upscales again.
+                    guard player.playbackBackend == .native, !isTearingDown else {
+                        pipStartPending = false
+                        upscalingOverride = previous
+                        return
+                    }
                 } else {
                     try await player.reloadAtCurrentPosition {
                         $0.upscalesLowResolutionVideo = false
@@ -197,6 +208,8 @@ extension PlayerViewModel {
                 pipStartPending = false
                 LogTap.shared.note("[PiP] not possible after the reload, giving up")
             } catch is CancellationError {
+                // Another reload of this video took over (quality, audio track): the press is void.
+                if upscaleToggleGeneration == generation { pipStartPending = false }
             } catch {
                 LogTap.shared.note("[PiP] reload refused: \(error)")
                 guard upscaleToggleGeneration == generation else { return }
@@ -204,6 +217,15 @@ extension PlayerViewModel {
                 upscalingOverride = previous
             }
         }
+    }
+
+    /// The player closes or its channel moves into a grid: nothing may open a window afterwards.
+    func cancelPendingPictureInPicture() {
+        guard pipStartPending else { return }
+        pipStartPending = false
+        upscaleToggleTask?.cancel()
+        upscaleToggleTask = nil
+        upscaleToggleGeneration += 1
     }
 
     /// Whether AVKit's report starts the window that waits for the native path. Taken once.
@@ -214,12 +236,22 @@ extension PlayerViewModel {
     }
     #endif
 
+    /// The next episode in an open window is loaded without the upscaler too. It keeps the Off, so the chip
+    /// is there to turn upscaling on once the viewer is back in full screen.
+    static func overrideForNextItem(_ override: Bool?, inPictureInPicture: Bool) -> Bool? {
+        inPictureInPicture && override == false ? false : nil
+    }
+
     func resetUpscaleOverride() {
         pipStartPending = false
         upscaleToggleTask?.cancel()
         upscaleToggleTask = nil
         upscaleToggleGeneration += 1
+        #if os(tvOS)
+        upscalingOverride = Self.overrideForNextItem(upscalingOverride, inPictureInPicture: player.pictureInPictureActive)
+        #else
         upscalingOverride = nil
+        #endif
         upscaleStatus = nil
     }
 }

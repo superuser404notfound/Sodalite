@@ -417,7 +417,7 @@ final class PlayerHostController: AVPlayerViewController {
         // Availability (button visibility) comes from the player bind; this only tracks AVKit's possible
         // flag (button enabled/dimmed), which flickers during reloads.
         pipController.onPossibleChanged = { [weak self] possible in
-            guard let self else { return }
+            guard let self, !self.detached else { return }
             self.viewModel.isPiPPossible = possible || self.pipWaitsBehindUpscaler
             if self.viewModel.takePendingPictureInPictureStart(possible: possible) { self.pipController.start() }
         }
@@ -1309,6 +1309,9 @@ final class PlayerHostController: AVPlayerViewController {
     /// and `handingOff` keeps that dismiss from stopping playback.
     func handOffToMultiview() {
         guard let onEnterMultiview else { return }
+        #if os(tvOS)
+        viewModel.cancelPendingPictureInPicture()
+        #endif
         // Set before the call: the coordinator's dismiss of this controller must already see a hand-off.
         handingOff = true
         detached = true
