@@ -20,6 +20,8 @@ If a format still sounds wrong, also turn off Enhance Dialogue, Reduce Loud Soun
 
 Bitstream only works when the file plays directly. If your server transcodes it, even just the video, the Apple TV decodes the sound and the receiver shows PCM.
 
+Test clips need a picture for the same reason. Jellyfin transcodes a sound-only file in a video library, because it finds no video codec to match ([StreamBuilder.cs](https://github.com/jellyfin/jellyfin/blob/v10.11.0/MediaBrowser.Model/Dlna/StreamBuilder.cs#L1332-L1337)).
+
 ## Two words you will see below
 
 - **Stereo transport**: Dolby Digital, DD+, DTS, and DTS-HD unless you pick "over 8 channels". Most devices recognise it.
@@ -40,7 +42,7 @@ An app on Apple TV can only mark its sound as plain PCM. The device has to notic
 | Samsung HW-Q935GH | Directly | DD, DD+ Atmos, TrueHD Atmos | DTS (silent, the bar most likely has no DTS decoder) | Custom with DTS off, so DTS plays decoded |
 | Sonos Beam (Gen 2) | Behind a Samsung TV on eARC | DD, DD+, DTS | DTS-HD whole, TrueHD ("Multichannel PCM", no sound) | Dolby Digital, DD+, DTS |
 | Sonos Arc | Behind a TV on eARC | DD, DD+, DTS, the core of DTS-HD | DTS-HD whole ("unknown audio input format"). TrueHD got through for Zappy's testers only with an HDMI audio extractor, or an LG TV changed to offer 192 kHz (source: [passthrough-chains](https://veranuvw.github.io/passthrough-chains/)) | Dolby Digital, DD+, DTS |
-| Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 test clip showed "LPCM" because the server was transcoding it, so it says nothing about the receiver (BurgerMage27, Discord) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
+| Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 test clip showed "LPCM" because it has no video track and the server transcoded it, so it says nothing about the receiver (BurgerMage27, Discord) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels: the tvOS audio service crashes before any sound goes out, on 27.3.1 and the 27.4 beta. The first TrueHD movie then stops with an error, the second try decodes it (Tchet, Discord, and mikhoeg-stack, [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302)) | Custom with TrueHD and "DTS-HD over 8 Channels" off |
 | Onkyo TX-NR7100 | Not reported | TrueHD Atmos, DTS-HD and DTS:X in stereo, both shown as "DTS-HD". Tested in NuvioTVOS ([bobsupra](https://github.com/superuser404notfound/AetherEngine/issues/1302#issuecomment-7956430526)) | DTS-HD over 8 channels is not tested yet | All Formats |
