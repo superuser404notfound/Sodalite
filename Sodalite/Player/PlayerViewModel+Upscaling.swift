@@ -15,11 +15,20 @@ extension PlayerViewModel {
     /// turning it back on returns to the setting. Never in a Multiview tile: up to four channels share one
     /// GPU, and a stage that overruns there stays off for that kind of channel until the app restarts.
     var effectiveEnhancedUpscaling: Bool {
-        Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride, isMultiviewTile: isMultiviewTile)
+        #if os(tvOS)
+        // The next episode in an open window: tvOS shows no Picture in Picture for the software path.
+        let needsNativePath = player.pictureInPictureActive
+        #else
+        let needsNativePath = false
+        #endif
+        return Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride,
+                                  isMultiviewTile: isMultiviewTile, needsNativePath: needsNativePath)
     }
 
-    static func upscaleSwitch(_ setting: Bool, override: Bool?, isMultiviewTile: Bool = false) -> Bool {
-        override == false || isMultiviewTile ? false : setting
+    static func upscaleSwitch(
+        _ setting: Bool, override: Bool?, isMultiviewTile: Bool = false, needsNativePath: Bool = false
+    ) -> Bool {
+        override == false || isMultiviewTile || needsNativePath ? false : setting
     }
 
     /// The override once a toggle's reload is done. The engine can answer "on" with the native path (the
@@ -156,7 +165,57 @@ extension PlayerViewModel {
         scheduleControlsHide()
     }
 
+    #if os(tvOS)
+    /// Picture in Picture needs the native path on tvOS, so the title reloads without the upscaler first.
+    /// Upscaling stays off for this video afterwards, and the chip turns it back on.
+    func leaveUpscalingForPictureInPicture() {
+        guard upscaleToggleTask == nil else { return }
+        let previous = upscalingOverride
+        upscalingOverride = false
+        pipStartPending = true
+        upscaleToggleGeneration += 1
+        let generation = upscaleToggleGeneration
+        LogTap.shared.note("[PiP] upscaled title: reloading without the upscaler first")
+        upscaleToggleTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if upscaleToggleGeneration == generation { upscaleToggleTask = nil } }
+            do {
+                if isLiveSession {
+                    // A live source keeps the software path on a rebuild; only a new tune decides it again.
+                    await retuneLiveStream()
+                } else {
+                    try await player.reloadAtCurrentPosition {
+                        $0.upscalesLowResolutionVideo = false
+                        $0.upscalesFullHDVideo = false
+                    }
+                }
+                // AVKit reports that it can start a moment after the picture is up.
+                for _ in 0..<50 where pipStartPending {
+                    try await Task.sleep(for: .milliseconds(200))
+                }
+                guard upscaleToggleGeneration == generation, pipStartPending else { return }
+                pipStartPending = false
+                LogTap.shared.note("[PiP] not possible after the reload, giving up")
+            } catch is CancellationError {
+            } catch {
+                LogTap.shared.note("[PiP] reload refused: \(error)")
+                guard upscaleToggleGeneration == generation else { return }
+                pipStartPending = false
+                upscalingOverride = previous
+            }
+        }
+    }
+
+    /// Whether AVKit's report starts the window that waits for the native path. Taken once.
+    func takePendingPictureInPictureStart(possible: Bool) -> Bool {
+        guard possible, pipStartPending else { return false }
+        pipStartPending = false
+        return true
+    }
+    #endif
+
     func resetUpscaleOverride() {
+        pipStartPending = false
         upscaleToggleTask?.cancel()
         upscaleToggleTask = nil
         upscaleToggleGeneration += 1

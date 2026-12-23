@@ -111,6 +111,7 @@ struct EnhancedUpscalingTests {
         #expect(PlayerViewModel.upscaleSwitch(true, override: nil) == true)
         #expect(PlayerViewModel.upscaleSwitch(true, override: false) == false)
         #expect(PlayerViewModel.upscaleSwitch(true, override: nil, isMultiviewTile: true) == false)
+        #expect(PlayerViewModel.upscaleSwitch(true, override: nil, needsNativePath: true) == false)
     }
 
     /// Turned back on, but the engine kept the title native: the chip goes instead of reading On.

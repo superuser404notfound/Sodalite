@@ -592,7 +592,8 @@ final class PlayerViewModel {
 
     // MARK: - Picture in Picture (tvOS)
 
-    /// Native backend bound and PiP supported on this device; host writes it from the player bind.
+    /// PiP supported on this device, and the title plays natively or would without the upscaler; the host
+    /// writes it from the player bind.
     var isPiPAvailable = false
     /// Sodalite#175: the live bar shows the Multiview chip; the host writes it, iOS never does.
     var offersMultiview = false
@@ -618,9 +619,19 @@ final class PlayerViewModel {
         #endif
     }
 
+    /// tvOS: Picture in Picture was asked for on an upscaled title, and the reload onto the native path is
+    /// still under way. The host starts the window once AVKit says it can.
+    @ObservationIgnored var pipStartPending = false
+
     func requestPictureInPicture() {
-        guard isPiPAvailable, isPiPPossible else { return }
+        guard isPiPAvailable, isPiPPossible, !pipStartPending else { return }
         hideControls()
+        #if os(tvOS)
+        if player.currentAVPlayer == nil {
+            leaveUpscalingForPictureInPicture()
+            return
+        }
+        #endif
         onPiPStartRequested?()
     }
 
