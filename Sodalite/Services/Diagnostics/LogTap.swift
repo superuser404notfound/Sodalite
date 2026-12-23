@@ -70,7 +70,7 @@ final class LogTap: ObservableObject {
         let stamp = LogTimestamp.stamp()
         // Stamp AFTER redaction, so the redactor never scans the stamp and the offsets it reports (were
         // it ever to report any) stay offsets into the line its author wrote.
-        let line = "\(stamp)  \(LogRedaction.redact(line))"
+        let line = "\(stamp)  \(LogHostAliases.apply(to: LogRedaction.redact(line)))"
         // Mirror to console on diagnostic builds so host notes appear in an Xcode/Console capture alongside engine prints.
         if Self.isDiagnosticBuild {
             print(line)

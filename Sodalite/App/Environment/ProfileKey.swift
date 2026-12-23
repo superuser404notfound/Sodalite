@@ -3,7 +3,7 @@ import Foundation
 /// One Jellyfin profile on one server, the scope every per-profile setting is stored and synced
 /// under. The string form is `serverID:userID`, the same one `ProfileRef.compositeID` writes, so the
 /// project has a single way to write a profile down.
-struct ProfileKey: Hashable, Sendable, Codable {
+nonisolated struct ProfileKey: Hashable, Sendable, Codable {
     let serverID: String
     let userID: String
 

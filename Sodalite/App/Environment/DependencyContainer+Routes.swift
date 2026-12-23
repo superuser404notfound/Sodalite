@@ -417,7 +417,7 @@ extension DependencyContainer {
         let previous = appState.serverReachability
         guard verdict != previous else { return }
         appState.serverReachability = verdict
-        LogTap.shared.note("[network] \(server.name) is \(verdict) at \(url.host() ?? "?")")
+        LogTap.shared.note("[network] \(LogName.server(server.id)) is \(verdict) at \(url.host() ?? "?")")
         if verdict == .reachable, previous.isFailure {
             appState.requestContentReload += 1
         }
@@ -586,6 +586,9 @@ extension DependencyContainer {
     /// the home network: Seerr cannot be asked who it is, and the session cookie goes with the first
     /// request (audit NET-201).
     func preferredSeerrURL(for server: SeerrServer) -> URL {
+        // Both slots: the route pass probes the other one before it ever becomes the base URL.
+        LogHostAliases.register(server.internalURL)
+        LogHostAliases.register(server.externalURL)
         let slots = ServerRouteResolver.seerrSlots(
             internalURL: server.internalURL,
             externalURL: server.externalURL,

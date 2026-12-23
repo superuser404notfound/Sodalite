@@ -76,14 +76,14 @@ extension DependencyContainer {
         // removal put the server back, and it could not be deleted except by wiping the app.
         // A compat record this device moved off stays in iCloud for the devices still on it.
         if siloCompatStore.movedServerIDs[serverID] != nil {
-            sessionNote("cloud record for \(payload.server.name) [\(serverID.prefix(8))] ignored: moved to Silo here.")
+            sessionNote("cloud record for \(LogName.server(serverID)) ignored: moved to Silo here.")
             return
         }
         if CloudSyncMerge.removalHolds(
             removedAt: authPreferences.forgottenServers[serverID],
             addedAt: payload.addedAt
         ) {
-            sessionNote("cloud record for \(payload.server.name) [\(serverID.prefix(8))] ignored: removed here.")
+            sessionNote("cloud record for \(LogName.server(serverID)) ignored: removed here.")
             return
         }
         if authPreferences.forgottenServers[serverID] != nil {
@@ -94,7 +94,7 @@ extension DependencyContainer {
         // Where a server on this device came from. The tokens ride the profiles, the session slot does
         // not sync, and the difference is invisible until a switch fails on it (Sodalite#74/#76).
         sessionNote(
-            "cloud record for \(payload.server.name) [\(serverID.prefix(8))]: "
+            "cloud record for \(LogName.server(serverID)): "
             + "\(payload.rememberedUsers.count) profile(s), \(payload.seerrSessions.count) seerr session(s)."
         )
 

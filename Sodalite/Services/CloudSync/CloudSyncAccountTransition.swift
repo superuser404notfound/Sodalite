@@ -37,7 +37,7 @@ extension CloudSyncAccountTransition {
 
     /// Short, stable, one-way stand-in for an iCloud user record name, so the diagnostic log can
     /// answer "did these two runs talk to the same account" without carrying the identifier itself.
-    static func fingerprint(_ recordName: String) -> String {
+    nonisolated static func fingerprint(_ recordName: String) -> String {
         SHA256.hash(data: Data(recordName.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
     }
 }

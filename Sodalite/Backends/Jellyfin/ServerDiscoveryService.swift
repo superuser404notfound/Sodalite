@@ -209,7 +209,7 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             await DiscoveryProbeRace.attempt(
                 label: "silo",
                 url: url,
-                describe: { (found: DiscoveredSilo) in "\(found.name) \(found.version) (silo)" }
+                describe: { (found: DiscoveredSilo) in "\(found.serverID.prefix(8)) \(found.version) (silo)" }
             ) {
                 try await SiloProbe.probe(url, httpClient: httpClient)
             }
@@ -232,7 +232,7 @@ final class ServerDiscoveryService: ServerDiscoveryServiceProtocol {
             await DiscoveryProbeRace.attempt(
                 label: "jellyfin",
                 url: url,
-                describe: { (found: DiscoveredJellyfin) in "\(found.info.serverName) v\(found.info.version) (\(found.info.kind.rawValue))" }
+                describe: { (found: DiscoveredJellyfin) in "\(found.info.id.prefix(8)) v\(found.info.version) (\(found.info.kind.rawValue))" }
             ) {
                 let (data, response) = try await httpClient.requestData(
                     baseURL: url,

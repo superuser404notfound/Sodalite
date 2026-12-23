@@ -434,6 +434,7 @@ final class DependencyContainer {
             Task { @MainActor in self?.noteServerDidNotServe(baseURL: baseURL) }
         }
 
+        registerServerHostsForLog()
         // Every credential the session holds is named to both log redactors as it arrives, so a line
         // carrying it in an encoding no key matcher knows still loses it (audit DIAG-1).
         liveConnection.onAccessTokenSet = { LogSecrets.register($0) }
@@ -654,7 +655,7 @@ final class DependencyContainer {
         }
         guard let token = try? keychainService.loadString(for: KeychainKeys.accessToken(serverID: server.id))
         else {
-            sessionNote("restore: \(label(for: server)) has no token slot on this device, \(listRememberedUsers(serverID: server.id).count) remembered profile(s).")
+            sessionNote("restore: \(LogName.server(server.id)) has no token slot on this device, \(listRememberedUsers(serverID: server.id).count) remembered profile(s).")
             return false
         }
 
@@ -731,7 +732,12 @@ final class DependencyContainer {
     /// or a sync from another device changes neither the tab nor the active server.
     private(set) var knownServersRevision = 0
 
-    func noteKnownServersChanged() { knownServersRevision &+= 1 }
+    func noteKnownServersChanged() {
+        knownServersRevision &+= 1
+        registerServerHostsForLog()
+    }
+
+    func registerServerHostsForLog() { listKnownServers().forEach(LogHostAliases.register) }
 
     /// All servers ever logged into and not removed, most-recently-upserted first. Empty on fresh install / all removed.
     func listKnownServers() -> [JellyfinServer] {
@@ -896,15 +902,10 @@ final class DependencyContainer {
 
     /// One line of session bookkeeping into the buffer Settings > Diagnostic Log renders. The session
     /// layer used to write nothing there, so a switch that never reached the network left no evidence
-    /// anywhere: not on the device, and not in the server's log either (Sodalite#76). Ids and names
-    /// only, never a token or a password.
+    /// anywhere: not on the device, and not in the server's log either (Sodalite#76). Ids only
+    /// (`LogName`), never a name, a token or a password.
     func sessionNote(_ line: String) {
         LogTap.shared.note("[session] \(line)")
-    }
-
-    /// Short form for a log line: the name a person recognises plus enough id to tell two apart.
-    private func label(for server: JellyfinServer) -> String {
-        "\(server.name) [\(server.id.prefix(8))]"
     }
 
     /// The remembered profile a switch to `serverID` may resume without asking, when the server holds no
@@ -961,16 +962,16 @@ final class DependencyContainer {
         if cachedToken != nil,
            let slotUserID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID)),
            listRememberedUsers(serverID: serverID).first(where: { $0.id == slotUserID })?.asksServerPIN == true {
-            sessionNote("switch to \(label(for: server)) would enter a Silo PIN profile; routing to its picker.")
+            sessionNote("switch to \(LogName.server(server.id)) would enter a Silo PIN profile; routing to its picker.")
             throw ServerSwitchError.missingToken
         }
         let resumable = cachedToken == nil ? resumableProfile(serverID: serverID) : nil
         guard let token = cachedToken ?? resumable?.token else {
             let remembered = listRememberedUsers(serverID: serverID)
             sessionNote(
-                "switch to \(label(for: server)) has no session here: token slot empty, "
+                "switch to \(LogName.server(server.id)) has no session here: token slot empty, "
                 + "\(remembered.count) remembered profile(s), "
-                + "pin=\(authPreferences.defaultUserID(serverID: serverID) ?? "none"), "
+                + "pin=\(authPreferences.defaultUserID(serverID: serverID).map { LogName.profile($0, serverID: serverID) } ?? "none"), "
                 + "parentalControls=\(parentalControlsActive() ? "on" : "off"). Routing to its picker."
             )
             throw ServerSwitchError.missingToken
@@ -985,7 +986,7 @@ final class DependencyContainer {
         stopSessionScopedMusic()
 
         if let resumable {
-            sessionNote("switch to \(label(for: server)): no token slot here, resuming remembered profile \(resumable.name).")
+            sessionNote("switch to \(LogName.server(server.id)): no token slot here, resuming remembered \(LogName.profile(resumable.id, serverID: server.id)).")
             // Adopt the profile's own cached token as this device's session for the target: switchToUser
             // writes both pointers, re-stamps the name caches and drops the identity-scoped image
             // cache, so the keychain converges on exactly the state a tap in that server's picker
@@ -998,7 +999,7 @@ final class DependencyContainer {
         }
 
         let previousServerID = try? keychainService.loadString(for: KeychainKeys.activeServerID)
-        sessionNote("switch \(previousServerID.map { String($0.prefix(8)) } ?? "none") -> \(label(for: server)) on this device's own token.")
+        sessionNote("switch \(previousServerID.map { String($0.prefix(8)) } ?? "none") -> \(LogName.server(server.id)) on this device's own token.")
         try keychainService.save(serverID, for: KeychainKeys.activeServerID)
 
         let userID = try? keychainService.loadString(for: KeychainKeys.userID(serverID: serverID))
@@ -1076,7 +1077,7 @@ final class DependencyContainer {
         var signalAlreadyScheduled = false
         if activeID == serverID {
             if let successor = servers.first {
-                sessionNote("removed the active server, promoting \(label(for: successor)).")
+                sessionNote("removed the active server, promoting \(LogName.server(successor.id)).")
                 do {
                     // switchServer bumps serverDidSwitch itself; a second bump would re-key .task(id:), cancel the first probe, and double the Home reload.
                     try switchServer(to: successor.id)
@@ -1086,7 +1087,7 @@ final class DependencyContainer {
                     // it writes anything (Sodalite#74), so the promotion moves the pointer itself: leaving
                     // it would keep the active-server entry naming the server we just deleted. The trailing
                     // bump then routes AppRouter to the successor's profile picker.
-                    sessionNote("promoted \(label(for: successor)) without a session; routing to its picker.")
+                    sessionNote("promoted \(LogName.server(successor.id)) without a session; routing to its picker.")
                     try? keychainService.save(successor.id, for: KeychainKeys.activeServerID)
                     // The stop switchServer would have done on its way through: the picker route leaves
                     // appState.activeServer standing, so activeSessionIdentity never moves and the
@@ -1252,7 +1253,7 @@ final class DependencyContainer {
     /// Swaps to a remembered profile: reuses cached token, updates active-session keychain, reconfigures client. Drops the cached Jellyfin password unless the target profile is the one it belongs to, so Seerr auto-fill never carries another user's password but survives re-picking your own.
     func switchToUser(_ remembered: RememberedUser, server: JellyfinServer) throws {
         let previousIdentity = activeSessionIdentity()
-        sessionNote("profile -> \(remembered.name) on \(label(for: server)).")
+        sessionNote("entering \(LogName.profile(remembered.id, serverID: server.id)) on \(LogName.server(server.id)).")
         // Before the token swaps: AppRouter's identity onChange runs a render later (audit LTM-201).
         if previousIdentity != CacheIdentity(serverID: server.id, userID: remembered.id) {
             stopSessionScopedMusic()

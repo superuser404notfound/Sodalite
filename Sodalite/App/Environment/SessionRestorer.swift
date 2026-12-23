@@ -18,9 +18,9 @@ enum RestoreOutcome {
     var logDescription: String {
         switch self {
         case .authenticated(let server, let user):
-            "entering \(server.name) as \(user.name)"
+            "entering \(LogName.server(server.id)) as \(LogName.profile(user.id, serverID: server.id))"
         case .picker(let server, let syncSeerr):
-            "profile picker for \(server.name) (seerr sync: \(syncSeerr ? "yes" : "no"))"
+            "profile picker for \(LogName.server(server.id)) (seerr sync: \(syncSeerr ? "yes" : "no"))"
         case .discovery:
             "nothing to restore, server discovery"
         }
