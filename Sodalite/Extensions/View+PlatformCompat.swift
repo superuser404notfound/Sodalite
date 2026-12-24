@@ -432,6 +432,23 @@ extension View {
     }
 }
 
+#if os(macOS)
+extension View {
+    /// Left and right step a focused value row on the Mac. Key presses rather than `onMoveCommand`,
+    /// which would also take the up and down arrows that scroll the page.
+    func stepOnArrowKeys(perform step: @escaping (Int) -> Void) -> some View {
+        onKeyPress(.leftArrow) {
+            step(-1)
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            step(1)
+            return .handled
+        }
+    }
+}
+#endif
+
 #if os(iOS)
 private struct DetailSafeAreaIgnore: ViewModifier {
     @Environment(\.horizontalSizeClass) private var hSizeClass

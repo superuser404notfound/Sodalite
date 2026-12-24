@@ -110,6 +110,8 @@ Almost everything works on every device. A few things are specific to one platfo
 
 The Mac app is native (SwiftUI on AppKit, not Catalyst): a sidebar, pages with a back button and Cmd-[, the player in its own window with keyboard control and full screen, Settings under Cmd-, and right-click menus. Live TV shows a channel list instead of the guide grid, and styled ASS/SSA subtitles show as plain text.
 
+To change a setting on the Mac, click the arrows next to its value. With keyboard navigation turned on in macOS, Tab reaches a setting and the left and right arrow keys change it.
+
 ## Emby servers
 
 Sodalite works with Emby servers as well as Jellyfin. You add one the same way, found on your network or typed in, and Sodalite tells the two apart by itself.

@@ -646,10 +646,10 @@ private struct ScrubBar: View {
     private var scrubbing: Bool { coordinator.isScrubbing }
     private var barHeight: CGFloat { scrubbing ? 10 : (isFocused ? 7 : 5) }
 
-    /// tvOS shows the knob only when focused/scrubbing (the focus ring implies interactivity); iOS has no focus
-    /// engine, so show it always to signal the bar is draggable, matching the video player's touch scrubber.
+    /// tvOS shows the knob only when focused/scrubbing (the focus ring implies interactivity); on iOS and macOS
+    /// it always shows, to signal the bar is draggable.
     private var showKnob: Bool {
-        #if os(iOS)
+        #if !os(tvOS)
         return true
         #else
         return isFocused || scrubbing
@@ -678,7 +678,7 @@ private struct ScrubBar: View {
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .center)
-                #if os(iOS)
+                #if !os(tvOS)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)

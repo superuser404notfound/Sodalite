@@ -77279,157 +77279,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se Jellyfinu na každém zařízení hlásil jako Apple TV. iPhone, iPad a Mac se teď hlásí vlastním názvem, takže přehled ukazuje správné zařízení. iPhone Duo dostane po rozložení lištu z iPadu. Na iPadu s otevřeným postranním panelem už stránky filmů, seriálů, kolekcí a playlistů nezačínají pod ním. Obraz v obraze pokračuje další epizodou a po poslední se okno zavře samo."
+            "value" : "Sodalite se Jellyfinu na každém zařízení hlásil jako Apple TV. iPhone, iPad a Mac se teď hlásí vlastním názvem, takže přehled ukazuje správné zařízení. iPhone Duo dostane po rozložení lištu z iPadu. Na iPadu s otevřeným postranním panelem už stránky filmů, seriálů, kolekcí a playlistů nezačínají pod ním. Obraz v obraze pokračuje další epizodou a po poslední se okno zavře samo. Na Macu teď šipky v nastavení reagují na kliknutí i na klávesy se šipkami a ukazatel průběhu v hudebním přehrávači lze přetáhnout."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite meldte sig over for Jellyfin som Apple TV på alle enheder. iPhone, iPad og Mac oplyser nu deres eget navn, så dashboardet viser den rigtige enhed. iPhone Duo får iPad-fanelinjen, når den er foldet ud. På iPad med sidebjælken åben starter film-, serie-, samlings- og playlistesider ikke længere under den. Billede i billede fortsætter med næste afsnit, og vinduet lukker af sig selv efter det sidste."
+            "value" : "Sodalite meldte sig over for Jellyfin som Apple TV på alle enheder. iPhone, iPad og Mac oplyser nu deres eget navn, så dashboardet viser den rigtige enhed. iPhone Duo får iPad-fanelinjen, når den er foldet ud. På iPad med sidebjælken åben starter film-, serie-, samlings- og playlistesider ikke længere under den. Billede i billede fortsætter med næste afsnit, og vinduet lukker af sig selv efter det sidste. På Mac reagerer pilene i Indstillinger nu på klik og piletaster, og du kan trække i statuslinjen i musikafspilleren."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite meldete sich bei Jellyfin auf jedem Gerät als Apple TV. iPhone, iPad und Mac nennen jetzt ihren eigenen Namen, damit das Dashboard das richtige Gerät zeigt. iPhone Duo bekommt aufgeklappt die iPad-Tableiste. Auf dem iPad mit offener Seitenleiste beginnen Film-, Serien-, Sammlungs- und Playlist-Seiten nicht mehr darunter. Bild-in-Bild läuft mit der nächsten Folge weiter, und nach der letzten schließt sich das Fenster von selbst."
+            "value" : "Sodalite meldete sich bei Jellyfin auf jedem Gerät als Apple TV. iPhone, iPad und Mac nennen jetzt ihren eigenen Namen, damit das Dashboard das richtige Gerät zeigt. iPhone Duo bekommt aufgeklappt die iPad-Tableiste. Auf dem iPad mit offener Seitenleiste beginnen Film-, Serien-, Sammlungs- und Playlist-Seiten nicht mehr darunter. Bild-in-Bild läuft mit der nächsten Folge weiter, und nach der letzten schließt sich das Fenster von selbst. Auf dem Mac reagieren die Pfeile in den Einstellungen jetzt auf Klicks und Pfeiltasten, und der Fortschrittsbalken im Musikplayer lässt sich ziehen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Sodalite δηλωνόταν στο Jellyfin ως Apple TV σε κάθε συσκευή. Τα iPhone, iPad και Mac δηλώνουν πλέον το δικό τους όνομα, ώστε ο πίνακας ελέγχου να δείχνει τη σωστή συσκευή. Το iPhone Duo παίρνει τη γραμμή καρτελών του iPad όταν ανοίγει. Στο iPad με ανοιχτή την πλαϊνή στήλη, οι σελίδες ταινιών, σειρών, συλλογών και λιστών αναπαραγωγής δεν ξεκινούν πια κάτω από αυτήν. Η εικόνα μέσα σε εικόνα συνεχίζει με το επόμενο επεισόδιο και το παράθυρο κλείνει μόνο του μετά το τελευταίο."
+            "value" : "Το Sodalite δηλωνόταν στο Jellyfin ως Apple TV σε κάθε συσκευή. Τα iPhone, iPad και Mac δηλώνουν πλέον το δικό τους όνομα, ώστε ο πίνακας ελέγχου να δείχνει τη σωστή συσκευή. Το iPhone Duo παίρνει τη γραμμή καρτελών του iPad όταν ανοίγει. Στο iPad με ανοιχτή την πλαϊνή στήλη, οι σελίδες ταινιών, σειρών, συλλογών και λιστών αναπαραγωγής δεν ξεκινούν πια κάτω από αυτήν. Η εικόνα μέσα σε εικόνα συνεχίζει με το επόμενο επεισόδιο και το παράθυρο κλείνει μόνο του μετά το τελευταίο. Στο Mac, τα βέλη στις Ρυθμίσεις ανταποκρίνονται πλέον σε κλικ και στα πλήκτρα βέλους, και μπορείτε να σύρετε τη γραμμή προόδου στο πρόγραμμα αναπαραγωγής μουσικής."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite told Jellyfin it was an Apple TV on every device. iPhone, iPad and Mac now name themselves, so the dashboard shows the right device. iPhone Duo gets the iPad tab bar when unfolded. On iPad with the sidebar open, movie, show, collection and playlist pages no longer start underneath it. Picture in Picture goes on with the next episode, and the window closes by itself after the last one."
+            "value" : "Sodalite told Jellyfin it was an Apple TV on every device. iPhone, iPad and Mac now name themselves, so the dashboard shows the right device. iPhone Duo gets the iPad tab bar when unfolded. On iPad with the sidebar open, movie, show, collection and playlist pages no longer start underneath it. Picture in Picture goes on with the next episode, and the window closes by itself after the last one. On the Mac, the arrows in Settings now react to clicks and arrow keys, and you can drag the progress bar in the music player."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se presentaba ante Jellyfin como Apple TV en todos los dispositivos. iPhone, iPad y Mac ahora dicen su propio nombre, así que el panel muestra el dispositivo correcto. El iPhone Duo desplegado usa la barra de pestañas del iPad. En el iPad con la barra lateral abierta, las páginas de películas, series, colecciones y listas ya no empiezan debajo de ella. La imagen dentro de imagen sigue con el siguiente episodio y la ventana se cierra sola después del último."
+            "value" : "Sodalite se presentaba ante Jellyfin como Apple TV en todos los dispositivos. iPhone, iPad y Mac ahora dicen su propio nombre, así que el panel muestra el dispositivo correcto. El iPhone Duo desplegado usa la barra de pestañas del iPad. En el iPad con la barra lateral abierta, las páginas de películas, series, colecciones y listas ya no empiezan debajo de ella. La imagen dentro de imagen sigue con el siguiente episodio y la ventana se cierra sola después del último. En el Mac, las flechas de Ajustes ya responden a los clics y a las teclas de flecha, y puedes arrastrar la barra de progreso del reproductor de música."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite ilmoitti itsensä Jellyfinille Apple TV:ksi jokaisella laitteella. iPhone, iPad ja Mac kertovat nyt oman nimensä, joten hallintapaneeli näyttää oikean laitteen. iPhone Duo saa avattuna iPadin välilehtipalkin. iPadilla, kun sivupalkki on auki, elokuvien, sarjojen, kokoelmien ja soittolistojen sivut eivät enää ala sen alta. Kuva kuvassa jatkuu seuraavaan jaksoon, ja ikkuna sulkeutuu itsestään viimeisen jälkeen."
+            "value" : "Sodalite ilmoitti itsensä Jellyfinille Apple TV:ksi jokaisella laitteella. iPhone, iPad ja Mac kertovat nyt oman nimensä, joten hallintapaneeli näyttää oikean laitteen. iPhone Duo saa avattuna iPadin välilehtipalkin. iPadilla, kun sivupalkki on auki, elokuvien, sarjojen, kokoelmien ja soittolistojen sivut eivät enää ala sen alta. Kuva kuvassa jatkuu seuraavaan jaksoon, ja ikkuna sulkeutuu itsestään viimeisen jälkeen. Macissa asetusten nuolet reagoivat nyt napsautuksiin ja nuolinäppäimiin, ja musiikkisoittimen edistymispalkkia voi vetää."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se présentait à Jellyfin comme une Apple TV sur tous les appareils. L’iPhone, l’iPad et le Mac donnent désormais leur propre nom : le tableau de bord affiche le bon appareil. L’iPhone Duo déplié reçoit la barre d’onglets de l’iPad. Sur iPad avec la barre latérale ouverte, les pages de films, séries, collections et listes de lecture ne commencent plus en dessous. L'image dans l'image continue avec l'épisode suivant, et la fenêtre se ferme toute seule après le dernier."
+            "value" : "Sodalite se présentait à Jellyfin comme une Apple TV sur tous les appareils. L’iPhone, l’iPad et le Mac donnent désormais leur propre nom : le tableau de bord affiche le bon appareil. L’iPhone Duo déplié reçoit la barre d’onglets de l’iPad. Sur iPad avec la barre latérale ouverte, les pages de films, séries, collections et listes de lecture ne commencent plus en dessous. L'image dans l'image continue avec l'épisode suivant, et la fenêtre se ferme toute seule après le dernier. Sur Mac, les flèches des réglages réagissent maintenant aux clics et aux touches fléchées, et vous pouvez faire glisser la barre de progression du lecteur de musique."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se Jellyfinu na svakom uređaju predstavljao kao Apple TV. iPhone, iPad i Mac sada navode vlastiti naziv, pa nadzorna ploča prikazuje pravi uređaj. iPhone Duo kad je rasklopljen dobiva traku kartica s iPada. Na iPadu s otvorenom bočnom trakom stranice filmova, serija, kolekcija i popisa za reprodukciju više ne počinju ispod nje. Slika u slici nastavlja sa sljedećom epizodom, a prozor se nakon zadnje sam zatvara."
+            "value" : "Sodalite se Jellyfinu na svakom uređaju predstavljao kao Apple TV. iPhone, iPad i Mac sada navode vlastiti naziv, pa nadzorna ploča prikazuje pravi uređaj. iPhone Duo kad je rasklopljen dobiva traku kartica s iPada. Na iPadu s otvorenom bočnom trakom stranice filmova, serija, kolekcija i popisa za reprodukciju više ne počinju ispod nje. Slika u slici nastavlja sa sljedećom epizodom, a prozor se nakon zadnje sam zatvara. Na Macu strelice u postavkama sada reagiraju na klik i na tipke sa strelicama, a traku napretka u glazbenom playeru možete povlačiti."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Sodalite minden eszközön Apple TV-ként jelentkezett a Jellyfinnél. Az iPhone, az iPad és a Mac most a saját nevét adja meg, így az irányítópult a helyes eszközt mutatja. A kinyitott iPhone Duo az iPad lapsávját kapja. iPaden nyitott oldalsávval a filmek, sorozatok, gyűjtemények és lejátszási listák oldalai már nem alatta kezdődnek. A kép a képben a következő epizóddal folytatódik, és az ablak az utolsó után magától bezárul."
+            "value" : "A Sodalite minden eszközön Apple TV-ként jelentkezett a Jellyfinnél. Az iPhone, az iPad és a Mac most a saját nevét adja meg, így az irányítópult a helyes eszközt mutatja. A kinyitott iPhone Duo az iPad lapsávját kapja. iPaden nyitott oldalsávval a filmek, sorozatok, gyűjtemények és lejátszási listák oldalai már nem alatta kezdődnek. A kép a képben a következő epizóddal folytatódik, és az ablak az utolsó után magától bezárul. Macen a beállítások nyilai már reagálnak a kattintásra és a nyílbillentyűkre, a zenelejátszó folyamatjelzője pedig húzható."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite si presentava a Jellyfin come Apple TV su ogni dispositivo. iPhone, iPad e Mac ora indicano il proprio nome, così la dashboard mostra il dispositivo giusto. iPhone Duo aperto usa la barra dei pannelli di iPad. Su iPad con la barra laterale aperta, le pagine di film, serie, raccolte e playlist non iniziano più sotto di essa. Picture in Picture continua con l'episodio successivo e la finestra si chiude da sola dopo l'ultimo."
+            "value" : "Sodalite si presentava a Jellyfin come Apple TV su ogni dispositivo. iPhone, iPad e Mac ora indicano il proprio nome, così la dashboard mostra il dispositivo giusto. iPhone Duo aperto usa la barra dei pannelli di iPad. Su iPad con la barra laterale aperta, le pagine di film, serie, raccolte e playlist non iniziano più sotto di essa. Picture in Picture continua con l'episodio successivo e la finestra si chiude da sola dopo l'ultimo. Su Mac, le frecce nelle impostazioni ora rispondono ai clic e ai tasti freccia, e puoi trascinare la barra di avanzamento nel lettore musicale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite はどのデバイスでも Jellyfin に Apple TV として名乗っていました。iPhone、iPad、Mac はそれぞれ自分の名前を伝えるようになり、ダッシュボードに正しいデバイスが表示されます。iPhone Duoを開くとiPadのタブバーに。iPadでサイドバーを開いているとき、映画・番組・コレクション・プレイリストのページがサイドバーの下から始まらなくなりました。ピクチャインピクチャは次のエピソードに続き、最後のエピソードが終わるとウインドウが自動で閉じます。"
+            "value" : "Sodalite はどのデバイスでも Jellyfin に Apple TV として名乗っていました。iPhone、iPad、Mac はそれぞれ自分の名前を伝えるようになり、ダッシュボードに正しいデバイスが表示されます。iPhone Duoを開くとiPadのタブバーに。iPadでサイドバーを開いているとき、映画・番組・コレクション・プレイリストのページがサイドバーの下から始まらなくなりました。ピクチャインピクチャは次のエピソードに続き、最後のエピソードが終わるとウインドウが自動で閉じます。Macでは、設定の矢印がクリックと矢印キーに反応するようになり、ミュージックプレーヤーの再生バーをドラッグできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite는 모든 기기에서 Jellyfin에 Apple TV로 표시되었습니다. 이제 iPhone, iPad, Mac이 각자의 이름을 알리므로 대시보드에 올바른 기기가 표시됩니다. 펼친 iPhone Duo에서 iPad 탭 막대 사용. iPad에서 사이드바를 열어 두면 영화, 시리즈, 컬렉션, 재생목록 페이지가 더 이상 사이드바 아래에서 시작하지 않습니다. 화면 속 화면은 다음 에피소드로 이어지고, 마지막 에피소드가 끝나면 창이 저절로 닫힙니다."
+            "value" : "Sodalite는 모든 기기에서 Jellyfin에 Apple TV로 표시되었습니다. 이제 iPhone, iPad, Mac이 각자의 이름을 알리므로 대시보드에 올바른 기기가 표시됩니다. 펼친 iPhone Duo에서 iPad 탭 막대 사용. iPad에서 사이드바를 열어 두면 영화, 시리즈, 컬렉션, 재생목록 페이지가 더 이상 사이드바 아래에서 시작하지 않습니다. 화면 속 화면은 다음 에피소드로 이어지고, 마지막 에피소드가 끝나면 창이 저절로 닫힙니다. Mac에서는 이제 설정의 화살표가 클릭과 화살표 키에 반응하고, 음악 플레이어의 진행 막대를 드래그할 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite meldte seg som Apple TV overfor Jellyfin på alle enheter. iPhone, iPad og Mac oppgir nå sitt eget navn, så dashbordet viser riktig enhet. iPhone Duo får iPad-fanelinjen når den er brettet ut. På iPad med sidefeltet åpent starter ikke lenger film-, serie-, samlings- og spillelistesider under det. Bilde-i-bilde fortsetter med neste episode, og vinduet lukkes av seg selv etter den siste."
+            "value" : "Sodalite meldte seg som Apple TV overfor Jellyfin på alle enheter. iPhone, iPad og Mac oppgir nå sitt eget navn, så dashbordet viser riktig enhet. iPhone Duo får iPad-fanelinjen når den er brettet ut. På iPad med sidefeltet åpent starter ikke lenger film-, serie-, samlings- og spillelistesider under det. Bilde-i-bilde fortsetter med neste episode, og vinduet lukkes av seg selv etter den siste. På Mac reagerer pilene i innstillingene nå på klikk og piltaster, og du kan dra i fremdriftslinjen i musikkspilleren."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite meldde zich bij Jellyfin op elk apparaat als Apple TV. iPhone, iPad en Mac noemen nu hun eigen naam, zodat het dashboard het juiste apparaat toont. iPhone Duo krijgt uitgevouwen de tabbalk van de iPad. Op iPad met de navigatiekolom open beginnen film-, serie-, collectie- en afspeellijstpagina’s er niet meer onder. Beeld-in-beeld gaat door met de volgende aflevering, en het venster sluit vanzelf na de laatste."
+            "value" : "Sodalite meldde zich bij Jellyfin op elk apparaat als Apple TV. iPhone, iPad en Mac noemen nu hun eigen naam, zodat het dashboard het juiste apparaat toont. iPhone Duo krijgt uitgevouwen de tabbalk van de iPad. Op iPad met de navigatiekolom open beginnen film-, serie-, collectie- en afspeellijstpagina’s er niet meer onder. Beeld-in-beeld gaat door met de volgende aflevering, en het venster sluit vanzelf na de laatste. Op de Mac reageren de pijlen in Instellingen nu op klikken en pijltoetsen, en je kunt de voortgangsbalk in de muziekspeler verslepen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite przedstawiał się Jellyfinowi jako Apple TV na każdym urządzeniu. iPhone, iPad i Mac podają teraz własną nazwę, więc panel pokazuje właściwe urządzenie. Rozłożony iPhone Duo dostaje pasek kart z iPada. Na iPadzie z otwartym paskiem bocznym strony filmów, seriali, kolekcji i playlist nie zaczynają się już pod nim. Obraz w obrazie przechodzi do następnego odcinka, a po ostatnim okno zamyka się samo."
+            "value" : "Sodalite przedstawiał się Jellyfinowi jako Apple TV na każdym urządzeniu. iPhone, iPad i Mac podają teraz własną nazwę, więc panel pokazuje właściwe urządzenie. Rozłożony iPhone Duo dostaje pasek kart z iPada. Na iPadzie z otwartym paskiem bocznym strony filmów, seriali, kolekcji i playlist nie zaczynają się już pod nim. Obraz w obrazie przechodzi do następnego odcinka, a po ostatnim okno zamyka się samo. Na Macu strzałki w ustawieniach reagują teraz na kliknięcia i klawisze strzałek, a pasek postępu w odtwarzaczu muzyki można przeciągać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Sodalite se apresentava ao Jellyfin como Apple TV em todos os dispositivos. iPhone, iPad e Mac agora informam o próprio nome, então o painel mostra o dispositivo certo. iPhone Duo aberto ganha a barra de abas do iPad. No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e playlists não começam mais embaixo dela. O Picture in Picture continua com o próximo episódio, e a janela se fecha sozinha após o último."
+            "value" : "O Sodalite se apresentava ao Jellyfin como Apple TV em todos os dispositivos. iPhone, iPad e Mac agora informam o próprio nome, então o painel mostra o dispositivo certo. iPhone Duo aberto ganha a barra de abas do iPad. No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e playlists não começam mais embaixo dela. O Picture in Picture continua com o próximo episódio, e a janela se fecha sozinha após o último. No Mac, as setas nos Ajustes agora respondem a cliques e às teclas de seta, e você pode arrastar a barra de progresso no player de música."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Sodalite apresentava-se ao Jellyfin como Apple TV em todos os dispositivos. iPhone, iPad e Mac indicam agora o próprio nome, por isso o painel mostra o dispositivo certo. O iPhone Duo aberto recebe a barra de separadores do iPad. No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e listas de reprodução já não começam por baixo dela. A imagem na imagem continua com o episódio seguinte e a janela fecha-se sozinha após o último."
+            "value" : "O Sodalite apresentava-se ao Jellyfin como Apple TV em todos os dispositivos. iPhone, iPad e Mac indicam agora o próprio nome, por isso o painel mostra o dispositivo certo. O iPhone Duo aberto recebe a barra de separadores do iPad. No iPad com a barra lateral aberta, as páginas de filmes, séries, coleções e listas de reprodução já não começam por baixo dela. A imagem na imagem continua com o episódio seguinte e a janela fecha-se sozinha após o último. No Mac, as setas nas Definições respondem agora a cliques e às teclas de seta, e pode arrastar a barra de progresso no leitor de música."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se prezenta în Jellyfin ca Apple TV pe orice dispozitiv. iPhone, iPad și Mac își spun acum propriul nume, așa că panoul arată dispozitivul corect. iPhone Duo desfăcut primește bara de file de pe iPad. Pe iPad, cu bara laterală deschisă, paginile de filme, seriale, colecții și playlisturi nu mai încep sub ea. Imagine în imagine continuă cu episodul următor, iar fereastra se închide singură după ultimul."
+            "value" : "Sodalite se prezenta în Jellyfin ca Apple TV pe orice dispozitiv. iPhone, iPad și Mac își spun acum propriul nume, așa că panoul arată dispozitivul corect. iPhone Duo desfăcut primește bara de file de pe iPad. Pe iPad, cu bara laterală deschisă, paginile de filme, seriale, colecții și playlisturi nu mai încep sub ea. Imagine în imagine continuă cu episodul următor, iar fereastra se închide singură după ultimul. Pe Mac, săgețile din setări răspund acum la clicuri și la tastele săgeată, iar bara de progres din playerul de muzică poate fi trasă."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite на любом устройстве представлялся Jellyfin как Apple TV. Теперь iPhone, iPad и Mac называют себя сами, поэтому панель управления показывает нужное устройство. Раскрытый iPhone Duo получает панель вкладок iPad. На iPad с открытой боковой панелью страницы фильмов, сериалов, коллекций и плейлистов больше не начинаются под ней. «Картинка в картинке» продолжается следующей серией, а после последней окно закрывается само."
+            "value" : "Sodalite на любом устройстве представлялся Jellyfin как Apple TV. Теперь iPhone, iPad и Mac называют себя сами, поэтому панель управления показывает нужное устройство. Раскрытый iPhone Duo получает панель вкладок iPad. На iPad с открытой боковой панелью страницы фильмов, сериалов, коллекций и плейлистов больше не начинаются под ней. «Картинка в картинке» продолжается следующей серией, а после последней окно закрывается само. На Mac стрелки в настройках теперь реагируют на щелчки и клавиши со стрелками, а полосу воспроизведения в музыкальном плеере можно перетаскивать."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite sa Jellyfinu na každom zariadení hlásil ako Apple TV. iPhone, iPad a Mac sa teraz hlásia vlastným názvom, takže prehľad ukazuje správne zariadenie. iPhone Duo dostane po rozložení lištu z iPadu. Na iPade s otvoreným bočným panelom sa stránky filmov, seriálov, kolekcií a playlistov už nezačínajú pod ním. Obraz v obraze pokračuje ďalšou epizódou a po poslednej sa okno zavrie samo."
+            "value" : "Sodalite sa Jellyfinu na každom zariadení hlásil ako Apple TV. iPhone, iPad a Mac sa teraz hlásia vlastným názvom, takže prehľad ukazuje správne zariadenie. iPhone Duo dostane po rozložení lištu z iPadu. Na iPade s otvoreným bočným panelom sa stránky filmov, seriálov, kolekcií a playlistov už nezačínajú pod ním. Obraz v obraze pokračuje ďalšou epizódou a po poslednej sa okno zavrie samo. Na Macu teraz šípky v nastaveniach reagujú na kliknutie aj na klávesy so šípkami a ukazovateľ priebehu v hudobnom prehrávači sa dá potiahnuť."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite presenterade sig för Jellyfin som Apple TV på alla enheter. iPhone, iPad och Mac anger nu sitt eget namn, så att instrumentpanelen visar rätt enhet. iPhone Duo får iPads flikfält när den är utvikt. På iPad med sidofältet öppet börjar film-, serie-, samlings- och spellistesidor inte längre under det. Bild i bild fortsätter med nästa avsnitt, och fönstret stängs av sig självt efter det sista."
+            "value" : "Sodalite presenterade sig för Jellyfin som Apple TV på alla enheter. iPhone, iPad och Mac anger nu sitt eget namn, så att instrumentpanelen visar rätt enhet. iPhone Duo får iPads flikfält när den är utvikt. På iPad med sidofältet öppet börjar film-, serie-, samlings- och spellistesidor inte längre under det. Bild i bild fortsätter med nästa avsnitt, och fönstret stängs av sig självt efter det sista. På Mac reagerar pilarna i inställningarna nu på klick och piltangenter, och du kan dra i förloppsindikatorn i musikspelaren."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite her cihazda Jellyfin’e kendini Apple TV olarak tanıtıyordu. iPhone, iPad ve Mac artık kendi adını bildiriyor; böylece pano doğru cihazı gösteriyor. Açılan iPhone Duo, iPad sekme çubuğunu alır. iPad’de kenar çubuğu açıkken film, dizi, koleksiyon ve oynatma listesi sayfaları artık onun altından başlamıyor. Resim içinde resim sonraki bölümle devam ediyor ve pencere son bölümden sonra kendiliğinden kapanıyor."
+            "value" : "Sodalite her cihazda Jellyfin’e kendini Apple TV olarak tanıtıyordu. iPhone, iPad ve Mac artık kendi adını bildiriyor; böylece pano doğru cihazı gösteriyor. Açılan iPhone Duo, iPad sekme çubuğunu alır. iPad’de kenar çubuğu açıkken film, dizi, koleksiyon ve oynatma listesi sayfaları artık onun altından başlamıyor. Resim içinde resim sonraki bölümle devam ediyor ve pencere son bölümden sonra kendiliğinden kapanıyor. Mac’te Ayarlar’daki oklar artık tıklamalara ve ok tuşlarına yanıt veriyor, müzik çalardaki ilerleme çubuğu da sürüklenebiliyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite на кожному пристрої представлявся Jellyfin як Apple TV. Тепер iPhone, iPad і Mac називають себе самі, тож панель керування показує правильний пристрій. Розкладений iPhone Duo отримує панель вкладок iPad. На iPad із відкритою бічною панеллю сторінки фільмів, серіалів, колекцій і плейлистів більше не починаються під нею. «Картинка в картинці» продовжується наступною серією, а після останньої вікно закривається саме."
+            "value" : "Sodalite на кожному пристрої представлявся Jellyfin як Apple TV. Тепер iPhone, iPad і Mac називають себе самі, тож панель керування показує правильний пристрій. Розкладений iPhone Duo отримує панель вкладок iPad. На iPad із відкритою бічною панеллю сторінки фільмів, серіалів, колекцій і плейлистів більше не починаються під нею. «Картинка в картинці» продовжується наступною серією, а після останньої вікно закривається саме. На Mac стрілки в налаштуваннях тепер реагують на клацання та клавіші зі стрілками, а смугу відтворення в музичному плеєрі можна перетягувати."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite 以前在所有设备上都向 Jellyfin 报告自己是 Apple TV。现在 iPhone、iPad 和 Mac 会报告各自的名称，控制台会显示正确的设备。iPhone Duo 展开后使用 iPad 标签栏。在 iPad 上打开边栏时，电影、剧集、合集和播放列表页面不再从边栏下方开始。画中画会接着播放下一集，最后一集结束后窗口会自动关闭。"
+            "value" : "Sodalite 以前在所有设备上都向 Jellyfin 报告自己是 Apple TV。现在 iPhone、iPad 和 Mac 会报告各自的名称，控制台会显示正确的设备。iPhone Duo 展开后使用 iPad 标签栏。在 iPad 上打开边栏时，电影、剧集、合集和播放列表页面不再从边栏下方开始。画中画会接着播放下一集，最后一集结束后窗口会自动关闭。在 Mac 上，设置中的箭头现在可以响应点击和方向键，音乐播放器的进度条也可以拖动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite 以前在所有裝置上都向 Jellyfin 回報自己是 Apple TV。現在 iPhone、iPad 和 Mac 會回報各自的名稱，控制台會顯示正確的裝置。iPhone Duo 展開後使用 iPad 標籤列。在 iPad 上開啟側邊欄時，電影、節目、合集和播放列表頁面不再從側邊欄下方開始。子母畫面會接著播放下一集，最後一集結束後視窗會自動關閉。"
+            "value" : "Sodalite 以前在所有裝置上都向 Jellyfin 回報自己是 Apple TV。現在 iPhone、iPad 和 Mac 會回報各自的名稱，控制台會顯示正確的裝置。iPhone Duo 展開後使用 iPad 標籤列。在 iPad 上開啟側邊欄時，電影、節目、合集和播放列表頁面不再從側邊欄下方開始。子母畫面會接著播放下一集，最後一集結束後視窗會自動關閉。在 Mac 上，設定中的箭頭現在會回應點按和方向鍵，音樂播放器的進度列也可以拖移。"
           }
         }
       }

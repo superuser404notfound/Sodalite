@@ -373,6 +373,8 @@ private struct EditPickerRow<Option: Identifiable & Equatable>: View {
                 default: break
                 }
             }
+            #elseif os(macOS)
+            .stepOnArrowKeys(perform: advance)
             #endif
             .animation(.easeInOut(duration: 0.15), value: focused)
     }
@@ -421,7 +423,7 @@ private struct EditPickerRow<Option: Identifiable & Equatable>: View {
             .font(.caption)
             .foregroundStyle(focused ? Color.white : Color.secondary)
             .opacity(enabled ? 1 : 0.25)
-            #if os(iOS)
+            #if !os(tvOS)
             .padding(8)
             .contentShape(Rectangle())
             .onTapGesture { advance(by: step) }

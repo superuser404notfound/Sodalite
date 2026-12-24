@@ -90,10 +90,13 @@ struct ValuePickerRow<Value: Hashable>: View {
                 list: optionList
             ))
         #else
-        // iOS uses the tappable chevrons, both directions.
+        // iOS and macOS use the clickable chevrons, both directions.
         surface(focused: focused)
             .focusableSurface(true)
             .focused($focused)
+            #if os(macOS)
+            .stepOnArrowKeys(perform: advance)
+            #endif
         #endif
     }
 
@@ -195,7 +198,7 @@ struct ValuePickerRow<Value: Hashable>: View {
                 .font(.body)
                 .foregroundStyle(focused ? .white : Color.secondary)
                 .opacity(canMoveBackward ? 1 : 0.25)
-                #if os(iOS)
+                #if !os(tvOS)
                 .padding(10)
                 .contentShape(Rectangle())
                 .onTapGesture { advance(by: -1) }
@@ -210,7 +213,7 @@ struct ValuePickerRow<Value: Hashable>: View {
                 .font(.body)
                 .foregroundStyle(focused ? .white : Color.secondary)
                 .opacity(canMoveForward ? 1 : 0.25)
-                #if os(iOS)
+                #if !os(tvOS)
                 .padding(10)
                 .contentShape(Rectangle())
                 .onTapGesture { advance(by: 1) }
