@@ -25,7 +25,12 @@ enum PlaybackStreamSelection {
     ///
     /// `preloads` is the server's switch in Settings (Sodalite#277). Off, nothing reads the file
     /// before Play: a server that fetches streams on demand counts every read as a grab.
-    static func warm(_ source: OfferedSource, using service: MediaPlaybackBackend, preloads: Bool) async {
+    ///
+    /// `position` is where the viewer would resume. The engine then also reads a few seconds there: the
+    /// opening bytes alone leave a resumed film to fetch its first picture after Play. `vodSegmentDuration`
+    /// has to be what the load will use: it decides where the first read at that position starts.
+    static func warm(_ source: OfferedSource, using service: MediaPlaybackBackend, preloads: Bool,
+                     resumingAt position: Duration? = nil, vodSegmentDuration: Double?) async {
         guard let route = service.route(for: source), route.isWarmable else { return }
         guard preloads else {
             LogTap.shared.note("[SourcePrewarm] skipped, preloading is off for this server")
@@ -34,6 +39,7 @@ enum PlaybackStreamSelection {
         // Already warm: the engine would fetch the same bytes a second time and throw the first set
         // away, which is the one outcome worse than not warming at all.
         guard !AetherEngine.isPrewarmed(url: route.url) else { return }
-        _ = await AetherEngine.prewarm(url: route.url)
+        _ = await AetherEngine.prewarm(url: route.url, startPosition: position?.inSeconds,
+                                          vodSegmentDuration: vodSegmentDuration)
     }
 }

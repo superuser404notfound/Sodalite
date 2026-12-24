@@ -271,6 +271,12 @@ final class PlaybackPreferences {
             case .unlimited:   return Int.max   // AE#207 whole-source sentinel, engine clamps to 2700
             }
         }
+
+        /// `LoadOptions.vodSegmentDuration`: a start or a seek waits for a whole segment, so a 1 s cut
+        /// has the first one ready sooner than the engine's 4 s. Only at `.system`, where the engine
+        /// widens its window to keep the same seconds. The other stages count segments, and at 1 s
+        /// their 60 s would shrink to 15.
+        var vodSegmentDuration: Double? { self == .system ? 1 : nil }
     }
 
     /// Sodalite#104: how much of a live channel the session records behind the live edge, which is
@@ -619,20 +625,14 @@ final class PlaybackPreferences {
         set { device.preferLosslessAudioBridge = newValue }
     }
 
-    /// Picking custom for the first time starts it from the preset it replaces.
-    var bitstreamPassthrough: BitstreamPassthroughMode {
+    var bitstreamPassthrough: Bool {
         get { device.bitstreamPassthrough }
-        set {
-            if newValue == .custom, device.bitstreamCustom == nil {
-                device.bitstreamCustom = device.bitstreamPassthrough.seed
-            }
-            device.bitstreamPassthrough = newValue
-        }
+        set { device.bitstreamPassthrough = newValue }
     }
 
-    var bitstreamCustom: BitstreamCustomSelection {
-        get { device.bitstreamCustom ?? device.bitstreamPassthrough.seed }
-        set { device.bitstreamCustom = newValue }
+    var bitstreamFormats: BitstreamFormats {
+        get { device.bitstreamFormats }
+        set { device.bitstreamFormats = newValue }
     }
 
     var trueHDAtmosHeights: Bool {
@@ -732,11 +732,6 @@ final class PlaybackPreferences {
     var animationStyle: AnimationUpscalingStyle {
         get { device.animationStyle }
         set { device.animationStyle = newValue }
-    }
-
-    var fullHDUpscaling: Bool {
-        get { device.fullHDUpscaling }
-        set { device.fullHDUpscaling = newValue }
     }
 
     var deinterlaceDecomb: Bool {

@@ -132,7 +132,6 @@ struct DevicePreferencesSplitTests {
         device.enhancedUpscaling.toggle()
         device.lineArtUpscaling.toggle()
         device.animationStyle = other(device.animationStyle)
-        device.fullHDUpscaling.toggle()
         device.deinterlaceDecomb.toggle()
         device.showTopShelfRow.toggle()
         device.topShelfImage = other(device.topShelfImage)
@@ -143,12 +142,12 @@ struct DevicePreferencesSplitTests {
         device.nightModeEndHour = 11
         device.lfeInStereoDownmix.toggle()
         device.audioDelayMilliseconds = 120
-        device.bitstreamPassthrough = other(device.bitstreamPassthrough)
-        device.bitstreamCustom = BitstreamCustomSelection(dolby: true, trueHD: true, dts: false, dtsHD: false)
+        device.bitstreamPassthrough.toggle()
+        device.bitstreamFormats = BitstreamFormats(dts: false)
 
         let names = Set(Mirror(reflecting: device).children.compactMap(\.label)
             .filter { $0.hasPrefix("_") && $0 != "_$observationRegistrar" }.map { String($0.dropFirst()) })
-        #expect(names.count == 30)
+        #expect(names.count == 29)
 
         defaults.removePersistentDomain(forName: suite)
         device.reloadFromStore()

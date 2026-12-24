@@ -1,7 +1,6 @@
-#if os(tvOS) || os(iOS)
+#if os(tvOS)
 import AVKit
 import UIKit
-import CoreMedia
 import AetherEngine
 
 /// View whose backing layer IS an AVPlayerLayer, so bounds changes track autoresizing without manual layout.
@@ -19,8 +18,6 @@ final class PlayerPiPController: NSObject {
 
     private var controller: AVPictureInPictureController?
     private var possibleObservation: NSKeyValueObservation?
-    /// Bound SW-path bridge (sample-buffer mode); nil while in playerLayer mode.
-    private var boundSoftwareSource: SoftwarePiPSource?
 
     var onPossibleChanged: ((Bool) -> Void)?
     var onWillStart: (() -> Void)?
@@ -42,8 +39,6 @@ final class PlayerPiPController: NSObject {
     /// next episode); whether the window survives the player swap is a device-verify item.
     func bind(player: AVPlayer?) {
         guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
-        // A bound SW source owns the controller; the native sink's nil events must not clobber it.
-        if boundSoftwareSource != nil, player == nil { return }
         guard let player else {
             // An engine reload publishes a nil gap (stopInternal) before the fresh player arrives; tearing
             // anything down here would close an open PiP window mid next-episode/audio-switch. While the
@@ -73,95 +68,8 @@ final class PlayerPiPController: NSObject {
         }
     }
 
-    /// (Re)binds the sample-buffer ContentSource for the software path; nil unbinds. Mirrors
-    /// bind(player:): the controller survives only while its window is open, and a fresh source
-    /// rebuilds it. On iOS the controller also arms auto-PiP on swipe-home (AVKit parity).
-    func bind(softwareSource: SoftwarePiPSource?) {
-        guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
-        guard let source = softwareSource else {
-            // Only tear down a SOFTWARE binding: every stopInternal publishes softwarePiPSource = nil
-            // (native sessions included), and that event must not clobber a fresh playerLayer controller.
-            guard boundSoftwareSource != nil else { return }
-            boundSoftwareSource = nil
-            if !isActive {
-                possibleObservation?.invalidate()
-                possibleObservation = nil
-                controller = nil
-                onPossibleChanged?(false)
-            }
-            return
-        }
-        boundSoftwareSource = source
-        // Phase B: an active window survives a next-episode reload by swapping the ContentSource to
-        // the fresh layer on the SAME controller (the SW reload rebuilds renderer+layer, so the bound
-        // layer identity changes mid-window). Inactive controllers keep today's rebuild-on-nil flow.
-        if let existing = controller {
-            if existing.isPictureInPictureActive,
-               existing.contentSource?.sampleBufferDisplayLayer !== source.layer {
-                LogTap.shared.note("[PiP] sw contentSource swap (advance)")
-                existing.contentSource = AVPictureInPictureController.ContentSource(
-                    sampleBufferDisplayLayer: source.layer,
-                    playbackDelegate: self
-                )
-                // After the swap: a window whose own layer loses its player may close.
-                sourceView.playerLayer.player = nil
-            }
-            return
-        }
-        let contentSource = AVPictureInPictureController.ContentSource(
-            sampleBufferDisplayLayer: source.layer,
-            playbackDelegate: self
-        )
-        let pip = AVPictureInPictureController(contentSource: contentSource)
-        pip.delegate = self
-        #if os(iOS)
-        pip.canStartPictureInPictureAutomaticallyFromInline = true
-        #endif
-        controller = pip
-        possibleObservation = pip.observe(\.isPictureInPicturePossible, options: [.new, .initial]) { [weak self] pip, _ in
-            let possible = pip.isPictureInPicturePossible
-            LogTap.shared.note("[PiP] sw possible=\(possible)")
-            Task { @MainActor [weak self] in self?.onPossibleChanged?(possible) }
-        }
-    }
-
-    #if os(iOS)
-    /// A software session's window stays open when the next item takes the native path: hand it a layer
-    /// with the new player. Left on the old sample-buffer layer it showed nothing while the sound ran.
-    /// False when no window of ours is open, and AVKit's own player shows the item as usual.
-    func showInOpenWindow(_ player: AVPlayer) -> Bool {
-        guard let controller, controller.isPictureInPictureActive else { return false }
-        let layer = sourceView.playerLayer
-        layer.player = player
-        boundSoftwareSource = nil
-        if controller.contentSource?.playerLayer !== layer {
-            LogTap.shared.note("[PiP] contentSource swap to the native player")
-            controller.contentSource = AVPictureInPictureController.ContentSource(playerLayer: layer)
-        }
-        return true
-    }
-
-    /// The window is gone and AVKit's player takes a native item back, with its own PiP. A software
-    /// session keeps the controller, it arms the next swipe home.
-    func releaseNativeWindow() {
-        sourceView.playerLayer.player = nil
-        guard boundSoftwareSource == nil else { return }
-        possibleObservation?.invalidate()
-        possibleObservation = nil
-        controller = nil
-        onPossibleChanged?(false)
-    }
-    #endif
-
     func start() { controller?.startPictureInPicture() }
-    func stop() {
-        controller?.stopPictureInPicture()
-        #if os(iOS)
-        // Ignored while the app is in the background, the window stays up black. It closes once it has
-        // no content (iPhone, iOS 27, AE#1334).
-        if isActive, UIApplication.shared.applicationState == .background { controller?.contentSource = nil }
-        #endif
-    }
+    func stop() { controller?.stopPictureInPicture() }
 
     func setVideoGravity(_ gravity: AVLayerVideoGravity) {
         guard sourceView.playerLayer.videoGravity != gravity else { return }
@@ -176,8 +84,7 @@ final class PlayerPiPController: NSObject {
 }
 
 // @preconcurrency: AVKit delivers these on the main thread; the MainActor-isolated methods keep willStart
-// synchronous so pipActive is set BEFORE the handoff dismiss runs (same ordering contract as the iOS
-// AVKit delegate), and the restore completion crosses without a Sendable fight.
+// synchronous so pipActive is set BEFORE the handoff dismiss runs and the restore completion crosses without a Sendable fight.
 extension PlayerPiPController: @preconcurrency AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) {
         LogTap.shared.note("[PiP] willStart")
@@ -208,36 +115,6 @@ extension PlayerPiPController: @preconcurrency AVPictureInPictureControllerDeleg
     func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
         LogTap.shared.note("[PiP] didStop")
         onDidStop?()
-    }
-}
-
-// Thin proxy onto the engine's SoftwarePiPSource; @preconcurrency for the same main-thread
-// delivery contract as the window delegate above.
-extension PlayerPiPController: @preconcurrency AVPictureInPictureSampleBufferPlaybackDelegate {
-    func pictureInPictureController(_ c: AVPictureInPictureController, setPlaying playing: Bool) {
-        boundSoftwareSource?.setPlaying(playing)
-    }
-
-    func pictureInPictureControllerTimeRangeForPlayback(_ c: AVPictureInPictureController) -> CMTimeRange {
-        boundSoftwareSource?.timeRange() ?? CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
-    }
-
-    func pictureInPictureControllerIsPlaybackPaused(_ c: AVPictureInPictureController) -> Bool {
-        boundSoftwareSource?.isPaused ?? true
-    }
-
-    func pictureInPictureController(
-        _ c: AVPictureInPictureController,
-        didTransitionToRenderSize newRenderSize: CMVideoDimensions
-    ) {}
-
-    func pictureInPictureController(
-        _ c: AVPictureInPictureController,
-        skipByInterval skipInterval: CMTime,
-        completion completionHandler: @escaping () -> Void
-    ) {
-        boundSoftwareSource?.skip(by: skipInterval.seconds)
-        completionHandler()
     }
 }
 #endif

@@ -18,7 +18,7 @@ final class DevicePreferences {
         static let trueHDAtmosHeights = "playback.trueHDAtmosHeights"
         static let objectAudioLayout = "playback.objectAudioLayout"
         static let bitstreamPassthrough = "playback.bitstreamPassthrough"
-        static let bitstreamCustom = "playback.bitstreamCustom"
+        static let bitstreamFormats = "playback.bitstreamCustom"
         static let playerRotationLocked = "playback.playerRotationLocked"
         static let networkBufferDepth = "playback.networkBufferDepth"
         static let liveBufferDepth = "playback.liveBufferDepth"
@@ -31,7 +31,8 @@ final class DevicePreferences {
         static let enhancedUpscaling = "playback.enhancedUpscaling"
         static let lineArtUpscaling = "playback.lineArtUpscaling"
         static let animationStyle = "playback.animationStyle"
-        static let fullHDUpscaling = "playback.fullHDUpscaling"
+        /// The separate 1080p switch 1.1.1 had, read once by `foldFullHDUpscaling`.
+        static let retiredFullHDUpscaling = "playback.fullHDUpscaling"
         static let deinterlaceDecomb = "playback.deinterlaceDecomb"
         static let showTopShelfRow = "appearance.showTopShelfRow"
         static let topShelfImage = "appearance.topShelfImage"
@@ -81,14 +82,20 @@ final class DevicePreferences {
 
     /// tvOS, experimental: tracks sent to the receiver undecoded. Off by default: it needs Continuous Audio
     /// Connection off, and with it on, the night mode, dialogue boost and speaker downmix give way.
-    var bitstreamPassthrough: BitstreamPassthroughMode {
-        didSet { store.set(bitstreamPassthrough.rawValue, forKey: Keys.bitstreamPassthrough) }
+    var bitstreamPassthrough: Bool {
+        didSet { storeBitstream() }
     }
 
-    /// The formats `bitstreamPassthrough` `.custom` sends. Nil until custom is first picked, when it starts
-    /// from the preset it replaces.
-    var bitstreamCustom: BitstreamCustomSelection? {
-        didSet { store.set(bitstreamCustom?.stored, forKey: Keys.bitstreamCustom) }
+    /// The formats `bitstreamPassthrough` sends.
+    var bitstreamFormats: BitstreamFormats {
+        didSet { storeBitstream() }
+    }
+
+    /// Always both keys: a preset stored by a 1.2 beta would otherwise win over a changed format.
+    private func storeBitstream() {
+        store.set(bitstreamPassthrough ? BitstreamFormats.storedOn : BitstreamFormats.storedOff,
+                  forKey: Keys.bitstreamPassthrough)
+        store.set(bitstreamFormats.stored, forKey: Keys.bitstreamFormats)
     }
 
     /// iPhone player orientation (the in-player lock icon's remembered state): true pins the session
@@ -168,7 +175,9 @@ final class DevicePreferences {
     }
 
     /// AetherEngine#846, default ON since 1.2 (AE#1229 made 720p cheap: 2.6 ms a frame to 4K on an A15
-    /// instead of 34). Upscales SDR below 1080p on this device's GPU before it reaches the screen, and the
+    /// instead of 34). Upscales SDR up to 1080p (Sodalite#286) on this device's GPU before it reaches the
+    /// screen. With height channels off, a title that starts on DD+ Atmos stays native on Apple TV
+    /// (`upscaleYieldsToAtmos`). The
     /// engine steps down or switches off where a device cannot keep up. A device value: what the hardware
     /// can afford is not the profile's business. A stored false (switched off by hand) stays off.
     var enhancedUpscaling: Bool {
@@ -186,13 +195,6 @@ final class DevicePreferences {
     /// applies. Default Sharp, the Anime4K mode the scaler ran before there was a choice.
     var animationStyle: AnimationUpscalingStyle {
         didSet { store.set(animationStyle.rawValue, forKey: Keys.animationStyle) }
-    }
-
-    /// Default OFF. 1080p SDR goes to the display through the engine's Lanczos scaler instead of the Apple
-    /// TV's own bilinear one (`LoadOptions.upscalesFullHDVideo`). Its own switch, apart from
-    /// `enhancedUpscaling`, because it puts most of a library on the software player.
-    var fullHDUpscaling: Bool {
-        didSet { store.set(fullHDUpscaling, forKey: Keys.fullHDUpscaling) }
     }
 
     /// AetherEngine#1230, default ON since 1.2. Interlaced video runs through bwdecomb instead of bwdif, which
@@ -267,9 +269,10 @@ final class DevicePreferences {
         self.trueHDAtmosHeights = store.object(forKey: Keys.trueHDAtmosHeights) as? Bool ?? true
         self.objectAudioLayout = store.string(forKey: Keys.objectAudioLayout)
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916
-        self.bitstreamPassthrough = store.string(forKey: Keys.bitstreamPassthrough)
-            .flatMap(BitstreamPassthroughMode.init(rawValue:)) ?? .off
-        self.bitstreamCustom = store.string(forKey: Keys.bitstreamCustom).map(BitstreamCustomSelection.init(stored:))
+        let bitstream = BitstreamFormats.restore(mode: store.string(forKey: Keys.bitstreamPassthrough),
+                                                 formats: store.string(forKey: Keys.bitstreamFormats))
+        self.bitstreamPassthrough = bitstream.isOn
+        self.bitstreamFormats = bitstream.formats
         self.playerRotationLocked = store.object(forKey: Keys.playerRotationLocked) as? Bool ?? true
         self.networkBufferDepth = store.string(forKey: Keys.networkBufferDepth)
             .flatMap(PlaybackPreferences.NetworkBufferDepth.init(rawValue:)) ?? .system
@@ -288,11 +291,11 @@ final class DevicePreferences {
         self.preferHDR10PlusOverForcedDolbyVision =
             store.object(forKey: Keys.preferHDR10PlusOverForcedDolbyVision) as? Bool
             ?? Self.preferHDR10PlusOverForcedDolbyVisionDefault
+        Self.foldFullHDUpscaling(in: store)
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? true
         self.animationStyle = store.string(forKey: Keys.animationStyle)
             .flatMap(AnimationUpscalingStyle.init(rawValue:)) ?? .sharp
-        self.fullHDUpscaling = store.object(forKey: Keys.fullHDUpscaling) as? Bool ?? false
         self.deinterlaceDecomb = store.object(forKey: Keys.deinterlaceDecomb) as? Bool ?? true
         self.showTopShelfRow = store.object(forKey: Keys.showTopShelfRow) as? Bool ?? true
         self.topShelfImage = store.string(forKey: Keys.topShelfImage)
@@ -305,6 +308,18 @@ final class DevicePreferences {
         self.lfeInStereoDownmix = store.object(forKey: Keys.lfeInStereoDownmix) as? Bool ?? false
         self.audioDelayMilliseconds = (store.object(forKey: Keys.audioDelayMilliseconds) as? Int)
             .map(AudioDelay.clamped) ?? 0
+    }
+
+    /// Sodalite#286: 1080p is part of Enhanced Upscaling now. Someone who had that off and the 1080p switch
+    /// on asked for upscaling, so they land on On, without the animation scaler. Everyone else keeps their
+    /// value. Written past `onWrite`, since nobody edited a setting.
+    private static func foldFullHDUpscaling(in store: PreferenceKeyspace) {
+        guard let fullHD = store.object(forKey: Keys.retiredFullHDUpscaling) as? Bool else { return }
+        if fullHD, store.object(forKey: Keys.enhancedUpscaling) as? Bool == false {
+            store.defaults.set(true, forKey: store.fullKey(Keys.enhancedUpscaling))
+            store.defaults.set(false, forKey: store.fullKey(Keys.lineArtUpscaling))
+        }
+        store.defaults.removeObject(forKey: store.fullKey(Keys.retiredFullHDUpscaling))
     }
 
     /// Reads every value again, for a factory reset that wiped the store underneath this object:
@@ -321,7 +336,7 @@ final class DevicePreferences {
         update(\.trueHDAtmosHeights)
         update(\.objectAudioLayout)
         update(\.bitstreamPassthrough)
-        update(\.bitstreamCustom)
+        update(\.bitstreamFormats)
         update(\.playerRotationLocked)
         update(\.networkBufferDepth)
         update(\.liveBufferDepth)
@@ -334,7 +349,6 @@ final class DevicePreferences {
         update(\.enhancedUpscaling)
         update(\.lineArtUpscaling)
         update(\.animationStyle)
-        update(\.fullHDUpscaling)
         update(\.deinterlaceDecomb)
         update(\.showTopShelfRow)
         update(\.topShelfImage)

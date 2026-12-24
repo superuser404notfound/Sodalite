@@ -34,7 +34,7 @@ struct StreamPreloadTests {
         let route = try #require(service.route(for: source))
         #expect(route.isWarmable, "the guard under test, not the transcode rule, has to be what stops it")
 
-        await PlaybackStreamSelection.warm(source, using: service, preloads: false)
+        await PlaybackStreamSelection.warm(source, using: service, preloads: false, vodSegmentDuration: nil)
 
         #expect(!AetherEngine.isPrewarmed(url: route.url))
     }

@@ -47,7 +47,11 @@ final class PlayerViewModel {
     /// Which error-screen button is highlighted. The overlay is display-only inside the player on tvOS, so
     /// the cursor lives here and `PlayerHostController`'s press handlers move it.
     var errorFocus: PlayerErrorFocus = .back
-    var errorMessage: String?
+    var errorMessage: String? {
+        didSet { if errorMessage != nil { onErrorShown?() } }
+    }
+    /// The view model gave up on this playback: no recovery is running or possible any more.
+    @ObservationIgnored var onErrorShown: (() -> Void)?
     /// SF Symbol for the active error, set with `errorMessage` via `setError(from:)`.
     var errorIcon: String?
     /// Localised error headline above `errorMessage` in the overlay.
@@ -592,7 +596,8 @@ final class PlayerViewModel {
 
     // MARK: - Picture in Picture (tvOS)
 
-    /// Native backend bound and PiP supported on this device; host writes it from the player bind.
+    /// PiP supported on this device, and the title plays natively or would without the upscaler; the host
+    /// writes it from the player bind.
     var isPiPAvailable = false
     /// Sodalite#175: the live bar shows the Multiview chip; the host writes it, iOS never does.
     var offersMultiview = false
@@ -608,19 +613,29 @@ final class PlayerViewModel {
     var onPiPContentEnded: (() -> Void)?
 
     /// PiP advance capability by backend: native everywhere (5.12.0 in-place item handover); software
-    /// only on iOS (Phase B contentSource swap; tvOS has no SW-PiP window, FB9751461).
+    /// on iOS and the Mac (the window takes the new layer; tvOS has no SW-PiP window, FB9751461).
     var pipCanAdvanceCurrentBackend: Bool {
         if player.playbackBackend == .native { return true }
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         return player.playbackBackend == .software
         #else
         return false
         #endif
     }
 
+    /// tvOS: Picture in Picture was asked for on an upscaled title, and the reload onto the native path is
+    /// still under way. The host starts the window once AVKit says it can.
+    @ObservationIgnored var pipStartPending = false
+
     func requestPictureInPicture() {
-        guard isPiPAvailable, isPiPPossible else { return }
+        guard isPiPAvailable, isPiPPossible, !pipStartPending else { return }
         hideControls()
+        #if os(tvOS)
+        if player.currentAVPlayer == nil {
+            leaveUpscalingForPictureInPicture()
+            return
+        }
+        #endif
         onPiPStartRequested?()
     }
 
@@ -1739,8 +1754,9 @@ final class PlayerViewModel {
                     preferHDR10PlusOverForcedDolbyVision: preferences.preferHDR10PlusOverForcedDolbyVision,
                     upscalesLowResolutionVideo: effectiveEnhancedUpscaling,
                     upscaleScaler: upscaleScaler,
-                    upscalesFullHDVideo: effectiveFullHDUpscaling,
+                    upscalesFullHDVideo: effectiveEnhancedUpscaling,
                     ewaLanczos: Self.ewaLanczos,
+                    upscaleYieldsToAtmos: true,
                     lineArt: lineArtSettings,
                     matchContentEnabled: Self.matchContentEnabled,
                     panelIsInHDRMode: Self.panelIsInHDRMode,
@@ -1769,6 +1785,8 @@ final class PlayerViewModel {
                     preferredAudioLanguages: preferredAudio.map { [$0] } ?? [],
                     externalSubtitles: externalSubs.descriptors,
                     forwardBufferSegments: preferences.networkBufferDepth.forwardBufferSegments,
+                    vodSegmentDuration: preferences.networkBufferDepth.vodSegmentDuration,
+                    vodStartsPromptly: true,
                     // AE#1095: closing the player keeps what this session fetched, so leaving to the
                     // detail page and pressing Resume plays it from disk. The engine ignores it on a
                     // transcode (nativeRemoteHLS) and drops it on any other load.
@@ -1776,8 +1794,7 @@ final class PlayerViewModel {
                     audioDelaySeconds: preferences.audioDelaySeconds,
                     audioShaping: effectiveAudioShaping(),
                     deinterlaceDecomb: preferences.deinterlaceDecomb
-                ).withBitstreamPassthrough(preferences.bitstreamPassthrough,
-                                           custom: preferences.bitstreamCustom),
+                ).withBitstreamPassthrough(preferences.bitstreamPassthrough ? preferences.bitstreamFormats : nil),
                 audioSourceStreamIndex: rememberedAudioIndex.map { Int32($0) }
             )
 
@@ -2131,6 +2148,9 @@ final class PlayerViewModel {
         // cancel throws CancellationError out of player.load()) so a back-press-during-load can't resume
         // into player.load() after the player.stop() below.
         isTearingDown = true
+        #if os(tvOS)
+        cancelPendingPictureInPicture()
+        #endif
         loadTask?.cancel()
         loadTask = nil
         finishPrerollWait(.tornDown)

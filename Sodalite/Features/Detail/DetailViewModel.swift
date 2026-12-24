@@ -155,6 +155,7 @@ final class DetailViewModel {
     /// The server's "Preload Video" switch (Sodalite#277), read per warm so a change in Settings
     /// counts from the next page on.
     private let preloadsStreams: @MainActor () -> Bool
+    private let vodSegmentDuration: @MainActor () -> Double?
     private let imageService: ArtworkService
     /// nil when Seerr is not connected, or when the caller does not want a catalog row (collections, playlists).
     private let seerrMediaService: SeerrMediaServiceProtocol?
@@ -195,10 +196,12 @@ final class DetailViewModel {
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,
         streamingQuality: @escaping @MainActor () -> StreamingQuality = { .original },
-        preloadsStreams: @escaping @MainActor () -> Bool = { true }
+        preloadsStreams: @escaping @MainActor () -> Bool = { true },
+        vodSegmentDuration: @escaping @MainActor () -> Double? = { nil }
     ) {
         self.streamingQuality = streamingQuality
         self.preloadsStreams = preloadsStreams
+        self.vodSegmentDuration = vodSegmentDuration
         self.item = item
         self.isFavorite = item.userState?.favorite ?? false
         self.isPlayed = item.userState?.played ?? false
@@ -306,7 +309,7 @@ final class DetailViewModel {
         hasFullDetail = true
 
         if itemType != .series && itemType != .boxSet && itemType != .playlist {
-            prefetchPlaybackInfo(for: itemID)
+            prefetchPlaybackInfo(for: itemID, resumingAt: item.userState?.position)
         }
 
         // Wait on the parallel chains so isLoading flips false once every section has data (no-op if the deadline above already flipped it).
@@ -499,7 +502,8 @@ final class DetailViewModel {
             selectedSeasonID = seasonID
             await loadEpisodes(seasonID: seasonID)
             currentEpisodeID = initialEpisode.id
-            prefetchPlaybackInfo(for: initialEpisode.id)
+            let landed = episodes.first { $0.id == initialEpisode.id } ?? initialEpisode
+            prefetchPlaybackInfo(for: landed.id, resumingAt: landed.userState?.position)
             if let seasonsResponse = await seasonsTask.value {
                 seasons = seasonsResponse.items
             }
@@ -540,7 +544,7 @@ final class DetailViewModel {
                 }
                 if landingSeasonID != nil {
                     self.currentEpisodeID = nextEp.id
-                    self.prefetchPlaybackInfo(for: nextEp.id)
+                    self.prefetchPlaybackInfo(for: nextEp.id, resumingAt: nextEp.userState?.position)
                 }
             }
         }
@@ -559,8 +563,8 @@ final class DetailViewModel {
            let firstSeasonID = seasons.first?.id {
             selectedSeasonID = firstSeasonID
             await loadEpisodes(seasonID: firstSeasonID)
-            if let firstEp = episodes.first?.id {
-                prefetchPlaybackInfo(for: firstEp)
+            if let firstEp = episodes.first {
+                prefetchPlaybackInfo(for: firstEp.id, resumingAt: firstEp.userState?.position)
             }
         }
 
@@ -1167,7 +1171,8 @@ final class DetailViewModel {
 
     // MARK: - Playback Info Pre-fetch
 
-    func prefetchPlaybackInfo(for itemID: String) {
+    /// `position` is where the play button would resume, so the warm covers that place too.
+    func prefetchPlaybackInfo(for itemID: String, resumingAt position: Duration? = nil) {
         guard let playbackService else { return }
         // Cancel any older prefetch, only the latest item matters.
         playbackInfoPrefetchTask?.cancel()
@@ -1191,7 +1196,8 @@ final class DetailViewModel {
             // the page whose play button opens exactly this.
             guard let offer, let playbackService = self.playbackService,
                   let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
-            await PlaybackStreamSelection.warm(source, using: playbackService, preloads: self.preloadsStreams())
+            await PlaybackStreamSelection.warm(source, using: playbackService, preloads: self.preloadsStreams(),
+                                               resumingAt: position, vodSegmentDuration: self.vodSegmentDuration())
         }
     }
 
