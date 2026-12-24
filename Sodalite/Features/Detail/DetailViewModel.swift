@@ -155,6 +155,7 @@ final class DetailViewModel {
     /// The server's "Preload Video" switch (Sodalite#277), read per warm so a change in Settings
     /// counts from the next page on.
     private let preloadsStreams: @MainActor () -> Bool
+    private let vodSegmentDuration: @MainActor () -> Double?
     private let imageService: ArtworkService
     /// nil when Seerr is not connected, or when the caller does not want a catalog row (collections, playlists).
     private let seerrMediaService: SeerrMediaServiceProtocol?
@@ -195,10 +196,12 @@ final class DetailViewModel {
         ratingsService: SeerrMediaServiceProtocol? = nil,
         initialEpisode: MediaItem? = nil,
         streamingQuality: @escaping @MainActor () -> StreamingQuality = { .original },
-        preloadsStreams: @escaping @MainActor () -> Bool = { true }
+        preloadsStreams: @escaping @MainActor () -> Bool = { true },
+        vodSegmentDuration: @escaping @MainActor () -> Double? = { nil }
     ) {
         self.streamingQuality = streamingQuality
         self.preloadsStreams = preloadsStreams
+        self.vodSegmentDuration = vodSegmentDuration
         self.item = item
         self.isFavorite = item.userState?.favorite ?? false
         self.isPlayed = item.userState?.played ?? false
@@ -1194,7 +1197,7 @@ final class DetailViewModel {
             guard let offer, let playbackService = self.playbackService,
                   let source = PlaybackStreamSelection.defaultSource(in: offer) else { return }
             await PlaybackStreamSelection.warm(source, using: playbackService, preloads: self.preloadsStreams(),
-                                               resumingAt: position)
+                                               resumingAt: position, vodSegmentDuration: self.vodSegmentDuration())
         }
     }
 

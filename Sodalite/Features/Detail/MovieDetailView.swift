@@ -336,6 +336,9 @@ struct MovieDetailView: View {
                     streamingQuality: { [dependencies] in dependencies.playbackPreferences.defaultStreamingQuality() },
                     preloadsStreams: { [dependencies, serverID = session.server?.id] in
                         dependencies.streamPreload.preloads(serverID: serverID)
+                    },
+                    vodSegmentDuration: { [dependencies] in
+                        dependencies.playbackPreferences.networkBufferDepth.vodSegmentDuration
                     }
                 )
                 viewModel?.trakt = dependencies.trakt

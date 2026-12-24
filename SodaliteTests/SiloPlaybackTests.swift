@@ -136,7 +136,7 @@ struct SiloPlaybackTests {
         #expect(source.version.container == "mkv")
         #expect(source.version.bitrate == 1_188_000)
         #expect(playback.route(for: source) == nil)
-        await PlaybackStreamSelection.warm(source, using: playback, preloads: true)
+        await PlaybackStreamSelection.warm(source, using: playback, preloads: true, vodSegmentDuration: nil)
         #expect(wire.sent.count == 2)
         #expect(wire.sent("POST", "/api/v2/playback/start").isEmpty)
     }
