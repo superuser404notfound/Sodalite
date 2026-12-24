@@ -47,7 +47,11 @@ final class PlayerViewModel {
     /// Which error-screen button is highlighted. The overlay is display-only inside the player on tvOS, so
     /// the cursor lives here and `PlayerHostController`'s press handlers move it.
     var errorFocus: PlayerErrorFocus = .back
-    var errorMessage: String?
+    var errorMessage: String? {
+        didSet { if errorMessage != nil { onErrorShown?() } }
+    }
+    /// The view model gave up on this playback: no recovery is running or possible any more.
+    @ObservationIgnored var onErrorShown: (() -> Void)?
     /// SF Symbol for the active error, set with `errorMessage` via `setError(from:)`.
     var errorIcon: String?
     /// Localised error headline above `errorMessage` in the overlay.
@@ -608,10 +612,10 @@ final class PlayerViewModel {
     var onPiPContentEnded: (() -> Void)?
 
     /// PiP advance capability by backend: native everywhere (5.12.0 in-place item handover); software
-    /// only on iOS (Phase B contentSource swap; tvOS has no SW-PiP window, FB9751461).
+    /// on iOS and the Mac (the window takes the new layer; tvOS has no SW-PiP window, FB9751461).
     var pipCanAdvanceCurrentBackend: Bool {
         if player.playbackBackend == .native { return true }
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         return player.playbackBackend == .software
         #else
         return false

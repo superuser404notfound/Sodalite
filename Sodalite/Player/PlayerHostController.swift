@@ -81,7 +81,7 @@ final class PlayerHostController: AVPlayerViewController {
     /// The engine's one window across items and playback paths (AE#1334). AVKit's own is off: it closes
     /// when the next item takes the software path.
     private var pipSession: PictureInPictureSession?
-    private var pipEvents: AnyCancellable?
+    private var pipEvents = Set<AnyCancellable>()
     /// The engine's native layer over AVKit's picture, both of the same AVPlayer. The window opens from it.
     private let pipPicture = PiPPictureView()
     #endif
@@ -236,7 +236,8 @@ final class PlayerHostController: AVPlayerViewController {
         appliesPreferredDisplayCriteriaAutomatically = false
         contextualActions = []
         #endif
-        // Every window is ours: `pipSession` on iOS, `pipController` on tvOS.
+        // Every window is ours: `pipSession` on iOS, `pipController` on tvOS. With AVKit's own allowed as
+        // well, neither opened when the app left (iPhone, iOS 27).
         allowsPictureInPicturePlayback = false
         #if os(iOS)
         // Sodalite#189: unlike the per-player observers below, the software path binds no AVPlayer.
@@ -308,11 +309,6 @@ final class PlayerHostController: AVPlayerViewController {
                     #endif
                     #if os(iOS)
                     if self.pipSession != nil { self.pipPicture.show(self.viewModel.player.nativePlayerLayer) }
-                    // AVKit stays unbound while a window is open, like on tvOS. The window's end binds it.
-                    if self.pipActive {
-                        self.syncNativeSubtitleRendering()
-                        return
-                    }
                     #endif
                     self.bindToAVKit(avPlayer)
                 } else {
@@ -546,7 +542,7 @@ final class PlayerHostController: AVPlayerViewController {
         )
     }
 
-    /// Hands the engine's player to AVKit, on every new player and after a PiP window of ours showed it.
+    /// Hands the engine's player to AVKit, on every new player.
     private func bindToAVKit(_ avPlayer: AVPlayer) {
         self.player = avPlayer
         // Each `self.player` assignment resets videoGravity and AVKit may build a new render
@@ -835,7 +831,8 @@ final class PlayerHostController: AVPlayerViewController {
         guard mode.offersPictureInPicture, PictureInPictureSession.isSupported else { return }
         let session = PictureInPictureSession(engine: viewModel.player)
         session.canStartAutomaticallyFromInline = true
-        pipEvents = session.events.sink { [weak self] in self?.handlePictureInPicture($0) }
+        session.events.sink { [weak self] in self?.handlePictureInPicture($0) }.store(in: &pipEvents)
+        session.closesWindowWhenGivingUp(viewModel).store(in: &pipEvents)
         pipSession = session
     }
 
@@ -844,8 +841,6 @@ final class PlayerHostController: AVPlayerViewController {
         switch event {
         case .willStart:
             pipActive = true
-            // AVKit pauses a bound player when the app leaves, unless the window is its own.
-            player = nil
         case .didStart:
             syncNativeSubtitleRendering()
         case .replaced:
@@ -854,9 +849,6 @@ final class PlayerHostController: AVPlayerViewController {
         case .failedToStart, .didStop:
             pipActive = false
             pipPicture.show(viewModel.player.nativePlayerLayer)
-            if !detached, let avPlayer = viewModel.player.currentAVPlayer, player !== avPlayer {
-                bindToAVKit(avPlayer)
-            }
             syncNativeSubtitleRendering()
         case .willStop, .replacementStarted, .replacementFailed:
             break
@@ -1289,7 +1281,8 @@ final class PlayerHostController: AVPlayerViewController {
         #if os(iOS)
         // Playback ends here, so the window goes with it. Its did-stop would arrive when the engine may
         // already play the next title, so it is not listened to and the flag comes down now.
-        pipEvents = nil
+        pipEvents.removeAll()
+        viewModel.onErrorShown = nil
         if pipActive {
             pipSession?.stop()
             pipActive = false

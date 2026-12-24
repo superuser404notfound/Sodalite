@@ -28,6 +28,7 @@ final class MacPictureInPicture {
         // The last episode or a film ran out in the window; the player window comes back with the end of it.
         viewModel.onPiPContentEnded = { [weak session] in session?.stop() }
         session.events.sink { [weak self] in self?.handle($0) }.store(in: &subscriptions)
+        session.closesWindowWhenGivingUp(viewModel).store(in: &subscriptions)
         session.$isPossible
             .sink { [weak viewModel] in viewModel?.isPiPPossible = $0 }
             .store(in: &subscriptions)
@@ -49,6 +50,7 @@ final class MacPictureInPicture {
         viewModel?.isPiPPossible = false
         viewModel?.onPiPStartRequested = nil
         viewModel?.onPiPContentEnded = nil
+        viewModel?.onErrorShown = nil
         viewModel = nil
     }
 
