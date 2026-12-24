@@ -72,10 +72,18 @@ final class PlayerHostController: AVPlayerViewController {
     private let stillView = AetherStillView()
     private var aetherViewMounted = false
 
-    #if os(tvOS) || os(iOS)
-    /// Host-built PiP (native path on tvOS, SW path on both platforms; AVKit's own PiP covers the
-    /// native path on iOS, and its tvOS button is unreachable behind our suppressed chrome).
+    #if os(tvOS)
+    /// Host-built PiP for the native path: AVKit's tvOS button is unreachable behind our suppressed
+    /// chrome, and tvOS shows no software picture in a window.
     let pipController = PlayerPiPController()
+    #endif
+    #if os(iOS)
+    /// The engine's one window across items and playback paths (AE#1334). AVKit's own is off: it closes
+    /// when the next item takes the software path.
+    private var pipSession: PictureInPictureSession?
+    private var pipEvents: AnyCancellable?
+    /// The engine's native layer over AVKit's picture, both of the same AVPlayer. The window opens from it.
+    private let pipPicture = PiPPictureView()
     #endif
 
     /// Our recognizers, so suppressAVKitGestures can disable AVKit's own (arrow→10s skip, select→toggle, pan→scrub) which otherwise fire silently and eat presses before our handlers.
@@ -133,16 +141,20 @@ final class PlayerHostController: AVPlayerViewController {
     private var liveSuspensionAssertion: UIBackgroundTaskIdentifier = .invalid
     private var liveSuspensionToken = UUID()
     private var shelfRefreshAssertion: UIBackgroundTaskIdentifier = .invalid
-    /// Set synchronously by the AVKit PiP delegate (willStart) BEFORE PiP dismisses this VC, so
-    /// viewWillDisappear can tell a PiP handoff from a real dismiss and not stopPlayback (which would
-    /// idle the engine and immediately close PiP). nonisolated(unsafe): written from the nonisolated
-    /// delegate + read on MainActor, both on the main thread in practice (iOS only).
-    nonisolated(unsafe) var pipActive = false
+    /// A PiP window is open. On tvOS set BEFORE the handoff dismisses this VC, so viewWillDisappear can
+    /// tell it from a real dismiss and not stopPlayback (which would idle the engine and close PiP).
+    var pipActive = false
 
     /// Sodalite#34: true while AVPlayer pushes video to an external screen (a wired HDMI adapter via
     /// usesExternalPlaybackWhileExternalScreenIsActive, or an AirPlay receiver). Set from the
     /// isExternalPlaybackActive KVO, combined with pipActive to decide native-subtitle rendering.
-    private var externalPlaybackActive = false
+    private var externalPlaybackActive = false {
+        didSet {
+            #if os(iOS)
+            updatePiPPictureVisibility()
+            #endif
+        }
+    }
     private weak var pictureLayer: AVPlayerLayer?
     private var pictureLayerObservation: NSKeyValueObservation?
     #if os(iOS)
@@ -224,20 +236,14 @@ final class PlayerHostController: AVPlayerViewController {
         appliesPreferredDisplayCriteriaAutomatically = false
         contextualActions = []
         #endif
-        // iOS uses AVKit-native PiP backed by the engine's background keepalive (AetherEngine
-        // backgroundPlaybackEnabled + pictureInPictureActive): allowsPictureInPicturePlayback keeps the
-        // player alive across backgrounding, canStartPictureInPictureAutomaticallyFromInline triggers PiP
-        // on swipe-Home. tvOS does not use PiP.
+        // Every window is ours: `pipSession` on iOS, `pipController` on tvOS.
+        allowsPictureInPicturePlayback = false
         #if os(iOS)
-        allowsPictureInPicturePlayback = mode.offersPictureInPicture
-        canStartPictureInPictureAutomaticallyFromInline = mode.offersPictureInPicture
         // Sodalite#189: unlike the per-player observers below, the software path binds no AVPlayer.
         for name in [UIScene.willConnectNotification, UIScene.didDisconnectNotification] {
             NotificationCenter.default.addObserver(
                 self, selector: #selector(externalSceneDidChange(_:)), name: name, object: nil)
         }
-        #else
-        allowsPictureInPicturePlayback = false
         #endif
 
         // .skipItem routes AVKit skip events to delegate skipToNextItem/skipToPreviousItem instead of the default 10s seek (a no-op without track listings).
@@ -246,12 +252,16 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
         delegate = self
 
-        // iOS: empty until a software PiP window has to go on with a native item (`showInOpenWindow`).
+        #if os(tvOS)
+        let pipSource: UIView = pipController.sourceView
+        #else
+        let pipSource: UIView = pipPicture
+        #endif
         if let overlay = contentOverlayView {
-            pipController.sourceView.frame = overlay.bounds
-            pipController.sourceView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            pipController.sourceView.isUserInteractionEnabled = false
-            overlay.addSubview(pipController.sourceView)
+            pipSource.frame = overlay.bounds
+            pipSource.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            pipSource.isUserInteractionEnabled = false
+            overlay.addSubview(pipSource)
         }
         if let overlay = contentOverlayView {
             stillView.frame = overlay.bounds
@@ -297,9 +307,9 @@ final class PlayerHostController: AVPlayerViewController {
                     }
                     #endif
                     #if os(iOS)
-                    // AVKit stays unbound like on tvOS, two players' worth of PiP would fight over one
-                    // AVPlayer. onDidStop binds it.
-                    if self.pipController.showInOpenWindow(avPlayer) {
+                    if self.pipSession != nil { self.pipPicture.show(self.viewModel.player.nativePlayerLayer) }
+                    // AVKit stays unbound while a window is open, like on tvOS. The window's end binds it.
+                    if self.pipActive {
                         self.syncNativeSubtitleRendering()
                         return
                     }
@@ -316,6 +326,8 @@ final class PlayerHostController: AVPlayerViewController {
                     self.avkitLayerSampler?.cancel()
                     self.avkitLayerSampler = nil
                     #if os(iOS)
+                    // An open window keeps the old picture until it has the next.
+                    if !self.pipActive { self.pipPicture.show(nil) }
                     self.externalPlaybackObservation?.invalidate()
                     self.externalPlaybackObservation = nil
                     self.externalPlaybackActive = false
@@ -328,22 +340,6 @@ final class PlayerHostController: AVPlayerViewController {
                 }
             }
             .store(in: &engineSubscriptions)
-
-        // SW-PiP (Phase A): the software path's PiP source, the sample-buffer analog of the sink above.
-        // iOS ONLY: tvOS AVKit never evaluates a sample-buffer ContentSource (isPictureInPicturePossible
-        // stays false and the playback delegate is never called; framework limitation, device-verified
-        // 2026-07-20 and documented in Apple Forums thread 706722 / jazzychad's PiPBugDemo), so tvOS
-        // neither binds a dead controller nor shows a permanently dimmed button for SW titles.
-        #if os(iOS)
-        engine.$softwarePiPSource
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] source in
-                guard let self else { return }
-                LogTap.shared.note("[PiP] sw_source=\(source == nil ? "nil" : "set")")
-                self.pipController.bind(softwareSource: source)
-            }
-            .store(in: &engineSubscriptions)
-        #endif
 
         #if os(iOS)
         // Sodalite#98: a master-vs-media serving change means the engine rebuilt the item, so the window
@@ -451,35 +447,11 @@ final class PlayerHostController: AVPlayerViewController {
         #endif
 
         #if os(iOS)
-        // iOS SW-PiP: AVKit parity. The VC stays presented (no handoff, no coordinator); the flags
-        // feed the engine keepalive and the pause-safety exactly like the AVKit delegate does for
-        // the native path. Restore is inline, answer AVKit immediately.
-        pipController.onWillStart = { [weak self] in
-            guard let self else { return }
-            self.pipActive = true
-            self.viewModel.player.pictureInPictureActive = true
-        }
+        setUpPictureInPicture()
         // The last episode or a film ran out in the window: close it and the player, as fullscreen does.
         // Unset, the window stayed on the last frame (iPhone, iOS 27).
         viewModel.onPiPContentEnded = { [weak self] in
             Task { @MainActor in self?.dismissPlayer() }
-        }
-        pipController.onRestoreRequested = { completion in completion(true) }
-        pipController.onFailedToStart = { [weak self] _ in
-            guard let self else { return }
-            self.pipActive = false
-            self.viewModel.player.pictureInPictureActive = false
-        }
-        pipController.onDidStop = { [weak self] in
-            guard let self else { return }
-            self.pipActive = false
-            self.viewModel.player.pictureInPictureActive = false
-            // The window went on with a native item (`showInOpenWindow`): AVKit takes the player now.
-            self.pipController.releaseNativeWindow()
-            if !self.detached, let avPlayer = self.viewModel.player.currentAVPlayer, self.player !== avPlayer {
-                self.bindToAVKit(avPlayer)
-            }
-            self.syncNativeSubtitleRendering()
         }
         #endif
 
@@ -642,6 +614,8 @@ final class PlayerHostController: AVPlayerViewController {
         }
         #if os(tvOS)
         pipController.setPictureTransform(transform, animated: animated)
+        #else
+        pipPicture.setZoom(transform, animated: animated)
         #endif
         stillView.layer.sublayerTransform = CATransform3DMakeAffineTransform(transform)
     }
@@ -747,7 +721,7 @@ final class PlayerHostController: AVPlayerViewController {
         // The PiP source layer sits in the same tree with the same player; it is zoomed separately.
         let excluded: CALayer? = pipController.sourceView.layer
         #else
-        let excluded: CALayer? = nil
+        let excluded: CALayer? = pipPicture.layer
         #endif
         func find(_ layer: CALayer) -> AVPlayerLayer? {
             if layer === excluded { return nil }
@@ -772,9 +746,11 @@ final class PlayerHostController: AVPlayerViewController {
         // The videoRect observation fires while the new size is laid out; it must not put the zoom
         // back before the layout is done.
         pictureSizeTransitionActive = true
+        updatePiPPictureVisibility()
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             self?.pictureSizeTransitionActive = false
+            self?.updatePiPPictureVisibility()
             self?.applyPictureGeometry()
         }
     }
@@ -815,7 +791,9 @@ final class PlayerHostController: AVPlayerViewController {
     /// one while the other is still active doesn't hand subtitles back to the invisible overlay; the overlay
     /// takes back over only once BOTH are inactive.
     func syncNativeSubtitleRendering() {
-        let shouldRenderNatively = pipActive || externalPlaybackActive
+        // The software path draws the cues into the frames itself, a window shows them as they are.
+        let windowNeedsRendition = pipActive && viewModel.player.playbackBackend != .software
+        let shouldRenderNatively = windowNeedsRendition || externalPlaybackActive
         // The zoom belongs to this screen; a PiP window or an external screen shows the plain picture.
         viewModel.pictureZoomSuppressed = shouldRenderNatively
         guard shouldRenderNatively != nativeSubtitleRenderingApplied else { return }
@@ -853,6 +831,44 @@ final class PlayerHostController: AVPlayerViewController {
     #endif
 
     #if os(iOS)
+    private func setUpPictureInPicture() {
+        guard mode.offersPictureInPicture, PictureInPictureSession.isSupported else { return }
+        let session = PictureInPictureSession(engine: viewModel.player)
+        session.canStartAutomaticallyFromInline = true
+        pipEvents = session.events.sink { [weak self] in self?.handlePictureInPicture($0) }
+        pipSession = session
+    }
+
+    private func handlePictureInPicture(_ event: PictureInPictureSession.Event) {
+        LogTap.shared.note("[PiP] \(event)")
+        switch event {
+        case .willStart:
+            pipActive = true
+            // AVKit pauses a bound player when the app leaves, unless the window is its own.
+            player = nil
+        case .didStart:
+            syncNativeSubtitleRendering()
+        case .replaced:
+            pipPicture.show(viewModel.player.nativePlayerLayer)
+            syncNativeSubtitleRendering()
+        case .failedToStart, .didStop:
+            pipActive = false
+            pipPicture.show(viewModel.player.nativePlayerLayer)
+            if !detached, let avPlayer = viewModel.player.currentAVPlayer, player !== avPlayer {
+                bindToAVKit(avPlayer)
+            }
+            syncNativeSubtitleRendering()
+        case .willStop, .replacementStarted, .replacementFailed:
+            break
+        }
+    }
+
+    /// Off during a rotation, because a bare layer jumps where AVKit's view animates, and while an
+    /// external screen has the picture, so AVKit's note about it stays readable.
+    private func updatePiPPictureVisibility() {
+        pipPicture.isHidden = externalPlaybackActive || (pictureSizeTransitionActive && !pipActive)
+    }
+
     /// Sodalite#34: wired HDMI (via usesExternalPlaybackWhileExternalScreenIsActive) and AirPlay both flip
     /// isExternalPlaybackActive, moving the video onto an external screen where the on-frame overlay isn't
     /// visible, exactly like PiP. Route it through the same native-rendering switch. `.initial` re-syncs after a
@@ -1271,17 +1287,16 @@ final class PlayerHostController: AVPlayerViewController {
         viewModel.player.unbindStillView(stillView)
         player = nil
         #if os(iOS)
-        // Playback ends here, so a window of ours goes with it instead of staying up black. Its did-stop
-        // would arrive when the engine may already play the next title, so it is not listened to.
-        // AVKit's own window has just lost its player, which closes it.
-        if stops, pipActive || pipController.isActive {
-            if pipController.isActive {
-                pipController.onDidStop = nil
-                pipController.stop()
-            }
+        // Playback ends here, so the window goes with it. Its did-stop would arrive when the engine may
+        // already play the next title, so it is not listened to and the flag comes down now.
+        pipEvents = nil
+        if pipActive {
+            pipSession?.stop()
             pipActive = false
             viewModel.player.pictureInPictureActive = false
         }
+        pipSession = nil
+        pipPicture.show(nil)
         #endif
         let bound = playerBoundAt.map { String(format: "%.1fs", Date().timeIntervalSince($0)) } ?? "never"
         LogTap.shared.note(
