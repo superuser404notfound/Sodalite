@@ -27,7 +27,7 @@ final class MacPlayerWindowSession {
 
     private(set) var current: Entry?
     private var started = false
-    /// The one display sleep assertion, held while the current session is playing.
+    /// The one display sleep assertion, held while the current session is playing and has no error.
     @ObservationIgnored private var displaySleepActivity: NSObjectProtocol?
     /// Bumped on every teardown, so an `isPlaying` change still in flight from the old session cannot
     /// take the assertion again.
@@ -96,8 +96,12 @@ final class MacPlayerWindowSession {
         guard let viewModel = current?.viewModel else { return }
         let generation = displaySleepGeneration
         // `onChange` stays registered on the view model after a teardown, so it must not capture it.
-        let isPlaying = withObservationTracking {
-            viewModel.isPlaying
+        // Both properties are read every time: an engine failure can leave `isPlaying` true under the
+        // error panel, and a retry clears the error without flipping `isPlaying` first.
+        let keepsAwake = withObservationTracking {
+            let isPlaying = viewModel.isPlaying
+            let hasError = viewModel.errorMessage != nil
+            return isPlaying && !hasError
         } onChange: { [weak self] in
             // Fires before the new value is stored: read it, and re-arm, on the next turn.
             Task { @MainActor [weak self] in
@@ -105,7 +109,7 @@ final class MacPlayerWindowSession {
                 self.trackDisplaySleep()
             }
         }
-        setDisplayKeptAwake(isPlaying)
+        setDisplayKeptAwake(keepsAwake)
     }
 
     private func setDisplayKeptAwake(_ keepAwake: Bool) {
