@@ -32,6 +32,14 @@ struct NetworkBufferDepthTests {
         }
     }
 
+    // A stage that counts segments keeps the 4 s cut, or its seconds would shrink with the segment.
+    @Test func onlySystemTakesTheShortCut() {
+        for depth in PlaybackPreferences.NetworkBufferDepth.allCases {
+            #expect(depth.vodSegmentDuration == (depth == .system ? 1 : nil))
+            #expect((depth.vodSegmentDuration == nil) == (depth.forwardBufferSegments != nil))
+        }
+    }
+
     // The picker reads allCases, so the order is the user-visible ladder.
     @Test func stagesAreOrderedByDepth() {
         #expect(PlaybackPreferences.NetworkBufferDepth.allCases
