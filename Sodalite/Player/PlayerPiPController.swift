@@ -154,7 +154,14 @@ final class PlayerPiPController: NSObject {
     #endif
 
     func start() { controller?.startPictureInPicture() }
-    func stop() { controller?.stopPictureInPicture() }
+    func stop() {
+        controller?.stopPictureInPicture()
+        #if os(iOS)
+        // Ignored while the app is in the background, the window stays up black. It closes once it has
+        // no content (iPhone, iOS 27, AE#1334).
+        if isActive, UIApplication.shared.applicationState == .background { controller?.contentSource = nil }
+        #endif
+    }
 
     func setVideoGravity(_ gravity: AVLayerVideoGravity) {
         guard sourceView.playerLayer.videoGravity != gravity else { return }

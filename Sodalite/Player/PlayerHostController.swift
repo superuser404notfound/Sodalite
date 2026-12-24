@@ -459,6 +459,11 @@ final class PlayerHostController: AVPlayerViewController {
             self.pipActive = true
             self.viewModel.player.pictureInPictureActive = true
         }
+        // The last episode or a film ran out in the window: close it and the player, as fullscreen does.
+        // Unset, the window stayed on the last frame (iPhone, iOS 27).
+        viewModel.onPiPContentEnded = { [weak self] in
+            Task { @MainActor in self?.dismissPlayer() }
+        }
         pipController.onRestoreRequested = { completion in completion(true) }
         pipController.onFailedToStart = { [weak self] _ in
             guard let self else { return }
@@ -1268,9 +1273,12 @@ final class PlayerHostController: AVPlayerViewController {
         #if os(iOS)
         // Playback ends here, so a window of ours goes with it instead of staying up black. Its did-stop
         // would arrive when the engine may already play the next title, so it is not listened to.
-        if stops, pipController.isActive {
-            pipController.onDidStop = nil
-            pipController.stop()
+        // AVKit's own window has just lost its player, which closes it.
+        if stops, pipActive || pipController.isActive {
+            if pipController.isActive {
+                pipController.onDidStop = nil
+                pipController.stop()
+            }
             pipActive = false
             viewModel.player.pictureInPictureActive = false
         }
