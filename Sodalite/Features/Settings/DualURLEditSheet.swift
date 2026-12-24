@@ -1,4 +1,4 @@
-#if os(iOS)
+#if !os(tvOS)
 import SwiftUI
 
 /// Two-slot URL editor shared by Jellyfin server management and Seerr
@@ -9,8 +9,8 @@ import SwiftUI
 /// this device cannot currently see.
 struct DualURLEditSheet: View {
     let title: LocalizedStringKey
-    let internalPlaceholder: LocalizedStringKey
-    let externalPlaceholder: LocalizedStringKey
+    let internalPlaceholder: LocalizedStringResource
+    let externalPlaceholder: LocalizedStringResource
     let initialInternalURL: URL?
     let initialExternalURL: URL?
     let resolve: ServerAddressResolution.Discover
@@ -32,14 +32,21 @@ struct DualURLEditSheet: View {
         ThemeNavigationStack {
             Form {
                 Section {
-                    TextField(internalPlaceholder, text: $internalText)
+                    // A Mac form draws a field's title as a label beside it, so the example is a prompt.
+                    // Verbatim, because Text turns a URL in a localized string into a blue link,
+                    // and dimmed, because the Mac draws a prompt as bright as a typed address.
+                    TextField(String(localized: internalPlaceholder), text: $internalText,
+                              prompt: Text(verbatim: String(localized: internalPlaceholder)).foregroundStyle(.tertiary))
+                        .labelsHidden()
                         .verbatimTextEntry(.url)
                         .disabled(isValidating)
                 } header: {
                     Text("multiServer.urls.internal", bundle: .main)
                 }
                 Section {
-                    TextField(externalPlaceholder, text: $externalText)
+                    TextField(String(localized: externalPlaceholder), text: $externalText,
+                              prompt: Text(verbatim: String(localized: externalPlaceholder)).foregroundStyle(.tertiary))
+                        .labelsHidden()
                         .verbatimTextEntry(.url)
                         .disabled(isValidating)
                 } header: {
@@ -54,6 +61,7 @@ struct DualURLEditSheet: View {
                     }
                 }
             }
+            .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .navigationTitle(Text(title, bundle: .main))
             .inlineNavigationTitle()
@@ -85,6 +93,7 @@ struct DualURLEditSheet: View {
                 externalText = initialExternalURL?.absoluteString ?? ""
             }
         }
+        .macSheetFrame(minWidth: 520, minHeight: 380)
         .themedPresentationBackground()
     }
 

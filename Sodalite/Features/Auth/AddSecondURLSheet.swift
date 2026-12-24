@@ -1,4 +1,4 @@
-#if os(iOS)
+#if !os(tvOS)
 import SwiftUI
 
 /// Single-field URL sheet shown after login to add the missing internal/external
@@ -23,8 +23,10 @@ struct AddSecondURLSheet: View {
     private var title: LocalizedStringKey {
         slot == .internal ? "multiServer.addURL.sheet.title.internal" : "multiServer.addURL.sheet.title.external"
     }
-    private var placeholder: LocalizedStringKey {
-        slot == .internal ? "multiServer.urls.internal.placeholder" : "multiServer.urls.external.placeholder"
+    private var placeholder: String {
+        slot == .internal
+            ? String(localized: "multiServer.urls.internal.placeholder")
+            : String(localized: "multiServer.urls.external.placeholder")
     }
 
     var body: some View {
@@ -39,7 +41,11 @@ struct AddSecondURLSheet: View {
                     }
                 }
                 Section {
-                    TextField(placeholder, text: $urlText)
+                    // A Mac form draws a field's title as a label beside it, so the example is a prompt.
+                    // Verbatim, because Text turns a URL in a localized string into a blue link,
+                    // and dimmed, because the Mac draws a prompt as bright as a typed address.
+                    TextField(placeholder, text: $urlText, prompt: Text(verbatim: placeholder).foregroundStyle(.tertiary))
+                        .labelsHidden()
                         .verbatimTextEntry(.url)
                         .disabled(isValidating)
                 } footer: {
@@ -52,6 +58,7 @@ struct AddSecondURLSheet: View {
                     }
                 }
             }
+            .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .navigationTitle(Text(title, bundle: .main))
             .inlineNavigationTitle()
@@ -79,6 +86,7 @@ struct AddSecondURLSheet: View {
                 Text("multiServer.urls.unreachable.message \(unreachableHost)", bundle: .main)
             }
         }
+        .macSheetFrame(minWidth: 520, minHeight: 320)
         .themedPresentationBackground()
     }
 

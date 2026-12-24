@@ -152,7 +152,7 @@ extension ServerUnreachableView {
         server: JellyfinServer?,
         present: @escaping () -> Void
     ) -> (() -> Void)? {
-        #if os(iOS)
+        #if !os(tvOS)
         guard state == .offNetwork || state == .foreignNetwork || state == .unreachable,
               server?.emptyURLSlot == .external
         else { return nil }
@@ -163,7 +163,7 @@ extension ServerUnreachableView {
     }
 }
 
-#if os(iOS)
+#if !os(tvOS)
 /// The fix for an off-network server, attached wherever the failure surfaces (Sodalite#122).
 ///
 /// The same single-field sheet the post-login prompt raises, so an address is validated, merged and
@@ -200,10 +200,10 @@ private struct AddExternalAddressSheetModifier: ViewModifier {
 #endif
 
 extension View {
-    /// Presents the single-field sheet that fills the server's empty URL slot. iOS only; tvOS has no
-    /// URL editor, and there this is the identity.
+    /// Presents the single-field sheet that fills the server's empty URL slot. tvOS has no URL
+    /// editor, and there this is the identity.
     func addExternalAddressSheet(isPresented: Binding<Bool>) -> some View {
-        #if os(iOS)
+        #if !os(tvOS)
         modifier(AddExternalAddressSheetModifier(isPresented: isPresented))
         #else
         self

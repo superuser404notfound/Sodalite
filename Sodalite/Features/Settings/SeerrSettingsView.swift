@@ -21,7 +21,7 @@ struct SeerrSettingsView: View {
 
     @State private var showSuccess = false
 
-    #if os(iOS)
+    #if !os(tvOS)
     @State private var showEditURLs = false
     #endif
 
@@ -353,7 +353,7 @@ struct SeerrSettingsView: View {
             }
             #endif
 
-            #if os(iOS)
+            #if !os(tvOS)
             Button {
                 showEditURLs = true
             } label: {
@@ -381,7 +381,7 @@ struct SeerrSettingsView: View {
             }
             .buttonStyle(SettingsTileButtonStyle())
         }
-        #if os(iOS)
+        #if !os(tvOS)
         .sheet(isPresented: $showEditURLs) {
             if let server = appState.activeSeerrServer {
                 DualURLEditSheet(

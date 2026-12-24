@@ -17,7 +17,7 @@ struct ServerManagementView: View {
     @State private var combineTick = 0
     /// Redraws the per-server "Preload Video" rows after a switch (Sodalite#277).
     @State private var preloadTick = 0
-    #if os(iOS)
+    #if !os(tvOS)
     @State private var editingURLsFor: JellyfinServer?
     #endif
     @State private var plexAccounts: [PlexAccountRecord] = []
@@ -43,7 +43,7 @@ struct ServerManagementView: View {
                         onRemove: { pendingRemoval = server },
                         onToggleDefault: { toggleDefault(server) },
                         onEditURLs: {
-                            #if os(iOS)
+                            #if !os(tvOS)
                             editingURLsFor = server
                             #endif
                         }
@@ -78,7 +78,7 @@ struct ServerManagementView: View {
             })
             .themedPresentationBackground()
         }
-        #if os(iOS)
+        #if !os(tvOS)
         .sheet(item: $editingURLsFor) { server in
             DualURLEditSheet(
                 title: "multiServer.urls.title",
@@ -406,7 +406,7 @@ private struct ServerManagementRow: View {
                     }
                 }
             }
-            #if os(iOS)
+            #if !os(tvOS)
             if server.hasEditableAddresses {
                 Button {
                     onEditURLs()
@@ -459,7 +459,7 @@ private struct ServerManagementRow: View {
                     }
                 }
             }
-            #if os(iOS)
+            #if !os(tvOS)
             if server.hasEditableAddresses {
                 Button {
                     onEditURLs()
@@ -509,7 +509,7 @@ private struct ServerManagementRow: View {
     @ViewBuilder
     private var address: some View {
         HStack(spacing: 6) {
-            #if os(iOS)
+            #if !os(tvOS)
             // Labels the address itself rather than sitting among the pills, where a grey
             // External next to Active and Default read as a switched-off state (Sodalite#225).
             if let shownRoute {
