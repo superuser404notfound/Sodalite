@@ -27,12 +27,18 @@ final class MacPlayerWindowSession {
 
     private(set) var current: Entry?
     private var started = false
+    /// The one display sleep assertion, held while the current session is playing.
+    @ObservationIgnored private var displaySleepActivity: NSObjectProtocol?
+    /// Bumped on every teardown, so an `isPlaying` change still in flight from the old session cannot
+    /// take the assertion again.
+    @ObservationIgnored private var displaySleepGeneration = 0
 
     func show(_ entry: Entry) {
         let replaced = current
         if let replaced { tearDown(replaced) }
         current = entry
         started = false
+        trackDisplaySleep()
         PlayerModalPresence.claimPlayerActive()
         replaced?.onClose()
     }
@@ -76,8 +82,42 @@ final class MacPlayerWindowSession {
     /// screen and back while it moves the window into and out of its full screen space, and a
     /// player stopped from `onDisappear` closed itself every time it went full screen.
     private func tearDown(_ entry: Entry) {
+        // Released here by hand: `stopPlayback` drops the state sink and leaves `isPlaying` as it was.
+        displaySleepGeneration += 1
+        setDisplayKeptAwake(false)
         entry.viewModel.stopPlayback()
         PlayerModalPresence.releasePlayerActive()
+    }
+
+    /// Keeps the display awake while the current session plays. No AVKit player view does it for us on
+    /// the Mac. Tracked by the session, not the screen, because the screen goes away and comes back
+    /// around full screen while playback continues, and its window hides during Picture in Picture.
+    private func trackDisplaySleep() {
+        guard let viewModel = current?.viewModel else { return }
+        let generation = displaySleepGeneration
+        // `onChange` stays registered on the view model after a teardown, so it must not capture it.
+        let isPlaying = withObservationTracking {
+            viewModel.isPlaying
+        } onChange: { [weak self] in
+            // Fires before the new value is stored: read it, and re-arm, on the next turn.
+            Task { @MainActor [weak self] in
+                guard let self, self.displaySleepGeneration == generation else { return }
+                self.trackDisplaySleep()
+            }
+        }
+        setDisplayKeptAwake(isPlaying)
+    }
+
+    private func setDisplayKeptAwake(_ keepAwake: Bool) {
+        if keepAwake {
+            guard displaySleepActivity == nil else { return }
+            displaySleepActivity = ProcessInfo.processInfo.beginActivity(
+                options: .idleDisplaySleepDisabled, reason: "Playing video"
+            )
+        } else if let activity = displaySleepActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+            displaySleepActivity = nil
+        }
     }
 }
 
