@@ -18,7 +18,7 @@ final class DevicePreferences {
         static let trueHDAtmosHeights = "playback.trueHDAtmosHeights"
         static let objectAudioLayout = "playback.objectAudioLayout"
         static let bitstreamPassthrough = "playback.bitstreamPassthrough"
-        static let bitstreamCustom = "playback.bitstreamCustom"
+        static let bitstreamFormats = "playback.bitstreamCustom"
         static let playerRotationLocked = "playback.playerRotationLocked"
         static let networkBufferDepth = "playback.networkBufferDepth"
         static let liveBufferDepth = "playback.liveBufferDepth"
@@ -82,14 +82,20 @@ final class DevicePreferences {
 
     /// tvOS, experimental: tracks sent to the receiver undecoded. Off by default: it needs Continuous Audio
     /// Connection off, and with it on, the night mode, dialogue boost and speaker downmix give way.
-    var bitstreamPassthrough: BitstreamPassthroughMode {
-        didSet { store.set(bitstreamPassthrough.rawValue, forKey: Keys.bitstreamPassthrough) }
+    var bitstreamPassthrough: Bool {
+        didSet { storeBitstream() }
     }
 
-    /// The formats `bitstreamPassthrough` `.custom` sends. Nil until custom is first picked, when it starts
-    /// from the preset it replaces.
-    var bitstreamCustom: BitstreamCustomSelection? {
-        didSet { store.set(bitstreamCustom?.stored, forKey: Keys.bitstreamCustom) }
+    /// The formats `bitstreamPassthrough` sends.
+    var bitstreamFormats: BitstreamFormats {
+        didSet { storeBitstream() }
+    }
+
+    /// Always both keys: a preset stored by a 1.2 beta would otherwise win over a changed format.
+    private func storeBitstream() {
+        store.set(bitstreamPassthrough ? BitstreamFormats.storedOn : BitstreamFormats.storedOff,
+                  forKey: Keys.bitstreamPassthrough)
+        store.set(bitstreamFormats.stored, forKey: Keys.bitstreamFormats)
     }
 
     /// iPhone player orientation (the in-player lock icon's remembered state): true pins the session
@@ -263,9 +269,10 @@ final class DevicePreferences {
         self.trueHDAtmosHeights = store.object(forKey: Keys.trueHDAtmosHeights) as? Bool ?? true
         self.objectAudioLayout = store.string(forKey: Keys.objectAudioLayout)
             .flatMap(SpatialSpeakerLayout.init(rawValue:)) ?? .l916
-        self.bitstreamPassthrough = store.string(forKey: Keys.bitstreamPassthrough)
-            .flatMap(BitstreamPassthroughMode.init(rawValue:)) ?? .off
-        self.bitstreamCustom = store.string(forKey: Keys.bitstreamCustom).map(BitstreamCustomSelection.init(stored:))
+        let bitstream = BitstreamFormats.restore(mode: store.string(forKey: Keys.bitstreamPassthrough),
+                                                 formats: store.string(forKey: Keys.bitstreamFormats))
+        self.bitstreamPassthrough = bitstream.isOn
+        self.bitstreamFormats = bitstream.formats
         self.playerRotationLocked = store.object(forKey: Keys.playerRotationLocked) as? Bool ?? true
         self.networkBufferDepth = store.string(forKey: Keys.networkBufferDepth)
             .flatMap(PlaybackPreferences.NetworkBufferDepth.init(rawValue:)) ?? .system
@@ -329,7 +336,7 @@ final class DevicePreferences {
         update(\.trueHDAtmosHeights)
         update(\.objectAudioLayout)
         update(\.bitstreamPassthrough)
-        update(\.bitstreamCustom)
+        update(\.bitstreamFormats)
         update(\.playerRotationLocked)
         update(\.networkBufferDepth)
         update(\.liveBufferDepth)

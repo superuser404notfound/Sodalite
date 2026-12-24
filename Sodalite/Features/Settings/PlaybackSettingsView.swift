@@ -660,21 +660,20 @@ struct PlaybackSettingsView: View {
 
                 #if os(tvOS)
                 // AetherEngine: IEC 61937 bursts in PCM, the only way past tvOS's own decoder.
-                ValuePickerRow(
+                boolRow(
                     icon: "cable.connector",
                     title: "settings.playback.bitstream",
-                    subtitle: "settings.playback.bitstream.subtitle",
-                    options: BitstreamPassthroughMode.allCases,
-                    selection: Binding(
+                    subtitle: prefs.bitstreamPassthrough
+                        ? "settings.playback.bitstream.on.subtitle" : "settings.playback.bitstream.subtitle",
+                    value: Binding(
                         get: { prefs.bitstreamPassthrough },
                         set: { prefs.bitstreamPassthrough = $0 }
-                    ),
-                    label: { String(localized: String.LocalizationValue($0.titleKey)) }
+                    )
                 )
                 .settingsValueScope(.device)
 
-                if prefs.bitstreamPassthrough == .custom {
-                    bitstreamCodecRows
+                if prefs.bitstreamPassthrough {
+                    bitstreamFormatRows
                 }
                 #endif
 
@@ -818,34 +817,33 @@ struct PlaybackSettingsView: View {
     // MARK: - Rows
 
     #if os(tvOS)
-    /// One switch per format the receiver shows, for a sink that decodes some and not others.
+    /// On always means the receiver decodes, off means the engine does. A finer DTS format only shows
+    /// under the one it builds on.
     @ViewBuilder
-    private var bitstreamCodecRows: some View {
-        bitstreamCodecRow(icon: "speaker.wave.3", title: "settings.playback.bitstream.codec.dolby",
-                          subtitle: "settings.playback.bitstream.codec.dolby.subtitle", \.dolby)
-        bitstreamCodecRow(icon: "hifispeaker.2", title: "settings.playback.bitstream.codec.trueHD",
-                          subtitle: "settings.playback.bitstream.codec.trueHD.subtitle", \.trueHD)
-        bitstreamCodecRow(icon: "speaker.wave.2", title: "settings.playback.bitstream.codec.dts",
-                          subtitle: "settings.playback.bitstream.codec.dts.subtitle", \.dts)
-        bitstreamCodecRow(icon: "waveform", title: "settings.playback.bitstream.codec.dtsHD",
-                          subtitle: "settings.playback.bitstream.codec.dtsHD.subtitle", \.dtsHD)
-        if prefs.bitstreamCustom.dtsHD {
-            bitstreamCodecRow(icon: "cable.connector.horizontal",
-                              title: "settings.playback.bitstream.codec.dtsHDHighBitRate",
-                              subtitle: "settings.playback.bitstream.codec.dtsHDHighBitRate.subtitle",
-                              \.dtsHDHighBitRate)
+    private var bitstreamFormatRows: some View {
+        bitstreamFormatRow(icon: "speaker.wave.3", title: "settings.playback.bitstream.codec.dolby",
+                           subtitle: "settings.playback.bitstream.codec.dolby.subtitle", \.dolby)
+        bitstreamFormatRow(icon: "speaker.wave.2", title: "settings.playback.bitstream.codec.dts",
+                           subtitle: "settings.playback.bitstream.codec.dts.subtitle", \.dts)
+        if prefs.bitstreamFormats.dts {
+            bitstreamFormatRow(icon: "waveform", title: "settings.playback.bitstream.codec.dtsHD",
+                               subtitle: "settings.playback.bitstream.codec.dtsHD.subtitle", \.dtsHD)
+            if prefs.bitstreamFormats.dtsHD {
+                bitstreamFormatRow(icon: "waveform.path", title: "settings.playback.bitstream.codec.dtsX",
+                                   subtitle: "settings.playback.bitstream.codec.dtsX.subtitle", \.dtsX)
+            }
         }
     }
 
-    private func bitstreamCodecRow(
+    private func bitstreamFormatRow(
         icon: String,
         title: LocalizedStringKey,
         subtitle: LocalizedStringKey,
-        _ path: WritableKeyPath<BitstreamCustomSelection, Bool>
+        _ path: WritableKeyPath<BitstreamFormats, Bool>
     ) -> some View {
         boolRow(icon: icon, title: title, subtitle: subtitle, value: Binding(
-            get: { prefs.bitstreamCustom[keyPath: path] },
-            set: { prefs.bitstreamCustom[keyPath: path] = $0 }
+            get: { prefs.bitstreamFormats[keyPath: path] },
+            set: { prefs.bitstreamFormats[keyPath: path] = $0 }
         ))
         .settingsValueScope(.device)
     }
