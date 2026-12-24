@@ -85,25 +85,48 @@ struct EnhancedUpscalingTests {
             degraded: true, disabledReason: nil, lanczos: true) == "1920×1080 → Lanczos (fallback) → 3840×2160")
     }
 
-    /// The 1080p switch is a device value, off by default, apart from Enhanced Upscaling.
-    @Test func fullHDUpscalingIsADeviceValueOffByDefault() {
-        let defaults = scratch("fullHD")
-        let device = DevicePreferences(store: defaults)
-        #expect(!device.fullHDUpscaling)
-        let alice = PlaybackPreferences(store: defaults, scope: "s:alice", device: device)
-        alice.fullHDUpscaling = true
-        #expect(device.enhancedUpscaling, "the 1080p switch leaves Enhanced Upscaling at its default")
-        #expect(PlaybackPreferences(store: defaults, scope: "s:bob", device: device).fullHDUpscaling)
-        #expect(DevicePreferences(store: defaults).fullHDUpscaling)
+    /// Sodalite#286: the separate 1080p switch folds into Enhanced Upscaling. Only Off with 1080p on changes
+    /// its value, to On, and the old key is gone afterwards.
+    @Test(arguments: [
+        (nil, nil, true, EnhancedUpscalingMode.withAnimation), (nil, nil, false, .withAnimation),
+        (true, false, true, .on), (true, false, false, .on),
+        (false, false, false, .off), (false, true, true, .on), (false, nil, true, .on),
+    ] as [(Bool?, Bool?, Bool, EnhancedUpscalingMode)])
+    func theRetired1080pSwitchFolds(enhanced: Bool?, lineArt: Bool?, fullHD: Bool, expected: EnhancedUpscalingMode) {
+        let defaults = scratch("fold")
+        if let enhanced { defaults.set(enhanced, forKey: "playback.enhancedUpscaling") }
+        if let lineArt { defaults.set(lineArt, forKey: "playback.lineArtUpscaling") }
+        defaults.set(fullHD, forKey: "playback.fullHDUpscaling")
+        for _ in 0..<2 {
+            let prefs = PlaybackPreferences(store: defaults, scope: "s:alice", device: DevicePreferences(store: defaults))
+            #expect(prefs.upscalingMode == expected)
+        }
+        #expect(defaults.object(forKey: "playback.fullHDUpscaling") == nil)
     }
 
-    /// The chip can show for 1080p alone. Turning it off and on again must not switch on the SD and
-    /// 720p upscaler the viewer has off.
-    @Test func chipRestoresEachSwitchFromItsOwnSetting() {
+    /// The chip turns the setting off for one video and back to what it names, never past it.
+    @Test func chipReturnsToTheSetting() {
         #expect(PlayerViewModel.upscaleSwitch(false, override: true) == false)
         #expect(PlayerViewModel.upscaleSwitch(true, override: true) == true)
         #expect(PlayerViewModel.upscaleSwitch(true, override: nil) == true)
         #expect(PlayerViewModel.upscaleSwitch(true, override: false) == false)
+        #expect(PlayerViewModel.upscaleSwitch(true, override: nil, isMultiviewTile: true) == false)
+        #expect(PlayerViewModel.upscaleSwitch(true, override: nil, needsNativePath: true) == false)
+    }
+
+    /// The Off that Picture in Picture set goes along to the next episode in the window, and only there.
+    @Test func theOffFollowsTheWindowToTheNextEpisode() {
+        #expect(PlayerViewModel.overrideForNextItem(false, inPictureInPicture: true) == false)
+        #expect(PlayerViewModel.overrideForNextItem(false, inPictureInPicture: false) == nil)
+        #expect(PlayerViewModel.overrideForNextItem(nil, inPictureInPicture: true) == nil)
+        #expect(PlayerViewModel.overrideForNextItem(true, inPictureInPicture: true) == nil)
+    }
+
+    /// Turned back on, but the engine kept the title native: the chip goes instead of reading On.
+    @Test func chipDoesNotClaimAnUpscaleTheEngineRefused() {
+        #expect(PlayerViewModel.overrideAfterReload(true, backend: .native) == nil)
+        #expect(PlayerViewModel.overrideAfterReload(true, backend: .software) == true)
+        #expect(PlayerViewModel.overrideAfterReload(false, backend: .native) == false)
     }
 
     @Test func lineArtLabelNamesTheResampleOnlyWhenTwoTimesMisses() {

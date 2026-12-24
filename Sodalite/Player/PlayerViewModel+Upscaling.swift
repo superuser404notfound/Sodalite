@@ -11,15 +11,32 @@ extension PlayerViewModel {
         case on, off
     }
 
-    /// Both switches follow their settings. The player chip can only turn them off for this video, and
-    /// turning it back on restores each from its own setting: the chip may show for 1080p alone, and
-    /// forcing both on would start ML upscaling for SD that the viewer has off.
-    var effectiveEnhancedUpscaling: Bool { Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride) }
+    /// Follows the setting, SD to 1080p alike. The player chip can only turn it off for this video, and
+    /// turning it back on returns to the setting. Never for a channel tuned in a Multiview tile: up to four
+    /// share one GPU, and a stage that overruns there stays off for that kind of channel until the app
+    /// restarts. The channel the grid was opened from keeps the stage it has.
+    var effectiveEnhancedUpscaling: Bool {
+        #if os(tvOS)
+        // The next episode in an open window: tvOS shows no Picture in Picture for the software path.
+        let needsNativePath = player.pictureInPictureActive
+        #else
+        let needsNativePath = false
+        #endif
+        return Self.upscaleSwitch(preferences.enhancedUpscaling, override: upscalingOverride,
+                                  isMultiviewTile: isMultiviewTile, needsNativePath: needsNativePath)
+    }
 
-    var effectiveFullHDUpscaling: Bool { Self.upscaleSwitch(preferences.fullHDUpscaling, override: upscalingOverride) }
+    static func upscaleSwitch(
+        _ setting: Bool, override: Bool?, isMultiviewTile: Bool = false, needsNativePath: Bool = false
+    ) -> Bool {
+        override == false || isMultiviewTile || needsNativePath ? false : setting
+    }
 
-    static func upscaleSwitch(_ setting: Bool, override: Bool?) -> Bool {
-        override == false ? false : setting
+    /// The override once a toggle's reload is done. The engine can answer "on" with the native path (the
+    /// viewer picked a DD+ Atmos track meanwhile), and an override kept there would read On with nothing
+    /// upscaled.
+    static func overrideAfterReload(_ override: Bool?, backend: PlaybackBackend) -> Bool? {
+        override == true && backend == .native ? nil : override
     }
 
     /// AetherEngine#1039: the scaler for this load. The line-art scaler only for drawn content, which the
@@ -127,15 +144,21 @@ extension PlayerViewModel {
             guard let self else { return }
             defer { if upscaleToggleGeneration == generation { upscaleToggleTask = nil } }
             do {
-                let lowResolution = effectiveEnhancedUpscaling
-                let fullHD = effectiveFullHDUpscaling
+                let upscales = effectiveEnhancedUpscaling
+                // A load made while upscaling was off asked for the automatic scaler.
+                let scaler = isLiveSession ? liveUpscaleScaler : await upscaleScalerForLoad()
                 try await player.reloadAtCurrentPosition {
-                    $0.upscalesLowResolutionVideo = lowResolution
-                    $0.upscalesFullHDVideo = fullHD
+                    if upscales { $0.upscaleScaler = scaler }
+                    $0.upscalesLowResolutionVideo = upscales
+                    $0.upscalesFullHDVideo = upscales
                 }
+                guard upscaleToggleGeneration == generation else { return }
+                upscalingOverride = Self.overrideAfterReload(upscalingOverride, backend: player.playbackBackend)
             } catch AetherEngineError.sessionNotReloadable(.upscaleRouteNeedsFreshLoad) where isLiveSession {
                 // A live source keeps its route on a rebuild; the load that decides it again is a retune.
                 await retuneLiveStream()
+                guard upscaleToggleGeneration == generation else { return }
+                upscalingOverride = Self.overrideAfterReload(upscalingOverride, backend: player.playbackBackend)
             } catch is CancellationError {
             } catch {
                 LogTap.shared.note("[Upscale] toggle refused: \(error)")
@@ -146,11 +169,89 @@ extension PlayerViewModel {
         scheduleControlsHide()
     }
 
-    func resetUpscaleOverride() {
+    #if os(tvOS)
+    /// Picture in Picture needs the native path on tvOS, so the title reloads without the upscaler first.
+    /// Upscaling stays off for this video afterwards, and the chip turns it back on.
+    func leaveUpscalingForPictureInPicture() {
+        guard upscaleToggleTask == nil else { return }
+        let previous = upscalingOverride
+        upscalingOverride = false
+        pipStartPending = true
+        upscaleToggleGeneration += 1
+        let generation = upscaleToggleGeneration
+        LogTap.shared.note("[PiP] upscaled title: reloading without the upscaler first")
+        upscaleToggleTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if upscaleToggleGeneration == generation { upscaleToggleTask = nil } }
+            do {
+                if isLiveSession {
+                    // A live source keeps the software path on a rebuild; only a new tune decides it again.
+                    await retuneLiveStream()
+                    guard upscaleToggleGeneration == generation else { return }
+                    // The retune shows its own error (a busy tuner). The next tune upscales again.
+                    guard player.playbackBackend == .native, !isTearingDown else {
+                        pipStartPending = false
+                        upscalingOverride = previous
+                        return
+                    }
+                } else {
+                    try await player.reloadAtCurrentPosition {
+                        $0.upscalesLowResolutionVideo = false
+                        $0.upscalesFullHDVideo = false
+                    }
+                }
+                // AVKit reports that it can start a moment after the picture is up.
+                for _ in 0..<50 where pipStartPending {
+                    try await Task.sleep(for: .milliseconds(200))
+                }
+                guard upscaleToggleGeneration == generation, pipStartPending else { return }
+                pipStartPending = false
+                LogTap.shared.note("[PiP] not possible after the reload, giving up")
+            } catch is CancellationError {
+                // Another reload of this video took over (quality, audio track): the press is void.
+                if upscaleToggleGeneration == generation { pipStartPending = false }
+            } catch {
+                LogTap.shared.note("[PiP] reload refused: \(error)")
+                guard upscaleToggleGeneration == generation else { return }
+                pipStartPending = false
+                upscalingOverride = previous
+            }
+        }
+    }
+
+    /// The player closes or its channel moves into a grid: nothing may open a window afterwards.
+    func cancelPendingPictureInPicture() {
+        guard pipStartPending else { return }
+        pipStartPending = false
         upscaleToggleTask?.cancel()
         upscaleToggleTask = nil
         upscaleToggleGeneration += 1
+    }
+
+    /// Whether AVKit's report starts the window that waits for the native path. Taken once.
+    func takePendingPictureInPictureStart(possible: Bool) -> Bool {
+        guard possible, pipStartPending else { return false }
+        pipStartPending = false
+        return true
+    }
+    #endif
+
+    /// The next episode in an open window is loaded without the upscaler too. It keeps the Off, so the chip
+    /// is there to turn upscaling on once the viewer is back in full screen.
+    static func overrideForNextItem(_ override: Bool?, inPictureInPicture: Bool) -> Bool? {
+        inPictureInPicture && override == false ? false : nil
+    }
+
+    func resetUpscaleOverride() {
+        pipStartPending = false
+        upscaleToggleTask?.cancel()
+        upscaleToggleTask = nil
+        upscaleToggleGeneration += 1
+        #if os(tvOS)
+        upscalingOverride = Self.overrideForNextItem(upscalingOverride, inPictureInPicture: player.pictureInPictureActive)
+        #else
         upscalingOverride = nil
+        #endif
         upscaleStatus = nil
     }
 }

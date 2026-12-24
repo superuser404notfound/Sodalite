@@ -398,8 +398,15 @@ final class PlayerHostController: AVPlayerViewController {
         // Availability (button visibility) comes from the player bind; this only tracks AVKit's possible
         // flag (button enabled/dimmed), which flickers during reloads.
         pipController.onPossibleChanged = { [weak self] possible in
-            self?.viewModel.isPiPPossible = possible
+            guard let self, !self.detached else { return }
+            self.viewModel.isPiPPossible = possible || self.pipWaitsBehindUpscaler
+            if self.viewModel.takePendingPictureInPictureStart(possible: possible) { self.pipController.start() }
         }
+        engine.$upscalerHoldsSoftwarePath
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.updatePiPAvailability() }
+            .store(in: &engineSubscriptions)
         pipController.onWillStart = { [weak self] in
             guard let self else { return }
             // Order matters: pipActive before the dismiss so viewWillDisappear skips stopPlayback (the
@@ -802,14 +809,24 @@ final class PlayerHostController: AVPlayerViewController {
     }
 
     #if os(tvOS)
-    /// Button visibility: native player only. tvOS AVKit never evaluates a sample-buffer ContentSource
-    /// (framework limitation, see the softwarePiPSource sink comment), so SW titles get no button here;
-    /// SW-PiP is iOS-only until the OS closes that gap.
+    /// Button visibility: the native player, or an upscaled title that would play there. tvOS AVKit never
+    /// evaluates a sample-buffer ContentSource (framework limitation, see the softwarePiPSource sink
+    /// comment), so any other SW title gets no button here; SW-PiP is iOS-only until the OS closes that gap.
     private func updatePiPAvailability() {
         viewModel.isPiPAvailable = mode.offersPictureInPicture
             && AVPictureInPictureController.isPictureInPictureSupported()
-            && viewModel.player.currentAVPlayer != nil
-        if !viewModel.isPiPAvailable { viewModel.isPiPPossible = false }
+            && (viewModel.player.currentAVPlayer != nil || pipWaitsBehindUpscaler)
+        if !viewModel.isPiPAvailable {
+            viewModel.isPiPPossible = false
+        } else if pipWaitsBehindUpscaler {
+            viewModel.isPiPPossible = true
+        }
+    }
+
+    /// Only the upscaler keeps this title off the native player, so the button works through a reload
+    /// without it (`leaveUpscalingForPictureInPicture`).
+    private var pipWaitsBehindUpscaler: Bool {
+        viewModel.player.currentAVPlayer == nil && viewModel.player.upscalerHoldsSoftwarePath
     }
 
     /// Coordinator callback when the PiP window ends (restore or close): clear the handoff flags, re-bind
@@ -1337,6 +1354,9 @@ final class PlayerHostController: AVPlayerViewController {
     /// and `handingOff` keeps that dismiss from stopping playback.
     func handOffToMultiview() {
         guard let onEnterMultiview else { return }
+        #if os(tvOS)
+        viewModel.cancelPendingPictureInPicture()
+        #endif
         // Set before the call: the coordinator's dismiss of this controller must already see a hand-off.
         handingOff = true
         detached = true

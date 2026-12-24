@@ -734,11 +734,6 @@ final class PlaybackPreferences {
         set { device.animationStyle = newValue }
     }
 
-    var fullHDUpscaling: Bool {
-        get { device.fullHDUpscaling }
-        set { device.fullHDUpscaling = newValue }
-    }
-
     var deinterlaceDecomb: Bool {
         get { device.deinterlaceDecomb }
         set { device.deinterlaceDecomb = newValue }
