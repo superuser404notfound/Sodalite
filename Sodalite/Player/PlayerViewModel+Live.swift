@@ -384,7 +384,8 @@ extension PlayerViewModel {
     /// wraps them into unreadability; the tail is enough to pair an open with its close.
     static func liveLogToken(_ id: String?) -> String {
         guard let id, !id.isEmpty else { return "none" }
-        return id.count <= 8 ? id : "…" + String(id.suffix(8))
+        // Aliased first, so the tail is the one the `LogTap` funnel leaves in the full id elsewhere.
+        return id.count <= 8 ? id : "…" + String(LogIDAliases.apply(to: id).suffix(8))
     }
 
     /// Direct play: close the Jellyfin tuner first (single-connection providers must never see two concurrent connections), then hand the upstream playlist to the engine's HLS ingest.

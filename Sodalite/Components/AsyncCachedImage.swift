@@ -207,13 +207,13 @@ struct AsyncCachedImage<Content: View, Placeholder: View>: View {
         return parts[index + 1]
     }
 
-    /// Last six of the item id: enough to tell two logos apart in the log, short enough to read.
+    /// Tail of the item id's log alias, the same eight digits the id gets in a logged URL.
     nonisolated private static func itemTail(_ url: URL?) -> String {
         guard let parts = url?.pathComponents,
               let index = parts.firstIndex(of: "Items"),
               index + 1 < parts.count
         else { return "" }
-        return String(parts[index + 1].suffix(6))
+        return String(LogIDAliases.apply(to: parts[index + 1]).suffix(8))
     }
 
     @MainActor

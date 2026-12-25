@@ -109,6 +109,16 @@ struct LogPseudonymsTests {
         #expect(LogIDAliases.apply(to: alias) == alias)
     }
 
+    @Test("a shortened live id still pairs with the full one in the log")
+    @MainActor
+    func liveTokenPairs() {
+        let id = "0ed2bbfa3d4c880c78c195fa1a91ba25"
+        let tail = PlayerViewModel.liveLogToken(id).dropFirst()
+        #expect(tail.count == 8)
+        #expect(LogIDAliases.apply(to: "path=/LiveTv/LiveStreamFiles/\(id)/stream.ts").contains("id-\(tail)/"))
+        #expect(PlayerViewModel.liveLogToken("channel_\(id)").hasSuffix(tail))
+    }
+
     @Test("longer hex, short ids and plain text stay", arguments: [
         "0ed2bbfa3d4c880c78c195fa1a91ba25ff", "efaccea4c0d98a74aac6b77c9c8fff487346839b", "server abcdef12",
         "Items/4711 offset=1048576 dur=5400.250", "x0ed2bbfa3d4c880c78c195fa1a91ba25", "Jürgen läuft um die Häuser, 23:15 Uhr",
