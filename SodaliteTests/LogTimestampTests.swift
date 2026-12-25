@@ -61,7 +61,8 @@ struct LogTimestampTests {
     func tapPrefixesEveryLine() async throws {
         // Found by marker rather than by position: LogTap is a process-wide singleton and the suite runs
         // in parallel, so another test's line can land in the buffer between the note and the read.
-        let marker = "LogTimestampTests-\(UUID().uuidString)"
+        // Half a UUID, a whole one would leave the funnel as an alias.
+        let marker = "LogTimestampTests-\(UUID().uuidString.prefix(18))"
         LogTap.shared.note("[\(marker)] segment 12 requested api_key=9f2c1ab34de5470fa1b6c8d90e7f2a11")
 
         var line: String?

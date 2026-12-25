@@ -138,7 +138,10 @@ struct MultiviewSessionTests {
         try await Task.sleep(for: .milliseconds(20))
         #expect(session.audibleTileID == t1.id)
         session.focusDidMove(to: t3.id)
-        try await Task.sleep(for: .milliseconds(400))
+        // Polled, a busy main actor runs the 200 ms timer late.
+        for _ in 0 ..< 500 where session.audibleTileID != t3.id {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         #expect(session.audibleTileID == t3.id)
         #expect(t1.viewModel.player.volume == 0)
         #expect(t2.viewModel.player.volume == 0)

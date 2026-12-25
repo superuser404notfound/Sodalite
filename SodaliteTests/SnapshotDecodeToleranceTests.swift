@@ -170,7 +170,8 @@ struct SnapshotDecodeToleranceTests {
     }
 
     @Test func aDroppedElementIsLoggedByFieldAndCountOnly() async throws {
-        let field = "studios-\(UUID().uuidString)"
+        // Half a UUID here and below, a whole one would leave the `LogTap` funnel as an alias.
+        let field = "studios-\(UUID().uuidString.prefix(18))"
         let decoder = JSONDecoder()
         decoder.userInfo[LossyHolder.field] = field
         let json = #"{"\#(field)":[{"id":"st-1"},{"id":"st-2","name":"Sky"},{"name":7}]}"#
@@ -197,7 +198,7 @@ struct SnapshotDecodeToleranceTests {
     }
 
     @Test func keepingGapsLogsDrops() async throws {
-        let field = "gaps-\(UUID().uuidString)"
+        let field = "gaps-\(UUID().uuidString.prefix(18))"
         let decoder = JSONDecoder()
         decoder.userInfo[LossyHolder.field] = field
         let json = #"{"\#(field)":[{"id":"st-1"},{"id":"st-2","name":"Sky"}]}"#
@@ -219,7 +220,7 @@ struct SnapshotDecodeToleranceTests {
     /// actor and nothing awaits between the markers, so the test above that does drop placeholders
     /// cannot land inside the window.
     @Test func artworkPlaceholdersLogNoDrops() async throws {
-        let marker = "placeholders-probe-\(UUID().uuidString)"
+        let marker = "placeholders-probe-\(UUID().uuidString.prefix(18))"
         let set = ArtworkSet(placeholders: [.primary: ArtworkPlaceholder(kind: .blurHash, hash: "h")])
         LogTap.shared.note("\(marker) begin")
         let back = try JSONDecoder().decode(ArtworkSet.self, from: JSONEncoder().encode(set))
@@ -287,7 +288,7 @@ struct SnapshotDecodeToleranceTests {
             .appendingPathComponent("SnapshotTolerance-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let paths = DownloadPaths(root: root)
-        let itemID = "broken-\(UUID().uuidString)"
+        let itemID = "broken-\(UUID().uuidString.prefix(18))"
         let dir = paths.itemDirectory(serverID: "srv", userID: "usr", itemID: itemID)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try Data(#"{"version":2,"item":{"name":"x"}}"#.utf8).write(to: dir.appendingPathComponent(DownloadPaths.snapshotName))
