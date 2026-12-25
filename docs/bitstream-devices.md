@@ -22,6 +22,8 @@ Turn off Navigation Clicks too (Settings → Video and Audio). tvOS mixes the cl
 
 If a format still sounds wrong, also turn off Enhance Dialogue, Reduce Loud Sounds, and Sound Effects and Music on the same page. One tester had clean DTS:X and DTS-HD only with all four off (longlongdede, Discord). We have not tested which of them matters.
 
+DTS and DTS-HD go out at 48 and 44.1 kHz only. A 96 kHz track, as on some music Blu-rays, plays decoded whatever you set.
+
 Bitstream only works when the file plays directly. If your server transcodes it, even just the video, the Apple TV decodes the sound and the receiver shows PCM.
 
 Test clips need a picture for the same reason. Jellyfin transcodes a sound-only file in a video library, because it finds no video codec to match ([StreamBuilder.cs](https://github.com/jellyfin/jellyfin/blob/v10.11.0/MediaBrowser.Model/Dlna/StreamBuilder.cs#L1332-L1337)).
@@ -44,6 +46,8 @@ Some reports come from Sodalite builds that could still send TrueHD, and DTS-HD 
 | Denon AVR-X1600H | Directly | DTS-HD in stereo, shown as "DTS-HD Hi Res". DTS:X in stereo, with two dropouts while it switches to plain DTS and back at the start | TrueHD and DTS-HD over 8 channels (static, "LPCM"). A DD EX 6.1 test clip showed "LPCM" because it has no video track and the server transcoded it, so it says nothing about the receiver (BurgerMage27, Discord) | DTS-HD on. DTS:X off if the dropouts bother you |
 | Denon AVR-X1700H | Directly | DD+, DTS-HD in stereo | TrueHD and DTS-HD over 8 channels (noise) | DTS-HD on |
 | Denon AVR-X1800H | Directly | DD, DD+ Atmos, DTS-HD 7.1 in stereo | Eight channels: the tvOS audio service crashes before any sound goes out, on 27.3.1 and the 27.4 beta. The first TrueHD movie then stops with an error, the second try decodes it (Tchet, Discord, and mikhoeg-stack, [AetherEngine#1302](https://github.com/superuser404notfound/AetherEngine/issues/1302)) | DTS-HD on |
+| Denon AVR-S970H | Behind a Samsung S90D on eARC (Pass-Through) | DD ("Dolby Digital 5.1") | DTS (silent). TrueHD never goes out as it is, because tvOS offers two channels behind this TV, not eight ([LukeE7565](https://github.com/superuser404notfound/Sodalite/issues/291)) | DTS off, so DTS plays decoded |
+| Yamaha RX-V6A | Directly | DD, DD+ Atmos, DTS, DTS-HD (shown as DTS-HD MA) and DTS:X | TrueHD (static, the receiver shows "PCM") ([jarvismeier](https://github.com/superuser404notfound/Sodalite/issues/293)) | DTS-HD on |
 | Onkyo TX-NR7100 | Not reported | TrueHD Atmos, DTS-HD and DTS:X in stereo, both shown as "DTS-HD". Tested in NuvioTVOS ([bobsupra](https://github.com/superuser404notfound/AetherEngine/issues/1302#issuecomment-7956430526)) | DTS-HD over 8 channels is not tested yet | DTS-HD on |
 | Sony STR-DH790 | Directly | DTS-HD and DTS:X in stereo, but demanding DTS:X scenes keep switching to plain DTS and back, and you can hear it | TrueHD (noise, tested in another app on an older engine) (vZone71, Discord) | DTS-HD on. DTS:X off if the switching bothers you |
 
