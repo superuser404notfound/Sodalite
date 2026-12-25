@@ -101,8 +101,8 @@ struct HomeView: View {
             return
         }
         guard let index = try? await trakt.libraryIndex() else { return }
-        vm.traktRows = TraktHomeRows.build(snapshot: trigger.lists, index: index,
-                                           includeCatalog: trigger.includesCatalog)
+        vm.setTraktRows(TraktHomeRows.build(snapshot: trigger.lists, index: index,
+                                            includeCatalog: trigger.includesCatalog))
     }
 
     var body: some View {
