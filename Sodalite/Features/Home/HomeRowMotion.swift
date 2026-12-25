@@ -19,6 +19,14 @@ enum HomeRowMotion {
         return max(0, remaining / .seconds(1))
     }
 
+    @MainActor static var systemReducesMotion: Bool {
+        #if os(macOS)
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        #else
+        UIAccessibility.isReduceMotionEnabled
+        #endif
+    }
+
     /// nil paints the row at once.
     static func animation(
         from old: [String], to new: [String],

@@ -317,7 +317,7 @@ final class HomeViewModel {
 
     private func cardMotion(from old: [String], to new: [String]) -> Animation? {
         HomeRowMotion.animation(from: old, to: new, revealedAt: revealedAt,
-                                reduceMotion: UIAccessibility.isReduceMotionEnabled)
+                                reduceMotion: HomeRowMotion.systemReducesMotion)
     }
 
     /// Trakt rows arrive all at once, so one moved row animates the whole assignment.
