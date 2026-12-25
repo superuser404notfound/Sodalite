@@ -283,7 +283,11 @@ final class HomeViewModel {
     }
 
     /// Kept current by HomeView (covered, playing from a card, another tab on top).
-    @ObservationIgnored var isHidden = false
+    @ObservationIgnored var isHidden = false {
+        didSet { if oldValue, !isHidden { revealedAt = .now } }
+    }
+    /// When Home last became the screen again, which is when its cover starts to leave.
+    @ObservationIgnored private var revealedAt: ContinuousClock.Instant?
     @ObservationIgnored private var isScheduledLoadRunning = false
     @ObservationIgnored private var reloadAgain = false
     @ObservationIgnored private(set) var pendingPositions: [String: Duration] = [:]
@@ -309,6 +313,21 @@ final class HomeViewModel {
                 rows[rowIndex].items[itemIndex].setResumePosition(position)
             }
         }
+    }
+
+    private func cardMotion(from old: [String], to new: [String]) -> Animation? {
+        HomeRowMotion.animation(from: old, to: new, revealedAt: revealedAt,
+                                reduceMotion: UIAccessibility.isReduceMotionEnabled)
+    }
+
+    /// Trakt rows arrive all at once, so one moved row animates the whole assignment.
+    func setTraktRows(_ new: [TraktHomeRowData]) {
+        let motion = new.lazy.compactMap { [self] row in
+            traktRows.first { $0.id == row.id }.flatMap { old in
+                cardMotion(from: old.entries.map(\.id), to: row.entries.map(\.id))
+            }
+        }.first
+        withAnimation(motion) { traktRows = new }
     }
 
     /// A show dropped from a card's menu leaves its rows at once, without waiting for the reload.
@@ -493,7 +512,9 @@ final class HomeViewModel {
                 switch result {
                 case .media(let row):
                     if let idx = rows.firstIndex(where: { $0.id == row.id }) {
-                        rows[idx] = row
+                        withAnimation(cardMotion(from: rows[idx].items.map(\.originKey), to: row.items.map(\.originKey))) {
+                            rows[idx] = row
+                        }
                     } else {
                         rows.append(row)
                     }
