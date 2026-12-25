@@ -112,6 +112,8 @@ The Mac app is native (SwiftUI on AppKit, not Catalyst): a sidebar, pages with a
 
 To change a setting on the Mac, click the arrows next to its value. With keyboard navigation turned on in macOS, Tab reaches a setting and the left and right arrow keys change it.
 
+The display stays awake while a video plays. After a pause, your usual display sleep timer takes over again within half a minute.
+
 ## Emby servers
 
 Sodalite works with Emby servers as well as Jellyfin. You add one the same way, found on your network or typed in, and Sodalite tells the two apart by itself.

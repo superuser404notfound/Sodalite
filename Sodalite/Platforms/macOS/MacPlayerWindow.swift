@@ -27,11 +27,16 @@ final class MacPlayerWindowSession {
 
     private(set) var current: Entry?
     private var started = false
-    /// The one display sleep assertion, held while the current session is playing and has no error.
+    /// The one display sleep assertion, held while the current session is playing and has no error,
+    /// and for `displaySleepGrace` after that.
     @ObservationIgnored private var displaySleepActivity: NSObjectProtocol?
     /// Bumped on every teardown, so an `isPlaying` change still in flight from the old session cannot
     /// take the assertion again.
     @ObservationIgnored private var displaySleepGeneration = 0
+    @ObservationIgnored private var displaySleepRelease: Task<Void, Never>?
+    /// Nobody has touched the Mac for a whole episode when the next one loads, so without the
+    /// assertion the display could sleep in that gap.
+    private static let displaySleepGrace: Duration = .seconds(30)
 
     func show(_ entry: Entry) {
         let replaced = current
@@ -84,6 +89,7 @@ final class MacPlayerWindowSession {
     private func tearDown(_ entry: Entry) {
         // Released here by hand: `stopPlayback` drops the state sink and leaves `isPlaying` as it was.
         displaySleepGeneration += 1
+        displaySleepRelease?.cancel()
         setDisplayKeptAwake(false)
         entry.viewModel.stopPlayback()
         PlayerModalPresence.releasePlayerActive()
@@ -109,7 +115,16 @@ final class MacPlayerWindowSession {
                 self.trackDisplaySleep()
             }
         }
-        setDisplayKeptAwake(keepsAwake)
+        displaySleepRelease?.cancel()
+        if keepsAwake {
+            setDisplayKeptAwake(true)
+        } else if displaySleepActivity != nil {
+            displaySleepRelease = Task { [weak self] in
+                try? await Task.sleep(for: Self.displaySleepGrace)
+                guard !Task.isCancelled else { return }
+                self?.setDisplayKeptAwake(false)
+            }
+        }
     }
 
     private func setDisplayKeptAwake(_ keepAwake: Bool) {
