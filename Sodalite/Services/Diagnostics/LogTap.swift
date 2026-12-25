@@ -70,7 +70,7 @@ final class LogTap: ObservableObject {
         let stamp = LogTimestamp.stamp()
         // Stamp AFTER redaction, so the redactor never scans the stamp and the offsets it reports (were
         // it ever to report any) stay offsets into the line its author wrote.
-        let line = "\(stamp)  \(LogHostAliases.apply(to: LogRedaction.redact(line)))"
+        let line = "\(stamp)  \(LogIDAliases.apply(to: LogHostAliases.apply(to: LogRedaction.redact(line))))"
         // Mirror to console on diagnostic builds so host notes appear in an Xcode/Console capture alongside engine prints.
         if Self.isDiagnosticBuild {
             print(line)
@@ -267,7 +267,7 @@ final class LogTap: ObservableObject {
         guard let file = ShelfLogFile.shared else { return }
         DispatchQueue.global(qos: .utility).async {
             // The extension redacts but holds no host list, and a TLS error quotes the host.
-            let imported = file.drain().map(LogHostAliases.apply)
+            let imported = file.drain().map { LogIDAliases.apply(to: LogHostAliases.apply(to: $0)) }
             guard !imported.isEmpty else { return }
             // Already stamped and redacted, so this skips note(_:) for the same re-stamping reason
             // as the ring merge below, but that meant these lines never reached the persisted file

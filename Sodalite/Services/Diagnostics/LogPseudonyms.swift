@@ -157,3 +157,75 @@ nonisolated enum LogHostAliases {
         return isAlphanumeric(byte(end)) || joins(byte(end), byte(end + 1))
     }
 }
+
+/// Replaces Jellyfin's 32 digit ids with an alias (`id-3f2a91bc`), dashed or not, at the `LogTap` funnel.
+///
+/// Jellyfin serves `/Videos/{id}/stream` without a login (jellyfin#13984), so an item id from a shared log
+/// plays the file for anyone who knows the server's address. Shape is all there is to go by at the
+/// funnel, so user, session and image ids of the same form go too. Same salt as the hosts: an item id is
+/// a hash of the file path and could be guessed.
+nonisolated enum LogIDAliases {
+
+    private static let digits = 32
+    private static let dashOffsets: Set<Int> = [8, 13, 18, 23]
+
+    static func alias(for id: String) -> String {
+        "id-" + LogHostAliases.saltedDigest(id.replacingOccurrences(of: "-", with: "").lowercased())
+    }
+
+    static func apply(to line: String) -> String {
+        let bytes = Array(line.utf8)
+        guard bytes.count >= digits else { return line }
+
+        var output: [UInt8] = []
+        var copied = 0
+        var index = 0
+        while index < bytes.count {
+            guard isAlphanumeric(bytes[index]) else {
+                // The `2F` of an escaped slash is not a part of the id behind it, escaped twice (`%252F`) neither.
+                var isEscape = bytes[index] == UInt8(ascii: "%")
+                index += 1
+                while isEscape, index + 1 < bytes.count, isHex(bytes[index]), isHex(bytes[index + 1]) {
+                    isEscape = bytes[index] == UInt8(ascii: "2") && bytes[index + 1] == UInt8(ascii: "5")
+                    index += 2
+                }
+                continue
+            }
+            if let end = idEnd(in: bytes, from: index) {
+                output += bytes[copied ..< index]
+                output += Array(alias(for: String(decoding: bytes[index ..< end], as: UTF8.self)).utf8)
+                copied = end
+                index = end
+            } else {
+                while index < bytes.count, isAlphanumeric(bytes[index]) { index += 1 }
+            }
+        }
+        guard copied > 0 else { return line }
+        output += bytes[copied...]
+        return String(decoding: output, as: UTF8.self)
+    }
+
+    /// Where the id that starts here ends. Nil inside a longer run, such as a hex dump or a commit hash.
+    private static func idEnd(in bytes: [UInt8], from start: Int) -> Int? {
+        for length in [digits, digits + dashOffsets.count] {
+            let end = start + length
+            guard end <= bytes.count, end == bytes.count || !isAlphanumeric(bytes[end]) else { continue }
+            let isDashed = length > digits
+            let matches = (0 ..< length).allSatisfy { offset in
+                isDashed && dashOffsets.contains(offset)
+                    ? bytes[start + offset] == UInt8(ascii: "-")
+                    : isHex(bytes[start + offset])
+            }
+            if matches { return end }
+        }
+        return nil
+    }
+
+    private static func isHex(_ byte: UInt8) -> Bool {
+        (0x30 ... 0x39).contains(byte) || (0x41 ... 0x46).contains(byte) || (0x61 ... 0x66).contains(byte)
+    }
+
+    private static func isAlphanumeric(_ byte: UInt8) -> Bool {
+        (0x30 ... 0x39).contains(byte) || (0x41 ... 0x5A).contains(byte) || (0x61 ... 0x7A).contains(byte)
+    }
+}

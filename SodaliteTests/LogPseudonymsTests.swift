@@ -96,6 +96,39 @@ struct LogPseudonymsTests {
         #expect(!tap.lines.contains { $0.contains("pseudonym-c") })
     }
 
+    @Test("an item id becomes one alias in every spelling")
+    func itemIDs() {
+        let id = "0ed2bbfa3d4c880c78c195fa1a91ba25"
+        let dashed = "0ED2BBFA-3D4C-880C-78C1-95FA1A91BA25"
+        let alias = LogIDAliases.alias(for: id)
+        #expect(LogIDAliases.apply(to: "GET /Videos/\(id)/stream.mkv?MediaSourceId=\(id)&Static=true")
+            == "GET /Videos/\(alias)/stream.mkv?MediaSourceId=\(alias)&Static=true")
+        #expect(LogIDAliases.apply(to: "from=\(id) to=\(dashed)") == "from=\(alias) to=\(alias)")
+        #expect(LogIDAliases.apply(to: "url=%2FVideos%2F\(id)%2Fstream") == "url=%2FVideos%2F\(alias)%2Fstream")
+        #expect(LogIDAliases.apply(to: "url=%252FVideos%252F\(id)%252Fstream") == "url=%252FVideos%252F\(alias)%252Fstream")
+        #expect(LogIDAliases.apply(to: alias) == alias)
+    }
+
+    @Test("longer hex, short ids and plain text stay", arguments: [
+        "0ed2bbfa3d4c880c78c195fa1a91ba25ff", "efaccea4c0d98a74aac6b77c9c8fff487346839b", "server abcdef12",
+        "Items/4711 offset=1048576 dur=5400.250", "x0ed2bbfa3d4c880c78c195fa1a91ba25", "Jürgen läuft um die Häuser, 23:15 Uhr",
+    ])
+    func idBoundary(line: String) {
+        #expect(LogIDAliases.apply(to: line) == line)
+    }
+
+    @Test("the id alias is applied on the way into the buffer")
+    @MainActor
+    func tapAliasesIDs() async {
+        let id = "7c1e5a90d3b24f6881aa02de94c7b315"
+        let tap = LogTap()
+        tap.note("[NextEp] start_playback_enter id=\(id)")
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(tap.lines.contains { $0.hasSuffix("id=\(LogIDAliases.alias(for: id))") })
+        #expect(!tap.lines.contains { $0.contains(id) })
+    }
+
     @Test("the launch line names neither the server nor the profile")
     @MainActor
     func launchLine() {
