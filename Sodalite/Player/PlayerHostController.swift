@@ -595,24 +595,51 @@ final class PlayerHostController: AVPlayerViewController {
         let scaling = viewModel.activePictureChoice.scaling
         // A reused item reports an empty videoRect for a moment around a swap; keep the zoom instead of
         // showing the bars until the next frame. The videoRect KVO re-applies once it is known.
-        if area != nil, let layer, layer.videoRect.isEmpty { return }
+        #if os(iOS)
+        let placesPicture = !viewModel.pictureZoomSuppressed
+        #else
+        let placesPicture = area != nil
+        #endif
+        if placesPicture, let layer, layer.videoRect.isEmpty { return }
         var transform = CGAffineTransform.identity
+        #if os(iOS)
+        // The zoom is computed for the full area our own layers fill (the screen, or the upright half of a
+        // folded iPhone Duo). AVKit's layer is smaller and needs its own way there.
+        var layerTransform = CGAffineTransform.identity
+        if let layer, !layer.videoRect.isEmpty, placesPicture {
+            let screen = stillView.bounds.size
+            if let area {
+                transform = PictureFillGeometry.transform(presentationSize: layer.videoRect.size, area: area,
+                                                          bounds: screen, scaling: scaling)
+            }
+            let container = layer.superlayer ?? view.layer
+            layerTransform = Self.screenTransform(
+                zoom: transform, videoRect: layer.videoRect, layerBounds: layer.bounds, layerCentre: layer.position,
+                screen: screen,
+                screenCentre: container.convert(CGPoint(x: stillView.bounds.midX, y: stillView.bounds.midY),
+                                                from: stillView.layer))
+        }
+        #else
         if let area, let layer, !layer.videoRect.isEmpty {
             transform = PictureFillGeometry.transform(plane: layer.videoRect, area: area,
                                                       bounds: layer.bounds.size, scaling: scaling)
-        } else if let area, layer == nil {
+        }
+        let layerTransform = transform
+        #endif
+        if let area, layer == nil {
             // No AVKit layer (the software path, or a native one AVKit has not built yet): the held still
             // has to match the engine's zoomed surface under it.
             transform = PictureFillGeometry.transform(presentationSize: viewModel.videoSize, area: area,
                                                       bounds: stillView.bounds.size, scaling: scaling)
         }
-        if let layer, applyPictureZoom(transform, to: layer, animated: animated) {
+        if let layer, applyPictureZoom(layerTransform, to: layer, animated: animated) {
             let areaText = area.map {
                 String(format: "(%.3f,%.3f,%.3f,%.3f)", $0.minX, $0.minY, $0.width, $0.height)
             } ?? "none"
             LogTap.shared.note("[Picture] choice=\(viewModel.activePictureChoice.logName) area=\(areaText) "
                 + "plane=\(Int(layer.videoRect.width))x\(Int(layer.videoRect.height)) "
-                + String(format: "scale=%.3f", transform.a) + (animated ? " animated" : "")
+                + String(format: "scale=%.3f layerScale=%.3f", transform.a, layerTransform.a)
+                + (animated ? " animated" : "")
                 + pictureZoomTargetNote(for: layer))
         }
         #if os(tvOS)
@@ -667,8 +694,21 @@ final class PlayerHostController: AVPlayerViewController {
         return " target=layer"
     }
 
+    /// `zoom` (about the screen's centre) for AVKit's render layer on iOS, which is not full screen: AVKit
+    /// shrinks it to the video and keeps it clear of the Dynamic Island. A 2.39 film on an iPhone 17 gets
+    /// 772x323 at x 51 on an 874x402 screen (iOS 27.2 simulator), so a zoom measured against the layer left
+    /// Fill (2.39:1) at 1.0 with black sides (Sodalite#271). Pivots on the layer's centre.
+    static func screenTransform(zoom: CGAffineTransform, videoRect: CGRect, layerBounds: CGRect,
+                                layerCentre: CGPoint, screen: CGSize, screenCentre: CGPoint) -> CGAffineTransform {
+        guard let plane = PictureFillGeometry.fitPlane(presentationSize: videoRect.size, bounds: screen) else { return zoom }
+        let scale = zoom.a * plane.width / videoRect.width
+        return CGAffineTransform(
+            a: scale, b: 0, c: 0, d: scale,
+            tx: screenCentre.x - layerCentre.x + zoom.tx - scale * (videoRect.midX - layerBounds.midX),
+            ty: screenCentre.y - layerCentre.y + zoom.ty - scale * (videoRect.midY - layerBounds.midY))
+    }
+
     /// A sublayerTransform pivots on the parent's anchor point, the zoom on the layer's own position.
-    /// AVKit lays both out full screen, so this is the zoom itself, but it must not drift if that changes.
     static func containerTransform(_ transform: CGAffineTransform, for layer: CALayer,
                                    in container: CALayer) -> CGAffineTransform {
         let pivot = CGPoint(x: container.bounds.minX + container.bounds.width * container.anchorPoint.x,
@@ -1259,10 +1299,14 @@ final class PlayerHostController: AVPlayerViewController {
         }
         if viewModel.pictureSurfaceSize != view.bounds.size {
             viewModel.pictureSurfaceSize = view.bounds.size
+            #if os(tvOS)
             applyPictureGeometry()
+            #endif
         }
         #if os(iOS)
         updateFoldLayout()
+        // AVKit can move its render layer without a new videoRect size.
+        applyPictureGeometry()
         #endif
     }
 
