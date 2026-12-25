@@ -28,7 +28,9 @@ final class CatalogViewModel {
     /// Provider tiles whose page-1 is known-empty (nothing in the region). Computed once per load (cache + live resolve) to avoid ~41 sync FilterCache disk reads per body render.
     private(set) var hiddenNetworkIDs: Set<Int> = []
     private(set) var hiddenStudioIDs: Set<Int> = []
-    var myRequests: [SeerrRequest] = []
+    var myRequests: [SeerrRequest] = [] {
+        didSet { noteQueueEntries(in: myRequests) }
+    }
     var isLoadingMoreRequests: Bool = false
     private var myRequestsTotal: Int = 0
     private var myRequestsSkip: Int = 0
@@ -36,7 +38,9 @@ final class CatalogViewModel {
 
     // MARK: - Admin requests (Phase B)
     /// Via `allRequests(filter:)`; visible only when the SeerrUser has MANAGE_REQUESTS or ADMIN.
-    var allRequests: [SeerrRequest] = []
+    var allRequests: [SeerrRequest] = [] {
+        didSet { noteQueueEntries(in: allRequests) }
+    }
     var allRequestsFilter: SeerrRequestFilter = .pending
     /// Per-filter total for chip badges; fetched in parallel on load + after each mutation, no full reload.
     var allRequestsCounts: [SeerrRequestFilter: Int] = [:]
@@ -82,17 +86,23 @@ final class CatalogViewModel {
     private let mediaService: SeerrMediaServiceProtocol
     /// Scope for the cached discover pages. Seerr's data is TMDB-shaped, but its session is per Jellyfin identity, so the pages belong to one profile like the Home tiles do. nil leaves them uncached.
     private let cacheIdentity: CacheIdentity?
+    /// Asks the library whether it already holds a file of what was requested; nil when it could not be
+    /// asked. Without a check at all (no library user), the lists go by Seerr alone.
+    typealias LibraryCheck = (SeerrRequest, SeerrRequestedTitle) async -> Bool?
+    private let libraryCheck: LibraryCheck?
 
     init(
         discoverService: SeerrDiscoverServiceProtocol,
         requestService: SeerrRequestServiceProtocol,
         mediaService: SeerrMediaServiceProtocol,
-        cacheIdentity: CacheIdentity? = nil
+        cacheIdentity: CacheIdentity? = nil,
+        libraryCheck: LibraryCheck? = nil
     ) {
         self.discoverService = discoverService
         self.requestService = requestService
         self.mediaService = mediaService
         self.cacheIdentity = cacheIdentity
+        self.libraryCheck = libraryCheck
     }
 
     // MARK: - Request enrichment
@@ -112,6 +122,64 @@ final class CatalogViewModel {
         case .movie:  return requestMovieDetails[tmdbID]?.displayYear
         case .tv:     return requestTVDetails[tmdbID]?.displayYear
         case .person, .unknown: return nil
+        }
+    }
+
+    /// Last time each request was read with queue entries, by request id.
+    @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
+
+    private func noteQueueEntries(in requests: [SeerrRequest], at now: Date = .now) {
+        for request in requests where request.downloadProgress != nil {
+            queueLastSeen[request.id] = now
+        }
+    }
+
+    /// Nil keeps Seerr's status, also until the title's detail fetch lands. "No source found" waits for the
+    /// library to answer that it does not hold the title: a download that ran while the app was closed left
+    /// no queue sighting here.
+    func wait(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
+        let wait = waitBeforeLibraryCheck(for: request, now: now)
+        guard wait == .notFound, libraryCheck != nil else { return wait }
+        return libraryAnswers[request.id]?.holdsFile == false ? wait : nil
+    }
+
+    private func waitBeforeLibraryCheck(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
+        let lastSeen = queueLastSeen[request.id]
+        switch requestedTitle(of: request) {
+        case .movie(let movie): return request.movieWait(homeRelease: movie.homeRelease, queueLastSeen: lastSeen, now: now)
+        case .series(let show): return request.seriesWait(show: show, queueLastSeen: lastSeen, now: now)
+        case nil: return nil
+        }
+    }
+
+    private func requestedTitle(of request: SeerrRequest) -> SeerrRequestedTitle? {
+        guard let tmdbID = request.media?.tmdbId else { return nil }
+        switch request.type {
+        case .movie: return requestMovieDetails[tmdbID].map(SeerrRequestedTitle.movie)
+        case .tv: return requestTVDetails[tmdbID].map(SeerrRequestedTitle.series)
+        case .person, .unknown: return nil
+        }
+    }
+
+    /// By request, not title: two requests for one series ask about different seasons.
+    private var libraryAnswers: [Int: (holdsFile: Bool, at: Date)] = [:]
+    @ObservationIgnored private var libraryChecksRunning: Set<Int> = []
+    private static let libraryAnswerLifetime: TimeInterval = 10 * 60
+
+    /// Only rows that would read "No source found" cost a lookup. A failed one drops the previous answer: the
+    /// row is back on Processing until the next refresh asks again.
+    func checkLibrary(for requests: [SeerrRequest], now: Date = .now) async {
+        guard let libraryCheck else { return }
+        for request in requests {
+            guard let title = requestedTitle(of: request),
+                  waitBeforeLibraryCheck(for: request, now: now) == .notFound,
+                  !libraryChecksRunning.contains(request.id) else { continue }
+            if let answer = libraryAnswers[request.id], now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
+                continue
+            }
+            libraryChecksRunning.insert(request.id)
+            libraryAnswers[request.id] = await libraryCheck(request, title).map { (holdsFile: $0, at: now) }
+            libraryChecksRunning.remove(request.id)
         }
     }
 
@@ -521,7 +589,7 @@ final class CatalogViewModel {
     /// Re-reads the pages already on screen and swaps them in place: no spinner, no reset, and the
     /// rows keep their ids, so scroll position and tvOS focus survive. Errors are ignored; the next
     /// tick tries again.
-    func refreshMyRequestsInPlace() async {
+    func refreshMyRequestsInPlace(now: Date = .now) async {
         guard let userID = myRequestsUserID,
               !isLoadingRequests,
               !isLoadingMoreRequests else { return }
@@ -536,14 +604,17 @@ final class CatalogViewModel {
         userID == myRequestsUserID, myRequests.map(\.id) == shownIDs else { return }
 
         let known = Set(myRequests.map(\.id))
+        // Every reading counts as a sighting, also one identical to the last (a paused download).
+        noteQueueEntries(in: result.results, at: now)
         if result.results != myRequests {
             myRequests = result.results
         }
         myRequestsTotal = result.pageInfo.results
         myRequestsSkip = result.results.count
         let additions = result.results.filter { !known.contains($0.id) }
-        if !additions.isEmpty {
-            Task { await enrichRequestMetadata(for: additions) }
+        Task {
+            if !additions.isEmpty { await enrichRequestMetadata(for: additions) }
+            await checkLibrary(for: myRequests)
         }
     }
 
@@ -581,6 +652,7 @@ final class CatalogViewModel {
                 }
             }
         }
+        await checkLibrary(for: requests)
     }
 
     /// A detail page saw a newer state for a title: carry it onto the Discover cards showing it.

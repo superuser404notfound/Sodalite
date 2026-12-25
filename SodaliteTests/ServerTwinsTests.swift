@@ -24,6 +24,8 @@ struct ServerTwinsTests {
         /// Search term to the item it finds; the provider-id check is the real service's job.
         var hits: [String: MediaItem] = [:]
         var details: [String: MediaItem] = [:]
+        var detailError: Error?
+        var seasons: [MediaItem]?
         var stalls = false
         var searches: [String] = []
 
@@ -33,12 +35,15 @@ struct ServerTwinsTests {
             return searchTerm.flatMap { hits[$0] }
         }
         func getItemDetail(userID: String, itemID: String) async throws -> MediaItem {
-            guard let item = details[itemID] else { throw Boom() }
+            guard let item = details[itemID] else { throw detailError ?? Boom() }
             return item
         }
         func getLocalTrailers(userID: String, itemID: String) async throws -> [MediaItem] { [] }
         func getSpecialFeatures(userID: String, itemID: String) async throws -> [MediaItem] { [] }
-        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> { throw Boom() }
+        func getSeasons(seriesID: String, userID: String) async throws -> Page<MediaItem> {
+            guard let seasons else { throw Boom() }
+            return Page(items: seasons, total: seasons.count)
+        }
         func getEpisodes(seriesID: String, seasonID: String, userID: String) async throws -> Page<MediaItem> { throw Boom() }
         func getSimilarItems(itemID: String, userID: String, limit: Int) async throws -> Page<MediaItem> { throw Boom() }
         func getPlaylistItems(playlistID: String, userID: String, startIndex: Int, limit: Int) async throws -> Page<MediaItem> { throw Boom() }

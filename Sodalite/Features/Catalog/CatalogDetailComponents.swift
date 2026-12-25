@@ -9,15 +9,22 @@ struct CatalogSeasonTab: View {
     let isViewed: Bool
     /// Pipeline status, `nil` when no request exists. Kept distinct (available=green check, processing=blue, pending=orange clock) so "ready to play" reads differently from "waiting for admin approval".
     let availabilityStatus: SeerrMediaStatus?
+    /// What a Processing season with an empty queue waits for; takes the status icon's place.
+    var wait: SeerrWait? = nil
     let action: () -> Void
+
+    private var icon: (name: String, color: Color)? {
+        if let wait { return (wait.systemImage, wait.color) }
+        return availabilityStatus.map { ($0.systemImage, $0.color) }
+    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let status = availabilityStatus {
-                    Image(systemName: status.systemImage)
+                if let icon {
+                    Image(systemName: icon.name)
                         .font(.caption)
-                        .foregroundStyle(status.color)
+                        .foregroundStyle(icon.color)
                 }
                 Text(seasonTitle)
                     .font(.body)
@@ -37,8 +44,8 @@ struct CatalogSeasonTab: View {
 
     private var background: some ShapeStyle {
         if isViewed { return AnyShapeStyle(.tint.opacity(0.35)) }
-        if let status = availabilityStatus {
-            return AnyShapeStyle(status.color.opacity(0.18))
+        if let icon {
+            return AnyShapeStyle(icon.color.opacity(0.18))
         }
         return AnyShapeStyle(Color.Theme.restFill)
     }

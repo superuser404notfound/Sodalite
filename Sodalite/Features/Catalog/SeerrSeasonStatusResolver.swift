@@ -13,9 +13,7 @@ enum SeerrSeasonStatusResolver {
                 case .available: return .available
                 case .partiallyAvailable: return .partiallyAvailable
                 case .processing, .pending:
-                    return failedHandover(s.status, requests: mediaInfo?.requests) { request in
-                        request.seasons?.contains { $0.seasonNumber == n } == true
-                    }
+                    return failedHandover(s.status, requests: mediaInfo?.requests) { $0.covers(season: n) }
                 case .deleted: return .deleted
                 case .failed: return .failed
                 case .unknown, .none: break

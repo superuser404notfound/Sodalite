@@ -29,6 +29,7 @@ struct CatalogMyRequestsView: View {
                                 title: viewModel.title(for: request),
                                 year: viewModel.year(for: request),
                                 posterURL: viewModel.posterURL(for: request),
+                                wait: { viewModel.wait(for: request, now: $0) },
                                 onSelect: { handleSelect(request) }
                             )
                             .onAppear {
@@ -121,6 +122,7 @@ private struct SeerrRequestRow: View {
     let title: String?
     let year: String?
     let posterURL: URL?
+    let wait: (Date) -> SeerrWait?
     let onSelect: () -> Void
 
     var body: some View {
@@ -157,7 +159,7 @@ private struct SeerrRequestRow: View {
                     }
 
                     // Collapses request.status + media.status into one badge (incl. "Removed" when completed-request media was later deleted server-side).
-                    SeerrEffectiveRequestBadge(request: request)
+                    SeerrEffectiveRequestBadge(request: request, wait: wait)
                 }
 
                 Spacer()

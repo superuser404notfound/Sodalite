@@ -408,7 +408,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Browse**: trending, popular and upcoming movies and shows, right in the app.
 - **Request**: a movie, a whole series or single seasons, in one sheet.
 - **Film series**: a movie that belongs to a collection (John Wick, Toy Story) links to it and requests every missing part at once.
-- **Status**: see what is approved, declined or downloading.
+- **Status**: see what is approved, declined or downloading. A movie or season that is not out yet shows its release date, and one that is out but that Radarr or Sonarr found no release for reads No source found.
 - **Download progress**: while Radarr or Sonarr fetches a title, its card, My Requests and its page show how far along it is, and the page shows the time left. Once the files are in, it reads Importing until the title is ready. The progress updates while you watch.
 - **Badges that keep up**: a card in the Discover rows shows its new status as soon as you request it or it becomes available. The rows refresh in place, without losing your scroll position.
 - **Honest availability**: a title deleted in Radarr / Sonarr shows as gone, not "available", and can be requested again.

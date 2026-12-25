@@ -66,6 +66,8 @@ struct SeerrMediaInfo: Codable, Sendable, Equatable {
     /// `var` with a default so the existing memberwise call sites and older servers stay valid.
     var downloadStatus: [SeerrDownloadingItem]? = nil
     var downloadStatus4k: [SeerrDownloadingItem]? = nil
+    /// Radarr/Sonarr server id the regular copy is attached to; nil until Seerr handed the title over.
+    var serviceId: Int? = nil
 }
 
 extension SeerrMediaInfo {
@@ -74,7 +76,7 @@ extension SeerrMediaInfo {
     var markedAvailable: SeerrMediaInfo {
         SeerrMediaInfo(
             id: id, tmdbId: tmdbId, status: .available, requests: requests,
-            seasons: seasons, jellyfinMediaId: jellyfinMediaId
+            seasons: seasons, jellyfinMediaId: jellyfinMediaId, serviceId: serviceId
         )
     }
 }
