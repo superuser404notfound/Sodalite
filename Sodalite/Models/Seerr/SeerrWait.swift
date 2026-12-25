@@ -16,6 +16,8 @@ nonisolated enum SeerrWait: Equatable, Sendable {
     static let releaseGrace: TimeInterval = 24 * 3600
     /// With no digital or physical date, Radarr counts a movie as released this long after its theatrical one.
     static let theatricalWindow: TimeInterval = 90 * 24 * 3600
+    /// A home release this long after the theatrical one is a new edition of an old film, not its first copy.
+    static let reissueGap: TimeInterval = 365 * 24 * 3600
     /// A queue that just emptied usually means an import Seerr's library scan has not seen yet.
     static let afterQueueGrace: TimeInterval = 30 * 60
 
@@ -85,10 +87,15 @@ nonisolated struct SeerrHomeRelease: Equatable, Sendable {
 
 extension SeerrMovieDetail {
     /// The earliest digital or physical release in any region (a WEB release from one country is enough).
-    /// Without either, the theatrical date plus `SeerrWait.theatricalWindow`, as Radarr does.
+    /// Without either, the theatrical date plus `SeerrWait.theatricalWindow`, as Radarr does. TMDB often
+    /// lists no home release for an older film until a new disc edition comes, so one a year or more after
+    /// the theatrical date does not count.
     var homeRelease: SeerrHomeRelease? {
-        if let home = releases?.earliestHome { return SeerrHomeRelease(date: home) }
         let theatrical = releases?.earliestTheatrical ?? SeerrWait.parseDate(releaseDate)
+        if let home = releases?.earliestHome,
+           theatrical.map({ home.timeIntervalSince($0) < SeerrWait.reissueGap }) ?? true {
+            return SeerrHomeRelease(date: home)
+        }
         return theatrical.map {
             SeerrHomeRelease(date: $0.addingTimeInterval(SeerrWait.theatricalWindow), isEstimate: true)
         }
@@ -119,7 +126,10 @@ extension SeerrTVDetail {
         }
         guard let last = lastEpisodeToAir, lastSeason >= n else { return nil }
         if lastSeason == n {
-            return isComplete(last.episodeNumber) ? SeerrWait.parseDate(last.airDate) : nil
+            // A number past the season's count means the show counts through its seasons (long-running anime),
+            // which says nothing about how far this one is.
+            let countsThrough = last.episodeNumber > season(n)?.episodeCount ?? .max
+            return isComplete(countsThrough ? 0 : last.episodeNumber) ? SeerrWait.parseDate(last.airDate) : nil
         }
         return (seasons ?? [])
             .filter { $0.seasonNumber > n }

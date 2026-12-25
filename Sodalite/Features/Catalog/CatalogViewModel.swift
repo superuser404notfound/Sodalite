@@ -90,19 +90,22 @@ final class CatalogViewModel {
     /// asked. Without a check at all (no library user), the lists go by Seerr alone.
     typealias LibraryCheck = (SeerrRequest, SeerrRequestedTitle) async -> Bool?
     private let libraryCheck: LibraryCheck?
+    private let sightings: SeerrQueueSightings
 
     init(
         discoverService: SeerrDiscoverServiceProtocol,
         requestService: SeerrRequestServiceProtocol,
         mediaService: SeerrMediaServiceProtocol,
         cacheIdentity: CacheIdentity? = nil,
-        libraryCheck: LibraryCheck? = nil
+        libraryCheck: LibraryCheck? = nil,
+        sightings: SeerrQueueSightings? = nil
     ) {
         self.discoverService = discoverService
         self.requestService = requestService
         self.mediaService = mediaService
         self.cacheIdentity = cacheIdentity
         self.libraryCheck = libraryCheck
+        self.sightings = sightings ?? SeerrQueueSightings()
     }
 
     // MARK: - Request enrichment
@@ -125,26 +128,25 @@ final class CatalogViewModel {
         }
     }
 
-    /// Last time each request was read with queue entries, by request id.
-    @ObservationIgnored private var queueLastSeen: [Int: Date] = [:]
-
     private func noteQueueEntries(in requests: [SeerrRequest], at now: Date = .now) {
         for request in requests where request.downloadProgress != nil {
-            queueLastSeen[request.id] = now
+            sightings.note(request, at: now)
         }
     }
 
     /// Nil keeps Seerr's status, also until the title's detail fetch lands. "No source found" waits for the
     /// library to answer that it does not hold the title: a download that ran while the app was closed left
-    /// no queue sighting here.
+    /// no queue sighting here. A date only gives way once the library does hold it: Radarr can find a film
+    /// before the first home release TMDB knows of.
     func wait(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
         let wait = waitBeforeLibraryCheck(for: request, now: now)
-        guard wait == .notFound, libraryCheck != nil else { return wait }
-        return libraryAnswers[request.id]?.holdsFile == false ? wait : nil
+        guard libraryCheck != nil else { return wait }
+        let holdsFile = libraryAnswers[request.id]?.holdsFile
+        return wait == .notFound ? (holdsFile == false ? wait : nil) : (holdsFile == true ? nil : wait)
     }
 
     private func waitBeforeLibraryCheck(for request: SeerrRequest, now: Date = .now) -> SeerrWait? {
-        let lastSeen = queueLastSeen[request.id]
+        let lastSeen = sightings.lastSeen(request)
         switch requestedTitle(of: request) {
         case .movie(let movie): return request.movieWait(homeRelease: movie.homeRelease, queueLastSeen: lastSeen, now: now)
         case .series(let show): return request.seriesWait(show: show, queueLastSeen: lastSeen, now: now)
@@ -166,13 +168,13 @@ final class CatalogViewModel {
     @ObservationIgnored private var libraryChecksRunning: Set<Int> = []
     private static let libraryAnswerLifetime: TimeInterval = 10 * 60
 
-    /// Only rows that would read "No source found" cost a lookup. A failed one drops the previous answer: the
+    /// Only rows that would show a wait cost a lookup. A failed one drops the previous answer: the
     /// row is back on Processing until the next refresh asks again.
     func checkLibrary(for requests: [SeerrRequest], now: Date = .now) async {
         guard let libraryCheck else { return }
         for request in requests {
             guard let title = requestedTitle(of: request),
-                  waitBeforeLibraryCheck(for: request, now: now) == .notFound,
+                  waitBeforeLibraryCheck(for: request, now: now) != nil,
                   !libraryChecksRunning.contains(request.id) else { continue }
             if let answer = libraryAnswers[request.id], now.timeIntervalSince(answer.at) < Self.libraryAnswerLifetime {
                 continue
@@ -611,27 +613,48 @@ final class CatalogViewModel {
         }
         myRequestsTotal = result.pageInfo.results
         myRequestsSkip = result.results.count
-        let additions = result.results.filter { !known.contains($0.id) }
+        let due = result.results.filter { !known.contains($0.id) || hasOutdatedDetail($0, now: now) }
         Task {
-            if !additions.isEmpty { await enrichRequestMetadata(for: additions) }
+            if !due.isEmpty { await enrichRequestMetadata(for: due, now: now) }
             await checkLibrary(for: myRequests)
         }
     }
 
-    private func enrichRequestMetadata(for requests: [SeerrRequest]) async {
+    /// Per title, when its detail was last asked for.
+    @ObservationIgnored private var detailsAskedAt: [String: Date] = [:]
+    private static let detailLifetime: TimeInterval = 6 * 3600
+
+    private static func detailKey(_ request: SeerrRequest) -> String {
+        "\(request.type.rawValue)-\(request.media?.tmdbId ?? 0)"
+    }
+
+    /// Release dates move, and an Apple TV can keep the app open for weeks. Only titles still on their way
+    /// show a date.
+    private func hasOutdatedDetail(_ request: SeerrRequest, now: Date) -> Bool {
+        guard request.status == .approved, request.mediaStatus != .available,
+              let askedAt = detailsAskedAt[Self.detailKey(request)] else { return false }
+        return now.timeIntervalSince(askedAt) >= Self.detailLifetime
+    }
+
+    private func enrichRequestMetadata(for requests: [SeerrRequest], now: Date = .now) async {
         // Dedupe not-yet-enriched tmdbIDs, then fetch details in parallel; row bodies read through the dicts and update as entries land.
         var movieIDs = Set<Int>()
         var tvIDs = Set<Int>()
         for request in requests {
             guard let tmdbID = request.media?.tmdbId else { continue }
+            let outdated = hasOutdatedDetail(request, now: now)
             switch request.type {
             case .movie:
-                if requestMovieDetails[tmdbID] == nil { movieIDs.insert(tmdbID) }
+                if requestMovieDetails[tmdbID] == nil || outdated { movieIDs.insert(tmdbID) }
             case .tv:
-                if requestTVDetails[tmdbID] == nil { tvIDs.insert(tmdbID) }
+                if requestTVDetails[tmdbID] == nil || outdated { tvIDs.insert(tmdbID) }
             case .person, .unknown:
                 break
             }
+        }
+        for request in requests {
+            guard let tmdbID = request.media?.tmdbId, movieIDs.contains(tmdbID) || tvIDs.contains(tmdbID) else { continue }
+            detailsAskedAt[Self.detailKey(request)] = now
         }
 
         await withTaskGroup(of: Void.self) { group in

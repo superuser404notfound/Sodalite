@@ -34,13 +34,18 @@ struct SeerrLibraryLookup {
                 return seesWholeLibrary ? .gone : .hidden
             }
         }
-        let (tmdbID, ids, kind, name) = switch title {
-        case .movie(let movie): (movie.id, movie.externalIds, MediaKind.movie, movie.title)
-        case .series(let show): (show.id, show.externalIds, MediaKind.series, show.name)
+        let (tmdbID, ids, kind, names) = switch title {
+        case .movie(let movie): (movie.id, movie.externalIds, MediaKind.movie, [movie.title, movie.originalTitle])
+        case .series(let show): (show.id, show.externalIds, MediaKind.series, [show.name, show.originalName])
         }
-        return try await service.findByProviderIDs(
-            userID: userID, tmdbID: tmdbID, tvdbID: ids?.tvdbId, imdbID: ids?.imdbId, kinds: [kind], searchTerm: name
-        ).map(Match.found) ?? .noMatch
+        // The library may keep its titles in another language than Seerr answers in.
+        var searched: Set<String> = []
+        for case let name? in names where searched.insert(name).inserted {
+            if let item = try await service.findByProviderIDs(
+                userID: userID, tmdbID: tmdbID, tvdbID: ids?.tvdbId, imdbID: ids?.imdbId, kinds: [kind], searchTerm: name
+            ) { return .found(item) }
+        }
+        return .noMatch
     }
 
     /// Whether each listed season holds episode files. Jellyfin and Silo count a season's episodes in
@@ -63,7 +68,9 @@ struct SeerrLibraryLookup {
     func holdsFile(of request: SeerrRequest, title: SeerrRequestedTitle) async -> Bool? {
         do {
             switch try await find(title, linkedID: request.media?.jellyfinMediaId) {
-            case .gone, .noMatch: return false
+            case .gone: return false
+            // A restricted profile also misses what it may not see.
+            case .noMatch: return seesWholeLibrary ? false : nil
             case .hidden: return nil
             case .found(let item):
                 guard case .series = title else { return Self.holdsFile(item) }

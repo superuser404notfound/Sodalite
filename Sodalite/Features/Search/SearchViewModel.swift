@@ -20,7 +20,8 @@ final class SearchViewModel {
     var sources: [SearchSource]
     /// How long a secondary server gets before a search leaves it out.
     var secondaryDeadline: Duration = .seconds(4)
-    private var searchTask: Task<Void, Never>?
+    /// The running search, debounce included. Tests wait for it.
+    private(set) var searchTask: Task<Void, Never>?
 
     /// Monotonic in-flight search ID; only the run still matching `currentSearchID` may publish. `Task.isCancelled` alone is insufficient since network helpers swallow cancellation into `[]`, which would wipe a newer search's results.
     private var currentSearchID: UInt64 = 0

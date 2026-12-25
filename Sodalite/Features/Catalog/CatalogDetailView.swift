@@ -42,6 +42,9 @@ struct CatalogDetailView: View {
     @State private var seasonQueueLastSeen: [Int: Date] = [:]
     /// Per-season episode-file presence in Jellyfin (seasonNumber -> hasFiles); nil until the reconcile runs for a present series. A Seerr-available season absent here (or false) was deleted server-side.
     @State private var jellyfinSeasonHasFiles: [Int: Bool]?
+    /// The library was read while the title was still on its way. What was missing then may have arrived
+    /// since, so that reading never turns an available title or season into a deleted one.
+    @State private var presenceReadInFlight = false
 
     /// Recommendations (falling back to similar), loaded in parallel with the detail so the screen paints first.
     @State private var recommendations: [SeerrMedia] = []
@@ -734,10 +737,10 @@ struct CatalogDetailView: View {
         return tvDetail.mediaInfo?.seriesWait(show: tvDetail, seasonWait: seasonWait(number:))
     }
 
-    private var aSeasonMayBeNotFound: Bool {
+    private var aSeasonShowsAWait: Bool {
         guard let tvDetail, let info = tvDetail.mediaInfo else { return false }
         return (tvDetail.seasons ?? []).contains {
-            info.seasonWait($0.seasonNumber, show: tvDetail, episodes: seasonEpisodes[$0.seasonNumber]) == .notFound
+            info.seasonWait($0.seasonNumber, show: tvDetail, episodes: seasonEpisodes[$0.seasonNumber]) != nil
         }
     }
 
@@ -747,7 +750,7 @@ struct CatalogDetailView: View {
                   n, show: tvDetail, episodes: seasonEpisodes[n], queueLastSeen: seasonQueueLastSeen[n]
               )
         else { return nil }
-        if wait == .notFound, !presenceChecked || jellyfinSeasonHasFiles?[n] == true { return nil }
+        if jellyfinSeasonHasFiles?[n] == true || (wait == .notFound && !presenceChecked) { return nil }
         return wait
     }
 
@@ -783,7 +786,7 @@ struct CatalogDetailView: View {
         let info = shownMediaInfo
         let seerr = info?.displayStatus
         // Jellyfin ground truth: the whole title is gone, so override Seerr's stale "available" badge with .deleted.
-        if (seerr == .available || seerr == .partiallyAvailable), titlePresence == .absent {
+        if (seerr == .available || seerr == .partiallyAvailable), titlePresence == .absent, !presenceReadInFlight {
             return .deleted
         }
         return seerr
@@ -848,7 +851,7 @@ struct CatalogDetailView: View {
     private func seasonStatus(number n: Int) -> SeerrMediaStatus? {
         let seerr = SeerrSeasonStatusResolver.status(seasonNumber: n, mediaInfo: tvDetail?.mediaInfo)
         // Jellyfin ground truth: override Seerr's stale available/partially-available with .deleted when the show is gone entirely (titlePresence absent) or this specific season has no episode files, so the user sees it's gone (and can re-request).
-        if seerr == .available || seerr == .partiallyAvailable {
+        if seerr == .available || seerr == .partiallyAvailable, !presenceReadInFlight {
             if titlePresence == .absent { return .deleted }
             if let hasFiles = jellyfinSeasonHasFiles, hasFiles[n] != true {
                 return .deleted
@@ -907,19 +910,23 @@ struct CatalogDetailView: View {
     /// Every reading counts as a sighting, also one identical to the last (a paused download).
     private func show(_ detail: SeerrMovieDetail) {
         movieDetail = detail
-        if detail.mediaInfo?.downloadProgress != nil { queueLastSeen = .now }
+        let sightings = SeerrQueueSightings.shared
+        if detail.mediaInfo?.downloadProgress != nil { sightings.noteMovie(media.id) }
+        queueLastSeen = sightings.movie(media.id)
     }
 
     private func show(_ detail: SeerrTVDetail) {
         tvDetail = detail
-        for n in detail.seasonsInQueue { seasonQueueLastSeen[n] = .now }
+        let sightings = SeerrQueueSightings.shared
+        sightings.note(seasons: detail.seasonsInQueue, ofSeries: media.id)
+        seasonQueueLastSeen = sightings.seasons(ofSeries: media.id)
     }
 
     /// Cross-checks Seerr's cached availability against the Jellyfin library (the playability ground truth). Runs only when Seerr claims available/partially-available; degrades to .unknown (trust Seerr) on any lookup failure, never a false "deleted". For series it also builds the per-season episode-file map so individually deleted seasons surface even when the show is otherwise present.
     private func reconcileAvailability() async {
         let seerrStatus = movieDetail?.mediaInfo?.status ?? tvDetail?.mediaInfo?.status
-        // A series in flight is only looked up when a season would otherwise read "No source found".
-        if media.mediaType == .tv, seerrStatus == .processing, !aSeasonMayBeNotFound { return }
+        // A series in flight is only looked up when a season would otherwise show a wait.
+        if media.mediaType == .tv, seerrStatus == .processing, !aSeasonShowsAWait { return }
         // A title in flight may already be imported: the library answers before Seerr's next scan does.
         let mayHaveLanded = seerrStatus == .processing
         guard seerrStatus == .available || seerrStatus == .partiallyAvailable || mayHaveLanded,
@@ -932,7 +939,9 @@ struct CatalogDetailView: View {
         )
         let linkedID = (movieDetail?.mediaInfo ?? tvDetail?.mediaInfo)?.jellyfinMediaId
         do {
-            switch try await lookup.find(title, linkedID: linkedID) {
+            let match = try await lookup.find(title, linkedID: linkedID)
+            presenceReadInFlight = mayHaveLanded
+            switch match {
             case .found(let item):
                 if case .series = title {
                     titlePresence = .present
@@ -945,8 +954,8 @@ struct CatalogDetailView: View {
                 }
             case .gone: titlePresence = .absent
             // Not proven gone: leave Seerr's own status standing.
-            case .noMatch: titlePresence = .unknown
-            case .hidden:
+            case .noMatch where user.seesWholeLibrary: titlePresence = .unknown
+            case .noMatch, .hidden:
                 titlePresence = .unknown
                 presenceChecked = false
                 return
@@ -954,6 +963,7 @@ struct CatalogDetailView: View {
             presenceChecked = true
         } catch {
             titlePresence = .unknown
+            jellyfinSeasonHasFiles = nil
             presenceChecked = false
         }
     }

@@ -48,6 +48,15 @@ struct SeerrWaitTests {
         #expect(try movie(dates: []).homeRelease == nil)
     }
 
+    @Test func aNewEditionOfAnOldFilmIsNotItsRelease() throws {
+        let theatrical = "1985-06-01T00:00:00.000Z"
+        let reissued = try movie(dates: [("US", 3, theatrical), ("US", 5, "2027-03-02T00:00:00.000Z")])
+        #expect(reissued.homeRelease == SeerrHomeRelease(date: date(theatrical).addingTimeInterval(SeerrWait.theatricalWindow), isEstimate: true))
+        // Announced later than Radarr's 90 days, but the film's first copy all the same.
+        let slow = try movie(dates: [("US", 3, "2026-08-01T00:00:00.000Z"), ("US", 4, "2027-02-01T00:00:00.000Z")])
+        #expect(slow.homeRelease == SeerrHomeRelease(date: date("2027-02-01T00:00:00.000Z")))
+    }
+
     // MARK: - Resolve
 
     @Test func aReleaseAndTheSearchGraceDecide() {
@@ -224,6 +233,12 @@ struct SeerrWaitTests {
         #expect(uncounted.finale(ofSeason: 2, episodes: nil, now: now) == nil)
         // A season the show has moved past is over whatever the count says.
         #expect(uncounted.finale(ofSeason: 1, episodes: listed, now: now) == date("2026-11-20"))
+    }
+
+    @Test func episodesNumberedThroughTheShowSayNothingAboutTheSeason() throws {
+        let seasons: [(Int, String?)] = [(1, "2024-01-01"), (2, "2026-09-01")]
+        let onBreak = try show(seasons: seasons, last: (2, "2026-11-20"), lastNumber: 1100, episodeCount: 60)
+        #expect(onBreak.finale(ofSeason: 2, episodes: nil, now: now) == nil)
     }
 
     @Test func specialsDoNotSpeakForTheRequest() throws {

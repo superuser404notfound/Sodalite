@@ -151,7 +151,8 @@ struct CatalogView: View {
                 requestService: dependencies.seerrRequestService,
                 mediaService: dependencies.seerrMediaService,
                 cacheIdentity: appState.cacheIdentity,
-                libraryCheck: libraryCheck
+                libraryCheck: libraryCheck,
+                sightings: .shared
             )
             viewModel = vm
             Task { await vm.loadDiscover() }

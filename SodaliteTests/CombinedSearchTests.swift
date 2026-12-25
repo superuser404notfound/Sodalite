@@ -46,14 +46,15 @@ struct CombinedSearchTests {
             itemService: a, seerrSearchService: nil, userID: "u-a",
             sources: [SearchSource(serverID: "a", userID: "u-a", itemService: a, isActive: true),
                       SearchSource(serverID: "b", userID: "u-b", itemService: b, isActive: false)])
-        vm.secondaryDeadline = .milliseconds(300)
+        // Long, so a busy machine does not leave the second server out.
+        vm.secondaryDeadline = .seconds(60)
         return vm
     }
 
     private func search(_ vm: SearchViewModel, _ text: String) async {
         vm.query = text
         vm.scheduleSearch()
-        try? await Task.sleep(for: .milliseconds(1200))
+        await vm.searchTask?.value
     }
 
     @Test func resultsFromBothServersMergeBySortName() async throws {
@@ -74,13 +75,14 @@ struct CombinedSearchTests {
 
     @Test func slowSecondaryDoesNotHoldSearch() async throws {
         let a = FakeItems(); a.items = [try item("a1", server: "a", sort: "Heat")]
-        let b = FakeItems(); b.delay = .seconds(5)
+        let b = FakeItems(); b.delay = .seconds(60)
         let vm = model(a, b)
+        vm.secondaryDeadline = .milliseconds(300)
         let clock = ContinuousClock()
         let start = clock.now
         await search(vm, "heat")
         #expect(vm.jellyfinResults.map(\.id) == ["a1"])
-        #expect(clock.now - start < .seconds(3))
+        #expect(clock.now - start < .seconds(30))
         #expect(vm.errorMessage == nil)
     }
 

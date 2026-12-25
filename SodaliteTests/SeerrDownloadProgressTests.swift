@@ -328,6 +328,38 @@ struct CatalogInPlaceUpdateTests {
         }
     }
 
+    @Test func aDateGivesWayOnceTheLibraryHoldsTheTitle() async throws {
+        var answer: Bool?
+        let vm = try releasedMovieList(libraryCheck: { _, _ in answer })
+        vm.requestMovieDetails[550] = try decode("""
+        {"id": 550, "title": "Kraken", "releases": {"results": [{"iso_3166_1": "US",
+         "release_dates": [{"certification": "", "type": 4, "release_date": "2099-03-12T00:00:00.000Z"}]}]}}
+        """)
+        let waiting = try approvedMovie()
+        let out = SeerrWait.upcoming(SeerrWait.parseDate("2099-03-12")!)
+        #expect(vm.wait(for: waiting) == out)
+        await vm.checkLibrary(for: [waiting])
+        #expect(vm.wait(for: waiting) == out)
+        answer = true
+        await vm.checkLibrary(for: [waiting])
+        #expect(vm.wait(for: waiting) == nil)
+    }
+
+    @Test func aSightingInTheListsReachesTheDetailPage() throws {
+        let sightings = SeerrQueueSightings()
+        let now = Date.now
+        sightings.note(try approvedMovie(), at: now)
+        #expect(sightings.movie(550) == now)
+        let series: SeerrRequest = try decode("""
+        {"id": 22, "status": 2, "type": "tv", "seasons": [{"id": 2, "seasonNumber": 2, "status": 2}],
+         "media": {"id": 4, "tmdbId": 1399, "status": 3, "downloadStatus": []}}
+        """)
+        #expect(sightings.lastSeen(series) == nil)
+        sightings.note(seasons: [2, 3], ofSeries: 1399, at: now)
+        #expect(sightings.lastSeen(series) == now)
+        #expect(sightings.seasons(ofSeries: 1399) == [2: now, 3: now])
+    }
+
     @Test func onlyAProvenAbsenceAnswersNo() async throws {
         let spy = ServerTwinsTests.Spy()
         let title = SeerrRequestedTitle.movie(try decode("{\"id\": 550, \"title\": \"American Gangster\"}"))
@@ -335,8 +367,9 @@ struct CatalogInPlaceUpdateTests {
         let admin = SeerrLibraryLookup(service: spy, userID: "u", seesWholeLibrary: true)
         let restricted = SeerrLibraryLookup(service: spy, userID: "u", seesWholeLibrary: false)
 
-        // The title search knows no such movie.
-        #expect(await restricted.holdsFile(of: unlinked, title: title) == false)
+        // The title search knows no such movie, which a restricted profile cannot tell from a hidden one.
+        #expect(await admin.holdsFile(of: unlinked, title: title) == false)
+        #expect(await restricted.holdsFile(of: unlinked, title: title) == nil)
         // The server is unreachable.
         #expect(await admin.holdsFile(of: linked, title: title) == nil)
         // A dead link: gone, or only hidden from a restricted profile.
