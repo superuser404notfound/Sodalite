@@ -1,6 +1,6 @@
 # Bitstream to Receiver: what works where
 
-Bitstream to Receiver (Apple TV, Settings → Playback) sends the original Dolby or DTS track to your receiver or soundbar instead of decoding it. Whether a format plays depends on the device at the end of the HDMI cable and on anything in between. This page collects what testers reported, so you can pick a setting before you try.
+Bitstream to Receiver (Apple TV, Settings → Audio) sends the original Dolby or DTS track to your receiver or soundbar instead of decoding it. Whether a format plays depends on the device at the end of the HDMI cable and on anything in between. This page collects what testers reported, so you can pick a setting before you try.
 
 These are reports from single setups, not promises. A different firmware, TV or cable can change the result. If your device is missing or behaves differently, please tell us (see the end of this page).
 

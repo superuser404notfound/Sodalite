@@ -230,7 +230,31 @@ struct SettingsView: View {
                 title: "settings.playback.title",
                 subtitle: "settings.playback.subtitle"
             ) {
-                PlaybackSettingsView()
+                PlaybackSettingsView(page: .playback)
+            }
+
+            SettingsTile(
+                icon: "tv",
+                title: "settings.picture.title",
+                subtitle: "settings.picture.subtitle"
+            ) {
+                PlaybackSettingsView(page: .picture)
+            }
+
+            SettingsTile(
+                icon: "speaker.wave.2",
+                title: "settings.audio.title",
+                subtitle: "settings.audio.subtitle"
+            ) {
+                PlaybackSettingsView(page: .audio)
+            }
+
+            SettingsTile(
+                icon: "captions.bubble",
+                title: "settings.subtitles.title",
+                subtitle: "settings.subtitles.subtitle"
+            ) {
+                PlaybackSettingsView(page: .subtitles)
             }
 
             // The Mac player has its own transport, which this screen does not arrange.

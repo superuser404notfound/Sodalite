@@ -76959,157 +76959,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální, na Apple TV: Nastavení → Přehrávání → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje."
+            "value" : "Experimentální, na Apple TV: Nastavení → Zvuk → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentel, på Apple TV: Indstillinger → Afspilning → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Kræver at Kontinuerlig lydforbindelse er slået fra. Du kan slå hvert format til og fra. Fortæl os, hvad din receiver viser."
+            "value" : "Eksperimentel, på Apple TV: Indstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Kræver at Kontinuerlig lydforbindelse er slået fra. Du kan slå hvert format til og fra. Fortæl os, hvad din receiver viser."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Wiedergabe → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Dafür muss die kontinuierliche Audioverbindung aus sein. Jedes Format lässt sich einzeln ein- und ausschalten. Erzähl uns, was dein Receiver anzeigt."
+            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Ton → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Dafür muss die kontinuierliche Audioverbindung aus sein. Jedes Format lässt sich einzeln ein- und ausschalten. Erzähl uns, was dein Receiver anzeigt."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Αναπαραγωγή → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Μπορείτε να ενεργοποιήσετε ή να απενεργοποιήσετε κάθε μορφή ξεχωριστά. Πείτε μας τι δείχνει ο δέκτης σας."
+            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Ήχος → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Μπορείτε να ενεργοποιήσετε ή να απενεργοποιήσετε κάθε μορφή ξεχωριστά. Πείτε μας τι δείχνει ο δέκτης σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, on Apple TV: Settings → Playback → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. Needs Continuous Audio Connection off. You can turn each format on or off. Tell us what your receiver shows."
+            "value" : "Experimental, on Apple TV: Settings → Audio → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. Needs Continuous Audio Connection off. You can turn each format on or off. Tell us what your receiver shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, en Apple TV: Ajustes → Reproducción → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Requiere desactivar Conexión de audio continua. Puedes activar o desactivar cada formato. Cuéntanos qué muestra tu receptor."
+            "value" : "Experimental, en Apple TV: Ajustes → Audio → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Requiere desactivar Conexión de audio continua. Puedes activar o desactivar cada formato. Cuéntanos qué muestra tu receptor."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Toisto → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Vaatii jatkuvan ääniyhteyden pois päältä. Voit kytkeä jokaisen formaatin päälle tai pois. Kerro meille, mitä vastaanottimesi näyttää."
+            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Ääni → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Vaatii jatkuvan ääniyhteyden pois päältä. Voit kytkeä jokaisen formaatin päälle tai pois. Kerro meille, mitä vastaanottimesi näyttää."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expérimental, sur Apple TV : Réglages → Lecture → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Nécessite de désactiver la Connexion audio continue. Vous pouvez activer ou désactiver chaque format. Dites-nous ce qu'affiche votre ampli."
+            "value" : "Expérimental, sur Apple TV : Réglages → Audio → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Nécessite de désactiver la Connexion audio continue. Vous pouvez activer ou désactiver chaque format. Dites-nous ce qu'affiche votre ampli."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Reprodukcija → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. Potrebno je isključiti neprekidnu audio vezu. Svaki format možete zasebno uključiti ili isključiti. Javite nam što vaš prijemnik prikazuje."
+            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Zvuk → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. Potrebno je isključiti neprekidnu audio vezu. Svaki format možete zasebno uključiti ili isključiti. Javite nam što vaš prijemnik prikazuje."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti, Apple TV-n: Beállítások → Lejátszás → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Minden formátumot külön be- és kikapcsolhatsz. Írd meg, mit mutat az erősítőd."
+            "value" : "Kísérleti, Apple TV-n: Beállítások → Hang → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Minden formátumot külön be- és kikapcsolhatsz. Írd meg, mit mutat az erősítőd."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale, su Apple TV: Impostazioni → Riproduzione → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Richiede Connessione audio continua disattivata. Puoi attivare o disattivare ogni formato. Raccontaci cosa mostra il tuo ricevitore."
+            "value" : "Sperimentale, su Apple TV: Impostazioni → Audio → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Richiede Connessione audio continua disattivata. Puoi attivare o disattivare ogni formato. Raccontaci cosa mostra il tuo ricevitore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TVで実験的に提供：設定 → 再生 → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。「連続オーディオ接続」をオフにする必要があります。フォーマットごとにオン/オフできます。レシーバーの表示をぜひお知らせください。"
+            "value" : "Apple TVで実験的に提供：設定 → オーディオ → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。「連続オーディオ接続」をオフにする必要があります。フォーマットごとにオン/オフできます。レシーバーの表示をぜひお知らせください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV에서 실험적 기능: 설정 → 재생 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. 연속 오디오 연결을 꺼야 합니다. 포맷마다 켜거나 끌 수 있습니다. 리시버에 무엇이 표시되는지 알려 주세요."
+            "value" : "Apple TV에서 실험적 기능: 설정 → 오디오 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. 연속 오디오 연결을 꺼야 합니다. 포맷마다 켜거나 끌 수 있습니다. 리시버에 무엇이 표시되는지 알려 주세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentell, på Apple TV: Innstillinger → Avspilling → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Krever at Kontinuerlig lydtilkobling er slått av. Du kan slå hvert format av og på. Fortell oss hva receiveren din viser."
+            "value" : "Eksperimentell, på Apple TV: Innstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Krever at Kontinuerlig lydtilkobling er slått av. Du kan slå hvert format av og på. Fortell oss hva receiveren din viser."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimenteel, op Apple TV: Instellingen → Afspelen → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Vereist dat Continue audioverbinding uit staat. Je kunt elk formaat apart aan- of uitzetten. Laat ons weten wat je receiver laat zien."
+            "value" : "Experimenteel, op Apple TV: Instellingen → Audio → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Vereist dat Continue audioverbinding uit staat. Je kunt elk formaat apart aan- of uitzetten. Laat ons weten wat je receiver laat zien."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Odtwarzanie → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Wymaga wyłączenia ciągłego połączenia audio. Każdy format możesz włączyć lub wyłączyć osobno. Daj nam znać, co pokazuje twój amplituner."
+            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Dźwięk → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Wymaga wyłączenia ciągłego połączenia audio. Każdy format możesz włączyć lub wyłączyć osobno. Daj nam znać, co pokazuje twój amplituner."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Ajustes → Reprodução → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Exige Conexão de Áudio Contínua desativada. Você pode ativar ou desativar cada formato. Conte para nós o que o seu receiver mostra."
+            "value" : "Experimental, na Apple TV: Ajustes → Áudio → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Exige Conexão de Áudio Contínua desativada. Você pode ativar ou desativar cada formato. Conte para nós o que o seu receiver mostra."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Definições → Reprodução → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Requer a Ligação de áudio contínua desativada. Pode ativar ou desativar cada formato. Diga-nos o que o seu recetor mostra."
+            "value" : "Experimental, na Apple TV: Definições → Áudio → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Requer a Ligação de áudio contínua desativada. Pode ativar ou desativar cada formato. Diga-nos o que o seu recetor mostra."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, pe Apple TV: Setări → Redare → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Necesită Conexiunea audio continuă dezactivată. Poți activa sau dezactiva fiecare format. Spune-ne ce afișează receiverul tău."
+            "value" : "Experimental, pe Apple TV: Setări → Audio → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Necesită Conexiunea audio continuă dezactivată. Poți activa sau dezactiva fiecare format. Spune-ne ce afișează receiverul tău."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспериментально, на Apple TV: Настройки → Воспроизведение → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. Нужно выключить «Непрерывное аудиосоединение». Каждый формат можно включить или выключить отдельно. Расскажите нам, что показывает ваш ресивер."
+            "value" : "Экспериментально, на Apple TV: Настройки → Звук → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. Нужно выключить «Непрерывное аудиосоединение». Каждый формат можно включить или выключить отдельно. Расскажите нам, что показывает ваш ресивер."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne, na Apple TV: Nastavenia → Prehrávanie → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje."
+            "value" : "Experimentálne, na Apple TV: Nastavenia → Zvuk → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, på Apple TV: Inställningar → Uppspelning → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Kräver att Kontinuerlig ljudanslutning är av. Du kan slå på eller stänga av varje format. Berätta för oss vad din receiver visar."
+            "value" : "Experimentell, på Apple TV: Inställningar → Ljud → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Kräver att Kontinuerlig ljudanslutning är av. Du kan slå på eller stänga av varje format. Berätta för oss vad din receiver visar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV'de deneysel: Ayarlar → Oynatma → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Sürekli Ses Bağlantısı kapalı olmalıdır. Her formatı ayrı ayrı açıp kapatabilirsiniz. Alıcınızın ne gösterdiğini bize anlatın."
+            "value" : "Apple TV'de deneysel: Ayarlar → Ses → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Sürekli Ses Bağlantısı kapalı olmalıdır. Her formatı ayrı ayrı açıp kapatabilirsiniz. Alıcınızın ne gösterdiğini bize anlatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експериментально, на Apple TV: Параметри → Відтворення → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. Потрібно вимкнути «Безперервне аудіопідключення». Кожен формат можна ввімкнути або вимкнути окремо. Розкажіть нам, що показує ваш ресивер."
+            "value" : "Експериментально, на Apple TV: Параметри → Звук → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. Потрібно вимкнути «Безперервне аудіопідключення». Кожен формат можна ввімкнути або вимкнути окремо. Розкажіть нам, що показує ваш ресивер."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的实验性功能：设置 → 播放 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。需要关闭“连续音频连接”。每种格式都可以单独开启或关闭。欢迎告诉我们你的功放显示了什么。"
+            "value" : "Apple TV 上的实验性功能：设置 → 音频 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。需要关闭“连续音频连接”。每种格式都可以单独开启或关闭。欢迎告诉我们你的功放显示了什么。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的實驗性功能：設定 → 播放 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。需要關閉「連續音訊連線」。每種格式都可以單獨開啟或關閉。歡迎告訴我們你的擴大機顯示了什麼。"
+            "value" : "Apple TV 上的實驗性功能：設定 → 音訊 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。需要關閉「連續音訊連線」。每種格式都可以單獨開啟或關閉。歡迎告訴我們你的擴大機顯示了什麼。"
           }
         }
       }
@@ -80179,157 +80179,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačítka v liště přehrávače ukazují jen ikonu, dokud na ně nepřejdete. Pak uvedou téma a hodnotu, například „Titulky: Angličtina“ nebo „Rychlost: 1,5×“. Když server kvůli nižší kvalitě streamování převádí video, nabídka zvuku znovu ukazuje všechny jazyky a zobrazí se i obrazové titulky jako PGS a DVD. Předem načíst video pro každý server. Nastavení → Servery má pro každý server přepínač. Na Apple TV můžete video posouvat kroužením po vnějším kruhu Siri Remote (Nastavení → Přehrávání → Posun dotykem)."
+            "value" : "Tlačítka v liště přehrávače ukazují jen ikonu, dokud na ně nepřejdete. Pak uvedou téma a hodnotu, například „Titulky: Angličtina“ nebo „Rychlost: 1,5×“. Když server kvůli nižší kvalitě streamování převádí video, nabídka zvuku znovu ukazuje všechny jazyky a zobrazí se i obrazové titulky jako PGS a DVD. Předem načíst video pro každý server. Nastavení → Servery má pro každý server přepínač. Na Apple TV můžete video posouvat kroužením po vnějším kruhu Siri Remote (Nastavení → Přehrávání → Posun dotykem).\n\nDlouhá stránka přehrávání v Nastavení je teď rozdělená na čtyři: Přehrávání, Obraz a streamování, Zvuk a Titulky."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knapperne i afspillerens bjælke viser kun deres ikon, indtil du går til en. Så nævner den emne og værdi, fx \"Undertekster: Engelsk\" eller \"Hastighed: 1,5×\". Når din server konverterer videoen til en lavere streamingkvalitet, viser lydmenuen igen alle sprog, og billedbaserede undertekster som PGS og DVD vises. Forudindlæs video pr. server. Indstillinger → Servere har en kontakt pr. server. På Apple TV kan du spole i en video ved at køre i cirkler på Siri Remotes ydre ring (Indstillinger → Afspilning → Spol med berøring)."
+            "value" : "Knapperne i afspillerens bjælke viser kun deres ikon, indtil du går til en. Så nævner den emne og værdi, fx \"Undertekster: Engelsk\" eller \"Hastighed: 1,5×\". Når din server konverterer videoen til en lavere streamingkvalitet, viser lydmenuen igen alle sprog, og billedbaserede undertekster som PGS og DVD vises. Forudindlæs video pr. server. Indstillinger → Servere har en kontakt pr. server. På Apple TV kan du spole i en video ved at køre i cirkler på Siri Remotes ydre ring (Indstillinger → Afspilning → Spol med berøring).\n\nDen lange afspilningsside i Indstillinger er nu delt i fire: Afspilning, Billede og streaming, Lyd og Undertekster."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Tasten in der Player-Leiste zeigen nur ihr Symbol, bis du auf eine gehst. Dann nennt sie Thema und Wert, etwa „Untertitel: Englisch“ oder „Tempo: 1,5×“. Wenn dein Server das Video für eine niedrigere Streaming-Qualität umwandelt, zeigt das Audiomenü wieder alle Sprachen, und Bilduntertitel wie PGS und DVD erscheinen. Video vorladen pro Server. Einstellungen → Server hat einen Schalter pro Server. Auf dem Apple TV spulst du in einem Video, indem du auf dem äußeren Ring der Siri Remote kreist (Einstellungen → Wiedergabe → Spulen per Touch)."
+            "value" : "Die Tasten in der Player-Leiste zeigen nur ihr Symbol, bis du auf eine gehst. Dann nennt sie Thema und Wert, etwa „Untertitel: Englisch“ oder „Tempo: 1,5×“. Wenn dein Server das Video für eine niedrigere Streaming-Qualität umwandelt, zeigt das Audiomenü wieder alle Sprachen, und Bilduntertitel wie PGS und DVD erscheinen. Video vorladen pro Server. Einstellungen → Server hat einen Schalter pro Server. Auf dem Apple TV spulst du in einem Video, indem du auf dem äußeren Ring der Siri Remote kreist (Einstellungen → Wiedergabe → Spulen per Touch).\n\nDie lange Wiedergabe-Seite in den Einstellungen ist jetzt in vier geteilt: Wiedergabe, Bild & Streaming, Ton und Untertitel."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα κουμπιά στη γραμμή αναπαραγωγής δείχνουν μόνο το εικονίδιό τους μέχρι να μεταβείτε σε ένα. Τότε αναφέρει θέμα και τιμή, π.χ. «Υπότιτλοι: Αγγλικά» ή «Ταχύτητα: 1,5×». Όταν ο διακομιστής μετατρέπει το βίντεο για χαμηλότερη ποιότητα ροής, το μενού ήχου δείχνει ξανά όλες τις γλώσσες και εμφανίζονται και οι υπότιτλοι εικόνας όπως PGS και DVD. Προφόρτωση βίντεο ανά διακομιστή. Οι Ρυθμίσεις → Διακομιστές έχουν έναν διακόπτη ανά διακομιστή. Στο Apple TV μπορείτε να κυλήσετε ένα βίντεο κάνοντας κύκλους στον εξωτερικό δακτύλιο του Siri Remote (Ρυθμίσεις → Αναπαραγωγή → Κύλιση με αφή)."
+            "value" : "Τα κουμπιά στη γραμμή αναπαραγωγής δείχνουν μόνο το εικονίδιό τους μέχρι να μεταβείτε σε ένα. Τότε αναφέρει θέμα και τιμή, π.χ. «Υπότιτλοι: Αγγλικά» ή «Ταχύτητα: 1,5×». Όταν ο διακομιστής μετατρέπει το βίντεο για χαμηλότερη ποιότητα ροής, το μενού ήχου δείχνει ξανά όλες τις γλώσσες και εμφανίζονται και οι υπότιτλοι εικόνας όπως PGS και DVD. Προφόρτωση βίντεο ανά διακομιστή. Οι Ρυθμίσεις → Διακομιστές έχουν έναν διακόπτη ανά διακομιστή. Στο Apple TV μπορείτε να κυλήσετε ένα βίντεο κάνοντας κύκλους στον εξωτερικό δακτύλιο του Siri Remote (Ρυθμίσεις → Αναπαραγωγή → Κύλιση με αφή).\n\nΗ μεγάλη σελίδα αναπαραγωγής στις Ρυθμίσεις χωρίστηκε σε τέσσερις: Αναπαραγωγή, Εικόνα και streaming, Ήχος και Υπότιτλοι."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The buttons in the player bar show only their icon until you move to one. Then it names its subject and value, like \"Subtitles: English\" or \"Speed: 1.5×\". When a lower streaming quality has your server convert the video, the audio menu lists every language again and picture-based subtitles like PGS and DVD show up. Preload Video per server. Settings → Servers has a switch per server. On Apple TV you can scrub a video by circling the outer ring of the Siri Remote (Settings → Playback → Scrub by Touch)."
+            "value" : "The buttons in the player bar show only their icon until you move to one. Then it names its subject and value, like \"Subtitles: English\" or \"Speed: 1.5×\". When a lower streaming quality has your server convert the video, the audio menu lists every language again and picture-based subtitles like PGS and DVD show up. Preload Video per server. Settings → Servers has a switch per server. On Apple TV you can scrub a video by circling the outer ring of the Siri Remote (Settings → Playback → Scrub by Touch).\n\nThe long playback page in Settings is now split into four: Playback, Picture & Streaming, Audio and Subtitles."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los botones de la barra del reproductor muestran solo su icono hasta que te sitúas en uno. Entonces indica tema y valor, como «Subtítulos: Inglés» o «Velocidad: 1,5×». Cuando tu servidor convierte el vídeo por una calidad de streaming menor, el menú de audio vuelve a mostrar todos los idiomas y aparecen los subtítulos de imagen como PGS y DVD. Precargar vídeo por servidor. Ajustes → Servidores tiene un interruptor por servidor. En el Apple TV puedes moverte por un vídeo girando el dedo en el anillo exterior del Siri Remote (Ajustes → Reproducción → Avanzar al tacto)."
+            "value" : "Los botones de la barra del reproductor muestran solo su icono hasta que te sitúas en uno. Entonces indica tema y valor, como «Subtítulos: Inglés» o «Velocidad: 1,5×». Cuando tu servidor convierte el vídeo por una calidad de streaming menor, el menú de audio vuelve a mostrar todos los idiomas y aparecen los subtítulos de imagen como PGS y DVD. Precargar vídeo por servidor. Ajustes → Servidores tiene un interruptor por servidor. En el Apple TV puedes moverte por un vídeo girando el dedo en el anillo exterior del Siri Remote (Ajustes → Reproducción → Avanzar al tacto).\n\nLa larga página de reproducción en Ajustes ahora se divide en cuatro: Reproducción, Imagen y streaming, Audio y Subtítulos."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soittimen palkin painikkeet näyttävät vain kuvakkeensa, kunnes siirryt yhteen. Silloin se kertoo aiheen ja arvon, esimerkiksi ”Tekstitykset: Englanti” tai ”Nopeus: 1,5×”. Kun palvelin muuntaa videon heikompaa suoratoistolaatua varten, äänivalikko näyttää taas kaikki kielet ja kuvapohjaiset tekstitykset, kuten PGS ja DVD, näkyvät. Esilataa video palvelinkohtaisesti. Asetukset → Palvelimet sisältää kytkimen jokaiselle palvelimelle. Apple TV:ssä voit kelata videota kiertämällä Siri Remoten ulkokehää (Asetukset → Toisto → Kelaus kosketuksella)."
+            "value" : "Soittimen palkin painikkeet näyttävät vain kuvakkeensa, kunnes siirryt yhteen. Silloin se kertoo aiheen ja arvon, esimerkiksi ”Tekstitykset: Englanti” tai ”Nopeus: 1,5×”. Kun palvelin muuntaa videon heikompaa suoratoistolaatua varten, äänivalikko näyttää taas kaikki kielet ja kuvapohjaiset tekstitykset, kuten PGS ja DVD, näkyvät. Esilataa video palvelinkohtaisesti. Asetukset → Palvelimet sisältää kytkimen jokaiselle palvelimelle. Apple TV:ssä voit kelata videota kiertämällä Siri Remoten ulkokehää (Asetukset → Toisto → Kelaus kosketuksella).\n\nAsetusten pitkä toistosivu on nyt jaettu neljään: Toisto, Kuva ja suoratoisto, Ääni ja Tekstitykset."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les boutons de la barre du lecteur n'affichent que leur icône jusqu'à ce que vous alliez sur l'un d'eux. Il indique alors son sujet et sa valeur, par exemple « Sous-titres : Anglais » ou « Vitesse : 1,5× ». Quand votre serveur convertit la vidéo pour une qualité de streaming réduite, le menu audio propose de nouveau toutes les langues et les sous-titres en image comme PGS et DVD s'affichent. Précharger la vidéo par serveur. Réglages → Serveurs propose un interrupteur par serveur. Sur Apple TV, vous pouvez parcourir une vidéo en traçant des cercles sur l’anneau extérieur de la Siri Remote (Réglages → Lecture → Défilement tactile)."
+            "value" : "Les boutons de la barre du lecteur n'affichent que leur icône jusqu'à ce que vous alliez sur l'un d'eux. Il indique alors son sujet et sa valeur, par exemple « Sous-titres : Anglais » ou « Vitesse : 1,5× ». Quand votre serveur convertit la vidéo pour une qualité de streaming réduite, le menu audio propose de nouveau toutes les langues et les sous-titres en image comme PGS et DVD s'affichent. Précharger la vidéo par serveur. Réglages → Serveurs propose un interrupteur par serveur. Sur Apple TV, vous pouvez parcourir une vidéo en traçant des cercles sur l’anneau extérieur de la Siri Remote (Réglages → Lecture → Défilement tactile).\n\nLa longue page de lecture dans les Réglages est maintenant divisée en quatre : Lecture, Image et streaming, Audio et Sous-titres."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gumbi na traci playera prikazuju samo ikonu dok ne odete na jedan. Tada navodi temu i vrijednost, npr. „Titlovi: Engleski” ili „Brzina: 1,5×”. Kad poslužitelj pretvara video za nižu kvalitetu streaminga, izbornik zvuka opet prikazuje sve jezike, a pojavljuju se i slikovni titlovi poput PGS i DVD. Unaprijed učitaj video po poslužitelju. Postavke → Poslužitelji imaju prekidač za svaki poslužitelj. Na Apple TV-u video možete premotavati kruženjem po vanjskom prstenu Siri Remotea (Postavke → Reprodukcija → Premotavanje dodirom)."
+            "value" : "Gumbi na traci playera prikazuju samo ikonu dok ne odete na jedan. Tada navodi temu i vrijednost, npr. „Titlovi: Engleski” ili „Brzina: 1,5×”. Kad poslužitelj pretvara video za nižu kvalitetu streaminga, izbornik zvuka opet prikazuje sve jezike, a pojavljuju se i slikovni titlovi poput PGS i DVD. Unaprijed učitaj video po poslužitelju. Postavke → Poslužitelji imaju prekidač za svaki poslužitelj. Na Apple TV-u video možete premotavati kruženjem po vanjskom prstenu Siri Remotea (Postavke → Reprodukcija → Premotavanje dodirom).\n\nDuga stranica reprodukcije u Postavkama sada je podijeljena na četiri: Reprodukcija, Slika i streaming, Zvuk i Titlovi."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lejátszósáv gombjai csak az ikonjukat mutatják, amíg nem lépsz rájuk. Ekkor megnevezik a témát és az értéket, például „Feliratok: Angol” vagy „Sebesség: 1,5×”. Ha a szerver alacsonyabb streamelési minőséghez alakítja át a videót, a hangmenü ismét minden nyelvet mutat, és megjelennek a képalapú feliratok, például a PGS és a DVD. Videó előtöltése szerverenként. A Beállítások → Szerverek alatt minden szerverhez tartozik egy kapcsoló. Apple TV-n a videót a Siri Remote külső gyűrűjén körözve tekerheted (Beállítások → Lejátszás → Tekerés érintéssel)."
+            "value" : "A lejátszósáv gombjai csak az ikonjukat mutatják, amíg nem lépsz rájuk. Ekkor megnevezik a témát és az értéket, például „Feliratok: Angol” vagy „Sebesség: 1,5×”. Ha a szerver alacsonyabb streamelési minőséghez alakítja át a videót, a hangmenü ismét minden nyelvet mutat, és megjelennek a képalapú feliratok, például a PGS és a DVD. Videó előtöltése szerverenként. A Beállítások → Szerverek alatt minden szerverhez tartozik egy kapcsoló. Apple TV-n a videót a Siri Remote külső gyűrűjén körözve tekerheted (Beállítások → Lejátszás → Tekerés érintéssel).\n\nA Beállítások hosszú lejátszási oldala mostantól négy részre oszlik: Lejátszás, Kép és streaming, Hang és Feliratok."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I pulsanti della barra del player mostrano solo la loro icona finché non ti sposti su uno. Allora indica argomento e valore, ad esempio «Sottotitoli: Inglese» o «Velocità: 1,5×». Quando il server converte il video per una qualità di streaming ridotta, il menu audio mostra di nuovo tutte le lingue e compaiono i sottotitoli a immagine come PGS e DVD. Precarica video per server. Impostazioni → Server ha un interruttore per ogni server. Su Apple TV puoi scorrere un video ruotando il dito sull’anello esterno del Siri Remote (Impostazioni → Riproduzione → Scorrimento al tocco)."
+            "value" : "I pulsanti della barra del player mostrano solo la loro icona finché non ti sposti su uno. Allora indica argomento e valore, ad esempio «Sottotitoli: Inglese» o «Velocità: 1,5×». Quando il server converte il video per una qualità di streaming ridotta, il menu audio mostra di nuovo tutte le lingue e compaiono i sottotitoli a immagine come PGS e DVD. Precarica video per server. Impostazioni → Server ha un interruttore per ogni server. Su Apple TV puoi scorrere un video ruotando il dito sull’anello esterno del Siri Remote (Impostazioni → Riproduzione → Scorrimento al tocco).\n\nLa lunga pagina di riproduzione nelle Impostazioni ora è divisa in quattro: Riproduzione, Immagine e streaming, Audio e Sottotitoli."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレーヤーバーのボタンは、選択するまでアイコンだけを表示します。選択すると「字幕：英語」や「速度：1.5×」のように項目と値を表示します。低いストリーミング画質のためにサーバーが動画を変換する場合も、オーディオメニューにすべての言語が表示され、PGSやDVDなどの画像字幕も表示されます。サーバごとのビデオ事前読み込み。設定 → サーバに、サーバごとのスイッチを追加しました。Apple TVでは、Siri Remoteの外側のリングをなぞってスクラブできます(設定 → 再生 → タッチでスクラブ)。"
+            "value" : "プレーヤーバーのボタンは、選択するまでアイコンだけを表示します。選択すると「字幕：英語」や「速度：1.5×」のように項目と値を表示します。低いストリーミング画質のためにサーバーが動画を変換する場合も、オーディオメニューにすべての言語が表示され、PGSやDVDなどの画像字幕も表示されます。サーバごとのビデオ事前読み込み。設定 → サーバに、サーバごとのスイッチを追加しました。Apple TVでは、Siri Remoteの外側のリングをなぞってスクラブできます(設定 → 再生 → タッチでスクラブ)。\n\n設定の長い再生ページを4つに分けました：再生、映像とストリーミング、オーディオ、字幕。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플레이어 바의 버튼은 이동하기 전까지 아이콘만 보여 줍니다. 이동하면 \"자막: 영어\"나 \"속도: 1.5×\"처럼 항목과 값을 표시합니다. 낮은 스트리밍 화질 때문에 서버가 동영상을 변환할 때도 오디오 메뉴에 모든 언어가 다시 표시되고 PGS, DVD 같은 이미지 자막도 나타납니다. 서버별 비디오 미리 불러오기. 설정 → 서버에 서버별 스위치가 생겼습니다. Apple TV에서는 동영상을 Siri Remote의 바깥쪽 링을 돌려 탐색할 수 있습니다(설정 → 재생 → 터치로 탐색)."
+            "value" : "플레이어 바의 버튼은 이동하기 전까지 아이콘만 보여 줍니다. 이동하면 \"자막: 영어\"나 \"속도: 1.5×\"처럼 항목과 값을 표시합니다. 낮은 스트리밍 화질 때문에 서버가 동영상을 변환할 때도 오디오 메뉴에 모든 언어가 다시 표시되고 PGS, DVD 같은 이미지 자막도 나타납니다. 서버별 비디오 미리 불러오기. 설정 → 서버에 서버별 스위치가 생겼습니다. Apple TV에서는 동영상을 Siri Remote의 바깥쪽 링을 돌려 탐색할 수 있습니다(설정 → 재생 → 터치로 탐색).\n\n설정의 긴 재생 페이지가 이제 네 개로 나뉘었습니다: 재생, 화면 및 스트리밍, 오디오, 자막."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knappene i avspillerlinjen viser bare ikonet til du går til en. Da sier den emne og verdi, for eksempel «Undertekster: Engelsk» eller «Hastighet: 1,5×». Når serveren konverterer videoen for en lavere strømmekvalitet, viser lydmenyen igjen alle språk, og bildebaserte undertekster som PGS og DVD vises. Forhåndslast video per server. Innstillinger → Servere har en bryter per server. På Apple TV kan du spole i en video ved å sirkle på den ytre ringen på Siri Remote (Innstillinger → Avspilling → Spol med berøring)."
+            "value" : "Knappene i avspillerlinjen viser bare ikonet til du går til en. Da sier den emne og verdi, for eksempel «Undertekster: Engelsk» eller «Hastighet: 1,5×». Når serveren konverterer videoen for en lavere strømmekvalitet, viser lydmenyen igjen alle språk, og bildebaserte undertekster som PGS og DVD vises. Forhåndslast video per server. Innstillinger → Servere har en bryter per server. På Apple TV kan du spole i en video ved å sirkle på den ytre ringen på Siri Remote (Innstillinger → Avspilling → Spol med berøring).\n\nDen lange avspillingssiden i Innstillinger er nå delt i fire: Avspilling, Bilde og strømming, Lyd og Undertekster."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De knoppen in de spelerbalk tonen alleen hun symbool tot je naar een knop gaat. Dan noemt die onderwerp en waarde, zoals \"Ondertiteling: Engels\" of \"Snelheid: 1,5×\". Als je server de video omzet voor een lagere streamingkwaliteit, toont het audiomenu weer alle talen en verschijnen ondertitels in beeldformaat zoals PGS en DVD. Video vooraf laden per server. Instellingen → Servers heeft een schakelaar per server. Op de Apple TV spoel je door een video door rondjes te draaien op de buitenste ring van de Siri Remote (Instellingen → Afspelen → Spoelen met aanraking)."
+            "value" : "De knoppen in de spelerbalk tonen alleen hun symbool tot je naar een knop gaat. Dan noemt die onderwerp en waarde, zoals \"Ondertiteling: Engels\" of \"Snelheid: 1,5×\". Als je server de video omzet voor een lagere streamingkwaliteit, toont het audiomenu weer alle talen en verschijnen ondertitels in beeldformaat zoals PGS en DVD. Video vooraf laden per server. Instellingen → Servers heeft een schakelaar per server. Op de Apple TV spoel je door een video door rondjes te draaien op de buitenste ring van de Siri Remote (Instellingen → Afspelen → Spoelen met aanraking).\n\nDe lange afspeelpagina in Instellingen is nu opgesplitst in vier: Afspelen, Beeld en streaming, Audio en Ondertiteling."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyciski na pasku odtwarzacza pokazują tylko ikonę, dopóki na nie nie przejdziesz. Wtedy podają temat i wartość, np. „Napisy: Angielski” albo „Szybkość: 1,5×”. Gdy serwer konwertuje wideo na niższą jakość strumienia, menu dźwięku znów pokazuje wszystkie języki, a napisy obrazkowe, takie jak PGS i DVD, się wyświetlają. Wstępne ładowanie wideo dla każdego serwera. Ustawienia → Serwery mają przełącznik dla każdego serwera. Na Apple TV możesz przewijać wideo, kręcąc palcem po zewnętrznym pierścieniu Siri Remote (Ustawienia → Odtwarzanie → Przewijanie dotykiem)."
+            "value" : "Przyciski na pasku odtwarzacza pokazują tylko ikonę, dopóki na nie nie przejdziesz. Wtedy podają temat i wartość, np. „Napisy: Angielski” albo „Szybkość: 1,5×”. Gdy serwer konwertuje wideo na niższą jakość strumienia, menu dźwięku znów pokazuje wszystkie języki, a napisy obrazkowe, takie jak PGS i DVD, się wyświetlają. Wstępne ładowanie wideo dla każdego serwera. Ustawienia → Serwery mają przełącznik dla każdego serwera. Na Apple TV możesz przewijać wideo, kręcąc palcem po zewnętrznym pierścieniu Siri Remote (Ustawienia → Odtwarzanie → Przewijanie dotykiem).\n\nDługa strona odtwarzania w Ustawieniach jest teraz podzielona na cztery: Odtwarzanie, Obraz i strumieniowanie, Dźwięk i Napisy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os botões da barra do player mostram só o ícone até você ir até um deles. Aí ele diz o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming menor, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Ajustes → Servidores tem um botão por servidor. Na Apple TV você pode navegar em um vídeo girando o dedo no anel externo do Siri Remote (Ajustes → Reprodução → Avançar pelo toque)."
+            "value" : "Os botões da barra do player mostram só o ícone até você ir até um deles. Aí ele diz o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming menor, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Ajustes → Servidores tem um botão por servidor. Na Apple TV você pode navegar em um vídeo girando o dedo no anel externo do Siri Remote (Ajustes → Reprodução → Avançar pelo toque).\n\nA longa página de reprodução nos Ajustes agora está dividida em quatro: Reprodução, Imagem e streaming, Áudio e Legendas."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os botões da barra do leitor mostram só o ícone até ir para um deles. Aí indica o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming inferior, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Definições → Servidores tem um interruptor por servidor. Na Apple TV pode percorrer um vídeo rodando o dedo no anel exterior do Siri Remote (Definições → Reprodução → Avançar por toque)."
+            "value" : "Os botões da barra do leitor mostram só o ícone até ir para um deles. Aí indica o assunto e o valor, como \"Legendas: Inglês\" ou \"Velocidade: 1,5×\". Quando o servidor converte o vídeo para uma qualidade de streaming inferior, o menu de áudio volta a mostrar todos os idiomas e as legendas em imagem, como PGS e DVD, aparecem. Pré-carregar vídeo por servidor. Definições → Servidores tem um interruptor por servidor. Na Apple TV pode percorrer um vídeo rodando o dedo no anel exterior do Siri Remote (Definições → Reprodução → Avançar por toque).\n\nA longa página de reprodução nas Definições está agora dividida em quatro: Reprodução, Imagem e streaming, Áudio e Legendas."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Butoanele din bara playerului arată doar pictograma până când mergi pe unul. Atunci spune subiectul și valoarea, de exemplu „Subtitrări: Engleză” sau „Viteză: 1,5×”. Când serverul convertește videoclipul pentru o calitate de streaming mai mică, meniul audio arată din nou toate limbile, iar subtitrările de tip imagine, precum PGS și DVD, apar. Preîncărcare video pentru fiecare server. Setări → Servere are un comutator pentru fiecare server. Pe Apple TV poți derula un videoclip rotind degetul pe inelul exterior al Siri Remote (Setări → Redare → Derulare prin atingere)."
+            "value" : "Butoanele din bara playerului arată doar pictograma până când mergi pe unul. Atunci spune subiectul și valoarea, de exemplu „Subtitrări: Engleză” sau „Viteză: 1,5×”. Când serverul convertește videoclipul pentru o calitate de streaming mai mică, meniul audio arată din nou toate limbile, iar subtitrările de tip imagine, precum PGS și DVD, apar. Preîncărcare video pentru fiecare server. Setări → Servere are un comutator pentru fiecare server. Pe Apple TV poți derula un videoclip rotind degetul pe inelul exterior al Siri Remote (Setări → Redare → Derulare prin atingere).\n\nPagina lungă de redare din Setări este acum împărțită în patru: Redare, Imagine și streaming, Audio și Subtitrări."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопки на панели плеера показывают только значок, пока вы не перейдёте на одну из них. Тогда она называет тему и значение, например «Субтитры: Английский» или «Скорость: 1,5×». Когда сервер перекодирует видео под более низкое качество потока, меню звука снова показывает все языки, а графические субтитры вроде PGS и DVD отображаются. Предзагрузка видео для каждого сервера. В «Настройки → Серверы» появился переключатель для каждого сервера. На Apple TV видео можно перематывать круговым движением по внешнему кольцу Siri Remote (Настройки → Воспроизведение → Перемотка касанием)."
+            "value" : "Кнопки на панели плеера показывают только значок, пока вы не перейдёте на одну из них. Тогда она называет тему и значение, например «Субтитры: Английский» или «Скорость: 1,5×». Когда сервер перекодирует видео под более низкое качество потока, меню звука снова показывает все языки, а графические субтитры вроде PGS и DVD отображаются. Предзагрузка видео для каждого сервера. В «Настройки → Серверы» появился переключатель для каждого сервера. На Apple TV видео можно перематывать круговым движением по внешнему кольцу Siri Remote (Настройки → Воспроизведение → Перемотка касанием).\n\nДлинная страница воспроизведения в Настройках теперь разделена на четыре: Воспроизведение, Изображение и потоковая передача, Звук и Субтитры."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačidlá v lište prehrávača ukazujú iba ikonu, kým na ne neprejdete. Potom uvedú tému a hodnotu, napríklad „Titulky: Angličtina“ alebo „Rýchlosť: 1,5×“. Keď server kvôli nižšej kvalite streamovania prevádza video, ponuka zvuku opäť ukazuje všetky jazyky a zobrazia sa aj obrazové titulky ako PGS a DVD. Vopred načítať video pre každý server. Nastavenia → Servery majú prepínač pre každý server. Na Apple TV môžete video posúvať krúžením po vonkajšom kruhu Siri Remote (Nastavenia → Prehrávanie → Posun dotykom)."
+            "value" : "Tlačidlá v lište prehrávača ukazujú iba ikonu, kým na ne neprejdete. Potom uvedú tému a hodnotu, napríklad „Titulky: Angličtina“ alebo „Rýchlosť: 1,5×“. Keď server kvôli nižšej kvalite streamovania prevádza video, ponuka zvuku opäť ukazuje všetky jazyky a zobrazia sa aj obrazové titulky ako PGS a DVD. Vopred načítať video pre každý server. Nastavenia → Servery majú prepínač pre každý server. Na Apple TV môžete video posúvať krúžením po vonkajšom kruhu Siri Remote (Nastavenia → Prehrávanie → Posun dotykom).\n\nDlhá stránka prehrávania v Nastaveniach je teraz rozdelená na štyri: Prehrávanie, Obraz a streamovanie, Zvuk a Titulky."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knapparna i spelarfältet visar bara sin symbol tills du går till en. Då anger den ämne och värde, till exempel ”Undertexter: Engelska” eller ”Hastighet: 1,5×”. När servern konverterar videon för en lägre streamingkvalitet visar ljudmenyn alla språk igen, och bildbaserade undertexter som PGS och DVD visas. Förladda video per server. Inställningar → Servrar har en reglage per server. På Apple TV kan du spola i en video genom att cirkla på Siri Remotes yttre ring (Inställningar → Uppspelning → Spola med beröring)."
+            "value" : "Knapparna i spelarfältet visar bara sin symbol tills du går till en. Då anger den ämne och värde, till exempel ”Undertexter: Engelska” eller ”Hastighet: 1,5×”. När servern konverterar videon för en lägre streamingkvalitet visar ljudmenyn alla språk igen, och bildbaserade undertexter som PGS och DVD visas. Förladda video per server. Inställningar → Servrar har en reglage per server. På Apple TV kan du spola i en video genom att cirkla på Siri Remotes yttre ring (Inställningar → Uppspelning → Spola med beröring).\n\nDen långa uppspelningssidan i Inställningar är nu uppdelad i fyra: Uppspelning, Bild och strömning, Ljud och Undertexter."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatıcı çubuğundaki düğmeler, birine gelene kadar yalnızca simgelerini gösterir. O zaman konuyu ve değeri söyler, örneğin \"Altyazı: İngilizce\" ya da \"Hız: 1,5×\". Sunucun videoyu daha düşük bir akış kalitesi için dönüştürdüğünde ses menüsü yine tüm dilleri gösterir ve PGS ile DVD gibi görüntü tabanlı altyazılar görünür. Sunucu başına videoyu önceden yükleme. Ayarlar → Sunucular'da her sunucu için bir anahtar var. Apple TV’de bir videoyu Siri Remote’un dış halkasında daire çizerek sarabilirsiniz (Ayarlar → Oynatma → Dokunarak sarma)."
+            "value" : "Oynatıcı çubuğundaki düğmeler, birine gelene kadar yalnızca simgelerini gösterir. O zaman konuyu ve değeri söyler, örneğin \"Altyazı: İngilizce\" ya da \"Hız: 1,5×\". Sunucun videoyu daha düşük bir akış kalitesi için dönüştürdüğünde ses menüsü yine tüm dilleri gösterir ve PGS ile DVD gibi görüntü tabanlı altyazılar görünür. Sunucu başına videoyu önceden yükleme. Ayarlar → Sunucular'da her sunucu için bir anahtar var. Apple TV’de bir videoyu Siri Remote’un dış halkasında daire çizerek sarabilirsiniz (Ayarlar → Oynatma → Dokunarak sarma).\n\nAyarlar'daki uzun oynatma sayfası artık dörde bölündü: Oynatma, Görüntü ve akış, Ses ve Altyazı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопки на панелі плеєра показують лише значок, доки ви не перейдете на одну з них. Тоді вона називає тему і значення, наприклад «Субтитри: Англійська» або «Швидкість: 1,5×». Коли сервер перекодовує відео під нижчу якість потоку, меню звуку знову показує всі мови, а графічні субтитри, як-от PGS і DVD, відображаються. Попереднє завантаження відео для кожного сервера. У «Параметри → Сервери» з'явився перемикач для кожного сервера. На Apple TV відео можна перемотувати колом по зовнішньому кільцю Siri Remote (Налаштування → Відтворення → Перемотування дотиком)."
+            "value" : "Кнопки на панелі плеєра показують лише значок, доки ви не перейдете на одну з них. Тоді вона називає тему і значення, наприклад «Субтитри: Англійська» або «Швидкість: 1,5×». Коли сервер перекодовує відео під нижчу якість потоку, меню звуку знову показує всі мови, а графічні субтитри, як-от PGS і DVD, відображаються. Попереднє завантаження відео для кожного сервера. У «Параметри → Сервери» з'явився перемикач для кожного сервера. На Apple TV відео можна перемотувати колом по зовнішньому кільцю Siri Remote (Налаштування → Відтворення → Перемотування дотиком).\n\nДовга сторінка відтворення в Параметрах тепер поділена на чотири: Відтворення, Зображення та потокове відтворення, Звук і Субтитри."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "播放器栏中的按钮只显示图标，移到按钮上时才会显示项目和值，例如“字幕：英语”或“速度：1.5×”。服务器为较低的串流画质转换视频时，音频菜单也会再次列出所有语言，PGS 和 DVD 等图像字幕也会显示。按服务器预加载视频。设置 → 服务器中现在每台服务器都有一个开关。在 Apple TV 上，沿 Siri Remote 外圈画圈即可拖动进度（设置 → 播放 → 触控拖动进度）。"
+            "value" : "播放器栏中的按钮只显示图标，移到按钮上时才会显示项目和值，例如“字幕：英语”或“速度：1.5×”。服务器为较低的串流画质转换视频时，音频菜单也会再次列出所有语言，PGS 和 DVD 等图像字幕也会显示。按服务器预加载视频。设置 → 服务器中现在每台服务器都有一个开关。在 Apple TV 上，沿 Siri Remote 外圈画圈即可拖动进度（设置 → 播放 → 触控拖动进度）。\n\n设置中冗长的播放页面现在分为四页：播放、画面与流媒体、音频和字幕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "播放器列中的按鈕只顯示圖示，移到按鈕上時才會顯示項目和值，例如「字幕：英文」或「速度：1.5×」。伺服器為較低的串流畫質轉換影片時，音訊選單也會再次列出所有語言，PGS 和 DVD 等影像字幕也會顯示。依伺服器預先載入影片。設定 → 伺服器中現在每台伺服器都有一個開關。在 Apple TV 上，沿 Siri Remote 外圈畫圈即可拖曳進度（設定 → 播放 → 觸控拖曳進度）。"
+            "value" : "播放器列中的按鈕只顯示圖示，移到按鈕上時才會顯示項目和值，例如「字幕：英文」或「速度：1.5×」。伺服器為較低的串流畫質轉換影片時，音訊選單也會再次列出所有語言，PGS 和 DVD 等影像字幕也會顯示。依伺服器預先載入影片。設定 → 伺服器中現在每台伺服器都有一個開關。在 Apple TV 上，沿 Siri Remote 外圈畫圈即可拖曳進度（設定 → 播放 → 觸控拖曳進度）。\n\n設定中冗長的播放頁面現在分為四頁：播放、畫面與串流、音訊和字幕。"
           }
         }
       }
@@ -81789,157 +81789,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavte Reproduktory na Sluchátka a prostorový zvuk včetně výškových kanálů TrueHD a DTS:X se změní ve stereo, které zní kolem vás, ne uvnitř hlavy. Stopy TrueHD, DTS-HD a 7.1 teď dorazí do receiveru bezeztrátově a se všemi kanály, stejně jako už výškové kanály. U soundbaru připojeného přes ARC (ne eARC) vypněte v Nastavení → Přehrávání „Upřednostnit bezeztrátový zvuk“ a „Výškové kanály“, aby zůstal prostorový zvuk.\n\nAlba nyní hrají z jedné skladby do další bez mezery."
+            "value" : "Nastavte Reproduktory na Sluchátka a prostorový zvuk včetně výškových kanálů TrueHD a DTS:X se změní ve stereo, které zní kolem vás, ne uvnitř hlavy. Stopy TrueHD, DTS-HD a 7.1 teď dorazí do receiveru bezeztrátově a se všemi kanály, stejně jako už výškové kanály. U soundbaru připojeného přes ARC (ne eARC) vypněte v Nastavení → Zvuk „Upřednostnit bezeztrátový zvuk“ a „Výškové kanály“, aby zůstal prostorový zvuk.\n\nAlba nyní hrají z jedné skladby do další bez mezery."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sæt Højttalere til Hovedtelefoner, så bliver surroundlyd og højdekanalerne fra TrueHD og DTS:X til stereo, der lyder omkring dig i stedet for inde i hovedet. TrueHD-, DTS-HD- og 7.1-spor når nu din receiver tabsfrit og med alle kanaler, ligesom højdekanalerne allerede gjorde. Med en soundbar på ARC (ikke eARC) skal du slå „Foretræk tabsfri lyd“ og „Højdekanaler“ fra under Indstillinger → Afspilning for at beholde surround.\n\nAlbum spiller nu fra det ene nummer til det næste uden pause."
+            "value" : "Sæt Højttalere til Hovedtelefoner, så bliver surroundlyd og højdekanalerne fra TrueHD og DTS:X til stereo, der lyder omkring dig i stedet for inde i hovedet. TrueHD-, DTS-HD- og 7.1-spor når nu din receiver tabsfrit og med alle kanaler, ligesom højdekanalerne allerede gjorde. Med en soundbar på ARC (ikke eARC) skal du slå „Foretræk tabsfri lyd“ og „Højdekanaler“ fra under Indstillinger → Lyd for at beholde surround.\n\nAlbum spiller nu fra det ene nummer til det næste uden pause."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stell Lautsprecher auf Kopfhörer, und Surround-Ton samt den Höhenkanälen von TrueHD und DTS:X wird zu Stereo, das um dich herum klingt statt im Kopf. TrueHD-, DTS-HD- und 7.1-Spuren kommen jetzt verlustfrei und mit allen Kanälen beim Receiver an, wie die Höhenkanäle schon bisher. Bei einer Soundbar an ARC (nicht eARC) „Verlustfreies Audio bevorzugen“ und „Höhenkanäle“ in Einstellungen → Wiedergabe ausschalten, damit Surround erhalten bleibt.\n\nAlben laufen jetzt ohne Pause von einem Titel in den nächsten."
+            "value" : "Stell Lautsprecher auf Kopfhörer, und Surround-Ton samt den Höhenkanälen von TrueHD und DTS:X wird zu Stereo, das um dich herum klingt statt im Kopf. TrueHD-, DTS-HD- und 7.1-Spuren kommen jetzt verlustfrei und mit allen Kanälen beim Receiver an, wie die Höhenkanäle schon bisher. Bei einer Soundbar an ARC (nicht eARC) „Verlustfreies Audio bevorzugen“ und „Höhenkanäle“ in Einstellungen → Ton ausschalten, damit Surround erhalten bleibt.\n\nAlben laufen jetzt ohne Pause von einem Titel in den nächsten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ορίστε τα Ηχεία σε Ακουστικά και ο surround ήχος, μαζί με τα κανάλια ύψους των TrueHD και DTS:X, γίνεται στερεοφωνικός ήχος που ακούγεται γύρω σας αντί για μέσα στο κεφάλι σας. Τα κομμάτια TrueHD, DTS-HD και 7.1 φτάνουν πλέον στον ενισχυτή χωρίς απώλειες και με όλα τα κανάλια, όπως ήδη τα κανάλια ύψους. Με soundbar σε ARC (όχι eARC), απενεργοποιήστε τα «Προτίμηση ήχου χωρίς απώλειες» και «Κανάλια ύψους» στις Ρυθμίσεις → Αναπαραγωγή για να διατηρηθεί ο surround ήχος.\n\nΤα άλμπουμ παίζουν πλέον από το ένα κομμάτι στο επόμενο χωρίς κενό."
+            "value" : "Ορίστε τα Ηχεία σε Ακουστικά και ο surround ήχος, μαζί με τα κανάλια ύψους των TrueHD και DTS:X, γίνεται στερεοφωνικός ήχος που ακούγεται γύρω σας αντί για μέσα στο κεφάλι σας. Τα κομμάτια TrueHD, DTS-HD και 7.1 φτάνουν πλέον στον ενισχυτή χωρίς απώλειες και με όλα τα κανάλια, όπως ήδη τα κανάλια ύψους. Με soundbar σε ARC (όχι eARC), απενεργοποιήστε τα «Προτίμηση ήχου χωρίς απώλειες» και «Κανάλια ύψους» στις Ρυθμίσεις → Ήχος για να διατηρηθεί ο surround ήχος.\n\nΤα άλμπουμ παίζουν πλέον από το ένα κομμάτι στο επόμενο χωρίς κενό."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set Speakers to Headphones and surround sound, along with the height channels of TrueHD and DTS:X, turns into stereo that sounds around you instead of inside your head. TrueHD, DTS-HD and 7.1 tracks now reach your receiver lossless and with every channel, as the height channels already did. With a soundbar on ARC (not eARC), turn off \"Prefer Lossless Audio\" and \"Height Channels\" in Settings → Playback to keep surround.\n\nAlbums now play from one track into the next without a gap."
+            "value" : "Set Speakers to Headphones and surround sound, along with the height channels of TrueHD and DTS:X, turns into stereo that sounds around you instead of inside your head. TrueHD, DTS-HD and 7.1 tracks now reach your receiver lossless and with every channel, as the height channels already did. With a soundbar on ARC (not eARC), turn off \"Prefer Lossless Audio\" and \"Height Channels\" in Settings → Audio to keep surround.\n\nAlbums now play from one track into the next without a gap."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pon Altavoces en Auriculares y el sonido envolvente, junto con los canales de altura de TrueHD y DTS:X, se convierte en estéreo que suena a tu alrededor en lugar de dentro de tu cabeza. Las pistas TrueHD, DTS-HD y 7.1 llegan ahora al receptor sin pérdidas y con todos sus canales, como ya pasaba con los canales de altura. Con una barra de sonido por ARC (no eARC), desactiva «Preferir audio sin pérdidas» y «Canales de altura» en Ajustes → Reproducción para conservar el surround.\n\nLos álbumes ahora pasan de una pista a la siguiente sin pausa."
+            "value" : "Pon Altavoces en Auriculares y el sonido envolvente, junto con los canales de altura de TrueHD y DTS:X, se convierte en estéreo que suena a tu alrededor en lugar de dentro de tu cabeza. Las pistas TrueHD, DTS-HD y 7.1 llegan ahora al receptor sin pérdidas y con todos sus canales, como ya pasaba con los canales de altura. Con una barra de sonido por ARC (no eARC), desactiva «Preferir audio sin pérdidas» y «Canales de altura» en Ajustes → Audio para conservar el surround.\n\nLos álbumes ahora pasan de una pista a la siguiente sin pausa."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valitse Kaiuttimet-kohtaan Kuulokkeet, niin tilaääni ja TrueHD:n ja DTS:X:n korkeuskanavat muuttuvat stereoksi, joka kuuluu ympäriltäsi eikä pään sisältä. TrueHD-, DTS-HD- ja 7.1-raidat tulevat nyt vahvistimeen häviöttöminä ja kaikkine kanavineen, kuten korkeuskanavat jo ennestään. Jos soundbar on kytketty ARC:llä (ei eARC), poista ”Suosi häviötöntä ääntä” ja ”Korkeuskanavat” käytöstä kohdassa Asetukset → Toisto, niin tilaääni säilyy.\n\nAlbumit soivat nyt kappaleesta seuraavaan ilman taukoa."
+            "value" : "Valitse Kaiuttimet-kohtaan Kuulokkeet, niin tilaääni ja TrueHD:n ja DTS:X:n korkeuskanavat muuttuvat stereoksi, joka kuuluu ympäriltäsi eikä pään sisältä. TrueHD-, DTS-HD- ja 7.1-raidat tulevat nyt vahvistimeen häviöttöminä ja kaikkine kanavineen, kuten korkeuskanavat jo ennestään. Jos soundbar on kytketty ARC:llä (ei eARC), poista ”Suosi häviötöntä ääntä” ja ”Korkeuskanavat” käytöstä kohdassa Asetukset → Ääni, niin tilaääni säilyy.\n\nAlbumit soivat nyt kappaleesta seuraavaan ilman taukoa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglez Haut-parleurs sur Casque et le son surround, avec les canaux de hauteur du TrueHD et du DTS:X, devient une stéréo qui sonne autour de vous plutôt que dans votre tête. Les pistes TrueHD, DTS-HD et 7.1 arrivent désormais à votre ampli sans perte et avec tous leurs canaux, comme les canaux de hauteur le faisaient déjà. Avec une barre de son en ARC (pas eARC), désactivez « Préférer l’audio sans perte » et « Canaux de hauteur » dans Réglages → Lecture pour garder le son surround.\n\nLes albums passent désormais d'un morceau au suivant sans blanc."
+            "value" : "Réglez Haut-parleurs sur Casque et le son surround, avec les canaux de hauteur du TrueHD et du DTS:X, devient une stéréo qui sonne autour de vous plutôt que dans votre tête. Les pistes TrueHD, DTS-HD et 7.1 arrivent désormais à votre ampli sans perte et avec tous leurs canaux, comme les canaux de hauteur le faisaient déjà. Avec une barre de son en ARC (pas eARC), désactivez « Préférer l’audio sans perte » et « Canaux de hauteur » dans Réglages → Audio pour garder le son surround.\n\nLes albums passent désormais d'un morceau au suivant sans blanc."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavite Zvučnike na Slušalice i surround zvuk, zajedno s visinskim kanalima TrueHD-a i DTS:X-a, postaje stereo koji se čuje oko vas, a ne u glavi. TrueHD, DTS-HD i 7.1 zapisi sada stižu do pojačala bez gubitaka i sa svim kanalima, kao što su već i visinski kanali. Uz soundbar spojen preko ARC-a (ne eARC-a) isključite „Preferiraj zvuk bez gubitaka” i „Visinski kanali” u Postavkama → Reprodukcija da zadržite surround.\n\nAlbumi sada sviraju iz jedne pjesme u sljedeću bez pauze."
+            "value" : "Postavite Zvučnike na Slušalice i surround zvuk, zajedno s visinskim kanalima TrueHD-a i DTS:X-a, postaje stereo koji se čuje oko vas, a ne u glavi. TrueHD, DTS-HD i 7.1 zapisi sada stižu do pojačala bez gubitaka i sa svim kanalima, kao što su već i visinski kanali. Uz soundbar spojen preko ARC-a (ne eARC-a) isključite „Preferiraj zvuk bez gubitaka” i „Visinski kanali” u Postavkama → Zvuk da zadržite surround.\n\nAlbumi sada sviraju iz jedne pjesme u sljedeću bez pauze."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Állítsd a Hangszórókat Fejhallgatóra, és a térhangzás a TrueHD és a DTS:X magassági csatornáival együtt olyan sztereóvá válik, amely körülötted szól, nem a fejedben. A TrueHD, DTS-HD és 7.1 sávok mostantól veszteségmentesen és minden csatornával érkeznek az erősítőhöz, ahogy a magassági csatornák eddig is. ARC-ra (nem eARC-ra) kötött hangprojektornál kapcsold ki a „Veszteségmentes hang előnyben részesítése” és a „Magassági csatornák” beállítást a Beállítások → Lejátszás menüben, hogy megmaradjon a térhang.\n\nAz albumok most szünet nélkül szólnak egyik számról a másikra."
+            "value" : "Állítsd a Hangszórókat Fejhallgatóra, és a térhangzás a TrueHD és a DTS:X magassági csatornáival együtt olyan sztereóvá válik, amely körülötted szól, nem a fejedben. A TrueHD, DTS-HD és 7.1 sávok mostantól veszteségmentesen és minden csatornával érkeznek az erősítőhöz, ahogy a magassági csatornák eddig is. ARC-ra (nem eARC-ra) kötött hangprojektornál kapcsold ki a „Veszteségmentes hang előnyben részesítése” és a „Magassági csatornák” beállítást a Beállítások → Hang menüben, hogy megmaradjon a térhang.\n\nAz albumok most szünet nélkül szólnak egyik számról a másikra."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta Altoparlanti su Cuffie e l’audio surround, insieme ai canali di altezza di TrueHD e DTS:X, diventa uno stereo che suona intorno a te invece che dentro la testa. Le tracce TrueHD, DTS-HD e 7.1 arrivano ora al ricevitore senza perdita e con tutti i canali, come già i canali di altezza. Con una soundbar collegata in ARC (non eARC), disattiva «Preferisci audio lossless» e «Canali di altezza» in Impostazioni → Riproduzione per mantenere il surround.\n\nGli album ora passano da un brano al successivo senza pause."
+            "value" : "Imposta Altoparlanti su Cuffie e l’audio surround, insieme ai canali di altezza di TrueHD e DTS:X, diventa uno stereo che suona intorno a te invece che dentro la testa. Le tracce TrueHD, DTS-HD e 7.1 arrivano ora al ricevitore senza perdita e con tutti i canali, come già i canali di altezza. Con una soundbar collegata in ARC (non eARC), disattiva «Preferisci audio lossless» e «Canali di altezza» in Impostazioni → Audio per mantenere il surround.\n\nGli album ora passano da un brano al successivo senza pause."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スピーカーをヘッドフォンにすると、サラウンドとTrueHD・DTS:Xの高さチャンネルが、頭の中ではなく周囲から聞こえるステレオになります。TrueHD、DTS-HD、7.1のトラックが、ハイトチャンネルと同じく、ロスレスかつ全チャンネルでレシーバーに届くようになりました。ARC（eARCではない）接続のサウンドバーでは、サラウンドを保つために設定 → 再生で「ロスレスオーディオを優先」と「ハイトチャンネル」をオフにしてください。\n\nアルバムは曲と曲の間に途切れなく再生されるようになりました。"
+            "value" : "スピーカーをヘッドフォンにすると、サラウンドとTrueHD・DTS:Xの高さチャンネルが、頭の中ではなく周囲から聞こえるステレオになります。TrueHD、DTS-HD、7.1のトラックが、ハイトチャンネルと同じく、ロスレスかつ全チャンネルでレシーバーに届くようになりました。ARC（eARCではない）接続のサウンドバーでは、サラウンドを保つために設定 → オーディオで「ロスレスオーディオを優先」と「ハイトチャンネル」をオフにしてください。\n\nアルバムは曲と曲の間に途切れなく再生されるようになりました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스피커를 헤드폰으로 설정하면 서라운드 사운드와 TrueHD·DTS:X의 높이 채널이 머릿속이 아니라 주변에서 들리는 스테레오로 바뀝니다. TrueHD, DTS-HD, 7.1 트랙이 이제 높이 채널처럼 무손실로 모든 채널을 유지한 채 리시버에 전달됩니다. ARC(eARC 아님)로 연결된 사운드바에서는 서라운드를 유지하려면 설정 → 재생에서 '무손실 오디오 선호'와 '높이 채널'을 끄세요.\n\n이제 앨범이 곡과 곡 사이 끊김 없이 재생됩니다."
+            "value" : "스피커를 헤드폰으로 설정하면 서라운드 사운드와 TrueHD·DTS:X의 높이 채널이 머릿속이 아니라 주변에서 들리는 스테레오로 바뀝니다. TrueHD, DTS-HD, 7.1 트랙이 이제 높이 채널처럼 무손실로 모든 채널을 유지한 채 리시버에 전달됩니다. ARC(eARC 아님)로 연결된 사운드바에서는 서라운드를 유지하려면 설정 → 오디오에서 '무손실 오디오 선호'와 '높이 채널'을 끄세요.\n\n이제 앨범이 곡과 곡 사이 끊김 없이 재생됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sett Høyttalere til Hodetelefoner, så blir surroundlyd og høydekanalene fra TrueHD og DTS:X til stereo som høres rundt deg i stedet for inne i hodet. TrueHD-, DTS-HD- og 7.1-spor når nå receiveren tapsfritt og med alle kanaler, slik høydekanalene allerede gjorde. Med en lydplanke på ARC (ikke eARC) slår du av «Foretrekk tapsfri lyd» og «Høydekanaler» under Innstillinger → Avspilling for å beholde surround.\n\nAlbum spiller nå fra ett spor til det neste uten pause."
+            "value" : "Sett Høyttalere til Hodetelefoner, så blir surroundlyd og høydekanalene fra TrueHD og DTS:X til stereo som høres rundt deg i stedet for inne i hodet. TrueHD-, DTS-HD- og 7.1-spor når nå receiveren tapsfritt og med alle kanaler, slik høydekanalene allerede gjorde. Med en lydplanke på ARC (ikke eARC) slår du av «Foretrekk tapsfri lyd» og «Høydekanaler» under Innstillinger → Lyd for å beholde surround.\n\nAlbum spiller nå fra ett spor til det neste uten pause."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zet Luidsprekers op Koptelefoon en surroundgeluid, samen met de hoogtekanalen van TrueHD en DTS:X, wordt stereo die om je heen klinkt in plaats van in je hoofd. TrueHD-, DTS-HD- en 7.1-sporen komen nu lossless en met alle kanalen bij je receiver aan, zoals de hoogtekanalen al deden. Met een soundbar op ARC (geen eARC) zet je ‘Voorkeur voor lossless audio’ en ‘Hoogtekanalen’ uit in Instellingen → Afspelen om surround te houden.\n\nAlbums spelen nu zonder pauze van het ene nummer naar het volgende."
+            "value" : "Zet Luidsprekers op Koptelefoon en surroundgeluid, samen met de hoogtekanalen van TrueHD en DTS:X, wordt stereo die om je heen klinkt in plaats van in je hoofd. TrueHD-, DTS-HD- en 7.1-sporen komen nu lossless en met alle kanalen bij je receiver aan, zoals de hoogtekanalen al deden. Met een soundbar op ARC (geen eARC) zet je ‘Voorkeur voor lossless audio’ en ‘Hoogtekanalen’ uit in Instellingen → Audio om surround te houden.\n\nAlbums spelen nu zonder pauze van het ene nummer naar het volgende."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw Głośniki na Słuchawki, a dźwięk przestrzenny razem z kanałami wysokości TrueHD i DTS:X zamieni się w stereo, które brzmi wokół ciebie, a nie w głowie. Ścieżki TrueHD, DTS-HD i 7.1 trafiają teraz do amplitunera bezstratnie i ze wszystkimi kanałami, tak jak już kanały wysokości. Przy soundbarze podłączonym przez ARC (nie eARC) wyłącz „Preferuj dźwięk bezstratny” i „Kanały wysokości” w Ustawieniach → Odtwarzanie, aby zachować dźwięk przestrzenny.\n\nAlbumy grają teraz od jednego utworu do następnego bez przerwy."
+            "value" : "Ustaw Głośniki na Słuchawki, a dźwięk przestrzenny razem z kanałami wysokości TrueHD i DTS:X zamieni się w stereo, które brzmi wokół ciebie, a nie w głowie. Ścieżki TrueHD, DTS-HD i 7.1 trafiają teraz do amplitunera bezstratnie i ze wszystkimi kanałami, tak jak już kanały wysokości. Przy soundbarze podłączonym przez ARC (nie eARC) wyłącz „Preferuj dźwięk bezstratny” i „Kanały wysokości” w Ustawieniach → Dźwięk, aby zachować dźwięk przestrzenny.\n\nAlbumy grają teraz od jednego utworu do następnego bez przerwy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina Alto-falantes como Fones de ouvido e o som surround, junto com os canais de altura do TrueHD e do DTS:X, vira um estéreo que soa ao seu redor, e não dentro da cabeça. Faixas TrueHD, DTS-HD e 7.1 agora chegam ao receiver sem perdas e com todos os canais, como os canais de altura já faziam. Com uma soundbar via ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Ajustes → Reprodução para manter o surround.\n\nOs álbuns agora passam de uma faixa para a próxima sem pausa."
+            "value" : "Defina Alto-falantes como Fones de ouvido e o som surround, junto com os canais de altura do TrueHD e do DTS:X, vira um estéreo que soa ao seu redor, e não dentro da cabeça. Faixas TrueHD, DTS-HD e 7.1 agora chegam ao receiver sem perdas e com todos os canais, como os canais de altura já faziam. Com uma soundbar via ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Ajustes → Áudio para manter o surround.\n\nOs álbuns agora passam de uma faixa para a próxima sem pausa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina Altifalantes como Auscultadores e o som surround, com os canais de altura do TrueHD e do DTS:X, passa a um estéreo que soa à sua volta, e não dentro da cabeça. As faixas TrueHD, DTS-HD e 7.1 chegam agora ao recetor sem perdas e com todos os canais, como já acontecia com os canais de altura. Com uma soundbar ligada por ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Definições → Reprodução para manter o surround.\n\nOs álbuns passam agora de uma faixa para a seguinte sem pausa."
+            "value" : "Defina Altifalantes como Auscultadores e o som surround, com os canais de altura do TrueHD e do DTS:X, passa a um estéreo que soa à sua volta, e não dentro da cabeça. As faixas TrueHD, DTS-HD e 7.1 chegam agora ao recetor sem perdas e com todos os canais, como já acontecia com os canais de altura. Com uma soundbar ligada por ARC (não eARC), desative “Preferir áudio sem perdas” e “Canais de altura” em Definições → Áudio para manter o surround.\n\nOs álbuns passam agora de uma faixa para a seguinte sem pausa."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setează Difuzoare pe Căști, iar sunetul surround, împreună cu canalele de înălțime din TrueHD și DTS:X, devine stereo care se aude în jurul tău, nu în interiorul capului. Pistele TrueHD, DTS-HD și 7.1 ajung acum la receiver fără pierderi și cu toate canalele, cum făceau deja canalele de înălțime. La o bară de sunet conectată prin ARC (nu eARC), dezactivează „Preferă audio fără pierderi” și „Canale de înălțime” în Setări → Redare ca să păstrezi sunetul surround.\n\nAlbumele trec acum de la o piesă la următoarea fără pauză."
+            "value" : "Setează Difuzoare pe Căști, iar sunetul surround, împreună cu canalele de înălțime din TrueHD și DTS:X, devine stereo care se aude în jurul tău, nu în interiorul capului. Pistele TrueHD, DTS-HD și 7.1 ajung acum la receiver fără pierderi și cu toate canalele, cum făceau deja canalele de înălțime. La o bară de sunet conectată prin ARC (nu eARC), dezactivează „Preferă audio fără pierderi” și „Canale de înălțime” în Setări → Audio ca să păstrezi sunetul surround.\n\nAlbumele trec acum de la o piesă la următoarea fără pauză."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Наушники» в пункте «Динамики», и объёмный звук вместе с каналами высоты TrueHD и DTS:X станет стерео, которое звучит вокруг вас, а не внутри головы. Дорожки TrueHD, DTS-HD и 7.1 теперь доходят до ресивера без потерь и со всеми каналами, как уже было с высотными каналами. Если саундбар подключён по ARC (не eARC), выключите «Предпочитать аудио без потерь» и «Высотные каналы» в Настройках → Воспроизведение, чтобы сохранить объёмный звук.\n\nАльбомы теперь играют от трека к треку без паузы."
+            "value" : "Выберите «Наушники» в пункте «Динамики», и объёмный звук вместе с каналами высоты TrueHD и DTS:X станет стерео, которое звучит вокруг вас, а не внутри головы. Дорожки TrueHD, DTS-HD и 7.1 теперь доходят до ресивера без потерь и со всеми каналами, как уже было с высотными каналами. Если саундбар подключён по ARC (не eARC), выключите «Предпочитать аудио без потерь» и «Высотные каналы» в Настройках → Звук, чтобы сохранить объёмный звук.\n\nАльбомы теперь играют от трека к треку без паузы."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavte Reproduktory na Slúchadlá a priestorový zvuk spolu s výškovými kanálmi TrueHD a DTS:X sa zmení na stereo, ktoré znie okolo vás, nie v hlave. Stopy TrueHD, DTS-HD a 7.1 teraz prídu do receivera bezstratovo a so všetkými kanálmi, rovnako ako už výškové kanály. Pri soundbare pripojenom cez ARC (nie eARC) vypnite v Nastaveniach → Prehrávanie „Uprednostniť bezstratový zvuk“ a „Výškové kanály“, aby zostal priestorový zvuk.\n\nAlbumy teraz hrajú z jednej skladby do ďalšej bez medzery."
+            "value" : "Nastavte Reproduktory na Slúchadlá a priestorový zvuk spolu s výškovými kanálmi TrueHD a DTS:X sa zmení na stereo, ktoré znie okolo vás, nie v hlave. Stopy TrueHD, DTS-HD a 7.1 teraz prídu do receivera bezstratovo a so všetkými kanálmi, rovnako ako už výškové kanály. Pri soundbare pripojenom cez ARC (nie eARC) vypnite v Nastaveniach → Zvuk „Uprednostniť bezstratový zvuk“ a „Výškové kanály“, aby zostal priestorový zvuk.\n\nAlbumy teraz hrajú z jednej skladby do ďalšej bez medzery."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ställ Högtalare på Hörlurar så blir surroundljud och höjdkanalerna från TrueHD och DTS:X stereo som låter runt dig i stället för inne i huvudet. TrueHD-, DTS-HD- och 7.1-spår når nu din receiver förlustfritt och med alla kanaler, precis som höjdkanalerna redan gjorde. Med en soundbar på ARC (inte eARC) stänger du av ”Föredra förlustfritt ljud” och ”Höjdkanaler” under Inställningar → Uppspelning för att behålla surround.\n\nAlbum spelas nu från ett spår till nästa utan paus."
+            "value" : "Ställ Högtalare på Hörlurar så blir surroundljud och höjdkanalerna från TrueHD och DTS:X stereo som låter runt dig i stället för inne i huvudet. TrueHD-, DTS-HD- och 7.1-spår når nu din receiver förlustfritt och med alla kanaler, precis som höjdkanalerna redan gjorde. Med en soundbar på ARC (inte eARC) stänger du av ”Föredra förlustfritt ljud” och ”Höjdkanaler” under Inställningar → Ljud för att behålla surround.\n\nAlbum spelas nu från ett spår till nästa utan paus."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoparlörler’i Kulaklık yapın; surround ses, TrueHD ve DTS:X’in yükseklik kanallarıyla birlikte kafanızın içinde değil etrafınızda duyulan bir stereoya dönüşür. TrueHD, DTS-HD ve 7.1 parçalar artık yükseklik kanallarında olduğu gibi alıcıya kayıpsız ve tüm kanallarıyla ulaşıyor. ARC (eARC değil) ile bağlı bir soundbar'da surround'u korumak için Ayarlar → Oynatma'da “Kayıpsız sesi tercih et” ve “Yükseklik kanalları” seçeneklerini kapatın.\n\nAlbümler artık bir parçadan diğerine ara vermeden çalıyor."
+            "value" : "Hoparlörler’i Kulaklık yapın; surround ses, TrueHD ve DTS:X’in yükseklik kanallarıyla birlikte kafanızın içinde değil etrafınızda duyulan bir stereoya dönüşür. TrueHD, DTS-HD ve 7.1 parçalar artık yükseklik kanallarında olduğu gibi alıcıya kayıpsız ve tüm kanallarıyla ulaşıyor. ARC (eARC değil) ile bağlı bir soundbar'da surround'u korumak için Ayarlar → Ses'te “Kayıpsız sesi tercih et” ve “Yükseklik kanalları” seçeneklerini kapatın.\n\nAlbümler artık bir parçadan diğerine ara vermeden çalıyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть «Навушники» в пункті «Динаміки», і об’ємний звук разом із каналами висоти TrueHD і DTS:X стане стерео, яке звучить навколо вас, а не всередині голови. Доріжки TrueHD, DTS-HD і 7.1 тепер надходять до ресивера без втрат і з усіма каналами, як уже було з висотними каналами. Якщо саундбар під'єднано через ARC (не eARC), вимкніть «Перевага аудіо без втрат» і «Висотні канали» в Параметрах → Відтворення, щоб зберегти об'ємний звук.\n\nАльбоми тепер грають від треку до треку без паузи."
+            "value" : "Виберіть «Навушники» в пункті «Динаміки», і об’ємний звук разом із каналами висоти TrueHD і DTS:X стане стерео, яке звучить навколо вас, а не всередині голови. Доріжки TrueHD, DTS-HD і 7.1 тепер надходять до ресивера без втрат і з усіма каналами, як уже було з висотними каналами. Якщо саундбар під'єднано через ARC (не eARC), вимкніть «Перевага аудіо без втрат» і «Висотні канали» в Параметрах → Звук, щоб зберегти об'ємний звук.\n\nАльбоми тепер грають від треку до треку без паузи."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把扬声器设为耳机，环绕声连同 TrueHD 和 DTS:X 的高度声道都会变成立体声，声音来自你周围，而不是在脑袋里。TrueHD、DTS-HD 和 7.1 音轨现在会以无损方式、保留全部声道传到功放，和高度声道一样。如果回音壁通过 ARC（不是 eARC）连接，请在 设置 → 播放 中关闭“优先使用无损音频”和“高度声道”，以保留环绕声。\n\n专辑现在可以在曲目之间无缝连续播放。"
+            "value" : "把扬声器设为耳机，环绕声连同 TrueHD 和 DTS:X 的高度声道都会变成立体声，声音来自你周围，而不是在脑袋里。TrueHD、DTS-HD 和 7.1 音轨现在会以无损方式、保留全部声道传到功放，和高度声道一样。如果回音壁通过 ARC（不是 eARC）连接，请在 设置 → 音频 中关闭“优先使用无损音频”和“高度声道”，以保留环绕声。\n\n专辑现在可以在曲目之间无缝连续播放。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把揚聲器設為耳機，環繞聲連同 TrueHD 和 DTS:X 的高度聲道都會變成立體聲，聲音來自你周圍，而不是在腦袋裡。TrueHD、DTS-HD 和 7.1 音軌現在會以無損方式、保留全部聲道傳到擴大機，和高度聲道一樣。如果聲霸透過 ARC（不是 eARC）連接，請在 設定 → 播放 中關閉「優先使用無損音訊」和「高度聲道」，以保留環繞聲。\n\n專輯現在可以在曲目之間無縫連續播放。"
+            "value" : "把揚聲器設為耳機，環繞聲連同 TrueHD 和 DTS:X 的高度聲道都會變成立體聲，聲音來自你周圍，而不是在腦袋裡。TrueHD、DTS-HD 和 7.1 音軌現在會以無損方式、保留全部聲道傳到擴大機，和高度聲道一樣。如果聲霸透過 ARC（不是 eARC）連接，請在 設定 → 音訊 中關閉「優先使用無損音訊」和「高度聲道」，以保留環繞聲。\n\n專輯現在可以在曲目之間無縫連續播放。"
           }
         }
       }
@@ -82111,157 +82111,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastav v Nastavení → Přehrávání druhý jazyk titulků. Když titul nemá titulky v preferovaném jazyce, zapnou se titulky v záložním. Vzhled titulků má dvě nová nastavení: Krytí textu pro písmo a Krytí plochy pro plochu za ním. Vyhledávání titulků v přehrávači nyní nabízí také tradiční čínštinu."
+            "value" : "Nastav v Nastavení → Titulky druhý jazyk titulků. Když titul nemá titulky v preferovaném jazyce, zapnou se titulky v záložním. Vzhled titulků má dvě nová nastavení: Krytí textu pro písmo a Krytí plochy pro plochu za ním. Vyhledávání titulků v přehrávači nyní nabízí také tradiční čínštinu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vælg et andet undertekstsprog under Indstillinger → Afspilning. Har en titel ingen undertekster på dit foretrukne sprog, starter den med reservesproget. Undertekst-stil har to nye indstillinger: Tekstens opacitet til skriften og Boksens opacitet til boksen bag den. Undertekstsøgningen i afspilleren tilbyder nu også traditionelt kinesisk."
+            "value" : "Vælg et andet undertekstsprog under Indstillinger → Undertekster. Har en titel ingen undertekster på dit foretrukne sprog, starter den med reservesproget. Undertekst-stil har to nye indstillinger: Tekstens opacitet til skriften og Boksens opacitet til boksen bag den. Undertekstsøgningen i afspilleren tilbyder nu også traditionelt kinesisk."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter Einstellungen → Wiedergabe gibt es jetzt eine zweite Untertitelsprache. Hat ein Titel keine Untertitel in deiner bevorzugten Sprache, startet er mit der Ausweichsprache. Untertitel-Stil hat zwei neue Einstellungen: Textdeckkraft für die Schrift und Box-Deckkraft für die Box dahinter. Die Untertitelsuche im Player bietet jetzt auch traditionelles Chinesisch an."
+            "value" : "Unter Einstellungen → Untertitel gibt es jetzt eine zweite Untertitelsprache. Hat ein Titel keine Untertitel in deiner bevorzugten Sprache, startet er mit der Ausweichsprache. Untertitel-Stil hat zwei neue Einstellungen: Textdeckkraft für die Schrift und Box-Deckkraft für die Box dahinter. Die Untertitelsuche im Player bietet jetzt auch traditionelles Chinesisch an."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ορίστε μια δεύτερη γλώσσα υποτίτλων στις Ρυθμίσεις → Αναπαραγωγή. Αν ένας τίτλος δεν έχει υπότιτλους στην προτιμώμενη γλώσσα, ξεκινά με την εναλλακτική. Το Στιλ υπότιτλων έχει δύο νέες ρυθμίσεις: Αδιαφάνεια κειμένου για τα γράμματα και Αδιαφάνεια πλαισίου για το πλαίσιο πίσω τους. Η αναζήτηση υποτίτλων στο πρόγραμμα αναπαραγωγής προσφέρει πλέον και παραδοσιακά κινέζικα."
+            "value" : "Ορίστε μια δεύτερη γλώσσα υποτίτλων στις Ρυθμίσεις → Υπότιτλοι. Αν ένας τίτλος δεν έχει υπότιτλους στην προτιμώμενη γλώσσα, ξεκινά με την εναλλακτική. Το Στιλ υπότιτλων έχει δύο νέες ρυθμίσεις: Αδιαφάνεια κειμένου για τα γράμματα και Αδιαφάνεια πλαισίου για το πλαίσιο πίσω τους. Η αναζήτηση υποτίτλων στο πρόγραμμα αναπαραγωγής προσφέρει πλέον και παραδοσιακά κινέζικα."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings → Playback now has a second subtitle language. When a title has no subtitles in your preferred language, it starts with the fallback instead. Subtitle Style has two new settings: Text Opacity for the words, and Box Opacity for the box behind them. The subtitle search in the player now also offers Traditional Chinese."
+            "value" : "Settings → Subtitles now has a second subtitle language. When a title has no subtitles in your preferred language, it starts with the fallback instead. Subtitle Style has two new settings: Text Opacity for the words, and Box Opacity for the box behind them. The subtitle search in the player now also offers Traditional Chinese."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes → Reproducción tiene ahora un segundo idioma de subtítulos. Si un título no tiene subtítulos en tu idioma preferido, empieza con el alternativo. Estilo de subtítulos tiene dos ajustes nuevos: Opacidad del texto para las letras y Opacidad de la caja para la caja de detrás. La búsqueda de subtítulos del reproductor ahora también ofrece chino tradicional."
+            "value" : "Ajustes → Subtítulos tiene ahora un segundo idioma de subtítulos. Si un título no tiene subtítulos en tu idioma preferido, empieza con el alternativo. Estilo de subtítulos tiene dos ajustes nuevos: Opacidad del texto para las letras y Opacidad de la caja para la caja de detrás. La búsqueda de subtítulos del reproductor ahora también ofrece chino tradicional."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asetukset → Toisto sisältää nyt toisen tekstityskielen. Jos nimikkeessä ei ole tekstityksiä ensisijaisella kielellä, se alkaa varakielellä. Tekstityksen tyylissä on kaksi uutta asetusta: Tekstin peittävyys tekstille ja Laatikon peittävyys sen takana olevalle laatikolle. Soittimen tekstityshaku tarjoaa nyt myös perinteistä kiinaa."
+            "value" : "Asetukset → Tekstitykset sisältää nyt toisen tekstityskielen. Jos nimikkeessä ei ole tekstityksiä ensisijaisella kielellä, se alkaa varakielellä. Tekstityksen tyylissä on kaksi uutta asetusta: Tekstin peittävyys tekstille ja Laatikon peittävyys sen takana olevalle laatikolle. Soittimen tekstityshaku tarjoaa nyt myös perinteistä kiinaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages → Lecture propose maintenant une deuxième langue de sous-titres. Si un titre n’a pas de sous-titres dans votre langue préférée, il démarre avec celle de secours. Style des sous-titres a deux nouveaux réglages : Opacité du texte pour les lettres et Opacité de la boîte pour la boîte derrière. La recherche de sous-titres du lecteur propose maintenant aussi le chinois traditionnel."
+            "value" : "Réglages → Sous-titres propose maintenant une deuxième langue de sous-titres. Si un titre n’a pas de sous-titres dans votre langue préférée, il démarre avec celle de secours. Style des sous-titres a deux nouveaux réglages : Opacité du texte pour les lettres et Opacité de la boîte pour la boîte derrière. La recherche de sous-titres du lecteur propose maintenant aussi le chinois traditionnel."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavke → Reprodukcija sada imaju drugi jezik titlova. Ako naslov nema titlove na preferiranom jeziku, kreće sa zamjenskim. Stil titlova ima dvije nove postavke: Neprozirnost teksta za slova i Neprozirnost okvira za okvir iza njih. Pretraga titlova u playeru sada nudi i tradicionalni kineski."
+            "value" : "Postavke → Titlovi sada imaju drugi jezik titlova. Ako naslov nema titlove na preferiranom jeziku, kreće sa zamjenskim. Stil titlova ima dvije nove postavke: Neprozirnost teksta za slova i Neprozirnost okvira za okvir iza njih. Pretraga titlova u playeru sada nudi i tradicionalni kineski."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Beállítások → Lejátszás alatt most megadhatsz egy második feliratnyelvet. Ha egy címhez nincs felirat az előnyben részesített nyelven, a tartalék nyelvvel indul. A Felirat stílusa két új beállítást kapott: Szöveg átlátszatlansága a betűkhöz és Doboz átlátszatlansága a mögöttük lévő dobozhoz. A lejátszó feliratkeresője mostantól a hagyományos kínait is kínálja."
+            "value" : "A Beállítások → Feliratok alatt most megadhatsz egy második feliratnyelvet. Ha egy címhez nincs felirat az előnyben részesített nyelven, a tartalék nyelvvel indul. A Felirat stílusa két új beállítást kapott: Szöveg átlátszatlansága a betűkhöz és Doboz átlátszatlansága a mögöttük lévő dobozhoz. A lejátszó feliratkeresője mostantól a hagyományos kínait is kínálja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostazioni → Riproduzione ha ora una seconda lingua dei sottotitoli. Se un titolo non ha sottotitoli nella lingua preferita, parte con quella alternativa. Stile sottotitoli ha due nuove impostazioni: Opacità del testo per le lettere e Opacità del riquadro per il riquadro dietro. La ricerca dei sottotitoli nel player ora offre anche il cinese tradizionale."
+            "value" : "Impostazioni → Sottotitoli ha ora una seconda lingua dei sottotitoli. Se un titolo non ha sottotitoli nella lingua preferita, parte con quella alternativa. Stile sottotitoli ha due nuove impostazioni: Opacità del testo per le lettere e Opacità del riquadro per il riquadro dietro. La ricerca dei sottotitoli nel player ora offre anche il cinese tradizionale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定 → 再生 で2つ目の字幕言語を選べるようになりました。優先言語の字幕がない作品は、代わりに代替言語で始まります。字幕スタイルに2つの設定が加わりました。文字には「文字の不透明度」、背後のボックスには「ボックスの不透明度」。プレーヤーの字幕検索で繁体字中国語も選べるようになりました。"
+            "value" : "設定 → 字幕 で2つ目の字幕言語を選べるようになりました。優先言語の字幕がない作品は、代わりに代替言語で始まります。字幕スタイルに2つの設定が加わりました。文字には「文字の不透明度」、背後のボックスには「ボックスの不透明度」。プレーヤーの字幕検索で繁体字中国語も選べるようになりました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정 → 재생에서 두 번째 자막 언어를 고를 수 있습니다. 작품에 선호 언어 자막이 없으면 대체 언어로 시작합니다. 자막 스타일에 새 설정 두 가지가 생겼습니다. 글자에는 텍스트 불투명도, 뒤의 상자에는 상자 불투명도. 플레이어의 자막 검색에서 이제 번체 중국어도 제공합니다."
+            "value" : "설정 → 자막에서 두 번째 자막 언어를 고를 수 있습니다. 작품에 선호 언어 자막이 없으면 대체 언어로 시작합니다. 자막 스타일에 새 설정 두 가지가 생겼습니다. 글자에는 텍스트 불투명도, 뒤의 상자에는 상자 불투명도. 플레이어의 자막 검색에서 이제 번체 중국어도 제공합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Innstillinger → Avspilling har nå et andre undertekstspråk. Har en tittel ingen undertekster på det foretrukne språket, starter den med reservespråket. Tekst-stil har to nye innstillinger: Tekstens dekkevne for skriften og Boksens dekkevne for boksen bak den. Undertekstsøket i avspilleren tilbyr nå også tradisjonell kinesisk."
+            "value" : "Innstillinger → Undertekster har nå et andre undertekstspråk. Har en tittel ingen undertekster på det foretrukne språket, starter den med reservespråket. Tekst-stil har to nye innstillinger: Tekstens dekkevne for skriften og Boksens dekkevne for boksen bak den. Undertekstsøket i avspilleren tilbyr nå også tradisjonell kinesisk."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instellingen → Afspelen heeft nu een tweede ondertitelingstaal. Heeft een titel geen ondertitels in je voorkeurstaal, dan start hij met de reservetaal. Ondertitelstijl heeft twee nieuwe instellingen: Dekking van tekst voor de letters en Dekking van vak voor het vak erachter. Het zoeken naar ondertitels in de speler biedt nu ook traditioneel Chinees."
+            "value" : "Instellingen → Ondertiteling heeft nu een tweede ondertitelingstaal. Heeft een titel geen ondertitels in je voorkeurstaal, dan start hij met de reservetaal. Ondertitelstijl heeft twee nieuwe instellingen: Dekking van tekst voor de letters en Dekking van vak voor het vak erachter. Het zoeken naar ondertitels in de speler biedt nu ook traditioneel Chinees."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W Ustawienia → Odtwarzanie jest teraz drugi język napisów. Gdy tytuł nie ma napisów w preferowanym języku, startuje z zapasowym. Styl napisów ma dwa nowe ustawienia: Krycie tekstu dla liter i Krycie pola dla pola za nimi. Wyszukiwarka napisów w odtwarzaczu oferuje teraz także chiński tradycyjny."
+            "value" : "W Ustawienia → Napisy jest teraz drugi język napisów. Gdy tytuł nie ma napisów w preferowanym języku, startuje z zapasowym. Styl napisów ma dwa nowe ustawienia: Krycie tekstu dla liter i Krycie pola dla pola za nimi. Wyszukiwarka napisów w odtwarzaczu oferuje teraz także chiński tradycyjny."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes → Reprodução agora tem um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, ele começa com o alternativo. Estilo de legendas tem dois ajustes novos: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. A busca de legendas no player agora também oferece chinês tradicional."
+            "value" : "Ajustes → Legendas agora tem um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, ele começa com o alternativo. Estilo de legendas tem dois ajustes novos: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. A busca de legendas no player agora também oferece chinês tradicional."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Definições → Reprodução tem agora um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, começa com o alternativo. Estilo de legendas tem duas definições novas: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. A pesquisa de legendas no leitor oferece agora também chinês tradicional."
+            "value" : "Definições → Legendas tem agora um segundo idioma de legendas. Quando o título não tem legendas no seu idioma preferido, começa com o alternativo. Estilo de legendas tem duas definições novas: Opacidade do texto para as letras e Opacidade da caixa para a caixa atrás delas. A pesquisa de legendas no leitor oferece agora também chinês tradicional."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setări → Redare are acum o a doua limbă de subtitrare. Când un titlu nu are subtitrări în limba preferată, pornește cu cea de rezervă. Stil subtitrări are două setări noi: Opacitatea textului pentru litere și Opacitatea cutiei pentru cutia din spate. Căutarea de subtitrări din player oferă acum și chineză tradițională."
+            "value" : "Setări → Subtitrări are acum o a doua limbă de subtitrare. Când un titlu nu are subtitrări în limba preferată, pornește cu cea de rezervă. Stil subtitrări are două setări noi: Opacitatea textului pentru litere și Opacitatea cutiei pentru cutia din spate. Căutarea de subtitrări din player oferă acum și chineză tradițională."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Настройках → Воспроизведение появился второй язык субтитров. Если у фильма нет субтитров на предпочитаемом языке, он начнётся с запасного. В «Стиле субтитров» две новые настройки: «Непрозрачность текста» для букв и «Непрозрачность подложки» для подложки под ними. Поиск субтитров в плеере теперь предлагает и традиционный китайский."
+            "value" : "В Настройках → Субтитры появился второй язык субтитров. Если у фильма нет субтитров на предпочитаемом языке, он начнётся с запасного. В «Стиле субтитров» две новые настройки: «Непрозрачность текста» для букв и «Непрозрачность подложки» для подложки под ними. Поиск субтитров в плеере теперь предлагает и традиционный китайский."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V Nastavenia → Prehrávanie je teraz druhý jazyk titulkov. Keď titul nemá titulky v preferovanom jazyku, spustí sa so záložným. Vzhľad titulkov má dve nové nastavenia: Krytie textu pre písmo a Krytie plochy pre plochu za ním. Vyhľadávanie titulkov v prehrávači teraz ponúka aj tradičnú čínštinu."
+            "value" : "V Nastavenia → Titulky je teraz druhý jazyk titulkov. Keď titul nemá titulky v preferovanom jazyku, spustí sa so záložným. Vzhľad titulkov má dve nové nastavenia: Krytie textu pre písmo a Krytie plochy pre plochu za ním. Vyhľadávanie titulkov v prehrávači teraz ponúka aj tradičnú čínštinu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inställningar → Uppspelning har nu ett andra undertextspråk. Saknar en titel undertexter på ditt föredragna språk startar den med reservspråket. Undertext-stil har två nya inställningar: Textens opacitet för texten och Rutans opacitet för rutan bakom. Undertextsökningen i spelaren erbjuder nu också traditionell kinesiska."
+            "value" : "Inställningar → Undertexter har nu ett andra undertextspråk. Saknar en titel undertexter på ditt föredragna språk startar den med reservspråket. Undertext-stil har två nya inställningar: Textens opacitet för texten och Rutans opacitet för rutan bakom. Undertextsökningen i spelaren erbjuder nu också traditionell kinesiska."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar → Oynatma artık ikinci bir altyazı dili sunuyor. Bir içerikte tercih ettiğin dilde altyazı yoksa yedek dille başlar. Altyazı stilinde iki yeni ayar var: harfler için Metin opaklığı, arkalarındaki kutu için Kutu opaklığı. Oynatıcıdaki altyazı araması artık Geleneksel Çince'yi de sunuyor."
+            "value" : "Ayarlar → Altyazı artık ikinci bir altyazı dili sunuyor. Bir içerikte tercih ettiğin dilde altyazı yoksa yedek dille başlar. Altyazı stilinde iki yeni ayar var: harfler için Metin opaklığı, arkalarındaki kutu için Kutu opaklığı. Oynatıcıdaki altyazı araması artık Geleneksel Çince'yi de sunuyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У Налаштуваннях → Відтворення з’явилася друга мова субтитрів. Якщо фільм не має субтитрів бажаною мовою, він почнеться із запасною. У «Стилі субтитрів» дві нові настройки: «Непрозорість тексту» для літер і «Непрозорість підкладки» для підкладки під ними. Пошук субтитрів у плеєрі тепер пропонує й традиційну китайську."
+            "value" : "У Налаштуваннях → Субтитри з’явилася друга мова субтитрів. Якщо фільм не має субтитрів бажаною мовою, він почнеться із запасною. У «Стилі субтитрів» дві нові настройки: «Непрозорість тексту» для літер і «Непрозорість підкладки» для підкладки під ними. Пошук субтитрів у плеєрі тепер пропонує й традиційну китайську."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 → 播放 现在可以选第二种字幕语言。影片没有首选语言的字幕时，会改用备用语言。字幕样式新增两项设置：“文字不透明度”控制文字，“背景框不透明度”控制文字后方的背景框。播放器中的字幕搜索现在也提供繁体中文。"
+            "value" : "设置 → 字幕 现在可以选第二种字幕语言。影片没有首选语言的字幕时，会改用备用语言。字幕样式新增两项设置：“文字不透明度”控制文字，“背景框不透明度”控制文字后方的背景框。播放器中的字幕搜索现在也提供繁体中文。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定 → 播放 現在可以選第二種字幕語言。影片沒有偏好語言的字幕時，會改用備用語言。字幕樣式新增兩項設定：「文字不透明度」控制文字，「背景框不透明度」控制文字後方的背景框。播放器中的字幕搜尋現在也提供繁體中文。"
+            "value" : "設定 → 字幕 現在可以選第二種字幕語言。影片沒有偏好語言的字幕時，會改用備用語言。字幕樣式新增兩項設定：「文字不透明度」控制文字，「背景框不透明度」控制文字後方的背景框。播放器中的字幕搜尋現在也提供繁體中文。"
           }
         }
       }
@@ -209676,6 +209676,330 @@
         }
       }
     },
+    "settings.audio.subtitle" : {
+      "comment" : "Subtitle for the audio settings tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, prostorový zvuk, noční režim a hudba"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprog, surroundlyd, nattilstand og musik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache, Surround, Nachtmodus und Musik"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γλώσσα, ήχος surround, νυχτερινή λειτουργία και μουσική"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language, surround sound, night mode and music"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, sonido envolvente, modo nocturno y música"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kieli, tilaääni, yötila ja musiikki"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue, son surround, mode nuit et musique"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik, surround zvuk, noćni način i glazba"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyelv, térhatású hang, éjszakai mód és zene"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua, audio surround, modalità notte e musica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語、サラウンド、ナイトモード、ミュージック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어, 서라운드, 야간 모드, 음악"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, surroundlyd, nattmodus og musikk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal, surroundgeluid, nachtmodus en muziek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język, dźwięk przestrzenny, tryb nocny i muzyka"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, som surround, modo noturno e música"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, som surround, modo noturno e música"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limbă, sunet surround, mod nocturn și muzică"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык, объёмный звук, ночной режим и музыка"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, priestorový zvuk, nočný režim a hudba"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, surroundljud, nattläge och musik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil, surround ses, gece modu ve müzik"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова, об’ємний звук, нічний режим і музика"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言、环绕声、夜间模式和音乐"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言、環繞聲、夜間模式和音樂"
+          }
+        }
+      }
+    },
+    "settings.audio.title" : {
+      "comment" : "Title of the audio settings screen and its tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyd"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ήχος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ääni"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーディオ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyd"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dźwięk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áudio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áudio"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ljud"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音訊"
+          }
+        }
+      }
+    },
     "settings.cachedData.artwork.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -224665,6 +224989,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "家長控制"
+          }
+        }
+      }
+    },
+    "settings.picture.subtitle" : {
+      "comment" : "Subtitle for the picture and streaming settings tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velikost obrazu, vylepšení, kvalita a vyrovnávací paměť"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedstørrelse, opskalering, kvalitet og buffer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildgröße, Hochskalierung, Qualität und Puffer"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μέγεθος εικόνας, αναβάθμιση, ποιότητα και buffer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture size, upscaling, quality and buffers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de imagen, reescalado, calidad y búfer"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvan koko, skaalaus, laatu ja puskuri"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille de l’image, mise à l’échelle, qualité et mémoire tampon"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veličina slike, povećanje rezolucije, kvaliteta i međuspremnik"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Képméret, felskálázás, minőség és puffer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensione immagine, upscaling, qualità e buffer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映像サイズ、アップスケーリング、画質、バッファ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 크기, 업스케일링, 화질, 버퍼"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildestørrelse, oppskalering, kvalitet og buffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beeldformaat, opschalen, kwaliteit en buffer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar obrazu, skalowanie, jakość i bufor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho da imagem, upscaling, qualidade e buffer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho da imagem, upscaling, qualidade e buffer"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiunea imaginii, upscaling, calitate și buffer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер изображения, масштабирование, качество и буфер"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veľkosť obrazu, vylepšenie, kvalita a vyrovnávacia pamäť"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildstorlek, uppskalning, kvalitet och buffert"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntü boyutu, yükseltme, kalite ve arabellek"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмір зображення, масштабування, якість і буфер"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面大小、超分、画质和缓冲"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "畫面大小、升頻、畫質和緩衝"
+          }
+        }
+      }
+    },
+    "settings.picture.title" : {
+      "comment" : "Title of the picture and streaming settings screen and its tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz a streamování"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billede og streaming"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild & Streaming"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εικόνα και streaming"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture & Streaming"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen y streaming"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuva ja suoratoisto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image et streaming"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slika i streaming"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kép és streaming"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagine e streaming"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映像とストリーミング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 및 스트리밍"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilde og strømming"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beeld en streaming"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz i strumieniowanie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem e streaming"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem e streaming"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagine și streaming"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображение и потоковая передача"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz a streamovanie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild och strömning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntü ve akış"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення та потокове відтворення"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面与流媒体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "畫面與串流"
           }
         }
       }
@@ -250960,167 +251608,6 @@
         }
       }
     },
-    "settings.playback.section.audio" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zvuk"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lyd"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ήχος"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ääni"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zvuk"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hang"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オーディオ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오디오"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lyd"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dźwięk"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Áudio"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Áudio"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Звук"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zvuk"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ljud"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ses"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Звук"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音频"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音訊"
-          }
-        }
-      }
-    },
     "settings.playback.section.controls" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -251600,167 +252087,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "集數"
-          }
-        }
-      }
-    },
-    "settings.playback.section.languages" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jazyky"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprog"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprachen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Γλώσσες"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Languages"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idiomas"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kielet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langues"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jezici"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nyelvek"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingue"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "言語"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "언어"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Språk"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Talen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Języki"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idiomas"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idiomas"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limbi"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Языки"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jazyky"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Språk"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diller"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мови"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "语言"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "語言"
           }
         }
       }
@@ -254999,157 +255325,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk, titulky, obraz, epizody a další"
+            "value" : "Epizody, přeskakování a ovládání přehrávače"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lyd, undertekster, billede, episoder og mere"
+            "value" : "Episoder, spring og afspillerkontroller"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, Untertitel, Bild, Episoden und mehr"
+            "value" : "Folgen, Überspringen und Player-Steuerung"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ήχος, υπότιτλοι, εικόνα, επεισόδια και άλλα"
+            "value" : "Επεισόδια, παράλειψη και χειριστήρια αναπαραγωγής"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, subtitles, picture, episodes and more"
+            "value" : "Episodes, skipping and player controls"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, subtítulos, imagen, episodios y más"
+            "value" : "Episodios, saltos y controles del reproductor"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ääni, tekstitys, kuva, jaksot ja muuta"
+            "value" : "Jaksot, ohitukset ja soittimen säätimet"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, sous-titres, image, épisodes et plus"
+            "value" : "Épisodes, sauts et commandes du lecteur"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk, titlovi, slika, epizode i više"
+            "value" : "Epizode, preskakanje i kontrole playera"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hang, feliratok, kép, epizódok és több"
+            "value" : "Epizódok, átugrás és lejátszóvezérlők"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, sottotitoli, immagine, episodi e altro"
+            "value" : "Episodi, salti e controlli del player"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声、字幕、映像、エピソード、その他"
+            "value" : "エピソード、スキップ、プレーヤーの操作"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오디오, 자막, 화면, 에피소드 외"
+            "value" : "에피소드, 건너뛰기, 플레이어 제어"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lyd, undertekster, bilde, episoder og mer"
+            "value" : "Episoder, hopping og avspillerkontroller"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, ondertiteling, beeld, afleveringen en meer"
+            "value" : "Afleveringen, overslaan en spelerbediening"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dźwięk, napisy, obraz, odcinki i więcej"
+            "value" : "Odcinki, pomijanie i sterowanie odtwarzaczem"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Áudio, legendas, imagem, episódios e mais"
+            "value" : "Episódios, saltos e controles do player"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Áudio, legendas, imagem, episódios e mais"
+            "value" : "Episódios, saltos e controlos do leitor"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio, subtitrări, imagine, episoade și altele"
+            "value" : "Episoade, salturi și controalele playerului"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудио, субтитры, изображение, эпизоды и др."
+            "value" : "Эпизоды, пропуск и управление плеером"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvuk, titulky, obraz, epizódy a ďalšie"
+            "value" : "Epizódy, preskakovanie a ovládanie prehrávača"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ljud, undertexter, bild, avsnitt och mer"
+            "value" : "Avsnitt, hopp och spelarkontroller"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses, altyazı, görüntü, bölümler ve daha fazlası"
+            "value" : "Bölümler, atlama ve oynatıcı kontrolleri"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудіо, субтитри, зображення, епізоди та більше"
+            "value" : "Епізоди, пропуск і керування плеєром"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音频、字幕、画面、剧集等"
+            "value" : "剧集、跳过和播放器控制"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音訊、字幕、畫面、劇集等"
+            "value" : "集數、略過和播放器控制"
           }
         }
       }
@@ -273879,6 +274205,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在你按下播放前載入影片開頭"
+          }
+        }
+      }
+    },
+    "settings.subtitles.subtitle" : {
+      "comment" : "Subtitle for the subtitle settings tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, písmo, velikost a poloha"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprog, skrifttype, størrelse og placering"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache, Schrift, Größe und Position"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γλώσσα, γραμματοσειρά, μέγεθος και θέση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language, font, size and position"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, fuente, tamaño y posición"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kieli, fontti, koko ja sijainti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue, police, taille et position"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik, font, veličina i položaj"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyelv, betűtípus, méret és pozíció"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua, font, dimensione e posizione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語、フォント、サイズ、位置"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어, 글꼴, 크기, 위치"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, skrift, størrelse og plassering"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal, lettertype, grootte en positie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język, czcionka, rozmiar i położenie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, fonte, tamanho e posição"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, tipo de letra, tamanho e posição"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limbă, font, dimensiune și poziție"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык, шрифт, размер и положение"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, písmo, veľkosť a poloha"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, typsnitt, storlek och placering"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil, yazı tipi, boyut ve konum"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова, шрифт, розмір і розташування"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言、字体、大小和位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言、字型、大小和位置"
+          }
+        }
+      }
+    },
+    "settings.subtitles.title" : {
+      "comment" : "Title of the subtitle settings screen and its tile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titulky"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undertekster"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untertitel"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υπότιτλοι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtitles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekstitykset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-titres"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titlovi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feliratok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sottotitoli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자막"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undertekster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legendas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legendas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtitrări"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titulky"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undertexter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altyazı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
           }
         }
       }
