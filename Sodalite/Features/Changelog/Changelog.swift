@@ -110,6 +110,12 @@ enum Changelog {
                     "changelog.1_2_0.devices.body",
                     icon: "ipad.and.iphone"
                 ),
+                ChangelogHighlight(
+                    .fix,
+                    "changelog.1_2_0.macDisplaySleep.title",
+                    "changelog.1_2_0.macDisplaySleep.body",
+                    icon: "display"
+                ),
             ]
         ),
         // MARK: 1.1.1

@@ -79529,6 +79529,328 @@
         }
       }
     },
+    "changelog.1_2_0.macDisplaySleep.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Macu se displej při přehrávání videa už neztlumí ani neuspí. Po pozastavení nebo zavření přehrávače znovu platí obvyklý časovač uspání displeje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Mac dæmpes skærmen ikke længere og går ikke på vågeblus, mens en video afspilles. Når du sætter på pause eller lukker afspilleren, gælder den normale timer for skærmens vågeblus igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Mac wird das Display nicht mehr gedimmt oder in den Ruhezustand versetzt, während ein Video läuft. Wenn du pausierst oder den Player schließt, gilt wieder der übliche Timer für den Ruhezustand des Displays."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο Mac, η οθόνη δεν χαμηλώνει πλέον ούτε μπαίνει σε ύπνο όσο αναπαράγεται ένα βίντεο. Με την παύση ή το κλείσιμο του προγράμματος αναπαραγωγής, ο συνηθισμένος χρονοδιακόπτης ύπνου της οθόνης ισχύει ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Mac, the display no longer dims or sleeps while a video is playing. Pausing or closing the player lets the usual display sleep timer run again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Mac, la pantalla ya no se atenúa ni entra en reposo mientras se reproduce un vídeo. Al pausar o cerrar el reproductor, vuelve a funcionar el temporizador de reposo habitual de la pantalla."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macilla näyttö ei enää himmene eikä mene nukkumaan videon toiston aikana. Kun keskeytät toiston tai suljet toistimen, näytön tavallinen nukkumisajastin on taas käytössä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur Mac, l'écran ne s'assombrit plus et ne se met plus en veille pendant la lecture d'une vidéo. Mettre en pause ou fermer le lecteur réactive le délai habituel de mise en veille de l'écran."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Macu se zaslon više ne zatamnjuje i ne prelazi u mirovanje dok se video reproducira. Kad pauzirate ili zatvorite player, ponovno vrijedi uobičajeno vrijeme do mirovanja zaslona."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macen a kijelző már nem halványul el és nem alszik el videó lejátszása közben. Szüneteltetéskor vagy a lejátszó bezárásakor újra a kijelző szokásos alvási időzítője érvényes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Mac, lo schermo non si oscura più e non va in stop durante la riproduzione di un video. Mettendo in pausa o chiudendo il player, torna attivo il consueto timer di stop dello schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macで、ビデオの再生中にディスプレイが暗くなったりスリープしたりしなくなりました。一時停止するかプレーヤーを閉じると、通常のディスプレイのスリープタイマーが再び有効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 비디오를 재생하는 동안 디스플레이가 더 이상 어두워지거나 잠자기 상태가 되지 않습니다. 일시 정지하거나 플레이어를 닫으면 평소의 디스플레이 잠자기 타이머가 다시 작동합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Mac dempes ikke skjermen lenger og går ikke i dvale mens en video spilles av. Når du setter på pause eller lukker avspilleren, gjelder den vanlige dvaletimeren for skjermen igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de Mac wordt het beeldscherm niet meer gedimd en gaat het niet meer in de sluimerstand terwijl een video speelt. Als je pauzeert of de speler sluit, geldt de gebruikelijke sluimertimer van het beeldscherm weer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Macu ekran nie przygasa już i nie usypia podczas odtwarzania wideo. Po wstrzymaniu odtwarzania lub zamknięciu odtwarzacza znowu działa zwykły czas usypiania ekranu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Mac, a tela não escurece mais nem entra em repouso durante a reprodução de um vídeo. Ao pausar ou fechar o player, o temporizador normal de repouso da tela volta a valer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Mac, o ecrã já não escurece nem entra em repouso durante a reprodução de um vídeo. Ao pausar ou fechar o leitor, o temporizador habitual de repouso do ecrã volta a funcionar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe Mac, ecranul nu se mai estompează și nu mai intră în repaus în timpul redării unui videoclip. Când pui pauză sau închizi playerul, temporizatorul obișnuit de repaus al ecranului funcționează din nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Mac экран больше не тускнеет и не переходит в режим сна во время воспроизведения видео. Если поставить видео на паузу или закрыть плеер, снова действует обычный таймер сна экрана."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na Macu sa displej pri prehrávaní videa už nestlmí ani neuspí. Po pozastavení alebo zatvorení prehrávača znova platí zvyčajný časovač uspania displeja."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På Mac tonas skärmen inte längre ned och går inte i vila medan en video spelas. När du pausar eller stänger spelaren gäller den vanliga vilotimern för skärmen igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'te video oynatılırken ekran artık kararmıyor ve uyku durumuna geçmiyor. Duraklattığınızda veya oynatıcıyı kapattığınızda ekranın normal uyku zamanlayıcısı yeniden çalışır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Mac екран більше не тьмяніє і не переходить у режим сну під час відтворення відео. Якщо поставити відео на паузу або закрити плеєр, знову діє звичайний таймер сну екрана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上播放视频时，显示器不再变暗或进入睡眠。暂停或关闭播放器后，平时的显示器睡眠计时会重新生效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上播放影片時，顯示器不再變暗或進入睡眠。暫停或關閉播放器後，平時的顯示器睡眠計時會重新生效。"
+          }
+        }
+      }
+    },
+    "changelog.1_2_0.macDisplaySleep.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Displej Macu zůstává zapnutý"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-skærmen forbliver tændt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-Display bleibt wach"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η οθόνη του Mac μένει ενεργή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac display stays awake"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pantalla del Mac no se apaga"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macin näyttö pysyy hereillä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'écran du Mac reste allumé"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaslon Maca ostaje uključen"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Mac kijelzője ébren marad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo schermo del Mac resta attivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macのディスプレイがスリープしません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 디스플레이가 꺼지지 않음"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-skjermen holder seg våken"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-beeldscherm blijft aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Maca pozostaje włączony"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tela do Mac continua ativa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ecrã do Mac mantém-se ativo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecranul Macului rămâne activ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран Mac не гаснет"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Displej Macu zostáva zapnutý"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-skärmen håller sig vaken"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ekranı açık kalıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Екран Mac не гасне"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 显示器保持唤醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 顯示器保持喚醒"
+          }
+        }
+      }
+    },
     "changelog.1_2_0.metadataEditor.body" : {
       "extractionState" : "manual",
       "localizations" : {
