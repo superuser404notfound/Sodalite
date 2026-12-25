@@ -22,8 +22,8 @@ import Foundation
 /// tomorrow is covered without anyone remembering this file. Over-redaction is the safe failure here,
 /// under-redaction is the leak. The value is replaced whole rather than truncated to a prefix: a prefix
 /// still narrows a brute-force and answers no question a playback bug asks. Everything else about the
-/// URL (host, path, item id, container, bitrate, subtitle index) survives, which is the part that
-/// answers the bug.
+/// URL (host, path, item id, container, bitrate, subtitle index) survives this pass, which is the part that
+/// answers the bug. `LogTap` then swaps public hosts and item ids for aliases (`LogPseudonyms.swift`).
 nonisolated enum LogRedaction {
 
     static let placeholder = "<redacted>"
