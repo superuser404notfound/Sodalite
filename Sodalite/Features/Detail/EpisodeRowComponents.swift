@@ -364,7 +364,11 @@ enum EpisodeAirDate {
         guard let day, day.year != nil, day.month != nil, day.day != nil else { return nil }
         var calendar = calendar
         calendar.locale = locale
-        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        // The server writes Gregorian days; a device on the Buddhist or Japanese calendar would read
+        // 2024 as a year of its own.
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        guard let date = gregorian.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
         else { return nil }
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
         style.timeZone = calendar.timeZone

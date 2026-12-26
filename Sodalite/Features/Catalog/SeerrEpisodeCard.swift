@@ -7,6 +7,7 @@ struct SeerrEpisodeCard: View {
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.locale) private var locale
 
     /// Same landscape tier the Jellyfin series detail's EpisodeCard uses, so both episode rows match on a phone.
     /// tvOS keeps its tuned catalog size rather than inheriting the (larger) browse landscape tier.
@@ -97,7 +98,7 @@ struct SeerrEpisodeCard: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
 
-                Text(subtitle ?? " ")
+                Text(verbatim: Self.subtitle(for: episode, locale: locale) ?? " ")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -129,14 +130,13 @@ struct SeerrEpisodeCard: View {
         .frame(width: width, height: imageHeight)
     }
 
-    private var subtitle: String? {
-        var parts: [String] = []
-        if let date = episode.airDate, date.count >= 4 {
-            parts.append(String(date.prefix(4)))
-        }
-        if let runtime = episode.runtime, runtime > 0 {
-            parts.append("\(runtime) min")
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    /// Same line as the library's EpisodeCard: length, then the day it aired.
+    static func subtitle(for episode: SeerrEpisode, locale: Locale, calendar: Calendar = .current) -> String? {
+        EpisodeAirDate.detailLine(
+            runtime: episode.runtime.flatMap { $0 > 0 ? Duration.seconds($0 * 60).durationDisplay : nil },
+            airDate: EpisodeAirDate.label(
+                for: DateComponents(calendarDayOf: episode.airDate), locale: locale, calendar: calendar
+            )
+        )
     }
 }
