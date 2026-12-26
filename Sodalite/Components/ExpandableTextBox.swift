@@ -80,6 +80,8 @@ struct ExpandableTextBox: View {
 struct TextOverlay: View {
     let text: String
     @Binding var isPresented: Bool
+    /// Adds a Show Details button under the text.
+    var onShowDetails: (() -> Void)?
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
 
@@ -96,6 +98,9 @@ struct TextOverlay: View {
                     ForEach(Array(TextBlockSplitter.split(text).enumerated()), id: \.offset) { _, block in
                         FocusableTextBlock(text: block)
                     }
+                    detailsButton
+                        .padding(.top, 24)
+                        .padding(.horizontal, 16)
                 }
                 .padding(60)
                 .frame(maxWidth: 1200)
@@ -104,9 +109,12 @@ struct TextOverlay: View {
             // A tap anywhere closes the reader: the text is not selectable, and the bare glyph
             // that used to be the only way out had to be hit to the point (reported on the iPhone).
             ScrollView {
-                Text(text)
-                    .font(.body)
-                    .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(text)
+                        .font(.body)
+                        .foregroundStyle(.primary)
+                    detailsButton
+                }
                     .padding(.horizontal, hSizeClass == .compact ? 24 : 60)
                     .padding(.vertical, 60)
                     .frame(maxWidth: 1200)
@@ -139,6 +147,13 @@ struct TextOverlay: View {
         // tvOS leaves with Menu, like the licences and changelog readers; a close button would only
         // take the focus the text needs.
         .onExitCommandCompat { isPresented = false }
+    }
+
+    @ViewBuilder
+    private var detailsButton: some View {
+        if let onShowDetails {
+            GlassActionButton(title: "detail.episode.showDetails", systemImage: "info.circle", action: onShowDetails)
+        }
     }
 }
 

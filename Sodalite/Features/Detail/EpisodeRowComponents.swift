@@ -183,12 +183,7 @@ struct EpisodeLandscapeCard: View {
 
     @Environment(\.appearanceTheme) private var appearanceTheme
     @Environment(\.dependencies) private var dependencies
-    @Environment(\.appState) private var appState
     @Environment(\.horizontalSizeClass) private var hSizeClass
-    @Environment(\.locale) private var locale
-    private var spoilerPolicy: SpoilerPolicy {
-        dependencies.spoilerPolicy(userID: appState.activeUser?.id)
-    }
     private var cardSize: CGSize {
         LayoutMetrics.current(hSizeClass)
             .tileSize(cardScale: dependencies.appearancePreferences.cardScale)
@@ -261,45 +256,7 @@ struct EpisodeLandscapeCard: View {
             // The ring's room, inside the card rather than outside it.
             .padding(EpisodeCardStroke.ringMargin)
 
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    // No separator glyph: the accent colour is what sets the token off the title here.
-                    let token = EpisodeMetadataFormatter.seasonEpisode(season: nil,
-                                                                       episode: episode.indexNumber)
-                    if !token.isEmpty {
-                        Text(verbatim: token)
-                            .font(.caption)
-                            .foregroundStyle(.tint)
-                            .fontWeight(.semibold)
-                    }
-                    // A veiled name next to its own number token says nothing, so it draws nothing.
-                    if let title = spoilerPolicy.visibleTitle(of: episode) {
-                        Text(title)
-                            .font(.caption)
-                            .lineLimit(1)
-                    } else if token.isEmpty {
-                        Text(spoilerPolicy.displayName(of: episode))
-                            .font(.caption)
-                            .lineLimit(1)
-                    }
-                }
-
-                // The total stays on a started episode too (Sodalite#193): the badge on the
-                // artwork is the time left, this line is the episode's length, and the badge
-                // drops out where the locale's label does not fit beside the track.
-                if let detail = EpisodeAirDate.detailLine(
-                    runtime: episode.runtime?.durationDisplay,
-                    airDate: EpisodeAirDate.label(for: episode.premiereDay, locale: locale)
-                ) {
-                    Text(verbatim: detail)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                }
-            }
-            // Inset with the artwork above it, so the episode number still starts on its left edge.
-            .frame(width: artworkSize.width, alignment: .leading)
-            .padding(.horizontal, EpisodeCardStroke.ringMargin)
+            EpisodeCardCaption(episode: episode)
         }
     }
 
@@ -332,6 +289,67 @@ struct EpisodeLandscapeCard: View {
     }
 
     private var strokeWidth: CGFloat { stroke.lineWidth }
+}
+
+/// The lines under an episode's artwork: number, title, length and air date. A view of its own
+/// because touch lays an invisible copy over it, the button that opens the episode's details.
+struct EpisodeCardCaption: View {
+    let episode: MediaItem
+
+    @Environment(\.dependencies) private var dependencies
+    @Environment(\.appState) private var appState
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    @Environment(\.locale) private var locale
+    private var spoilerPolicy: SpoilerPolicy {
+        dependencies.spoilerPolicy(userID: appState.activeUser?.id)
+    }
+    private var width: CGFloat {
+        LayoutMetrics.current(hSizeClass)
+            .tileSize(cardScale: dependencies.appearancePreferences.cardScale).width
+            - 2 * EpisodeCardStroke.ringMargin
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                // No separator glyph: the accent colour is what sets the token off the title here.
+                let token = EpisodeMetadataFormatter.seasonEpisode(season: nil,
+                                                                   episode: episode.indexNumber)
+                if !token.isEmpty {
+                    Text(verbatim: token)
+                        .font(.caption)
+                        .foregroundStyle(.tint)
+                        .fontWeight(.semibold)
+                }
+                // A veiled name next to its own number token says nothing, so it draws nothing.
+                if let title = spoilerPolicy.visibleTitle(of: episode) {
+                    Text(title)
+                        .font(.caption)
+                        .lineLimit(1)
+                } else if token.isEmpty {
+                    Text(spoilerPolicy.displayName(of: episode))
+                        .font(.caption)
+                        .lineLimit(1)
+                }
+            }
+
+            // The total stays on a started episode too (Sodalite#193): the badge on the
+            // artwork is the time left, this line is the episode's length, and the badge
+            // drops out where the locale's label does not fit beside the track.
+            if let detail = EpisodeAirDate.detailLine(
+                runtime: episode.runtime?.durationDisplay,
+                airDate: EpisodeAirDate.label(for: episode.premiereDay, locale: locale)
+            ) {
+                Text(verbatim: detail)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+        }
+        // Inset with the artwork above it, so the episode number still starts on its left edge.
+        .frame(width: width, alignment: .leading)
+        .padding(.horizontal, EpisodeCardStroke.ringMargin)
+    }
 }
 
 /// Why an episode card from Seerr cannot be played.
@@ -381,7 +399,10 @@ enum EpisodeAirDate {
 struct EpisodeSynopsisBox: View {
     let episode: MediaItem
     let text: String
+    /// Opens the episode's details from the full text. nil for an episode only Seerr knows.
+    var onShowDetails: (() -> Void)?
     @State private var showFullText = false
+    @State private var showsDetailsAfterClose = false
     @FocusState private var isFocused: Bool
 
     @Environment(\.horizontalSizeClass) private var hSizeClass
@@ -443,8 +464,16 @@ struct EpisodeSynopsisBox: View {
                 }
                 showFullText = true
             }
-            .fullScreenCoverCompat(isPresented: $showFullText) {
-                TextOverlay(text: text, isPresented: $showFullText)
+            // The page moves once the cover is gone: a focus write or a scroll under it is lost.
+            .fullScreenCoverCompat(isPresented: $showFullText, onDismiss: {
+                guard showsDetailsAfterClose else { return }
+                showsDetailsAfterClose = false
+                onShowDetails?()
+            }) {
+                TextOverlay(text: text, isPresented: $showFullText, onShowDetails: onShowDetails == nil ? nil : {
+                    showsDetailsAfterClose = true
+                    showFullText = false
+                })
             }
     }
 }
