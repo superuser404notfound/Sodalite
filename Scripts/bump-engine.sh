@@ -9,7 +9,7 @@
 # The Xcode project is generated from project.yml (XcodeGen), so the pin
 # lives there, not in Package.resolved. This script rewrites project.yml,
 # regenerates, and lets the resolve update Package.resolved; the
-# transitive cascade (FFmpegBuild) still operates on Package.resolved.
+# transitive cascade (FFmpegBuild-SPM) still operates on Package.resolved.
 #
 # Usage:  Scripts/bump-engine.sh
 #
@@ -92,13 +92,13 @@ sed -i '' "s/revision: $CURRENT_SHA/revision: $LATEST_SHA/" "$PROJECT_YML"
 "$PROJECT_DIR/Scripts/generate-project.sh" > /dev/null
 
 # Cascade transitive deps. AetherEngine's own Package.resolved pins
-# FFmpegBuild to a specific commit; if the engine bumped that pin (new
+# FFmpegBuild-SPM to a specific commit; if the engine bumped that pin (new
 # muxer, new decoder, new option default) we need Sodalite to follow.
 # xcodebuild -resolvePackageDependencies alone won't pull a newer
 # transitive SHA because the existing pin is treated as authoritative.
 # Pull the engine's Package.resolved over raw.githubusercontent.com and
 # match each transitive's pin against Sodalite's; rewrite mismatches.
-TRANSITIVE_DEPS=("ffmpegbuild")
+TRANSITIVE_DEPS=("ffmpegbuild-spm")
 for DEP in "${TRANSITIVE_DEPS[@]}"; do
     ENGINE_DEP_SHA=$(curl -sf "https://raw.githubusercontent.com/superuser404notfound/AetherEngine/$LATEST_SHA/Package.resolved" 2>/dev/null | python3 -c "
 import json, sys
