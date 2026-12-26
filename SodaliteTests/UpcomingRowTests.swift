@@ -96,6 +96,18 @@ struct UpcomingRowTests {
         #expect(HomeUpcoming.daysUntil("soon", now: now, calendar: newYork) == nil)
     }
 
+    /// The day comes from the server in Gregorian; the device may count its years differently.
+    @Test(arguments: [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura, .hebrew])
+    func airDayCountsTheSameOnAnotherCalendar(_ identifier: Calendar.Identifier) throws {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-10-22T12:00:00Z"))
+        #expect(HomeUpcoming.daysUntil("2026-10-25", now: now, calendar: calendar) == 3)
+        #expect(HomeUpcoming.daysUntil("2026-10-21", now: now, calendar: calendar) == -1)
+        #expect(HomeUpcoming.badge(for: "2026-10-22", now: now, calendar: calendar,
+                                   locale: Locale(identifier: "en_US")) == "Today")
+    }
+
     @Test func badgeNamesTheDay() {
         let now = day("2026-10-22", calendar: utc)
         let english = Locale(identifier: "en_US")

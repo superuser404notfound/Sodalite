@@ -68,7 +68,7 @@ nonisolated enum HomeUpcoming {
 
     /// Whole days from today to the air day, negative once it has aired.
     static func daysUntil(day: DateComponents?, now: Date, calendar: Calendar) -> Int? {
-        guard let components = day, let airDate = calendar.date(from: components) else { return nil }
+        guard let airDate = day?.gregorianDate(in: calendar.timeZone) else { return nil }
         return calendar.dateComponents(
             [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: airDate)
         ).day
@@ -162,9 +162,8 @@ nonisolated enum HomeUpcoming {
     /// The card's pill: "Today", "Tomorrow", "In 3 days" for the coming week, a short date after
     /// that. Foundation words it in every locale, so none of it lives in the string catalog.
     static func badge(forDay day: DateComponents?, now: Date, calendar: Calendar, locale: Locale) -> String? {
-        guard let components = day,
-              let airDate = calendar.date(from: components),
-              let days = daysUntil(day: components, now: now, calendar: calendar), days >= 0
+        guard let airDate = day?.gregorianDate(in: calendar.timeZone),
+              let days = daysUntil(day: day, now: now, calendar: calendar), days >= 0
         else { return nil }
         let text: String
         if days < 7 {

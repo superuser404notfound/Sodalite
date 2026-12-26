@@ -361,15 +361,9 @@ enum EpisodeAirDate {
     /// The day as the server wrote it. Built in a calendar of the device's own zone and printed in
     /// that same zone, so Jellyfin's UTC midnight never shows a day early west of UTC.
     static func label(for day: DateComponents?, locale: Locale, calendar: Calendar = .current) -> String? {
-        guard let day, day.year != nil, day.month != nil, day.day != nil else { return nil }
+        guard let date = day?.gregorianDate(in: calendar.timeZone) else { return nil }
         var calendar = calendar
         calendar.locale = locale
-        // The server writes Gregorian days; a device on the Buddhist or Japanese calendar would read
-        // 2024 as a year of its own.
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        guard let date = gregorian.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
-        else { return nil }
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
         style.timeZone = calendar.timeZone
         return date.formatted(style)

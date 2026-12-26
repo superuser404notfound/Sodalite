@@ -10,4 +10,13 @@ extension DateComponents {
         guard parts.count == 3 else { return nil }
         self.init(year: parts[0], month: parts[1], day: parts[2])
     }
+
+    /// Midnight of this day in `timeZone`. Servers write Gregorian days, so the device's own calendar
+    /// must not read them: on the Buddhist one 2026 is a year five centuries back.
+    nonisolated func gregorianDate(in timeZone: TimeZone) -> Date? {
+        guard let year, let month, let day else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = timeZone
+        return gregorian.date(from: DateComponents(year: year, month: month, day: day))
+    }
 }
