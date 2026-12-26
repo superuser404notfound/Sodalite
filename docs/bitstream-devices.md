@@ -22,6 +22,7 @@ Dolby tracks carry a value for how loud their dialogue is, the dialnorm. The rec
 **Ignore Dialnorm** writes -31 into the track before it goes to your receiver. The sound itself stays as it is.
 
 - It counts for Dolby Digital and DD+ over bitstream. DTS goes out unchanged. A track the Apple TV decodes with Bitstream to Receiver off does not need it as far as we measured (a Dolby Digital track). We have not measured Atmos.
+- TrueHD needs no switch. The Apple TV always decodes it, your receiver gets PCM without the value, and neither of our decoders applies it.
 - If your receiver no longer shows Atmos, turn it off again. Atmos data can carry a check of its own that covers the old value.
 - We have no report from a receiver yet. Tell us what yours does.
 
