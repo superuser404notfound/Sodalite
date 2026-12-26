@@ -11418,7 +11418,7 @@
 			repositoryURL = "https://github.com/superuser404notfound/AetherEngine";
 			requirement = {
 				kind = revision;
-				revision = f32055fa42e52ef42a200e04e7e0351bac3c1141;
+				revision = 5e6a6ca964baa62ad8131952d6800f842d9d5b8d;
 			};
 			traits = (
 				TrueHDObjectAudio,
