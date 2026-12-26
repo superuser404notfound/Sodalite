@@ -1666,12 +1666,16 @@ struct SeriesDetailView: View {
 
     /// Opens the episode state of this page, from the card's menu, its title on touch or the full synopsis.
     private func showEpisodeDetails(_ episode: MediaItem) {
-        withAnimation(.easeInOut(duration: 0.3)) {
-            selectedEpisode = episode
+        // The row's copy is slim, and the full detail loads only when the id changes. Assigning
+        // the same episode again would drop its format badges for good.
+        if selectedEpisode?.id != episode.id {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                selectedEpisode = episode
+            }
         }
         episodeOrigin.openedFromSeries()
         #if os(tvOS)
-        // Context menu restores focus to this card on dismiss; flag it so the focusedEpisodeID observer bounces focus up to Play (a fixed delay lost the race against the restore). The delayed write is a fallback when focus never visibly cycles.
+        // The context menu restores focus to the card on dismiss; flag it so the focusedEpisodeID observer bounces focus up to Play (a fixed delay lost the race against the restore). From the full synopsis focus returns to the synopsis box, no card is focused, and the delayed write moves it.
         pendingPlayFocusAfterMenu = true
         deferOnMain(by: 0.6) {
             guard pendingPlayFocusAfterMenu else { return }
@@ -2071,6 +2075,8 @@ struct SeriesDetailView: View {
                                         }
                                         .buttonStyle(.plain)
                                         .accessibilityLabel(Text("detail.episode.showDetails"))
+                                        .accessibilityValue(Text(verbatim: dependencies
+                                            .spoilerPolicy(userID: appState.activeUser?.id).displayName(of: episode)))
                                     }
                                     #endif
                                     // The system preview, deliberately: it snapshots the real view
