@@ -873,6 +873,10 @@ struct PlaybackSettingsView: View {
     private var bitstreamFormatRows: some View {
         bitstreamFormatRow(icon: "speaker.wave.3", title: "settings.playback.bitstream.codec.dolby",
                            subtitle: "settings.playback.bitstream.codec.dolby.subtitle", \.dolby)
+        if prefs.bitstreamFormats.dolby {
+            bitstreamFormatRow(icon: "speaker.plus", title: "settings.playback.bitstream.codec.dolby.dialnorm",
+                               subtitle: "settings.playback.bitstream.codec.dolby.dialnorm.subtitle", \.ignoresDialnorm)
+        }
         bitstreamFormatRow(icon: "speaker.wave.2", title: "settings.playback.bitstream.codec.dts",
                            subtitle: "settings.playback.bitstream.codec.dts.subtitle", \.dts)
         if prefs.bitstreamFormats.dts {

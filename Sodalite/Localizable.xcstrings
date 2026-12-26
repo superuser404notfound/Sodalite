@@ -229994,6 +229994,328 @@
         }
       }
     },
+    "settings.playback.bitstream.codec.dolby.dialnorm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorovat Dialnorm"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer Dialnorm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnorm ignorieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράβλεψη Dialnorm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore Dialnorm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Dialnorm"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohita Dialnorm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer Dialnorm"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zanemari Dialnorm"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnorm figyelmen kívül hagyása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora Dialnorm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnormを無視"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnorm 무시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer Dialnorm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnorm negeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoruj Dialnorm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Dialnorm"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Dialnorm"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoră Dialnorm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Игнорировать Dialnorm"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorovať Dialnorm"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorera Dialnorm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dialnorm'u yok say"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ігнорувати Dialnorm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忽略 Dialnorm"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忽略 Dialnorm"
+          }
+        }
+      }
+    },
+    "settings.playback.bitstream.codec.dolby.dialnorm.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijímač pak stopy Dolby neztlumí. Pokud přestane ukazovat Atmos, vypněte to."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiveren skruer så ikke ned for Dolby-spor. Viser den ikke længere Atmos, så slå dette fra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Receiver senkt Dolby-Spuren dann nicht mehr ab. Zeigt er kein Atmos mehr an, schalte das hier aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο δέκτης δεν χαμηλώνει πια τα κομμάτια Dolby. Αν δεν δείχνει πλέον Atmos, απενεργοποιήστε το."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your receiver then no longer turns Dolby tracks down. If it stops showing Atmos, turn this off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El receptor ya no baja el volumen de las pistas Dolby. Si deja de mostrar Atmos, desactívalo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vastaanotin ei enää hiljennä Dolby-raitoja. Jos se ei enää näytä Atmosta, kytke tämä pois."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ampli ne baisse plus le volume des pistes Dolby. S'il n'affiche plus Atmos, désactivez ceci."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prijamnik tada više ne stišava Dolby zapise. Ako prestane prikazivati Atmos, isključite ovo."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az erősítő így nem halkítja le a Dolby-sávokat. Ha már nem jelez Atmost, kapcsold ki."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ricevitore non abbassa più le tracce Dolby. Se non mostra più Atmos, disattivalo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシーバーがDolbyトラックの音量を下げなくなります。Atmosと表示されなくなった場合はオフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리시버가 Dolby 트랙의 음량을 낮추지 않습니다. Atmos가 표시되지 않으면 끄세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiveren skrur da ikke ned Dolby-spor. Viser den ikke lenger Atmos, slå av dette."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je receiver zet Dolby-sporen dan niet meer zachter. Toont hij geen Atmos meer, zet dit dan uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amplituner nie ścisza wtedy ścieżek Dolby. Jeśli przestanie pokazywać Atmos, wyłącz to."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O receiver deixa de baixar o volume das faixas Dolby. Se ele não mostrar mais Atmos, desative isto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O recetor deixa de baixar o volume das faixas Dolby. Se deixar de mostrar Atmos, desative isto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiverul nu mai reduce volumul pistelor Dolby. Dacă nu mai afișează Atmos, dezactivează opțiunea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ресивер больше не приглушает дорожки Dolby. Если он перестал показывать Atmos, выключите."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prijímač potom stopy Dolby nestíši. Ak prestane ukazovať Atmos, vypnite to."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receivern sänker då inte längre Dolby-spår. Om den slutar visa Atmos, stäng av detta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alıcınız artık Dolby parçalarının sesini kısmaz. Atmos göstermeyi bırakırsa bunu kapatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ресивер більше не приглушує доріжки Dolby. Якщо він перестав показувати Atmos, вимкніть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "功放不再调低 Dolby 音轨的音量。如果不再显示 Atmos，请关闭此项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴大機不再調低 Dolby 音軌的音量。如果不再顯示 Atmos，請關閉此項。"
+          }
+        }
+      }
+    },
     "settings.playback.bitstream.codec.dolby.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {

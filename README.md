@@ -307,6 +307,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Bitstream to Receiver** (Apple TV, experimental, Settings → Audio, off by default): sends the original Dolby Digital, Dolby Digital Plus and DTS track undecoded, so your receiver or soundbar decodes it and shows the format. It works through a TV on eARC. Turn off Continuous Audio Connection in the Apple TV's Settings → Video and Audio → Audio Format first; with it on, Sodalite notices and decodes as before.
   - Which devices play which format, as testers reported it, and what to pick for yours: [docs/bitstream-devices.md](docs/bitstream-devices.md).
   - Turn it on and each format gets its own switch. On means your receiver decodes it, off means the Apple TV does. If a format stays silent or plays noise, turn that one off.
+  - **Ignore Dialnorm** (off by default) stops the receiver from turning Dolby Digital and DD+ tracks down. [What it does](docs/bitstream-devices.md#quiet-dolby-tracks).
   - **Dolby Digital, DD+** and **DTS** start on and work with most devices, also behind a TV. Some Samsung soundbars have no DTS decoder and stay silent, so turn DTS off there.
   - **DTS-HD** (under DTS, starts off) sends DTS-HD MA lossless. Without it, DTS-HD goes as plain DTS. Some soundbars stay silent with it, a Sonos for example.
   - **DTS:X** (under DTS-HD, starts on) is for a receiver that drops out because DTS:X keeps switching between DTS-HD and DTS. Turn it off and DTS:X plays decoded and lossless, while other DTS still goes to the receiver.

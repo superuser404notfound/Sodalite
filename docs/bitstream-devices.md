@@ -13,6 +13,19 @@ Turn on **Bitstream to Receiver** and leave the switches as they are. Dolby Digi
 | A format stays silent or plays noise | Turn that format off. The Apple TV then decodes it. |
 | DTS-HD lossless instead of plain DTS | Turn on **DTS-HD** and try a short clip. Some devices stay silent. |
 | The sound drops out in DTS:X films | Turn off **DTS:X**, below DTS-HD. |
+| Some Dolby tracks are quieter than others | Turn on **Ignore Dialnorm**, below Dolby Digital, DD+. [Quiet Dolby tracks](#quiet-dolby-tracks) explains it. |
+
+### Quiet Dolby tracks
+
+Dolby tracks carry a value for how loud their dialogue is, the dialnorm. The receiver uses it to turn louder tracks down, so that voices sit at the same level everywhere. A track marked -27 plays 4 dB quieter, one marked -31 is not lowered.
+
+**Ignore Dialnorm** writes -31 into the track before it goes to your receiver. The sound itself stays as it is.
+
+- It counts for Dolby Digital and DD+ over bitstream. DTS goes out unchanged. A track the Apple TV decodes with Bitstream to Receiver off does not need it as far as we measured (a Dolby Digital track). We have not measured Atmos.
+- If your receiver no longer shows Atmos, turn it off again. Atmos data can carry a check of its own that covers the old value.
+- We have no report from a receiver yet. Tell us what yours does.
+
+### TrueHD and settings on the Apple TV
 
 TrueHD is not in the list of switches, the Apple TV always decodes it. [Why TrueHD is decoded](#why-truehd-is-decoded) explains it.
 
