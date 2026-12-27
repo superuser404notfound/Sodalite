@@ -2185,7 +2185,7 @@ final class PlayerHostController: AVPlayerViewController {
             let newIdx = max(0, min(count - 1, idx + offset))
             viewModel.trackDropdown = .secondarySubtitle(highlighted: newIdx)
         case .speed(let idx):
-            let count = PlayerViewModel.speedOptions.count
+            let count = viewModel.offeredSpeeds.count
             let newIdx = max(0, min(count - 1, idx + offset))
             viewModel.trackDropdown = .speed(highlighted: newIdx)
         case .quality(let idx):

@@ -259,8 +259,30 @@ final class PlayerViewModel {
 
     var isDropdownOpen: Bool { trackDropdown != .none }
 
-    /// Playback speed choices; index 2 = 1.0x (matches native tvOS player's stepped set).
-    static let speedOptions: [Float] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+    /// Every playback speed there is; index 2 = 1.0x (matches native tvOS player's stepped set). A menu
+    /// lists `offeredSpeeds`.
+    nonisolated static let speedOptions: [Float] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0]
+
+    /// The speeds the running session can play. AVPlayer breaks up above 2x, the engine's software path
+    /// goes to 3x (AE#1433). The front of `speedOptions`, so an index means the same in both.
+    ///
+    /// Never shorter than the speed in use: during a rebuild there is no host and the limit reads 2x, while
+    /// 3x comes back with the session.
+    var offeredSpeeds: [Float] {
+        let highest = max(Self.highestSpeedIndex(upTo: player.maxSupportedRate), activeSpeedIndex)
+        return Array(Self.speedOptions[...min(highest, Self.speedOptions.count - 1)])
+    }
+
+    nonisolated static func highestSpeedIndex(upTo limit: Float) -> Int {
+        speedOptions.lastIndex { $0 <= limit } ?? 2
+    }
+
+    /// A session that moved to a path with a lower limit (upscaling off, a quality switch into a transcode)
+    /// takes the highest speed left there, so the badge and the end time say what plays.
+    func lowerSpeedToLimit() {
+        let highest = Self.highestSpeedIndex(upTo: player.maxSupportedRate)
+        if activeSpeedIndex > highest { selectSpeed(index: highest) }
+    }
 
     /// What a same-item reload (a quality switch, Sodalite#87) hands to the session it starts: the
     /// engine comes back at 1.0x with nothing picked, and the viewer's choices must not depend on
@@ -278,6 +300,14 @@ final class PlayerViewModel {
     }
 
     var pendingSessionCarry: SessionCarry?
+
+    /// nil is the engine's own budget, 64 MB and 256 MB on the Mac. A device with 2 GB (Apple TV HD, older
+    /// iPads) gets 32 MB. What does not fit goes to the session cache on disk.
+    nonisolated static func sourceByteStoreMemoryBytes(physicalMemory: UInt64) -> Int? {
+        physicalMemory < 5 << 29 ? 32 << 20 : nil
+    }
+    static let sourceByteStoreMemoryBytes = sourceByteStoreMemoryBytes(
+        physicalMemory: ProcessInfo.processInfo.physicalMemory)
 
     /// The rate to set again after a reload, nil at normal speed (nothing to restore).
     static func rateToRestore(speedIndex: Int) -> Float? {
@@ -1794,7 +1824,9 @@ final class PlayerViewModel {
                     audioDelaySeconds: preferences.audioDelaySeconds,
                     audioShaping: effectiveAudioShaping(),
                     deinterlaceDecomb: preferences.deinterlaceDecomb
-                ).withBitstreamPassthrough(preferences.bitstreamPassthrough ? preferences.bitstreamFormats : nil),
+                )
+                .withBitstreamPassthrough(preferences.bitstreamPassthrough ? preferences.bitstreamFormats : nil)
+                .sharingSourceBytes(memoryBytes: Self.sourceByteStoreMemoryBytes),
                 audioSourceStreamIndex: rememberedAudioIndex.map { Int32($0) }
             )
 
@@ -2470,6 +2502,12 @@ final class PlayerViewModel {
                 self.recomputeLoadingIndicator()
                 self.handlePhaseForOutage(phase)
             }
+            .store(in: &cancellables)
+
+        // Only .native: in the middle of a rebuild there is no host, and the limit reads 2x for that moment.
+        player.$playbackBackend
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] backend in if backend == .native { self?.lowerSpeedToLimit() } }
             .store(in: &cancellables)
 
         // The spinner rule reads `isBuffering` now (a stall with the picture still running must not black
@@ -3740,6 +3778,7 @@ final class PlayerViewModel {
         if carry.reappliesSubtitleRule { applyPreferredSubtitle(forAudioLanguage: heardAudioLanguage) }
         activeSpeedIndex = carry.speedIndex
         if let rate = Self.rateToRestore(speedIndex: carry.speedIndex) { player.setRate(rate) }
+        lowerSpeedToLimit()
     }
 
     /// A track only the engine listed exists only while the engine's table is the menu: a quality
@@ -4186,7 +4225,9 @@ final class PlayerViewModel {
 
     /// Apply the playback speed at the given index in `speedOptions`.
     func selectSpeed(index: Int) {
-        let clamped = max(0, min(Self.speedOptions.count - 1, index))
+        // Picked again while the session is rebuilt, the engine would take it down to 2x for good.
+        if index == activeSpeedIndex, index > Self.highestSpeedIndex(upTo: player.maxSupportedRate) { return }
+        let clamped = max(0, min(Self.highestSpeedIndex(upTo: player.maxSupportedRate), index))
         activeSpeedIndex = clamped
         player.setRate(Self.speedOptions[clamped])
     }
