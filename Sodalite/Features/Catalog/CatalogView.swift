@@ -20,8 +20,16 @@ struct CatalogView: View {
     var body: some View {
         ThemeNavigationStack {
             Group {
-                if !appState.isSeerrConnected {
+                if !appState.isSeerrConnected, appState.seerrLink == .notConfigured {
                     notConnectedState
+                } else if !appState.isSeerrConnected,
+                          let state = appState.seerrLink.blockingState(jellyfin: appState.serverReachability) {
+                    ServerUnreachableView(
+                        state: state,
+                        serverName: "Seerr",
+                        onAddExternalAddress: nil,
+                        onRetry: { await dependencies.retrySeerrConnection() }
+                    )
                 } else if let vm = viewModel {
                     VStack(spacing: 0) {
                         Picker("", selection: $selectedSection) {

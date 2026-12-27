@@ -2044,6 +2044,8 @@ final class DependencyContainer {
             try? clearSeerrSession()
             return .notConfigured
         }
+        // A retry keeps saying "unreachable" until it knows better.
+        if appState?.seerrLink == .notConfigured { appState?.seerrLink = .checking }
 
         // Which Seerr slot the cookie may go to depends on whether Jellyfin's LAN address proved
         // this is the home network, and the launch pass is still finding out (audit NET-201). At
@@ -2134,18 +2136,30 @@ final class DependencyContainer {
         case .connected(let server, let user):
             appState?.setSeerrConnected(server: server, user: user, for: profile)
             scheduleRouteResolve()
-        case .transientFailure where keepsSessionOnTransientFailure:
-            break
-        default:
+        case .transientFailure:
+            if disconnectUnlessConnected, !keepsSessionOnTransientFailure { appState?.disconnectSeerr() }
+            appState?.seerrLink = .unreachable
+        case .notConfigured, .invalidated:
             if disconnectUnlessConnected { appState?.disconnectSeerr() }
+            appState?.seerrLink = .notConfigured
         }
+    }
+
+    /// Try Again on the Catalog's unreachable screen. Not `retryAfterFailure`, which reloads every
+    /// tab: a Jellyfin that came back raises that signal from the route pass itself.
+    func retrySeerrConnection() async {
+        await scheduleRouteResolve().value
+        await applySeerrSession(
+            forJellyfinUserID: appState?.activeUser?.id,
+            jellyfinServerID: appState?.activeServer?.id,
+            allowLegacyFallback: true,
+            disconnectUnlessConnected: false
+        )
     }
 }
 
-/// Result of `syncSeerrSession`. Callers map this onto AppState:
-/// `.connected` → `setSeerrConnected`, everything else →
-/// `disconnectSeerr()` (the keychain handling already happened
-/// inside the container).
+/// Result of `syncSeerrSession`; `applySeerrSession` maps it onto AppState
+/// (the keychain handling already happened inside the container).
 enum SeerrSyncOutcome {
     case connected(server: SeerrServer, user: SeerrUser)
     /// No remembered session for this profile.

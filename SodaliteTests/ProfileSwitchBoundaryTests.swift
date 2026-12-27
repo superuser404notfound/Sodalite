@@ -167,6 +167,56 @@ struct ProfileSwitchBoundaryTests {
         #expect(container.myRequestsSeerrUserID == nil)
     }
 
+    // MARK: Why Seerr is not connected
+
+    /// The Catalog offered "Set up Seerr" to a profile whose Seerr was only out of reach.
+    @Test func anUnansweredSeerrIsUnreachableNotUnconfigured() async throws {
+        let auth = HookedSeerrAuth(result: .failure(URLError(.timedOut)))
+        let (container, appState) = try seerrSession(auth: auth)
+        auth.onCurrentUser = { #expect(appState.seerrLink == .checking) }
+
+        await container.applySeerrSession(
+            forJellyfinUserID: "user-a", jellyfinServerID: server.id, disconnectUnlessConnected: false
+        )
+        #expect(appState.seerrLink == .unreachable)
+
+        container.seerrAuthService = HookedSeerrAuth(result: .success(SeerrUser.stub(id: 1)))
+        await container.retrySeerrConnection()
+        #expect(appState.isSeerrConnected)
+    }
+
+    /// The switch path disconnects the previous profile's Seerr and still has to say why.
+    @Test func aSwitchToAnUnreachableSeerrDisconnectsAndSaysSo() async throws {
+        let auth = HookedSeerrAuth(result: .failure(URLError(.timedOut)))
+        let (container, appState) = try seerrSession(auth: auth)
+        appState.setSeerrConnected(server: seerrServer, user: SeerrUser.stub(id: 2), for: nil)
+
+        await container.applySeerrSession(forJellyfinUserID: "user-a", jellyfinServerID: server.id)
+
+        #expect(!appState.isSeerrConnected)
+        #expect(appState.seerrLink == .unreachable)
+    }
+
+    @Test func aProfileWithoutSeerrIsUnconfigured() async throws {
+        let auth = HookedSeerrAuth(result: .failure(URLError(.timedOut)))
+        let (container, appState) = try seerrSession(auth: auth)
+        appState.seerrLink = .unreachable
+        switchToB(container, appState)
+
+        await container.applySeerrSession(forJellyfinUserID: "user-b", jellyfinServerID: server.id)
+
+        #expect(appState.seerrLink == .notConfigured)
+    }
+
+    @Test func theCatalogWaitsOnlyWhileTheAnswerIsOpen() {
+        #expect(SeerrLink.checking.blockingState(jellyfin: .unknown) == nil)
+        #expect(SeerrLink.checking.blockingState(jellyfin: .reachable) == nil)
+        #expect(SeerrLink.checking.blockingState(jellyfin: .offNetwork) == .unreachable)
+        #expect(SeerrLink.unreachable.blockingState(jellyfin: .reachable) == .unreachable)
+        #expect(SeerrLink.unreachable.blockingState(jellyfin: .noNetwork) == .noNetwork)
+        #expect(SeerrLink.notConfigured.blockingState(jellyfin: .unreachable) == nil)
+    }
+
     // MARK: Stubs
 
     /// Paths without a canned response answer 401. A hook runs once, on the main actor, while the
