@@ -359,8 +359,19 @@ extension DependencyContainer {
         NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
     }
 
+    /// The Seerr whose route a pass measures: the connected one, else the stored one the client was
+    /// last pointed at, so a Seerr that stopped answering at one address is found at its other one.
+    /// A sign-in under way in Settings points the client at a server of its own, which is left alone.
+    private var routedSeerrServer: SeerrServer? {
+        if let connected = appState?.activeSeerrServer { return connected }
+        let stored = storedSeerrServer(
+            forJellyfinUserID: appState?.activeUser?.id, jellyfinServerID: appState?.activeServer?.id
+        )
+        return stored?.id == seerrClient.serverID ? stored : nil
+    }
+
     private func resolveSeerrRoute(generation: UInt64) async {
-        guard let server = appState?.activeSeerrServer, seerrClient.sessionCookie != nil else {
+        guard let server = routedSeerrServer, seerrClient.sessionCookie != nil else {
             activeSeerrRoute = nil
             return
         }
@@ -373,9 +384,9 @@ extension DependencyContainer {
             internalURL: slots.internalURL,
             externalURL: slots.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: seerrRouteKey(server.id)),
-            probe: { await ServerProbe.seerr($0) }
+            probe: seerrProbe
         ) else { return }
-        guard isCurrentRoutePass(generation), appState?.activeSeerrServer?.id == server.id else { return }
+        guard isCurrentRoutePass(generation), routedSeerrServer?.id == server.id else { return }
 
         serverRouteStore.setLastRoute(resolved.route, serverID: seerrRouteKey(server.id))
         activeSeerrRoute = resolved.route

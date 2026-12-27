@@ -18,6 +18,9 @@ final class AppState {
     /// profile at once and the Seerr user only after its own sync, so anything asking whose requests
     /// these are compares the two.
     private(set) var activeSeerrProfile: ProfileRef?
+    /// Why Seerr is not connected; means nothing while `isSeerrConnected`. A profile whose stored
+    /// session could not be checked is not one that never set Seerr up.
+    var seerrLink: SeerrLink = .notConfigured
 
     /// `sodalite://item/{id}` id set by onOpenURL (usually TopShelf); AppRouter clears it after presenting so a repeat tap re-fires. The deep-link signal field.
     var pendingDeepLinkItemID: String?
@@ -143,9 +146,7 @@ final class AppState {
         activeServer = nil
         activeUser = nil
         isAuthenticated = false
-        activeSeerrServer = nil
-        activeSeerrUser = nil
-        activeSeerrProfile = nil
+        disconnectSeerr()
     }
 
     func setSeerrConnected(server: SeerrServer, user: SeerrUser, for profile: ProfileRef?) {
@@ -158,6 +159,27 @@ final class AppState {
         activeSeerrServer = nil
         activeSeerrUser = nil
         activeSeerrProfile = nil
+        seerrLink = .notConfigured
+    }
+}
+
+/// What is known about the profile's Seerr session while it is not connected.
+nonisolated enum SeerrLink: Equatable, Sendable {
+    /// No stored session, or Seerr refused it: only setting Seerr up helps.
+    case notConfigured
+    /// A stored session is being checked for the first time.
+    case checking
+    /// A stored session exists, but Seerr did not answer.
+    case unreachable
+
+    /// What the Catalog shows instead of the setup screen, or nil while the check is still open.
+    ///
+    /// Always about Seerr, never the Jellyfin verdict's own sentence: `.offNetwork` and
+    /// `.foreignNetwork` describe the Jellyfin address. A failed verdict only ends the wait early,
+    /// ahead of the check's own timeout (Sodalite#122).
+    func blockingState(jellyfin: ServerReachability) -> ServerReachability? {
+        guard self == .unreachable || (self == .checking && jellyfin.isFailure) else { return nil }
+        return jellyfin == .noNetwork ? .noNetwork : .unreachable
     }
 }
 
