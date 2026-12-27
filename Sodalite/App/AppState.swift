@@ -114,6 +114,8 @@ final class AppState {
     }
 
     func setAuthenticated(server: JellyfinServer, user: UserProfile) {
+        // Whether Seerr answered belongs to the profile it was asked for.
+        if activeServer?.id != server.id || activeUser?.id != user.id { seerrLink = .notConfigured }
         activeServer = server
         activeUser = user
         isAuthenticated = true

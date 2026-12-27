@@ -238,6 +238,16 @@ struct ProfileSwitchBoundaryTests {
         #expect(appState.seerrLink == .notConfigured)
     }
 
+    /// The next profile's Seerr has not been asked yet, so nothing may say it is out of reach.
+    @Test func aSwitchForgetsThatThePreviousSeerrDidNotAnswer() throws {
+        let (_, appState) = try seerrSession(auth: HookedSeerrAuth(result: .failure(URLError(.timedOut))))
+        appState.seerrLink = .unreachable
+        appState.setAuthenticated(server: server, user: try user("user-a", "Parent"))
+        #expect(appState.seerrLink == .unreachable)
+        appState.setAuthenticated(server: server, user: try user("user-b", "Child"))
+        #expect(appState.seerrLink == .notConfigured)
+    }
+
     @Test func theCatalogWaitsOnlyWhileTheAnswerIsOpen() {
         #expect(SeerrLink.checking.blockingState(jellyfin: .unknown) == nil)
         #expect(SeerrLink.checking.blockingState(jellyfin: .reachable) == nil)
