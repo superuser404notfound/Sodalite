@@ -172,6 +172,19 @@ struct DetailViewModelUserStateTests {
         #expect(vm.effectiveState(of: vm.episodes[0]).position == Duration(jellyfinTicks: 300))
     }
 
+    /// Sodalite#295: closing an extra left its card on the old position until the page was reopened.
+    @Test func trailersAndExtrasFollowAPlaybackStop() async throws {
+        let vm = try makeVM(#"{"Id":"m1","Name":"Film","Type":"Movie"}"#)
+        vm.localTrailers = [try decode(#"{"Id":"t1","Name":"Trailer","Type":"Trailer","RunTimeTicks":1000}"#)]
+        vm.specialFeatures = [try decode(#"{"Id":"x1","Name":"Extra","Type":"Video","RunTimeTicks":1000}"#)]
+
+        await vm.handlePlaybackStop(itemID: "t1", position: Duration(jellyfinTicks: 300))
+        await vm.handlePlaybackStop(itemID: "x1", position: Duration(jellyfinTicks: 400))
+
+        #expect(vm.localTrailers[0].userState?.position == Duration(jellyfinTicks: 300))
+        #expect(vm.specialFeatures[0].userState?.position == Duration(jellyfinTicks: 400))
+    }
+
     // MARK: DET-202
 
     @Test func aCollectionPageFollowsAFinishedFilm() async throws {
