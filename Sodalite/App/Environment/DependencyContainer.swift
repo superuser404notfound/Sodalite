@@ -2147,10 +2147,20 @@ final class DependencyContainer {
         }
     }
 
+    /// A retry checks the session itself after its route pass, so the pass must not start a second check.
+    @ObservationIgnored var isRetryingSeerr = false
+
     /// Try Again on the Catalog's unreachable screen. Not `retryAfterFailure`, which reloads every
     /// tab: a Jellyfin that came back raises that signal from the route pass itself.
     func retrySeerrConnection() async {
-        await scheduleRouteResolve().value
+        isRetryingSeerr = true
+        defer { isRetryingSeerr = false }
+        await resolveRoutesToTheEnd()
+        await checkStoredSeerrSession()
+    }
+
+    /// Asks the active profile's stored Seerr once more, and only ever adds a connection.
+    func checkStoredSeerrSession() async {
         await applySeerrSession(
             forJellyfinUserID: appState?.activeUser?.id,
             jellyfinServerID: appState?.activeServer?.id,

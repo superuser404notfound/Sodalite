@@ -215,6 +215,37 @@ struct ProfileSwitchBoundaryTests {
         #expect(appState.isSeerrConnected)
     }
 
+    /// Out of the house with the public address down: the next launch at home still starts on the LAN one.
+    @Test func anUnansweredSeerrKeepsItsLastRoute() async throws {
+        let seerr = SeerrServer(
+            id: "seerr-bnd-keeps-route", internalURL: URL(string: "http://10.0.0.3:5055"),
+            externalURL: URL(string: "https://seerr.example.com")
+        )
+        let (container, _) = try seerrSession(
+            auth: HookedSeerrAuth(result: .failure(URLError(.timedOut))), seerr: seerr)
+        container.seerrProbe = { _ in false }
+        let key = container.seerrRouteKey(seerr.id)
+        container.serverRouteStore.setLastRoute(.internal, serverID: key)
+        container.currentPathReading = { nil }
+        container.serverProbe = { _, _, _ in false }
+
+        await container.resolveRoutesToTheEnd()
+
+        #expect(container.serverRouteStore.lastRoute(serverID: key) == .internal)
+    }
+
+    /// Coming home finds the address that works; the Catalog must not wait for Retry to say so.
+    @Test func aRoutePassThatFindsSeerrConnectsIt() async throws {
+        let auth = HookedSeerrAuth(result: .success(SeerrUser.stub(id: 1)))
+        let (container, appState) = try seerrSession(auth: auth)
+        appState.seerrLink = .unreachable
+
+        await container.resolveRoutesToTheEnd()
+        for _ in 0..<200 where !appState.isSeerrConnected { try await Task.sleep(for: .milliseconds(10)) }
+
+        #expect(appState.isSeerrConnected)
+    }
+
     /// The switch path disconnects the previous profile's Seerr and still has to say why.
     @Test func aSwitchToAnUnreachableSeerrDisconnectsAndSaysSo() async throws {
         let auth = HookedSeerrAuth(result: .failure(URLError(.timedOut)))

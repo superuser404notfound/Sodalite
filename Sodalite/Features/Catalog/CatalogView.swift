@@ -130,6 +130,11 @@ struct CatalogView: View {
             selectedFilter = nil
             selectedSection = .discover
         }
+        // Two profiles on one server that both have a Seerr stay connected through the switch, so the
+        // trigger below never fires and the page kept its spinner.
+        .onChange(of: appState.activeSeerrProfile) { _, profile in
+            if profile != nil { bootstrap() }
+        }
         .onChange(of: appState.isSeerrConnected) { _, connected in
             // Seerr came online after .onAppear already bailed bootstrap (no connection then); without this trigger the user saw an endless spinner until tab-hopping away and back.
             if connected {
