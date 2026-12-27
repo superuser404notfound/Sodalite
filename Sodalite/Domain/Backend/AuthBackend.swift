@@ -67,16 +67,19 @@ nonisolated struct QuickConnectCode: Sendable {
     let code: String
     /// Where the person approves the sign-in, when the server names a page for it.
     var verificationURL: URL? = nil
+    /// The page a scanned QR code opens, with the code filled in.
+    var scanURL: URL?
     /// The code as the screen shows it.
     var displayCode: String
     /// How often the server wants to be asked, nil when it does not say.
     var pollInterval: Duration?
 
-    init(secret: String, code: String, verificationURL: URL? = nil, displayCode: String? = nil,
-         pollInterval: Duration? = nil) {
+    init(secret: String, code: String, verificationURL: URL? = nil, scanURL: URL? = nil,
+         displayCode: String? = nil, pollInterval: Duration? = nil) {
         self.secret = secret
         self.code = code
         self.verificationURL = verificationURL
+        self.scanURL = scanURL ?? verificationURL
         self.displayCode = displayCode ?? code
         self.pollInterval = pollInterval
     }

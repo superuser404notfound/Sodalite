@@ -20,6 +20,8 @@ final class LoginViewModel {
         parts.fragment = nil
         return parts.string
     }
+    /// What the QR code beside the code opens.
+    var quickConnectScanURL: URL?
     var isPollingQuickConnect = false
 
     // savedPassword set only for regular (non-Quick-Connect) logins; cached in keychain so Seerr can reuse it.
@@ -103,6 +105,7 @@ final class LoginViewModel {
             let response = try await signInBackend.auth.initiateQuickConnect()
             quickConnectCode = response.displayCode
             quickConnectVerificationURL = response.verificationURL
+            quickConnectScanURL = response.scanURL
             quickConnectInterval = response.pollInterval ?? .seconds(3)
             quickConnectSecret = response.secret
             isPollingQuickConnect = true
@@ -118,6 +121,7 @@ final class LoginViewModel {
         isPollingQuickConnect = false
         quickConnectCode = nil
         quickConnectVerificationURL = nil
+        quickConnectScanURL = nil
         quickConnectSecret = nil
     }
 

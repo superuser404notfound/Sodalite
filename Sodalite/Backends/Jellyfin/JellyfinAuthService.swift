@@ -19,7 +19,23 @@ final class JellyfinAuthService: AuthBackend {
             endpoint: JellyfinEndpoint.quickConnectInitiate,
             responseType: QuickConnectInitResponse.self
         )
-        return QuickConnectCode(secret: response.secret, code: response.code)
+        return QuickConnectCode(
+            secret: response.secret, code: response.code,
+            scanURL: client.baseURL.flatMap { Self.quickConnectPage(server: $0, code: response.code) })
+    }
+
+    /// Jellyfin's web page that approves a code (Sodalite#297). It fills in `code` by itself, and asks for
+    /// the sign-in first when the phone has none, which is where an SSO plugin comes in.
+    static func quickConnectPage(server: URL, code: String) -> URL? {
+        guard var parts = URLComponents(url: server, resolvingAgainstBaseURL: false) else { return nil }
+        // Anyone in the room can scan it, so a proxy sign-in typed into the address stays out.
+        parts.user = nil
+        parts.password = nil
+        parts.query = nil
+        let base = parts.path.hasSuffix("/") ? String(parts.path.dropLast()) : parts.path
+        parts.path = base + "/web/"
+        parts.fragment = "/quickconnect?code=\(code)"
+        return parts.url
     }
 
     func checkQuickConnect(secret: String) async throws -> Bool {

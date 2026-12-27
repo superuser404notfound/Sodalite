@@ -547,13 +547,14 @@ private struct QuickConnectCodeView: View {
         let waitingSpacing: CGFloat
         let selectable: Bool
         let codePadding: Bool
+        let qrSize: CGFloat
 
         static let tv = Style(spacing: 20, title: .headline, instruction: .callout, codeSize: 88,
-                              waitingSpacing: 12, selectable: false, codePadding: false)
+                              waitingSpacing: 12, selectable: false, codePadding: false, qrSize: 170)
         static let touch = Style(spacing: 14, title: .headline, instruction: .subheadline, codeSize: 44,
-                                 waitingSpacing: 8, selectable: true, codePadding: false)
+                                 waitingSpacing: 8, selectable: true, codePadding: false, qrSize: 160)
         static let desktop = Style(spacing: 20, title: .title3, instruction: .body, codeSize: 48,
-                                   waitingSpacing: 8, selectable: false, codePadding: true)
+                                   waitingSpacing: 8, selectable: false, codePadding: true, qrSize: 140)
     }
 
     let vm: LoginViewModel
@@ -574,7 +575,16 @@ private struct QuickConnectCodeView: View {
                 .font(style.instruction)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                #if os(iOS)
                 codeText(code)
+                qrCode
+                #else
+                // Side by side: the page has to fit a television and the default Mac window.
+                HStack(spacing: style.spacing * 2) {
+                    codeText(code)
+                    qrCode
+                }
+                #endif
                 if vm.isPollingQuickConnect {
                     HStack(spacing: style.waitingSpacing) {
                         ProgressView()
@@ -592,8 +602,18 @@ private struct QuickConnectCodeView: View {
     }
 
     @ViewBuilder
+    private var qrCode: some View {
+        if let url = vm.quickConnectScanURL {
+            QRCodeView(text: url.absoluteString)
+                .frame(width: style.qrSize, height: style.qrSize)
+        }
+    }
+
+    @ViewBuilder
     private func codeText(_ code: String) -> some View {
         let text = Text(code).font(.system(size: style.codeSize, weight: .bold, design: .monospaced))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         let padded = style.codePadding ? AnyView(text.padding()) : AnyView(text)
         #if os(tvOS)
         padded
