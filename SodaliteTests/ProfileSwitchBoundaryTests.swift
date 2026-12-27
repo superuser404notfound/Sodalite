@@ -101,12 +101,16 @@ struct ProfileSwitchBoundaryTests {
 
     // MARK: SESSION-3
 
-    private func seerrSession(auth: HookedSeerrAuth) throws -> (DependencyContainer, AppState) {
+    private func seerrSession(
+        auth: HookedSeerrAuth, seerr: SeerrServer? = nil
+    ) throws -> (DependencyContainer, AppState) {
         let container = try session(http: HookedHTTPClient(), passwordForA: nil)
+        container.serverProbe = { _, _, _ in true }
+        container.seerrProbe = { _ in true }
         container.seerrAuthService = auth
         container.seerrClient.sessionCookie = "cookie-a"
         _ = try container.saveSeerrSession(
-            server: seerrServer, forJellyfinUserID: "user-a", jellyfinServerID: server.id
+            server: seerr ?? seerrServer, forJellyfinUserID: "user-a", jellyfinServerID: server.id
         )
         let appState = AppState()
         container.appState = appState
@@ -182,6 +186,32 @@ struct ProfileSwitchBoundaryTests {
 
         container.seerrAuthService = HookedSeerrAuth(result: .success(SeerrUser.stub(id: 1)))
         await container.retrySeerrConnection()
+        #expect(appState.isSeerrConnected)
+    }
+
+    /// Last used away from home, now at home behind a router that cannot reach its own public
+    /// address: Retry has to find the LAN address instead of asking the public one again.
+    @Test func aRetryFindsSeerrAtItsOtherAddress() async throws {
+        let lan = URL(string: "http://10.0.0.3:5055")!
+        let seerr = SeerrServer(
+            id: "seerr-bnd-two-slots", internalURL: lan, externalURL: URL(string: "https://seerr.example.com")
+        )
+        let auth = HookedSeerrAuth(result: .failure(URLError(.timedOut)))
+        let (container, appState) = try seerrSession(auth: auth, seerr: seerr)
+        container.seerrProbe = { $0 == lan }
+        container.serverRouteStore.setLastRoute(.external, serverID: container.seerrRouteKey(seerr.id))
+        await container.applySeerrSession(
+            forJellyfinUserID: "user-a", jellyfinServerID: server.id, disconnectUnlessConnected: false
+        )
+        #expect(appState.seerrLink == .unreachable)
+
+        let retried = HookedSeerrAuth(result: .success(SeerrUser.stub(id: 1)))
+        var asked: URL?
+        retried.onCurrentUser = { asked = container.seerrClient.baseURL }
+        container.seerrAuthService = retried
+        await container.retrySeerrConnection()
+
+        #expect(asked == lan)
         #expect(appState.isSeerrConnected)
     }
 

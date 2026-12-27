@@ -203,6 +203,8 @@ final class DependencyContainer {
     var serverIdentity: @Sendable (URL, BackendKind, String) async -> ServerProbe.Identity = {
         await ServerProbe.identity($0, backend: $1, expectedServerID: $2)
     }
+    /// Whether a Seerr address answers, a seam like the two above. It carries no cookie.
+    var seerrProbe: @Sendable (URL) async -> Bool = { await ServerProbe.seerr($0) }
     /// Where the device stands, a seam so the "is this the server's network" questions are testable.
     var currentPathReading: @Sendable () -> NetworkPathSnapshot.Reading? = { NetworkPathSnapshot.shared.current }
     /// The sign-in clients alive right now, so a network change takes back their proofs too.
@@ -1873,7 +1875,7 @@ final class DependencyContainer {
 
     /// The Seerr server currently stored for a profile (else the legacy global entry), so a re-sign-in
     /// can keep the URL slot it does not carry.
-    private func storedSeerrServer(
+    func storedSeerrServer(
         forJellyfinUserID jellyfinUserID: String?,
         jellyfinServerID: String?
     ) -> SeerrServer? {
@@ -2107,7 +2109,7 @@ final class DependencyContainer {
 
     /// `syncSeerrSession` plus the AppState mapping every caller shares, applied only while the
     /// profile it ran for is still the active one and no newer sync overtook it. A switch inside
-    /// the Seerr round trip (up to its 30 s timeout, Sodalite#122) otherwise landed the previous
+    /// the Seerr round trip (up to its 10 s timeout, Sodalite#122) otherwise landed the previous
     /// profile's Seerr user, or its failure, on the profile switched to.
     ///
     /// `disconnectUnlessConnected` is false for the launch and outage passes, which only ever add
