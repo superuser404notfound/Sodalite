@@ -165,4 +165,73 @@ struct CollectionPlayQueueTests {
             "s1e1", "film", "s1e2", "special", "undated-s1e3", "b-s1e1", "b-s2e1",
         ])
     }
+
+    private func dated(_ id: String, _ type: String, _ year: Int, series: String? = nil, number: Int? = nil) throws -> MediaItem {
+        var fields = #""Id":"\#(id)","Name":"\#(id)","Type":"\#(type)","PremiereDate":"\#(year)-06-01T00:00:00.0000000Z""#
+        if let series { fields += #","SeriesId":"\#(series)","ParentIndexNumber":1"# }
+        if let number { fields += #","IndexNumber":\#(number)"# }
+        return try JSONDecoder().decodeJellyfinItem(from: Data("{\(fields)}".utf8))
+    }
+
+    @Test("a list in its own order plays in that order, a show whole at its place")
+    func curatedOrderPlaysAsListed() async throws {
+        let service = MockItemService()
+        service.members = [
+            try dated("new", "Movie", 2020), try dated("show", "Series", 2005), try dated("old", "Movie", 1999),
+        ]
+        service.leaves = [
+            try dated("old", "Movie", 1999), try dated("e1", "Episode", 2005, series: "show", number: 1),
+            try dated("stray", "Episode", 2006, series: "other", number: 1),
+            try dated("new", "Movie", 2020), try dated("e2", "Episode", 2021, series: "show", number: 2),
+        ]
+        let vm = try makeViewModel(service)
+
+        await vm.loadCollectionItems()
+
+        #expect(vm.collectionItems.map(\.id) == ["new", "show", "old"])
+        #expect(vm.collectionPlayQueue.map(\.id) == ["new", "e1", "e2", "old", "stray"])
+        #expect(service.queries.first?.sort == [])
+    }
+
+    @Test("a list in release order keeps the episodes between the films by air date")
+    func releaseOrderInterleaves() async throws {
+        let service = MockItemService()
+        service.members = [try dated("show", "Series", 2005), try dated("film", "Movie", 2010)]
+        service.leaves = [
+            try dated("e1", "Episode", 2005, series: "show", number: 1), try dated("film", "Movie", 2010),
+            try dated("e2", "Episode", 2011, series: "show", number: 2),
+        ]
+        let vm = try makeViewModel(service)
+
+        await vm.loadCollectionItems()
+
+        #expect(vm.collectionPlayQueue.map(\.id) == ["e1", "film", "e2"])
+    }
+
+    @Test("a year-only film does not turn a release order into a custom one")
+    func yearOnlyMember() throws {
+        let yearOnly = try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"y","Name":"y","Type":"Movie","ProductionYear":2010}"#.utf8))
+        let first = try dated("a", "Movie", 2010), second = try dated("b", "Movie", 2012)
+        #expect(CollectionPlaybackQueue.readsByRelease([first, yearOnly, second]))
+        #expect(CollectionPlaybackQueue.readsByRelease([yearOnly, second]))
+        #expect(!CollectionPlaybackQueue.readsByRelease([second, yearOnly, first]))
+    }
+
+    @Test("a list without dates plays as listed")
+    func undatedFollowsThePage() throws {
+        let members = [try item("film", "Movie"), try item("show", "Series")]
+        let expanded = [try episode("e1", series: "show", season: 1, number: 1), try item("film", "Movie")]
+        #expect(CollectionPlaybackQueue.arranged(expanded, like: members).map(\.id) == ["film", "e1"])
+    }
+
+    @Test("the films of a nested collection play at its place")
+    func nestedCollection() throws {
+        let members = [try dated("set2", "BoxSet", 2020), try dated("show", "Series", 2005), try dated("film", "Movie", 1999)]
+        let expanded = [
+            try dated("film", "Movie", 1999), try dated("inner", "Movie", 2001),
+            try dated("e1", "Episode", 2005, series: "show", number: 1),
+        ]
+        #expect(CollectionPlaybackQueue.arranged(expanded, like: members).map(\.id) == ["inner", "e1", "film"])
+    }
 }

@@ -81467,157 +81467,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyhledávání ukazuje vaše poslední hledané výrazy, takže hledání spustíte znovu bez klávesnice. Dlouhé seznamy v nabídce Filtr knihovny, například Štítky a Studia, mají nyní vyhledávací pole, jsou seřazené od A do Z a na Apple TV se už nezasekávají."
+            "value" : "Vyhledávání ukazuje vaše poslední hledané výrazy, takže hledání spustíte znovu bez klávesnice. Dlouhé seznamy v nabídce Filtr knihovny, například Štítky a Studia, mají nyní vyhledávací pole, jsou seřazené od A do Z a na Apple TV se už nezasekávají.\n\nKolekce teď řadí tituly tak, jak je nastaveno na vašem serveru, a ve stejném pořadí je i přehrává."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søgning viser dine seneste søgeord, så du kan søge igen uden tastaturet. Lange lister i et biblioteks Filter-menu, som Tags og Studier, har nu et søgefelt, står fra A til Å og hakker ikke længere på Apple TV."
+            "value" : "Søgning viser dine seneste søgeord, så du kan søge igen uden tastaturet. Lange lister i et biblioteks Filter-menu, som Tags og Studier, har nu et søgefelt, står fra A til Å og hakker ikke længere på Apple TV.\n\nEn samling viser nu sine titler i den rækkefølge, der er valgt på din server, og afspiller dem også sådan."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Suche zeigt deine letzten Suchbegriffe, so startest du eine Suche ohne Tastatur erneut. Lange Listen im Filter-Menü einer Mediathek, etwa Tags und Studios, haben jetzt ein Suchfeld, stehen von A bis Z und stocken auf dem Apple TV nicht mehr."
+            "value" : "Die Suche zeigt deine letzten Suchbegriffe, so startest du eine Suche ohne Tastatur erneut. Lange Listen im Filter-Menü einer Mediathek, etwa Tags und Studios, haben jetzt ein Suchfeld, stehen von A bis Z und stocken auf dem Apple TV nicht mehr.\n\nEine Sammlung zeigt ihre Titel jetzt in der Reihenfolge, die auf deinem Server eingestellt ist, und spielt sie auch so ab."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η Αναζήτηση δείχνει τους τελευταίους όρους σας, ώστε να ξαναψάξετε χωρίς πληκτρολόγιο. Οι μεγάλες λίστες στο μενού Φίλτρο μιας βιβλιοθήκης, όπως Ετικέτες και Στούντιο, έχουν πλέον πεδίο αναζήτησης, ταξινομούνται από το Α έως το Ω και δεν κολλάνε πια στο Apple TV."
+            "value" : "Η Αναζήτηση δείχνει τους τελευταίους όρους σας, ώστε να ξαναψάξετε χωρίς πληκτρολόγιο. Οι μεγάλες λίστες στο μενού Φίλτρο μιας βιβλιοθήκης, όπως Ετικέτες και Στούντιο, έχουν πλέον πεδίο αναζήτησης, ταξινομούνται από το Α έως το Ω και δεν κολλάνε πια στο Apple TV.\n\nΜια συλλογή εμφανίζει πλέον τους τίτλους της με τη σειρά που έχει οριστεί στον διακομιστή σας και τους αναπαράγει με την ίδια σειρά."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search shows your last search terms, so you can search again without the keyboard. Long lists in a library's Filter menu, such as Tags and Studios, now have a search field, run A to Z and no longer stall on Apple TV."
+            "value" : "Search shows your last search terms, so you can search again without the keyboard. Long lists in a library's Filter menu, such as Tags and Studios, now have a search field, run A to Z and no longer stall on Apple TV.\n\nA collection now lists its titles in the order set on your server, and plays them in that order too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La búsqueda muestra tus últimos términos, así puedes volver a buscar sin el teclado. Las listas largas del menú Filtrar de una biblioteca, como Etiquetas y Estudios, ahora tienen un campo de búsqueda, van de la A a la Z y ya no se traban en el Apple TV."
+            "value" : "La búsqueda muestra tus últimos términos, así puedes volver a buscar sin el teclado. Las listas largas del menú Filtrar de una biblioteca, como Etiquetas y Estudios, ahora tienen un campo de búsqueda, van de la A a la Z y ya no se traban en el Apple TV.\n\nUna colección muestra ahora sus títulos en el orden definido en tu servidor y también los reproduce así."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haku näyttää viimeisimmät hakusanasi, joten voit hakea uudelleen ilman näppäimistöä. Kirjaston Suodata-valikon pitkissä luetteloissa, kuten Tagit ja Studiot, on nyt hakukenttä, ne ovat aakkosjärjestyksessä eivätkä enää takeltele Apple TV:ssä."
+            "value" : "Haku näyttää viimeisimmät hakusanasi, joten voit hakea uudelleen ilman näppäimistöä. Kirjaston Suodata-valikon pitkissä luetteloissa, kuten Tagit ja Studiot, on nyt hakukenttä, ne ovat aakkosjärjestyksessä eivätkä enää takeltele Apple TV:ssä.\n\nKokoelma näyttää nyt nimikkeensä palvelimellasi asetetussa järjestyksessä ja myös toistaa ne siinä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recherche affiche vos derniers termes, pour relancer une recherche sans le clavier. Les longues listes du menu Filtrer d'une bibliothèque, comme Tags et Studios, ont désormais un champ de recherche, sont triées de A à Z et ne saccadent plus sur l'Apple TV."
+            "value" : "La recherche affiche vos derniers termes, pour relancer une recherche sans le clavier. Les longues listes du menu Filtrer d'une bibliothèque, comme Tags et Studios, ont désormais un champ de recherche, sont triées de A à Z et ne saccadent plus sur l'Apple TV.\n\nUne collection affiche désormais ses titres dans l’ordre défini sur votre serveur, et les lit aussi dans cet ordre."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pretraživanje prikazuje vaše posljednje pojmove pa možete ponovno tražiti bez tipkovnice. Dugi popisi u izborniku Filtar knjižnice, poput Oznaka i Studija, sada imaju polje za pretraživanje, poredani su od A do Ž i više ne zapinju na Apple TV-u."
+            "value" : "Pretraživanje prikazuje vaše posljednje pojmove pa možete ponovno tražiti bez tipkovnice. Dugi popisi u izborniku Filtar knjižnice, poput Oznaka i Studija, sada imaju polje za pretraživanje, poredani su od A do Ž i više ne zapinju na Apple TV-u.\n\nKolekcija sada prikazuje naslove redoslijedom postavljenim na vašem poslužitelju i tako ih i reproducira."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A keresés mutatja a legutóbbi keresőszavaidat, így billentyűzet nélkül kereshetsz újra. Egy könyvtár Szűrő menüjének hosszú listái, például a Címkék és a Stúdiók, mostantól keresőmezőt kapnak, A-tól Z-ig rendezettek, és nem akadnak meg többé az Apple TV-n."
+            "value" : "A keresés mutatja a legutóbbi keresőszavaidat, így billentyűzet nélkül kereshetsz újra. Egy könyvtár Szűrő menüjének hosszú listái, például a Címkék és a Stúdiók, mostantól keresőmezőt kapnak, A-tól Z-ig rendezettek, és nem akadnak meg többé az Apple TV-n.\n\nA gyűjtemények mostantól a szerveren beállított sorrendben mutatják a címeket, és így is játsszák le őket."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ricerca mostra i tuoi ultimi termini, così puoi cercare di nuovo senza tastiera. Gli elenchi lunghi nel menu Filtra di una libreria, come Tag e Studi, ora hanno un campo di ricerca, sono ordinati dalla A alla Z e non si bloccano più su Apple TV."
+            "value" : "La ricerca mostra i tuoi ultimi termini, così puoi cercare di nuovo senza tastiera. Gli elenchi lunghi nel menu Filtra di una libreria, come Tag e Studi, ora hanno un campo di ricerca, sono ordinati dalla A alla Z e non si bloccano più su Apple TV.\n\nUna raccolta ora mostra i titoli nell’ordine impostato sul tuo server e li riproduce anche così."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索に最近の検索語が表示され、キーボードなしで再検索できます。ライブラリのフィルタメニューにあるタグやスタジオなどの長いリストに検索フィールドが付き、A〜Z順に並び、Apple TVでも引っかからなくなりました。"
+            "value" : "検索に最近の検索語が表示され、キーボードなしで再検索できます。ライブラリのフィルタメニューにあるタグやスタジオなどの長いリストに検索フィールドが付き、A〜Z順に並び、Apple TVでも引っかからなくなりました。\n\nコレクションは、サーバーで設定された順番で作品を表示し、その順番で再生するようになりました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검색에 최근 검색어가 표시되어 키보드 없이 다시 검색할 수 있습니다. 라이브러리 필터 메뉴의 태그, 스튜디오 같은 긴 목록에 검색 필드가 생기고 A부터 Z 순으로 정렬되며, Apple TV에서 더 이상 버벅이지 않습니다."
+            "value" : "검색에 최근 검색어가 표시되어 키보드 없이 다시 검색할 수 있습니다. 라이브러리 필터 메뉴의 태그, 스튜디오 같은 긴 목록에 검색 필드가 생기고 A부터 Z 순으로 정렬되며, Apple TV에서 더 이상 버벅이지 않습니다.\n\n이제 컬렉션이 서버에 설정된 순서대로 작품을 표시하고, 재생도 그 순서로 합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søk viser de siste søkeordene dine, så du kan søke igjen uten tastaturet. Lange lister i Filter-menyen i et bibliotek, som Tagger og Studioer, har nå et søkefelt, står fra A til Å og henger ikke lenger på Apple TV."
+            "value" : "Søk viser de siste søkeordene dine, så du kan søke igjen uten tastaturet. Lange lister i Filter-menyen i et bibliotek, som Tagger og Studioer, har nå et søkefelt, står fra A til Å og henger ikke lenger på Apple TV.\n\nEn samling viser nå titlene i rekkefølgen som er valgt på serveren din, og spiller dem også av slik."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoeken toont je laatste zoektermen, zodat je zonder toetsenbord opnieuw kunt zoeken. Lange lijsten in het Filter-menu van een bibliotheek, zoals Tags en Studio's, hebben nu een zoekveld, staan van A tot Z en haperen niet meer op de Apple TV."
+            "value" : "Zoeken toont je laatste zoektermen, zodat je zonder toetsenbord opnieuw kunt zoeken. Lange lijsten in het Filter-menu van een bibliotheek, zoals Tags en Studio's, hebben nu een zoekveld, staan van A tot Z en haperen niet meer op de Apple TV.\n\nEen collectie toont de titels nu in de volgorde die op je server is ingesteld, en speelt ze ook zo af."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyszukiwanie pokazuje ostatnie wyszukiwane hasła, więc możesz szukać ponownie bez klawiatury. Długie listy w menu Filtruj biblioteki, takie jak Tagi i Studia, mają teraz pole wyszukiwania, są ułożone od A do Z i nie zacinają się już na Apple TV."
+            "value" : "Wyszukiwanie pokazuje ostatnie wyszukiwane hasła, więc możesz szukać ponownie bez klawiatury. Długie listy w menu Filtruj biblioteki, takie jak Tagi i Studia, mają teraz pole wyszukiwania, są ułożone od A do Z i nie zacinają się już na Apple TV.\n\nKolekcja pokazuje teraz tytuły w kolejności ustawionej na serwerze i tak samo je odtwarza."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A busca mostra seus últimos termos, então você busca de novo sem o teclado. Listas longas no menu Filtrar de uma biblioteca, como Tags e Estúdios, agora têm um campo de busca, ficam em ordem de A a Z e não travam mais na Apple TV."
+            "value" : "A busca mostra seus últimos termos, então você busca de novo sem o teclado. Listas longas no menu Filtrar de uma biblioteca, como Tags e Estúdios, agora têm um campo de busca, ficam em ordem de A a Z e não travam mais na Apple TV.\n\nUma coleção agora mostra os títulos na ordem definida no seu servidor e também os reproduz assim."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pesquisa mostra os seus últimos termos, para pesquisar de novo sem o teclado. As listas longas no menu Filtrar de uma biblioteca, como Etiquetas e Estúdios, têm agora um campo de pesquisa, estão ordenadas de A a Z e já não encravam na Apple TV."
+            "value" : "A pesquisa mostra os seus últimos termos, para pesquisar de novo sem o teclado. As listas longas no menu Filtrar de uma biblioteca, como Etiquetas e Estúdios, têm agora um campo de pesquisa, estão ordenadas de A a Z e já não encravam na Apple TV.\n\nUma coleção mostra agora os títulos pela ordem definida no seu servidor e também os reproduz assim."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Căutarea arată ultimii termeni căutați, ca să cauți din nou fără tastatură. Listele lungi din meniul Filtru al unei biblioteci, cum ar fi Etichete și Studiouri, au acum un câmp de căutare, sunt ordonate de la A la Z și nu se mai blochează pe Apple TV."
+            "value" : "Căutarea arată ultimii termeni căutați, ca să cauți din nou fără tastatură. Listele lungi din meniul Filtru al unei biblioteci, cum ar fi Etichete și Studiouri, au acum un câmp de căutare, sunt ordonate de la A la Z și nu se mai blochează pe Apple TV.\n\nO colecție își afișează acum titlurile în ordinea stabilită pe serverul tău și le redă tot așa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск показывает ваши последние запросы, так что искать снова можно без клавиатуры. Длинные списки в меню «Фильтр» медиатеки, например «Теги» и «Студии», теперь имеют поле поиска, отсортированы от А до Я и больше не подтормаживают на Apple TV."
+            "value" : "Поиск показывает ваши последние запросы, так что искать снова можно без клавиатуры. Длинные списки в меню «Фильтр» медиатеки, например «Теги» и «Студии», теперь имеют поле поиска, отсортированы от А до Я и больше не подтормаживают на Apple TV.\n\nКоллекция теперь показывает фильмы и сериалы в порядке, заданном на вашем сервере, и воспроизводит их так же."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyhľadávanie ukazuje vaše posledné hľadané výrazy, takže hľadanie spustíte znova bez klávesnice. Dlhé zoznamy v ponuke Filter knižnice, napríklad Štítky a Štúdiá, majú teraz vyhľadávacie pole, sú zoradené od A po Z a na Apple TV sa už nezasekávajú."
+            "value" : "Vyhľadávanie ukazuje vaše posledné hľadané výrazy, takže hľadanie spustíte znova bez klávesnice. Dlhé zoznamy v ponuke Filter knižnice, napríklad Štítky a Štúdiá, majú teraz vyhľadávacie pole, sú zoradené od A po Z a na Apple TV sa už nezasekávajú.\n\nKolekcia teraz zobrazuje tituly v poradí nastavenom na vašom serveri a rovnako ich aj prehráva."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sök visar dina senaste sökord, så att du kan söka igen utan tangentbordet. Långa listor i ett biblioteks Filter-meny, som Taggar och Studior, har nu ett sökfält, står i ordning från A till Ö och hackar inte längre på Apple TV."
+            "value" : "Sök visar dina senaste sökord, så att du kan söka igen utan tangentbordet. Långa listor i ett biblioteks Filter-meny, som Taggar och Studior, har nu ett sökfält, står i ordning från A till Ö och hackar inte längre på Apple TV.\n\nEn samling visar nu sina titlar i den ordning som är inställd på din server och spelar upp dem så också."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arama son arama terimlerini gösterir, böylece klavye olmadan yeniden arayabilirsin. Bir kitaplığın Filtre menüsündeki Etiketler ve Stüdyolar gibi uzun listelerde artık bir arama alanı var, A'dan Z'ye sıralanıyor ve Apple TV'de artık takılmıyor."
+            "value" : "Arama son arama terimlerini gösterir, böylece klavye olmadan yeniden arayabilirsin. Bir kitaplığın Filtre menüsündeki Etiketler ve Stüdyolar gibi uzun listelerde artık bir arama alanı var, A'dan Z'ye sıralanıyor ve Apple TV'de artık takılmıyor.\n\nKoleksiyonlar artık içeriklerini sunucunuzda ayarlı sırayla gösterir ve aynı sırayla oynatır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пошук показує ваші останні запити, тож шукати знову можна без клавіатури. Довгі списки в меню «Фільтр» медіатеки, наприклад «Теги» та «Студії», тепер мають поле пошуку, впорядковані від А до Я і більше не пригальмовують на Apple TV."
+            "value" : "Пошук показує ваші останні запити, тож шукати знову можна без клавіатури. Довгі списки в меню «Фільтр» медіатеки, наприклад «Теги» та «Студії», тепер мають поле пошуку, впорядковані від А до Я і більше не пригальмовують на Apple TV.\n\nКолекція тепер показує фільми й серіали в порядку, заданому на вашому сервері, і відтворює їх так само."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜索会显示最近的搜索词，无需键盘即可再次搜索。资料库筛选菜单中的长列表（如标签和制片公司）现在有搜索栏，按 A 到 Z 排序，在 Apple TV 上也不再卡顿。"
+            "value" : "搜索会显示最近的搜索词，无需键盘即可再次搜索。资料库筛选菜单中的长列表（如标签和制片公司）现在有搜索栏，按 A 到 Z 排序，在 Apple TV 上也不再卡顿。\n\n合集现在按服务器上设置的顺序显示内容，也按这个顺序播放。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜尋會顯示最近的搜尋字詞，不需鍵盤即可再次搜尋。資料庫篩選選單中的長列表（如標籤和製片公司）現在有搜尋欄，依 A 到 Z 排序，在 Apple TV 上也不再卡頓。"
+            "value" : "搜尋會顯示最近的搜尋字詞，不需鍵盤即可再次搜尋。資料庫篩選選單中的長列表（如標籤和製片公司）現在有搜尋欄，依 A 到 Z 排序，在 Apple TV 上也不再卡頓。\n\n合輯現在會依伺服器上設定的順序顯示內容，也依此順序播放。"
           }
         }
       }

@@ -99,8 +99,9 @@ enum CollectionMembers {
         received < pageSize || loaded >= memberCap
     }
 
-    /// The members of a collection, oldest first: franchise box sets read in release order, and
-    /// SortName would put "Avengers" before "Iron Man". PremiereDate is the original release date.
+    /// The members of a collection in the order the server gives them. No sort key: Jellyfin and
+    /// Emby then follow the collection's own display order (release date unless someone changed it),
+    /// Plex its collection order. A sort of ours would shuffle a list an addon or the admin curated.
     ///
     /// Not recursive. Asked recursively, Jellyfin 12 follows a linked show down to its seasons and
     /// episodes and lists each of them as a member, so a collection of shows read as loose episodes
@@ -111,8 +112,6 @@ enum CollectionMembers {
     static func query(collectionID: String) -> MediaQuery {
         var query = MediaQuery(
             parent: collectionID,
-            sort: [.premiereDate, .productionYear, .title],
-            direction: .ascending,
             page: .first(pageSize),
             fields: .detail
         )
@@ -120,11 +119,14 @@ enum CollectionMembers {
         return query
     }
 
-    /// What Play and Shuffle queue when the collection holds a show: every film and episode below it,
-    /// in the same release order, so a show's episodes sit between the films by air date. Recursive on
-    /// purpose, the one query here that wants to follow a show down to its episodes.
+    /// What Play and Shuffle queue when the collection holds a show: every film and episode below it.
+    /// Sorted by release, because Jellyfin applies the display order to the members only and answers
+    /// this one in no useful order; `CollectionPlaybackQueue.arranged` brings it in line with the page.
+    /// Recursive on purpose, the one query here that wants to follow a show down to its episodes.
     static func playbackQuery(collectionID: String) -> MediaQuery {
         var query = query(collectionID: collectionID)
+        query.sort = [.premiereDate, .productionYear, .title]
+        query.direction = .ascending
         query.kinds = [.movie, .episode]
         query.isMissing = false
         query.recursive = true

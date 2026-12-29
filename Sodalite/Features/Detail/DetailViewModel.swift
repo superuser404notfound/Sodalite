@@ -940,7 +940,7 @@ final class DetailViewModel {
         guard CollectionPlaybackQueue.expandsShows(members),
               let expanded = try? await pageCollection(CollectionMembers.playbackQuery(collectionID: item.id))
         else { return }
-        collectionPlayQueue = CollectionPlaybackQueue.inShowOrder(CollectionPlaybackQueue.playable(expanded))
+        collectionPlayQueue = CollectionPlaybackQueue.arranged(expanded, like: members)
     }
 
     /// Pages a collection query to its end. `onPage` sees the list after every page.
