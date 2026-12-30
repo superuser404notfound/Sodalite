@@ -249,8 +249,8 @@ struct PlaybackSessionTests {
         let home = HomeViewModel(libraryService: HomeConfigReloadTests.MockLibraryService(), imageService: ArtworkService(baseURLProvider: { nil }),
                                  userID: "u", serverID: "srv")
         home.isHidden = true
-        home.scheduleReload(applying: ("i1", position))
-        #expect(home.pendingPositions["i1"]?.jellyfinTicks == 12_345_678_000)
+        home.scheduleReload(applying: PlaybackStop(itemID: "i1", position: position))
+        #expect(home.pendingPositions["i1"]?.position.jellyfinTicks == 12_345_678_000)
     }
 
     /// Trakt's scrobble percentage, bit for bit what the old tick code computed.
