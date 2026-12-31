@@ -145,6 +145,41 @@ struct ServerDiscoveryURLTests {
         }
         #expect(url.absoluteString == "https://requests.example.com")
     }
+
+    /// The Seerr page asks about the certificate from this verdict. The plain http candidate fails another way
+    /// next to it, and that failure must not win.
+    @Test func seerrReportsARefusedCertificateOverTheHTTPCandidate() async throws {
+        let service = SeerrServerDiscoveryService(httpClient: SelfSignedClient())
+
+        let result = await service.discoverServer(input: "requests.example.com:8443")
+
+        guard case .failure(.certificateUntrusted(let host, let fingerprint)) = result else {
+            Issue.record("expected a refused certificate, got \(result)")
+            return
+        }
+        #expect(host == "requests.example.com:8443")
+        #expect(fingerprint == "a419")
+    }
+}
+
+/// An https port with a certificate the device does not trust, which answers plain http with a 400.
+private final class SelfSignedClient: HTTPClientProtocol, @unchecked Sendable {
+    func request<T: Decodable>(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String], responseType: T.Type
+    ) async throws -> T {
+        throw APIError.invalidResponse
+    }
+
+    func request(baseURL: URL, endpoint: APIEndpoint, headers: [String: String]) async throws {}
+
+    func requestData(
+        baseURL: URL, endpoint: APIEndpoint, headers: [String: String]
+    ) async throws -> (Data, HTTPURLResponse) {
+        if baseURL.scheme == "https" {
+            throw APIError.certificateUntrusted(host: "requests.example.com:8443", fingerprint: "a419")
+        }
+        throw APIError.httpError(statusCode: 400, data: nil)
+    }
 }
 
 /// Answers every status probe as if a proxy had upgraded it to `finalURL`.

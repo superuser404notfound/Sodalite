@@ -11,6 +11,9 @@ struct SeerrSettingsView: View {
     @State private var serverVersion: String?
     @State private var serverSettings: SeerrPublicSettings?
     @State private var discoveryError: String?
+    /// Seerr's certificate was refused. The same question the media server's setup asks, because a pin counts
+    /// per host and port, so one accepted for the media server does not cover Seerr on its own address.
+    @State private var pendingTrust: PendingCertificateTrust?
 
     @State private var useJellyfinCredentials = true
     @State private var usernameText: String = ""
@@ -62,6 +65,14 @@ struct SeerrSettingsView: View {
         // Inline header only; floating tvOS nav-title sits behind scrolling content. Matches PlaybackSettingsView.
         .hidesNavigationBarChrome()
         .onAppear(perform: bootstrap)
+        .menuPresentation(item: $pendingTrust) { pending in
+            CertificateTrustSheet(
+                pending: pending,
+                serverAddress: pending.host,
+                onTrust: { Task { await trustPendingCertificate() } },
+                onCancel: { pendingTrust = nil }
+            )
+        }
     }
 
     // MARK: - Server Section
@@ -568,6 +579,7 @@ struct SeerrSettingsView: View {
 
         isDiscovering = true
         discoveryError = nil
+        pendingTrust = nil
         defer { isDiscovering = false }
 
         let result = await dependencies.seerrServerDiscoveryService.discoverServer(input: input)
@@ -583,9 +595,18 @@ struct SeerrSettingsView: View {
             }
             discoveredServer = server
             serverVersion = info.version
+        case .failure(.certificateUntrusted(let host, let fingerprint)):
+            pendingTrust = CertificateTrustPrompt.pending(
+                host: host, fingerprint: fingerprint, trustStore: dependencies.serverTrustStore)
         case .failure(let error):
             discoveryError = ErrorText.user(for: error)
         }
+    }
+
+    private func trustPendingCertificate() async {
+        let pinned = CertificateTrustPrompt.pin(pendingTrust, trustStore: dependencies.serverTrustStore)
+        pendingTrust = nil
+        if pinned { await discover() }
     }
 
     private func login() async {
