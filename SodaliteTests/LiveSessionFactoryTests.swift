@@ -34,7 +34,7 @@ struct LiveSessionFactoryTests {
     }
 
     @Test func aTileRoleAndEngineAreHandedThrough() throws {
-        let engine = try AetherEngine()
+        let engine = AetherEngine()
         let vm = factory().makeViewModel(
             channel: channel("c2"), program: nil, zapFilter: .default, engine: engine, role: .secondary)
         #expect(vm.player === engine)

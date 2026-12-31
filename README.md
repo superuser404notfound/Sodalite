@@ -297,7 +297,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **iPhone Duo unfolded**: the inner display gets the iPad tab bar, with libraries as tabs and Settings as a gear at the end.
 - **Streaming quality**: limit the bitrate when the connection is slow (Original, or 40 down to 2 Mbit/s). Files that already fit keep playing directly. Set a default (on iPhone and iPad separately for Wi-Fi and cellular) or change it in the player; it reopens at the same second.
 - **Network buffer**: choose how far ahead Sodalite reads, from about 40 seconds up to Unlimited (as much as free space safely allows), so a flaky connection does not stop the picture.
-- **Each byte loaded once**: subtitles inside the file use what the video already loaded, instead of fetching it a second time. On an Apple TV with a 38 Mbit/s film and picture-based subtitles that saved a fifth of the data.
+- **Each byte loaded once**: subtitles inside the file use what the video already loaded, instead of fetching it a second time. Scrub previews made from the file do the same when it plays directly. On an Apple TV with a 38 Mbit/s film and picture-based subtitles that saved a fifth of the data.
 
 ### Picture and sound
 
@@ -305,6 +305,11 @@ Every feature is free. Settings are named as they appear in the app.
 - **Dolby Vision Profiles 5, 8.1 and 8.4**, and **Profile 7 too**: Blu-ray remuxes with Profile 7 are converted on the device to Profile 8.1, so your TV still shows Dolby Vision. A FEL title keeps the disc's own mapping and has its enhancement layer's brightness folded in scene by scene, which brings the picture much closer to the disc.
 - **Dolby Vision on panels without it** (experimental, Settings → Picture & Streaming): the Apple TV can apply the per-frame Dolby Vision data itself instead of sending the static HDR10 layer.
 - **HDR10+ first on TVs without Dolby Vision**: with Dolby Vision on HDR10 Displays set to HDR10+ First (the default on Apple TV), a file that carries both keeps its HDR10+, so a TV with HDR10+ gets it. Only files without HDR10+ take the Dolby Vision route. Pick On to use Dolby Vision for every file, for example on a TV with static HDR10 only.
+- **HDR10+ as Dolby Vision** (Settings → Picture & Streaming, off by default): for a TV that has Dolby Vision but no HDR10+, many LG and Sony models for example. Such a TV shows an HDR10+ film as plain HDR10. With this on it gets the brightness of each scene as Dolby Vision.
+  - The brightness comes across, the HDR10+ tone curves do not. On a TV that also has HDR10+, leave it off.
+  - It works for HEVC films, not for live TV.
+  - While Bitstream to Receiver sends the sound, the film plays without this data. The TV can still switch to Dolby Vision then.
+  - The setting greys out when your screen has no Dolby Vision.
 - **Fill that zooms past black bars** (Picture Size, in Settings → Picture & Streaming and in the player): many wide films arrive as a 16:9 file with the bars painted into the picture, so a plain fill had nothing to crop. Fill now finds where the picture really sits and zooms until it covers the screen, on every device. A film with IMAX passages keeps its full picture, and the zoom eases out before such a passage if one turns up later. In the player you can also pick the ratio yourself (4:3, 1.85, 2.00 or 2.39). Fill (Auto) greys out where it would change nothing.
 - **Fit keeps the whole picture** (Picture Size, next to Original and Fill): it zooms past the same painted bars, but only until the picture reaches the screen's edge, so nothing is cut off. On an iPhone, which is narrower than a 2.39 film, a scope film then fills the width with bars above and below, where Fill would cut its sides. It greys out where it would look the same as Original, for example a film whose file already has no bars.
 - **The picture uses the whole iPhone screen** (every Picture Size): iOS keeps a wide film clear of the Dynamic Island, which left black areas on the left and right. Sodalite lays the picture out across the full width, the part behind the island included.
@@ -314,6 +319,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Bitstream to Receiver** (Apple TV, experimental, Settings → Audio, off by default): sends the original Dolby Digital, Dolby Digital Plus and DTS track undecoded, so your receiver or soundbar decodes it and shows the format. It works through a TV on eARC. Turn off Continuous Audio Connection in the Apple TV's Settings → Video and Audio → Audio Format first; with it on, Sodalite notices and decodes as before.
   - Which devices play which format, as testers reported it, and what to pick for yours: [docs/bitstream-devices.md](docs/bitstream-devices.md).
   - Turn it on and each format gets its own switch. On means your receiver decodes it, off means the Apple TV does. If a format stays silent or plays noise, turn that one off.
+  - **Ignore Dialnorm** (off by default) stops the receiver from turning Dolby Digital and DD+ tracks down. [What it does](docs/bitstream-devices.md#quiet-dolby-tracks).
   - **Dolby Digital, DD+** and **DTS** start on and work with most devices, also behind a TV. Some Samsung soundbars have no DTS decoder and stay silent, so turn DTS off there.
   - **DTS-HD** (under DTS, starts off) sends DTS-HD MA lossless. Without it, DTS-HD goes as plain DTS. Some soundbars stay silent with it, a Sonos for example.
   - **DTS:X** (under DTS-HD, starts on) is for a receiver that drops out because DTS:X keeps switching between DTS-HD and DTS. Turn it off and DTS:X plays decoded and lossless, while other DTS still goes to the receiver.

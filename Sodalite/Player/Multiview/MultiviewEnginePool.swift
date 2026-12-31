@@ -4,10 +4,10 @@ import AetherEngine
 @MainActor
 final class MultiviewEnginePool {
     let primary: AetherEngine
-    private let make: () throws -> AetherEngine
+    private let make: () -> AetherEngine
     private var secondaries: [Int: AetherEngine] = [:]
 
-    init(primary: AetherEngine, make: @escaping () throws -> AetherEngine = { try AetherEngine() }) {
+    init(primary: AetherEngine, make: @escaping () -> AetherEngine = { AetherEngine() }) {
         self.primary = primary
         self.make = make
     }
@@ -18,10 +18,10 @@ final class MultiviewEnginePool {
     }
 
     /// Slot 0 is the app's engine; 1-3 are created on first use and kept, a stopped engine costs little.
-    func engine(forSlot slot: Int) throws -> AetherEngine {
+    func engine(forSlot slot: Int) -> AetherEngine {
         if slot == 0 { return primary }
         if let engine = secondaries[slot] { return engine }
-        let engine = try make()
+        let engine = make()
         engine.deactivatesAudioSessionOnStop = true
         engine.logTag = "tile\(slot + 1)"
         engine.maximumSubtitleOffsetSeconds = SubtitleOffset.maximumShift

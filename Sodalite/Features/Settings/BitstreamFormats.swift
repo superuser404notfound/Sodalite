@@ -9,6 +9,9 @@ import AetherEngine
 struct BitstreamFormats: Equatable, Sendable {
     /// Dolby Digital and Dolby Digital Plus (Atmos included).
     var dolby = true
+    /// Dolby tracks go out with a dialogue level of -31, so the receiver does not turn them down. Only counts
+    /// with `dolby`. Off by default, a receiver may then play an Atmos track without Atmos.
+    var ignoresDialnorm = false
     /// DTS, and the DTS core of a DTS-HD track that `dtsHD` does not send whole.
     var dts = true
     /// DTS-HD MA whole. Only counts with `dts`. Off by default, some sinks stay silent.
@@ -40,6 +43,7 @@ extension BitstreamFormats {
     var stored: String {
         var names: [String] = []
         if dolby { names.append("dolby") }
+        if ignoresDialnorm { names.append("ignoresDialnorm") }
         if dts { names.append("dts") }
         if dtsHD { names.append("dtsHD") }
         if !dtsX { names.append("dtsXDecoded") }
@@ -48,7 +52,8 @@ extension BitstreamFormats {
 
     init(stored: String) {
         let names = Set(stored.split(separator: ",").map(String.init))
-        self.init(dolby: names.contains("dolby"), dts: names.contains("dts"), dtsHD: names.contains("dtsHD"),
+        self.init(dolby: names.contains("dolby"), ignoresDialnorm: names.contains("ignoresDialnorm"),
+                  dts: names.contains("dts"), dtsHD: names.contains("dtsHD"),
                   dtsX: !names.contains("dtsXDecoded"))
     }
 
@@ -68,6 +73,7 @@ extension LoadOptions {
         var options = self
         options.audioBitstreamPassthroughCodecs = formats?.codecs ?? []
         options.audioBitstreamDecodesDTSX = formats?.decodesDTSX ?? false
+        options.audioBitstreamIgnoresDialnorm = formats.map { $0.dolby && $0.ignoresDialnorm } ?? false
         return options
     }
 }

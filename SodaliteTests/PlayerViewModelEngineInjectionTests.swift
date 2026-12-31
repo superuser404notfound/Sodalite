@@ -25,13 +25,13 @@ struct PlayerViewModelEngineInjectionTests {
 
     @Test("a tile view model plays on the engine it was given")
     func usesInjectedEngine() throws {
-        let engine = try AetherEngine()
+        let engine = AetherEngine()
         #expect(makeVM(engine: engine).player === engine)
     }
 
     @Test("the role is kept and can be promoted")
     func roleIsStoredAndMutable() throws {
-        let vm = makeVM(engine: try AetherEngine(), role: .secondary)
+        let vm = makeVM(engine: AetherEngine(), role: .secondary)
         #expect(vm.sharedOutputRole == .secondary)
         vm.sharedOutputRole = .primary
         #expect(vm.sharedOutputRole == .primary)

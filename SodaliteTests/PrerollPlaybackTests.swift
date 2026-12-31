@@ -25,7 +25,7 @@ struct PrerollPlaybackTests {
         let service = RecordingPlaybackService()
         service.introsByItem["m1"] = [MediaItem(seriesStub: "i1", name: "Pre-roll")]
         service.streamURLs["i1"] = try fixture
-        let engine = try AetherEngine()
+        let engine = AetherEngine()
         let prefs = PlaybackPreferences(store: UserDefaults(suiteName: "test.prerollplayback.\(UUID())")!)
         let vm = PlayerViewModel(item: try movie(), startFromBeginning: false, playbackService: service,
                                  userID: "u", preferences: prefs, engine: engine)

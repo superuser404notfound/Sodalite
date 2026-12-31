@@ -20,7 +20,7 @@ struct MultiviewCoordinatorPolicyTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.multiviewpolicy.\(UUID())")!),
             isLiveSession: true, liveChannel: channel, livePlayback: recording,
-            engine: try AetherEngine())
+            engine: AetherEngine())
     }
 
     @Test("the picker hides channels already on a tile and keeps the lineup order")

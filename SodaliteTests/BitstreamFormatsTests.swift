@@ -25,6 +25,16 @@ struct BitstreamFormatsTests {
         #expect(!BitstreamFormats(dtsHD: false, dtsX: false).decodesDTSX)
     }
 
+    @Test("dialnorm is ignored only on request, and only where Dolby goes out")
+    func dialnorm() {
+        let base = LoadOptions()
+        #expect(!base.withBitstreamPassthrough(BitstreamFormats()).audioBitstreamIgnoresDialnorm)
+        let ignoring = base.withBitstreamPassthrough(BitstreamFormats(ignoresDialnorm: true))
+        #expect(ignoring.audioBitstreamIgnoresDialnorm)
+        #expect(!ignoring.withBitstreamPassthrough(nil).audioBitstreamIgnoresDialnorm)
+        #expect(!base.withBitstreamPassthrough(BitstreamFormats(dolby: false, ignoresDialnorm: true)).audioBitstreamIgnoresDialnorm)
+    }
+
     @Test("Sodalite never asks for what needs the undocumented media clock")
     func staysPublic() {
         for formats in [nil, BitstreamFormats(), BitstreamFormats(dtsHD: true)] {
@@ -38,7 +48,7 @@ struct BitstreamFormatsTests {
     @Test("the formats survive storage")
     func storage() {
         for formats in [BitstreamFormats(), BitstreamFormats(dtsHD: true, dtsX: false),
-                        BitstreamFormats(dolby: false, dts: false)] {
+                        BitstreamFormats(ignoresDialnorm: true), BitstreamFormats(dolby: false, dts: false)] {
             #expect(BitstreamFormats(stored: formats.stored) == formats)
         }
     }

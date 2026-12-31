@@ -707,7 +707,13 @@ final class PlaybackPreferences {
         set { device.preferHDR10PlusOverForcedDolbyVision = newValue }
     }
 
-    /// The settings row over the two values above (Sodalite#245).
+    var convertsHDR10PlusToDolbyVision: Bool {
+        get { device.convertsHDR10PlusToDolbyVision }
+        set { device.convertsHDR10PlusToDolbyVision = newValue }
+    }
+
+    /// The settings row over `forceDolbyVisionOnNonDVDisplay` and `preferHDR10PlusOverForcedDolbyVision`
+    /// (Sodalite#245).
     var dolbyVisionOnHDR10Mode: DolbyVisionOnHDR10Mode {
         get {
             DolbyVisionOnHDR10Mode(force: forceDolbyVisionOnNonDVDisplay,
