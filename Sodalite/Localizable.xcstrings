@@ -76959,7 +76959,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální, na Apple TV: Nastavení → Zvuk → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje. „Ignorovat Dialnorm“ zabrání tomu, aby receiver ztišoval stopy Dolby."
+            "value" : "Experimentální, na Apple TV: Nastavení → Zvuk → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje. „Ignorovat Dialnorm“ zabrání tomu, aby přijímač ztišoval stopy Dolby."
           }
         },
         "da" : {
@@ -77079,7 +77079,7 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne, na Apple TV: Nastavenia → Zvuk → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje. „Ignorovať Dialnorm“ zabráni tomu, aby receiver stišoval stopy Dolby."
+            "value" : "Experimentálne, na Apple TV: Nastavenia → Zvuk → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje. „Ignorovať Dialnorm“ zabráni tomu, aby prijímač stišoval stopy Dolby."
           }
         },
         "sv" : {
@@ -237251,157 +237251,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro televizory s Dolby Vision, ale bez HDR10+. Jas každé scény se odesílá jako Dolby Vision. Nemá vliv, dokud zvuk odesílá „Bitstream do přijímače“. Pokud obraz vypadá špatně, vypněte."
+            "value" : "Pro televizory s Dolby Vision, ale bez HDR10+. Jas každé scény se odesílá jako Dolby Vision. Dokud zvuk odesílá „Bitstream do přijímače“, tento jas chybí, i když televize ukazuje Dolby Vision. Pokud obraz vypadá špatně, vypněte."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Til tv'er med Dolby Vision, men uden HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Har ingen virkning, mens »Bitstream til receiver« sender lyden. Slå fra, hvis billedet ser forkert ud."
+            "value" : "Til tv'er med Dolby Vision, men uden HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Mens »Bitstream til receiver« sender lyden, mangler den lysstyrke, selv om tv'et viser Dolby Vision. Slå fra, hvis billedet ser forkert ud."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Fernseher mit Dolby Vision, aber ohne HDR10+. Die Helligkeit jeder Szene geht als Dolby Vision an den Fernseher. Ohne Wirkung, solange „Bitstream an Receiver“ den Ton sendet. Bei falschem Bild abschalten."
+            "value" : "Für Fernseher mit Dolby Vision, aber ohne HDR10+. Die Helligkeit jeder Szene geht als Dolby Vision an den Fernseher. Solange „Bitstream an Receiver“ den Ton sendet, fehlt diese Helligkeit, auch wenn der Fernseher Dolby Vision anzeigt. Bei falschem Bild abschalten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Για τηλεοράσεις με Dolby Vision αλλά χωρίς HDR10+. Η φωτεινότητα κάθε σκηνής στέλνεται ως Dolby Vision. Δεν έχει αποτέλεσμα όσο το «Bitstream στον δέκτη» στέλνει τον ήχο. Απενεργοποιήστε το αν η εικόνα δείχνει λάθος."
+            "value" : "Για τηλεοράσεις με Dolby Vision αλλά χωρίς HDR10+. Η φωτεινότητα κάθε σκηνής στέλνεται ως Dolby Vision. Όσο το «Bitstream στον δέκτη» στέλνει τον ήχο, αυτή η φωτεινότητα λείπει, ακόμη κι αν η τηλεόραση δείχνει Dolby Vision. Απενεργοποιήστε το αν η εικόνα δείχνει λάθος."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For TVs with Dolby Vision but no HDR10+. The brightness of each scene is sent as Dolby Vision. No effect while “Bitstream to Receiver” sends the sound. Turn it off if the picture looks wrong."
+            "value" : "For TVs with Dolby Vision but no HDR10+. The brightness of each scene is sent as Dolby Vision. While “Bitstream to Receiver” sends the sound, that brightness is missing, even if the TV shows Dolby Vision. Turn it off if the picture looks wrong."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para televisores con Dolby Vision pero sin HDR10+. El brillo de cada escena se envía como Dolby Vision. No tiene efecto mientras «Bitstream al receptor» envía el sonido. Desactívalo si la imagen se ve mal."
+            "value" : "Para televisores con Dolby Vision pero sin HDR10+. El brillo de cada escena se envía como Dolby Vision. Mientras «Bitstream al receptor» envía el sonido, ese brillo falta, aunque el televisor muestre Dolby Vision. Desactívalo si la imagen se ve mal."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Televisioille, joissa on Dolby Vision mutta ei HDR10+:aa. Kunkin kohtauksen kirkkaus lähetetään Dolby Visionina. Ei vaikuta, kun ”Bitstream vastaanottimeen” lähettää äänen. Poista käytöstä, jos kuva näyttää väärältä."
+            "value" : "Televisioille, joissa on Dolby Vision mutta ei HDR10+:aa. Kunkin kohtauksen kirkkaus lähetetään Dolby Visionina. Kun ”Bitstream vastaanottimeen” lähettää äänen, tämä kirkkaus puuttuu, vaikka televisio näyttäisi Dolby Visionia. Poista käytöstä, jos kuva näyttää väärältä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les téléviseurs avec Dolby Vision mais sans HDR10+. La luminosité de chaque scène est envoyée en Dolby Vision. Sans effet tant que « Bitstream vers l'ampli » envoie le son. Désactivez si l'image semble fausse."
+            "value" : "Pour les téléviseurs avec Dolby Vision mais sans HDR10+. La luminosité de chaque scène est envoyée en Dolby Vision. Tant que « Bitstream vers l'ampli » envoie le son, cette luminosité manque, même si le téléviseur affiche Dolby Vision. Désactivez si l'image semble fausse."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za televizore s Dolby Visionom, ali bez HDR10+. Svjetlina svake scene šalje se kao Dolby Vision. Nema učinka dok „Bitstream na prijemnik“ šalje zvuk. Isključite ako slika izgleda pogrešno."
+            "value" : "Za televizore s Dolby Visionom, ali bez HDR10+. Svjetlina svake scene šalje se kao Dolby Vision. Dok „Bitstream na prijemnik“ šalje zvuk, ta svjetlina nedostaje, čak i ako televizor prikazuje Dolby Vision. Isključite ako slika izgleda pogrešno."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Olyan tévékhez, amelyek ismerik a Dolby Visiont, de a HDR10+-t nem. Az egyes jelenetek fényereje Dolby Visionként jut el a tévére. Nincs hatása, amíg a hangot a „Bitstream az erősítőre” küldi. Kapcsold ki, ha a kép hibásnak tűnik."
+            "value" : "Olyan tévékhez, amelyek ismerik a Dolby Visiont, de a HDR10+-t nem. Az egyes jelenetek fényereje Dolby Visionként jut el a tévére. Amíg a hangot a „Bitstream az erősítőre” küldi, ez a fényerő hiányzik, még ha a tévé Dolby Visiont jelez is. Kapcsold ki, ha a kép hibásnak tűnik."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per TV con Dolby Vision ma senza HDR10+. La luminosità di ogni scena viene inviata come Dolby Vision. Nessun effetto mentre «Bitstream al ricevitore» invia l'audio. Disattiva se l'immagine sembra sbagliata."
+            "value" : "Per TV con Dolby Vision ma senza HDR10+. La luminosità di ogni scena viene inviata come Dolby Vision. Mentre «Bitstream al ricevitore» invia l'audio, questa luminosità manca, anche se il TV indica Dolby Vision. Disattiva se l'immagine sembra sbagliata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dolby Visionに対応し、HDR10+に対応していないテレビ向けです。各シーンの明るさをDolby Visionとして送ります。「レシーバーへビットストリーム」で音声を送っている間は効果がありません。映像がおかしい場合はオフにしてください。"
+            "value" : "Dolby Visionに対応し、HDR10+に対応していないテレビ向けです。各シーンの明るさをDolby Visionとして送ります。「レシーバーへビットストリーム」で音声を送っている間は、テレビにDolby Visionと表示されても、この明るさの情報は送られません。映像がおかしい場合はオフにしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dolby Vision은 지원하지만 HDR10+는 지원하지 않는 TV용입니다. 각 장면의 밝기를 Dolby Vision으로 보냅니다. ‘리시버로 비트스트림’ 기능이 소리를 보내는 동안에는 효과가 없습니다. 화면이 이상하면 끄십시오."
+            "value" : "Dolby Vision은 지원하지만 HDR10+는 지원하지 않는 TV용입니다. 각 장면의 밝기를 Dolby Vision으로 보냅니다. ‘리시버로 비트스트림’ 기능이 소리를 보내는 동안에는 TV에 Dolby Vision이 표시되더라도 이 밝기 정보가 빠집니다. 화면이 이상하면 끄십시오."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For TV-er med Dolby Vision, men uten HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Har ingen effekt mens «Bitstream til receiver» sender lyden. Slå av hvis bildet ser feil ut."
+            "value" : "For TV-er med Dolby Vision, men uten HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Mens «Bitstream til receiver» sender lyden, mangler denne lysstyrken, selv om TV-en viser Dolby Vision. Slå av hvis bildet ser feil ut."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor tv's met Dolby Vision maar zonder HDR10+. De helderheid van elke scène gaat als Dolby Vision naar de tv. Geen effect zolang ‘Bitstream naar receiver’ het geluid verstuurt. Schakel uit als het beeld er verkeerd uitziet."
+            "value" : "Voor tv's met Dolby Vision maar zonder HDR10+. De helderheid van elke scène gaat als Dolby Vision naar de tv. Zolang ‘Bitstream naar receiver’ het geluid verstuurt, ontbreekt die helderheid, ook als de tv Dolby Vision aangeeft. Schakel uit als het beeld er verkeerd uitziet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla telewizorów z Dolby Vision, ale bez HDR10+. Jasność każdej sceny jest wysyłana jako Dolby Vision. Nie działa, gdy dźwięk wysyła „Bitstream do amplitunera”. Wyłącz, jeśli obraz wygląda źle."
+            "value" : "Dla telewizorów z Dolby Vision, ale bez HDR10+. Jasność każdej sceny jest wysyłana jako Dolby Vision. Gdy dźwięk wysyła „Bitstream do amplitunera”, tej jasności brakuje, nawet jeśli telewizor pokazuje Dolby Vision. Wyłącz, jeśli obraz wygląda źle."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para TVs com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Não tem efeito enquanto “Bitstream para o receiver” envia o som. Desative se a imagem parecer errada."
+            "value" : "Para TVs com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Enquanto “Bitstream para o receiver” envia o som, esse brilho falta, mesmo que a TV mostre Dolby Vision. Desative se a imagem parecer errada."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para televisores com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Não tem efeito enquanto “Bitstream para o recetor” envia o som. Desative se a imagem parecer errada."
+            "value" : "Para televisores com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Enquanto “Bitstream para o recetor” envia o som, esse brilho falta, mesmo que o televisor mostre Dolby Vision. Desative se a imagem parecer errada."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pentru televizoare cu Dolby Vision, dar fără HDR10+. Luminozitatea fiecărei scene este trimisă ca Dolby Vision. Nu are efect cât timp „Bitstream către receiver” trimite sunetul. Dezactivează dacă imaginea arată greșit."
+            "value" : "Pentru televizoare cu Dolby Vision, dar fără HDR10+. Luminozitatea fiecărei scene este trimisă ca Dolby Vision. Cât timp „Bitstream către receiver” trimite sunetul, această luminozitate lipsește, chiar dacă televizorul afișează Dolby Vision. Dezactivează dacă imaginea arată greșit."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для телевизоров с Dolby Vision, но без HDR10+. Яркость каждой сцены передаётся как Dolby Vision. Не действует, пока звук передаёт «Bitstream на ресивер». Отключите, если изображение выглядит неправильно."
+            "value" : "Для телевизоров с Dolby Vision, но без HDR10+. Яркость каждой сцены передаётся как Dolby Vision. Пока звук передаёт «Bitstream на ресивер», этой яркости нет, даже если телевизор показывает Dolby Vision. Отключите, если изображение выглядит неправильно."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pre televízory s Dolby Vision, ale bez HDR10+. Jas každej scény sa odosiela ako Dolby Vision. Nemá vplyv, kým zvuk odosiela „Bitstream do prijímača“. Ak obraz vyzerá zle, vypnite."
+            "value" : "Pre televízory s Dolby Vision, ale bez HDR10+. Jas každej scény sa odosiela ako Dolby Vision. Kým zvuk odosiela „Bitstream do prijímača“, tento jas chýba, aj keď televízor ukazuje Dolby Vision. Ak obraz vyzerá zle, vypnite."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För tv-apparater med Dolby Vision men utan HDR10+. Ljusstyrkan i varje scen skickas som Dolby Vision. Har ingen effekt medan ”Bitstream till receiver” skickar ljudet. Stäng av om bilden ser fel ut."
+            "value" : "För tv-apparater med Dolby Vision men utan HDR10+. Ljusstyrkan i varje scen skickas som Dolby Vision. Medan ”Bitstream till receiver” skickar ljudet saknas den ljusstyrkan, även om tv:n visar Dolby Vision. Stäng av om bilden ser fel ut."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dolby Vision destekleyen ama HDR10+ desteklemeyen TV'ler için. Her sahnenin parlaklığı Dolby Vision olarak gönderilir. Sesi “Alıcıya bitstream” gönderirken etkisi yoktur. Görüntü yanlış görünüyorsa kapatın."
+            "value" : "Dolby Vision destekleyen ama HDR10+ desteklemeyen TV'ler için. Her sahnenin parlaklığı Dolby Vision olarak gönderilir. Sesi “Alıcıya bitstream” gönderirken TV Dolby Vision gösterse bile bu parlaklık bilgisi eksik kalır. Görüntü yanlış görünüyorsa kapatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для телевізорів із Dolby Vision, але без HDR10+. Яскравість кожної сцени передається як Dolby Vision. Не діє, поки звук передає «Bitstream на ресивер». Вимкніть, якщо зображення виглядає неправильно."
+            "value" : "Для телевізорів із Dolby Vision, але без HDR10+. Яскравість кожної сцени передається як Dolby Vision. Поки звук передає «Bitstream на ресивер», цієї яскравості немає, навіть якщо телевізор показує Dolby Vision. Вимкніть, якщо зображення виглядає неправильно."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于支持 Dolby Vision 但不支持 HDR10+ 的电视。每个场景的亮度会以 Dolby Vision 发送。使用“码流直通功放”发送声音时无效。若画面不正常请关闭。"
+            "value" : "适用于支持 Dolby Vision 但不支持 HDR10+ 的电视。每个场景的亮度会以 Dolby Vision 发送。使用“码流直通功放”发送声音时，即使电视显示 Dolby Vision，也不会包含这些亮度信息。若画面不正常请关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適用於支援 Dolby Vision 但不支援 HDR10+ 的電視。每個場景的亮度會以 Dolby Vision 傳送。使用「位元流直通擴大機」傳送聲音時無效。若畫面不正常請關閉。"
+            "value" : "適用於支援 Dolby Vision 但不支援 HDR10+ 的電視。每個場景的亮度會以 Dolby Vision 傳送。使用「位元流直通擴大機」傳送聲音時，即使電視顯示 Dolby Vision，也不會包含這些亮度資訊。若畫面不正常請關閉。"
           }
         }
       }
