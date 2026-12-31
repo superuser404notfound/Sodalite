@@ -255,7 +255,8 @@ Every feature is free. Settings are named as they appear in the app.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
 - **Favorite Movies and Favorite Shows**: two optional Home rows that split your favorites by kind. They are off until you switch them on in Customize Home, and the Favorites row keeps listing everything.
 - **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored on your server, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
-- **Cast and filmography**: open anyone in the cast to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
+- **Cast & Crew**: the director and writer come first, then the cast and the producers, up to 50 people. How many actors there are is up to your server, Jellyfin often stores 15 per title.
+- **Filmography**: open anyone in that row to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
 - **Delete from the app**: remove movies, series or seasons from your server, and optionally the matching Radarr / Sonarr entries through Seerr.
 - **Fix metadata**: with admin rights, Edit Metadata on a movie, show or episode page changes its title, sort title, year, release date, tagline, synopsis, genres, studios, age rating and TMDB / IMDb / TVDB ids. Identify matches a wrongly recognised title to the right one, and Refresh Metadata has the server fetch it again. A title, overview, genre, studio or age rating you change is locked, so a later refresh keeps your edit.
 - **Fast images**: posters and backdrops load before you reach them.

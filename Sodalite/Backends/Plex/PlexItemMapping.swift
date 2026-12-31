@@ -123,11 +123,19 @@ nonisolated enum PlexMapping {
         return ids
     }
 
+    /// Plex numbers a person once per job, so a director who also wrote the film would be two people.
+    /// Their ids join with a comma, which is how the person filter takes several (measured on 1.43.6).
     static func people(_ item: PlexMetadataDTO) -> [Person] {
+        var ids: [String: [String]] = [:]
+        for tag in item.roles + item.directors + item.writers + item.producers {
+            guard let key = nonEmpty(tag.tagKey), let id = nonEmpty(tag.id), ids[key]?.contains(id) != true else { continue }
+            ids[key, default: []].append(id)
+        }
         func credits(_ tags: [PlexTagDTO], kind: String) -> [Person] {
             tags.compactMap { tag in
                 guard let id = nonEmpty(tag.id), let name = nonEmpty(tag.tag) else { return nil }
-                return Person(id: id, name: name, role: nonEmpty(tag.role), kind: kind,
+                let joined = nonEmpty(tag.tagKey).flatMap { ids[$0] }?.joined(separator: ",")
+                return Person(id: joined ?? id, name: name, role: nonEmpty(tag.role), kind: kind,
                               artwork: PlexArtworkResolver.ref(tag.thumb))
             }
         }

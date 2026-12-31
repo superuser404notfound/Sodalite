@@ -31,7 +31,7 @@ struct PersonRoute: Identifiable, Hashable {
     }
 }
 
-/// Map Jellyfin cast people to CastMember (Jellyfin person id stored, TMDB personID nil until tap-resolved). Capped at 15.
+/// Map Jellyfin cast people to CastMember (Jellyfin person id stored, TMDB personID nil until tap-resolved), in the order of `CastMember.row`.
 /// `imageWidth` comes from the caller's LayoutMetrics tier so the requested pixels track the rendered circle.
 func jellyfinCastMembers(
     from people: [Person],
@@ -39,11 +39,12 @@ func jellyfinCastMembers(
     imageWidth: Int,
     serverID: String? = nil
 ) -> [CastMember] {
-    people.prefix(15).map { person in
-        CastMember(
+    CastMember.row(from: people.map { person in
+        let job = CrewJob(kind: person.kind, role: person.role)
+        return CastCredit(member: CastMember(
             id: person.id,
             name: person.name,
-            role: person.role,
+            role: job?.label ?? person.role,
             imageURL: imageService.personImageURL(
                 personID: person.id,
                 tag: person.artwork?.tag,
@@ -52,8 +53,8 @@ func jellyfinCastMembers(
             ),
             personID: nil,
             jellyfinPersonID: person.id
-        )
-    }
+        ), job: job)
+    })
 }
 
 /// The detail pages' action row. tvOS keeps one line on regular widths; iOS, iPadOS and macOS
@@ -162,7 +163,7 @@ struct FittingActionRowLayout: Layout {
 /// synopsis in the panel since round 1 they were the fourth and fifth block of text in one card,
 /// and neither is what a viewer scans a detail page for. Both moved into More Details, which also
 /// gave the reader on a SERIES root something to say: a series carries no media streams, so until
-/// then the reader was the synopsis over again. Director and writer were never here, they are in the
+/// then the reader was the synopsis over again. Director and writer were never here, they open the
 /// cast row.
 struct DetailInfoRows<LeftPrimary: View>: View {
     let item: MediaItem

@@ -40,8 +40,10 @@ nonisolated struct PlexTagDTO: Decodable, Sendable {
     let tag: String?
     let role: String?
     let thumb: String?
+    /// The person across jobs, where `id` is one per job.
+    let tagKey: String?
 
-    enum CodingKeys: String, CodingKey { case id, tag, role, thumb }
+    enum CodingKeys: String, CodingKey { case id, tag, role, thumb, tagKey }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -49,6 +51,7 @@ nonisolated struct PlexTagDTO: Decodable, Sendable {
         tag = c.lenientString(forKey: .tag)
         role = c.lenientString(forKey: .role)
         thumb = c.lenientString(forKey: .thumb)
+        tagKey = c.lenientString(forKey: .tagKey)
     }
 }
 

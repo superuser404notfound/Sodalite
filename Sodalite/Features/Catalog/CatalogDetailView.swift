@@ -815,20 +815,30 @@ struct CatalogDetailView: View {
     }
 
     private var castMembers: [CastMember] {
-        let cast = movieDetail?.credits?.cast ?? tvDetail?.credits?.cast ?? []
-        return cast.prefix(15).map { member in
-            CastMember(
-                id: "\(member.id)",
-                name: member.name,
-                role: member.character,
-                imageURL: SeerrImageURL.profile(
-                    path: member.profilePath,
-                    size: .covering(metrics.castImageWidth)
-                ),
-                personID: member.id,
+        let credits = movieDetail?.credits ?? tvDetail?.credits
+        func credit(id: Int, name: String, role: String?, profilePath: String?, job: CrewJob?) -> CastCredit {
+            CastCredit(member: CastMember(
+                id: "\(id)",
+                name: name,
+                role: role,
+                imageURL: SeerrImageURL.profile(path: profilePath, size: .covering(metrics.castImageWidth)),
+                personID: id,
                 jellyfinPersonID: nil
-            )
+            ), job: job)
         }
+        let creators = (tvDetail?.createdBy ?? []).map {
+            credit(id: $0.id, name: $0.name, role: CrewJob.creator.label, profilePath: $0.profilePath, job: .creator)
+        }
+        let cast = (credits?.cast ?? []).map {
+            credit(id: $0.id, name: $0.name, role: $0.character, profilePath: $0.profilePath, job: nil)
+        }
+        // Seerr sends everyone down to the drivers.
+        let crew = (credits?.crew ?? []).compactMap { member in
+            CrewJob(kind: member.job).map {
+                credit(id: member.id, name: member.name, role: $0.label, profilePath: member.profilePath, job: $0)
+            }
+        }
+        return CastMember.row(from: creators + cast + crew)
     }
 
     /// Flatrate providers for the device region, falling back to US then the first region; empty when none.

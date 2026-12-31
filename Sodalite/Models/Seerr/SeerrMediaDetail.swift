@@ -45,6 +45,7 @@ struct SeerrTVDetail: Codable, Sendable {
     let seasons: [SeerrSeason]?
     let mediaInfo: SeerrMediaInfo?
     let credits: SeerrCredits?
+    let createdBy: [SeerrCrewMember]?
     let watchProviders: [SeerrWatchProviderRegion]?
     let contentRatings: SeerrContentRatings?
     let externalIds: SeerrExternalIds?
@@ -142,8 +143,17 @@ struct SeerrCastMember: Codable, Sendable, Identifiable, Equatable, Hashable {
     let profilePath: String?
 }
 
+/// A crew credit, and with no `job` a show's creator.
+struct SeerrCrewMember: Codable, Sendable, Equatable, Hashable {
+    let id: Int
+    let name: String
+    let job: String?
+    let profilePath: String?
+}
+
 struct SeerrCredits: Codable, Sendable, Equatable {
     let cast: [SeerrCastMember]?
+    let crew: [SeerrCrewMember]?
 }
 
 // MARK: - Watch Providers
