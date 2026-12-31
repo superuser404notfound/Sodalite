@@ -87,7 +87,7 @@ final class MultiviewSession {
         guard canAddTile else { throw MultiviewError.full }
         let used = Set(tiles.map(\.slot))
         guard let slot = (0..<Self.maxTiles).first(where: { !used.contains($0) }) else { throw MultiviewError.full }
-        let engine = try pool.engine(forSlot: slot)
+        let engine = pool.engine(forSlot: slot)
         let vm = makeTileVM(channel, engine)
         vm.isMultiviewTile = true
         vm.sharedOutputRole = .secondary

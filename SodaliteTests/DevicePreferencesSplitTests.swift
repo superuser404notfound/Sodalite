@@ -129,6 +129,7 @@ struct DevicePreferencesSplitTests {
         device.streamingQualityCellular = other(device.streamingQualityCellular)
         device.forceDolbyVisionOnNonDVDisplay.toggle()
         device.preferHDR10PlusOverForcedDolbyVision.toggle()
+        device.convertsHDR10PlusToDolbyVision.toggle()
         device.enhancedUpscaling.toggle()
         device.lineArtUpscaling.toggle()
         device.animationStyle = other(device.animationStyle)
@@ -147,7 +148,7 @@ struct DevicePreferencesSplitTests {
 
         let names = Set(Mirror(reflecting: device).children.compactMap(\.label)
             .filter { $0.hasPrefix("_") && $0 != "_$observationRegistrar" }.map { String($0.dropFirst()) })
-        #expect(names.count == 29)
+        #expect(names.count == 30)
 
         defaults.removePersistentDomain(forName: suite)
         device.reloadFromStore()

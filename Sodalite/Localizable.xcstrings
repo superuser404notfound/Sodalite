@@ -76959,157 +76959,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentální, na Apple TV: Nastavení → Zvuk → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje."
+            "value" : "Experimentální, na Apple TV: Nastavení → Zvuk → Bitstream do přijímače posílá Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže je dekóduje váš přijímač a ukáže formát. Vyžaduje vypnuté souvislé zvukové připojení. Každý formát můžete zapnout nebo vypnout zvlášť. Napište nám, co váš přijímač ukazuje. „Ignorovat Dialnorm“ zabrání tomu, aby receiver ztišoval stopy Dolby."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentel, på Apple TV: Indstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Kræver at Kontinuerlig lydforbindelse er slået fra. Du kan slå hvert format til og fra. Fortæl os, hvad din receiver viser."
+            "value" : "Eksperimentel, på Apple TV: Indstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS uafkodet, så din receiver afkoder dem og viser formatet. Kræver at Kontinuerlig lydforbindelse er slået fra. Du kan slå hvert format til og fra. Fortæl os, hvad din receiver viser. »Ignorer Dialnorm« forhindrer receiveren i at skrue ned for Dolby-spor."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Ton → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Dafür muss die kontinuierliche Audioverbindung aus sein. Jedes Format lässt sich einzeln ein- und ausschalten. Erzähl uns, was dein Receiver anzeigt."
+            "value" : "Experimentell, auf dem Apple TV: Einstellungen → Ton → Bitstream an Receiver schickt Dolby Digital, Dolby Digital Plus und DTS undecodiert, dein Receiver decodiert sie selbst und zeigt das Format an. Dafür muss die kontinuierliche Audioverbindung aus sein. Jedes Format lässt sich einzeln ein- und ausschalten. Erzähl uns, was dein Receiver anzeigt. „Dialnorm ignorieren“ verhindert, dass der Receiver Dolby-Spuren leiser stellt."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Ήχος → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Μπορείτε να ενεργοποιήσετε ή να απενεργοποιήσετε κάθε μορφή ξεχωριστά. Πείτε μας τι δείχνει ο δέκτης σας."
+            "value" : "Πειραματικό, στο Apple TV: Ρυθμίσεις → Ήχος → Bitstream στον δέκτη στέλνει Dolby Digital, Dolby Digital Plus και DTS χωρίς αποκωδικοποίηση, ώστε να τα αποκωδικοποιεί ο δέκτης σας και να δείχνει τη μορφή. Απαιτεί απενεργοποιημένη τη Συνεχή σύνδεση ήχου. Μπορείτε να ενεργοποιήσετε ή να απενεργοποιήσετε κάθε μορφή ξεχωριστά. Πείτε μας τι δείχνει ο δέκτης σας. Το «Παράβλεψη Dialnorm» εμποδίζει τον δέκτη να χαμηλώνει τα κομμάτια Dolby."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, on Apple TV: Settings → Audio → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. Needs Continuous Audio Connection off. You can turn each format on or off. Tell us what your receiver shows."
+            "value" : "Experimental, on Apple TV: Settings → Audio → Bitstream to Receiver sends Dolby Digital, Dolby Digital Plus and DTS undecoded, so your receiver decodes them and shows the format. Needs Continuous Audio Connection off. You can turn each format on or off. Tell us what your receiver shows. “Ignore Dialnorm” stops the receiver from turning Dolby tracks down."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, en Apple TV: Ajustes → Audio → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Requiere desactivar Conexión de audio continua. Puedes activar o desactivar cada formato. Cuéntanos qué muestra tu receptor."
+            "value" : "Experimental, en Apple TV: Ajustes → Audio → Bitstream al receptor envía Dolby Digital, Dolby Digital Plus y DTS sin decodificar, así tu receptor los decodifica y muestra el formato. Requiere desactivar Conexión de audio continua. Puedes activar o desactivar cada formato. Cuéntanos qué muestra tu receptor. «Ignorar Dialnorm» evita que el receptor baje el volumen de las pistas Dolby."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Ääni → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Vaatii jatkuvan ääniyhteyden pois päältä. Voit kytkeä jokaisen formaatin päälle tai pois. Kerro meille, mitä vastaanottimesi näyttää."
+            "value" : "Kokeellinen, Apple TV:ssä: Asetukset → Ääni → Bitstream vastaanottimeen lähettää Dolby Digitalin, Dolby Digital Plusin ja DTS:n purkamattomina, jolloin vastaanotin purkaa ne ja näyttää formaatin. Vaatii jatkuvan ääniyhteyden pois päältä. Voit kytkeä jokaisen formaatin päälle tai pois. Kerro meille, mitä vastaanottimesi näyttää. ”Ohita Dialnorm” estää vastaanotinta hiljentämästä Dolby-raitoja."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expérimental, sur Apple TV : Réglages → Audio → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Nécessite de désactiver la Connexion audio continue. Vous pouvez activer ou désactiver chaque format. Dites-nous ce qu'affiche votre ampli."
+            "value" : "Expérimental, sur Apple TV : Réglages → Audio → Bitstream vers l'ampli envoie le Dolby Digital, le Dolby Digital Plus et le DTS sans les décoder, votre ampli les décode et affiche le format. Nécessite de désactiver la Connexion audio continue. Vous pouvez activer ou désactiver chaque format. Dites-nous ce qu'affiche votre ampli. « Ignorer Dialnorm » empêche l'ampli de baisser le volume des pistes Dolby."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Zvuk → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. Potrebno je isključiti neprekidnu audio vezu. Svaki format možete zasebno uključiti ili isključiti. Javite nam što vaš prijemnik prikazuje."
+            "value" : "Eksperimentalno, na Apple TV-u: Postavke → Zvuk → Bitstream na prijemnik šalje Dolby Digital, Dolby Digital Plus i DTS nedekodirane, pa ih dekodira vaš prijemnik i prikazuje format. Potrebno je isključiti neprekidnu audio vezu. Svaki format možete zasebno uključiti ili isključiti. Javite nam što vaš prijemnik prikazuje. „Zanemari Dialnorm“ sprječava prijemnik da stišava Dolby zapise."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kísérleti, Apple TV-n: Beállítások → Hang → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Minden formátumot külön be- és kikapcsolhatsz. Írd meg, mit mutat az erősítőd."
+            "value" : "Kísérleti, Apple TV-n: Beállítások → Hang → Bitstream az erősítőre dekódolás nélkül küldi a Dolby Digitalt, a Dolby Digital Plust és a DTS-t, így az erősítő dekódolja és kijelzi a formátumot. Ehhez ki kell kapcsolni a Folyamatos hangkapcsolatot. Minden formátumot külön be- és kikapcsolhatsz. Írd meg, mit mutat az erősítőd. A „Dialnorm figyelmen kívül hagyása” megakadályozza, hogy az erősítő lehalkítsa a Dolby-hangsávokat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sperimentale, su Apple TV: Impostazioni → Audio → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Richiede Connessione audio continua disattivata. Puoi attivare o disattivare ogni formato. Raccontaci cosa mostra il tuo ricevitore."
+            "value" : "Sperimentale, su Apple TV: Impostazioni → Audio → Bitstream al ricevitore invia Dolby Digital, Dolby Digital Plus e DTS senza decodificarli, così li decodifica il ricevitore e ne mostra il formato. Richiede Connessione audio continua disattivata. Puoi attivare o disattivare ogni formato. Raccontaci cosa mostra il tuo ricevitore. «Ignora Dialnorm» impedisce al ricevitore di abbassare le tracce Dolby."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TVで実験的に提供：設定 → オーディオ → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。「連続オーディオ接続」をオフにする必要があります。フォーマットごとにオン/オフできます。レシーバーの表示をぜひお知らせください。"
+            "value" : "Apple TVで実験的に提供：設定 → オーディオ → 「レシーバーへビットストリーム」で、Dolby Digital、Dolby Digital Plus、DTSをデコードせずに送り、レシーバー側でデコードしてフォーマットを表示します。「連続オーディオ接続」をオフにする必要があります。フォーマットごとにオン/オフできます。レシーバーの表示をぜひお知らせください。「Dialnormを無視」をオンにすると、レシーバーがDolby音声の音量を下げなくなります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV에서 실험적 기능: 설정 → 오디오 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. 연속 오디오 연결을 꺼야 합니다. 포맷마다 켜거나 끌 수 있습니다. 리시버에 무엇이 표시되는지 알려 주세요."
+            "value" : "Apple TV에서 실험적 기능: 설정 → 오디오 → 리시버로 비트스트림은 Dolby Digital, Dolby Digital Plus, DTS를 디코딩하지 않고 보내므로 리시버가 직접 디코딩하고 포맷을 표시합니다. 연속 오디오 연결을 꺼야 합니다. 포맷마다 켜거나 끌 수 있습니다. 리시버에 무엇이 표시되는지 알려 주세요. ‘Dialnorm 무시’ 설정을 켜면 리시버가 Dolby 트랙의 음량을 낮추지 않습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperimentell, på Apple TV: Innstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Krever at Kontinuerlig lydtilkobling er slått av. Du kan slå hvert format av og på. Fortell oss hva receiveren din viser."
+            "value" : "Eksperimentell, på Apple TV: Innstillinger → Lyd → Bitstream til receiver sender Dolby Digital, Dolby Digital Plus og DTS udekodet, så receiveren dekoder dem og viser formatet. Krever at Kontinuerlig lydtilkobling er slått av. Du kan slå hvert format av og på. Fortell oss hva receiveren din viser. «Ignorer Dialnorm» hindrer receiveren i å skru ned Dolby-spor."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimenteel, op Apple TV: Instellingen → Audio → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Vereist dat Continue audioverbinding uit staat. Je kunt elk formaat apart aan- of uitzetten. Laat ons weten wat je receiver laat zien."
+            "value" : "Experimenteel, op Apple TV: Instellingen → Audio → Bitstream naar receiver stuurt Dolby Digital, Dolby Digital Plus en DTS ongedecodeerd, zodat je receiver ze decodeert en het formaat toont. Vereist dat Continue audioverbinding uit staat. Je kunt elk formaat apart aan- of uitzetten. Laat ons weten wat je receiver laat zien. ‘Dialnorm negeren’ voorkomt dat de receiver Dolby-sporen zachter zet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Dźwięk → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Wymaga wyłączenia ciągłego połączenia audio. Każdy format możesz włączyć lub wyłączyć osobno. Daj nam znać, co pokazuje twój amplituner."
+            "value" : "Eksperymentalnie, na Apple TV: Ustawienia → Dźwięk → Bitstream do amplitunera wysyła Dolby Digital, Dolby Digital Plus i DTS bez dekodowania, więc dekoduje je amplituner i pokazuje format. Wymaga wyłączenia ciągłego połączenia audio. Każdy format możesz włączyć lub wyłączyć osobno. Daj nam znać, co pokazuje twój amplituner. „Ignoruj Dialnorm” sprawia, że amplituner nie ścisza ścieżek Dolby."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Ajustes → Áudio → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Exige Conexão de Áudio Contínua desativada. Você pode ativar ou desativar cada formato. Conte para nós o que o seu receiver mostra."
+            "value" : "Experimental, na Apple TV: Ajustes → Áudio → Bitstream para o receiver envia Dolby Digital, Dolby Digital Plus e DTS sem decodificar, então o receiver os decodifica e mostra o formato. Exige Conexão de Áudio Contínua desativada. Você pode ativar ou desativar cada formato. Conte para nós o que o seu receiver mostra. “Ignorar Dialnorm” impede que o receiver abaixe as faixas Dolby."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, na Apple TV: Definições → Áudio → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Requer a Ligação de áudio contínua desativada. Pode ativar ou desativar cada formato. Diga-nos o que o seu recetor mostra."
+            "value" : "Experimental, na Apple TV: Definições → Áudio → Bitstream para o recetor envia Dolby Digital, Dolby Digital Plus e DTS sem descodificar, para que o recetor os descodifique e mostre o formato. Requer a Ligação de áudio contínua desativada. Pode ativar ou desativar cada formato. Diga-nos o que o seu recetor mostra. “Ignorar Dialnorm” impede que o recetor baixe o volume das faixas Dolby."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimental, pe Apple TV: Setări → Audio → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Necesită Conexiunea audio continuă dezactivată. Poți activa sau dezactiva fiecare format. Spune-ne ce afișează receiverul tău."
+            "value" : "Experimental, pe Apple TV: Setări → Audio → Bitstream către receiver trimite Dolby Digital, Dolby Digital Plus și DTS nedecodate, astfel încât receiverul le decodează și afișează formatul. Necesită Conexiunea audio continuă dezactivată. Poți activa sau dezactiva fiecare format. Spune-ne ce afișează receiverul tău. „Ignoră Dialnorm” împiedică receiverul să dea mai încet pistele Dolby."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспериментально, на Apple TV: Настройки → Звук → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. Нужно выключить «Непрерывное аудиосоединение». Каждый формат можно включить или выключить отдельно. Расскажите нам, что показывает ваш ресивер."
+            "value" : "Экспериментально, на Apple TV: Настройки → Звук → Bitstream на ресивер передаёт Dolby Digital, Dolby Digital Plus и DTS без декодирования, их декодирует ресивер и показывает формат. Нужно выключить «Непрерывное аудиосоединение». Каждый формат можно включить или выключить отдельно. Расскажите нам, что показывает ваш ресивер. «Игнорировать Dialnorm» не даёт ресиверу приглушать дорожки Dolby."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentálne, na Apple TV: Nastavenia → Zvuk → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje."
+            "value" : "Experimentálne, na Apple TV: Nastavenia → Zvuk → Bitstream do prijímača posiela Dolby Digital, Dolby Digital Plus a DTS nedekódované, takže ich dekóduje váš prijímač a ukáže formát. Vyžaduje vypnuté nepretržité zvukové pripojenie. Každý formát môžete zapnúť alebo vypnúť zvlášť. Napíšte nám, čo váš prijímač ukazuje. „Ignorovať Dialnorm“ zabráni tomu, aby receiver stišoval stopy Dolby."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentell, på Apple TV: Inställningar → Ljud → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Kräver att Kontinuerlig ljudanslutning är av. Du kan slå på eller stänga av varje format. Berätta för oss vad din receiver visar."
+            "value" : "Experimentell, på Apple TV: Inställningar → Ljud → Bitstream till receiver skickar Dolby Digital, Dolby Digital Plus och DTS oavkodade, så att din receiver avkodar dem och visar formatet. Kräver att Kontinuerlig ljudanslutning är av. Du kan slå på eller stänga av varje format. Berätta för oss vad din receiver visar. ”Ignorera Dialnorm” hindrar receivern från att sänka Dolby-spår."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV'de deneysel: Ayarlar → Ses → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Sürekli Ses Bağlantısı kapalı olmalıdır. Her formatı ayrı ayrı açıp kapatabilirsiniz. Alıcınızın ne gösterdiğini bize anlatın."
+            "value" : "Apple TV'de deneysel: Ayarlar → Ses → Alıcıya bitstream, Dolby Digital, Dolby Digital Plus ve DTS'yi çözmeden gönderir; alıcınız bunları çözer ve biçimi gösterir. Sürekli Ses Bağlantısı kapalı olmalıdır. Her formatı ayrı ayrı açıp kapatabilirsiniz. Alıcınızın ne gösterdiğini bize anlatın. “Dialnorm'u yok say”, alıcının Dolby parçalarının sesini kısmasını önler."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експериментально, на Apple TV: Параметри → Звук → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. Потрібно вимкнути «Безперервне аудіопідключення». Кожен формат можна ввімкнути або вимкнути окремо. Розкажіть нам, що показує ваш ресивер."
+            "value" : "Експериментально, на Apple TV: Параметри → Звук → Bitstream на ресивер передає Dolby Digital, Dolby Digital Plus і DTS без декодування, їх декодує ресивер і показує формат. Потрібно вимкнути «Безперервне аудіопідключення». Кожен формат можна ввімкнути або вимкнути окремо. Розкажіть нам, що показує ваш ресивер. «Ігнорувати Dialnorm» не дає ресиверу притишувати доріжки Dolby."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的实验性功能：设置 → 音频 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。需要关闭“连续音频连接”。每种格式都可以单独开启或关闭。欢迎告诉我们你的功放显示了什么。"
+            "value" : "Apple TV 上的实验性功能：设置 → 音频 → 码流直通功放会将 Dolby Digital、Dolby Digital Plus 和 DTS 原样发送，由功放解码并显示格式。需要关闭“连续音频连接”。每种格式都可以单独开启或关闭。欢迎告诉我们你的功放显示了什么。“忽略 Dialnorm”可避免功放调低 Dolby 音轨的音量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV 上的實驗性功能：設定 → 音訊 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。需要關閉「連續音訊連線」。每種格式都可以單獨開啟或關閉。歡迎告訴我們你的擴大機顯示了什麼。"
+            "value" : "Apple TV 上的實驗性功能：設定 → 音訊 → 位元流直通擴大機會將 Dolby Digital、Dolby Digital Plus 和 DTS 原樣傳送，由擴大機解碼並顯示格式。需要關閉「連續音訊連線」。每種格式都可以單獨開啟或關閉。歡迎告訴我們你的擴大機顯示了什麼。「忽略 Dialnorm」可避免擴大機調低 Dolby 音軌的音量。"
           }
         }
       }
@@ -80179,157 +80179,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté a zahrnuje i 1080p. Škálované video 720p a 1080p na 4K televizoru nyní používá EWA Lanczos, který kreslí šikmé a zakřivené hrany s menšími schody.\n\nNa iPhonu obraz nyní využívá celou šířku obrazovky, včetně části za Dynamic Island.\n\nProkládané vysílání natočené jako celé snímky, například zprávy a studiové pořady, si nyní zachová plnou kresbu na Apple TV 4K (3. generace) a zařízeních s čipem A14 nebo novějším.\n\nAnimované tituly mají Styl animace: Ostrý, Jemný nebo Přirozený, který zachová filmové zrno. Macy a iPady s čipem M pro ně používají větší síť."
+            "value" : "Mnoho širokoúhlých filmů přichází jako soubor 16:9 s černými pruhy přímo v obraze, takže Vyplnit nemělo co oříznout. Nyní najde skutečný obraz a přiblíží ho, dokud nevyplní obrazovku. Nová velikost obrazu mezi Původní a Vyplnit. Přiblíží přes černé pruhy v obraze jen tak daleko, aby nic neořízla. Vylepšené škálování je nyní ve výchozím stavu zapnuté a zahrnuje i 1080p. Škálované video 720p a 1080p na 4K televizoru nyní používá EWA Lanczos, který kreslí šikmé a zakřivené hrany s menšími schody.\n\nNa iPhonu obraz nyní využívá celou šířku obrazovky, včetně části za Dynamic Island.\n\nProkládané vysílání natočené jako celé snímky, například zprávy a studiové pořady, si nyní zachová plnou kresbu na Apple TV 4K (3. generace) a zařízeních s čipem A14 nebo novějším.\n\nAnimované tituly mají Styl animace: Ostrý, Jemný nebo Přirozený, který zachová filmové zrno.\n\nMá vaše televize Dolby Vision, ale ne HDR10+? Zapněte „HDR10+ jako Dolby Vision“ a u filmů v HDR10+ dostane jas každé scény. Ve výchozím stavu vypnuto."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard og omfatter også 1080p. Opskaleret 720p- og 1080p-video på et 4K-tv bruger nu EWA Lanczos, der tegner skrå og buede kanter med færre trappetrin.\n\nPå iPhone bruger billedet nu hele skærmens bredde, også delen bag Dynamic Island.\n\nInterlaced tv, der er optaget som hele billeder, fx nyheder og studieprogrammer, beholder nu alle detaljer på Apple TV 4K (3. generation) og enheder med A14-chip eller nyere.\n\nAnimerede titler får en Animationsstil: Skarp, Blød eller Naturlig, som bevarer filmkorn. Mac og iPad med M-chip bruger et større netværk til dem."
+            "value" : "Mange widescreen-film kommer som en 16:9-fil med de sorte bjælker i billedet, så Udfyld havde intet at beskære. Nu finder den det egentlige billede og zoomer, til det fylder skærmen. En ny billedstørrelse mellem Original og Udfyld. Den zoomer forbi sorte bjælker i billedet kun så langt, som den kan uden at skære noget fra. Forbedret opskalering er nu slået til som standard og omfatter også 1080p. Opskaleret 720p- og 1080p-video på et 4K-tv bruger nu EWA Lanczos, der tegner skrå og buede kanter med færre trappetrin.\n\nPå iPhone bruger billedet nu hele skærmens bredde, også delen bag Dynamic Island.\n\nInterlaced tv, der er optaget som hele billeder, fx nyheder og studieprogrammer, beholder nu alle detaljer på Apple TV 4K (3. generation) og enheder med A14-chip eller nyere.\n\nAnimerede titler får en Animationsstil: Skarp, Blød eller Naturlig, som bevarer filmkorn.\n\nHar dit tv Dolby Vision, men ikke HDR10+? Slå »HDR10+ som Dolby Vision« til, så får det lysstyrken for hver scene i HDR10+-film. Slået fra som standard."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an und umfasst auch 1080p. Hochskaliertes 720p- und 1080p-Video auf einem 4K-Fernseher nutzt jetzt EWA Lanczos, das schräge und runde Kanten mit weniger Treppenstufen zeichnet.\n\nAuf dem iPhone nutzt das Bild jetzt die volle Breite des Bildschirms, auch den Teil hinter der Dynamic Island.\n\nInterlaced gesendetes Fernsehen, das als ganze Bilder gedreht wurde, etwa Nachrichten und Studiosendungen, behält auf dem Apple TV 4K (3. Generation) und Geräten ab dem A14-Chip jetzt seine volle Schärfe.\n\nAnimationstitel bekommen einen Animationsstil: Scharf, Weich oder Natürlich, der Filmkorn erhält. Macs und iPads mit M-Chip nutzen dafür ein größeres Netz."
+            "value" : "Viele Breitbildfilme kommen als 16:9-Datei mit eingebrannten schwarzen Balken, darum hatte Vollbild nichts zum Zuschneiden. Jetzt findet es das eigentliche Bild und zoomt, bis es den Bildschirm füllt. Eine neue Bildgröße zwischen Original und Vollbild. Sie zoomt über eingebrannte schwarze Balken nur so weit, wie es ohne Beschnitt geht. Verbessertes Hochskalieren ist jetzt standardmäßig an und umfasst auch 1080p. Hochskaliertes 720p- und 1080p-Video auf einem 4K-Fernseher nutzt jetzt EWA Lanczos, das schräge und runde Kanten mit weniger Treppenstufen zeichnet.\n\nAuf dem iPhone nutzt das Bild jetzt die volle Breite des Bildschirms, auch den Teil hinter der Dynamic Island.\n\nInterlaced gesendetes Fernsehen, das als ganze Bilder gedreht wurde, etwa Nachrichten und Studiosendungen, behält auf dem Apple TV 4K (3. Generation) und Geräten ab dem A14-Chip jetzt seine volle Schärfe.\n\nAnimationstitel bekommen einen Animationsstil: Scharf, Weich oder Natürlich, der Filmkorn erhält.\n\nDein Fernseher kann Dolby Vision, aber kein HDR10+? Schalte „HDR10+ als Dolby Vision“ ein, dann bekommt er bei HDR10+-Filmen die Helligkeit jeder Szene. Standardmäßig aus."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή και καλύπτει και το 1080p. Το αναβαθμισμένο βίντεο 720p και 1080p σε τηλεόραση 4K χρησιμοποιεί πλέον EWA Lanczos, που σχεδιάζει πλάγιες και καμπύλες ακμές με λιγότερα σκαλοπάτια.\n\nΣτο iPhone η εικόνα χρησιμοποιεί πλέον όλο το πλάτος της οθόνης, μαζί με το τμήμα πίσω από το Dynamic Island.\n\nΗ πεπλεγμένη τηλεόραση που γυρίστηκε ως ολόκληρες εικόνες, όπως ειδήσεις και εκπομπές στούντιο, διατηρεί πλέον όλη τη λεπτομέρεια σε Apple TV 4K (3ης γενιάς) και συσκευές με τσιπ A14 ή νεότερο.\n\nΟι τίτλοι κινουμένων σχεδίων αποκτούν Στυλ κινουμένων σχεδίων: Ευκρινές, Απαλό ή Φυσικό, που κρατά τον κόκκο του φιλμ. Τα Mac και τα iPad με τσιπ M χρησιμοποιούν γι’ αυτούς μεγαλύτερο δίκτυο."
+            "value" : "Πολλές ταινίες ευρείας οθόνης έρχονται ως αρχείο 16:9 με τις μαύρες λωρίδες μέσα στην εικόνα, οπότε η Πλήρης δεν είχε τίποτα να κόψει. Τώρα βρίσκει την πραγματική εικόνα και ζουμάρει μέχρι να γεμίσει την οθόνη. Ένα νέο μέγεθος εικόνας ανάμεσα στο Αρχικό και στο Πλήρης. Κάνει ζουμ πέρα από τις μαύρες λωρίδες της εικόνας μόνο όσο γίνεται χωρίς περικοπή. Η Βελτιωμένη αναβάθμιση ανάλυσης είναι πλέον ενεργή από προεπιλογή και καλύπτει και το 1080p. Το αναβαθμισμένο βίντεο 720p και 1080p σε τηλεόραση 4K χρησιμοποιεί πλέον EWA Lanczos, που σχεδιάζει πλάγιες και καμπύλες ακμές με λιγότερα σκαλοπάτια.\n\nΣτο iPhone η εικόνα χρησιμοποιεί πλέον όλο το πλάτος της οθόνης, μαζί με το τμήμα πίσω από το Dynamic Island.\n\nΗ πεπλεγμένη τηλεόραση που γυρίστηκε ως ολόκληρες εικόνες, όπως ειδήσεις και εκπομπές στούντιο, διατηρεί πλέον όλη τη λεπτομέρεια σε Apple TV 4K (3ης γενιάς) και συσκευές με τσιπ A14 ή νεότερο.\n\nΟι τίτλοι κινουμένων σχεδίων αποκτούν Στυλ κινουμένων σχεδίων: Ευκρινές, Απαλό ή Φυσικό, που κρατά τον κόκκο του φιλμ.\n\nΗ τηλεόρασή σας έχει Dolby Vision αλλά όχι HDR10+; Ενεργοποιήστε το «HDR10+ ως Dolby Vision» και θα λαμβάνει τη φωτεινότητα κάθε σκηνής στις ταινίες HDR10+. Απενεργοποιημένο από προεπιλογή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default and covers 1080p too. Upscaled 720p and 1080p video on a 4K TV now uses EWA Lanczos, which draws slanted and curved edges with fewer jagged steps.\n\nOn iPhone, the picture now uses the full width of the screen, including the part behind the Dynamic Island.\n\nInterlaced TV filmed as whole pictures, like news and studio shows, now keeps its full detail on Apple TV 4K (3rd generation) and devices with an A14 chip or newer.\n\nAnimated titles get an Animation Style: Sharp, Soft or Natural, which keeps film grain. Macs and iPads with an M chip use a larger network for them."
+            "value" : "Many wide films come as a 16:9 file with the black bars in the picture, so Fill had nothing to crop. It now finds the real picture and zooms until it fills the screen. A new Picture Size between Original and Fill. It zooms past black bars in the picture only as far as it can without cutting anything off. Enhanced Upscaling is now on by default and covers 1080p too. Upscaled 720p and 1080p video on a 4K TV now uses EWA Lanczos, which draws slanted and curved edges with fewer jagged steps.\n\nOn iPhone, the picture now uses the full width of the screen, including the part behind the Dynamic Island.\n\nInterlaced TV filmed as whole pictures, like news and studio shows, now keeps its full detail on Apple TV 4K (3rd generation) and devices with an A14 chip or newer.\n\nAnimated titles get an Animation Style: Sharp, Soft or Natural, which keeps film grain.\n\nYour TV has Dolby Vision but no HDR10+? Turn on “HDR10+ as Dolby Vision” and it gets the brightness of each scene in HDR10+ films. Off by default."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado e incluye también el 1080p. El vídeo 720p y 1080p escalado en un televisor 4K ahora usa EWA Lanczos, que dibuja los bordes inclinados y curvos con menos escalones.\n\nEn el iPhone, la imagen ahora usa todo el ancho de la pantalla, incluida la parte detrás de la Dynamic Island.\n\nLa televisión entrelazada grabada como imágenes completas, como noticias y programas de plató, ahora conserva todo su detalle en el Apple TV 4K (3.ª generación) y en dispositivos con chip A14 o posterior.\n\nLos títulos animados tienen un Estilo de animación: Nítido, Suave o Natural, que conserva el grano de película. Los Mac y los iPad con chip M usan para ellos una red más grande."
+            "value" : "Muchas películas panorámicas llegan como un archivo 16:9 con las franjas negras dentro de la imagen, así que Llenar no tenía nada que recortar. Ahora encuentra la imagen real y hace zoom hasta llenar la pantalla. Un nuevo tamaño de imagen entre Original y Llenar. Amplía más allá de las franjas negras de la imagen solo hasta donde puede sin recortar nada. El escalado mejorado ahora viene activado e incluye también el 1080p. El vídeo 720p y 1080p escalado en un televisor 4K ahora usa EWA Lanczos, que dibuja los bordes inclinados y curvos con menos escalones.\n\nEn el iPhone, la imagen ahora usa todo el ancho de la pantalla, incluida la parte detrás de la Dynamic Island.\n\nLa televisión entrelazada grabada como imágenes completas, como noticias y programas de plató, ahora conserva todo su detalle en el Apple TV 4K (3.ª generación) y en dispositivos con chip A14 o posterior.\n\nLos títulos animados tienen un Estilo de animación: Nítido, Suave o Natural, que conserva el grano de película.\n\n¿Tu televisor tiene Dolby Vision pero no HDR10+? Activa «HDR10+ como Dolby Vision» y recibirá el brillo de cada escena en las películas HDR10+. Desactivado por defecto."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä ja kattaa myös 1080p:n. Skaalattu 720p- ja 1080p-video 4K-televisiossa käyttää nyt EWA Lanczosia, joka piirtää vinot ja kaarevat reunat vähemmin portain.\n\niPhonessa kuva käyttää nyt näytön koko leveyden, myös Dynamic Islandin takana olevan osan.\n\nKokonaisina kuvina kuvattu lomitettu tv, kuten uutiset ja studio-ohjelmat, säilyttää nyt kaikki yksityiskohdat Apple TV 4K:lla (3. sukupolvi) ja laitteilla, joissa on A14-siru tai uudempi.\n\nAnimaationimikkeille tulee Animaatiotyyli: Terävä, Pehmeä tai Luonnollinen, joka säilyttää filmirakeen. M-sirulliset Macit ja iPadit käyttävät niihin suurempaa verkkoa."
+            "value" : "Moni laajakuvaelokuva tulee 16:9-tiedostona, jonka kuvaan mustat palkit on poltettu, joten Täytä-tilalla ei ollut mitään rajattavaa. Nyt se löytää varsinaisen kuvan ja zoomaa, kunnes kuva täyttää näytön. Uusi kuvakoko Alkuperäisen ja Täytä-tilan väliin. Se zoomaa kuvaan poltettujen mustien palkkien ohi vain niin pitkälle kuin voi rajaamatta mitään. Parannettu skaalaus on nyt oletuksena päällä ja kattaa myös 1080p:n. Skaalattu 720p- ja 1080p-video 4K-televisiossa käyttää nyt EWA Lanczosia, joka piirtää vinot ja kaarevat reunat vähemmin portain.\n\niPhonessa kuva käyttää nyt näytön koko leveyden, myös Dynamic Islandin takana olevan osan.\n\nKokonaisina kuvina kuvattu lomitettu tv, kuten uutiset ja studio-ohjelmat, säilyttää nyt kaikki yksityiskohdat Apple TV 4K:lla (3. sukupolvi) ja laitteilla, joissa on A14-siru tai uudempi.\n\nAnimaationimikkeille tulee Animaatiotyyli: Terävä, Pehmeä tai Luonnollinen, joka säilyttää filmirakeen.\n\nOnko televisiossasi Dolby Vision mutta ei HDR10+:aa? Ota käyttöön ”HDR10+ Dolby Visionina”, niin se saa HDR10+-elokuvien jokaisen kohtauksen kirkkauden. Oletuksena pois päältä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut et couvre aussi le 1080p. La vidéo 720p et 1080p mise à l’échelle sur un téléviseur 4K utilise désormais EWA Lanczos, qui dessine les bords obliques et courbes avec moins d’escaliers.\n\nSur iPhone, l'image utilise désormais toute la largeur de l'écran, y compris la partie derrière la Dynamic Island.\n\nLa télévision entrelacée tournée en images complètes, comme les journaux et les émissions de plateau, garde désormais tout son détail sur l’Apple TV 4K (3e génération) et les appareils dotés d’une puce A14 ou plus récente.\n\nLes titres d’animation ont un Style d’animation : Net, Doux ou Naturel, qui garde le grain du film. Les Mac et iPad à puce M utilisent pour eux un réseau plus grand."
+            "value" : "Beaucoup de films en format large arrivent en fichier 16:9 avec les bandes noires incrustées dans l'image, donc Remplir n'avait rien à recadrer. Il trouve maintenant la vraie image et zoome jusqu'à remplir l'écran. Une nouvelle taille d'image entre Original et Remplir. Elle zoome au-delà des bandes noires de l'image juste assez pour ne rien couper. La mise à l’échelle améliorée est désormais activée par défaut et couvre aussi le 1080p. La vidéo 720p et 1080p mise à l’échelle sur un téléviseur 4K utilise désormais EWA Lanczos, qui dessine les bords obliques et courbes avec moins d’escaliers.\n\nSur iPhone, l'image utilise désormais toute la largeur de l'écran, y compris la partie derrière la Dynamic Island.\n\nLa télévision entrelacée tournée en images complètes, comme les journaux et les émissions de plateau, garde désormais tout son détail sur l’Apple TV 4K (3e génération) et les appareils dotés d’une puce A14 ou plus récente.\n\nLes titres d’animation ont un Style d’animation : Net, Doux ou Naturel, qui garde le grain du film.\n\nVotre téléviseur a Dolby Vision mais pas HDR10+ ? Activez « HDR10+ en Dolby Vision » et il recevra la luminosité de chaque scène des films HDR10+. Désactivé par défaut."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno i obuhvaća i 1080p. Skalirani 720p i 1080p video na 4K televizoru sada koristi EWA Lanczos, koji kose i zakrivljene rubove crta s manje stepenica.\n\nNa iPhoneu slika sada koristi cijelu širinu zaslona, uključujući dio iza Dynamic Islanda.\n\nIsprepletena televizija snimljena kao cijele slike, poput vijesti i studijskih emisija, sada zadržava punu oštrinu na Apple TV 4K (3. generacija) i uređajima s čipom A14 ili novijim.\n\nAnimirani naslovi dobivaju Stil animacije: Oštro, Meko ili Prirodno, koje zadržava filmsko zrno. Mac i iPad s M čipom za njih koriste veću mrežu."
+            "value" : "Mnogi širokokutni filmovi dolaze kao 16:9 datoteka s crnim trakama u samoj slici, pa Ispuni nije imalo što izrezati. Sada pronalazi stvarnu sliku i zumira dok ne ispuni zaslon. Nova veličina slike između Izvorno i Ispuni. Zumira preko crnih traka u slici samo koliko može bez rezanja. Poboljšano skaliranje sada je zadano uključeno i obuhvaća i 1080p. Skalirani 720p i 1080p video na 4K televizoru sada koristi EWA Lanczos, koji kose i zakrivljene rubove crta s manje stepenica.\n\nNa iPhoneu slika sada koristi cijelu širinu zaslona, uključujući dio iza Dynamic Islanda.\n\nIsprepletena televizija snimljena kao cijele slike, poput vijesti i studijskih emisija, sada zadržava punu oštrinu na Apple TV 4K (3. generacija) i uređajima s čipom A14 ili novijim.\n\nAnimirani naslovi dobivaju Stil animacije: Oštro, Meko ili Prirodno, koje zadržava filmsko zrno.\n\nVaš televizor ima Dolby Vision, ali ne i HDR10+? Uključite „HDR10+ kao Dolby Vision“ i kod HDR10+ filmova dobit će svjetlinu svake scene. Zadano isključeno."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva, és az 1080p-re is kiterjed. A felskálázott 720p-s és 1080p-s videó 4K-s tévén mostantól EWA Lanczost használ, amely a ferde és ívelt éleket kevesebb lépcsővel rajzolja meg.\n\niPhone-on a kép mostantól a képernyő teljes szélességét kihasználja, a Dynamic Island mögötti részt is.\n\nA teljes képként felvett, váltottsorosan sugárzott tévéműsorok, például hírek és stúdióműsorok, mostantól megtartják teljes részletességüket az Apple TV 4K-n (3. generáció) és az A14 vagy újabb chippel rendelkező eszközökön.\n\nAz animációs címekhez Animációs stílus tartozik: Éles, Lágy vagy Természetes, amely megtartja a filmszemcsét. Az M chipes Macek és iPadek nagyobb hálózatot használnak hozzájuk."
+            "value" : "Sok szélesvásznú film 16:9-es fájlként érkezik, a fekete sávokkal magában a képben, így a Kitölt nem talált mit levágni. Most megtalálja a valódi képet, és addig nagyít, amíg az kitölti a képernyőt. Új képméret az Eredeti és a Kitölt között. A képbe égetett fekete sávokon túl csak addig nagyít, ameddig semmit sem vág le. A továbbfejlesztett felskálázás mostantól alapból be van kapcsolva, és az 1080p-re is kiterjed. A felskálázott 720p-s és 1080p-s videó 4K-s tévén mostantól EWA Lanczost használ, amely a ferde és ívelt éleket kevesebb lépcsővel rajzolja meg.\n\niPhone-on a kép mostantól a képernyő teljes szélességét kihasználja, a Dynamic Island mögötti részt is.\n\nA teljes képként felvett, váltottsorosan sugárzott tévéműsorok, például hírek és stúdióműsorok, mostantól megtartják teljes részletességüket az Apple TV 4K-n (3. generáció) és az A14 vagy újabb chippel rendelkező eszközökön.\n\nAz animációs címekhez Animációs stílus tartozik: Éles, Lágy vagy Természetes, amely megtartja a filmszemcsét.\n\nA tévéd ismeri a Dolby Visiont, de a HDR10+-t nem? Kapcsold be a „HDR10+ Dolby Visionként” beállítást, és a HDR10+ filmeknél megkapja az egyes jelenetek fényerejét. Alapból ki van kapcsolva."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita e include anche il 1080p. Il video 720p e 1080p ingrandito su un TV 4K ora usa EWA Lanczos, che disegna i bordi obliqui e curvi con meno scalini.\n\nSu iPhone l'immagine ora usa tutta la larghezza dello schermo, compresa la parte dietro la Dynamic Island.\n\nLa TV interlacciata girata come immagini intere, come telegiornali e programmi in studio, ora mantiene tutto il dettaglio su Apple TV 4K (3ª generazione) e sui dispositivi con chip A14 o successivo.\n\nI titoli animati hanno uno Stile animazione: Nitido, Morbido o Naturale, che conserva la grana della pellicola. Mac e iPad con chip M usano per loro una rete più grande."
+            "value" : "Molti film in formato panoramico arrivano come file 16:9 con le bande nere dentro l'immagine, quindi Riempi non aveva nulla da ritagliare. Ora trova l'immagine vera e zooma finché non riempie lo schermo. Una nuova dimensione immagine tra Originale e Riempi. Ingrandisce oltre le bande nere nell'immagine solo fin dove può senza tagliare nulla. L’upscaling avanzato ora è attivo per impostazione predefinita e include anche il 1080p. Il video 720p e 1080p ingrandito su un TV 4K ora usa EWA Lanczos, che disegna i bordi obliqui e curvi con meno scalini.\n\nSu iPhone l'immagine ora usa tutta la larghezza dello schermo, compresa la parte dietro la Dynamic Island.\n\nLa TV interlacciata girata come immagini intere, come telegiornali e programmi in studio, ora mantiene tutto il dettaglio su Apple TV 4K (3ª generazione) e sui dispositivi con chip A14 o successivo.\n\nI titoli animati hanno uno Stile animazione: Nitido, Morbido o Naturale, che conserva la grana della pellicola.\n\nIl tuo TV ha Dolby Vision ma non HDR10+? Attiva «HDR10+ come Dolby Vision» e riceverà la luminosità di ogni scena nei film HDR10+. Disattivato per impostazione predefinita."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになり、1080pにも対応しました。4Kテレビでアップスケールする720pと1080pの映像はEWA Lanczosを使うようになり、斜めや曲線の輪郭のギザギザが減ります。\n\niPhoneでは、Dynamic Islandの後ろの部分も含めて、映像が画面の横幅いっぱいを使うようになりました。\n\nニュースやスタジオ番組など、フレーム単位で撮影されインターレースで放送される番組が、Apple TV 4K（第3世代）およびA14チップ以降のデバイスで本来の精細さを保つようになりました。\n\nアニメ作品に「アニメーションのスタイル」を追加しました：シャープ、ソフト、フィルムグレインを残すナチュラルから選べます。Mチップ搭載のMacとiPadではより大きなネットワークを使います。"
+            "value" : "多くのワイド映画は、黒帯が映像に焼き込まれた16:9ファイルで届くため、フィルでは切り取るものがありませんでした。今は実際の映像を見つけ、画面いっぱいになるまでズームします。「オリジナル」と「フィル」の間に新しい画面サイズを追加しました。映像に焼き込まれた黒帯を越えて、何も切り取らずに済む範囲でズームします。高品位アップスケーリングが初期設定でオンになり、1080pにも対応しました。4Kテレビでアップスケールする720pと1080pの映像はEWA Lanczosを使うようになり、斜めや曲線の輪郭のギザギザが減ります。\n\niPhoneでは、Dynamic Islandの後ろの部分も含めて、映像が画面の横幅いっぱいを使うようになりました。\n\nニュースやスタジオ番組など、フレーム単位で撮影されインターレースで放送される番組が、Apple TV 4K（第3世代）およびA14チップ以降のデバイスで本来の精細さを保つようになりました。\n\nアニメ作品に「アニメーションのスタイル」を追加しました：シャープ、ソフト、フィルムグレインを残すナチュラルから選べます。\n\nお使いのテレビはDolby Vision対応でHDR10+非対応ですか？「HDR10+をDolby Visionで表示」をオンにすると、HDR10+の映画で各シーンの明るさがテレビに伝わります。初期設定はオフです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜지며 1080p에도 적용됩니다. 4K TV에서 업스케일되는 720p와 1080p 영상은 이제 EWA Lanczos를 사용해 비스듬한 선과 곡선의 계단 현상이 줄어듭니다.\n\niPhone에서는 이제 Dynamic Island 뒤쪽까지 포함해 화면 전체 너비로 영상을 표시합니다.\n\n뉴스와 스튜디오 프로그램처럼 온전한 프레임으로 촬영되어 인터레이스로 방송되는 프로그램이 이제 Apple TV 4K(3세대) 및 A14 칩 이상 기기에서 원래의 디테일을 유지합니다.\n\n애니메이션 작품에 애니메이션 스타일이 추가되었습니다: 선명하게, 부드럽게, 그리고 필름 그레인을 살리는 자연스럽게. M 칩이 탑재된 Mac과 iPad는 더 큰 네트워크를 사용합니다."
+            "value" : "많은 와이드 영화가 검은 띠가 화면에 박힌 16:9 파일로 제공되어 채우기로는 자를 것이 없었습니다. 이제 실제 화면을 찾아 화면을 가득 채울 때까지 확대합니다. 원본과 채우기 사이에 새 화면 크기가 생겼습니다. 영상에 들어간 검은 띠 너머로 아무것도 잘리지 않는 만큼만 확대합니다. 향상된 업스케일링이 이제 기본으로 켜지며 1080p에도 적용됩니다. 4K TV에서 업스케일되는 720p와 1080p 영상은 이제 EWA Lanczos를 사용해 비스듬한 선과 곡선의 계단 현상이 줄어듭니다.\n\niPhone에서는 이제 Dynamic Island 뒤쪽까지 포함해 화면 전체 너비로 영상을 표시합니다.\n\n뉴스와 스튜디오 프로그램처럼 온전한 프레임으로 촬영되어 인터레이스로 방송되는 프로그램이 이제 Apple TV 4K(3세대) 및 A14 칩 이상 기기에서 원래의 디테일을 유지합니다.\n\n애니메이션 작품에 애니메이션 스타일이 추가되었습니다: 선명하게, 부드럽게, 그리고 필름 그레인을 살리는 자연스럽게.\n\nTV가 Dolby Vision은 지원하지만 HDR10+는 지원하지 않나요? ‘HDR10+를 Dolby Vision으로’ 설정을 켜면 HDR10+ 영화에서 각 장면의 밝기가 TV로 전달됩니다. 기본값은 꺼짐입니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard og omfatter også 1080p. Oppskalert 720p- og 1080p-video på en 4K-TV bruker nå EWA Lanczos, som tegner skrå og buede kanter med færre trappetrinn.\n\nPå iPhone bruker bildet nå hele skjermens bredde, også delen bak Dynamic Island.\n\nLinjeflettet TV som er filmet som hele bilder, som nyheter og studioprogrammer, beholder nå alle detaljer på Apple TV 4K (3. generasjon) og enheter med A14-brikke eller nyere.\n\nAnimerte titler får en Animasjonsstil: Skarp, Myk eller Naturlig, som beholder filmkorn. Mac og iPad med M-brikke bruker et større nettverk til dem."
+            "value" : "Mange vidformatfilmer kommer som en 16:9-fil med de svarte feltene i bildet, så Fyll hadde ingenting å beskjære. Nå finner den det egentlige bildet og zoomer til det fyller skjermen. En ny bildestørrelse mellom Original og Fyll. Den zoomer forbi svarte felt i bildet bare så langt den kan uten å kutte noe. Forbedret oppskalering er nå på som standard og omfatter også 1080p. Oppskalert 720p- og 1080p-video på en 4K-TV bruker nå EWA Lanczos, som tegner skrå og buede kanter med færre trappetrinn.\n\nPå iPhone bruker bildet nå hele skjermens bredde, også delen bak Dynamic Island.\n\nLinjeflettet TV som er filmet som hele bilder, som nyheter og studioprogrammer, beholder nå alle detaljer på Apple TV 4K (3. generasjon) og enheter med A14-brikke eller nyere.\n\nAnimerte titler får en Animasjonsstil: Skarp, Myk eller Naturlig, som beholder filmkorn.\n\nHar TV-en din Dolby Vision, men ikke HDR10+? Slå på «HDR10+ som Dolby Vision», så får den lysstyrken i hver scene i HDR10+-filmer. Av som standard."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan en geldt ook voor 1080p. Opgeschaalde 720p- en 1080p-video op een 4K-tv gebruikt nu EWA Lanczos, dat schuine en ronde randen met minder trapjes tekent.\n\nOp de iPhone gebruikt het beeld nu de volle breedte van het scherm, ook het deel achter het Dynamic Island.\n\nInterlaced tv die als hele beelden is opgenomen, zoals nieuws en studioprogramma’s, houdt nu al zijn detail op de Apple TV 4K (3e generatie) en apparaten met een A14-chip of nieuwer.\n\nAnimatietitels krijgen een Animatiestijl: Scherp, Zacht of Natuurlijk, dat filmkorrel behoudt. Macs en iPads met een M-chip gebruiken er een groter netwerk voor."
+            "value" : "Veel breedbeeldfilms komen als 16:9-bestand met de zwarte balken in het beeld, dus Vullen had niets om bij te snijden. Nu vindt het het echte beeld en zoomt het in tot het scherm vol is. Een nieuwe beeldgrootte tussen Origineel en Vullen. Die zoomt voorbij zwarte balken in het beeld, maar alleen zover als kan zonder iets af te snijden. Verbeterde upscaling staat nu standaard aan en geldt ook voor 1080p. Opgeschaalde 720p- en 1080p-video op een 4K-tv gebruikt nu EWA Lanczos, dat schuine en ronde randen met minder trapjes tekent.\n\nOp de iPhone gebruikt het beeld nu de volle breedte van het scherm, ook het deel achter het Dynamic Island.\n\nInterlaced tv die als hele beelden is opgenomen, zoals nieuws en studioprogramma’s, houdt nu al zijn detail op de Apple TV 4K (3e generatie) en apparaten met een A14-chip of nieuwer.\n\nAnimatietitels krijgen een Animatiestijl: Scherp, Zacht of Natuurlijk, dat filmkorrel behoudt.\n\nHeeft je tv Dolby Vision maar geen HDR10+? Zet ‘HDR10+ als Dolby Vision’ aan en hij krijgt bij HDR10+-films de helderheid van elke scène. Standaard uit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone i obejmuje też 1080p. Skalowane wideo 720p i 1080p na telewizorze 4K korzysta teraz z EWA Lanczos, który rysuje ukośne i zaokrąglone krawędzie z mniejszymi schodkami.\n\nNa iPhonie obraz wykorzystuje teraz całą szerokość ekranu, także część za Dynamic Island.\n\nTelewizja z przeplotem nagrana jako pełne klatki, np. wiadomości i programy studyjne, zachowuje teraz pełną szczegółowość na Apple TV 4K (3. generacji) i urządzeniach z układem A14 lub nowszym.\n\nTytuły animowane mają Styl animacji: Ostry, Miękki lub Naturalny, który zachowuje ziarno filmu. Maki i iPady z czipem M używają dla nich większej sieci."
+            "value" : "Wiele filmów panoramicznych trafia jako plik 16:9 z czarnymi pasami wtopionymi w obraz, więc Wypełnij nie miało czego przyciąć. Teraz znajduje właściwy obraz i przybliża go, aż wypełni ekran. Nowy rozmiar obrazu między Oryginalnym a Wypełnij. Przybliża poza czarne pasy w obrazie tylko tak daleko, jak się da bez przycinania. Ulepszone skalowanie jest teraz domyślnie włączone i obejmuje też 1080p. Skalowane wideo 720p i 1080p na telewizorze 4K korzysta teraz z EWA Lanczos, który rysuje ukośne i zaokrąglone krawędzie z mniejszymi schodkami.\n\nNa iPhonie obraz wykorzystuje teraz całą szerokość ekranu, także część za Dynamic Island.\n\nTelewizja z przeplotem nagrana jako pełne klatki, np. wiadomości i programy studyjne, zachowuje teraz pełną szczegółowość na Apple TV 4K (3. generacji) i urządzeniach z układem A14 lub nowszym.\n\nTytuły animowane mają Styl animacji: Ostry, Miękki lub Naturalny, który zachowuje ziarno filmu.\n\nTwój telewizor ma Dolby Vision, ale nie ma HDR10+? Włącz „HDR10+ jako Dolby Vision”, a w filmach HDR10+ dostanie jasność każdej sceny. Domyślnie wyłączone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado e inclui também 1080p. Vídeo 720p e 1080p ampliado em uma TV 4K agora usa EWA Lanczos, que desenha bordas inclinadas e curvas com menos serrilhado.\n\nNo iPhone, a imagem agora usa toda a largura da tela, incluindo a parte atrás da Dynamic Island.\n\nA TV entrelaçada gravada como imagens inteiras, como telejornais e programas de estúdio, agora mantém todo o detalhe na Apple TV 4K (3ª geração) e em dispositivos com chip A14 ou mais recente.\n\nTítulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém a granulação do filme. Macs e iPads com chip M usam uma rede maior para eles."
+            "value" : "Muitos filmes em tela larga chegam como um arquivo 16:9 com as faixas pretas dentro da imagem, então Preencher não tinha o que cortar. Agora ele encontra a imagem real e dá zoom até preencher a tela. Um novo tamanho de imagem entre Original e Preencher. Ele amplia além das faixas pretas da imagem só até onde dá sem cortar nada. O upscaling aprimorado agora vem ativado e inclui também 1080p. Vídeo 720p e 1080p ampliado em uma TV 4K agora usa EWA Lanczos, que desenha bordas inclinadas e curvas com menos serrilhado.\n\nNo iPhone, a imagem agora usa toda a largura da tela, incluindo a parte atrás da Dynamic Island.\n\nA TV entrelaçada gravada como imagens inteiras, como telejornais e programas de estúdio, agora mantém todo o detalhe na Apple TV 4K (3ª geração) e em dispositivos com chip A14 ou mais recente.\n\nTítulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém a granulação do filme.\n\nSua TV tem Dolby Vision, mas não HDR10+? Ative “HDR10+ como Dolby Vision” e ela receberá o brilho de cada cena nos filmes em HDR10+. Desativado por padrão."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado e inclui também 1080p. O vídeo 720p e 1080p ampliado numa TV 4K usa agora EWA Lanczos, que desenha contornos inclinados e curvos com menos serrilhado.\n\nNo iPhone, a imagem usa agora toda a largura do ecrã, incluindo a parte atrás da Dynamic Island.\n\nA televisão entrelaçada gravada como imagens completas, como noticiários e programas de estúdio, mantém agora todo o detalhe na Apple TV 4K (3.ª geração) e em dispositivos com chip A14 ou mais recente.\n\nOs títulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém o grão do filme. Os Mac e iPad com chip M usam uma rede maior para eles."
+            "value" : "Muitos filmes em ecrã panorâmico chegam como um ficheiro 16:9 com as barras pretas dentro da imagem, por isso Preencher não tinha nada para cortar. Agora encontra a imagem real e faz zoom até preencher o ecrã. Um novo tamanho de imagem entre Original e Preencher. Amplia para lá das barras pretas da imagem apenas até onde consegue sem cortar nada. O upscaling melhorado vem agora ativado e inclui também 1080p. O vídeo 720p e 1080p ampliado numa TV 4K usa agora EWA Lanczos, que desenha contornos inclinados e curvos com menos serrilhado.\n\nNo iPhone, a imagem usa agora toda a largura do ecrã, incluindo a parte atrás da Dynamic Island.\n\nA televisão entrelaçada gravada como imagens completas, como noticiários e programas de estúdio, mantém agora todo o detalhe na Apple TV 4K (3.ª geração) e em dispositivos com chip A14 ou mais recente.\n\nOs títulos animados ganham um Estilo de animação: Nítido, Suave ou Natural, que mantém o grão do filme.\n\nO seu televisor tem Dolby Vision, mas não HDR10+? Ative “HDR10+ como Dolby Vision” e receberá o brilho de cada cena nos filmes em HDR10+. Desativado por predefinição."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit și include și 1080p. Videoclipurile 720p și 1080p scalate pe un televizor 4K folosesc acum EWA Lanczos, care desenează marginile oblice și curbe cu mai puține trepte.\n\nPe iPhone, imaginea folosește acum toată lățimea ecranului, inclusiv partea din spatele Dynamic Island.\n\nTeleviziunea întrețesută filmată ca imagini întregi, precum știrile și emisiunile de studio, își păstrează acum toate detaliile pe Apple TV 4K (generația a 3-a) și pe dispozitivele cu cip A14 sau mai nou.\n\nTitlurile animate primesc un Stil animație: Clar, Moale sau Natural, care păstrează granulația filmului. Mac-urile și iPad-urile cu cip M folosesc pentru ele o rețea mai mare."
+            "value" : "Multe filme pe ecran lat vin ca fișier 16:9 cu benzile negre în imagine, așa că Umple nu avea ce decupa. Acum găsește imaginea reală și face zoom până umple ecranul. O nouă dimensiune a imaginii, între Original și Umple. Apropie peste benzile negre din imagine doar cât se poate fără să taie nimic. Upscalingul îmbunătățit este acum activat implicit și include și 1080p. Videoclipurile 720p și 1080p scalate pe un televizor 4K folosesc acum EWA Lanczos, care desenează marginile oblice și curbe cu mai puține trepte.\n\nPe iPhone, imaginea folosește acum toată lățimea ecranului, inclusiv partea din spatele Dynamic Island.\n\nTeleviziunea întrețesută filmată ca imagini întregi, precum știrile și emisiunile de studio, își păstrează acum toate detaliile pe Apple TV 4K (generația a 3-a) și pe dispozitivele cu cip A14 sau mai nou.\n\nTitlurile animate primesc un Stil animație: Clar, Moale sau Natural, care păstrează granulația filmului.\n\nTelevizorul tău are Dolby Vision, dar nu și HDR10+? Activează „HDR10+ ca Dolby Vision” și va primi luminozitatea fiecărei scene din filmele HDR10+. Dezactivat implicit."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию и охватывает также 1080p. Масштабируемое видео 720p и 1080p на 4K-телевизоре теперь использует EWA Lanczos: наклонные и округлые края получаются с меньшей «лесенкой».\n\nНа iPhone изображение теперь занимает всю ширину экрана, включая область за Dynamic Island.\n\nЧересстрочное ТВ, снятое целыми кадрами, например новости и студийные программы, теперь сохраняет полную детализацию на Apple TV 4K (3-го поколения) и устройствах с чипом A14 или новее.\n\nУ анимационных тайтлов появился Стиль анимации: Чёткий, Мягкий или Естественный, который сохраняет зерно плёнки. Mac и iPad с чипом M используют для них более крупную сеть."
+            "value" : "Многие широкоэкранные фильмы приходят файлом 16:9 с чёрными полосами прямо в кадре, поэтому «Заполнить» нечего было обрезать. Теперь режим находит настоящую картинку и увеличивает её, пока она не заполнит экран. Новый размер изображения между «Оригинал» и «Заполнить». Он увеличивает картинку за чёрные полосы в кадре ровно настолько, чтобы ничего не обрезать. Улучшенное масштабирование теперь включено по умолчанию и охватывает также 1080p. Масштабируемое видео 720p и 1080p на 4K-телевизоре теперь использует EWA Lanczos: наклонные и округлые края получаются с меньшей «лесенкой».\n\nНа iPhone изображение теперь занимает всю ширину экрана, включая область за Dynamic Island.\n\nЧересстрочное ТВ, снятое целыми кадрами, например новости и студийные программы, теперь сохраняет полную детализацию на Apple TV 4K (3-го поколения) и устройствах с чипом A14 или новее.\n\nУ анимационных тайтлов появился Стиль анимации: Чёткий, Мягкий или Естественный, который сохраняет зерно плёнки.\n\nВаш телевизор поддерживает Dolby Vision, но не HDR10+? Включите «HDR10+ как Dolby Vision», и в фильмах с HDR10+ он будет получать яркость каждой сцены. По умолчанию выключено."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté a zahŕňa aj 1080p. Škálované video 720p a 1080p na 4K televízore teraz používa EWA Lanczos, ktorý kreslí šikmé a zakrivené hrany s menšími schodmi.\n\nNa iPhone obraz teraz využíva celú šírku obrazovky vrátane časti za Dynamic Island.\n\nPrekladané vysielanie natočené ako celé snímky, napríklad správy a štúdiové relácie, si teraz zachová plnú kresbu na Apple TV 4K (3. generácia) a zariadeniach s čipom A14 alebo novším.\n\nAnimované tituly majú Štýl animácie: Ostrý, Jemný alebo Prirodzený, ktorý zachová filmové zrno. Macy a iPady s čipom M pre ne používajú väčšiu sieť."
+            "value" : "Mnoho širokouhlých filmov prichádza ako súbor 16:9 s čiernymi pruhmi priamo v obraze, takže Vyplniť nemalo čo orezať. Teraz nájde skutočný obraz a priblíži ho, kým nevyplní obrazovku. Nová veľkosť obrazu medzi Pôvodné a Vyplniť. Priblíži cez čierne pruhy v obraze len tak ďaleko, aby nič neorezala. Vylepšené škálovanie je teraz predvolene zapnuté a zahŕňa aj 1080p. Škálované video 720p a 1080p na 4K televízore teraz používa EWA Lanczos, ktorý kreslí šikmé a zakrivené hrany s menšími schodmi.\n\nNa iPhone obraz teraz využíva celú šírku obrazovky vrátane časti za Dynamic Island.\n\nPrekladané vysielanie natočené ako celé snímky, napríklad správy a štúdiové relácie, si teraz zachová plnú kresbu na Apple TV 4K (3. generácia) a zariadeniach s čipom A14 alebo novším.\n\nAnimované tituly majú Štýl animácie: Ostrý, Jemný alebo Prirodzený, ktorý zachová filmové zrno.\n\nMá váš televízor Dolby Vision, ale nie HDR10+? Zapnite „HDR10+ ako Dolby Vision“ a pri filmoch v HDR10+ dostane jas každej scény. Predvolene vypnuté."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard och omfattar även 1080p. Uppskalad 720p- och 1080p-video på en 4K-tv använder nu EWA Lanczos, som ritar sneda och böjda kanter med färre trappsteg.\n\nPå iPhone använder bilden nu skärmens hela bredd, även delen bakom Dynamic Island.\n\nSammanflätad tv som filmats som hela bilder, som nyheter och studioprogram, behåller nu alla detaljer på Apple TV 4K (3:e generationen) och enheter med A14-chip eller senare.\n\nAnimerade titlar får en Animationsstil: Skarp, Mjuk eller Naturlig, som behåller filmkorn. Mac och iPad med M-chip använder ett större nätverk för dem."
+            "value" : "Många bredbildsfilmer kommer som en 16:9-fil med de svarta fälten i bilden, så Fyll hade inget att beskära. Nu hittar den den riktiga bilden och zoomar tills den fyller skärmen. En ny bildstorlek mellan Original och Fyll. Den zoomar förbi svarta fält i bilden bara så långt det går utan att något skärs bort. Förbättrad uppskalning är nu på som standard och omfattar även 1080p. Uppskalad 720p- och 1080p-video på en 4K-tv använder nu EWA Lanczos, som ritar sneda och böjda kanter med färre trappsteg.\n\nPå iPhone använder bilden nu skärmens hela bredd, även delen bakom Dynamic Island.\n\nSammanflätad tv som filmats som hela bilder, som nyheter och studioprogram, behåller nu alla detaljer på Apple TV 4K (3:e generationen) och enheter med A14-chip eller senare.\n\nAnimerade titlar får en Animationsstil: Skarp, Mjuk eller Naturlig, som behåller filmkorn.\n\nHar din tv Dolby Vision men inte HDR10+? Slå på ”HDR10+ som Dolby Vision” så får den ljusstyrkan i varje scen i HDR10+-filmer. Av som standard."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık ve 1080p’yi de kapsıyor. 4K televizyonda ölçeklenen 720p ve 1080p video artık EWA Lanczos kullanıyor; eğik ve kavisli kenarlar daha az basamakla çiziliyor.\n\niPhone’da görüntü artık Dynamic Island’ın arkasındaki bölüm dahil ekranın tüm genişliğini kullanıyor.\n\nHaberler ve stüdyo programları gibi tam kare olarak çekilip geçmeli yayınlanan programlar artık Apple TV 4K (3. nesil) ve A14 ya da daha yeni çipli aygıtlarda tüm ayrıntılarını koruyor.\n\nAnimasyon yapımları için Animasyon stili geldi: Keskin, Yumuşak veya film grenini koruyan Doğal. M çipli Mac ve iPad'ler bunlar için daha büyük bir ağ kullanır."
+            "value" : "Birçok geniş ekran film, siyah bantlar görüntünün içinde olan 16:9 bir dosya olarak gelir, bu yüzden Doldur'un kırpacak bir şeyi yoktu. Artık gerçek görüntüyü bulur ve ekranı dolduruncaya kadar yakınlaştırır. Orijinal ile Doldur arasında yeni bir görüntü boyutu. Görüntüye işlenmiş siyah bantların ötesine yalnızca hiçbir şeyi kırpmadan gidebildiği kadar yakınlaştırır. Gelişmiş Ölçeklendirme artık varsayılan olarak açık ve 1080p’yi de kapsıyor. 4K televizyonda ölçeklenen 720p ve 1080p video artık EWA Lanczos kullanıyor; eğik ve kavisli kenarlar daha az basamakla çiziliyor.\n\niPhone’da görüntü artık Dynamic Island’ın arkasındaki bölüm dahil ekranın tüm genişliğini kullanıyor.\n\nHaberler ve stüdyo programları gibi tam kare olarak çekilip geçmeli yayınlanan programlar artık Apple TV 4K (3. nesil) ve A14 ya da daha yeni çipli aygıtlarda tüm ayrıntılarını koruyor.\n\nAnimasyon yapımları için Animasyon stili geldi: Keskin, Yumuşak veya film grenini koruyan Doğal.\n\nTV'niz Dolby Vision destekliyor ama HDR10+ desteklemiyor mu? “Dolby Vision olarak HDR10+” ayarını açın, HDR10+ filmlerde her sahnenin parlaklığını alsın. Varsayılan olarak kapalıdır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене й охоплює також 1080p. Масштабоване відео 720p і 1080p на 4K-телевізорі тепер використовує EWA Lanczos: похилі й округлі краї виходять з меншою «драбинкою».\n\nНа iPhone зображення тепер займає всю ширину екрана, включно з ділянкою за Dynamic Island.\n\nЧерезрядкове ТБ, зняте цілими кадрами, як-от новини та студійні програми, тепер зберігає повну деталізацію на Apple TV 4K (3-го покоління) і пристроях із чипом A14 або новішим.\n\nАнімаційні тайтли отримали Стиль анімації: Чіткий, М’який або Природний, що зберігає зерно плівки. Mac і iPad із чипом M використовують для них більшу мережу."
+            "value" : "Багато широкоекранних фільмів надходять файлом 16:9 з чорними смугами просто в кадрі, тож «Заповнити» не мало чого обрізати. Тепер режим знаходить справжню картинку й збільшує її, доки вона не заповнить екран. Новий розмір зображення між «Оригінал» і «Заповнити». Він збільшує картинку за чорні смуги в кадрі лише настільки, щоб нічого не обрізати. Покращене масштабування тепер типово ввімкнене й охоплює також 1080p. Масштабоване відео 720p і 1080p на 4K-телевізорі тепер використовує EWA Lanczos: похилі й округлі краї виходять з меншою «драбинкою».\n\nНа iPhone зображення тепер займає всю ширину екрана, включно з ділянкою за Dynamic Island.\n\nЧерезрядкове ТБ, зняте цілими кадрами, як-от новини та студійні програми, тепер зберігає повну деталізацію на Apple TV 4K (3-го покоління) і пристроях із чипом A14 або новішим.\n\nАнімаційні тайтли отримали Стиль анімації: Чіткий, М’який або Природний, що зберігає зерно плівки.\n\nВаш телевізор підтримує Dolby Vision, але не HDR10+? Увімкніть «HDR10+ як Dolby Vision», і у фільмах з HDR10+ він отримуватиме яскравість кожної сцени. Типово вимкнено."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启，并支持 1080p。在 4K 电视上放大的 720p 和 1080p 视频现在使用 EWA Lanczos，斜线和曲线边缘的锯齿更少。\n\n在 iPhone 上，画面现在会使用整个屏幕宽度，包括灵动岛后面的部分。\n\n新闻、演播室节目等以完整画面拍摄、以隔行方式播出的电视节目，现在在 Apple TV 4K（第三代）及搭载 A14 或更新芯片的设备上会保留全部细节。\n\n动画作品新增“动画风格”：锐利、柔和，或保留胶片颗粒的自然。配备 M 芯片的 Mac 和 iPad 会为其使用更大的网络。"
+            "value" : "许多宽银幕电影以 16:9 文件提供，黑边直接压在画面里，所以填满此前没有可裁切的内容。现在它会找到真正的画面并放大到填满屏幕。在“原始”和“填满”之间新增一种画面尺寸。它会越过画面里的黑边放大，但只放大到不裁掉任何内容为止。增强型画面放大现在默认开启，并支持 1080p。在 4K 电视上放大的 720p 和 1080p 视频现在使用 EWA Lanczos，斜线和曲线边缘的锯齿更少。\n\n在 iPhone 上，画面现在会使用整个屏幕宽度，包括灵动岛后面的部分。\n\n新闻、演播室节目等以完整画面拍摄、以隔行方式播出的电视节目，现在在 Apple TV 4K（第三代）及搭载 A14 或更新芯片的设备上会保留全部细节。\n\n动画作品新增“动画风格”：锐利、柔和，或保留胶片颗粒的自然。\n\n你的电视支持 Dolby Vision，但不支持 HDR10+？打开“将 HDR10+ 作为 Dolby Vision 播放”，播放 HDR10+ 影片时电视就能获得每个场景的亮度。默认关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟，並支援 1080p。在 4K 電視上放大的 720p 和 1080p 影片現在使用 EWA Lanczos，斜線與曲線邊緣的鋸齒更少。\n\n在 iPhone 上，畫面現在會使用整個螢幕寬度，包括動態島後面的部分。\n\n新聞、攝影棚節目等以完整畫面拍攝、以隔行方式播出的電視節目，現在在 Apple TV 4K（第三代）及搭載 A14 或更新晶片的裝置上會保留全部細節。\n\n動畫作品新增「動畫風格」：銳利、柔和，或保留底片顆粒的自然。配備 M 晶片的 Mac 與 iPad 會為其使用更大的網路。"
+            "value" : "許多寬銀幕電影以 16:9 檔案提供，黑邊直接壓在畫面裡，所以填滿先前沒有可裁切的內容。現在它會找到真正的畫面並放大到填滿螢幕。在「原始」與「填滿」之間新增一種畫面尺寸。它會越過畫面裡的黑邊放大，但只放大到不裁掉任何內容為止。增強型畫面放大現在預設開啟，並支援 1080p。在 4K 電視上放大的 720p 和 1080p 影片現在使用 EWA Lanczos，斜線與曲線邊緣的鋸齒更少。\n\n在 iPhone 上，畫面現在會使用整個螢幕寬度，包括動態島後面的部分。\n\n新聞、攝影棚節目等以完整畫面拍攝、以隔行方式播出的電視節目，現在在 Apple TV 4K（第三代）及搭載 A14 或更新晶片的裝置上會保留全部細節。\n\n動畫作品新增「動畫風格」：銳利、柔和，或保留底片顆粒的自然。\n\n你的電視支援 Dolby Vision，但不支援 HDR10+？開啟「將 HDR10+ 作為 Dolby Vision 播放」，播放 HDR10+ 影片時電視就能取得每個場景的亮度。預設關閉。"
           }
         }
       }
@@ -237080,6 +237080,328 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "實驗性功能。在本裝置上套用 Dolby Vision 的逐幀資料，而非將靜態 HDR10 層送往顯示器。「HDR10+ 優先」會在支援的電視上保留檔案本身的 HDR10+。若顏色不正常請關閉。"
+          }
+        }
+      }
+    },
+    "settings.playback.hdr10PlusToDolbyVision" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ jako Dolby Vision"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ som Dolby Vision"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ als Dolby Vision"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ ως Dolby Vision"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ as Dolby Vision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ como Dolby Vision"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ Dolby Visionina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ en Dolby Vision"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ kao Dolby Vision"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ Dolby Visionként"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ come Dolby Vision"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+をDolby Visionで表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+를 Dolby Vision으로"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ som Dolby Vision"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ als Dolby Vision"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ jako Dolby Vision"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ como Dolby Vision"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ como Dolby Vision"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ ca Dolby Vision"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ как Dolby Vision"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ ako Dolby Vision"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ som Dolby Vision"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Vision olarak HDR10+"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR10+ як Dolby Vision"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 HDR10+ 作为 Dolby Vision 播放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 HDR10+ 作為 Dolby Vision 播放"
+          }
+        }
+      }
+    },
+    "settings.playback.hdr10PlusToDolbyVision.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro televizory s Dolby Vision, ale bez HDR10+. Jas každé scény se odesílá jako Dolby Vision. Nemá vliv, dokud zvuk odesílá „Bitstream do přijímače“. Pokud obraz vypadá špatně, vypněte."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til tv'er med Dolby Vision, men uden HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Har ingen virkning, mens »Bitstream til receiver« sender lyden. Slå fra, hvis billedet ser forkert ud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Fernseher mit Dolby Vision, aber ohne HDR10+. Die Helligkeit jeder Szene geht als Dolby Vision an den Fernseher. Ohne Wirkung, solange „Bitstream an Receiver“ den Ton sendet. Bei falschem Bild abschalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Για τηλεοράσεις με Dolby Vision αλλά χωρίς HDR10+. Η φωτεινότητα κάθε σκηνής στέλνεται ως Dolby Vision. Δεν έχει αποτέλεσμα όσο το «Bitstream στον δέκτη» στέλνει τον ήχο. Απενεργοποιήστε το αν η εικόνα δείχνει λάθος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For TVs with Dolby Vision but no HDR10+. The brightness of each scene is sent as Dolby Vision. No effect while “Bitstream to Receiver” sends the sound. Turn it off if the picture looks wrong."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para televisores con Dolby Vision pero sin HDR10+. El brillo de cada escena se envía como Dolby Vision. No tiene efecto mientras «Bitstream al receptor» envía el sonido. Desactívalo si la imagen se ve mal."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Televisioille, joissa on Dolby Vision mutta ei HDR10+:aa. Kunkin kohtauksen kirkkaus lähetetään Dolby Visionina. Ei vaikuta, kun ”Bitstream vastaanottimeen” lähettää äänen. Poista käytöstä, jos kuva näyttää väärältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les téléviseurs avec Dolby Vision mais sans HDR10+. La luminosité de chaque scène est envoyée en Dolby Vision. Sans effet tant que « Bitstream vers l'ampli » envoie le son. Désactivez si l'image semble fausse."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za televizore s Dolby Visionom, ali bez HDR10+. Svjetlina svake scene šalje se kao Dolby Vision. Nema učinka dok „Bitstream na prijemnik“ šalje zvuk. Isključite ako slika izgleda pogrešno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olyan tévékhez, amelyek ismerik a Dolby Visiont, de a HDR10+-t nem. Az egyes jelenetek fényereje Dolby Visionként jut el a tévére. Nincs hatása, amíg a hangot a „Bitstream az erősítőre” küldi. Kapcsold ki, ha a kép hibásnak tűnik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per TV con Dolby Vision ma senza HDR10+. La luminosità di ogni scena viene inviata come Dolby Vision. Nessun effetto mentre «Bitstream al ricevitore» invia l'audio. Disattiva se l'immagine sembra sbagliata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Visionに対応し、HDR10+に対応していないテレビ向けです。各シーンの明るさをDolby Visionとして送ります。「レシーバーへビットストリーム」で音声を送っている間は効果がありません。映像がおかしい場合はオフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Vision은 지원하지만 HDR10+는 지원하지 않는 TV용입니다. 각 장면의 밝기를 Dolby Vision으로 보냅니다. ‘리시버로 비트스트림’ 기능이 소리를 보내는 동안에는 효과가 없습니다. 화면이 이상하면 끄십시오."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For TV-er med Dolby Vision, men uten HDR10+. Lysstyrken i hver scene sendes som Dolby Vision. Har ingen effekt mens «Bitstream til receiver» sender lyden. Slå av hvis bildet ser feil ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor tv's met Dolby Vision maar zonder HDR10+. De helderheid van elke scène gaat als Dolby Vision naar de tv. Geen effect zolang ‘Bitstream naar receiver’ het geluid verstuurt. Schakel uit als het beeld er verkeerd uitziet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla telewizorów z Dolby Vision, ale bez HDR10+. Jasność każdej sceny jest wysyłana jako Dolby Vision. Nie działa, gdy dźwięk wysyła „Bitstream do amplitunera”. Wyłącz, jeśli obraz wygląda źle."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para TVs com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Não tem efeito enquanto “Bitstream para o receiver” envia o som. Desative se a imagem parecer errada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para televisores com Dolby Vision, mas sem HDR10+. O brilho de cada cena é enviado como Dolby Vision. Não tem efeito enquanto “Bitstream para o recetor” envia o som. Desative se a imagem parecer errada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentru televizoare cu Dolby Vision, dar fără HDR10+. Luminozitatea fiecărei scene este trimisă ca Dolby Vision. Nu are efect cât timp „Bitstream către receiver” trimite sunetul. Dezactivează dacă imaginea arată greșit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для телевизоров с Dolby Vision, но без HDR10+. Яркость каждой сцены передаётся как Dolby Vision. Не действует, пока звук передаёт «Bitstream на ресивер». Отключите, если изображение выглядит неправильно."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre televízory s Dolby Vision, ale bez HDR10+. Jas každej scény sa odosiela ako Dolby Vision. Nemá vplyv, kým zvuk odosiela „Bitstream do prijímača“. Ak obraz vyzerá zle, vypnite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För tv-apparater med Dolby Vision men utan HDR10+. Ljusstyrkan i varje scen skickas som Dolby Vision. Har ingen effekt medan ”Bitstream till receiver” skickar ljudet. Stäng av om bilden ser fel ut."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolby Vision destekleyen ama HDR10+ desteklemeyen TV'ler için. Her sahnenin parlaklığı Dolby Vision olarak gönderilir. Sesi “Alıcıya bitstream” gönderirken etkisi yoktur. Görüntü yanlış görünüyorsa kapatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для телевізорів із Dolby Vision, але без HDR10+. Яскравість кожної сцени передається як Dolby Vision. Не діє, поки звук передає «Bitstream на ресивер». Вимкніть, якщо зображення виглядає неправильно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于支持 Dolby Vision 但不支持 HDR10+ 的电视。每个场景的亮度会以 Dolby Vision 发送。使用“码流直通功放”发送声音时无效。若画面不正常请关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於支援 Dolby Vision 但不支援 HDR10+ 的電視。每個場景的亮度會以 Dolby Vision 傳送。使用「位元流直通擴大機」傳送聲音時無效。若畫面不正常請關閉。"
           }
         }
       }

@@ -330,6 +330,20 @@ struct PlaybackSettingsView: View {
         .disabled(displayHasDolbyVision)
         .opacity(displayHasDolbyVision ? 0.4 : 1)
 
+        // The mirror case: this one only does something on a display that has Dolby Vision.
+        boolRow(
+            icon: "wand.and.stars",
+            title: "settings.playback.hdr10PlusToDolbyVision",
+            subtitle: "settings.playback.hdr10PlusToDolbyVision.subtitle",
+            value: Binding(
+                get: { prefs.convertsHDR10PlusToDolbyVision },
+                set: { prefs.convertsHDR10PlusToDolbyVision = $0 }
+            )
+        )
+        .settingsValueScope(.device)
+        .disabled(!displayHasDolbyVision)
+        .opacity(displayHasDolbyVision ? 1 : 0.4)
+
         // AetherEngine#846: SDR up to 1080p (Sodalite#286), the engine leaves everything else alone.
         // AetherEngine#1039: the third value adds the line-art scaler for animated titles.
         ValuePickerRow(

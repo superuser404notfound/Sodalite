@@ -1788,6 +1788,7 @@ final class PlayerViewModel {
                     ewaLanczos: Self.ewaLanczos,
                     upscaleYieldsToAtmos: true,
                     lineArt: lineArtSettings,
+                    convertsHDR10PlusToDolbyVision: preferences.convertsHDR10PlusToDolbyVision,
                     matchContentEnabled: Self.matchContentEnabled,
                     panelIsInHDRMode: Self.panelIsInHDRMode,
                     audioBridgeMode: preferences.audioBridgeMode,

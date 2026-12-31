@@ -46,7 +46,7 @@ struct PlayerLauncherLatchTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.launcherlatch.\(UUID())")!),
             isLiveSession: true, liveChannel: channel, livePlayback: recording,
-            engine: try AetherEngine(), sharedOutputRole: .primary)
+            engine: AetherEngine(), sharedOutputRole: .primary)
         return PlayerHostController(viewModel: vm, theme: .default, onDismiss: onDismiss)
     }
 

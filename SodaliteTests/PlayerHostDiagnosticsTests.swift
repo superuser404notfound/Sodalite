@@ -15,7 +15,7 @@ struct PlayerHostDiagnosticsTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.hostdiag.\(UUID())")!),
             isLiveSession: true, liveChannel: channel, livePlayback: recording,
-            engine: try AetherEngine(), sharedOutputRole: .primary)
+            engine: AetherEngine(), sharedOutputRole: .primary)
         return PlayerHostController(viewModel: vm, theme: .default, mode: mode, onDismiss: {})
     }
 

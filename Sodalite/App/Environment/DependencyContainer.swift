@@ -9,7 +9,7 @@ final class DependencyContainer {
     static let shared = DependencyContainer()
 
     @MainActor static let playerEngine: AetherEngine = {
-        let engine = try! AetherEngine()
+        let engine = AetherEngine()
         // AetherEngine #215: nothing in this app plays audio outside the engine, so the engine may release
         // the shared AVAudioSession when playback ends. Without it, an E-AC-3/Atmos bitstream-passthrough
         // route leaves the HDMI sink looping the last MAT frame after the player is gone.

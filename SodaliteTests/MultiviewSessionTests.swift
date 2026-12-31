@@ -41,7 +41,7 @@ struct MultiviewSessionTests {
         suspend: @escaping @MainActor @Sendable (PlayerViewModel) async -> Void = { await $0.releaseLiveSessionForSuspension(waitingForTeardownUpTo: 18) },
         park: @escaping @MainActor @Sendable (PlayerViewModel) async -> Bool = { await $0.parkHiddenLiveTile() }
     ) throws -> (session: MultiviewSession, pool: MultiviewEnginePool) {
-        let pool = MultiviewEnginePool(primary: try AetherEngine(), make: { try AetherEngine() })
+        let pool = MultiviewEnginePool(primary: AetherEngine(), make: { AetherEngine() })
         let first = makeVM(channel("c1"), engine: pool.primary, role: .primary)
         let session = MultiviewSession(
             first: first, channel: channel("c1"), pool: pool,
@@ -326,8 +326,8 @@ struct MultiviewSessionTests {
 
     @Test("a survivor on a pool engine keeps its slot when multiview is entered again")
     func reentryKeepsTheSurvivorsSlot() throws {
-        let pool = MultiviewEnginePool(primary: try AetherEngine(), make: { try AetherEngine() })
-        let slotTwo = try pool.engine(forSlot: 2)
+        let pool = MultiviewEnginePool(primary: AetherEngine(), make: { AetherEngine() })
+        let slotTwo = pool.engine(forSlot: 2)
         let first = makeVM(channel("c1"), engine: slotTwo, role: .primary)
         let session = MultiviewSession(
             first: first, channel: channel("c1"), pool: pool,
@@ -396,26 +396,26 @@ struct MultiviewSessionTests {
 struct MultiviewEnginePoolTests {
     @Test("slot 0 is the app engine, the others are made once with a tag and kept")
     func slots() throws {
-        let primary = try AetherEngine()
+        let primary = AetherEngine()
         var made = 0
-        let pool = MultiviewEnginePool(primary: primary, make: { made += 1; return try AetherEngine() })
-        #expect(try pool.engine(forSlot: 0) === primary)
-        let second = try pool.engine(forSlot: 1)
+        let pool = MultiviewEnginePool(primary: primary, make: { made += 1; return AetherEngine() })
+        #expect(pool.engine(forSlot: 0) === primary)
+        let second = pool.engine(forSlot: 1)
         #expect(second !== primary)
         #expect(second.logTag == "tile2")
         #expect(second.deactivatesAudioSessionOnStop == true)
-        #expect(try pool.engine(forSlot: 1) === second)
+        #expect(pool.engine(forSlot: 1) === second)
         #expect(made == 1)
     }
 
     @Test("an engine's slot is found by identity, an unknown engine has none")
     func slotOfEngine() throws {
-        let primary = try AetherEngine()
-        let pool = MultiviewEnginePool(primary: primary, make: { try AetherEngine() })
-        let third = try pool.engine(forSlot: 3)
+        let primary = AetherEngine()
+        let pool = MultiviewEnginePool(primary: primary, make: { AetherEngine() })
+        let third = pool.engine(forSlot: 3)
         #expect(pool.slot(of: primary) == 0)
         #expect(pool.slot(of: third) == 3)
-        #expect(pool.slot(of: try AetherEngine()) == nil)
+        #expect(pool.slot(of: AetherEngine()) == nil)
     }
 }
 
@@ -432,7 +432,7 @@ struct LiveRetuneTileRefusalTests {
             userID: "user",
             preferences: PlaybackPreferences(store: UserDefaults(suiteName: "test.multiview.retune.\(UUID())")!),
             isLiveSession: true, liveChannel: channel, livePlayback: recording,
-            engine: try? AetherEngine(), sharedOutputRole: .secondary)
+            engine: AetherEngine(), sharedOutputRole: .secondary)
         vm.isMultiviewTile = true
         vm.lastIngestError = .playlistUnreachable(status: 403)
         vm.tileRefusal = .providerLimit(status: 403)

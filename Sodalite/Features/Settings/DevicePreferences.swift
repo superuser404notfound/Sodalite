@@ -28,6 +28,7 @@ final class DevicePreferences {
         static let streamingQualityCellular = "playback.streamingQualityCellular"
         static let forceDolbyVisionOnNonDVDisplay = "playback.forceDolbyVisionOnNonDVDisplay"
         static let preferHDR10PlusOverForcedDolbyVision = "playback.preferHDR10PlusOverForcedDolbyVision"
+        static let convertsHDR10PlusToDolbyVision = "playback.convertsHDR10PlusToDolbyVision"
         static let enhancedUpscaling = "playback.enhancedUpscaling"
         static let lineArtUpscaling = "playback.lineArtUpscaling"
         static let animationStyle = "playback.animationStyle"
@@ -174,6 +175,13 @@ final class DevicePreferences {
         }
     }
 
+    /// Plays an HDR10+ film as Dolby Vision (`LoadOptions.convertsHDR10PlusToDolbyVision`), for a TV that has
+    /// Dolby Vision and no HDR10+. Default OFF: tvOS cannot say whether the TV takes HDR10+, and one that
+    /// does shows the film's own HDR10+ better than a conversion that carries over the brightness only.
+    var convertsHDR10PlusToDolbyVision: Bool {
+        didSet { store.set(convertsHDR10PlusToDolbyVision, forKey: Keys.convertsHDR10PlusToDolbyVision) }
+    }
+
     /// AetherEngine#846, default ON since 1.2 (AE#1229 made 720p cheap: 2.6 ms a frame to 4K on an A15
     /// instead of 34). Upscales SDR up to 1080p (Sodalite#286) on this device's GPU before it reaches the
     /// screen. With height channels off, a title that starts on DD+ Atmos stays native on Apple TV
@@ -291,6 +299,8 @@ final class DevicePreferences {
         self.preferHDR10PlusOverForcedDolbyVision =
             store.object(forKey: Keys.preferHDR10PlusOverForcedDolbyVision) as? Bool
             ?? Self.preferHDR10PlusOverForcedDolbyVisionDefault
+        self.convertsHDR10PlusToDolbyVision =
+            store.object(forKey: Keys.convertsHDR10PlusToDolbyVision) as? Bool ?? false
         Self.foldFullHDUpscaling(in: store)
         self.enhancedUpscaling = store.object(forKey: Keys.enhancedUpscaling) as? Bool ?? true
         self.lineArtUpscaling = store.object(forKey: Keys.lineArtUpscaling) as? Bool ?? true
@@ -346,6 +356,7 @@ final class DevicePreferences {
         update(\.streamingQualityCellular)
         update(\.forceDolbyVisionOnNonDVDisplay)
         update(\.preferHDR10PlusOverForcedDolbyVision)
+        update(\.convertsHDR10PlusToDolbyVision)
         update(\.enhancedUpscaling)
         update(\.lineArtUpscaling)
         update(\.animationStyle)
