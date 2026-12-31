@@ -30,6 +30,14 @@ final class ArtworkService {
         url(.item(id: itemID, slot: slot, index: nil, tag: tag), serverID: serverID, maxWidth: maxWidth, maxHeight: maxHeight)
     }
 
+    /// The title logo. By id where the server can serve that, so a stub shows its mark on the first
+    /// frame and the URL never moves. Silo builds no image from an id and sends a finished link, which
+    /// arrives with the item (Sodalite#298).
+    func logoURL(itemID: String, ref: ArtworkRef?, serverID: String?, maxWidth: Int, maxHeight: Int) -> URL? {
+        imageURL(itemID: itemID, serverID: serverID, slot: .logo, maxWidth: maxWidth, maxHeight: maxHeight)
+            ?? url(ref, serverID: serverID, maxWidth: maxWidth, maxHeight: maxHeight)
+    }
+
     func backdropURL(for item: MediaItem, maxWidth: Int = ImageWidth.fullBleed) -> URL? {
         let art = item.artwork
         return url(art.backdrops.first ?? art.parentBackdrops.first, serverID: item.serverID, maxWidth: maxWidth)

@@ -70,7 +70,7 @@ struct SiloQueryEncodingTests {
     @Test func searchSendsQ() throws {
         let search = MediaQuery(kinds: [.movie, .series], sort: [.title], direction: .ascending,
                                 page: .first(30), search: "test", fields: .row)
-        try Self.expectBody(search, ["q": "test", "type": "video", "sort": "title", "order": "asc", "limit": 30])
+        try Self.expectBody(search, ["q": "test", "type": "video", "limit": 30])
     }
 
     @Test func personCreditsUseThePersonSource() throws {

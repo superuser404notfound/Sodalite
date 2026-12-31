@@ -57,12 +57,13 @@ struct CombinedSearchTests {
         await vm.searchTask?.value
     }
 
-    @Test func resultsFromBothServersMergeBySortName() async throws {
-        let a = FakeItems(); a.items = [try item("a1", server: "a", sort: "Zulu")]
-        let b = FakeItems(); b.items = [try item("b1", server: "b", sort: "Alpha")]
+    @Test func resultsFromBothServersKeepEachServersRanking() async throws {
+        let a = FakeItems()
+        a.items = [try item("a1", server: "a", sort: "Zulu"), try item("a2", server: "a", sort: "Alpha")]
+        let b = FakeItems(); b.items = [try item("b1", server: "b", sort: "Bravo")]
         let vm = model(a, b)
         await search(vm, "xx")
-        #expect(vm.jellyfinResults.map(\.id) == ["b1", "a1"])
+        #expect(vm.jellyfinResults.map(\.id) == ["a1", "b1", "a2"])
     }
 
     @Test func theSameTitleOnBothServersAppearsOnce() async throws {
