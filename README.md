@@ -87,7 +87,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
-| Silo server | API v2 (tested against build `f87aae6a`) |
+| Silo server | API v2 (tested against builds `f87aae6a` and `e97518e2`) |
 | Plex Media Server | tested against 1.43.6 |
 | Seerr (optional) | 2.0 or later |
 
@@ -162,11 +162,17 @@ Sign in with your Silo account, or with a code you approve in the Silo app or on
 A few things behave the Silo way:
 
 - **A long pause ends playback.** Silo closes a session that stays paused for more than 15 minutes. Sodalite then closes the player with a short notice, and Resume continues at the same second.
+- **Proxy nodes work.** If your Silo sends video through a proxy node, Sodalite plays from that node's address. The Apple TV or iPhone has to reach the node's public URL itself.
 - **A server restart costs one reopen.** If Silo loses the session while you watch, Sodalite opens it again once at the same spot. If that fails too, the player closes.
 - **Downloads follow the server.** A finished download is checked once a day while you are online. If an admin revoked it and the server asks for the copy to go, Sodalite deletes it; otherwise it stays playable and is marked as revoked.
 - **Your sign-in stays with your Silo.** A local address gets your login only after it answered as your own Silo, the same rule as for Jellyfin. Sodalite does not pin Silo's TLS certificate yet.
 
-Sodalite was tested against Silo build `f87aae6a`, API contract digest `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` (both from the server's `/api/v2/system/info`).
+Sodalite was tested against two Silo builds. Build and contract digest come from the server's `/api/v2/system/info`.
+
+| Silo build | API contract digest |
+|---|---|
+| `e97518e2` (December 2026) | `e176eda3a38811ae5578c0ec752d09db6b6a50c3f9d00c02ddd0f99d3959f99c` |
+| `f87aae6a` (November 2026) | `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` |
 
 **Added your Silo before 1.2?** Then Sodalite knows it as a Jellyfin server on port 8096, Silo's compatibility layer. Once that address has proved it is your server, Home shows a banner that moves it to the direct connection. You sign in with your Silo account, and each profile's settings, Sodalite's own profile locks and finished downloads move to the Silo profile of the same name. The old entry goes away on that device only, and your other devices offer the same move.
 

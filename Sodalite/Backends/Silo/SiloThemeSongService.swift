@@ -74,17 +74,7 @@ final class SiloThemeSongService: ThemeSongBackend {
         guard let song = detail.themes?.items?.values.first else { return nil }
         let grant = try await client.send(SiloThemeEncoding.playbackRequest(itemID: itemID, themeID: song.id),
                                           as: SiloThemePlaybackDTO.self)
-        guard let url = Self.resolve(grant.url, base: client.verifiedBaseURL) else { return nil }
+        guard let url = SiloPlaybackService.streamURL(grant.url, base: client.verifiedBaseURL) else { return nil }
         return ThemeSongTarget(songID: song.id, url: url)
-    }
-
-    /// The grant's token rides in its link, so an absolute one goes only where the verified address
-    /// is, the rule the playback route follows. A grant on a proxy node's origin is refused until
-    /// the player takes stream origins a plan names. A relative link is anchored on the verified
-    /// address only.
-    static func resolve(_ link: String, base: URL?) -> URL? {
-        guard let url = URL(string: link), let base else { return nil }
-        if url.scheme != nil { return SiloPlaybackService.sameOrigin(url, base) ? url : nil }
-        return SiloArtworkResolver.anchor(url, on: base)
     }
 }

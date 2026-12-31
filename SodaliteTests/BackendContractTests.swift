@@ -147,7 +147,10 @@ enum BackendContract {
             #expect(!source.id.isEmpty)
             let route = try await backend.playback.openRoute(for: source, options: RouteOpenOptions(
                 startPosition: .zero, audioTrack: nil, subtitleTrack: nil, quality: .original))
-            #expect(route.url.host == backend.baseURL?.host, "\(target.name): the route leaves the server")
+            // A Silo with a proxy node serves the stream from that node's address (Sodalite#298).
+            if target.name != "Silo" {
+                #expect(route.url.host == backend.baseURL?.host, "\(target.name): the route leaves the server")
+            }
             let handle = route.session ?? offer.session
 
             // Report progress and stop, through the reporter the player pins.

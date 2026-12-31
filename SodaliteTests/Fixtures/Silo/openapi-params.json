@@ -523,6 +523,7 @@
   },
   "refreshAdminItemMetadata": {
     "body": [
+      "library_id",
       "mode"
     ],
     "method": "POST",
@@ -607,6 +608,7 @@
       "media_transport",
       "metered",
       "observed_throughput_kbps",
+      "origin",
       "playback_attempt_id",
       "profile_id",
       "progress_persistence",
@@ -615,7 +617,8 @@
       "start_position",
       "subtitle_fidelity_preference",
       "subtitle_track_id",
-      "subtitle_track_index"
+      "subtitle_track_index",
+      "watch_party_preparation"
     ],
     "method": "POST",
     "path": "playback/start",
@@ -686,11 +689,13 @@
       "air_timezone",
       "content_rating",
       "countries",
+      "custom_tags",
       "episode_number",
       "first_air_date",
       "genres",
       "imdb_id",
       "last_air_date",
+      "lock_fields",
       "locked_fields",
       "networks",
       "original_title",
@@ -709,6 +714,7 @@
       "title",
       "tmdb_id",
       "tvdb_id",
+      "unlock_fields",
       "year"
     ],
     "method": "PATCH",

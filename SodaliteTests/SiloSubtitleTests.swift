@@ -328,12 +328,15 @@ struct SiloSubtitleTests {
         #expect(wire.sent.count == 1)
     }
 
-    @Test func themeLinkOnAForeignOriginIsRefused() {
-        let base = URL(string: "https://silo.example.com")!
-        #expect(SiloThemeSongService.resolve("https://node.example.org/t?token=x", base: base) == nil)
-        #expect(SiloThemeSongService.resolve("http://silo.example.com/t?token=x", base: base) == nil)
-        #expect(SiloThemeSongService.resolve("https://silo.example.com/t?token=x", base: base)?.host == "silo.example.com")
-        #expect(SiloThemeSongService.resolve("/api/v2/t?token=x", base: base)?.path == "/api/v2/t")
-        #expect(SiloThemeSongService.resolve("/api/v2/t?token=x", base: nil) == nil)
+    /// Theme grants follow the same rule as a plan's stream: a proxy node's address counts.
+    @Test func mediaLinksFollowTheServersAddressOrAProxy() {
+        let base = URL(string: "https://silo.example.com/silo")!
+        let resolve = { SiloPlaybackService.streamURL($0, base: base)?.absoluteString }
+        #expect(resolve("https://node.example.org/t?token=x") == "https://node.example.org/t?token=x")
+        #expect(resolve("http://10.0.0.5:8091/t") == "http://10.0.0.5:8091/t")
+        #expect(resolve("/api/v2/t?token=x") == "https://silo.example.com/silo/api/v2/t?token=x")
+        #expect(resolve("file:///t") == nil)
+        #expect(resolve("https:///t") == nil)
+        #expect(SiloPlaybackService.streamURL("/api/v2/t?token=x", base: nil) == nil)
     }
 }
