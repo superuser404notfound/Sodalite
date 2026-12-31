@@ -69,6 +69,7 @@
       "audio_passthrough_codecs",
       "auth_header_refresh",
       "containers",
+      "dv8_base_layer_compatibility_ids",
       "enabled",
       "failure_reason",
       "features",
@@ -171,6 +172,7 @@
       "media_transport",
       "metered",
       "observed_throughput_kbps",
+      "origin",
       "playback_attempt_id",
       "profile_id",
       "progress_persistence",
@@ -179,7 +181,8 @@
       "start_position",
       "subtitle_fidelity_preference",
       "subtitle_track_id",
-      "subtitle_track_index"
+      "subtitle_track_index",
+      "watch_party_preparation"
     ],
     "required": [
       "client_capabilities",

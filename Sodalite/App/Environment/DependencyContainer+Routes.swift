@@ -359,8 +359,19 @@ extension DependencyContainer {
         NotificationCenter.default.post(name: .serverRouteDidChange, object: nil)
     }
 
+    /// The Seerr whose route a pass measures: the connected one, else the stored one the client was
+    /// last pointed at, so a Seerr that stopped answering at one address is found at its other one.
+    /// A sign-in under way in Settings points the client at a server of its own, which is left alone.
+    private var routedSeerrServer: SeerrServer? {
+        if let connected = appState?.activeSeerrServer { return connected }
+        let stored = storedSeerrServer(
+            forJellyfinUserID: appState?.activeUser?.id, jellyfinServerID: appState?.activeServer?.id
+        )
+        return stored?.id == seerrClient.serverID ? stored : nil
+    }
+
     private func resolveSeerrRoute(generation: UInt64) async {
-        guard let server = appState?.activeSeerrServer, seerrClient.sessionCookie != nil else {
+        guard seerrClient.sessionCookie != nil, let server = routedSeerrServer else {
             activeSeerrRoute = nil
             return
         }
@@ -373,9 +384,19 @@ extension DependencyContainer {
             internalURL: slots.internalURL,
             externalURL: slots.externalURL,
             lastKnown: serverRouteStore.lastRoute(serverID: seerrRouteKey(server.id)),
-            probe: { await ServerProbe.seerr($0) }
+            probe: seerrProbe
         ) else { return }
-        guard isCurrentRoutePass(generation), appState?.activeSeerrServer?.id == server.id else { return }
+        guard isCurrentRoutePass(generation), routedSeerrServer?.id == server.id else { return }
+        // Away from home the public address is the only candidate. Stored although it did not answer, it
+        // would replace the LAN route the next launch at home starts on.
+        let isConnected = appState?.activeSeerrServer != nil
+        guard isConnected || resolved.isReachable else { return }
+        // The Catalog says "unreachable" from a check at an address that did not answer; this one did.
+        defer {
+            if !isConnected, !isRetryingSeerr, appState?.seerrLink == .unreachable {
+                Task { [weak self] in await self?.checkStoredSeerrSession() }
+            }
+        }
 
         serverRouteStore.setLastRoute(resolved.route, serverID: seerrRouteKey(server.id))
         activeSeerrRoute = resolved.route
@@ -475,15 +496,19 @@ extension DependencyContainer {
     /// the server is still down costs one failed refresh round and no state: an identity refresh
     /// that cannot reach the server now keeps what it had.
     func retryAfterFailure() async {
+        await resolveRoutesToTheEnd()
+        appState?.requestContentReload += 1
+    }
+
+    /// A launch, a Seerr connect or a path change may replace this pass; a retry has to wait for the
+    /// one that actually decides, or it lands on the old verdict (audit review R-ROUTE-9).
+    func resolveRoutesToTheEnd() async {
         var pass = scheduleRouteResolve()
-        // A launch, a Seerr connect or a path change may replace this pass; the reload has to wait
-        // for the one that actually decides, or it lands on the old verdict (audit review R-ROUTE-9).
         while true {
             await pass.value
             guard let current = routeResolveTask, current != pass else { break }
             pass = current
         }
-        appState?.requestContentReload += 1
     }
 
     /// Keeps asking while the answer is bad, and stops as soon as it is not.

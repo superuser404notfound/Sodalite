@@ -1664,32 +1664,41 @@ struct SeriesDetailView: View {
         return overview
     }
 
+    /// Opens the episode state of this page, from the card's menu, its title on touch or the full synopsis.
+    private func showEpisodeDetails(_ episode: MediaItem) {
+        // The row's copy is slim, and the full detail loads only when the id changes. Assigning
+        // the same episode again would drop its format badges for good.
+        if selectedEpisode?.id != episode.id {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                selectedEpisode = episode
+            }
+        }
+        episodeOrigin.openedFromSeries()
+        #if os(tvOS)
+        // The context menu restores focus to the card on dismiss; flag it so the focusedEpisodeID observer bounces focus up to Play (a fixed delay lost the race against the restore). From the full synopsis focus returns to the synopsis box, no card is focused, and the delayed write moves it.
+        pendingPlayFocusAfterMenu = true
+        deferOnMain(by: 0.6) {
+            guard pendingPlayFocusAfterMenu else { return }
+            pendingPlayFocusAfterMenu = false
+            playButtonFocused = false
+            DispatchQueue.main.async { playButtonFocused = true }
+        }
+        #else
+        // Touch has no focus engine, so the focus bounce above (the only thing that
+        // scrolls the episode panel into view on tvOS) is inert here: the state flipped
+        // correctly but the panel sits a viewport up and the tech info far below, so the
+        // action read as a no-op. Scroll there explicitly instead. The defer rides out
+        // the context menu's dismiss morph, which otherwise fights the scroll.
+        scrollToEpisodePanel()
+        #endif
+    }
+
     /// The long-press menu on an episode card. A function because the two platforms attach it
     /// differently: only touch gets a preview, and only because of the ring (see the call site).
     @ViewBuilder
     private func episodeContextMenu(_ episode: MediaItem, vm: DetailViewModel) -> some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                selectedEpisode = episode
-            }
-            episodeOrigin.openedFromSeries()
-            #if os(tvOS)
-            // Context menu restores focus to this card on dismiss; flag it so the focusedEpisodeID observer bounces focus up to Play (a fixed delay lost the race against the restore). The delayed write is a fallback when focus never visibly cycles.
-            pendingPlayFocusAfterMenu = true
-            deferOnMain(by: 0.6) {
-                guard pendingPlayFocusAfterMenu else { return }
-                pendingPlayFocusAfterMenu = false
-                playButtonFocused = false
-                DispatchQueue.main.async { playButtonFocused = true }
-            }
-            #else
-            // Touch has no focus engine, so the focus bounce above (the only thing that
-            // scrolls the episode panel into view on tvOS) is inert here: the state flipped
-            // correctly but the panel sits a viewport up and the tech info far below, so the
-            // action read as a no-op. Scroll there explicitly instead. The defer rides out
-            // the context menu's dismiss morph, which otherwise fights the scroll.
-            scrollToEpisodePanel()
-            #endif
+            showEpisodeDetails(episode)
         } label: {
             Label("detail.episode.showDetails", systemImage: "info.circle")
         }
@@ -2053,6 +2062,23 @@ struct SeriesDetailView: View {
                                         }
                                     }
                                     #endif
+                                    #if !os(tvOS)
+                                    // The artwork plays, the title opens the details (Sodalite#250). A
+                                    // sibling on top of the card, since a gesture inside a Button's own
+                                    // label competes with the Button. The hidden caption gives it the
+                                    // exact size of the visible one.
+                                    .overlay(alignment: .bottomLeading) {
+                                        Button { showEpisodeDetails(episode) } label: {
+                                            EpisodeCardCaption(episode: episode)
+                                                .hidden()
+                                                .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(Text("detail.episode.showDetails"))
+                                        .accessibilityValue(Text(verbatim: dependencies
+                                            .spoilerPolicy(userID: appState.activeUser?.id).displayName(of: episode)))
+                                    }
+                                    #endif
                                     // The system preview, deliberately: it snapshots the real view
                                     // in the real environment, so it carries the accent, the theme
                                     // and the page's own ground. A hand-built one is a second view
@@ -2065,7 +2091,8 @@ struct SeriesDetailView: View {
                                     // Per-card synopsis box; reserves a fixed three-line height even when empty so every column stays the same height.
                                     EpisodeSynopsisBox(
                                         episode: episode,
-                                        text: episode.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                        text: episode.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+                                        onShowDetails: { showEpisodeDetails(episode) }
                                     )
                                 }
                                 .id(episode.id)
@@ -2269,7 +2296,9 @@ struct SeriesDetailView: View {
     private func scrollToEpisodePanel() {
         deferOnMain(by: 0.35) {
             withAnimation(.easeInOut(duration: 0.4)) {
-                pageScrollProxy?.scrollTo(Self.pageTopAnchor, anchor: .top)
+                // Not `.top`: the page runs under the status bar and the back button, and the
+                // episode's name is the panel's first line.
+                pageScrollProxy?.scrollTo(Self.pageTopAnchor, anchor: UnitPoint(x: 0.5, y: 0.15))
             }
         }
     }

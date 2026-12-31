@@ -314,31 +314,69 @@ struct SiloPlaybackTests {
         #expect(PlayerViewModel.loadTimelineOrigin(growing) == nil)
     }
 
-    /// M-3: `st` goes only where the verified address is. An absolute link to another origin is refused.
-    @Test func absoluteLinksElsewhereAreRefused() async throws {
-        let foreign = Self.fixture("playback-start-direct")
-            .replacingOccurrences(of: #""url": "/api/v2/stream/"#, with: #""url": "https://node.example.net/api/v2/stream/"#)
-        let (_, playback, wire) = backend { method, path, attempt in
-            if path == "/api/v2/playback/start" { return (201, foreign) }
-            return Self.recorded()(method, path, attempt)
+    private static let pathToken = "eyJhbGciOiJFZERTQSJ9.eyJzaWQiOiI1In0.c2ln"
+
+    nonisolated private static func start(_ fixture: String, streamURL: String)
+        -> @Sendable (String, String, Int) -> (Int, String)? {
+        let body = self.fixture(fixture).replacingOccurrences(
+            of: #""url": "/api/v2/(stream|playback/transcode)/[^"]*ST_PLACEHOLDER""#,
+            with: #""url": "\#(streamURL)""#, options: .regularExpression)
+        return { method, path, attempt in
+            path == "/api/v2/playback/start" ? (201, body) : recorded()(method, path, attempt)
         }
+    }
+
+    /// Sodalite#298: a proxy node serves the stream under its own address, with the token in the path.
+    /// The sidecars stay on the server and take the token from there.
+    @Test func proxyStreamIsFollowedAndSidecarsStayOnTheServer() async throws {
+        let link = "http://node.example.net:8090/stream/direct/\(Self.pathToken)"
+        let (_, playback, _) = backend(Self.start("playback-start-direct", streamURL: link))
+        let source = try await movieSource(playback)
+        let route = try await playback.openRoute(for: source, options: Self.options)
+        #expect(route.url.absoluteString == link)
+        #expect(playback.streamURL(itemID: Self.movieID, versionID: "1", container: nil, isStatic: true)?.absoluteString == link)
+
+        let track = try #require(source.tracks?.first { $0.kind == .subtitle })
+        let sidecar = try #require(playback.subtitleURL(itemID: Self.movieID, versionID: "1", track: track, format: "srt"))
+        #expect(sidecar.host == "silo.example.com")
+        #expect(URLComponents(url: sidecar, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "st" }?.value == Self.pathToken)
+        #expect(!LogRedaction.redact(link).contains(Self.pathToken))
+    }
+
+    /// Silo's own HLS links carry the token as a path segment since December 2026.
+    @Test func tokenInAnHLSPathAuthorizesTheSidecars() async throws {
+        let link = "/api/v2/playback/transcode/\(Self.sessionID)/st/\(Self.pathToken)/master.m3u8"
+        let (_, playback, _) = backend(Self.start("playback-start-hls", streamURL: link))
+        let source = try await movieSource(playback)
+        let route = try await playback.openRoute(for: source, options: Self.options)
+        #expect(route.url.absoluteString == "https://silo.example.com" + link)
+        let track = try #require(source.tracks?.first { $0.kind == .subtitle })
+        let sidecar = try #require(playback.subtitleURL(itemID: Self.movieID, versionID: "1", track: track, format: "srt"))
+        #expect(sidecar.query()?.contains("st=\(Self.pathToken)") == true)
+    }
+
+    @Test func aStreamLinkThatIsNoHTTPAddressIsRefused() async throws {
+        let (_, playback, wire) = backend(Self.start("playback-start-direct", streamURL: "file:///etc/hosts"))
         let source = try await movieSource(playback)
         await #expect(throws: RouteOpenError.noRoute) {
             _ = try await playback.openRoute(for: source, options: Self.options)
         }
         // The session the refused route came with is released.
         #expect(wire.sent("DELETE", "/api/v2/playback/\(Self.sessionID)").count == 1)
-        #expect(playback.subtitleURL(itemID: Self.movieID, versionID: "1",
-                                     track: try #require(source.tracks?.first { $0.kind == .subtitle }), format: "srt") == nil)
+    }
 
-        let same = Self.fixture("playback-start-direct")
-            .replacingOccurrences(of: #""url": "/api/v2/stream/"#, with: #""url": "https://silo.example.com/api/v2/stream/"#)
-        let (_, other, _) = backend { method, path, attempt in
-            if path == "/api/v2/playback/start" { return (201, same) }
-            return Self.recorded()(method, path, attempt)
+    /// The stream token is added to a sidecar link, so one that leaves the server is refused.
+    @Test func aSidecarElsewhereIsRefused() async throws {
+        let foreign = Self.fixture("playback-start-direct").replacingOccurrences(
+            of: #"("url": ")(/api/v2/stream/[^"]*/subtitles/)"#, with: "$1https://node.example.net$2", options: .regularExpression)
+        let (_, playback, _) = backend { method, path, attempt in
+            path == "/api/v2/playback/start" ? (201, foreign) : Self.recorded()(method, path, attempt)
         }
-        let route = try await other.openRoute(for: try await movieSource(other), options: Self.options)
-        #expect(route.url.host == "silo.example.com")
+        let source = try await movieSource(playback)
+        _ = try await playback.openRoute(for: source, options: Self.options)
+        let track = try #require(source.tracks?.first { $0.kind == .subtitle })
+        #expect(playback.subtitleURL(itemID: Self.movieID, versionID: "1", track: track, format: "srt") == nil)
     }
 
     @Test func adaptationUnavailableSurfacesServerMessage() async throws {

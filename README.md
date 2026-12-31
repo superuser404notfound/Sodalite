@@ -87,7 +87,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
-| Silo server | API v2 (tested against build `f87aae6a`) |
+| Silo server | API v2 (tested against builds `f87aae6a` and `e97518e2`) |
 | Plex Media Server | tested against 1.43.6 |
 | Seerr (optional) | 2.0 or later |
 
@@ -162,11 +162,17 @@ Sign in with your Silo account, or with a code you approve in the Silo app or on
 A few things behave the Silo way:
 
 - **A long pause ends playback.** Silo closes a session that stays paused for more than 15 minutes. Sodalite then closes the player with a short notice, and Resume continues at the same second.
+- **Proxy nodes work.** If your Silo sends video through a proxy node, Sodalite plays from that node's address. The Apple TV or iPhone has to reach the node's public URL itself.
 - **A server restart costs one reopen.** If Silo loses the session while you watch, Sodalite opens it again once at the same spot. If that fails too, the player closes.
 - **Downloads follow the server.** A finished download is checked once a day while you are online. If an admin revoked it and the server asks for the copy to go, Sodalite deletes it; otherwise it stays playable and is marked as revoked.
 - **Your sign-in stays with your Silo.** A local address gets your login only after it answered as your own Silo, the same rule as for Jellyfin. Sodalite does not pin Silo's TLS certificate yet.
 
-Sodalite was tested against Silo build `f87aae6a`, API contract digest `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` (both from the server's `/api/v2/system/info`).
+Sodalite was tested against two Silo builds. Build and contract digest come from the server's `/api/v2/system/info`.
+
+| Silo build | API contract digest |
+|---|---|
+| `e97518e2` (December 2026) | `e176eda3a38811ae5578c0ec752d09db6b6a50c3f9d00c02ddd0f99d3959f99c` |
+| `f87aae6a` (November 2026) | `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` |
 
 **Added your Silo before 1.2?** Then Sodalite knows it as a Jellyfin server on port 8096, Silo's compatibility layer. Once that address has proved it is your server, Home shows a banner that moves it to the direct connection. You sign in with your Silo account, and each profile's settings, Sodalite's own profile locks and finished downloads move to the Silo profile of the same name. The old entry goes away on that device only, and your other devices offer the same move.
 
@@ -218,7 +224,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Show All**: a Home row that has more than it shows ends in a Show All card, and the list opens in the row's own order. Latest rows open newest first, Top Rated highest first, and a library's Latest row opens that whole library. Favorites (also Favorite Movies and Favorite Shows), Collections and Playlists open A to Z and can be sorted. Continue Watching, Next Up and Upcoming stay short.
 - **Cards slide into place**: when you come back to Home and the order of a row has changed, its cards move to their new spot and new ones fade in. With Reduce Motion on, the row changes at once.
 - **Genres row**: shows the main genres, such as Comedy or Drama, also when your server names them in another language. Set Genres to All in Customize Home and the row shows every genre your server lists, your own ones such as Christmas included.
-- **Home banner**: pages through Recently Added (the newest titles you have not watched yet), Discover (unwatched titles picked at random) or Favorites, or stays off. Customize Home also sets which movie and show libraries it picks from.
+- **Home banner**: pages through Recently Added (the newest titles you have not watched yet), Discover (unwatched titles picked at random) or Favorites, or stays off. Customize Home also sets which movie and show libraries it picks from. On Apple TV, a movie you have started shows Resume there, with the time left and a progress bar.
 - **Paging the banner on Apple TV**: Left on Play goes one title back, Right on the info button one forward, round at the ends. With the sidebar, Left on Play opens the sidebar, so only Right pages. Down goes straight into the first row. The dots only show where you are, and the current one fills up until the next title. It moves on by itself, and holds while you are down in the rows.
 - **Recently Released**: two optional rows that sort by release date instead of by when a title reached your server.
 - **Upcoming**: an optional row with the next episode of every show you are caught up on, and when it airs. Needs a metadata plugin that lists unaired episodes; Seerr fills in the rest.
@@ -232,10 +238,10 @@ Every feature is free. Settings are named as they appear in the app.
 - **Library buttons on a narrow screen**: an iPhone keeps the name above the buttons. Where they still do not fit with their labels (an upright iPhone in some languages), they show as icons too.
 - **A to Z rail**: every grid sorted by title has a letter rail on its edge, small libraries and combined servers included. Tap or drag a letter on iPhone and iPad, move onto it on Apple TV. The cards shrink a few points so the rail never costs a column.
 - **Home videos**: a Home Videos library opens as folders, and Shuffle plays everything below the folder you are in.
-- **Series**: season picker, episode list and Up Next highlight. Each episode card shows its length and the day it aired. With Seerr connected, the episode list also shows the episodes still to come, and the season bar the seasons your library does not have yet (marked with a calendar), each episode with its date. They cannot be played. Pressing one opens the request for its season right on the page, and so does Request in Seerr, which then also shows on a show that has ended. A season's own extras (the `extras` folder inside the season folder) get a row right under its episodes.
+- **Series**: season picker, episode list and Up Next highlight. Each episode card shows its length and the day it aired. Its image plays the episode. On iPhone, iPad and Mac its title opens the episode's details, and so does Show Details under the full description on every device. With Seerr connected, the episode list also shows the episodes still to come, and the season bar the seasons your library does not have yet (marked with a calendar), each episode with its date. They cannot be played. Pressing one opens the request for its season right on the page, and so does Request in Seerr, which then also shows on a show that has ended. A season's own extras (the `extras` folder inside the season folder) get a row right under its episodes.
 - **Season synopsis**: three lines of it sit under the season bar. Pressing the season that is already selected opens the whole text, or uncovers it first while spoilers are hidden. On iPhone, tap the text.
 - **Where a show opens**: on the episode you watched last. If you stopped inside it, that episode; if you finished it, the next one. This also holds when you started a show midway or are watching it again, where the server's own Next Up points somewhere else. Back from a few episodes in a row, the episode row and Play are on the one you just watched.
-- **Collections and playlists**: open on their list of titles and play in order, starting at the first one you have not finished. A show inside a collection is listed as the show and opens its own page. Play and Shuffle play its episodes, placed between the films by air date. Large collections open as a grid with a Movies / Shows filter. Each collection library and your playlists can get their own Home row.
+- **Collections and playlists**: open on their list of titles and play in order, starting at the first one you have not finished. A collection keeps the order set on your server, which is by release date unless you or an addon changed it. A show inside a collection is listed as the show and opens its own page. Play and Shuffle play its episodes. In a collection sorted by release date they sit between the films by air date, in any other order the show plays whole at its place. Large collections open as a grid with a Movies / Shows filter. Each collection library and your playlists can get their own Home row.
 - **Search**: across your whole server, results as you type. With Seerr, actors and directors come back as people with photo, biography and filmography.
 - **Recent searches**: before you type, Search lists the last eight terms you opened a result from. Pick one to search again, or clear the list. They are kept per profile and only on this device.
 - **Detail pages**: the first screen is artwork, with three lines of the plot, year, runtime, ratings and format badges. More Details shows the full plot plus every audio and subtitle track, and the bottom line names the file, size, codecs and bitrate. Further down: cast, director, writer, studios, trailers and extras, and similar titles (what you have, and with Seerr what you could request).
@@ -291,6 +297,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **iPhone Duo unfolded**: the inner display gets the iPad tab bar, with libraries as tabs and Settings as a gear at the end.
 - **Streaming quality**: limit the bitrate when the connection is slow (Original, or 40 down to 2 Mbit/s). Files that already fit keep playing directly. Set a default (on iPhone and iPad separately for Wi-Fi and cellular) or change it in the player; it reopens at the same second.
 - **Network buffer**: choose how far ahead Sodalite reads, from about 40 seconds up to Unlimited (as much as free space safely allows), so a flaky connection does not stop the picture.
+- **Each byte loaded once**: subtitles inside the file use what the video already loaded, instead of fetching it a second time. On an Apple TV with a 38 Mbit/s film and picture-based subtitles that saved a fifth of the data.
 
 ### Picture and sound
 
@@ -362,6 +369,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Separate skip intervals**: 5, 10, 15 or 30 seconds, set separately for back and forward.
 - **Scrub by Touch** (Settings → Playback): pick how the Siri Remote's touch surface moves the playhead. **Swipe** (the default) drags left and right. **Circle the Ring** is the jog gesture from Apple's own player, for the Siri Remote 2nd generation or later. Circle your thumb around the outer ring, clockwise to go forward or anticlockwise to go back. Like a swipe, it works while the video plays or is paused. Turn slowly to find a single line of dialogue, faster to cross a long film. Click to jump there. **Off** leaves only the left and right presses, so a resting thumb cannot move the timeline.
 - **From Start**: jump back to the beginning without leaving the player.
+- **Playback speed**: 0.5× to 2×. Where the app decodes the video itself, for example while it upscales a 1080p film, the menu goes on to 2.5× and 3×.
 - **Clock and end time** (on by default, Settings → Playback): while the controls are up, the player shows the time and when the title will end. The end time sits by the remaining time, counts in the playback speed and follows a scrub, so it also says when you would finish from there. Live TV shows the clock only.
 - **Now Playing controls**: the skip buttons in Control Center and the Apple TV Now Playing panel work too. On the Mac, the play/pause key and the other media keys control the player.
 - **Buttons that say what they are**: the player buttons show only their icon until you move to one. Then it reads "Subject: value", for example "Subtitles: English" or "Speed: 1.5×". A switch that is on (upscaling, Stats) and a button away from its usual setting (subtitles on, a lower quality, a speed other than 1×) show their icon in your accent color. Skip, Next Episode and Return to Live always keep their words. On iPhone and iPad VoiceOver reads the same "Subject: value", and on the Mac it is the tooltip.
@@ -427,6 +435,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Libraries as tabs** (Apple TV, iPad, iPhone Duo unfolded): pin a library like Movies as its own tab, anywhere between Home and Settings.
 - **Favorites and My Media as tabs**: turn them on under Settings > Tabs and each gets a tab right after Home, on every device. A tab loads when you first open it.
 - **More on iPhone**: the iPhone bar holds five tabs. The ones that do not fit go into More, where each opens with its own back button and keeps its place when you switch tabs.
+- **Quick Connect with a QR code**: next to the code, Sodalite shows a QR code. Scan it with your phone and your Jellyfin server's approval page opens with the code filled in (on Silo, its activation page). If you are not signed in there, the page asks for that first.
 - **Profiles**: keep several sign-ins per server and switch without a password. The picker can come back after the app was in the background. Sign out on all devices revokes a sign-in on the server (Jellyfin, Emby and Silo; on Plex you sign out per plex.tv account). On Plex, Add another profile signs in another plex.tv account.
 - **Playback settings on four pages**: Playback (episodes, skipping, player controls), Picture & Streaming (picture size, upscaling, quality, buffers), Audio (language, speakers, night mode, music) and Subtitles (language and style).
 - **Settings per profile**: each profile has its own playback and appearance settings, tabs, Home rows and sorts, synced through iCloud. Settings that describe the device (buffers, audio output, Dialogue Boost, Night Mode, Audio Delay, Top Shelf) stay with the device (a Dialogue Boost or Night Mode set in the player belongs to that profile and title), and the settings screens say which is which.

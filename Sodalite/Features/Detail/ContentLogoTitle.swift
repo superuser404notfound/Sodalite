@@ -36,6 +36,8 @@ struct ContentLogoTitle<Fallback: View>: View {
     /// right away; the other two have a request in flight whose mark would replace it (Sodalite#97,
     /// Sodalite#125). No default on purpose, so a new surface has to answer the question.
     let logo: ContentLogoAvailability
+    /// The item's own logo reference, for a server that has no image by id (`ArtworkService.logoURL`).
+    let logoRef: ArtworkRef?
     @ViewBuilder let fallback: () -> Fallback
 
     @Environment(\.dependencies) private var dependencies
@@ -89,10 +91,10 @@ struct ContentLogoTitle<Fallback: View>: View {
             return nil
         }
         let box = tier.requestPixels(scale: pixelScale)
-        return dependencies.artworkService.imageURL(
+        return dependencies.artworkService.logoURL(
             itemID: itemID,
+            ref: logoRef,
             serverID: serverSession?.server?.id,
-            slot: .logo,
             maxWidth: box.width,
             maxHeight: box.height
         )
@@ -184,7 +186,8 @@ struct DetailHeroLogo: View {
                 logo: viewModel.item.artwork.logo,
                 imagesReported: viewModel.item.reportsImages,
                 hasFullDetail: viewModel.hasFullDetail
-            )
+            ),
+            logoRef: viewModel.item.artwork.logo
         ) {
             Text(dependencies.spoilerPolicy(userID: appState.activeUser?.id).displayName(of: viewModel.item))
                 .font(.largeTitle)

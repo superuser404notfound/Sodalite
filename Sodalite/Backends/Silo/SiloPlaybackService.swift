@@ -226,9 +226,10 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         ledger.open(session)
         let handle = PlaybackSessionHandle(rawValue: sessionID)
 
-        guard let url = resolve(stream.url) else {
-            // The address lost its proof between the start and now, or the plan points somewhere the
-            // stream token may not go. The session is no use to anyone.
+        guard let url = resolveStream(stream.url) else {
+            // The address lost its proof between the start and now, or the link is no http address.
+            // The session is no use to anyone.
+            LogTap.shared.note("[Silo] plan \(plan.delivery ?? "?") has no usable stream address")
             try? await boundReporter().stopTranscode(handle)
             throw RouteOpenError.noRoute
         }
@@ -263,10 +264,28 @@ final class SiloPlaybackService: MediaPlaybackBackend {
         return id
     }
 
-    /// A link of the plan, anchored on the verified address. The stream token rides in it, so an
-    /// absolute link goes only where the verified address is (same scheme, host and port); a link to
-    /// anywhere else is refused rather than handed `st`. Silo's distributed transcode nodes would
-    /// need that relaxed for the origins a plan names; the local server never sends one.
+    private func resolveStream(_ link: String) -> URL? {
+        Self.streamURL(link, base: client.verifiedBaseURL)
+    }
+
+    /// Media the server points at. Silo writes a relative link for what it serves itself and an
+    /// absolute one for a proxy node (`MODE=proxy`), which has an address of its own. The token in
+    /// that link opens this one playback (its sidecars on the server too) and no account, and the
+    /// verified server named the address, so the link is followed as written (Sodalite#298). That
+    /// includes a node an admin registered over plain http next to an https server.
+    static func streamURL(_ link: String, base: URL?) -> URL? {
+        guard let url = URL(string: link), let base else { return nil }
+        guard let scheme = url.scheme?.lowercased() else { return SiloArtworkResolver.anchor(url, on: base) }
+        guard scheme == "http" || scheme == "https", url.host?.isEmpty == false else { return nil }
+        if scheme == "http", base.scheme?.lowercased() == "https" {
+            LogTap.shared.note("[Silo] the server is https, its media address is plain http")
+        }
+        return url
+    }
+
+    /// Any other link of the plan, anchored on the verified address. Silo keeps these relative even
+    /// next to a proxy, and `sidecarURL` adds the stream token to them, so an absolute one goes only
+    /// where the verified address is (same scheme, host and port).
     private func resolve(_ link: String) -> URL? {
         guard let url = URL(string: link), let base = client.verifiedBaseURL else { return nil }
         guard url.scheme != nil else { return SiloArtworkResolver.anchor(url, on: base) }
@@ -279,8 +298,14 @@ final class SiloPlaybackService: MediaPlaybackBackend {
             && port(a) == port(b)
     }
 
-    private static func streamToken(in link: String) -> String? {
-        URLComponents(string: link)?.queryItems?.first { $0.name == "st" }?.value
+    /// The stream token of a plan's link. A direct stream carries it as `?st=`; HLS
+    /// (`/st/<token>/master.m3u8`) and proxy links (`/stream/direct/<token>`) carry it in the path.
+    static func streamToken(in link: String) -> String? {
+        guard let parts = URLComponents(string: link) else { return nil }
+        if let token = parts.queryItems?.first(where: { $0.name == "st" })?.value { return token }
+        return parts.path.split(separator: "/").map(String.init).first {
+            $0.hasPrefix("eyJ") && $0.split(separator: ".", omittingEmptySubsequences: false).count == 3
+        }
     }
 
     func transcodeURL(for source: OfferedSource) -> URL? { nil }
@@ -300,7 +325,7 @@ final class SiloPlaybackService: MediaPlaybackBackend {
     /// connection with the same stream token. nil for a packaged stream, which has no such file.
     func streamURL(itemID: String, versionID: String, container: String?, isStatic: Bool) -> URL? {
         guard let session = ledger.newest(fileID: versionID), session.delivery == "original_http" else { return nil }
-        return resolve(session.streamPath)
+        return resolveStream(session.streamPath)
     }
 
     func audioStreamURL(itemID: String, versionID: String, container: String?) -> URL? { nil }

@@ -129,6 +129,9 @@ struct TopBarShell<Content: View>: View {
             )
             .animation(ShellPageSwitch.animation(isShown: isShown), value: isShown)
             .allowsHitTesting(isSelected)
+            // Hit testing alone leaves its buttons focusable (as in SidebarShell): when the focused
+            // button of the shown page went away, focus landed on Home's hidden Play.
+            .disabled(!isSelected)
             .accessibilityHidden(!isSelected)
             // The shell opens on the content, as it did under the system bar.
             .prefersDefaultFocus(isSelected, in: shellFocus)

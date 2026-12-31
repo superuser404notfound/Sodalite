@@ -738,6 +738,13 @@ final class DetailViewModel {
         for index in episodes.indices { patch(&episodes[index]) }
         for index in collectionItems.indices { patch(&collectionItems[index]) }
         for index in collectionPlayQueue.indices { patch(&collectionPlayQueue[index]) }
+        // Sodalite#295. `rereadExtra` then brings what the server made of the stop.
+        for index in localTrailers.indices { patch(&localTrailers[index]) }
+        for index in specialFeatures.indices { patch(&specialFeatures[index]) }
+        for (key, var list) in seasonExtras {
+            for index in list.indices { patch(&list[index]) }
+            seasonExtras[key] = list
+        }
         for (key, var list) in episodesCache {
             for index in list.indices { patch(&list[index]) }
             episodesCache[key] = list
@@ -771,7 +778,33 @@ final class DetailViewModel {
         let result = await beforeRefresh()
         await refreshResumePosition()
         patch()
+        if let itemID { await rereadExtra(itemID) }
         return result
+    }
+
+    /// Takes a trailer or extra from the server again after its playback stopped (Sodalite#295). Most run
+    /// under five minutes, and Jellyfin keeps no position for those but marks them watched, so the patch
+    /// alone left a progress bar the server knows nothing of. A failed read keeps the patch.
+    @MainActor
+    private func rereadExtra(_ itemID: String) async {
+        func has(_ list: [MediaItem]) -> Bool { list.contains { $0.id == itemID } }
+        func take(_ fetched: [MediaItem]?, into list: inout [MediaItem]) {
+            guard let fresh = fetched?.first(where: { $0.id == itemID }),
+                  let index = list.firstIndex(where: { $0.id == itemID }) else { return }
+            list[index] = fresh
+        }
+        if has(localTrailers) {
+            let fetched = try? await itemService.getLocalTrailers(userID: userID, itemID: item.id)
+            take(fetched, into: &localTrailers)
+        }
+        if has(specialFeatures) {
+            let fetched = try? await itemService.getSpecialFeatures(userID: userID, itemID: item.id)
+            take(fetched, into: &specialFeatures)
+        }
+        for seasonID in seasonExtras.filter({ has($0.value) }).map(\.key) {
+            let fetched = try? await itemService.getSpecialFeatures(userID: userID, itemID: seasonID)
+            take(fetched, into: &seasonExtras[seasonID, default: []])
+        }
     }
 
     @MainActor
@@ -907,7 +940,7 @@ final class DetailViewModel {
         guard CollectionPlaybackQueue.expandsShows(members),
               let expanded = try? await pageCollection(CollectionMembers.playbackQuery(collectionID: item.id))
         else { return }
-        collectionPlayQueue = CollectionPlaybackQueue.inShowOrder(CollectionPlaybackQueue.playable(expanded))
+        collectionPlayQueue = CollectionPlaybackQueue.arranged(expanded, like: members)
     }
 
     /// Pages a collection query to its end. `onPage` sees the list after every page.

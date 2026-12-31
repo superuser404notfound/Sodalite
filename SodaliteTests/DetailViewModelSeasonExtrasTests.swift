@@ -56,7 +56,7 @@ struct DetailViewModelSeasonExtrasTests {
     }
 
     private func extra(_ id: String) throws -> MediaItem {
-        try decodeItem("{\"Id\":\"\(id)\",\"Name\":\"\(id)\",\"Type\":\"Video\"}")
+        try decodeItem("{\"Id\":\"\(id)\",\"Name\":\"\(id)\",\"Type\":\"Video\",\"RunTimeTicks\":1000}")
     }
 
     private func makeViewModel(service: MockItemService) throws -> DetailViewModel {
@@ -94,6 +94,32 @@ struct DetailViewModelSeasonExtrasTests {
         vm.selectedSeasonID = "s1"
         #expect(vm.selectedSeasonExtras.map(\.id) == ["x1"])
         #expect(service.specialFeatureRequests == ["s1", "s2"])
+    }
+
+    /// Sodalite#295.
+    @Test("a season extra shows where its playback stopped", .timeLimit(.minutes(1)))
+    func extraFollowsAPlaybackStop() async throws {
+        let service = MockItemService()
+        service.extrasByItem = ["s1": [try extra("x1"), try extra("x2")]]
+        let vm = try makeViewModel(service: service)
+        vm.seasons = [try season("s1", extras: 2)]
+        vm.selectedSeasonID = "s1"
+        await settle { !vm.selectedSeasonExtras.isEmpty }
+
+        // The read after the stop fails: the position the player reported stays.
+        service.failingItems = ["s1"]
+        await vm.handlePlaybackStop(itemID: "x1", position: Duration(jellyfinTicks: 400))
+        #expect(vm.selectedSeasonExtras[0].userState?.position == Duration(jellyfinTicks: 400))
+        #expect((vm.selectedSeasonExtras[1].userState?.position ?? .zero) == .zero)
+
+        // A short extra: the server keeps no position and marks it watched, and that wins.
+        service.failingItems = []
+        service.extrasByItem["s1"]?[0] = try decodeItem(
+            #"{"Id":"x1","Name":"x1","Type":"Video","RunTimeTicks":1000,"UserData":{"PlaybackPositionTicks":0,"Played":true}}"#)
+        await vm.handlePlaybackStop(itemID: "x1", position: Duration(jellyfinTicks: 500))
+        #expect(vm.selectedSeasonExtras[0].userState?.position == .zero)
+        #expect(vm.selectedSeasonExtras[0].userState?.played == true)
+        #expect(vm.selectedSeasonExtras.map(\.id) == ["x1", "x2"])
     }
 
     @Test("a season without extras sends no request", .timeLimit(.minutes(1)))

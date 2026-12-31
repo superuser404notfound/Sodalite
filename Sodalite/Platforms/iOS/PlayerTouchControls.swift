@@ -671,7 +671,7 @@ struct PlayerTouchControls: View {
                 }
             }
         case .speed:
-            return PlayerViewModel.speedOptions.indices.map { idx in
+            return viewModel.offeredSpeeds.indices.map { idx in
                 PickerRow(label: PlayerChipFace.speedValue(index: idx),
                           isActive: idx == viewModel.activeSpeedIndex) {
                     viewModel.selectSpeed(index: idx)

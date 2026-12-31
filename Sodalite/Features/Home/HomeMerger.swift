@@ -73,6 +73,12 @@ nonisolated enum HomeMerger {
         return Array(result.map(\.item).prefix(limit))
     }
 
+    /// Search results of several servers, best match of each first. No shared score exists to sort
+    /// by, and a title sort would bury the title that was searched for.
+    static func mergeByRank(_ lists: [[MediaItem]], limit: Int) -> [MediaItem] {
+        Array(deduplicate(arrange(lists, order: .roundRobin), newestWins: false).map(\.item).prefix(limit))
+    }
+
     /// One row from every server's copy of it, and whether titles stay behind it (Sodalite#258): one
     /// server had more than it sent, or the merge cut the joined list to the row's length.
     static func mergeRows(_ rows: [HomeRowData], type: HomeRowType, mergedContinueWatching: Bool) -> (items: [MediaItem], hasMore: Bool) {

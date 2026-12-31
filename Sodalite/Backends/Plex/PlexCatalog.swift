@@ -67,16 +67,19 @@ final class PlexCatalog {
         return false
     }
 
-    /// Plex's own search, one hub per kind, flattened in its order and narrowed to the asked kinds.
+    /// Plex's own search, narrowed to the asked kinds. Plex ranks inside one hub per kind, so the hubs
+    /// are taken in turn: appended, an exact show would sit behind every loose movie.
     func search(term: String, query: MediaQuery) async throws -> Page<MediaItem> {
         let limit = query.page.limit ?? Self.candidateLimit
         let request = PlexQueryEncoding.searchRequest(term: term, limit: limit,
                                                       sectionKey: PlexSectionID.key(of: query.parent, serverID: serverID))
         let hubs = try await client.send(request, as: PlexMediaContainerDTO.self).hubs
         let wanted = Set(query.kinds ?? [.movie, .series, .episode])
-        let items = hubs.filter { ["movie", "show", "episode"].contains($0.type ?? "") }
-            .flatMap(\.metadata).map { $0.toMediaItem() }
-            .filter { wanted.contains($0.kind) }
+        let ranked = hubs.filter { ["movie", "show", "episode"].contains($0.type ?? "") }
+            .map { $0.metadata.map { $0.toMediaItem() }.filter { wanted.contains($0.kind) } }
+        let items = (0..<(ranked.map(\.count).max() ?? 0)).flatMap { rank in
+            ranked.compactMap { $0.indices.contains(rank) ? $0[rank] : nil }
+        }
         return Page(items: items, total: items.count)
     }
 

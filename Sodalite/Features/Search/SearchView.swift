@@ -324,13 +324,7 @@ struct SearchView: View {
                         } content: { isFocused in
                             MediaCard(
                                 item: item,
-                                imageURL: dependencies.artworkService.imageURL(
-                                    itemID: item.id,
-                                    serverID: item.serverID,
-                                    slot: .primary,
-                                    tag: item.artwork.primary?.tag,
-                                    maxWidth: ImageWidth.card
-                                ),
+                                imageURL: dependencies.artworkService.posterURL(for: item),
                                 style: .poster,
                                 isFocused: isFocused
                             )

@@ -291,8 +291,15 @@ struct SiloLiveServerTests {
             try await session.progress(at: .seconds(12), isPaused: false, method: route.method)
             try await session.progress(at: .seconds(14), isPaused: true, method: route.method)
             try await session.stop(at: .seconds(15), method: route.method, liveTuner: nil)
-            let (_, after) = try await URLSession.shared.data(from: route.url)
-            #expect((after as? HTTPURLResponse)?.statusCode == 410)
+            // A proxy node hears of the stop about a second later (measured), the server knows at once.
+            var status: Int?
+            for _ in 0..<30 {
+                let (_, after) = try await URLSession.shared.data(for: range)
+                status = (after as? HTTPURLResponse)?.statusCode
+                if status == 410 { break }
+                try await Task.sleep(for: .milliseconds(500))
+            }
+            #expect(status == 410)
         } catch {
             try? await playback.stopTranscode(handle)
             try? await backend.items.clearPlaybackPosition(userID: signedIn.user.id, itemID: movie.id)
@@ -500,6 +507,13 @@ struct SiloLiveServerTests {
             let playlist = String(decoding: master, as: UTF8.self)
             #expect(playlist.hasPrefix("#EXTM3U"))
             print("[live] remux master:\n\(LogRedaction.redact(playlist))")
+            // The token of an HLS plan rides in the link's path; the sidecar needs it all the same.
+            if let track = source.tracks?.first(where: { $0.kind == .subtitle }) {
+                let sidecar = try #require(playback.subtitleURL(itemID: movie.id, versionID: source.id, track: track,
+                                                                format: track.codec ?? "srt"))
+                let (_, sidecarAnswer) = try await URLSession.shared.data(from: sidecar)
+                #expect((sidecarAnswer as? HTTPURLResponse)?.statusCode == 200)
+            }
         } catch {
             try? await playback.stopTranscode(handle)
             throw error

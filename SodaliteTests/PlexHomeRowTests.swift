@@ -179,6 +179,25 @@ struct PlexHomeRowTests {
         #expect(episodes.items.map(\.id) == ["7"])
     }
 
+    /// Plex ranks inside each hub, so the best show stands next to the best movie, not after the last one.
+    @Test func searchTakesTheHubsInTurn() async throws {
+        let json = """
+        {"MediaContainer": {"Hub": [
+          {"type": "movie", "Metadata": [
+            {"ratingKey": "1", "type": "movie", "title": "Star A"},
+            {"ratingKey": "2", "type": "movie", "title": "Star B"},
+            {"ratingKey": "3", "type": "movie", "title": "Star C"}]},
+          {"type": "show", "Metadata": [{"ratingKey": "9", "type": "show", "title": "Star"}]}]}}
+        """
+        let stub = PlexTVStub { _ in PlexTVStub.Answer(body: Data(json.utf8)) }
+        let client = PlexClient(httpClient: stub, deviceID: "device-1")
+        client.baseURL = URL(string: "http://10.0.0.5:32400")
+        client.accessToken = "server-token"
+        let page = try await PlexBackend(client: client, serverID: PlexTestData.serverOne).items.getCollectionItems(
+            userID: "u", query: MediaQuery(kinds: [.movie, .series], page: .first(30), search: "star", fields: .row))
+        #expect(page.items.map(\.id) == ["1", "9", "2", "3"])
+    }
+
     @Test func librariesListMusicAndLeaveOutPhotos() async throws {
         let json = """
         {"MediaContainer": {"Directory": [

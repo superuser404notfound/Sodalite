@@ -113,7 +113,7 @@ final class HomeViewModel {
         defer { isRefreshing = false }
         isDirty = false
         await loadContent()
-        for (itemID, position) in pendingPositions { applyPlaybackPosition(itemID: itemID, position: position) }
+        for stop in pendingPositions.values { applyPlaybackPosition(itemID: stop.itemID, position: stop.position, serverID: stop.serverID) }
         pendingPositions = [:]
     }
 
@@ -252,8 +252,8 @@ final class HomeViewModel {
     /// One coalesced reload for every cause that asks for a full load (config toggles, a burst of
     /// progress notifications from the offline sync, audit BRW-207). Positions handed in are
     /// re-applied after the load so a cached re-fetch cannot regress the bar (issue #24).
-    func scheduleReload(applying position: (itemID: String, position: Duration)? = nil) {
-        if let position { pendingPositions[position.itemID] = position.position }
+    func scheduleReload(applying stop: PlaybackStop? = nil) {
+        if let stop { pendingPositions[stop.itemID] = stop }
         // A load that already started is not cancelled: a cancelled load still publishes, with
         // rows that came back empty (review R-BROWSE-3). Another reload follows it instead.
         if isScheduledLoadRunning {
@@ -273,7 +273,7 @@ final class HomeViewModel {
             isScheduledLoadRunning = true
             await loadContent()
             isScheduledLoadRunning = false
-            for (itemID, position) in pendingPositions { applyPlaybackPosition(itemID: itemID, position: position) }
+            for stop in pendingPositions.values { applyPlaybackPosition(itemID: stop.itemID, position: stop.position, serverID: stop.serverID) }
             pendingPositions = [:]
             if reloadAgain {
                 reloadAgain = false
@@ -290,7 +290,7 @@ final class HomeViewModel {
     @ObservationIgnored private var revealedAt: ContinuousClock.Instant?
     @ObservationIgnored private var isScheduledLoadRunning = false
     @ObservationIgnored private var reloadAgain = false
-    @ObservationIgnored private(set) var pendingPositions: [String: Duration] = [:]
+    @ObservationIgnored private(set) var pendingPositions: [String: PlaybackStop] = [:]
 
     isolated deinit {
         // Fan-outs hold self weakly, also while their network work runs (see +Precompute), so this deinit is reached mid-pass; cancel flips Task.isCancelled so the next checkpoint stops early.
@@ -304,15 +304,19 @@ final class HomeViewModel {
 
     /// Patch a just-watched item's resume progress in place across every row holding it (issue #24). Mirrors the detail-side fix off the authoritative playback-stop payload so the Continue Watching progress bar is right immediately without racing a loadContent() re-fetch. loadContent() still runs for structural changes a patch can't make (re-ordering, dropping out once finished).
     @MainActor
-    func applyPlaybackPosition(itemID: String, position: Duration) {
+    func applyPlaybackPosition(itemID: String, position: Duration, serverID: String? = nil) {
+        let stop = PlaybackStop(itemID: itemID, position: position, serverID: serverID)
         // A position still queued for a reload that was skipped must not outlive a newer one (audit FR-BRW-4).
-        if pendingPositions[itemID] != nil { pendingPositions[itemID] = position }
+        if let queued = pendingPositions[itemID], queued.serverID == nil || serverID == nil || queued.serverID == serverID {
+            pendingPositions[itemID] = stop
+        }
         for rowIndex in rows.indices {
             for itemIndex in rows[rowIndex].items.indices
-            where rows[rowIndex].items[itemIndex].id == itemID {
+            where stop.concerns(rows[rowIndex].items[itemIndex]) {
                 rows[rowIndex].items[itemIndex].setResumePosition(position)
             }
         }
+        applyHeroStop(stop)
     }
 
     private func cardMotion(from old: [String], to new: [String]) -> Animation? {

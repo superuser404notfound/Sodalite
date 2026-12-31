@@ -223,13 +223,12 @@ struct JellyfinQueryEncodingTests {
     }
 
     /// A collection's members are asked flat. Recursive, Jellyfin 12 lists a linked show's seasons
-    /// and episodes as members of their own (Sodalite#266).
+    /// and episodes as members of their own (Sodalite#266). No SortBy, so the server's own order holds.
     @Test func collectionMembersAreNotRecursive() {
         var query = CollectionMembers.query(collectionID: "set")
         query.page = .offset(start: 50, limit: CollectionMembers.pageSize)
         #expect(Self.wire(query) == [
-            "ParentId=set", "SortBy=PremiereDate,ProductionYear,SortName", "SortOrder=Ascending",
-            "Limit=50", "StartIndex=50", "Fields=\(Self.detailFields)", "Recursive=false", "CollapseBoxSetItems=false",
+            "ParentId=set", "Limit=50", "StartIndex=50", "Fields=\(Self.detailFields)", "Recursive=false", "CollapseBoxSetItems=false",
         ])
     }
 

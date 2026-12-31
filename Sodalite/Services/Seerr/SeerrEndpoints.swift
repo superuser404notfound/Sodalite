@@ -68,6 +68,15 @@ enum SeerrEndpoint: APIEndpoint {
     /// /settings router is), 403 otherwise; only asked for users holding the ADMIN bit.
     case settingsJobs
 
+    /// The session check decides what the Catalog shows, and a bare spinner is all it can show until
+    /// then, so it gives up on a silent server well before the default thirty seconds.
+    var timeoutInterval: TimeInterval? {
+        switch self {
+        case .authMe: 10
+        default: nil
+        }
+    }
+
     var path: String {
         switch self {
         case .status: "/api/v1/status"

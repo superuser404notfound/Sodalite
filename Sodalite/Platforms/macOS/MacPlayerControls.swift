@@ -177,7 +177,7 @@ struct MacPlayerMenus: View {
     }
 
     @ViewBuilder private var speedItems: some View {
-        ForEach(Array(PlayerViewModel.speedOptions.enumerated()), id: \.offset) { index, rate in
+        ForEach(Array(viewModel.offeredSpeeds.enumerated()), id: \.offset) { index, rate in
             choice(PlayerChipFace.speedValue(rate), isOn: index == viewModel.activeSpeedIndex) {
                 viewModel.selectSpeed(index: index)
             }

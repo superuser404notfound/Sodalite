@@ -250,14 +250,16 @@ struct HomeView: View {
                     dependencies.seriesWatchedAgain(seriesID: seriesID, serverID: serverID ?? vm.serverID, scope: vm.homeScope)
                 }
                 if let itemID, let position {
-                    viewModel?.applyPlaybackPosition(itemID: itemID, position: position)
+                    viewModel?.applyPlaybackPosition(itemID: itemID, position: position, serverID: serverID)
                 }
                 if homeIsHidden {
                     viewModel?.markDirty()
                     return
                 }
                 // Coalesced: the offline progress sync and a binge both post in bursts (BRW-207).
-                viewModel?.scheduleReload(applying: itemID.flatMap { id in position.map { (id, $0) } })
+                viewModel?.scheduleReload(applying: itemID.flatMap { id in
+                    position.map { PlaybackStop(itemID: id, position: $0, serverID: serverID) }
+                })
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .libraryItemDidReplace)) { _ in

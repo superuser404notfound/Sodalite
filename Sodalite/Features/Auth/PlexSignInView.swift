@@ -1,5 +1,3 @@
-import CoreImage
-import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 /// "Sign in with Plex": the code for plex.tv/link with a QR to the same page, then the servers the
@@ -142,12 +140,12 @@ struct PlexSignInView: View {
             #if os(tvOS)
             HStack(spacing: 60) {
                 codeText(code.code)
-                PlexQRCode(text: PlexSignInViewModel.linkURL(for: code.code).absoluteString)
+                QRCodeView(text: PlexSignInViewModel.linkURL(for: code.code).absoluteString)
                     .frame(width: 220, height: 220)
             }
             #else
             codeText(code.code)
-            PlexQRCode(text: PlexSignInViewModel.linkURL(for: code.code).absoluteString)
+            QRCodeView(text: PlexSignInViewModel.linkURL(for: code.code).absoluteString)
                 .frame(width: 180, height: 180)
             #endif
             HStack(spacing: 12) {
@@ -227,29 +225,5 @@ struct PlexSignInView: View {
             }
             .padding(.vertical, 8)
         }
-    }
-}
-
-/// A QR code drawn here from the link, so it needs no image from plex.tv and stays sharp at any size.
-private struct PlexQRCode: View {
-    let text: String
-
-    var body: some View {
-        if let image = Self.image(for: text) {
-            Image(decorative: image, scale: 1)
-                .interpolation(.none)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .padding(12)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-    }
-
-    static func image(for text: String) -> CGImage? {
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(text.utf8)
-        filter.correctionLevel = "M"
-        guard let output = filter.outputImage else { return nil }
-        return CIContext().createCGImage(output, from: output.extent)
     }
 }

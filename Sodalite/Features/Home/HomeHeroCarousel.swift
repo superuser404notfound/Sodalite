@@ -283,7 +283,7 @@ struct HomeHeroCarousel: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { onOpen(current) }
-                .accessibilityAction(named: Text("detail.play")) { onPlay(current) }
+                .accessibilityAction(named: Text(Self.playTitle(for: current))) { onPlay(current) }
                 .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
                 #endif
                 #if os(iOS)
@@ -513,7 +513,8 @@ struct HomeHeroCarousel: View {
         VStack(spacing: 12) {
             ContentLogoTitle(
                 itemID: item.id,
-                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true)
+                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true),
+                logoRef: item.artwork.logo
             ) {
                 Text(item.name)
                     .font(.system(size: titleSize, weight: .bold))
@@ -577,7 +578,8 @@ struct HomeHeroCarousel: View {
             // would make the banner's mark as big as the page's own.
             ContentLogoTitle(
                 itemID: item.id,
-                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true)
+                logo: .from(logo: item.artwork.logo, imagesReported: item.reportsImages, hasFullDetail: true),
+                logoRef: item.artwork.logo
             ) {
                 Text(item.name)
                     .font(.system(size: titleSize, weight: .bold))
@@ -623,6 +625,24 @@ struct HomeHeroCarousel: View {
         }
     }
 
+    /// The wording of the movie page. A show carries no position of its own and its next episode is only known
+    /// on its page, so there it stays Play.
+    static func playTitle(for item: MediaItem) -> LocalizedStringKey {
+        guard item.kind == .movie else { return "detail.play" }
+        return switch PlayActionState.resolve(
+            position: item.userState?.position, isPlayed: item.userState?.played ?? false) {
+        case .fresh: "detail.play"
+        case .resume: "detail.resume"
+        case .again: "detail.playAgain"
+        }
+    }
+
+    static func playProgress(for item: MediaItem) -> Double? {
+        guard item.kind == .movie, let position = item.userState?.position, position > .zero,
+              let total = item.runtime, total > .zero else { return nil }
+        return min(1, position.ratio(to: total))
+    }
+
     #if os(tvOS)
     /// The detail page's own buttons (GlassActionButton), so the banner's Play reads like every other
     /// Play in the app, and under them the page dots, which only show where the banner is and how
@@ -631,7 +651,11 @@ struct HomeHeroCarousel: View {
     private func tvButtons(for item: MediaItem) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(spacing: 20) {
-                GlassActionButton(title: "detail.play", systemImage: "play.fill", isProminent: true) {
+                GlassActionButton(
+                    title: Self.playTitle(for: item), systemImage: "play.fill", isProminent: true,
+                    subtitle: item.resumeRemaining?.durationDisplay,
+                    progressFraction: Self.playProgress(for: item)
+                ) {
                     onPlay(item)
                 }
                 .focused($focus, equals: .play)

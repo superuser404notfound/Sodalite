@@ -20,8 +20,16 @@ struct CatalogView: View {
     var body: some View {
         ThemeNavigationStack {
             Group {
-                if !appState.isSeerrConnected {
+                if !appState.isSeerrConnected, appState.seerrLink == .notConfigured {
                     notConnectedState
+                } else if !appState.isSeerrConnected,
+                          let state = appState.seerrLink.blockingState(jellyfin: appState.serverReachability) {
+                    ServerUnreachableView(
+                        state: state,
+                        serverName: "Seerr",
+                        onAddExternalAddress: nil,
+                        onRetry: { await dependencies.retrySeerrConnection() }
+                    )
                 } else if let vm = viewModel {
                     VStack(spacing: 0) {
                         Picker("", selection: $selectedSection) {
@@ -121,6 +129,11 @@ struct CatalogView: View {
             selectedMedia = nil
             selectedFilter = nil
             selectedSection = .discover
+        }
+        // Two profiles on one server that both have a Seerr stay connected through the switch, so the
+        // trigger below never fires and the page kept its spinner.
+        .onChange(of: appState.activeSeerrProfile) { _, profile in
+            if profile != nil { bootstrap() }
         }
         .onChange(of: appState.isSeerrConnected) { _, connected in
             // Seerr came online after .onAppear already bailed bootstrap (no connection then); without this trigger the user saw an endless spinner until tab-hopping away and back.

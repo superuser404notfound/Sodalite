@@ -148,8 +148,7 @@ final class SearchViewModel {
                 break
             }
         }
-        let merged = HomeMerger.merge(answered, type: .allMovies, mergedContinueWatching: false)
-        return ServiceResult(items: Array(merged.prefix(30)), error: answered.isEmpty ? activeError : nil)
+        return ServiceResult(items: HomeMerger.mergeByRank(answered, limit: 30), error: answered.isEmpty ? activeError : nil)
     }
 
     /// Two lists rather than one `ServiceResult`: the same response feeds the catalog row and the people row.

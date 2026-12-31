@@ -523,7 +523,7 @@ struct TransportBar: View {
 
     private var speedDropdownItems: [DropdownItem] {
         guard case .speed(let highlighted) = trackDropdown else { return [] }
-        return PlayerViewModel.speedOptions.enumerated().map { idx, _ in
+        return viewModel.offeredSpeeds.indices.map { idx in
             DropdownItem(
                 title: PlayerChipFace.speedValue(index: idx),
                 isActive: idx == activeSpeedIndex,

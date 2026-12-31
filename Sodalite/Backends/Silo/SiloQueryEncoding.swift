@@ -118,7 +118,9 @@ nonisolated enum SiloQueryEncoding {
             if kinds.contains(where: { scopeWord($0) == nil }) && !unanswerable { dropped.insert("kinds") }
         }
 
-        if let first = query.sort.first {
+        // A search keeps Silo's own ranking. Jellyfin ranks by match whatever sort it is sent, Silo
+        // takes the sort literally and lists every loose match by title (Sodalite#298).
+        if body.q == nil, let first = query.sort.first {
             if let field = sortField(first) {
                 body.sort = field
                 if let direction = query.direction { body.order = direction == .ascending ? "asc" : "desc" }

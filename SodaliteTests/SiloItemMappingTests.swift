@@ -243,6 +243,20 @@ struct SiloItemMappingTests {
         #expect(back.playTargetID == "e1")
     }
 
+    /// Sodalite#298: Silo serves no image by id, so a card and the title logo need the link the item brought.
+    @MainActor @Test func posterAndLogoTakeTheItemsLink() {
+        let client = SiloClient()
+        client.baseURL = URL(string: "https://silo.example.com")!
+        let backend = SiloBackend(client: client, serverID: "s")
+        let artwork = ArtworkService(backend: { _ in backend })
+        let item = MediaItem(id: "m", name: "M", kind: .movie,
+                             artwork: ArtworkSet(primary: Self.url("/api/v2/artwork/p.webp?st=a")))
+        #expect(artwork.posterURL(for: item)?.path == "/api/v2/artwork/p.webp")
+        let logo = artwork.logoURL(itemID: "m", ref: Self.url("/api/v2/artwork/l.png?st=a"), serverID: nil, maxWidth: 400, maxHeight: 200)
+        #expect(logo?.path == "/api/v2/artwork/l.png")
+        #expect(artwork.logoURL(itemID: "m", ref: nil, serverID: nil, maxWidth: 400, maxHeight: 200) == nil)
+    }
+
     @Test func artworkComesBackAsSent() {
         let backend = SiloBackend(client: {
             let client = SiloClient()
