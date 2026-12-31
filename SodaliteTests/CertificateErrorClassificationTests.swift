@@ -83,6 +83,24 @@ struct CertificateErrorClassificationTests {
         #expect(fingerprint == "a419")
     }
 
+    @Test("Behind a redirect the refusal names the address that refused")
+    func apiErrorFollowsTheRedirect() throws {
+        let store = ServerTrustStore(storage: FakePinStorage())
+        store.noteRefused("a419", forHost: "media.example.com:443")
+        let refused = URLError(.serverCertificateUntrusted, userInfo: [
+            NSURLErrorFailingURLErrorKey: URL(string: "https://media.example.com/api/v1/status")!
+        ])
+
+        let error = try #require(CertificateTrustFailure.apiError(
+            for: refused, url: URL(string: "http://media.example.com/api/v1/status")!, store: store))
+        guard case .certificateUntrusted(let host, let fingerprint) = error else {
+            Issue.record("classified as \(error)")
+            return
+        }
+        #expect(host == "media.example.com:443")
+        #expect(fingerprint == "a419")
+    }
+
     @Test("A refusal nobody saw the certificate for is still a refusal")
     func apiErrorWithoutAFingerprint() throws {
         // The handshake can fail before a chain is offered. The sheet then has a host and no

@@ -40,7 +40,9 @@ nonisolated enum CertificateTrustFailure {
     /// refusal at all, so the caller's existing classification stands.
     static func apiError(for error: Error?, url: URL?, store: ServerTrustStore) -> APIError? {
         guard code(in: error) != nil else { return nil }
-        guard let url, let host = ServerTrustStore.hostKey(for: url) else { return nil }
+        // Behind a redirect from http to https the refusal belongs to the https address, not the one asked.
+        let failing = (error as NSError?)?.userInfo[NSURLErrorFailingURLErrorKey] as? URL
+        guard let url = failing ?? url, let host = ServerTrustStore.hostKey(for: url) else { return nil }
         return .certificateUntrusted(host: host, fingerprint: store.refusedFingerprint(forHost: host))
     }
 }
