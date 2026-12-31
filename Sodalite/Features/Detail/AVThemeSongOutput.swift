@@ -11,7 +11,10 @@ final class AVThemeSongOutput: ThemeSongOutput {
     static let fadeIn: Duration = .milliseconds(1500)
     static let fadeOut: Duration = .milliseconds(600)
 
-    private let player = AVPlayer()
+    /// Exists only while a song is heard. An emptied player that once played keeps tvOS's HDMI output in its
+    /// state for as long as it lives, and bitstream passthrough of the film after it reached the receiver as
+    /// noise or fell back to PCM (AE#1302, same effect as AE#1081).
+    private(set) var player: AVPlayer?
     /// Theme songs are mastered loud and play under reading, not instead of it, so even the loudest
     /// level is half of full scale.
     private let peakVolume: @MainActor () -> Float
@@ -23,9 +26,6 @@ final class AVThemeSongOutput: ThemeSongOutput {
 
     init(peakVolume: @escaping @MainActor () -> Float) {
         self.peakVolume = peakVolume
-        #if !os(macOS)
-        player.allowsExternalPlayback = false
-        #endif
     }
 
     func play(_ target: ThemeSongTarget) {
@@ -51,14 +51,24 @@ final class AVThemeSongOutput: ThemeSongOutput {
         currentSongID = nil
         ramp(to: 0, over: Self.fadeOut) { [weak self] in
             guard let self, self.currentSongID == nil else { return }
-            self.player.pause()
-            self.player.replaceCurrentItem(with: nil)
-            self.observeLoop(of: nil)
+            self.releasePlayer()
         }
+    }
+
+    private func releasePlayer() {
+        player?.pause()
+        player?.replaceCurrentItem(with: nil)
+        player = nil
+        observeLoop(of: nil)
     }
 
     private func begin(_ target: ThemeSongTarget) {
         let item = AVPlayerItem(url: target.url)
+        let player = self.player ?? AVPlayer()
+        self.player = player
+        #if !os(macOS)
+        player.allowsExternalPlayback = false
+        #endif
         player.volume = 0
         player.replaceCurrentItem(with: item)
         observeLoop(of: item)
@@ -75,7 +85,7 @@ final class AVThemeSongOutput: ThemeSongOutput {
 
     /// The setting changed while a song plays: glide there instead of restarting it.
     func volumeDidChange() {
-        guard currentSongID != nil, player.currentItem != nil else { return }
+        guard currentSongID != nil, player?.currentItem != nil else { return }
         ramp(to: peakVolume(), over: Self.fadeOut)
     }
 
@@ -91,22 +101,22 @@ final class AVThemeSongOutput: ThemeSongOutput {
             forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, self.player.currentItem === item else { return }
-                self.player.seek(to: .zero)
-                self.player.play()
+                guard let self, let player = self.player, player.currentItem === item else { return }
+                player.seek(to: .zero)
+                player.play()
             }
         }
     }
 
     private func ramp(to target: Float, over duration: Duration, then completion: (@MainActor () -> Void)? = nil) {
         fade?.cancel()
-        let from = player.volume
+        let from = player?.volume ?? 0
         let steps = 30
         fade = Task { [weak self] in
             for step in 1...steps {
                 try? await Task.sleep(for: duration / steps)
                 guard !Task.isCancelled, let self else { return }
-                self.player.volume = from + (target - from) * Float(step) / Float(steps)
+                self.player?.volume = from + (target - from) * Float(step) / Float(steps)
             }
             completion?()
         }
