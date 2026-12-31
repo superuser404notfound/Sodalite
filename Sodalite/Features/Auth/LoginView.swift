@@ -559,6 +559,9 @@ private struct QuickConnectCodeView: View {
 
     let vm: LoginViewModel
     let style: Style
+    #if !os(tvOS)
+    @Environment(\.openURL) private var openURL
+    #endif
 
     var body: some View {
         VStack(spacing: style.spacing) {
@@ -578,12 +581,16 @@ private struct QuickConnectCodeView: View {
                 #if os(iOS)
                 codeText(code)
                 qrCode
+                openPageButton
                 #else
                 // Side by side: the page has to fit a television and the default Mac window.
                 HStack(spacing: style.spacing * 2) {
                     codeText(code)
                     qrCode
                 }
+                #if !os(tvOS)
+                openPageButton
+                #endif
                 #endif
                 if vm.isPollingQuickConnect {
                     HStack(spacing: style.waitingSpacing) {
@@ -600,6 +607,29 @@ private struct QuickConnectCodeView: View {
             }
         }
     }
+
+    #if !os(tvOS)
+    /// A device cannot scan its own screen (Sodalite#297). It opens the default browser and not a sheet,
+    /// because that is where the person is already signed in.
+    @ViewBuilder
+    private var openPageButton: some View {
+        if let url = vm.quickConnectScanURL {
+            #if os(iOS)
+            OnboardingSecondaryButton(title: "auth.quickConnect.openPage") { openURL(url) }
+            #else
+            Button {
+                openURL(url)
+            } label: {
+                Text("auth.quickConnect.openPage")
+                    .font(.body)
+                    .padding(.horizontal, 32)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(SettingsTileButtonStyle())
+            #endif
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var qrCode: some View {
