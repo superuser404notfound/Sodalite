@@ -8,8 +8,9 @@ import SwiftUI
 ///
 /// - focus on a tab selects it, and an up-press from the content lands on the selected tab;
 /// - the bar rides up with the page's scroll, one point per point, and comes back with it;
-/// - a tab's page is built the first time it is selected and kept from then on, so walking the bar
-///   does not rebuild what it passes, and a page keeps its scroll and its stack;
+/// - a tab's page is built the first time focus rests on it (`ShellPageSwitch.waitsToBuild`) and kept
+///   from then on, so walking the bar builds nothing it only passes, and a page keeps its scroll and
+///   its stack;
 /// - Menu leaves the content for the bar, then the bar for Home, then the app (`SidebarExitPolicy`).
 struct TopBarShell<Content: View>: View {
     let tabs: [ShellTab]
@@ -37,6 +38,8 @@ struct TopBarShell<Content: View>: View {
     /// The page on screen. It trails `selectedTab` by one update so the switch can run in an
     /// animation that knows its direction, including the first visit that builds the page.
     @State private var shownTab: ShellTab?
+    /// Shows a page that does not exist yet once focus has rested on its tab.
+    @State private var pendingBuild: Task<Void, Never>?
     /// Where the arriving page comes from, see `ShellPageSwitch`.
     @State private var switchDirection: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -69,11 +72,16 @@ struct TopBarShell<Content: View>: View {
             builtTabs.insert(selectedTab)
             shownTab = selectedTab
         }
-        .onChange(of: selectedTab) { old, tab in
-            switchDirection = ShellPageSwitch.direction(from: old, to: tab, in: tabs)
-            withAnimation(ShellPageSwitch.fadeIn) {
-                builtTabs.insert(tab)
-                shownTab = tab
+        .onChange(of: selectedTab) { _, tab in
+            pendingBuild?.cancel()
+            guard ShellPageSwitch.waitsToBuild(tab, built: builtTabs, focusIsInBar: focusIsInBar) else {
+                show(tab)
+                return
+            }
+            pendingBuild = Task {
+                try? await Task.sleep(for: ShellPageSwitch.buildDelay)
+                guard !Task.isCancelled else { return }
+                show(tab)
             }
         }
         .onChange(of: tabs) { _, now in
@@ -103,6 +111,25 @@ struct TopBarShell<Content: View>: View {
             }
         }
         .focusScope(shellFocus)
+    }
+
+    private func show(_ tab: ShellTab) {
+        pendingBuild?.cancel()
+        guard tab != shownTab, tabs.contains(tab) else { return }
+        // From the page on screen: the tabs passed on the way may never have shown one.
+        switchDirection = shownTab.map { ShellPageSwitch.direction(from: $0, to: tab, in: tabs) } ?? 0
+        withAnimation(ShellPageSwitch.fadeIn) {
+            builtTabs.insert(tab)
+            shownTab = tab
+        }
+    }
+
+    /// A click hands focus to the page under it. Clearing the binding alone left focus on the tab
+    /// (measured); a reset in the shell's scope lands on the page that prefers default focus, which is
+    /// the selected one.
+    private func enterPage(of tab: ShellTab) {
+        resetFocus(in: shellFocus)
+        pageFocusRequests[tab, default: 0] += 1
     }
 
     private func page(for tab: ShellTab) -> some View {
@@ -150,11 +177,14 @@ struct TopBarShell<Content: View>: View {
                     barIsFocused: focusIsInBar,
                     focus: $focus,
                     onClick: {
-                        // A click hands focus to the page under it. Clearing the binding alone left
-                        // focus on the tab (measured); a reset in the shell's scope lands on the
-                        // page that prefers default focus, which is the selected one.
-                        resetFocus(in: shellFocus)
-                        pageFocusRequests[tab, default: 0] += 1
+                        guard !builtTabs.contains(tab) else { return enterPage(of: tab) }
+                        // Clicked before its page was due: build it now. The reset needs a page to land
+                        // on, and this one is not in the tree before the next update.
+                        show(tab)
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(50))
+                            if selectedTab == tab { enterPage(of: tab) }
+                        }
                     }
                 )
             }

@@ -27,4 +27,11 @@ struct ShellPageSwitchTests {
         #expect(ShellPageSwitch.restingSide(of: .music, shown: .music, in: tabs) == 0)
         #expect(ShellPageSwitch.restingSide(of: .music, shown: nil, in: tabs) == 0)
     }
+
+    @Test("Only a page that does not exist yet waits, and only while walking the bar")
+    func waitsToBuild() {
+        #expect(ShellPageSwitch.waitsToBuild(.music, built: [.home], focusIsInBar: true))
+        #expect(!ShellPageSwitch.waitsToBuild(.home, built: [.home], focusIsInBar: true))
+        #expect(!ShellPageSwitch.waitsToBuild(.music, built: [.home], focusIsInBar: false))
+    }
 }
