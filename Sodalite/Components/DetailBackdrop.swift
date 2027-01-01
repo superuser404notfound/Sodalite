@@ -214,7 +214,7 @@ struct DetailContentOverlay<Hero: View, Primary: View, Content: View>: View {
 
     var body: some View {
         if isPhonePortrait {
-            portraitBody.pullsToRefresh()
+            portraitBody.pullsToRefresh(overArtwork: true)
         } else {
             standardBody.pullsToRefresh()
         }
@@ -495,6 +495,7 @@ struct DetailContentOverlay<Hero: View, Primary: View, Content: View>: View {
         // Global, not the scroll view's space: the page runs under the top safe area and carries a
         // top bar inset, so at rest the hero sits at the screen's edge but not at the scroll space's
         // zero, and only the screen's edge is what the stretch has to hold.
+        .mirrorsAboveWhilePulled()
         .visualEffect { content, proxy in
             let pull = max(0, proxy.frame(in: .global).minY)
             return content.scaleEffect(1 + pull / max(1, proxy.size.height), anchor: .bottom)

@@ -673,7 +673,7 @@ struct HomeView: View {
             }
             .drivesShellBar()
             .scrollsUnderShellChrome()
-            .pullsToRefresh()
+            .pullsToRefresh(overArtwork: !vm.heroItems.isEmpty)
             #if os(tvOS)
             // The banner's art reaches past the scroll view's left edge, under the sidebar rail. The
             // rows clip themselves, so nothing else spills.

@@ -80,6 +80,10 @@ struct PageRefreshAction: Equatable {
 
 extension EnvironmentValues {
     @Entry var pageRefresh: PageRefreshAction?
+    /// The page is pulled down or a pull is being answered. iOS then holds the content lower than its
+    /// frame says, by the spinner's height, and the page's ground shows above artwork at the top. See
+    /// `mirrorsAboveWhilePulled`.
+    @Entry var isPulledDown = false
 }
 
 extension FocusedValues {
@@ -100,16 +104,77 @@ extension View {
     }
 
     /// Pull to refresh for the page's own scroll view (iPhone and iPad).
-    func pullsToRefresh() -> some View { modifier(PullToRefresh()) }
+    ///
+    /// `overArtwork` is for a page that opens with artwork up to the screen's edge. The system's spinner
+    /// sits behind the content and is never seen there, so the page draws its own on top.
+    func pullsToRefresh(overArtwork: Bool = false) -> some View {
+        modifier(PullToRefresh(overArtwork: overArtwork))
+    }
+}
+
+extension View {
+    /// Artwork at the top of a page carries on above itself, mirrored, while the page is pulled down.
+    /// Growing the artwork instead made it jump when the page sprang back.
+    func mirrorsAboveWhilePulled() -> some View { modifier(MirrorAboveWhilePulled()) }
+}
+
+private struct MirrorAboveWhilePulled: ViewModifier {
+    @Environment(\.isPulledDown) private var isPulledDown
+
+    func body(content: Content) -> some View {
+        content.background {
+            if isPulledDown {
+                content
+                    .scaleEffect(y: -1)
+                    .visualEffect { copy, proxy in copy.offset(y: -proxy.size.height) }
+                    .transition(.identity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
 }
 
 private struct PullToRefresh: ViewModifier {
+    let overArtwork: Bool
     @Environment(\.pageRefresh) private var pageRefresh
+    @State private var isRefreshing = false
+    @State private var isPulled = false
 
     func body(content: Content) -> some View {
         #if os(iOS)
         if let pageRefresh {
-            content.refreshable { await pageRefresh.perform() }
+            content
+                .environment(\.isPulledDown, overArtwork && (isPulled || isRefreshing))
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top < -30
+                } action: { _, pulled in
+                    isPulled = pulled
+                }
+                .refreshable {
+                    // A task of its own: SwiftUI cancels this one when the page redraws, and the
+                    // spinner went away while the page was still loading.
+                    await Task {
+                        isRefreshing = true
+                        // A server on the same network answers before the spinner could be seen.
+                        async let shown: Void? = try? Task.sleep(for: .milliseconds(600))
+                        await pageRefresh.perform()
+                        _ = await shown
+                        isRefreshing = false
+                    }.value
+                }
+                .overlay(alignment: .top) {
+                    if overArtwork, isRefreshing {
+                        ProgressView()
+                            .tint(.white)
+                            .padding(10)
+                            .background(.black.opacity(0.45), in: Circle())
+                            .padding(.top, 8)
+                            .allowsHitTesting(false)
+                            .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                    }
+                }
+                .animation(.easeOut(duration: 0.2), value: isRefreshing)
         } else {
             content
         }

@@ -204,6 +204,7 @@ struct HomeHeroCarousel: View {
                                 .transition(.asymmetric(insertion: .opacity, removal: .identity))
                         }
                     }
+                    .mirrorsAboveWhilePulled()
                     .padding(.top, -(topExtension + artShift))
                     .overlay(alignment: .bottom) {
                         tail(near: palette(for: current).near)
