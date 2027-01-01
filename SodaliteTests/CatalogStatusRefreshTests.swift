@@ -163,6 +163,23 @@ struct CatalogStatusRefreshTests {
         #expect(!vm.isLoadingDiscover)
     }
 
+    @Test func anAskedReloadTakesANewBadgeWhenTheOrderIsTheSame() async {
+        let discover = Discover()
+        let vm = await loadedModel(discover)
+        discover.trendingPages = [1: [Self.media(1, status: .available), Self.media(2)], 2: [Self.media(3)]]
+        await vm.reloadDiscoverInPlace()
+        #expect(vm.trending.items.map(\.id) == [1, 2, 3])
+        #expect(vm.trending.items.first?.mediaInfo?.status == .available)
+    }
+
+    @Test func anAskedReloadTakesARowThatGotShorter() async {
+        let discover = Discover()
+        let vm = await loadedModel(discover)
+        discover.trendingPages = [1: [Self.media(1)], 2: [Self.media(3)]]
+        await vm.reloadDiscoverInPlace()
+        #expect(vm.trending.items.map(\.id) == [1, 3])
+    }
+
     @Test func aFailedAskedReloadKeepsTheRows() async {
         let discover = Discover()
         let vm = await loadedModel(discover)

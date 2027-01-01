@@ -6,7 +6,9 @@ struct CatalogMyRequestsView: View {
     @Environment(\.shellPaysLeadingInset) private var shellPaysLeading
     private var metrics: LayoutMetrics { LayoutMetrics.current(hSizeClass) }
     @Bindable var viewModel: CatalogViewModel
-    @State private var selectedMedia: SeerrMedia?
+    /// The Catalog presents the title, outside its own refresher.
+    let onSelect: (SeerrMedia) -> Void
+    let isCovered: Bool
     @Environment(\.scenePhase) private var scenePhase
     /// tvOS keeps a left tab mounted, so leaving the Catalog changes nothing else here.
     @Environment(\.shellPageIsShown) private var pageIsShown
@@ -52,14 +54,10 @@ struct CatalogMyRequestsView: View {
             guard liveRefreshActive else { return }
             await liveRefreshLoop()
         }
-        // Full-screen cover (over the tab bar) instead of a push: the bar is never hidden/removed, so it is never re-templated gray on return (tvOS 26). See detailCover.
-        .detailCover(item: $selectedMedia) { media in
-            CatalogDetailView(media: media)
-        }
     }
 
     private var liveRefreshActive: Bool {
-        scenePhase == .active && pageIsShown && selectedMedia == nil && viewModel.hasInFlightRequests
+        scenePhase == .active && pageIsShown && !isCovered && viewModel.hasInFlightRequests
     }
 
     private func liveRefreshLoop() async {
@@ -77,7 +75,7 @@ struct CatalogMyRequestsView: View {
     private func handleSelect(_ request: SeerrRequest) {
         guard let tmdbID = request.media?.tmdbId else { return }
         let mediaType: SeerrMediaType = (request.type == .tv) ? .tv : .movie
-        selectedMedia = SeerrMedia.stub(tmdbID: tmdbID, mediaType: mediaType)
+        onSelect(SeerrMedia.stub(tmdbID: tmdbID, mediaType: mediaType))
     }
 
     private var emptyState: some View {

@@ -167,11 +167,11 @@ private struct PageRefresher: ViewModifier {
             .task(id: isWatched) {
                 guard isWatched else { return }
                 if clock.checkedAt == nil { clock.markFresh() }
-                if clock.isStale() { await clock.run(.returned) }
+                // Picture in Picture leaves the page usable, but its stream needs the connection.
+                if clock.isStale(), !PlayerModalPresence.isPlayerActive { await clock.run(.returned) }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(clock.secondsUntilIdle()))
                     guard !Task.isCancelled else { return }
-                    // Picture in Picture leaves the page usable, but its stream needs the connection.
                     guard !PlayerModalPresence.isPlayerActive else { continue }
                     await clock.run(.idle)
                 }

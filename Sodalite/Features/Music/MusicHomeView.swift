@@ -32,7 +32,8 @@ import SwiftUI
         }
         loadGeneration &+= 1
         let generation = loadGeneration
-        isLoading = !quietly
+        // A quiet read over the first one keeps its spinner.
+        if !quietly { isLoading = true }
         defer { if generation == loadGeneration { isLoading = false } }
         do {
             let fetched = Self.stamped(try await service.getAlbums(userID: userID), serverID: serverID)

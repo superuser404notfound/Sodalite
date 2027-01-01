@@ -52,9 +52,7 @@ final class MergedGridState {
         while loaded.count < refill, fresh.hasMore {
             let page = filter(await fresh.nextPage())
             guard current == generation else { return .kept }
-            if let active = sources.first(where: \.isActive)?.serverID, fresh.failedServerIDs.contains(active) {
-                return .failed
-            }
+            if fresh.stalled { return .failed }
             loaded += page.filter { known.insert($0.originKey).inserted }
         }
         pager = fresh

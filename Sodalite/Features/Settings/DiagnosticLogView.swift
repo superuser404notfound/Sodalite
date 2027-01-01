@@ -393,7 +393,7 @@ nonisolated struct PersistedLogShare: Transferable {
         guard let file = PersistedLogFile(urls: LogTap.persistedLogURLs) else {
             throw CocoaError(.fileNoSuchFile)
         }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("log-share", isDirectory: true)
+        let folder = LogTap.sharedCopyFolder
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let destination = folder.appendingPathComponent(LogExportSession.persistedLogName)

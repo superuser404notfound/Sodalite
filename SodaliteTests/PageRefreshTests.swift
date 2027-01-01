@@ -151,6 +151,31 @@ struct PageRefreshTests {
         #expect(vm.episodes.first?.userState?.position == .seconds(90))
     }
 
+    /// Marked unwatched here, then started on the phone: the server's position counts again.
+    @Test func aSettledMarkGivesWayToTheServer() async throws {
+        let service = Items()
+        let show = try item("s", "Series")
+        service.detail = show
+        service.seasons = [try item("s1", "Season")]
+        let episode = try item("e1", "Episode", season: "s1")
+        service.episodes = ["s1": [episode]]
+        let vm = await page(show, service)
+        await vm.loadEpisodes(seasonID: "s1")
+        await vm.setEpisodePlayed(episode, isPlayed: false)
+        #expect(vm.wasMarkedPlayedInSession(episode))
+
+        var started = episode
+        var state = started.userState ?? .none
+        state.position = .seconds(1200)
+        started.applyUserState(state)
+        service.episodes["s1"] = [started]
+        await vm.refreshInPlace()
+
+        let shown = try #require(vm.episodes.first)
+        #expect(!vm.wasMarkedPlayedInSession(shown))
+        #expect(vm.effectiveState(of: shown).position == .seconds(1200))
+    }
+
     @Test func aCollectionKeepsItsListWhenTheServerIsGone() async throws {
         let service = Items()
         let box = try item("b", "BoxSet")

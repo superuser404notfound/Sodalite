@@ -72,6 +72,25 @@ struct CombinedGridReviewFixTests {
         #expect(await state.load(sources: sources, sort: .default, pageSize: 10) == .kept)
     }
 
+    /// The active server answers page one and then fails. Reading on must stop there, not ask forever.
+    @Test(.timeLimit(.minutes(1))) func aRefillStopsWhenTheActiveServerFails() async throws {
+        struct Gone: Error {}
+        let a = try (0..<40).map { try item("a\($0)", server: "a", sort: String(format: "a%03d", $0)) }
+        let state = MergedGridState()
+        let sources = [source("a", a, active: true), source("b", [])]
+        _ = await state.load(sources: sources, sort: .default, pageSize: 10)
+        _ = await state.loadMore()
+        let shown = state.items
+        let failing = MergedPager.Source(serverID: "a", isActive: true) { start, limit in
+            guard start == 0 else { throw Gone() }
+            return Page(items: Array(a.prefix(limit)), total: a.count)
+        }
+        let outcome = await state.load(
+            sources: [failing, source("b", [])], sort: .default, pageSize: 10, refill: shown.count)
+        #expect(outcome == .failed)
+        #expect(state.items == shown)
+    }
+
     @Test func aPageFromAReplacedPagerIsDiscarded() async throws {
         let a = try (0..<40).map { try item("a\($0)", server: "a", sort: String(format: "a%03d", $0)) }
         let state = MergedGridState()

@@ -106,7 +106,13 @@ final class HomeViewModel {
             lastLoadedAt: lastLoadedAt, covered: covered, dirty: isDirty || trigger == .asked, now: Date()
         )
         LogTap.shared.note("[HomeRefresh] \(trigger.rawValue): \(decision.logText)")
-        guard case .refetch = decision else { return }
+        // Asked for by hand, a Home whose first load failed gets another go.
+        let retriesFirstLoad = trigger == .asked && decision == .neverLoaded && !isLoading
+        switch decision {
+        case .refetch: break
+        case .neverLoaded where retriesFirstLoad: break
+        default: return
+        }
         // Two signals can land together (a tab return fires onAppear and the visibility change).
         guard !isRefreshing else { return }
         isRefreshing = true

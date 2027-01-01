@@ -52,7 +52,11 @@ struct CatalogView: View {
                                 onSelectFilter: { filter in selectedFilter = filter }
                             )
                         case .myRequests:
-                            CatalogMyRequestsView(viewModel: vm)
+                            CatalogMyRequestsView(
+                                viewModel: vm,
+                                onSelect: { media in selectedMedia = media },
+                                isCovered: selectedMedia != nil
+                            )
                         case .allRequests:
                             CatalogAllRequestsView(viewModel: vm)
                         }

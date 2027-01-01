@@ -156,8 +156,16 @@ final class LogTap: ObservableObject {
     /// note has a file of its own and stays armed.
     nonisolated static func deletePersistedLog() {
         let urls = persistedLogURLs
-        fileQueue.async { removeSinkFiles(urls) }
+        fileQueue.async {
+            removeSinkFiles(urls)
+            try? FileManager.default.removeItem(at: sharedCopyFolder)
+        }
         if fileSinkEnabled { startFileSink() }
+    }
+
+    /// Where the share sheet's copy of the log waits for its target.
+    nonisolated static var sharedCopyFolder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("log-share", isDirectory: true)
     }
 
     /// On `fileQueue`. The open handle goes first, or lines would go on landing in the deleted file.

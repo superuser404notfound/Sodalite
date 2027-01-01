@@ -15,6 +15,9 @@ final class DetailViewModel {
     private var favoriteWrites = 0
     private var playedWrites = 0
     private var positionWrites = 0
+    /// Marks on episodes and seasons: counted when one starts and when it is through.
+    private var episodeWrites = 0
+    private var episodeWritesInFlight = 0
     private var isWritingFavorite = false
     private var queuedFavorite: Bool?
     private var queuedPlayed: Bool?
@@ -325,8 +328,8 @@ final class DetailViewModel {
     private func loadLocalTrailers(for itemID: String) {
         Task { [weak self] in
             guard let self else { return }
-            let trailers = (try? await itemService.getLocalTrailers(userID: userID, itemID: itemID)) ?? []
-            await MainActor.run { self.localTrailers = trailers }
+            guard let trailers = try? await itemService.getLocalTrailers(userID: userID, itemID: itemID) else { return }
+            await MainActor.run { if self.localTrailers != trailers { self.localTrailers = trailers } }
         }
     }
 
@@ -334,8 +337,8 @@ final class DetailViewModel {
     private func loadSpecialFeatures(for itemID: String) {
         Task { [weak self] in
             guard let self else { return }
-            let extras = (try? await itemService.getSpecialFeatures(userID: userID, itemID: itemID)) ?? []
-            await MainActor.run { self.specialFeatures = extras }
+            guard let extras = try? await itemService.getSpecialFeatures(userID: userID, itemID: itemID) else { return }
+            await MainActor.run { if self.specialFeatures != extras { self.specialFeatures = extras } }
         }
     }
 
@@ -675,7 +678,28 @@ final class DetailViewModel {
     }
 
     /// Everything a write of ours or a playback stop changes on this page.
-    private var stateWrites: [Int] { [favoriteWrites, playedWrites, positionWrites] }
+    private var stateWrites: [Int] { [favoriteWrites, playedWrites, positionWrites, episodeWrites] }
+
+    private func beginEpisodeWrite() {
+        episodeWrites += 1
+        episodeWritesInFlight += 1
+    }
+
+    private func endEpisodeWrite() {
+        episodeWrites += 1
+        episodeWritesInFlight -= 1
+    }
+
+    /// The server has answered after every mark was through, so its state counts again. A mark left
+    /// standing would hide what another device did since.
+    private func dropSettledMarks(_ ids: [String]) {
+        guard episodeWritesInFlight == 0 else { return }
+        for id in ids {
+            playedOverrides[id] = nil
+            favoriteOverrides[id] = nil
+            ratingOverrides[id] = nil
+        }
+    }
 
     @MainActor
     private func refreshSeriesInPlace() async {
@@ -710,7 +734,9 @@ final class DetailViewModel {
             seasons = freshSeasons
             startSeasonPrefetch()
         }
+        if let freshSeasons { dropSettledMarks(freshSeasons.map(\.id)) }
         if let seasonID, let freshEpisodes {
+            dropSettledMarks(freshEpisodes.map(\.id))
             episodesCache[seasonID] = freshEpisodes
             let known = Dictionary(freshEpisodes.map { ($0.id, $0.userState) }, uniquingKeysWith: { first, _ in first })
             episodeDetailCache = episodeDetailCache.filter { id, cached in known[id].map { $0 == cached.userState } ?? true }
@@ -1121,6 +1147,8 @@ final class DetailViewModel {
         guard newValue != rating(of: episode) else { return }
         let oldValue = ratingOverrides[episode.id]
         ratingOverrides[episode.id] = .some(newValue)
+        beginEpisodeWrite()
+        defer { endEpisodeWrite() }
         do {
             try await itemService.setRating(userID: userID, itemID: episode.id, rating: newValue)
             trakt?.ratingChanged(for: episode, rating: newValue)
@@ -1177,6 +1205,8 @@ final class DetailViewModel {
     func setEpisodeFavorite(_ episode: MediaItem, isFavorite: Bool) async {
         let oldValue = favoriteOverrides[episode.id]
         favoriteOverrides[episode.id] = isFavorite
+        beginEpisodeWrite()
+        defer { endEpisodeWrite() }
 
         do {
             try await itemService.setFavorite(
@@ -1247,6 +1277,8 @@ final class DetailViewModel {
     func setEpisodePlayed(_ episode: MediaItem, isPlayed: Bool) async {
         let oldValue = playedOverrides[episode.id]
         playedOverrides[episode.id] = isPlayed
+        beginEpisodeWrite()
+        defer { endEpisodeWrite() }
 
         do {
             try await itemService.setPlayed(userID: userID, itemID: episode.id, isPlayed: isPlayed)
@@ -1271,6 +1303,8 @@ final class DetailViewModel {
         let touched = affected.union([seasonID])
         let previous = Dictionary(uniqueKeysWithValues: touched.map { ($0, playedOverrides[$0]) })
         for id in touched { playedOverrides[id] = isPlayed }
+        beginEpisodeWrite()
+        defer { endEpisodeWrite() }
 
         do {
             try await itemService.setPlayed(userID: userID, itemID: seasonID, isPlayed: isPlayed)

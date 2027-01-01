@@ -843,7 +843,7 @@ struct FilteredGridView: View {
             reloadInPlace()
         case .idle, .asked:
             reloadedAt = .now
-            await loadItems(refillsPages: true)
+            await loadItems(refillsPages: true, readsAllAgain: reason == .asked)
         }
     }
 
@@ -1052,7 +1052,8 @@ struct FilteredGridView: View {
 
     /// `refillsPages` reads a combined grid someone scrolled again too, as far as it had got; a mere
     /// reappear keeps those pages.
-    private func loadItems(refillsPages: Bool = false) async {
+    /// `readsAllAgain` is the viewer asking: a provider tile then reads its library and Seerr lists too.
+    private func loadItems(refillsPages: Bool = false, readsAllAgain: Bool = false) async {
         guard let userID = sessionUserID else { return }
         loadGeneration += 1
         let generation = loadGeneration
@@ -1068,7 +1069,7 @@ struct FilteredGridView: View {
 
         // A reappear with an already-resolved augment for this filter: skip the scan below and the
         // Seerr calls behind refreshWatchProviderAugment entirely (BROWSE-6).
-        let reusePhase2 = Self.canReuseCachedPhase2(
+        let reusePhase2 = !readsAllAgain && Self.canReuseCachedPhase2(
             smartProviderID: smartProviderID, cacheFilter: phase2CacheFilter, currentFilter: phase2Filter
         )
 
@@ -1088,6 +1089,8 @@ struct FilteredGridView: View {
             if storeKey == reloadKey {
                 store.revalidate()
                 resolver?.reset()
+                // The pull's spinner stays until the pages are in.
+                if refillsPages { await store.waitForIdle() }
                 return
             }
             let service = session.backend.library

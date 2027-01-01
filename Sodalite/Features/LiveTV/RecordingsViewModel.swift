@@ -30,10 +30,10 @@ final class RecordingsViewModel {
         self.userID = userID
     }
 
-    /// Fetch all three sections concurrently; errors degrade per section (empty timers == failed by
-    /// design; only a recordings failure surfaces the alert).
+    /// Fetch all three sections concurrently. A section that fails keeps what it shows, and only a
+    /// recordings failure surfaces the alert.
     ///
-    /// `quietly` is the page refreshing itself: a failed read then keeps what is shown, without an alert.
+    /// `quietly` is the page refreshing itself: no spinner and no alert.
     func load(quietly: Bool = false) async {
         guard !isFetching else { return }
         isFetching = true
@@ -54,14 +54,14 @@ final class RecordingsViewModel {
         async let tims = liveTvService.getTimers()
         async let series = liveTvService.getSeriesTimers()
         do { recordings = try await recs } catch { if !quietly { errorMessage = ErrorText.user(for: error) } }
-        if let active = try? await active { inProgressIDs = Set(active.map(\.id)) } else if !quietly { inProgressIDs = [] }
+        if let active = try? await active { inProgressIDs = Set(active.map(\.id)) }
         // Server returns cancelled series-spawned entries; drop them so only actionable timers appear
         // (mirrors EPGGuideViewModel.reconcileTimers).
         if let tims = try? await tims {
             timers = tims.filter { $0.status != .cancelled }
                 .sorted { ($0.startDate ?? .distantFuture) < ($1.startDate ?? .distantFuture) }
-        } else if !quietly { timers = [] }
-        if let series = try? await series { seriesTimers = series } else if !quietly { seriesTimers = [] }
+        }
+        if let series = try? await series { seriesTimers = series }
     }
 
     func deleteRecording(_ item: MediaItem) async {

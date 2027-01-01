@@ -28,6 +28,8 @@ final class MergedPager {
     private let deadline: Duration
     private var emittedKeys = Set<String>()
     private(set) var failedServerIDs: [String] = []
+    /// The last page ended early because the active server did not answer. Asking again at once would spin.
+    private(set) var stalled = false
 
     init(sources: [Source], sort: LibrarySort, pageSize: Int, deadline: Duration = .seconds(4)) {
         self.cursors = sources.map { Cursor(source: $0) }
@@ -40,10 +42,14 @@ final class MergedPager {
 
     func nextPage() async -> [MediaItem] {
         var page: [MediaItem] = []
+        stalled = false
         while page.count < pageSize {
             // The active server failing a later page ends this page early instead of letting the
             // grid continue on the secondaries alone and lose the active server for good (BRW-208).
-            if await refill() { break }
+            if await refill() {
+                stalled = true
+                break
+            }
             guard let index = headIndex() else { break }
             let item = cursors[index].buffer.removeFirst()
             if let key = HomeMerger.dedupeKey(item), !emittedKeys.insert(key).inserted { continue }

@@ -487,6 +487,7 @@ final class CatalogViewModel {
     /// False on a failed page or a superseding reload, so the next trigger retries.
     private func refreshStatusesOnce(takingRows: Bool = false) async -> Bool {
         let generation = discoverGeneration
+        let pagesRead = Dictionary(uniqueKeysWithValues: DiscoverRow.allCases.map { ($0, section(for: $0).currentPage) })
         let fetched = await withTaskGroup(of: (DiscoverRow, [SeerrMedia]?).self) { group in
             for row in DiscoverRow.allCases {
                 group.addTask { (row, await self.loadedPages(row)) }
@@ -504,10 +505,11 @@ final class CatalogViewModel {
             }
             var current = section(for: row)
             // A page loaded meanwhile is not in `fresh`; patch then, or the row would shrink.
-            if takingRows, !fresh.isEmpty, fresh.count >= current.items.count {
+            if takingRows, !fresh.isEmpty, current.currentPage == pagesRead[row] {
                 var seen = Set<String>()
                 let rows = fresh.filter { seen.insert($0.stableKey).inserted }
-                if rows != current.items {
+                // A title is equal by id alone, so its badge has to be compared as well.
+                if rows != current.items || rows.map(\.mediaInfo) != current.items.map(\.mediaInfo) {
                     current.items = rows
                     updateSection(row, to: current)
                 }
