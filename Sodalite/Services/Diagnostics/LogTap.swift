@@ -133,7 +133,9 @@ final class LogTap: ObservableObject {
         fileSinkEnabled = enabled
         if enabled {
             startFileSink()
+            if Thread.isMainThread { CrashNote.arm(header: environmentLine) }
         } else {
+            CrashNote.disarm()
             // Audit R-REDACTION-6: no descriptor stays open on a file nobody writes to.
             fileQueue.async { closeSinkHandle() }
             LogTap.shared.note("[LogTap] file sink off; the file on disk is left where it is")
@@ -144,6 +146,7 @@ final class LogTap: ObservableObject {
     /// queued lands before the removal and none after it (appends never create the file).
     nonisolated static func discardPersistedLog() {
         fileSinkEnabled = false
+        CrashNote.disarm()
         let urls = persistedLogURLs
         fileQueue.async {
             closeSinkHandle()
@@ -186,6 +189,11 @@ final class LogTap: ObservableObject {
         // (Audit 2026-09-25 DIAG-5, the AetherPlayer#7 failure mode environmentLine exists to
         // prevent).
         LogTap.shared.note("[LogTap] file sink armed at \(url.lastPathComponent) | \(environmentLine)")
+    }
+
+    /// What `CrashNote` wrote when the last run died, redacted like every other line.
+    nonisolated static func noteLastCrash(from url: URL? = CrashNote.fileURL, into tap: LogTap = .shared) {
+        for line in CrashNote.takeLines(at: url) { tap.note("[Crash] last run: \(line)") }
     }
 
     nonisolated private func appendToFile(_ line: String) {

@@ -129,6 +129,8 @@ struct SodaliteApp: App {
         // when the switch under the diagnostic log is on (AE#597).
         LogTap.fileSinkEnabled = UserDefaults.standard.bool(forKey: LogTap.fileSinkDefaultsKey)
         if LogTap.fileSinkEnabled { LogTap.startFileSink() }
+        LogTap.noteLastCrash()
+        if LogTap.fileSinkEnabled { CrashNote.arm(header: LogTap.environmentLine) }
 
         // The engine's own fetches, and AVPlayer's behind the AE#495 relay, answer a server-trust
         // challenge from the same pin store the app's sessions read. Same fingerprint, same
