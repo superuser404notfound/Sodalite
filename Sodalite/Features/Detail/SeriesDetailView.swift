@@ -1299,6 +1299,7 @@ struct SeriesDetailView: View {
                 GlassActionButton(
                     title: isShowingEpisode ? "detail.showSeries" : "detail.showEpisode",
                     systemImage: isShowingEpisode ? "tv" : "play.tv",
+                    alwaysShowsLabel: namesTheWayBack,
                     action: {
                         if isShowingEpisode {
                             closeEpisodeState()
@@ -1611,6 +1612,16 @@ struct SeriesDetailView: View {
             parts.append(remaining)
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Without focus nothing ever reveals the collapsed label, and the bare TV glyph was not read as
+    /// the way back to the show (Sodalite#250).
+    private var namesTheWayBack: Bool {
+        #if os(tvOS)
+        false
+        #else
+        isShowingEpisode
+        #endif
     }
 
     /// Leaving the episode state. One function because Menu and the Go to Show button have to do
