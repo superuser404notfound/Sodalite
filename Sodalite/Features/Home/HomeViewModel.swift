@@ -114,13 +114,20 @@ final class HomeViewModel {
         default: return
         }
         // Two signals can land together (a tab return fires onAppear and the visibility change).
-        guard !isRefreshing else { return }
-        isRefreshing = true
-        defer { isRefreshing = false }
+        if let runningRefresh {
+            // A pull keeps its spinner until the rows are in.
+            if trigger == .asked { await runningRefresh.value }
+            return
+        }
         isDirty = false
-        await loadContent()
-        for stop in pendingPositions.values { applyPlaybackPosition(itemID: stop.itemID, position: stop.position, serverID: stop.serverID) }
-        pendingPositions = [:]
+        let task = Task {
+            await loadContent()
+            for stop in pendingPositions.values { applyPlaybackPosition(itemID: stop.itemID, position: stop.position, serverID: stop.serverID) }
+            pendingPositions = [:]
+            runningRefresh = nil
+        }
+        runningRefresh = task
+        await task.value
     }
 
     /// True when a change landed while Home was covered and only got an in-place patch (favorited,
@@ -129,7 +136,7 @@ final class HomeViewModel {
     /// whatever is covering it (Sodalite#12). The next `refreshIfStale` forces a refetch regardless
     /// of age and clears it, so the one reload the cover's dismissal delivers carries the change.
     private var isDirty = false
-    @ObservationIgnored private var isRefreshing = false
+    @ObservationIgnored private var runningRefresh: Task<Void, Never>?
 
     /// Record a change Home only patched in place while covered, for the next `refreshIfStale` to
     /// pick up as a forced refetch.

@@ -455,7 +455,8 @@ struct DetailContentOverlay<Hero: View, Primary: View, Content: View>: View {
     /// Pulling the page down past its top stretches the artwork instead of uncovering what is above
     /// it: the whole hero scales up from its bottom edge by exactly the overscroll, so its top stays
     /// on the screen's edge. Read per frame in `visualEffect` rather than through scroll state, which
-    /// lags a drag (see the trailing filler's note).
+    /// lags a drag (see the trailing filler's note). While a pull is answered a mirrored copy covers
+    /// the rest, see `mirrorsAboveWhilePulled`.
     private var tallHero: some View {
         let near = artworkPalette.near
         return ZStack(alignment: .top) {

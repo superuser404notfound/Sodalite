@@ -114,7 +114,8 @@ extension View {
 
 extension View {
     /// Artwork at the top of a page carries on above itself, mirrored, while the page is pulled down.
-    /// Growing the artwork instead made it jump when the page sprang back.
+    /// The pages stretch their artwork by the pull, but iOS holds the content lower than its frame
+    /// says by the spinner's height. Stretching by that too made the art jump on the way back.
     func mirrorsAboveWhilePulled() -> some View { modifier(MirrorAboveWhilePulled()) }
 }
 
@@ -138,7 +139,9 @@ private struct MirrorAboveWhilePulled: ViewModifier {
 private struct PullToRefresh: ViewModifier {
     let overArtwork: Bool
     @Environment(\.pageRefresh) private var pageRefresh
-    @State private var isRefreshing = false
+    /// Counted, since a second pull can start while the first is still being answered.
+    @State private var answering = 0
+    private var isRefreshing: Bool { answering > 0 }
     @State private var isPulled = false
 
     func body(content: Content) -> some View {
@@ -152,29 +155,32 @@ private struct PullToRefresh: ViewModifier {
                     isPulled = pulled
                 }
                 .refreshable {
-                    // A task of its own: SwiftUI cancels this one when the page redraws, and the
-                    // spinner went away while the page was still loading.
+                    // A task of its own: SwiftUI can cancel this one when the page redraws, and the
+                    // wait below then ended at once, so the spinner only flashed up.
                     await Task {
-                        isRefreshing = true
+                        answering += 1
                         // A server on the same network answers before the spinner could be seen.
                         async let shown: Void? = try? Task.sleep(for: .milliseconds(600))
                         await pageRefresh.perform()
                         _ = await shown
-                        isRefreshing = false
+                        answering -= 1
                     }.value
                 }
                 .overlay(alignment: .top) {
-                    if overArtwork, isRefreshing {
-                        ProgressView()
-                            .tint(.white)
-                            .padding(10)
-                            .background(.black.opacity(0.45), in: Circle())
-                            .padding(.top, 8)
-                            .allowsHitTesting(false)
-                            .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                    // The animation stays in here, on the page it would also move arriving rows.
+                    ZStack {
+                        if overArtwork, isRefreshing {
+                            ProgressView()
+                                .tint(.white)
+                                .padding(10)
+                                .background(.black.opacity(0.45), in: Circle())
+                                .padding(.top, 8)
+                                .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                        }
                     }
+                    .animation(.easeOut(duration: 0.2), value: isRefreshing)
+                    .allowsHitTesting(false)
                 }
-                .animation(.easeOut(duration: 0.2), value: isRefreshing)
         } else {
             content
         }

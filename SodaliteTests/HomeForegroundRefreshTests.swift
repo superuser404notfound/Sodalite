@@ -78,6 +78,27 @@ struct HomeForegroundRefreshTests {
         #expect(service.resumeCalls == 2, "a shelf older than the window was left stale")
     }
 
+    /// Pulled down while the return to the app is still reading: the spinner has to stay until the
+    /// rows are in, not leave because another trigger got there first.
+    @Test("a pull waits for a refresh that is already running")
+    func pullWaitsForRunningRefresh() async {
+        let identity = makeIdentity()
+        defer { forget(identity) }
+
+        let service = CountingService(resumeItems: [MediaItem(seriesStub: "m1", name: "m1")])
+        let viewModel = makeViewModel(service: service, identity: identity)
+        await viewModel.loadContent()
+        let stale = Date(timeIntervalSinceNow: -(HomeViewModel.refreshStaleSeconds + 1))
+        viewModel.lastLoadedAt = stale
+
+        let foreground = Task { await viewModel.refreshIfStale(trigger: .foreground) }
+        await Task.yield()
+        await viewModel.refreshIfStale(trigger: .asked)
+
+        #expect(viewModel.lastLoadedAt != stale, "the pull came back before the rows did")
+        await foreground.value
+    }
+
     /// The other half of the same gate: coming back to the app after a few seconds must not refetch
     /// the whole shelf. tvOS delivers an inactive/active pair for far less than a real background
     /// trip, and the app switcher alone would otherwise fan out every time.
