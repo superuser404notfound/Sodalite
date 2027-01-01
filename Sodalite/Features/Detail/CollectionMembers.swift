@@ -42,6 +42,12 @@ enum CollectionMembers {
         return max(1, Int(((width + spacing) / (minimum + spacing)).rounded(.down)))
     }
 
+    /// What one of those columns is wide; nil before the grid is measured.
+    static func columnWidth(width: CGFloat, columns: Int, spacing: CGFloat) -> CGFloat? {
+        guard width > 0, columns > 0 else { return nil }
+        return ((width - CGFloat(columns - 1) * spacing) / CGFloat(columns)).rounded(.down)
+    }
+
     /// The first row, built eagerly so focus can reach it below the fold, and the lazy rest.
     static func firstRowSplit(_ items: [MediaItem], columns: Int) -> (head: [MediaItem], tail: [MediaItem]) {
         let count = min(max(columns, 1), items.count)

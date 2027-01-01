@@ -319,6 +319,7 @@ struct CollectionDetailView: View {
                     minimum: metrics.gridColumnMinimum(for: section.style, cardScale: scale),
                     spacing: spacing
                 )
+                let fitWidth = CollectionMembers.columnWidth(width: gridWidth, columns: columnCount, spacing: spacing)
                 let split = CollectionMembers.firstRowSplit(section.items, columns: columnCount)
                 VStack(alignment: .leading, spacing: 16) {
                     if let title = section.title {
@@ -329,7 +330,7 @@ struct CollectionDetailView: View {
                     VStack(spacing: spacing) {
                         HStack(alignment: .top, spacing: spacing) {
                             ForEach(Array(split.head.enumerated()), id: \.element.id) { index, member in
-                                gridCard(member, style: section.style,
+                                gridCard(member, style: section.style, fitWidth: fitWidth,
                                          correctsUpMove: correctsUpMove && sectionIndex == 0 && index == 0)
                                     .frame(maxWidth: .infinity)
                             }
@@ -344,7 +345,7 @@ struct CollectionDetailView: View {
                                 spacing: spacing
                             ) {
                                 ForEach(split.tail) { member in
-                                    gridCard(member, style: section.style, correctsUpMove: false)
+                                    gridCard(member, style: section.style, fitWidth: fitWidth, correctsUpMove: false)
                                 }
                             }
                         }
@@ -352,6 +353,9 @@ struct CollectionDetailView: View {
                 }
             }
         }
+        // Takes the width it is offered, whatever the cards measure. Without it a phone turned
+        // upright would read back the width of the cards it had laid out sideways, and keep it.
+        .frame(minWidth: 0, maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -360,14 +364,17 @@ struct CollectionDetailView: View {
         .padding(.horizontal, metrics.rowInset)
     }
 
-    private func gridCard(_ member: MediaItem, style: MediaCardStyle, correctsUpMove: Bool) -> some View {
+    private func gridCard(
+        _ member: MediaItem, style: MediaCardStyle, fitWidth: CGFloat?, correctsUpMove: Bool
+    ) -> some View {
         Button { selectedItem = member } label: {
             MediaCard(
                 item: member,
                 imageURL: dependencies.artworkService.posterURL(
                     for: member, maxWidth: ArtworkShape.imageWidth(for: style)),
                 style: style,
-                isFocused: focusedItemID == member.id
+                isFocused: focusedItemID == member.id,
+                fitWidth: fitWidth
             )
         }
         .buttonStyle(GridCardButtonStyle())

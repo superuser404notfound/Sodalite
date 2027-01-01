@@ -19,6 +19,10 @@ struct LayoutMetrics: Equatable {
     var itemSpacing: CGFloat
     var rowVerticalPadding: CGFloat
     var gridMinimum: CGFloat
+    /// The same for a grid of 16:9 cards. On a phone it is 70 % of the card, so two columns fit:
+    /// at the poster's own proportion (180pt) a library of landscape covers was one narrow column
+    /// down the middle of the screen.
+    var landscapeGridMinimum: CGFloat
     var gridSpacing: CGFloat
     var gridInset: CGFloat
     var screenHInset: CGFloat
@@ -58,10 +62,13 @@ struct LayoutMetrics: Equatable {
         gridMinimum * cardScale
     }
 
-    /// The same minimum for a grid of another card shape, kept in the poster's card-to-column
-    /// proportion so each tier's tuning carries over.
+    /// The same minimum for a grid of another card shape. Large Cards get columns as wide as the
+    /// card: 70 % of it would still fit two on a 420pt phone, and the setting would change nothing.
     func gridColumnMinimum(for style: MediaCardStyle, cardScale: CGFloat) -> CGFloat {
-        gridColumnMinimum(cardScale: cardScale) * size(for: style).width / posterSize.width
+        switch style {
+        case .poster, .square: gridColumnMinimum(cardScale: cardScale)
+        case .landscape: cardScale > 1 ? landscapeSize.width * cardScale : landscapeGridMinimum
+        }
     }
 
     /// The leading edge a browse row shares with its heading, and through the rows with every
@@ -97,7 +104,7 @@ struct LayoutMetrics: Equatable {
         listPosterSize: CGSize(width: 140, height: 210),
         listTitleFont: .title3, listOverviewFont: .footnote,
         rowInset: 50, itemSpacing: 30, rowVerticalPadding: 20,
-        gridMinimum: 220, gridSpacing: 40, gridInset: 60,
+        gridMinimum: 220, landscapeGridMinimum: 360, gridSpacing: 40, gridInset: 60,
         screenHInset: 80, screenVInset: 60,
         profileCardSize: CGSize(width: 180, height: 180),
         castPortrait: 180, castLabelWidth: 220, castImageWidth: 400,
@@ -111,7 +118,7 @@ struct LayoutMetrics: Equatable {
         listPosterSize: CGSize(width: 80, height: 120),
         listTitleFont: .body, listOverviewFont: .caption,
         rowInset: 28, itemSpacing: 20, rowVerticalPadding: 16,
-        gridMinimum: 160, gridSpacing: 28, gridInset: 24,
+        gridMinimum: 160, landscapeGridMinimum: 280, gridSpacing: 28, gridInset: 24,
         screenHInset: 40, screenVInset: 32,
         profileCardSize: CGSize(width: 160, height: 160),
         castPortrait: 120, castLabelWidth: 140, castImageWidth: 300,
@@ -125,7 +132,7 @@ struct LayoutMetrics: Equatable {
         listPosterSize: CGSize(width: 80, height: 120),
         listTitleFont: .body, listOverviewFont: .caption,
         rowInset: 16, itemSpacing: 12, rowVerticalPadding: 12,
-        gridMinimum: 108, gridSpacing: 16, gridInset: 16,
+        gridMinimum: 108, landscapeGridMinimum: 140, gridSpacing: 16, gridInset: 16,
         screenHInset: 16, screenVInset: 16,
         profileCardSize: CGSize(width: 120, height: 120),
         castPortrait: 100, castLabelWidth: 100, castImageWidth: 300,

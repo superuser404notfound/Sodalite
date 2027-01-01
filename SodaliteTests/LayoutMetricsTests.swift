@@ -82,6 +82,42 @@ struct LayoutMetricsTests {
         #expect(CGFloat(after) * cardWidth + CGFloat(after - 1) * m.gridSpacing <= available)
     }
 
+    /// A library of landscape covers was one 200pt column down the middle of an iPhone (Discord,
+    /// 2026-12-31). Two columns on every upright iPhone, beside the alphabet rail too.
+    @Test func landscapeGridGetsTwoColumnsOnAPhone() {
+        let m = LayoutMetrics.compact
+        let minimum = m.gridColumnMinimum(for: .landscape, cardScale: 1)
+        for screen in [375, 390, 402, 420, 440] as [CGFloat] {
+            for rail in [0, 24] as [CGFloat] {
+                let width = screen - 2 * m.gridInset - rail
+                #expect(GridScrollGeometry.columns(width: width, minimum: minimum, spacing: m.gridSpacing) == 2)
+            }
+        }
+        // The card fits the tier's column everywhere else, so nothing moves there.
+        #expect(LayoutMetrics.tv.gridColumnMinimum(for: .landscape, cardScale: 1) == LayoutMetrics.tv.landscapeSize.width)
+        #expect(LayoutMetrics.regular.gridColumnMinimum(for: .landscape, cardScale: 1) == LayoutMetrics.regular.landscapeSize.width)
+    }
+
+    /// Large Cards leave one column there, and the card takes all of it.
+    @Test func aLandscapeCardFillsItsColumnOnAPhoneOnly() {
+        let scale = AppearancePreferences.largeCardScale
+        let m = LayoutMetrics.compact
+        let large = m.gridColumnMinimum(for: .landscape, cardScale: scale)
+        for screen in [375, 402, 420, 440] as [CGFloat] {
+            #expect(GridScrollGeometry.columns(width: screen - 2 * m.gridInset, minimum: large, spacing: m.gridSpacing) == 1)
+        }
+        #expect(MediaCard.gridSize(for: .landscape, metrics: .compact, scale: scale, fitWidth: 346)
+            == CGSize(width: 346, height: 194))
+        #expect(MediaCard.gridSize(for: .landscape, metrics: .compact, scale: 1, fitWidth: 165)
+            == CGSize(width: 165, height: 92))
+        #expect(MediaCard.gridSize(for: .landscape, metrics: .compact, scale: 1, fitWidth: nil)
+            == LayoutMetrics.compact.landscapeSize)
+        #expect(MediaCard.gridSize(for: .poster, metrics: .compact, scale: 1, fitWidth: 165)
+            == LayoutMetrics.compact.posterSize)
+        #expect(MediaCard.gridSize(for: .landscape, metrics: .tv, scale: 1, fitWidth: 400)
+            == LayoutMetrics.tv.landscapeSize)
+    }
+
     /// `landscapeSize` exists so the genre, provider and library rows line up with a landscape
     /// media row stacked above them on Home. The media card carries `cardScale`, so the tiles have
     /// to carry it as well or the setting breaks exactly the alignment the shared constant is for.

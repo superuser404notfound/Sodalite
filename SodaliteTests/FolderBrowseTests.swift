@@ -66,12 +66,10 @@ struct FolderBrowseTests {
         #expect(url.path == "/Items/v1/Images/Primary")
     }
 
-    /// Wide cards keep the poster grid's card-to-column proportion on every tier.
+    /// A wide grid's column follows Large Cards like the poster grid's.
     @Test func aWideCardGridScalesItsColumnLikeThePosterGrid() {
         for metrics in [LayoutMetrics.tv, .regular, .compact] {
-            let poster = metrics.gridColumnMinimum(cardScale: 1)
-            let wide = metrics.gridColumnMinimum(for: .landscape, cardScale: 1)
-            #expect(abs(wide / poster - metrics.landscapeSize.width / metrics.posterSize.width) < 0.0001)
+            #expect(metrics.gridColumnMinimum(for: .landscape, cardScale: 1.3) == metrics.landscapeSize.width * 1.3)
             #expect(metrics.gridColumnMinimum(for: .poster, cardScale: 1.3) == metrics.gridColumnMinimum(cardScale: 1.3))
         }
     }

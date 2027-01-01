@@ -12,9 +12,10 @@ struct PlaceholderCard: View {
     @Environment(\.mediaCardTitleLines) private var titleLines
 
     private var size: CGSize {
-        let base = LayoutMetrics.current(hSizeClass).size(for: style)
-        let scale = dependencies.appearancePreferences.cardScale
-        return MediaCard.fitted(CGSize(width: base.width * scale, height: base.height * scale), into: fitWidth)
+        MediaCard.gridSize(
+            for: style, metrics: LayoutMetrics.current(hSizeClass),
+            scale: dependencies.appearancePreferences.cardScale, fitWidth: fitWidth
+        )
     }
 
     var body: some View {

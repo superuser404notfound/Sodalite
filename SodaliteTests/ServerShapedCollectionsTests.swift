@@ -158,6 +158,8 @@ struct ServerShapedCollectionsTests {
         #expect(CollectionMembers.columnCount(width: 1660, minimum: 220, spacing: 40) == 6)
         #expect(CollectionMembers.columnCount(width: 0, minimum: 220, spacing: 40) == 1)
         #expect(CollectionMembers.columnCount(width: 100, minimum: 220, spacing: 40) == 1)
+        #expect(CollectionMembers.columnWidth(width: 370, columns: 2, spacing: 16) == 177)
+        #expect(CollectionMembers.columnWidth(width: 0, columns: 1, spacing: 16) == nil)
 
         let members = (0..<30).map { item("m\($0)", type: "Movie", ratio: 0.67) }
         let split = CollectionMembers.firstRowSplit(members, columns: 6)

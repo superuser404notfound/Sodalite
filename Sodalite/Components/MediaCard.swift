@@ -22,8 +22,8 @@ struct MediaCard: View {
     let showsSeriesArtwork: Bool
     /// Server name for a same-name collection or playlist from another server (Sodalite#85).
     let serverLabel: String?
-    /// A grid's column width. The card never grows past its tier size, but it shrinks into a
-    /// narrower column instead of spilling over it (see `fitted`).
+    /// A grid's column width. The card shrinks into a narrower column instead of spilling over it
+    /// (see `fitted`), and only a 16:9 card on a phone grows to fill a wider one (`gridSize`).
     let fitWidth: CGFloat?
 
     @Environment(\.dependencies) private var dependencies
@@ -36,8 +36,21 @@ struct MediaCard: View {
     private var scale: CGFloat { dependencies.appearancePreferences.cardScale }
 
     private var cardSize: CGSize {
-        let base = LayoutMetrics.current(hSizeClass).size(for: style)
-        return Self.fitted(CGSize(width: base.width * scale, height: base.height * scale), into: fitWidth)
+        Self.gridSize(for: style, metrics: LayoutMetrics.current(hSizeClass), scale: scale, fitWidth: fitWidth)
+    }
+
+    /// The card's size in a column of `fitWidth`, its plain size without one. Large Cards leave a
+    /// phone one 16:9 column, and a card that stopped at its own 260pt there sat in the middle with
+    /// bare strips on both sides, so on a phone that shape takes the whole column.
+    static func gridSize(
+        for style: MediaCardStyle, metrics: LayoutMetrics, scale: CGFloat, fitWidth: CGFloat?
+    ) -> CGSize {
+        let base = metrics.size(for: style)
+        let size = CGSize(width: base.width * scale, height: base.height * scale)
+        guard style == .landscape, metrics == .compact, let fitWidth, fitWidth > size.width else {
+            return fitted(size, into: fitWidth)
+        }
+        return CGSize(width: fitWidth, height: (size.height * fitWidth / size.width).rounded())
     }
 
     /// `size`, scaled down as a whole when `width` is narrower. A 120pt poster in a 112pt column
