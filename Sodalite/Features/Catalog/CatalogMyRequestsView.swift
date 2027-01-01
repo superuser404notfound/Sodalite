@@ -43,6 +43,7 @@ struct CatalogMyRequestsView: View {
                     .padding(.trailing, 50)
                     .padding(.vertical, 40)
                 }
+                .pullsToRefresh()
             }
         }
         // Live progress while something is in flight and the list is on screen: a change of any of

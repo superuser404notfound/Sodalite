@@ -263,6 +263,10 @@ struct SeriesDetailView: View {
 
             if let vm = viewModel, !vm.isLoading {
                 contentOverlay(vm: vm)
+                    .refreshesPage("series", isUncovered: !showPlayer && metadataEditorTarget == nil && !isPresentingDeleteSheet) { _ in
+                        await vm.refreshInPlace()
+                        refreshSelectedEpisodeState(from: vm)
+                    }
             } else {
                 // Centred spinner; gating on isLoading avoids the field-fill repaint storm (play title + subtitle + progress all change in a 300ms window) and lands the user on one finished render.
                 ZStack {
@@ -684,6 +688,15 @@ struct SeriesDetailView: View {
                 await vm.reloadAfterMetadataEdit()
             }
         }
+    }
+
+    /// The page holds its own copy of the episode it shows; watched and position follow the fresh list.
+    private func refreshSelectedEpisodeState(from vm: DetailViewModel) {
+        guard var episode = selectedEpisode,
+              let state = vm.episodes.first(where: { $0.id == episode.id })?.userState,
+              state != episode.userState else { return }
+        episode.applyUserState(state)
+        selectedEpisode = episode
     }
 
     private func deletionSheet(vm: DetailViewModel) -> some View {

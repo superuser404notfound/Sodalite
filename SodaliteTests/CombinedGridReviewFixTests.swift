@@ -58,6 +58,20 @@ struct CombinedGridReviewFixTests {
         #expect(state.items.count == 20)
     }
 
+    /// A page refreshing itself reads as far as the grid had got, so a scrolled grid keeps its length.
+    @Test func aRefillReadsAsManyPagesAsWereShown() async throws {
+        let a = try (0..<40).map { try item("a\($0)", server: "a", sort: String(format: "a%03d", $0)) }
+        let state = MergedGridState()
+        let sources = [source("a", a, active: true), source("b", [])]
+        _ = await state.load(sources: sources, sort: .default, pageSize: 10)
+        _ = await state.loadMore()
+        _ = await state.loadMore()
+        let shown = state.items
+        #expect(await state.load(sources: sources, sort: .default, pageSize: 10, refill: shown.count) == .replaced(cacheable: false))
+        #expect(state.items == shown)
+        #expect(await state.load(sources: sources, sort: .default, pageSize: 10) == .kept)
+    }
+
     @Test func aPageFromAReplacedPagerIsDiscarded() async throws {
         let a = try (0..<40).map { try item("a\($0)", server: "a", sort: String(format: "a%03d", $0)) }
         let state = MergedGridState()

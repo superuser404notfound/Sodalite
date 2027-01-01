@@ -48,6 +48,9 @@ struct CollectionDetailView: View {
         Group {
             if let vm = viewModel {
                 contentView(vm: vm)
+                    .refreshesPage("collection", isUncovered: !showPlayer) { _ in
+                        await vm.refreshInPlace()
+                    }
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

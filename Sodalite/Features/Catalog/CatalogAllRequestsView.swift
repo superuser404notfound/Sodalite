@@ -163,6 +163,7 @@ struct CatalogAllRequestsView: View {
                 .padding(.trailing, 50)
                 .padding(.bottom, 40)
             }
+            .pullsToRefresh()
         }
     }
 

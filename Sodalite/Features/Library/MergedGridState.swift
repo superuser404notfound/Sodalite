@@ -34,9 +34,10 @@ final class MergedGridState {
         sources: [MergedPager.Source],
         sort: LibrarySort,
         pageSize: Int,
+        refill: Int = 0,
         filter: ([MediaItem]) -> [MediaItem] = { $0 }
     ) async -> Outcome {
-        if pager != nil, paginated { return .kept }
+        if pager != nil, paginated, refill == 0 { return .kept }
         generation &+= 1
         let current = generation
         let fresh = MergedPager(sources: sources, sort: sort, pageSize: pageSize)
@@ -45,10 +46,21 @@ final class MergedGridState {
         if let active = sources.first(where: \.isActive)?.serverID, fresh.failedServerIDs.contains(active) {
             return .failed
         }
+        // Reads on until the grid is as long as it was, so nobody scrolled down loses their place.
+        var loaded = first
+        var known = Set(first.map(\.originKey))
+        while loaded.count < refill, fresh.hasMore {
+            let page = filter(await fresh.nextPage())
+            guard current == generation else { return .kept }
+            if let active = sources.first(where: \.isActive)?.serverID, fresh.failedServerIDs.contains(active) {
+                return .failed
+            }
+            loaded += page.filter { known.insert($0.originKey).inserted }
+        }
         pager = fresh
-        paginated = false
-        items = first
-        return .replaced(cacheable: fresh.failedServerIDs.isEmpty)
+        paginated = loaded.count > first.count
+        items = loaded
+        return .replaced(cacheable: fresh.failedServerIDs.isEmpty && !paginated)
     }
 
     /// Appends the next page; false when there was none or it belonged to a replaced pager.

@@ -5,6 +5,7 @@ import SwiftUI
     /// The album grid's fallback list, filled only when the server holds no albums at all.
     private(set) var songs: [MediaItem] = []
     private(set) var isLoading = false
+    @ObservationIgnored private var loadGeneration = 0
     /// Set only when the fetch threw. `try? ... ?? []` used to collapse every failure into an empty
     /// array, so a 400, a decode mismatch and a genuinely empty music library all rendered the same
     /// "No albums found" screen and left nothing in the diagnostic log either (Sodalite#88). Empty
@@ -22,17 +23,22 @@ import SwiftUI
     static let songLimit = 500
 
     /// `serverID` stamps items a server returned without one, so their artwork and playback route
-    /// to the server they came from (Sodalite#85).
-    func load(service: MusicBackend, userID: String?, serverID: String? = nil) async {
+    /// to the server they came from (Sodalite#85). `quietly` leaves the shown albums up while it reads,
+    /// for the page refreshing itself.
+    func load(service: MusicBackend, userID: String?, serverID: String? = nil, quietly: Bool = false) async {
         guard let userID else {
             LogTap.shared.note("[music] albums: no active user, nothing requested")
             return
         }
-        isLoading = true
-        defer { isLoading = false }
+        loadGeneration &+= 1
+        let generation = loadGeneration
+        isLoading = !quietly
+        defer { if generation == loadGeneration { isLoading = false } }
         do {
             let fetched = Self.stamped(try await service.getAlbums(userID: userID), serverID: serverID)
-            albums = fetched
+            // The server was switched meanwhile; its load is the one that counts.
+            guard generation == loadGeneration else { return }
+            if albums != fetched { albums = fetched }
             errorMessage = nil
             LogTap.shared.note("[music] albums: \(fetched.count) returned")
             if fetched.isEmpty {
@@ -43,6 +49,7 @@ import SwiftUI
         } catch is CancellationError {
             // A cancelled reload is not an outcome. The next one answers.
         } catch {
+            guard generation == loadGeneration else { return }
             errorMessage = ErrorText.user(for: error)
             LogTap.shared.note("[music] albums failed: \(HTTPDiagnostics.describe(error))")
         }
@@ -57,7 +64,10 @@ import SwiftUI
     /// question, and "no albums" stays what it said.
     private func loadSongs(service: MusicBackend, userID: String, serverID: String?) async {
         do {
-            songs = Self.stamped(try await service.getAllSongs(userID: userID, limit: Self.songLimit), serverID: serverID)
+            let generation = loadGeneration
+            let fetched = Self.stamped(try await service.getAllSongs(userID: userID, limit: Self.songLimit), serverID: serverID)
+            guard generation == loadGeneration else { return }
+            if songs != fetched { songs = fetched }
         } catch is CancellationError {
             // A cancelled reload is not an outcome. The next one answers.
         } catch {
@@ -111,9 +121,10 @@ struct MusicHomeView: View {
             isSupporter: dependencies.storeKitService.isSupporter)
     }
 
-    private func load() async {
+    private func load(quietly: Bool = false) async {
         guard rememberedLoadedFor == appState.profileKey, let source else { return }
-        await viewModel.load(service: source.musicService, userID: source.userID, serverID: source.serverID)
+        await viewModel.load(service: source.musicService, userID: source.userID, serverID: source.serverID,
+                             quietly: quietly)
     }
 
     var body: some View {
@@ -142,6 +153,8 @@ struct MusicHomeView: View {
             .drivesShellBar()
             .scrollsUnderShellChrome()
             .hidesNavigationBar()
+            .pullsToRefresh()
+            .refreshesPage("music", isUncovered: selectedAlbum == nil) { _ in await load(quietly: true) }
             // Full-screen cover (over the tab bar) instead of a push: the bar is never hidden/removed, so it is never re-templated gray on return (tvOS 26). See detailCover.
             .detailCover(item: $selectedAlbum) { album in
                 AlbumDetailView(album: album)

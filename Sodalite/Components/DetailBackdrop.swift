@@ -214,9 +214,9 @@ struct DetailContentOverlay<Hero: View, Primary: View, Content: View>: View {
 
     var body: some View {
         if isPhonePortrait {
-            portraitBody
+            portraitBody.pullsToRefresh()
         } else {
-            standardBody
+            standardBody.pullsToRefresh()
         }
     }
 

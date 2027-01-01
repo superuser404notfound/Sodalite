@@ -113,6 +113,9 @@ struct MovieDetailView: View {
 
             if let vm = viewModel, !vm.isLoading {
                 contentView(vm: vm)
+                    .refreshesPage("movie", isUncovered: !showPlayer && metadataEditorTarget == nil && !isPresentingDeleteSheet) { _ in
+                        await vm.refreshInPlace()
+                    }
                     .transition(.opacity)
             } else {
                 // Centred spinner; gating on isLoading lands one finished frame instead of a field-fill repaint (SeriesDetailView rationale).

@@ -93,6 +93,17 @@ struct HomeView: View {
         )
     }
 
+    private func refreshPage(_ reason: PageRefreshReason) async {
+        switch reason {
+        // The observers below ask on every way back, with Home's own reasons for a reload.
+        case .returned: break
+        case .idle: await viewModel?.refreshIfStale(trigger: .idle, covered: homeIsHidden)
+        case .asked:
+            await viewModel?.refreshIfStale(trigger: .asked)
+            await refreshTraktRows(traktRowsTrigger)
+        }
+    }
+
     private func refreshTraktRows(_ trigger: TraktRowsTrigger) async {
         guard let vm = viewModel else { return }
         let trakt = dependencies.trakt
@@ -137,6 +148,7 @@ struct HomeView: View {
             // and as scroll content margins, it changed nothing).
             .padding(.leading, shellLeadingSlot)
             .ignoresSafeArea(.container, edges: shellLeadingSlot > 0 ? .leading : [])
+            .refreshesPage("home", isUncovered: !homeIsHidden, reload: refreshPage)
             // The cards' Play (menu and remote button) takes the same autoplay route as the hero's.
             // Below the covers, so a detail page's own rows do not ask this host for a second one.
             .environment(\.playMediaItem, PlayMediaItemAction { item, fromBeginning in
@@ -661,6 +673,7 @@ struct HomeView: View {
             }
             .drivesShellBar()
             .scrollsUnderShellChrome()
+            .pullsToRefresh()
             #if os(tvOS)
             // The banner's art reaches past the scroll view's left edge, under the sidebar rail. The
             // rows clip themselves, so nothing else spills.
@@ -901,23 +914,5 @@ private struct CombinedHomeNotice: View {
         .foregroundStyle(.secondary)
         .padding(.leading, metrics.rowLeading(shellPaysLeading: shellPaysLeading))
         .padding(.trailing, metrics.rowInset)
-    }
-}
-
-/// Keeps `HomeView.playerCoverUp` current from the player presence notification (audit FR-BRW-1).
-private struct PlayerCoverTracker: ViewModifier {
-    @Binding var isUp: Bool
-
-    func body(content: Content) -> some View {
-        content.onReceive(NotificationCenter.default.publisher(for: .playerModalPresenceDidChange)) { _ in
-            isUp = PlayerModalPresence.isPlayerCoverUp
-            // The modal chain can still list the player in its didDisappear; look once more.
-            if isUp {
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(600))
-                    isUp = PlayerModalPresence.isPlayerCoverUp
-                }
-            }
-        }
     }
 }

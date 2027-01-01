@@ -20,7 +20,12 @@ enum SeerrMediaStatusMerge {
 }
 
 enum CatalogStatusRefreshPolicy {
-    static let staleSeconds: TimeInterval = 2 * 60
+    static let staleSeconds = PageRefreshPolicy.staleSeconds
+    static let rowsSeconds: TimeInterval = 3600
+
+    static func rowsAreOld(loadedAt: Date?, now: Date) -> Bool {
+        loadedAt.map { now.timeIntervalSince($0) > rowsSeconds } ?? false
+    }
 
     /// Hidden wins, as in Home's gate: no fan-out next to a running player (Sodalite#12). Never
     /// synced means the first load is still in flight.

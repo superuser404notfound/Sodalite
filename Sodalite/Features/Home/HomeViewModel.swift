@@ -79,7 +79,7 @@ final class HomeViewModel {
 
     /// Age past which the shelf on screen is worth refetching. Tight enough to show additions fast,
     /// loose enough that tab-hopping does not spam the server.
-    static let refreshStaleSeconds: TimeInterval = 60
+    static let refreshStaleSeconds = PageRefreshPolicy.staleSeconds
 
     /// Refetch if what is on screen is older than that window, otherwise leave it alone.
     ///
@@ -103,7 +103,7 @@ final class HomeViewModel {
     /// answered by watching the screen (Sodalite#117, classicjazz, four captures in one round).
     func refreshIfStale(trigger: RefreshTrigger, covered: Bool = false) async {
         let decision = Self.refreshDecision(
-            lastLoadedAt: lastLoadedAt, covered: covered, dirty: isDirty, now: Date()
+            lastLoadedAt: lastLoadedAt, covered: covered, dirty: isDirty || trigger == .asked, now: Date()
         )
         LogTap.shared.note("[HomeRefresh] \(trigger.rawValue): \(decision.logText)")
         guard case .refetch = decision else { return }
@@ -136,6 +136,9 @@ final class HomeViewModel {
         case tab = "back to the tab"
         case foreground = "app in the foreground"
         case coverDismissed = "home is the screen again"
+        case idle = "home stayed on screen"
+        /// Pulled down or Cmd-R: reads again at any age.
+        case asked = "asked by the viewer"
     }
 
     enum RefreshDecision: Equatable {

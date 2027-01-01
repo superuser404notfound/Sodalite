@@ -14,6 +14,7 @@ final class DetailViewModel {
     /// describes the old state and must not overwrite the optimistic value (audit DET-207).
     private var favoriteWrites = 0
     private var playedWrites = 0
+    private var positionWrites = 0
     private var isWritingFavorite = false
     private var queuedFavorite: Bool?
     private var queuedPlayed: Bool?
@@ -648,6 +649,81 @@ final class DetailViewModel {
         }
     }
 
+    /// The open page reading itself again (`PageRefresh`): everything that can change on the server
+    /// while someone looks at it, without a spinner and without moving what is selected.
+    ///
+    /// A mark, a favourite or a playback stop that lands while the answers are on their way is newer
+    /// than they are, so those answers are dropped; the next round has it.
+    @MainActor
+    func refreshInPlace() async {
+        guard hasFullDetail else { return }
+        let writes = stateWrites
+        let detail = try? await itemService.getItemDetail(userID: userID, itemID: item.id)
+        guard writes == stateWrites else { return }
+        if let detail {
+            if detail != item { item = detail }
+            applyFetchedUserState(detail, favoriteWrites: favoriteWrites, playedWrites: playedWrites)
+            if (detail.localTrailerCount ?? 0) > 0 || !localTrailers.isEmpty { loadLocalTrailers(for: detail.id) }
+            if (detail.specialFeatureCount ?? 0) > 0 || !specialFeatures.isEmpty { loadSpecialFeatures(for: detail.id) }
+        }
+        switch item.kind {
+        case .series: await refreshSeriesInPlace()
+        case .boxSet: await loadCollectionItems(inPlace: true)
+        case .playlist: await loadPlaylistItems()
+        default: break
+        }
+    }
+
+    /// Everything a write of ours or a playback stop changes on this page.
+    private var stateWrites: [Int] { [favoriteWrites, playedWrites, positionWrites] }
+
+    @MainActor
+    private func refreshSeriesInPlace() async {
+        let writes = stateWrites
+        let seriesID = item.id
+        let seasonID = isAnnouncedSeasonSelected ? nil : selectedSeasonID
+        // Tasks, not `async let`, for the reason loadFullDetail gives.
+        let seasonsTask = Task { try? await itemService.getSeasons(seriesID: seriesID, userID: userID).items }
+        let episodesTask = Task { () -> [MediaItem]? in
+            guard let seasonID else { return nil }
+            return try? await itemService.getEpisodes(seriesID: seriesID, seasonID: seasonID, userID: userID).items
+        }
+        let nextUpTask = Task { try? await libraryService?.getNextUp(userID: userID, seriesID: seriesID, limit: 1).items.first }
+        let lastPlayedTask = Task { try? await libraryService?.lastPlayedEpisode(userID: userID, seriesID: seriesID) }
+        let freshSeasons = await seasonsTask.value
+        let freshEpisodes = await episodesTask.value
+        let nextUp = await nextUpTask.value ?? nil
+        let lastPlayed = await lastPlayedTask.value ?? nil
+        let landing = await landingEpisode(nextUp: nextUp, lastPlayed: lastPlayed, seasonsTask: nil)
+        guard writes == stateWrites else { return }
+
+        if let freshSeasons, freshSeasons != seasons {
+            // The season on screen is gone: the deletion path knows where to land instead.
+            if let selectedSeasonID, !isAnnouncedSeasonSelected, !freshSeasons.contains(where: { $0.id == selectedSeasonID }) {
+                await refreshSeasons()
+                return
+            }
+            // Only a season the server changed is read again when picked; the rest stay warm.
+            for season in freshSeasons where season != seasons.first(where: { $0.id == season.id }) {
+                episodesCache[season.id] = nil
+            }
+            seasons = freshSeasons
+            startSeasonPrefetch()
+        }
+        if let seasonID, let freshEpisodes {
+            episodesCache[seasonID] = freshEpisodes
+            let known = Dictionary(freshEpisodes.map { ($0.id, $0.userState) }, uniquingKeysWith: { first, _ in first })
+            episodeDetailCache = episodeDetailCache.filter { id, cached in known[id].map { $0 == cached.userState } ?? true }
+            if selectedSeasonID == seasonID, episodes != freshEpisodes { episodes = freshEpisodes }
+        }
+        // Play moves on only when it stood on Next Up: a page opened on one episode stays on it.
+        if let landing, currentEpisodeID == nil || currentEpisodeID == nextUpEpisode?.id {
+            if nextUpEpisode != landing { nextUpEpisode = landing }
+            currentEpisodeID = landing.id
+        }
+        await refreshSeerrDetail()
+    }
+
     /// After a metadata edit: takes the server's new values while the page keeps standing.
     func reloadAfterMetadataEdit() async {
         guard let detail = try? await itemService.getItemDetail(userID: userID, itemID: item.id) else { return }
@@ -725,6 +801,7 @@ final class DetailViewModel {
     /// Patch in-memory resume position for `itemID` straight from the playback-stop payload (issue #24). Deterministic counterpart to refreshResumePosition(): patches the resume position on every in-memory copy rather than racing the server commit / ETag cache (re-fetch left the movie button stale ~10% and the episode button stale every time). Patches all holders (movie, next-up/current episode, loaded list, cached). @MainActor + synchronous so the @Observable mutation reliably re-renders.
     @MainActor
     func applyPlaybackPosition(itemID: String, position: Duration) {
+        positionWrites += 1
         func patch(_ candidate: inout MediaItem) {
             guard candidate.id == itemID else { return }
             candidate.setResumePosition(position)
@@ -926,15 +1003,22 @@ final class DetailViewModel {
         return detail
     }
 
-    func loadCollectionItems() async {
+    /// `inPlace` shows nothing before every page is in, or a long collection would shrink to its first
+    /// page under someone scrolled down in it.
+    func loadCollectionItems(inPlace: Bool = false) async {
         guard item.kind == .boxSet else { return }
 
         // The first page paints at once and Play works from it; a long collection fills in behind.
         // A page that fails keeps what had landed, list and queue alike.
         let members = (try? await pageCollection(CollectionMembers.query(collectionID: item.id), onPage: {
+            if inPlace { return }
             self.collectionItems = $0
             self.collectionPlayQueue = CollectionPlaybackQueue.playable($0)
         })) ?? collectionItems
+        if inPlace, members != collectionItems {
+            collectionItems = members
+            collectionPlayQueue = CollectionPlaybackQueue.playable(members)
+        }
 
         // Until the episodes land, and if they never do, Play has the films.
         guard CollectionPlaybackQueue.expandsShows(members),
@@ -974,7 +1058,7 @@ final class DetailViewModel {
                 items += page.items
                 if page.items.count < pageSize || page.total.map({ items.count >= $0 }) == true { break }
             }
-            collectionItems = items
+            if collectionItems != items { collectionItems = items }
         } catch {
             // Leave collectionItems empty; the view shows its empty state.
         }

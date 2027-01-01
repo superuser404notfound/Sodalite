@@ -143,6 +143,8 @@ struct FilteredGridView: View {
     /// same load as a return to the page.
     let reloadsOn: Notification.Name?
     @State private var externalReloads = 0
+    /// The last load or reload, whatever asked for it.
+    @State private var reloadedAt = Date.now
     /// A refresh came due while the grid was out of sight (another tab, the player up). It runs
     /// once when the grid shows again instead of fetching pages nobody is looking at.
     @State private var refreshIsDue = false
@@ -372,11 +374,13 @@ struct FilteredGridView: View {
                 .hidesSystemScrollIndex(showsRail)
             }
             .scrollPosition($scrollPosition)
+            .pullsToRefresh()
             .onChange(of: geometry.size.width, initial: true) { _, width in pageWidth = width }
             .overlay(alignment: .trailing) {
                 if showsRail { rail }
             }
         }
+        .refreshesPage("library", isUncovered: selectedItem == nil, reload: refreshPage)
         // On the grid only, so a detail page pushed from here does not inherit it.
         .environment(\.playMediaItem, PlayMediaItemAction { item, fromBeginning in
             selectedPlays = true
@@ -529,14 +533,14 @@ struct FilteredGridView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: reloadsOn ?? Self.neverPosted)) { _ in
-            externalReloads &+= 1
+            reloadInPlace()
         }
         // On tvOS the detail page is a cover, so closing it never re-runs the keyed task the way a
         // pop does, and the grid kept whatever it loaded first: metadata edited on another device
         // showed correctly on the detail page and stale on the grid behind it. Coming back from
         // a detail page, or to the app the next morning, revalidates in place (focus stays).
         .onChange(of: selectedItem == nil) { _, closed in
-            if closed { refreshIsDue = false; externalReloads &+= 1 }
+            if closed { refreshIsDue = false; reloadInPlace() }
         }
         .onReceive(NotificationCenter.default.publisher(for: AppActivity.didBecomeActive)) { _ in
             requestRefresh()
@@ -825,8 +829,26 @@ struct FilteredGridView: View {
         !pageIsShown || PlayerModalPresence.isPlayerCoverUp || selectedItem != nil
     }
 
+    private func reloadInPlace() {
+        reloadedAt = .now
+        externalReloads &+= 1
+    }
+
+    /// The shared page rule. Most returns already reload through the observers above; this adds the
+    /// tab page that was hidden, the grid nobody leaves, and the viewer's own pull or Cmd-R.
+    private func refreshPage(_ reason: PageRefreshReason) async {
+        switch reason {
+        case .returned:
+            guard PageRefreshPolicy.isStale(checkedAt: reloadedAt, now: .now) else { return }
+            reloadInPlace()
+        case .idle, .asked:
+            reloadedAt = .now
+            await loadItems(refillsPages: true)
+        }
+    }
+
     private func requestRefresh() {
-        if isOutOfSight { refreshIsDue = true } else { externalReloads &+= 1 }
+        if isOutOfSight { refreshIsDue = true } else { reloadInPlace() }
     }
 
     private func runDueRefresh() {
@@ -839,12 +861,12 @@ struct FilteredGridView: View {
                 try? await Task.sleep(for: .milliseconds(600))
                 guard refreshIsDue, !isOutOfSight else { return }
                 refreshIsDue = false
-                externalReloads &+= 1
+                reloadInPlace()
             }
             return
         }
         refreshIsDue = false
-        externalReloads &+= 1
+        reloadInPlace()
     }
 
     /// The single-server grid's key into `facets.byServer`.
@@ -1028,7 +1050,9 @@ struct FilteredGridView: View {
         smartProviderID != nil && cacheFilter == currentFilter
     }
 
-    private func loadItems() async {
+    /// `refillsPages` reads a combined grid someone scrolled again too, as far as it had got; a mere
+    /// reappear keeps those pages.
+    private func loadItems(refillsPages: Bool = false) async {
         guard let userID = sessionUserID else { return }
         loadGeneration += 1
         let generation = loadGeneration
@@ -1098,7 +1122,8 @@ struct FilteredGridView: View {
         if isMerged, smartProviderID == nil, let sources {
             let outcome = await mergedGrid.load(
                 sources: MergedPager.sources(from: sources) { menuNarrowed(watchAndSortQuery, serverID: $0.serverID) },
-                sort: sort, pageSize: query.page.limit ?? 50, filter: browsable)
+                sort: sort, pageSize: query.page.limit ?? 50,
+                refill: refillsPages ? items.count : 0, filter: browsable)
             guard !Task.isCancelled, generation == loadGeneration else { return }
             switch outcome {
             case .kept:

@@ -11,6 +11,7 @@ final class RecordingsViewModel {
     /// item fields can't (BaseItemDto.Status stays empty on recording items).
     private(set) var inProgressIDs: Set<String> = []
     private(set) var isLoading = false
+    @ObservationIgnored private var isFetching = false
     var errorMessage: String?
 
     func isInProgress(_ item: MediaItem) -> Bool {
@@ -31,29 +32,36 @@ final class RecordingsViewModel {
 
     /// Fetch all three sections concurrently; errors degrade per section (empty timers == failed by
     /// design; only a recordings failure surfaces the alert).
-    func load() async {
-        guard !isLoading else { return }
-        isLoading = true
+    ///
+    /// `quietly` is the page refreshing itself: a failed read then keeps what is shown, without an alert.
+    func load(quietly: Bool = false) async {
+        guard !isFetching else { return }
+        isFetching = true
+        // Quietly the empty lists keep their sentence instead of blinking.
+        isLoading = !quietly
         // Owned by the model, not by the view's task: leaving the segment mid-load cancelled the
         // requests, and the cancellation was stored as "Something went wrong" for the next visit
         // (audit LTM-204, same fix as the Overview and the guide in e9fe0a11).
-        await Task { await performLoad() }.value
+        await Task { await performLoad(quietly: quietly) }.value
         isLoading = false
+        isFetching = false
     }
 
-    private func performLoad() async {
+    private func performLoad(quietly: Bool) async {
         async let recs = liveTvService.getRecordings(userID: userID, isInProgress: nil)
         // Active recordings via the IsInProgress filter, as jellyfin-web builds its "Active Recordings" row.
         async let active = liveTvService.getRecordings(userID: userID, isInProgress: true)
         async let tims = liveTvService.getTimers()
         async let series = liveTvService.getSeriesTimers()
-        do { recordings = try await recs } catch { errorMessage = ErrorText.user(for: error) }
-        inProgressIDs = Set(((try? await active) ?? []).map(\.id))
+        do { recordings = try await recs } catch { if !quietly { errorMessage = ErrorText.user(for: error) } }
+        if let active = try? await active { inProgressIDs = Set(active.map(\.id)) } else if !quietly { inProgressIDs = [] }
         // Server returns cancelled series-spawned entries; drop them so only actionable timers appear
         // (mirrors EPGGuideViewModel.reconcileTimers).
-        timers = ((try? await tims) ?? []).filter { $0.status != .cancelled }
-        seriesTimers = (try? await series) ?? []
-        timers.sort { ($0.startDate ?? .distantFuture) < ($1.startDate ?? .distantFuture) }
+        if let tims = try? await tims {
+            timers = tims.filter { $0.status != .cancelled }
+                .sorted { ($0.startDate ?? .distantFuture) < ($1.startDate ?? .distantFuture) }
+        } else if !quietly { timers = [] }
+        if let series = try? await series { seriesTimers = series } else if !quietly { seriesTimers = [] }
     }
 
     func deleteRecording(_ item: MediaItem) async {

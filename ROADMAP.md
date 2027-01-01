@@ -57,10 +57,10 @@ it, and Home could follow that live: a row moves while you are looking at it, an
 is stops being a question at all.
 
 Today Home refetches at moments Sodalite can recognise: coming back to the tab, the app coming back
-to the foreground, and anything you changed yourself. That covers what it can see, and it will
-always be a guess about what it cannot. Start a film on a laptop in another room and it appears in
-Continue Watching the next time one of those moments comes round, rather than the moment it
-happens.
+to the foreground, anything you changed yourself, and about every five minutes while you stay on it.
+That covers what it can see, and it will always be a guess about what it cannot. Start a film on a
+laptop in another room and it appears in Continue Watching the next time one of those moments comes
+round, rather than the moment it happens.
 
 What is not settled is whether it earns its keep. It means a second live connection held open on a
 device that spends most of its life asleep, and reconnect handling for every way that connection

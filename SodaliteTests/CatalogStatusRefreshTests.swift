@@ -151,6 +151,33 @@ struct CatalogStatusRefreshTests {
         #expect(vm.isLoadingDiscover == false)
     }
 
+    @Test func anAskedReloadTakesTheServersOrderAndNewTitles() async {
+        let discover = Discover()
+        let vm = await loadedModel(discover)
+        discover.trendingPages = [1: [Self.media(9), Self.media(2)], 2: [Self.media(2), Self.media(1)]]
+
+        await vm.reloadDiscoverInPlace()
+
+        #expect(vm.trending.items.map(\.id) == [9, 2, 1])
+        #expect(vm.trending.currentPage == 2)
+        #expect(!vm.isLoadingDiscover)
+    }
+
+    @Test func aFailedAskedReloadKeepsTheRows() async {
+        let discover = Discover()
+        let vm = await loadedModel(discover)
+        discover.failTrending = true
+        await vm.reloadDiscoverInPlace()
+        #expect(vm.trending.items.map(\.id) == [1, 2, 3])
+    }
+
+    @Test func rowsCountAsOldAfterAnHour() {
+        let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        #expect(!CatalogStatusRefreshPolicy.rowsAreOld(loadedAt: nil, now: now))
+        #expect(!CatalogStatusRefreshPolicy.rowsAreOld(loadedAt: now.addingTimeInterval(-3600), now: now))
+        #expect(CatalogStatusRefreshPolicy.rowsAreOld(loadedAt: now.addingTimeInterval(-3601), now: now))
+    }
+
     @Test func aFreshRowIsNotRefetchedOnAReturn() async {
         let discover = Discover()
         let vm = await loadedModel(discover)

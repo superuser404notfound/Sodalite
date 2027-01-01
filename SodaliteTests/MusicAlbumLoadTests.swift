@@ -237,4 +237,15 @@ struct MusicAlbumLoadTests {
         #expect(value("Recursive") == "true")
         #expect(value("Fields") == JellyfinEndpoint.musicListFields)
     }
+
+    @Test func aQuietReloadThatFailsKeepsTheAlbums() async throws {
+        let spy = MusicSpy()
+        spy.albums = [try album("a")]
+        let vm = MusicHomeViewModel()
+        await vm.load(service: spy, userID: "u")
+        spy.error = Boom()
+        await vm.load(service: spy, userID: "u", quietly: true)
+        #expect(vm.albums.map(\.id) == ["a"])
+        #expect(vm.displayedError == nil)
+    }
 }

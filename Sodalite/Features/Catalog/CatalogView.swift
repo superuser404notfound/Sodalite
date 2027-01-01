@@ -63,6 +63,7 @@ struct CatalogView: View {
                 }
             }
             .reservesShellChrome()
+            .refreshesPage("catalog", isUncovered: selectedMedia == nil && selectedFilter == nil, reload: refreshPage)
             // Present details as a full-screen cover (over the tab bar) instead of a push, so the bar is never hidden/removed and thus never re-templated gray on return (the tvOS 26 system bug). See detailCover.
             .detailCover(item: $selectedMedia) { media in
                 CatalogDetailView(media: media)
@@ -145,6 +146,21 @@ struct CatalogView: View {
                 selectedFilter = nil
                 selectedSection = .discover
             }
+        }
+    }
+
+    private func refreshPage(_ reason: PageRefreshReason) async {
+        guard let vm = viewModel else { return }
+        switch selectedSection {
+        case .discover:
+            switch reason {
+            // The observers above already ask on every way back.
+            case .returned: break
+            case .idle: await vm.refreshDiscoverStatusesIfDue(hidden: false, idle: true)
+            case .asked: await vm.reloadDiscoverInPlace()
+            }
+        case .myRequests: await vm.refreshMyRequestsInPlace()
+        case .allRequests: await vm.refreshAllRequestsInPlace()
         }
     }
 

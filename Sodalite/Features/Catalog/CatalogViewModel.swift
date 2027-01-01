@@ -68,6 +68,8 @@ final class CatalogViewModel {
 
     var isLoadingDiscover = false
     @ObservationIgnored private var statusesSyncedAt: Date?
+    /// When the rows themselves were last taken, not only their badges.
+    @ObservationIgnored private var rowsLoadedAt: Date?
     /// A known change (request sent, title available) the Discover rows do not show yet.
     @ObservationIgnored private var statusesDirty = false
     @ObservationIgnored private var isRefreshingStatuses = false
@@ -230,6 +232,7 @@ final class CatalogViewModel {
             upcomingMovies = PagedSection(items: um.results, currentPage: 1, totalPages: um.totalPages)
             upcomingTV = PagedSection(items: ut.results, currentPage: 1, totalPages: ut.totalPages)
             statusesSyncedAt = .now
+            rowsLoadedAt = .now
         } catch {
             guard generation == discoverGeneration else { return }
             errorMessage = ErrorText.user(for: error)
@@ -446,7 +449,10 @@ final class CatalogViewModel {
 
     /// Patches the Discover badges in place (no spinner, no row reset, extra pages kept). A known
     /// change landing mid-refresh sends it round once more; one only due by age does not.
-    func refreshDiscoverStatusesIfDue(hidden: Bool, dirty: Bool = false) async {
+    ///
+    /// Rows an hour old are taken whole instead, new titles and order included, so an Apple TV left open
+    /// for days does not keep the day it was started. Not on an idle tick: someone may be in a row.
+    func refreshDiscoverStatusesIfDue(hidden: Bool, dirty: Bool = false, idle: Bool = false) async {
         isHidden = hidden
         if dirty { statusesDirty = true }
         guard CatalogStatusRefreshPolicy.shouldRefresh(
@@ -460,15 +466,26 @@ final class CatalogViewModel {
             // alone waits for the age rule again, or every trigger would refetch every page.
             let hadKnownChange = statusesDirty
             statusesDirty = false
-            guard await refreshStatusesOnce() else {
+            let takesRows = !idle && CatalogStatusRefreshPolicy.rowsAreOld(loadedAt: rowsLoadedAt, now: .now)
+            guard await refreshStatusesOnce(takingRows: takesRows) else {
                 statusesDirty = statusesDirty || hadKnownChange
                 return
             }
         } while statusesDirty && !isHidden
     }
 
+    /// Pulled down or Cmd-R: the rows as the server lists them now, new titles and order included.
+    func reloadDiscoverInPlace() async {
+        guard !isLoadingDiscover, !isRefreshingStatuses else { return }
+        guard statusesSyncedAt != nil else { return await loadDiscover() }
+        isRefreshingStatuses = true
+        defer { isRefreshingStatuses = false }
+        statusesDirty = false
+        if !(await refreshStatusesOnce(takingRows: true)) { statusesDirty = true }
+    }
+
     /// False on a failed page or a superseding reload, so the next trigger retries.
-    private func refreshStatusesOnce() async -> Bool {
+    private func refreshStatusesOnce(takingRows: Bool = false) async -> Bool {
         let generation = discoverGeneration
         let fetched = await withTaskGroup(of: (DiscoverRow, [SeerrMedia]?).self) { group in
             for row in DiscoverRow.allCases {
@@ -486,12 +503,23 @@ final class CatalogViewModel {
                 continue
             }
             var current = section(for: row)
-            if let patched = SeerrMediaStatusMerge.patched(current.items, with: fresh) {
+            // A page loaded meanwhile is not in `fresh`; patch then, or the row would shrink.
+            if takingRows, !fresh.isEmpty, fresh.count >= current.items.count {
+                var seen = Set<String>()
+                let rows = fresh.filter { seen.insert($0.stableKey).inserted }
+                if rows != current.items {
+                    current.items = rows
+                    updateSection(row, to: current)
+                }
+            } else if let patched = SeerrMediaStatusMerge.patched(current.items, with: fresh) {
                 current.items = patched
                 updateSection(row, to: current)
             }
         }
-        if complete { statusesSyncedAt = .now }
+        if complete {
+            statusesSyncedAt = .now
+            if takingRows { rowsLoadedAt = .now }
+        }
         return complete
     }
 
@@ -765,6 +793,26 @@ final class CatalogViewModel {
             guard generation == allRequestsGeneration else { return }
             allRequestsError = ErrorText.user(for: error)
         }
+    }
+
+    /// Re-reads what the admin list shows and swaps it in place, like `refreshMyRequestsInPlace()`.
+    func refreshAllRequestsInPlace() async {
+        guard !isLoadingAllRequests, !isLoadingMoreAllRequests else { return }
+        let generation = allRequestsGeneration
+        let shown = allRequests
+        let filter = allRequestsFilter
+        guard let result = try? await requestService.allRequests(
+            filter: serverFilter(for: filter), take: max(allRequestsSkip, allRequestsPageSize), skip: 0
+        ),
+        // A filter switch, a loaded page or an approval landed meanwhile and is newer than this.
+        generation == allRequestsGeneration, !isLoadingMoreAllRequests, allRequests == shown else { return }
+        let matches = applyClientFilter(result.results, for: filter)
+        if matches != allRequests { allRequests = matches }
+        allRequestsTotal = result.pageInfo.results
+        allRequestsSkip = result.results.count
+        allRequestsError = nil
+        Task { await enrichRequestMetadata(for: matches) }
+        await refreshAllRequestsCounts()
     }
 
     func loadMoreAllRequests() async {

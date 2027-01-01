@@ -43,6 +43,9 @@ struct PlaylistDetailView: View {
         Group {
             if let vm = viewModel {
                 contentView(vm: vm)
+                    .refreshesPage("playlist", isUncovered: !showPlayer) { _ in
+                        await vm.refreshInPlace()
+                    }
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

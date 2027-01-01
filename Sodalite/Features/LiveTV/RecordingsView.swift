@@ -54,7 +54,11 @@ struct RecordingsView: View {
             .padding(.vertical, hSizeClass == .compact ? 24 : 40)
         }
         .drivesShellBar()
+        .pullsToRefresh()
         .task { await model.load() }
+        .refreshesPage("recordings", isUncovered: !isPlayerPresented && recordingToDelete == nil) { reason in
+            await model.load(quietly: reason != .asked)
+        }
         .overlay {
             if let userID = sessionUserID {
                 PlayerLauncher(
