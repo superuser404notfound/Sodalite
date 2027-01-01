@@ -148,10 +148,27 @@ final class LogTap: ObservableObject {
         fileSinkEnabled = false
         CrashNote.disarm()
         let urls = persistedLogURLs
-        fileQueue.async {
-            closeSinkHandle()
-            for url in urls { try? FileManager.default.removeItem(at: url) }
-        }
+        fileQueue.async { removeSinkFiles(urls) }
+    }
+
+    /// The button on the Diagnostic Log screen (#300): both files go, and the switch stays where it is. With
+    /// the switch on a fresh file starts right away, so the next lines belong to a new capture. The crash
+    /// note has a file of its own and stays armed.
+    nonisolated static func deletePersistedLog() {
+        let urls = persistedLogURLs
+        fileQueue.async { removeSinkFiles(urls) }
+        if fileSinkEnabled { startFileSink() }
+    }
+
+    /// On `fileQueue`. The open handle goes first, or lines would go on landing in the deleted file.
+    nonisolated static func removeSinkFiles(_ urls: [URL]) {
+        closeSinkHandle()
+        for url in urls { try? FileManager.default.removeItem(at: url) }
+    }
+
+    /// Whether the sink has left lines on disk, from this launch or an earlier one.
+    nonisolated static var hasPersistedLog: Bool {
+        PersistedLogFile(urls: persistedLogURLs) != nil
     }
 
     nonisolated static var fileSinkURL: URL? {

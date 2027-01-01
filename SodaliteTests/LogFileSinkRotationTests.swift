@@ -36,6 +36,24 @@ struct LogFileSinkRotationTests {
         }
     }
 
+    @Test("deleting takes both halves, and a later line brings none of them back (#300)")
+    func deletingRemovesBothHalves() throws {
+        let files = try Files()
+        defer { files.remove() }
+        files.append("old", segment: 1)
+        files.append("new", segment: 1)
+        #expect(FileManager.default.fileExists(atPath: files.rotated.path))
+
+        LogTap.removeSinkFiles([files.rotated, files.live])
+        files.append("late")
+        #expect(!FileManager.default.fileExists(atPath: files.live.path))
+        #expect(!FileManager.default.fileExists(atPath: files.rotated.path))
+
+        FileManager.default.createFile(atPath: files.live.path, contents: nil)
+        files.append("fresh")
+        #expect(files.read(files.live) == "fresh\n")
+    }
+
     @Test("below the segment size lines just append")
     func appendsBelowSegment() throws {
         let files = try Files()

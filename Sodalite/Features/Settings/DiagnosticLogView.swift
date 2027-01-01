@@ -39,12 +39,11 @@ struct DiagnosticLogView: View {
     /// state because it is read on the emitting thread for every line.
     @State private var persistsLog = LogTap.fileSinkEnabled
 
-    #if os(iOS)
     /// Whether the file sink has left anything on disk, including from an earlier launch with the
     /// switch since turned off. Checked on appear and on every flip, which is when it can change in a
     /// way the reader would notice.
-    @State private var hasPersistedLog = PersistedLogShare.isAvailable
-    #endif
+    @State private var hasPersistedLog = LogTap.hasPersistedLog
+    @State private var confirmsDelete = false
 
     /// tvOS groups the lines into focusable blocks (see LogBlock). 12 keeps a block roughly one
     /// screenful, so one swipe of the remote is one page.
@@ -117,9 +116,7 @@ struct DiagnosticLogView: View {
                 // The app can be in front while tvOS reloads the shelf, so activation alone can miss
                 // what the extension just wrote.
                 tap.importShelfLines()
-                #if os(iOS)
-                hasPersistedLog = PersistedLogShare.isAvailable
-                #endif
+                hasPersistedLog = LogTap.hasPersistedLog
                 scrollToEnd(proxy)
             }
             // sequenceNumber, not lines.count: the count pins at 300 once the ring starts evicting,
@@ -129,6 +126,16 @@ struct DiagnosticLogView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .hidesNavigationBarChrome()
         .onExitCommandCompat { dismiss() }
+        .alert(Text("settings.log.delete", bundle: .main), isPresented: $confirmsDelete) {
+            Button("delete.confirm.deleteButton", role: .destructive) {
+                LogTap.deletePersistedLog()
+                // The files go on the sink's own queue. With the switch on a fresh one follows at once.
+                hasPersistedLog = persistsLog
+            }
+            Button("common.cancel", role: .cancel) {}
+        } message: {
+            Text("settings.log.delete.confirm.message", bundle: .main)
+        }
         #if os(tvOS)
         // Presented from here rather than from Settings: this view is already a cover, and the panel
         // is a modal of ITS host, which is the one arrangement UIKit allows (see the log view's own
@@ -191,17 +198,35 @@ struct DiagnosticLogView: View {
         .padding(.bottom, 24)
     }
 
-    /// One row where it fits (iPad, and always on tvOS). On a phone four labels do not, and an HStack
+    /// One row where it fits (iPad, and always on tvOS). On a phone five labels do not, and an HStack
     /// that cannot fit squeezes every label to a column one letter wide, so there they stack at one
     /// shared width instead. Measured on the iPhone 17e simulator, the narrowest current phone.
     @ViewBuilder
     private var actions: some View {
         #if os(tvOS)
-        HStack(spacing: 16) { actionButtons(fillsWidth: false) }
+        // With a log file there are four, which is too wide for one row in the longer languages.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                actionButtons(fillsWidth: false)
+                fileButtons(fillsWidth: false)
+            }
+            VStack(spacing: 16) {
+                HStack(spacing: 16) { actionButtons(fillsWidth: false) }
+                    .focusSectionCompat()
+                HStack(spacing: 16) { fileButtons(fillsWidth: false) }
+                    .focusSectionCompat()
+            }
+        }
         #else
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { actionButtons(fillsWidth: false) }
-            VStack(spacing: 12) { actionButtons(fillsWidth: true) }
+            HStack(spacing: 16) {
+                actionButtons(fillsWidth: false)
+                fileButtons(fillsWidth: false)
+            }
+            VStack(spacing: 12) {
+                actionButtons(fillsWidth: true)
+                fileButtons(fillsWidth: true)
+            }
                 .fixedSize(horizontal: true, vertical: false)
         }
         #endif
@@ -257,7 +282,11 @@ struct DiagnosticLogView: View {
         ) {
             tap.clear()
         }
+    }
 
+    /// The persistent log's own two: the switch, and deleting what it has written.
+    @ViewBuilder
+    private func fileButtons(fillsWidth: Bool) -> some View {
         // AE#597: the buffer above is this launch only, which is the wrong shape for anything
         // with an hour between its cause and its symptom. Always enabled: it is most worth
         // turning on when there is nothing on screen yet. The state is in the title, not only in the
@@ -271,9 +300,20 @@ struct DiagnosticLogView: View {
         ) {
             persistsLog.toggle()
             LogTap.setFileSinkEnabled(persistsLog)
-            #if os(iOS)
-            hasPersistedLog = PersistedLogShare.isAvailable
-            #endif
+            // Switched on, the first line is on its way to the file but may not be there yet.
+            hasPersistedLog = persistsLog || LogTap.hasPersistedLog
+        }
+
+        // #300: also with the switch off, which leaves the file where it is.
+        if hasPersistedLog {
+            LogActionButton(
+                titleKey: "settings.log.delete",
+                systemImage: "trash",
+                isEnabled: true,
+                fillsWidth: fillsWidth
+            ) {
+                confirmsDelete = true
+            }
         }
     }
 
@@ -342,10 +382,6 @@ struct LogActionLabel: View {
 /// opening the sheet copies nothing, and built as a copy with the provenance header on top so the
 /// file that lands in Mail says which build wrote it and does not keep growing while it is sent.
 nonisolated struct PersistedLogShare: Transferable {
-    static var isAvailable: Bool {
-        PersistedLogFile(urls: LogTap.persistedLogURLs) != nil
-    }
-
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .plainText) { _ in
             SentTransferredFile(try snapshot())
