@@ -10,8 +10,9 @@ enum ShellPageSwitch {
     static let fadeIn = Animation.easeOut(duration: 0.25).delay(0.1)
 
     /// How long focus rests on a top bar tab before its page is built. Focus selects there, so without
-    /// it a walk along the bar built and loaded every page it passed.
-    static let buildDelay: Duration = .milliseconds(200)
+    /// it a walk along the bar built and loaded every page it passed. At 200 ms an unhurried walk still
+    /// did on an Apple TV 4K (2017).
+    static let buildDelay: Duration = .milliseconds(350)
 
     /// A page that exists shows at once, and so does one that was not reached by walking the bar.
     static func waitsToBuild(_ tab: ShellTab, built: Set<ShellTab>, focusIsInBar: Bool) -> Bool {
