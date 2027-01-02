@@ -42,17 +42,33 @@ struct ItemMetadataRow: View {
         return !bordered[index] && !bordered[index - 1]
     }
 
+    /// A segment or a dot, in the order they stand in the row.
+    private nonisolated struct Piece: Identifiable {
+        let id: Int
+        let view: AnyView
+    }
+
+    /// Not a closure in `body`: SwiftUI measures this row off the main thread while the page animates,
+    /// and a main-actor closure traps there (the movie page crashed on an Apple TV 4K, build 20;
+    /// https://developer.apple.com/forums/thread/802729).
+    private nonisolated static func show(_ piece: Piece) -> AnyView { piece.view }
+
     var body: some View {
-        let all = segments
-        let bordered = all.map(\.isBordered)
         HStack(spacing: 12) {
-            ForEach(Array(all.enumerated()), id: \.offset) { index, segment in
-                if Self.needsSeparator(before: index, bordered: bordered) { separator }
-                segment.view
-            }
+            ForEach(pieces, content: Self.show)
         }
         .font(.subheadline)
         .foregroundStyle(.primary)
+    }
+
+    private var pieces: [Piece] {
+        let all = segments
+        let bordered = all.map(\.isBordered)
+        return all.enumerated().flatMap { index, segment -> [Piece] in
+            let own = Piece(id: index * 2 + 1, view: segment.view)
+            guard Self.needsSeparator(before: index, bordered: bordered) else { return [own] }
+            return [Piece(id: index * 2, view: AnyView(separator)), own]
+        }
     }
 
     private var segments: [Segment] {

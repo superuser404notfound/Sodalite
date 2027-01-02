@@ -40,6 +40,10 @@ settings:
   configs:
     Release:
       VALIDATE_PRODUCT: YES
+      # SwiftUI builds ForEach content off the main thread while something animates, and the check Swift 6
+      # puts into every main-actor closure then ends the app (crash on an Apple TV 4K, build 20,
+      # https://developer.apple.com/forums/thread/802729). Debug keeps the check, to find real mistakes.
+      OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -disable-dynamic-actor-isolation"
 settingGroups:
   app:
     INFOPLIST_FILE: SupportingFiles/Info.plist
