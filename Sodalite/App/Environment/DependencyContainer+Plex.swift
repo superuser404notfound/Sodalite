@@ -305,6 +305,7 @@ extension DependencyContainer {
             endPlexAccount(bareID, refused: true)
             return .failed
         } catch {
+            sessionNote("plex.tv could not check the PIN of \(LogName.profile(entry.id, serverID: server.id)): \(error)")
             return .failed
         }
     }

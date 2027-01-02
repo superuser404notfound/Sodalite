@@ -39,7 +39,14 @@ final class PlexAuthService {
         case .lockedOut(let retryAfter):
             return .lockedOut(retryAfter: retryAfter)
         case .switched(let userToken):
-            let servers = try await accountClient.servers(token: userToken)
+            let servers: [PlexResource]
+            do {
+                servers = try await accountClient.servers(token: userToken)
+            } catch PlexAccountError.ended, PlexAccountError.expired {
+                // Refused is the token plex.tv just made for this user, not the account's. Passed on as
+                // `ended` it signed the whole account out and took every profile with it.
+                throw PlexAccountError.unexpectedAnswer
+            }
             guard let token = servers.first(where: { $0.clientIdentifier == serverID })?.accessToken else {
                 throw PlexAccessError.noAccessToServer
             }

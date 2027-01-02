@@ -193,6 +193,37 @@ struct PlexAccountStoreTests {
         #expect(container.plexAccounts.load(D.accountA)?.member("910148789")?.userToken == "plextv-kids")
     }
 
+    /// plex.tv can refuse the very token its switch answered. That says nothing about the account,
+    /// which stays with all its profiles.
+    @Test func refusedSwitchTokenKeepsTheAccount() async throws {
+        let plexTV = Self.plexTV()
+        let refusing = PlexTVStub { sent in
+            sent.route == "GET resources" && sent.token == "plextv-kids" ? .init(status: 401) : plexTV.reply(to: sent)
+        }
+        let container = makeContainer(refusing)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+        let before = Set(profiles(container, D.serverOne).keys)
+
+        #expect(await container.unlockPlexProfile("910148789", server: server, pin: "4321") == .failed)
+        #expect(container.plexAccounts.load(D.accountA) != nil)
+        #expect(Set(profiles(container, D.serverOne).keys) == before)
+    }
+
+    /// The switch carries the account's own token, so a 401 there does mean the account is over.
+    @Test func refusedSwitchEndsTheAccount() async throws {
+        let plexTV = Self.plexTV()
+        let refusing = PlexTVStub { sent in
+            sent.route == "POST home/users/kids-uuid/switch" ? .init(status: 401) : plexTV.reply(to: sent)
+        }
+        let container = makeContainer(refusing)
+        try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)
+        let server = try #require(container.listKnownServers().first { $0.id == D.serverOne })
+
+        #expect(await container.unlockPlexProfile("910148789", server: server, pin: "4321") == .failed)
+        #expect(container.plexAccounts.load(D.accountA) == nil)
+    }
+
     @Test func protectedUserWithoutAccessIsRemovedFromThatServerOnly() async throws {
         let container = makeContainer(Self.plexTV(kidsSeesServerTwo: false))
         try await container.importPlexAccount(token: D.token(D.accountA), servers: bothServers, homeUsers: homeOfA)

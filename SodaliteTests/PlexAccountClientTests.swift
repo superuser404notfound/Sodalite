@@ -412,6 +412,20 @@ struct PlexAccountClientTests {
         #expect(sent.headers["X-Plex-Token"] == "account-token")
     }
 
+    /// plex.tv refuses an adult's switch token when it was issued to the identifier that registered
+    /// the device key, so only the switch goes out under another one.
+    @Test func switchGoesOutUnderItsOwnClientIdentifier() async throws {
+        let stub = RouteStub { sent, _ in
+            sent.method == "POST"
+                ? .init(status: 201, body: try! Self.fixture("plex-switch-kids", token: "t"))
+                : .init(status: 200, body: Data("[]".utf8))
+        }
+        let client = client(stub)
+        _ = try await client.switchUser(uuid: "ca3f1c7f9bacea4a", pin: "4321", token: "account-token")
+        _ = try await client.servers(token: "t")
+        #expect(stub.sent.map { $0.headers["X-Plex-Client-Identifier"] } == [client.deviceID + "-home", client.deviceID])
+    }
+
     @Test func switchWithoutPINSendsNone() async throws {
         let stub = RouteStub { _, _ in .init(status: 201, body: try! Self.fixture("plex-switch-kids", token: "t")) }
         _ = try await client(stub).switchUser(uuid: "ca3f1c7f9bacea4a", pin: nil, token: "account-token")

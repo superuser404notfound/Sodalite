@@ -116,6 +116,16 @@ struct PlexAccountLiveTests {
 
         let servers = try await client.servers(token: refreshed.token)
         #expect(servers.contains { $0.clientIdentifier == Self.serverID && $0.owned == true })
+
+        // A user with a plex.tv login of its own, switched to by an install that has a device key.
+        // plex.tv refused this token while the switch went out under the key's identifier.
+        let owner = try #require(try await client.homeUsers(token: refreshed.token).first { $0.id == Self.ownerAccountID })
+        guard case .switched(let ownerToken) = try await client.switchUser(uuid: owner.uuid, pin: nil, token: refreshed.token) else {
+            Issue.record("the owner has no PIN, so the switch must answer a token")
+            return
+        }
+        let seen = try await client.servers(token: ownerToken)
+        #expect(seen.contains { $0.clientIdentifier == Self.serverID && $0.accessToken?.isEmpty == false })
     }
 
     /// What plex.tv/link does once a signed-in viewer types the code. plex.tv refuses it for a

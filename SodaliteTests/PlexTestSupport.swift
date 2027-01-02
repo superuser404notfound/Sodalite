@@ -32,6 +32,9 @@ nonisolated final class PlexTVStub: HTTPClientProtocol, @unchecked Sendable {
 
     var sent: [Sent] { lock.withLock { asked } }
 
+    /// This stub's answer alone, for a stub that changes one route of it.
+    func reply(to request: Sent) -> Answer { answer(request) }
+
     /// Returns once the requests sent so far satisfy `condition`, checked again on every request,
     /// so a test waits for the request it needs instead of polling against a clock. A cancelled wait
     /// returns at once (a test's time limit cancels it). `condition` runs under the stub's lock, so

@@ -190,10 +190,17 @@ final class PlexAccountClient {
 
     /// The Home user's own plex.tv token. A wrong PIN is an answer (measured: `403` with error code
     /// 1041), and so is a lockout (`429`); the lockout's code is not known, only its status.
+    ///
+    /// The switch goes out under its own client identifier. Measured 2027-01-02: a switch to the
+    /// account's owner answers a legacy token, and plex.tv refuses that token for good (401, code 1001)
+    /// when it was issued to an identifier that registered a device key, as this install's has. A
+    /// managed user's token works either way. Another adult of the Home should behave like the owner,
+    /// but that one is not measured. Issued to another identifier the token is taken, also in calls
+    /// that carry this install's own.
     func switchUser(uuid: String, pin: String?, token: String) async throws -> PlexSwitchResult {
         let query = pin.map { [URLQueryItem(name: "pin", value: $0)] } ?? []
         let path = "home/users/\(uuid)/switch"
-        let (data, response) = try await raw(.post, path, query: query, token: token)
+        let (data, response) = try await raw(.post, path, query: query, token: token, clientIdentifier: homeSwitchDeviceID)
         switch response.statusCode {
         case 403 where PlexErrorsDTO.codes(in: data).contains(Self.wrongPINCode):
             return .wrongPIN
@@ -207,6 +214,8 @@ final class PlexAccountClient {
     }
 
     static let wrongPINCode = 1041
+
+    private var homeSwitchDeviceID: String { deviceID + "-home" }
 
     /// `Retry-After` is either seconds or an HTTP date (RFC 9110). A date in the past reads as zero.
     static func retryAfter(_ value: String?, now: Date) -> Duration? {
@@ -233,8 +242,9 @@ final class PlexAccountClient {
     }
 
     private func raw(_ method: HTTPMethod, _ path: String, query: [URLQueryItem] = [],
-                     token: String? = nil, body: Data? = nil) async throws -> (Data, HTTPURLResponse) {
-        var headers = PlexClientHeaders.headers(deviceID: deviceID)
+                     token: String? = nil, body: Data? = nil,
+                     clientIdentifier: String? = nil) async throws -> (Data, HTTPURLResponse) {
+        var headers = PlexClientHeaders.headers(deviceID: clientIdentifier ?? deviceID)
         headers["Accept"] = "application/json"
         if let token { headers["X-Plex-Token"] = token }
         let endpoint = PlexAccountEndpoint(
