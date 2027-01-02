@@ -26,3 +26,28 @@ struct PlayerPanAxisTests {
         #expect(PlayerPanAxis.resolve(translation: CGPoint(x: 20, y: -40)) == .vertical)
     }
 }
+
+struct TransportSwipeTests {
+
+    @Test func aSwipeStepsWhenNothingElseIsGoingOn() {
+        #expect(TransportSwipe.stepsFocus(onTimeline: true, scrubOpen: false, sinceVerticalPress: nil))
+        #expect(TransportSwipe.stepsFocus(onTimeline: false, scrubOpen: false, sinceVerticalPress: 2))
+    }
+
+    /// The report on #281: one uneven swipe while scrubbing went up to the buttons.
+    @Test func anOpenScrubHoldsTheTimeline() {
+        #expect(!TransportSwipe.stepsFocus(onTimeline: true, scrubOpen: true, sinceVerticalPress: nil))
+        // Up in the buttons with a scrub still open, a swipe down leads back.
+        #expect(TransportSwipe.stepsFocus(onTimeline: false, scrubOpen: true, sinceVerticalPress: nil))
+    }
+
+    @Test func theThumbComingBackFromAClickDoesNotStep() {
+        #expect(!TransportSwipe.stepsFocus(onTimeline: true, scrubOpen: false, sinceVerticalPress: 0.2))
+    }
+
+    @Test func aClickEndingTheSwipeDownIsNotASecondStep() {
+        #expect(TransportSwipe.downPressWasTheSwipe(sinceSwipeToTimeline: 0.2))
+        #expect(!TransportSwipe.downPressWasTheSwipe(sinceSwipeToTimeline: 1))
+        #expect(!TransportSwipe.downPressWasTheSwipe(sinceSwipeToTimeline: nil))
+    }
+}

@@ -21,6 +21,8 @@ final class SiriRemoteJogTracker {
     /// Whether a jog may act right now and over what span it maps (the item, or a live window).
     /// nil means not now: the model is reset, so a jog in progress ends and nothing reaches the host.
     var allowed: () -> Double? = { nil }
+    /// Whether the thumb landed while a button above the timeline was focused.
+    var landedOnButtonRow: () -> Bool = { false }
     var onEvent: (SiriRemoteJog.Event) -> Void = { _ in }
     /// The thumb landed on the pad. The host notes what was focused then, because the circle itself
     /// can move focus before the jog engages.
@@ -100,7 +102,8 @@ final class SiriRemoteJogTracker {
             if jog.reset() == .ended { finish() }
             return
         }
-        guard let event = jog.ingest(x: x, y: y, at: ProcessInfo.processInfo.systemUptime, durationSeconds: span) else {
+        guard let event = jog.ingest(x: x, y: y, at: ProcessInfo.processInfo.systemUptime, durationSeconds: span,
+                                     fromButtonRow: landedOnButtonRow()) else {
             return
         }
         switch event {

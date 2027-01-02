@@ -131,7 +131,13 @@ struct SiriRemoteJogTests {
     }
 
     @Test func fastTurnIsCoarse() {
-        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 3, durationSeconds: 7200) == 720)
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 1.25, durationSeconds: 7200) == 1440)
+    }
+
+    /// A comment on #281: crossing a film took too many circles. One turn a second is a brisk thumb.
+    @Test func aBriskTurnCrossesAFilmAndAGentleOneStaysFine() {
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 1, durationSeconds: 7200) > 600)
+        #expect(SiriRemoteJog.secondsPerTurn(turnsPerSecond: 0.65, durationSeconds: 7200) < 130)
     }
 
     @Test func shortItemNeverBelowFine() {
@@ -247,6 +253,30 @@ struct SiriRemoteJogTests {
             #expect(jog.ingest(x: x, y: y, at: Double(i) / 60, durationSeconds: 7200) == nil)
         }
         #expect(!jog.isEngaged)
+    }
+
+    @Test func aRestOnTheRingDoesNotArmFromTheButtons() {
+        var jog = SiriRemoteJog()
+        let (x, y) = point(0)
+        for i in 0...60 {
+            #expect(jog.ingest(x: x, y: y, at: Double(i) / 30, durationSeconds: 7200, fromButtonRow: true) == nil)
+        }
+        #expect(!jog.isEngaged)
+    }
+
+    /// A bent swipe between the buttons covers less than a quarter of the ring, a circle covers more.
+    @Test(arguments: [(70, false), (95, true)])
+    func aCircleFromTheButtonsArmsAfterAQuarter(degrees: Int, arms: Bool) {
+        var jog = SiriRemoteJog()
+        var total = 0.0
+        for i in 0...(degrees / 5) {
+            let (x, y) = point(90 - 5 * Double(i))
+            if case .moved(let s) = jog.ingest(x: x, y: y, at: Double(i) / 30, durationSeconds: 7200,
+                                               fromButtonRow: true) { total += s }
+        }
+        #expect(jog.isEngaged == arms)
+        // The quarter circle that armed it does not move the timeline by itself.
+        #expect(total == 0)
     }
 
     @Test func resetEndsAnEngagedJog() {

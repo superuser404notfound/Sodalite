@@ -38,6 +38,10 @@ struct SiriRemoteJog {
     /// a thumb circling by feel dips inward for a reading or two and every dip restarted the dwell. A
     /// click or a swipe across the pad does not travel along the band.
     static let armSweep: Double = 0.6
+    /// The sweep that arms while a button above the timeline is focused (radians, a quarter circle).
+    /// Longer than `armSweep`, and the rest does not arm there at all, because the same thumb swipes
+    /// between the buttons and its swipes bend too.
+    static let buttonRowArmSweep: Double = .pi / 2
     /// The band an arming sweep has to stay in. Wider than `ringRadius` for the same reason as
     /// `releaseRadius`.
     static let sweepRadius: Float = 0.65
@@ -48,10 +52,12 @@ struct SiriRemoteJog {
     /// A slow turn covers this much time per full circle, for finding a line of dialogue.
     static let fineSecondsPerTurn: Double = 60
     /// A fast turn covers this share of the runtime per full circle, so a long film is quick to cross.
-    static let coarseFractionPerTurn: Double = 0.1
-    /// At or below this speed the jog is fully fine, at or above `fastTurnsPerSecond` fully coarse.
+    static let coarseFractionPerTurn: Double = 0.2
+    /// At or below this speed the jog is fully fine, at or above `fastTurnsPerSecond` fully coarse. A
+    /// thumb on this small ring hardly gets past one and a half turns a second, so with the fast end at
+    /// 2.0 the coarse rate was out of reach.
     static let slowTurnsPerSecond: Double = 0.5
-    static let fastTurnsPerSecond: Double = 2.0
+    static let fastTurnsPerSecond: Double = 1.25
 
     private(set) var isEngaged = false
     private var hasMoved = false
@@ -72,11 +78,15 @@ struct SiriRemoteJog {
     static func secondsPerTurn(turnsPerSecond: Double, durationSeconds: Double) -> Double {
         let coarse = max(fineSecondsPerTurn, coarseFractionPerTurn * durationSeconds)
         let blend = min(max((turnsPerSecond - slowTurnsPerSecond) / (fastTurnsPerSecond - slowTurnsPerSecond), 0), 1)
-        return fineSecondsPerTurn + (coarse - fineSecondsPerTurn) * blend
+        // Squared, so a turn only a little faster than the slow one stays close to the fine rate.
+        return fineSecondsPerTurn + (coarse - fineSecondsPerTurn) * blend * blend
     }
 
     /// One pad reading. `durationSeconds` is what the scrub maps across (the item, or a live window).
-    mutating func ingest(x: Float, y: Float, at time: TimeInterval, durationSeconds: Double) -> Event? {
+    /// `fromButtonRow`: the thumb landed while a button was focused, see `buttonRowArmSweep`.
+    mutating func ingest(x: Float, y: Float, at time: TimeInterval, durationSeconds: Double,
+                         fromButtonRow: Bool = false) -> Event? {
+        let armSweep = fromButtonRow ? Self.buttonRowArmSweep : Self.armSweep
         let radius = hypotf(x, y)
         // The pad recentres to exactly 0,0 when the thumb lifts.
         if x == 0, y == 0 {
@@ -89,13 +99,18 @@ struct SiriRemoteJog {
                 if let start = sweepStart {
                     swept += remainder(angle - sweepLast, 2 * .pi)
                     sweepLast = angle
-                    if sweepPoints.mid == nil, abs(swept) >= Self.armSweep / 2 {
+                    if sweepPoints.mid == nil, abs(swept) >= armSweep / 2 {
                         sweepPoints.mid = here
                     }
-                    if abs(swept) >= Self.armSweep {
+                    if abs(swept) >= armSweep {
                         if let mid = sweepPoints.mid, Self.curves(from: sweepPoints.start, via: mid, to: here, like: swept) {
-                            // The sweep's own travel counts: the next reading measures from where it began.
-                            engage(angle: start.angle, time: start.time)
+                            // The sweep's own travel counts: the next reading measures from where it
+                            // began. Not from the buttons, where a quarter circle at once is a leap.
+                            if fromButtonRow {
+                                engage(angle: angle, time: time)
+                            } else {
+                                engage(angle: start.angle, time: start.time)
+                            }
                             return .began
                         }
                         // A straight swipe near the edge also changes angle. Start over from here.
@@ -112,7 +127,7 @@ struct SiriRemoteJog {
             } else {
                 sweepStart = nil
             }
-            guard radius >= Self.ringRadius else {
+            guard radius >= Self.ringRadius, !fromButtonRow else {
                 ringSince = nil
                 return nil
             }

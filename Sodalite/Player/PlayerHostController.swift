@@ -1261,6 +1261,10 @@ final class PlayerHostController: AVPlayerViewController {
         #if os(tvOS)
         remoteSurface.start()
         remoteJog.allowed = { [weak self] in self?.jogSpan() }
+        remoteJog.landedOnButtonRow = { [weak self] in
+            guard let self else { return false }
+            return viewModel.showControls && (jogTouchFocus ?? viewModel.controlsFocus) != .progressBar
+        }
         remoteJog.onEvent = { [weak self] in self?.handleJog($0) }
         remoteJog.onTouchBegan = { [weak self] in
             guard let self else { return }
@@ -2064,6 +2068,7 @@ final class PlayerHostController: AVPlayerViewController {
     #endif
 
     @objc private func upPressed() {
+        lastVerticalPress = Date()
         // A latched scan keeps the bar up and the focus on it until it lands or is thrown away.
         if viewModel.isScanLatched { return }
         #if os(tvOS)
@@ -2125,10 +2130,17 @@ final class PlayerHostController: AVPlayerViewController {
     #endif
 
     @objc private func downPressed() {
+        lastVerticalPress = Date()
         if viewModel.isScanLatched { return }
         #if os(tvOS)
         if routeLiveZap(.down) { return }
         #endif
+        if viewModel.showControls, !viewModel.isDropdownOpen, viewModel.controlsFocus == .progressBar,
+           TransportSwipe.downPressWasTheSwipe(
+               sinceSwipeToTimeline: lastSwipeToTimeline.map { Date().timeIntervalSince($0) }) {
+            lastSwipeToTimeline = nil
+            return
+        }
         downNavigate()
     }
 
@@ -2249,6 +2261,9 @@ final class PlayerHostController: AVPlayerViewController {
     /// update opened a fresh scrub that far again from the new position (#115). The rest of that pan
     /// is ignored until the lift.
     private var panSpentByPress = false
+    /// For `TransportSwipe`: the last up or down click, and the last swipe that landed on the timeline.
+    private var lastVerticalPress: Date?
+    private var lastSwipeToTimeline: Date?
 
     /// A click ends the swipe it lands in: whatever it does to the timeline, the thumb's further travel
     /// is not more of the same swipe.
@@ -2268,15 +2283,12 @@ final class PlayerHostController: AVPlayerViewController {
     private static let dropdownStepSize: CGFloat = 300
 
     #if os(tvOS)
-    /// The span a ring jog maps across, or nil while it may not act. It scrubs where and when the
-    /// swipe would: playing or paused, transport hidden or the progress bar focused, nothing else
-    /// owning the remote. A thumb resting on the ring while watching cannot move the playhead, because
+    /// The span a ring jog maps across, or nil while it may not act. It scrubs playing or paused, with
+    /// nothing else owning the remote. From the buttons above the timeline it takes a longer circle
+    /// (`buttonRowArmSweep`) and brings focus back down with it. A thumb resting on the ring while watching cannot move the playhead, because
     /// arming needs a rest or a sweep along the ring and nothing moves before a 10 degree turn.
     private func jogSpan() -> Double? {
         guard viewModel.preferences.touchpadScrubGesture == .ring,
-              // Focus as the thumb landed: circling also drives the focus pan, which stepped up to the
-              // button row before the jog engaged and refused every circle after it on the device.
-              !viewModel.showControls || (jogTouchFocus ?? viewModel.controlsFocus) == .progressBar,
               !viewModel.isSubtitleDeletePromptVisible, !viewModel.subtitleSearchVisible,
               viewModel.errorMessage == nil, !statsOverlayCapturesPresses, !viewModel.isDropdownOpen,
               !viewModel.showNextEpisodeOverlay,
@@ -2295,6 +2307,7 @@ final class PlayerHostController: AVPlayerViewController {
             if !jogMoved {
                 jogMoved = true
                 panConsumedByJog = true
+                jogTouchFocus = .progressBar
                 // The circle drove the focus pan before the jog engaged.
                 if viewModel.showControls, viewModel.controlsFocus != .progressBar {
                     viewModel.controlsFocus = .progressBar
@@ -2522,7 +2535,19 @@ final class PlayerHostController: AVPlayerViewController {
                       abs(v.y) >= Self.stepMinVelocity
                 else { return }
                 verticalStepFired = true
-                if t.y < 0 { upNavigate() } else { downNavigate() }
+                let onTimeline = !viewModel.showControls || viewModel.controlsFocus == .progressBar
+                // A press-skip about to commit is no scrub the viewer is steering.
+                guard TransportSwipe.stepsFocus(
+                    onTimeline: onTimeline,
+                    scrubOpen: viewModel.isScrubbing && viewModel.skipCommitTask == nil,
+                    sinceVerticalPress: lastVerticalPress.map { Date().timeIntervalSince($0) })
+                else { return }
+                if t.y < 0 {
+                    upNavigate()
+                } else {
+                    downNavigate()
+                    if !onTimeline { lastSwipeToTimeline = Date() }
+                }
             case .undetermined:
                 break
             }
