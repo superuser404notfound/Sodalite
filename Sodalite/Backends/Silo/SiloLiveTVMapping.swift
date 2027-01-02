@@ -4,6 +4,8 @@ nonisolated enum SiloLiveTV {
     /// The guide route's own limits.
     static let guideWindow: TimeInterval = 6 * 3600
     static let guideRows = 50
+    /// The line-up is read in blocks of this many channels, which neighbouring rows share.
+    static let blockRows = 20
 
     // MARK: Requests
 
@@ -39,6 +41,11 @@ nonisolated enum SiloLiveTV {
         case lineup(offset: Int, limit: Int)
     }
 
+    static func onNowRequest(channelID: String) -> SiloRequest {
+        SiloRequest("tv/on-now", query: [URLQueryItem(name: "channel_id", value: channelID),
+                                         URLQueryItem(name: "upcoming", value: "5")], scope: .profile)
+    }
+
     static func onNowRequest(cursor: String?, upcoming: Int, kind: String?) -> SiloRequest {
         var query = listQuery(favoritesOnly: false)
         if let kind { query.append(URLQueryItem(name: "program_kind", value: kind)) }
@@ -60,9 +67,10 @@ nonisolated enum SiloLiveTV {
         bound(SiloRequest(.post, "tv/channels/\(channelID)/session", body: body, scope: .profile, timeout: 30), profile)
     }
 
-    static func sessionRequest(id: String, waitSeconds: Int?, profile: SiloProfileBinding) -> SiloRequest {
+    static func sessionRequest(id: String, waitSeconds: Int?, profile: SiloProfileBinding,
+                               timeout: TimeInterval = 20) -> SiloRequest {
         let query = waitSeconds.map { [URLQueryItem(name: "wait_seconds", value: String($0))] } ?? []
-        return bound(SiloRequest("tv/sessions/\(id)", query: query, scope: .profile, timeout: 20), profile)
+        return bound(SiloRequest("tv/sessions/\(id)", query: query, scope: .profile, timeout: timeout), profile)
     }
 
     static func heartbeatRequest(id: String, isPaused: Bool, profile: SiloProfileBinding) -> SiloRequest {
@@ -130,6 +138,18 @@ nonisolated enum SiloLiveTV {
             productionYear: dto.year)
     }
 
+    private static let blockPrefix = "block|"
+
+    static func program(_ block: SiloTVGuideDTO.Block, channel: SiloTVChannelDTO) -> Program {
+        Program(id: blockPrefix + channel.id + "|" + stamp(block.startAt), channelId: channel.id,
+                channelName: channel.name,
+                name: String(localized: "livetv.guide.shortPrograms", defaultValue: "Short programs"),
+                startDate: block.startAt, endDate: block.endAt)
+    }
+
+    /// Stands for a run of programs and has no page of its own on the server.
+    static func isBlock(_ programID: String) -> Bool { programID.hasPrefix(blockPrefix) }
+
     static func kind(of category: GuideFilter.Category) -> String {
         switch category {
         case .sports: "sports"
@@ -157,26 +177,6 @@ nonisolated enum SiloLiveTV {
         case .kids: program.isKids == true
         case .news: program.isNews == true
         }
-    }
-
-    /// Neighbours in the line-up become one guide read, so a screenful of rows costs one request per
-    /// six hours instead of one per channel.
-    static func rows(for channelIDs: [String], offsets: [String: Int]) -> [GuideRows] {
-        let known = Set(channelIDs.compactMap { offsets[$0] }).sorted()
-        var rows = channelIDs.filter { offsets[$0] == nil }.map(GuideRows.channel)
-        var first: Int?
-        var last = 0
-        for offset in known {
-            if let start = first, offset == last + 1, offset - start < guideRows {
-                last = offset
-                continue
-            }
-            if let start = first { rows.append(.lineup(offset: start, limit: last - start + 1)) }
-            first = offset
-            last = offset
-        }
-        if let start = first { rows.append(.lineup(offset: start, limit: last - start + 1)) }
-        return rows
     }
 
     static func windows(from start: Date, to end: Date) -> [(start: Date, end: Date)] {
@@ -211,6 +211,22 @@ nonisolated enum SiloLiveTV {
         return session.playback?.method == "transcode" ? .transcode : .directStream
     }
 
+    /// The ends after which Silo's docs say not to start again without the viewer. After every other
+    /// one a new session is fine.
+    static func endedForGood(_ session: SiloTVSessionDTO, wasPaused: Bool) -> LiveTuneRefused? {
+        guard session.state == "ended", let reason = session.endReason else { return nil }
+        switch reason {
+        case "stopped_by_admin", "outranked", "repeating_clip", "unsupported_source", "access_changed",
+             "profile_changed", "signed_out":
+            return LiveTuneRefused(message: refusal(type: session.refusal?.type, code: reason))
+        case "expired" where wasPaused:
+            return LiveTuneRefused(message: String(localized: "player.notice.pausedTooLong",
+                                                   defaultValue: "Paused too long, so the server ended playback."))
+        default:
+            return nil
+        }
+    }
+
     /// What the viewer reads when Silo does not open a channel. Silo's own `detail` is written for
     /// logs, and its docs say never to show it.
     static func refusal(type: String?, code: String?) -> String {
@@ -218,14 +234,20 @@ nonisolated enum SiloLiveTV {
         case (_, "repeating_clip"):
             String(localized: "livetv.silo.refused.repeatingClip",
                    defaultValue: "The channel's source sends a short clip instead of the channel. Its account has usually expired or reached its connection limit.")
-        case ("tv_stream_limit_reached", _):
+        case (_, "conversion_off"), (_, "conversion_limit"), (_, "conversion_too_slow"):
+            String(localized: "livetv.silo.refused.conversion",
+                   defaultValue: "The server would have to convert this channel, and it can't do that right now.")
+        case ("tv_stream_stopped", _), (_, "stopped_by_admin"):
+            String(localized: "livetv.silo.refused.stopped",
+                   defaultValue: "An administrator stopped this channel.")
+        case ("tv_stream_limit_reached", _), (_, "outranked"):
             String(localized: "multiview.error.tuner.body",
                    defaultValue: "The server could not open another channel right now. All tuners may be in use.")
         case ("tv_unsupported_source", _), ("tv_source_refused", _), ("not_found", _), ("capability_disabled", _),
-             ("capability_unsupported", _):
+             ("capability_unsupported", _), (_, "unsupported_source"):
             String(localized: "livetv.silo.refused.unsupported",
                    defaultValue: "The server can't play this channel.")
-        case ("permission_denied", _):
+        case ("permission_denied", _), (_, "access_changed"), (_, "profile_changed"), (_, "signed_out"):
             String(localized: "livetv.silo.refused.denied",
                    defaultValue: "This profile isn't allowed to watch this channel.")
         default:

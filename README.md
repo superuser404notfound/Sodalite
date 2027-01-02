@@ -167,7 +167,9 @@ A few things behave the Silo way:
 - **A long pause ends playback.** Silo closes a session that stays paused for more than 15 minutes. Sodalite then closes the player with a short notice, and Resume continues at the same second.
 - **Proxy nodes work.** If your Silo sends video through a proxy node, Sodalite plays from that node's address. The Apple TV or iPhone has to reach the node's public URL itself.
 - **Live TV is off on a new Silo.** An admin turns on TV and live sources in Silo's settings and adds a tuner or a playlist. Then the Live TV tab appears for every profile that may see a channel.
-- **Live channels arrive untouched where Silo allows it.** Sodalite asks for the channel's own stream, so interlaced channels, HDR10 and Dolby Digital are not converted on the server. Where Silo cannot pass a channel on, it sends its own version with stereo sound.
+- **Live channels arrive untouched where Silo allows it.** Sodalite asks for the channel's own stream, so interlaced channels, HDR10 and Dolby Digital are not converted on the server. Where Silo cannot pass a channel on, it sends its own version with stereo sound. The same happens when a channel's own stream does not play or keeps breaking off.
+- **Silo sets how far live TV rewinds.** The limit comes from the server (30 minutes unless the admin changed it), and a child profile cannot rewind. A channel paused for longer than that ends with a notice.
+- **Genres in the guide look a few programs ahead.** The whole-guide genre filter checks what is on and the next five programs of each channel.
 - **A server restart costs one reopen.** If Silo loses the session while you watch, Sodalite opens it again once at the same spot. If that fails too, the player closes.
 - **Downloads follow the server.** A finished download is checked once a day while you are online. If an admin revoked it and the server asks for the copy to go, Sodalite deletes it; otherwise it stays playable and is marked as revoked.
 - **Your sign-in stays with your Silo.** A local address gets your login only after it answered as your own Silo, the same rule as for Jellyfin. Sodalite does not pin Silo's TLS certificate yet.

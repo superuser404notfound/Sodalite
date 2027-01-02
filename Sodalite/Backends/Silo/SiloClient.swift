@@ -103,7 +103,7 @@ final class SiloClient: BackendConnection {
     var baseURL: URL? {
         // The route probe writes the address it settled on, often the one already set. That is no
         // new session, and a refresh in flight must not be dropped for it.
-        didSet { if baseURL != oldValue { identityMoved() } }
+        didSet { if baseURL != oldValue { identityMoved(addressOnly: true) } }
     }
     var accessToken: String? {
         didSet {
@@ -140,8 +140,13 @@ final class SiloClient: BackendConnection {
     private(set) var identityEpoch: UInt64 = 0
     private var isApplyingRefresh = false
 
-    private func identityMoved() {
-        if !isApplyingRefresh { identityEpoch &+= 1 }
+    /// Like `identityEpoch`, but a new address of the same server does not move it.
+    private(set) var accountEpoch: UInt64 = 0
+
+    private func identityMoved(addressOnly: Bool = false) {
+        guard !isApplyingRefresh else { return }
+        identityEpoch &+= 1
+        if !addressOnly { accountEpoch &+= 1 }
     }
 
     /// Thrown inside the client when a refresh answered for a session that is no longer this one.

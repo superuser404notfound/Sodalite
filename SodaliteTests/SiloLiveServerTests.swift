@@ -650,7 +650,7 @@ struct SiloLiveServerTVTests {
         #expect(page.totalRecordCount == page.items.count)
         let now = Date()
         let programs = try await live.getPrograms(channelIDs: page.items.map(\.id), userID: user,
-                                                  start: now.addingTimeInterval(-3600), end: now.addingTimeInterval(8 * 3600))
+                                                  start: now.addingTimeInterval(-3600), end: now.addingTimeInterval(23 * 3600))
         #expect(!programs.isEmpty)
         #expect(Set(programs.map(\.id)).count == programs.count)
         #expect(!(try await live.getProgramIndex(userID: user, window: .airing, genres: nil, category: nil, cap: 100)).isEmpty)

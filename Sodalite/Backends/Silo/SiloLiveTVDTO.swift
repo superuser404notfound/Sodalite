@@ -67,6 +67,13 @@ nonisolated struct SiloTVGuideDTO: Decodable, Sendable {
 
     nonisolated struct Cell: Decodable, Sendable {
         let program: SiloTVProgramDTO?
+        let block: Block?
+    }
+
+    /// A run of programs under five minutes, which Silo shows as one without naming any of them.
+    nonisolated struct Block: Decodable, Sendable {
+        let startAt: Date
+        let endAt: Date
     }
 
     let items: SiloList<Row>
@@ -125,6 +132,8 @@ nonisolated struct SiloTVSessionDTO: Decodable, Sendable {
     let masterUrl: String?
     let streamUrl: String?
     let heartbeatIntervalSeconds: Int?
+    /// How far this profile may rewind. 0 for a child profile.
+    let timeshiftWindowSeconds: Int?
     let endReason: String?
     let refusal: Refusal?
     let playback: Playback?

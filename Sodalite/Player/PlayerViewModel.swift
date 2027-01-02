@@ -1296,6 +1296,9 @@ final class PlayerViewModel {
     var usedLiveTunerFilePath = false
     /// Latch: the once-per-session retreat from the tuner-file route to the static route is consumed.
     var didAbandonLiveTunerFile = false
+    /// The server hands out one form per open (Silo), so leaving the channel's own stream means
+    /// opening the channel again in the other one.
+    var liveFormIsPerOpen = false
     /// Remembered upstream URLs, so a repeat tune of a direct channel skips Jellyfin entirely. Nil for VOD.
     let directStreamMemory: LiveDirectStreamMemory?
     /// The guide filter the zap lineup is built from; `.default` for a launch outside the guide (#173).
@@ -1598,6 +1601,7 @@ final class PlayerViewModel {
                 didAttemptLiveFallback = false
                 usedLiveTunerFilePath = false
                 didAbandonLiveTunerFile = false
+                liveFormIsPerOpen = false
                 try await loadLiveStream()
                 if Task.isCancelled || isTearingDown {
                     // A superseded load (channel zap) leaves the engine to its successor's in-place load;
@@ -1935,6 +1939,8 @@ final class PlayerViewModel {
                 // Refused before the engine was asked, so there is no classification to read and
                 // "the channel's source may be offline" would be a lie: it is on the air and we
                 // cannot decode it (#100).
+                setError(from: error)
+            } else if error is LiveTuneRefused {
                 setError(from: error)
             } else if isLiveSession && !(error is APIError) {
                 // Engine-level live open failure (probe fail-fast): friendly message, APIErrors keep their trio.

@@ -86,7 +86,9 @@ extension PlayerViewModel {
         }
 
         // Stage-1 PlaybackInfo: copy ceiling + the tuner upstream URL (MediaSourceInfo.Path) for the direct attempt.
-        var offer = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate)
+        var offer = try await openLiveTuner(
+            maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
+            enableDirectPlay: !(didAbandonLiveTunerFile && liveFormIsPerOpen))
         guard var source = offer.sources.first else { throw PlayerEngineError.noSource }
         var stageOneTuner = source.liveTuner
 
@@ -458,7 +460,7 @@ extension PlayerViewModel {
             // nothing on live today; it is forward-looking.
             objectAudioRendering: preferences.objectAudioRendering,
             isLive: true,
-            dvrWindowSeconds: preferences.liveBufferDepth.seconds,
+            dvrWindowSeconds: liveDVRWindowSeconds > 0 ? liveDVRWindowSeconds : nil,
             liveJoinProfile: .fastZap,
             liveEdgeCushionSeconds: preferences.liveDelay.seconds,
             // Raw ASS event lines for the styled-subtitle path (ASSRenderCoordinator); only affects ASS/SSA content.
@@ -558,12 +560,9 @@ extension PlayerViewModel {
         // resource to the loader: a growing MPEG-TS with no Content-Length from ProgressiveFileStream.
         let routes = livePlayback?.liveServerRoutes(for: source)
         let staticURL = routes?.staticStream
-        var transcodeURL = routes?.transcode
-        // This channel's own stream already failed once, and this answer offers nothing else.
-        if didAbandonLiveTunerFile, routes?.tunerFile != nil, transcodeURL == nil, staticURL == nil {
-            transcodeURL = try await reopenPackaged(after: source, released: onStageOneReleased)
-        }
-        let tunerFileURL = didAbandonLiveTunerFile ? nil : routes?.tunerFile
+        let transcodeURL = routes?.transcode
+        if routes?.tunerFile != nil, transcodeURL == nil, staticURL == nil { liveFormIsPerOpen = true }
+        let tunerFileURL = didAbandonLiveTunerFile && !liveFormIsPerOpen ? nil : routes?.tunerFile
         // Jellyfin re-encodes only for a codec outside liveProfile's copy list. Everything else it
         // offers a TranscodingUrl for is a stream copy, and that copy's input is the tuner file itself.
         let transcodeIsReencode = source.liveRoute?.isRealReencode == true
@@ -712,7 +711,10 @@ extension PlayerViewModel {
     /// Sodalite#104: the depth this session asks the engine to record, which is also the width of the
     /// rail on a channel with no guide data. One number for both, because a rail whose scale is not
     /// the window it represents is the defect this issue exists for.
-    var liveDVRWindowSeconds: Double { preferences.liveBufferDepth.seconds }
+    var liveDVRWindowSeconds: Double {
+        let limit = activePlaybackSource?.liveRoute?.rewindLimit?.inSeconds ?? .infinity
+        return min(preferences.liveBufferDepth.seconds, limit)
+    }
 
     /// Sodalite#104: the stretch of wall clock the rail spans.
     ///
@@ -1033,6 +1035,13 @@ extension PlayerViewModel {
                       spelled)
     }
 
+    /// Whether a channel whose own stream dropped comes back in the server's packaged form. One drop
+    /// is the source's hiccup, and packaging could cost the surround sound or be refused. A stream
+    /// that never played, or dropped again right after, is one this player does not get along with.
+    static func leavesOwnStream(hasPlayed: Bool, droppedAgainSoon: Bool) -> Bool {
+        !hasPlayed || droppedAgainSoon
+    }
+
     /// Engine `liveSourceReset` entry: a connection drop made the server restart its stream from byte 0 (Jellyfin transcode respawn), so the engine parked. Recovery is full re-negotiation (fresh PlaybackInfo, new PlaySessionId, transcode anchored at live edge, new engine load). Loop-guarded: one retune in flight, minimum spacing, bounded per session.
     func handleLiveSourceReset() {
         guard isLiveSession else {
@@ -1053,12 +1062,15 @@ extension PlayerViewModel {
             return
         }
         let tooSoon = lastLiveRetuneAt.map { Date().timeIntervalSince($0) < 20 } ?? false
-        guard liveRetuneCount < 3, !tooSoon else {
+        let changesForm = usedLiveTunerFilePath && liveFormIsPerOpen
+            && Self.leavesOwnStream(hasPlayed: liveFirstPlayingAt != nil, droppedAgainSoon: tooSoon)
+        guard liveRetuneCount < 3, !tooSoon || changesForm else {
             // Every retune fails (server replays from byte 0, or transcode keeps dying); stop cycling tuners and surface. Generalized message since this gate also terminates the mid-session engine-error retune path.
             LogTap.shared.note(
                 "[Live] retune EXHAUSTED (count=\(liveRetuneCount) tooSoon=\(tooSoon)); surfacing error"
             )
             hostLoadActive = false
+            releaseLiveTunerIfNeeded()
             setEnginePlaybackError(message: String(
                 localized: "player.error.liveRetuneExhausted",
                 defaultValue: "The live stream keeps failing. Please try the channel again."
@@ -1070,6 +1082,8 @@ extension PlayerViewModel {
             didAttemptLiveFallback = true
             usedDirectLivePath = false
             LogTap.shared.note("[LiveDirect] route=fallback reason=mid_session_source_reset")
+        } else if usedLiveTunerFilePath, liveFormIsPerOpen, !changesForm {
+            LogTap.shared.note("[LiveDirect] route=tunerfile opening again reason=mid_session_source_reset")
         } else if usedLiveTunerFilePath {
             // Same logic one route down (#70): the tuner's buffered stream died mid-watch, so retune via
             // Jellyfin's static route, which re-reads that same stream through its own copy-remux.
@@ -1260,10 +1274,19 @@ extension PlayerViewModel {
         tileRefusal = nil
         // Close the dead session server-side BEFORE opening the new one, so an orphan ffmpeg cannot fill the server disk.
         let deadSession = playSessionID
+        var ending: LiveTuneRefused?
+        if let tuner = activeLiveTuner { ending = await livePlayback?.endedForGood(tuner) }
+        guard !isTearingDown, liveChannel?.id == channelID else { return }
         await closeLiveSessionServerSide()
         // Not loadTask, so stopPlayback cannot cancel this: a Back during the stop report or the new
         // tune has to be read off the latch, or the tune plays on behind a dismissed player.
         guard !isTearingDown, !Task.isCancelled, liveChannel?.id == channelID else { return }
+        if let ending {
+            LogTap.shared.note("[Live] the server ended the channel for good, no retune")
+            hostLoadActive = false
+            setEnginePlaybackError(message: ending.message)
+            return
+        }
         do {
             try await loadLiveStream()
             if isTearingDown {
@@ -1285,6 +1308,7 @@ extension PlayerViewModel {
             // Superseded by a newer load or a zap; the zap's close releases whatever this opened.
         } catch {
             hostLoadActive = false
+            releaseLiveTunerIfNeeded()
             classifyTileRefusalIfNeeded()
             setEnginePlaybackError(message: ErrorText.user(for: error))
         }

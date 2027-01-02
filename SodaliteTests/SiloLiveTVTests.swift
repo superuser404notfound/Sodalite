@@ -79,13 +79,49 @@ struct SiloLiveTVTests {
 
     // MARK: Guide
 
-    @Test func neighboursShareOneGuideRead() {
-        let offsets = ["a": 10, "b": 11, "c": 12, "e": 40]
-        #expect(SiloLiveTV.rows(for: ["a", "b", "c", "x", "e"], offsets: offsets)
-                == [.channel("x"), .lineup(offset: 10, limit: 3), .lineup(offset: 40, limit: 1)])
-        let many = Dictionary(uniqueKeysWithValues: (0..<60).map { ("c\($0)", $0) })
-        #expect(SiloLiveTV.rows(for: Array(many.keys), offsets: many)
-                == [.lineup(offset: 0, limit: 50), .lineup(offset: 50, limit: 10)])
+    /// The list asks for every row on its own while it scrolls.
+    @Test func neighbouringRowsShareTheirGuideReads() async throws {
+        let (service, _, _, wire) = make { _, path, _ in
+            let channels = (0..<3).map { #"{"id":"ch-\#($0)","name":"C"}"# }
+            return switch path {
+            case "/api/v2/tv/channels": (200, #"{"items":[\#(channels.joined(separator: ","))],"position":{"offset":0,"total":3}}"#)
+            case "/api/v2/tv/guide": (200, #"{"items":[\#(channels.map { #"{"channel":\#($0),"cells":[]}"# }.joined(separator: ","))],"page":{"has_more":false}}"#)
+            default: nil
+            }
+        }
+        _ = try await service.getChannels(userID: "u", startIndex: 0, limit: 200, filter: .default)
+        let start = Date(timeIntervalSince1970: 0)
+        async let first = service.getPrograms(channelIDs: ["ch-0"], userID: "u", start: start, end: start.addingTimeInterval(48 * 3600))
+        async let second = service.getPrograms(channelIDs: ["ch-2"], userID: "u", start: start, end: start.addingTimeInterval(48 * 3600))
+        _ = try await (first, second)
+        #expect(wire.sent("GET", "/api/v2/tv/guide").count == 8)
+        #expect(Set(query(wire, "/api/v2/tv/guide", "limit")) == ["20"])
+    }
+
+    /// Silo shows a run of programs under five minutes as one cell without a name.
+    @Test func aRunOfShortProgramsStaysInTheGuideAndThePlayerNamesTheOneOnAir() async throws {
+        let now = Date()
+        func stamp(_ offset: TimeInterval) -> String { now.addingTimeInterval(offset).formatted(.iso8601) }
+        let block = #"{"status":"block","start_at":"\#(stamp(-600))","end_at":"\#(stamp(600))","block":{"start_at":"\#(stamp(-600))","end_at":"\#(stamp(600))","program_count":5}}"#
+        let onAir = #"{"id":"p-now","start_at":"\#(stamp(-60))","end_at":"\#(stamp(120))","title":"Clip"}"#
+        let (service, _, _, wire) = make { _, path, _ in
+            switch path {
+            case "/api/v2/tv/guide": (200, #"{"items":[{"channel":{"id":"ch-1"},"cells":[\#(block)]}],"page":{"has_more":false}}"#)
+            case "/api/v2/tv/on-now": (200, #"{"items":[{"channel":{"id":"ch-1"},"now":{"program":\#(onAir)}}]}"#)
+            default: nil
+            }
+        }
+        let guide = try await service.getPrograms(channelIDs: ["ch-1"], userID: "u", start: now.addingTimeInterval(-3600),
+                                                  end: now.addingTimeInterval(47 * 3600))
+        #expect(guide.count == 1)
+        #expect(SiloLiveTV.isBlock(try #require(guide.first).id))
+        #expect(try await service.programOverview(programID: try #require(guide.first).id) == nil)
+        #expect(wire.sent("GET", "/api/v2/tv/on-now").isEmpty)
+
+        let player = try await service.getPrograms(channelIDs: ["ch-1"], userID: "u", start: now.addingTimeInterval(-3600),
+                                                   end: now.addingTimeInterval(3600))
+        #expect(player.map(\.id) == ["p-now"])
+        #expect(query(wire, "/api/v2/tv/on-now", "channel_id") == ["ch-1"])
     }
 
     @Test func aLongWindowIsReadInSixHourParts() {
@@ -188,7 +224,7 @@ struct SiloLiveTVTests {
                 ? (503, #"{"type":"https://siloserver.org/problems/dependency_unavailable","status":503,"detail":"for logs","errors":[{"code":"repeating_clip","message":"m"}]}"#)
                 : nil
         }
-        await #expect(throws: RouteOpenError.refused(message: SiloLiveTV.refusal(type: nil, code: "repeating_clip"))) {
+        await #expect(throws: LiveTuneRefused(message: SiloLiveTV.refusal(type: nil, code: "repeating_clip"))) {
             try await open(service)
         }
     }
@@ -203,7 +239,7 @@ struct SiloLiveTVTests {
             default: nil
             }
         }
-        await #expect(throws: RouteOpenError.refused(message: SiloLiveTV.refusal(type: "tv_unsupported_source", code: nil))) {
+        await #expect(throws: LiveTuneRefused(message: SiloLiveTV.refusal(type: "tv_unsupported_source", code: nil))) {
             try await open(service)
         }
         #expect(!sessions.holds("s-1"))
@@ -214,7 +250,8 @@ struct SiloLiveTVTests {
         let (_, sessions, client, wire) = make { method, path, _ in
             path == "/api/v2/tv/sessions/s-1/heartbeat" ? (200, "{}") : (204, "")
         }
-        sessions.open(id: "s-1", profile: try #require(client.profileBinding), release: true, interval: .milliseconds(5))
+        sessions.open(id: "s-1", profile: try #require(client.profileBinding), release: true,
+                      interval: .milliseconds(5), sender: sessions.sender())
         let reporter = SiloPlaybackReporter(client: client, ledger: SiloPlaybackLedger(), liveSessions: sessions, profileID: "profile-a")
         let beats = { wire.sent("POST", "/api/v2/tv/sessions/s-1/heartbeat") }
         while beats().isEmpty { await Task.yield() }
@@ -231,5 +268,61 @@ struct SiloLiveTVTests {
 
         try await sessions.close(id: "s-1")
         #expect(wire.sent("DELETE", "/api/v2/tv/sessions/s-1").first?.headers["X-Profile-Id"] == "profile-a")
+    }
+
+    /// Leaving home Wi-Fi: the heartbeat has to follow to the address of now.
+    @Test func aNewAddressIsStillTheSameAccount() {
+        let client = make { _, _, _ in nil }.client
+        let before = (account: client.accountEpoch, identity: client.identityEpoch)
+        client.baseURL = URL(string: "https://away.example.com")!
+        #expect(client.accountEpoch == before.account)
+        #expect(client.identityEpoch != before.identity)
+        client.accessToken = "someone-else"
+        #expect(client.accountEpoch != before.account)
+    }
+
+    @Test(arguments: ["stopped_by_admin", "outranked", "repeating_clip", "access_changed"])
+    func anEndSiloMeansIsNotReopened(reason: String) async throws {
+        let (service, _, _, _) = make { method, path, attempt in
+            switch (method, path) {
+            case ("POST", "/api/v2/tv/channels/ch-1/session"): (201, Self.session("ready"))
+            case ("GET", "/api/v2/tv/sessions/s-1"): (200, Self.session("ended", extra: #","end_reason":"\#(reason)""#))
+            default: nil
+            }
+        }
+        _ = try await open(service)
+        #expect(await service.endedForGood(LiveTunerHandle(rawValue: "s-1"))
+                == LiveTuneRefused(message: SiloLiveTV.refusal(type: nil, code: reason)))
+    }
+
+    @Test func anInterruptedChannelMayOpenAgain() async throws {
+        let (service, _, _, _) = make { method, path, _ in
+            switch (method, path) {
+            case ("POST", "/api/v2/tv/channels/ch-1/session"): (201, Self.session("ready"))
+            case ("GET", "/api/v2/tv/sessions/s-1"): (200, Self.session("ended", extra: #","end_reason":"upstream_lost""#))
+            default: nil
+            }
+        }
+        let source = try #require(try await open(service).sources.first)
+        #expect(source.liveRoute?.rewindLimit == .seconds(300))
+        #expect(await service.endedForGood(LiveTunerHandle(rawValue: "s-1")) == nil)
+    }
+
+    @Test func oneFailedStatusReadDoesNotEndTheTune() async throws {
+        let (service, _, _, _) = make { method, path, attempt in
+            switch (method, path) {
+            case ("POST", "/api/v2/tv/channels/ch-1/session"): (201, Self.session("starting"))
+            case ("GET", "/api/v2/tv/sessions/s-1"):
+                attempt == 1 ? (503, #"{"type":"x/dependency_unavailable","status":503}"#) : (200, Self.session("ready"))
+            default: nil
+            }
+        }
+        #expect(try await open(service).sources.count == 1)
+    }
+
+    @Test func oneDropKeepsTheChannelsOwnStream() {
+        #expect(!PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgainSoon: false))
+        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgainSoon: true))
+        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: false, droppedAgainSoon: false))
     }
 }

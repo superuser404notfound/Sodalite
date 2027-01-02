@@ -27,6 +27,15 @@ nonisolated struct LiveRouteFacts: Sendable, Hashable {
     let diagnosticReasons: [String]
     /// What the source's path is.
     let path: LiveSourcePath
+    /// The most this viewer may rewind, where the server sets a limit. Zero allows none.
+    var rewindLimit: Duration?
+}
+
+/// The server did not open a channel, or ended it for good, and said why. The viewer reads `message`
+/// on the error screen and can pick the channel again.
+nonisolated struct LiveTuneRefused: LocalizedError, Equatable {
+    let message: String
+    var errorDescription: String? { message }
 }
 
 /// What a live source's path names.
@@ -82,4 +91,11 @@ protocol LivePlaybackServing: Sendable {
     /// How long the server may take to answer an open. An open given up on is waited out that long,
     /// because the close that follows its answer would land on the next open of the channel.
     var liveOpenTimeout: Duration { get }
+    /// Why the server ended a stream that must not be opened again on its own. nil where a new open
+    /// is fine, or the server does not say.
+    func endedForGood(_ tuner: LiveTunerHandle) async -> LiveTuneRefused?
+}
+
+extension LivePlaybackServing {
+    func endedForGood(_ tuner: LiveTunerHandle) async -> LiveTuneRefused? { nil }
 }

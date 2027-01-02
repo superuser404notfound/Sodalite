@@ -14,15 +14,19 @@ final class SiloLiveTVService: LiveTVBackend {
     private let pollInterval: Duration
 
     private var capabilities: (value: SiloTVCapabilitiesDTO?, at: ContinuousClock.Instant, profile: String?)?
-    /// Each channel's place in the line-up, which lets the guide read neighbours in one request.
+    /// Each channel's place in the line-up, which lets the guide read neighbours together.
     private var offsets: (byChannel: [String: Int], profile: String?) = ([:], nil)
-    private var onNow: (read: Task<[Program], Error>, at: ContinuousClock.Instant, profile: String?)?
+    private var onNow: (reads: [Int: (read: Task<[Program], Error>, at: ContinuousClock.Instant)], profile: String?) = ([:], nil)
+    private var blocks: (reads: [GuideBlock: (read: Task<GuideAnswer, Error>, at: ContinuousClock.Instant)], profile: String?) = ([:], nil)
 
     private static let reuse: Duration = .seconds(60)
     /// Silo gives a slow source up to 30 seconds.
     private static let startLimit: Duration = .seconds(40)
     /// Channels the overview looks through, in pages of 100.
     private static let overviewPages = 5
+    /// The same for the guide's genres, which should find every channel.
+    private static let indexPages = 50
+    private static let indexReuse: Duration = .seconds(300)
 
     init(client: SiloClient, sessions: SiloLiveSessions, pollInterval: Duration = .seconds(1),
          installation: @escaping @MainActor (_ refresh: Bool) async throws -> String) {
@@ -83,14 +87,59 @@ final class SiloLiveTVService: LiveTVBackend {
     func getPrograms(channelIDs: [String], userID: String, start: Date, end: Date) async throws -> [Program] {
         guard !channelIDs.isEmpty else { return [] }
         let wanted = Set(channelIDs)
-        let places = offsets.profile == client.profileID ? offsets.byChannel : [:]
-        var answer = try await guide(SiloLiveTV.rows(for: channelIDs, offsets: places), start: start, end: end)
-        // The line-up moved since its places were read: ask for those channels by id.
+        var answer = GuideAnswer()
+        // The guide asks for days, row by row as the viewer scrolls. Anything shorter is the player
+        // asking about its one channel.
+        if end.timeIntervalSince(start) > 2 * SiloLiveTV.guideWindow, offsets.profile == client.profileID {
+            let places = Set(wanted.compactMap { offsets.byChannel[$0] }.map { $0 / SiloLiveTV.blockRows })
+            for place in places.sorted() {
+                let block = try await guideBlock(place, start: start, end: end)
+                answer.programs += block.programs
+                answer.channels.formUnion(block.channels)
+            }
+        }
+        // Without a known place, or the line-up moved since the places were read.
         let missing = wanted.subtracting(answer.channels)
-        if !missing.isEmpty, !places.isEmpty {
+        if !missing.isEmpty {
             answer.programs += try await guide(missing.map(SiloLiveTV.GuideRows.channel), start: start, end: end).programs
         }
-        return Self.unique(answer.programs.filter { wanted.contains($0.channelId ?? "") })
+        let programs = Self.unique(answer.programs.filter { wanted.contains($0.channelId ?? "") })
+        guard channelIDs.count == 1, let channelID = channelIDs.first, end.timeIntervalSince(start) <= 2 * SiloLiveTV.guideWindow,
+              let block = programs.first(where: { $0.isAiring(at: Date()) && SiloLiveTV.isBlock($0.id) }) else { return programs }
+        return await naming(block, in: programs, channelID: channelID)
+    }
+
+    /// The guide does not name the programs inside a block, so the one on air is asked for by channel.
+    private func naming(_ block: Program, in programs: [Program], channelID: String) async -> [Program] {
+        guard let answer = try? await client.send(SiloLiveTV.onNowRequest(channelID: channelID), as: SiloTVOnNowDTO.self),
+              let item = answer.items.values.first, let now = item.now else { return programs }
+        let named = ([now] + (item.upcoming?.values ?? [])).compactMap { SiloLiveTV.program($0.program, channel: item.channel) }
+        return Self.unique(programs.filter { $0.id != block.id } + named)
+    }
+
+    private struct GuideBlock: Hashable {
+        let place: Int
+        let start: Date
+        let end: Date
+    }
+
+    /// The rows of one block share one read, also while it is still out: the list asks for each row
+    /// on its own as it appears.
+    private func guideBlock(_ place: Int, start: Date, end: Date) async throws -> GuideAnswer {
+        let profile = client.profileID
+        if blocks.profile != profile { blocks = ([:], profile) }
+        blocks.reads = blocks.reads.filter { ContinuousClock.now - $0.value.at < Self.reuse }
+        let key = GuideBlock(place: place, start: start, end: end)
+        if let known = blocks.reads[key] { return try await known.read.value }
+        let rows = SiloLiveTV.GuideRows.lineup(offset: place * SiloLiveTV.blockRows, limit: SiloLiveTV.blockRows)
+        let read = Task { try await self.guide([rows], start: start, end: end) }
+        blocks.reads[key] = (read, .now)
+        do {
+            return try await read.value
+        } catch {
+            if blocks.reads[key]?.read == read { blocks.reads[key] = nil }
+            throw error
+        }
     }
 
     private struct GuideAnswer: Sendable {
@@ -136,7 +185,8 @@ final class SiloLiveTVService: LiveTVBackend {
             for row in page.items.values {
                 answer.channels.insert(row.channel.id)
                 answer.programs += row.cells.values.compactMap { cell in
-                    cell.program.flatMap { SiloLiveTV.program($0, channel: row.channel) }
+                    if let block = cell.block { return SiloLiveTV.program(block, channel: row.channel) }
+                    return cell.program.flatMap { SiloLiveTV.program($0, channel: row.channel) }
                 }
                 if let reached = page.end, reached > next.start, end.timeIntervalSince(reached) >= 1 {
                     pending.append((.channel(row.channel.id), reached))
@@ -165,12 +215,10 @@ final class SiloLiveTVService: LiveTVBackend {
                 programs.filter { $0.isAiring(at: now) && admits($0) }.count >= cap
             }.filter { $0.isAiring(at: now) && admits($0) }
         case .range(let start, let end):
-            var offset = 0
-            while found.count < cap {
-                let answer = try await guide([.lineup(offset: offset, limit: SiloLiveTV.guideRows)], start: start, end: end)
-                if answer.channels.isEmpty { break }
-                found += answer.programs.filter(admits)
-                offset += SiloLiveTV.guideRows
+            // The guide route takes eight requests for two days of 50 channels, which a large
+            // line-up cannot afford. This looks at what is on and the next five of each channel.
+            found = try await slots(pages: Self.indexPages, reuse: Self.indexReuse).filter {
+                ($0.endDate ?? .distantPast) > start && ($0.startDate ?? .distantFuture) < end && admits($0)
             }
         }
         return Array(Self.unique(found).prefix(max(cap, 0)))
@@ -189,16 +237,20 @@ final class SiloLiveTVService: LiveTVBackend {
     }
 
     private func overview() async throws -> [Program] {
+        try await slots(pages: Self.overviewPages, reuse: Self.reuse)
+    }
+
+    /// What is on and the next five of each channel, in the first `pages` hundreds of the line-up.
+    private func slots(pages: Int, reuse: Duration) async throws -> [Program] {
         let profile = client.profileID
-        if let onNow, onNow.profile == profile, ContinuousClock.now - onNow.at < Self.reuse {
-            return try await onNow.read.value
-        }
-        let read = Task { try await self.readOnNow(upcoming: 5, kind: nil, pages: Self.overviewPages) { _ in false } }
-        onNow = (read, .now, profile)
+        if onNow.profile != profile { onNow = ([:], profile) }
+        if let known = onNow.reads[pages], ContinuousClock.now - known.at < reuse { return try await known.read.value }
+        let read = Task { try await self.readOnNow(upcoming: 5, kind: nil, pages: pages) { _ in false } }
+        onNow.reads[pages] = (read, .now)
         do {
             return try await read.value
         } catch {
-            if onNow?.read == read { onNow = nil }
+            if onNow.reads[pages]?.read == read { onNow.reads[pages] = nil }
             throw error
         }
     }
@@ -235,7 +287,8 @@ final class SiloLiveTVService: LiveTVBackend {
     }
 
     func programOverview(programID: String) async throws -> String? {
-        try await client.send(SiloLiveTV.programRequest(id: programID), as: SiloTVProgramDTO.self).description
+        if SiloLiveTV.isBlock(programID) { return nil }
+        return try await client.send(SiloLiveTV.programRequest(id: programID), as: SiloTVProgramDTO.self).description
     }
 
     // MARK: Watching
@@ -248,13 +301,14 @@ final class SiloLiveTVService: LiveTVBackend {
             return try await open(request.itemID, profile: profile, direct: direct, offered: offered)
         } catch let problem as SiloProblem {
             LogTap.shared.note("[Silo] tune refused (\(problem.status) \(problem.code ?? "?") \(problem.errorCode ?? ""))")
-            throw RouteOpenError.refused(message: SiloLiveTV.refusal(type: problem.code, code: problem.errorCode))
+            throw LiveTuneRefused(message: SiloLiveTV.refusal(type: problem.code, code: problem.errorCode))
         }
     }
 
     private func open(_ channelID: String, profile: SiloProfileBinding, direct: Bool,
                       offered: SiloTVCapabilitiesDTO?) async throws -> PlaybackOffer {
         var session: SiloTVSessionDTO
+        let sender = sessions.sender()
         do {
             session = try await start(channelID, profile: profile, direct: direct, offered: offered, refresh: false)
         } catch let problem as SiloProblem where problem.code == "installation_changed" {
@@ -267,7 +321,7 @@ final class SiloLiveTVService: LiveTVBackend {
         for link in [session.masterUrl, session.streamUrl] { Self.registerGrant(link) }
         // Before the wait, so a start that takes long stays alive and every failure below closes it.
         sessions.open(id: session.id, profile: profile, release: offered?.liveDirect == true,
-                      interval: .seconds(max(session.heartbeatIntervalSeconds ?? 15, 5)))
+                      interval: .seconds(max(session.heartbeatIntervalSeconds ?? 15, 5)), sender: sender)
         do {
             session = try await ready(session, profile: profile, offered: offered)
             return try offer(session, channelID: channelID)
@@ -303,11 +357,24 @@ final class SiloLiveTVService: LiveTVBackend {
         var session = started
         let deadline = ContinuousClock.now + Self.startLimit
         let holds = offered?.liveQuickStart == true
+        var failures = 0
         while session.state == "starting" {
             guard ContinuousClock.now < deadline else { throw SiloProblem(status: 503, code: "dependency_unavailable") }
-            if !holds { try await Task.sleep(for: pollInterval) }
-            session = try await client.send(SiloLiveTV.sessionRequest(id: started.id, waitSeconds: holds ? 10 : nil,
-                                                                      profile: profile), as: SiloTVSessionDTO.self)
+            let asked = ContinuousClock.now
+            do {
+                session = try await client.send(SiloLiveTV.sessionRequest(id: started.id, waitSeconds: holds ? 10 : nil,
+                                                                          profile: profile), as: SiloTVSessionDTO.self)
+                failures = 0
+            } catch let problem as SiloProblem where problem.status < 500 {
+                throw problem
+            } catch {
+                failures += 1
+                if ErrorText.isCancellation(error) || failures == 3 { throw error }
+            }
+            // A server of a cluster that did not take the start answers at once instead of holding.
+            if session.state == "starting", ContinuousClock.now - asked < pollInterval {
+                try await Task.sleep(for: pollInterval)
+            }
         }
         guard session.state != "ended" else {
             LogTap.shared.note("[Silo] the channel ended while it opened (\(session.endReason ?? "?"))")
@@ -335,7 +402,8 @@ final class SiloLiveTVService: LiveTVBackend {
             transcodeDelivery: isDirect ? nil : .playlist,
             liveTuner: LiveTunerHandle(rawValue: session.id),
             liveRoute: LiveRouteFacts(needsVideoReencode: false, isRealReencode: method == .transcode,
-                                      offersAudioReencode: false, diagnosticReasons: reasons.sorted(), path: .other))
+                                      offersAudioReencode: false, diagnosticReasons: reasons.sorted(), path: .other,
+                                      rewindLimit: session.timeshiftWindowSeconds.map { .seconds(max($0, 0)) }))
         return PlaybackOffer(sources: [source], session: PlaybackSessionHandle(rawValue: session.id))
     }
 
@@ -352,6 +420,11 @@ final class SiloLiveTVService: LiveTVBackend {
     }
 
     func closeLive(_ tuner: LiveTunerHandle) async throws { try await sessions.close(id: tuner.rawValue) }
+
+    func endedForGood(_ tuner: LiveTunerHandle) async -> LiveTuneRefused? {
+        guard let held = await sessions.state(tuner.rawValue) else { return nil }
+        return SiloLiveTV.endedForGood(held.session, wasPaused: held.isPaused)
+    }
 
     /// Closing the session ends its conversion too.
     func stopTranscode(_ session: PlaybackSessionHandle) async throws {}

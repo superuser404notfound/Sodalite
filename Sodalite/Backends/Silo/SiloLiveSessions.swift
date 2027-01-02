@@ -7,11 +7,17 @@ final class SiloLiveSessions {
     private struct Session {
         let profile: SiloProfileBinding
         let release: Bool
-        let epoch: UInt64
-        /// Sends for this session once the live client stands for another profile or server.
-        let snapshot: SiloClient
+        let sender: Sender
         var isPaused = false
         var heartbeat: Task<Void, Never>?
+    }
+
+    /// Who sends for a session. Taken before the start goes out, so an account switch while it is on
+    /// its way does not hand the session to the new account.
+    struct Sender {
+        fileprivate let epoch: UInt64
+        /// Sends once the live client stands for another profile or account.
+        fileprivate let snapshot: SiloClient
     }
 
     private let client: SiloClient
@@ -21,9 +27,10 @@ final class SiloLiveSessions {
         self.client = client
     }
 
-    func open(id: String, profile: SiloProfileBinding, release: Bool, interval: Duration) {
-        sessions[id] = Session(profile: profile, release: release, epoch: client.identityEpoch,
-                               snapshot: client.reportSnapshot())
+    func sender() -> Sender { Sender(epoch: client.accountEpoch, snapshot: client.reportSnapshot()) }
+
+    func open(id: String, profile: SiloProfileBinding, release: Bool, interval: Duration, sender: Sender) {
+        sessions[id] = Session(profile: profile, release: release, sender: sender)
         sessions[id]?.heartbeat = Task { [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: interval) } catch { return }
@@ -36,7 +43,7 @@ final class SiloLiveSessions {
     private func beat(_ id: String) async -> Bool {
         guard let session = sessions[id] else { return false }
         do {
-            try await sender(session).send(SiloLiveTV.heartbeatRequest(id: id, isPaused: session.isPaused,
+            try await resolved(session.sender).send(SiloLiveTV.heartbeatRequest(id: id, isPaused: session.isPaused,
                                                                        profile: session.profile))
             return true
         } catch let problem as SiloProblem where problem.status == 404 || problem.status == 410 {
@@ -49,9 +56,18 @@ final class SiloLiveSessions {
     }
 
     /// The live client renews the account token, the snapshot cannot, so the live one sends as long as
-    /// it is still the session this channel was opened under.
-    private func sender(_ session: Session) -> SiloClient {
-        client.identityEpoch == session.epoch ? client : session.snapshot
+    /// it is still the account this channel was opened under. It also knows the address of now.
+    private func resolved(_ sender: Sender) -> SiloClient {
+        client.accountEpoch == sender.epoch ? client : sender.snapshot
+    }
+
+    /// What the server says about a session held here, and whether the viewer had paused it. nil
+    /// when it does not answer.
+    func state(_ id: String) async -> (session: SiloTVSessionDTO, isPaused: Bool)? {
+        guard let held = sessions[id] else { return nil }
+        let request = SiloLiveTV.sessionRequest(id: id, waitSeconds: nil, profile: held.profile, timeout: 6)
+        guard let session = try? await resolved(held.sender).send(request, as: SiloTVSessionDTO.self) else { return nil }
+        return (session, held.isPaused)
     }
 
     func holds(_ id: String) -> Bool { sessions[id] != nil }
@@ -66,7 +82,7 @@ final class SiloLiveSessions {
         // A handle a killed launch left behind is closed as the profile of now.
         let request = SiloLiveTV.stopRequest(id: id, release: session?.release ?? false, profile: session?.profile)
         do {
-            try await (session.map(sender) ?? client).send(request)
+            try await (session.map { resolved($0.sender) } ?? client).send(request)
         } catch let problem as SiloProblem where problem.status == 404 || problem.status == 410 {
             // Already over.
         }
