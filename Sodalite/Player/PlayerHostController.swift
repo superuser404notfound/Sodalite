@@ -2068,13 +2068,17 @@ final class PlayerHostController: AVPlayerViewController {
     #endif
 
     @objc private func upPressed() {
-        lastVerticalPress = Date()
         // A latched scan keeps the bar up and the focus on it until it lands or is thrown away.
         if viewModel.isScanLatched { return }
         #if os(tvOS)
         if routeLiveZap(.up) { return }
         #endif
+        noteVerticalPress()
         upNavigate()
+        #if os(tvOS)
+        // The thumb is still down, and what it does next belongs to the new focus.
+        jogTouchFocus = viewModel.showControls ? viewModel.controlsFocus : .progressBar
+        #endif
     }
 
     private func upNavigate() {
@@ -2130,11 +2134,11 @@ final class PlayerHostController: AVPlayerViewController {
     #endif
 
     @objc private func downPressed() {
-        lastVerticalPress = Date()
         if viewModel.isScanLatched { return }
         #if os(tvOS)
         if routeLiveZap(.down) { return }
         #endif
+        noteVerticalPress()
         if viewModel.showControls, !viewModel.isDropdownOpen, viewModel.controlsFocus == .progressBar,
            TransportSwipe.downPressWasTheSwipe(
                sinceSwipeToTimeline: lastSwipeToTimeline.map { Date().timeIntervalSince($0) }) {
@@ -2142,6 +2146,15 @@ final class PlayerHostController: AVPlayerViewController {
             return
         }
         downNavigate()
+        #if os(tvOS)
+        jogTouchFocus = viewModel.showControls ? viewModel.controlsFocus : .progressBar
+        #endif
+    }
+
+    /// Only a click that had controls to step through. One that brought them up is often followed by a
+    /// swipe to the buttons straight away.
+    private func noteVerticalPress() {
+        if viewModel.showControls { lastVerticalPress = Date() }
     }
 
     private func downNavigate() {
@@ -2539,7 +2552,7 @@ final class PlayerHostController: AVPlayerViewController {
                 // A press-skip about to commit is no scrub the viewer is steering.
                 guard TransportSwipe.stepsFocus(
                     onTimeline: onTimeline,
-                    scrubOpen: viewModel.isScrubbing && viewModel.skipCommitTask == nil,
+                    scrubOpen: viewModel.showControls && viewModel.isScrubbing && viewModel.skipCommitTask == nil,
                     sinceVerticalPress: lastVerticalPress.map { Date().timeIntervalSince($0) })
                 else { return }
                 if t.y < 0 {

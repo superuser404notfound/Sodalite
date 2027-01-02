@@ -33,6 +33,16 @@ struct JogScrubTests {
         #expect(abs(vm.scrubProgress - 0.515) < 0.0001)
     }
 
+    /// Review finding: Up from an open scrub cancels its 5 s lapse, and the bar then closed over a scrub
+    /// that the next click on the picture still committed.
+    @Test func closingTheControlsDropsAForgottenScrub() throws {
+        let vm = try makeVM()
+        vm.jogScrub(seconds: 60)
+        #expect(vm.isScrubbing)
+        vm.hideControls()
+        #expect(!vm.isScrubbing)
+    }
+
     @Test func jogStopsAtTheEnds() throws {
         let vm = try makeVM()
         vm.progress = 0.01

@@ -4837,6 +4837,13 @@ final class PlayerViewModel {
     #endif
 
     func hideControls() {
+        // A scrub the viewer walked away from goes with the bar it was drawn on. Left open, the next click
+        // on the bare picture jumped to it. A press-skip about to commit and a running scan keep theirs.
+        if isScrubbing, skipCommitTask == nil, continuousSeekTask == nil {
+            noteScrubDiscarded("the controls closed")
+            isScrubbing = false
+            scrubPreview.clear()
+        }
         showControls = false
         controlsFocus = .progressBar
         trackDropdown = .none

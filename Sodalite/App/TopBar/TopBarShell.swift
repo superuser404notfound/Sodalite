@@ -132,6 +132,16 @@ struct TopBarShell<Content: View>: View {
         pageFocusRequests[tab, default: 0] += 1
     }
 
+    /// Left before its page was due: build it now. The reset needs a page to land on, and this one is not
+    /// in the tree before the next update.
+    private func buildAndEnter(_ tab: ShellTab) {
+        show(tab)
+        Task {
+            try? await Task.sleep(for: .milliseconds(50))
+            if selectedTab == tab { enterPage(of: tab) }
+        }
+    }
+
     private func page(for tab: ShellTab) -> some View {
         let isSelected = tab == selectedTab
         let isShown = tab == shownTab
@@ -178,16 +188,15 @@ struct TopBarShell<Content: View>: View {
                     focus: $focus,
                     onClick: {
                         guard !builtTabs.contains(tab) else { return enterPage(of: tab) }
-                        // Clicked before its page was due: build it now. The reset needs a page to land
-                        // on, and this one is not in the tree before the next update.
-                        show(tab)
-                        Task {
-                            try? await Task.sleep(for: .milliseconds(50))
-                            if selectedTab == tab { enterPage(of: tab) }
-                        }
+                        buildAndEnter(tab)
                     }
                 )
             }
+        }
+        // Down before the page was due has nothing under it to land on. On the bar and never on an item,
+        // where it costs Select presses (see `StableTapModifier`).
+        .onMoveCommand { direction in
+            if direction == .down, !builtTabs.contains(selectedTab) { buildAndEnter(selectedTab) }
         }
         .padding(TopBarMetrics.panelPadding)
         // The same frosted dark the sidebar's rail sits on.
