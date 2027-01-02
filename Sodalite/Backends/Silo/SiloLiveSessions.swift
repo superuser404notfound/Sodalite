@@ -8,7 +8,10 @@ final class SiloLiveSessions {
         let profile: SiloProfileBinding
         let release: Bool
         let sender: Sender
-        var isPaused = false
+        var pausedAt: ContinuousClock.Instant?
+        /// Set when a heartbeat learned that the session is over. A resume pressed after that no
+        /// longer changes how long it had been paused.
+        var endedAt: ContinuousClock.Instant?
         var heartbeat: Task<Void, Never>?
     }
 
@@ -43,10 +46,11 @@ final class SiloLiveSessions {
     private func beat(_ id: String) async -> Bool {
         guard let session = sessions[id] else { return false }
         do {
-            try await resolved(session.sender).send(SiloLiveTV.heartbeatRequest(id: id, isPaused: session.isPaused,
+            try await resolved(session.sender).send(SiloLiveTV.heartbeatRequest(id: id, isPaused: session.pausedAt != nil,
                                                                        profile: session.profile))
             return true
         } catch let problem as SiloProblem where problem.status == 404 || problem.status == 410 {
+            sessions[id]?.endedAt = .now
             LogTap.shared.note("[Silo] the live session ended on the server (\(problem.code ?? "\(problem.status)"))")
             return false
         } catch {
@@ -61,20 +65,24 @@ final class SiloLiveSessions {
         client.accountEpoch == sender.epoch ? client : sender.snapshot
     }
 
-    /// What the server says about a session held here, and whether the viewer had paused it. nil
+    /// What the server says about a session held here, and how long the viewer had it paused. nil
     /// when it does not answer.
-    func state(_ id: String) async -> (session: SiloTVSessionDTO, isPaused: Bool)? {
+    func state(_ id: String) async -> (session: SiloTVSessionDTO, pausedFor: Duration)? {
         guard let held = sessions[id] else { return nil }
+        let pausedFor = held.pausedAt.map { (held.endedAt ?? .now) - $0 } ?? .zero
         let request = SiloLiveTV.sessionRequest(id: id, waitSeconds: nil, profile: held.profile, timeout: 6)
         guard let session = try? await resolved(held.sender).send(request, as: SiloTVSessionDTO.self) else { return nil }
-        return (session, held.isPaused)
+        return (session, pausedFor)
     }
 
     func holds(_ id: String) -> Bool { sessions[id] != nil }
 
     /// The player's reports say whether the viewer paused. Silo gives a paused channel's stream back
     /// after its own limit.
-    func setPaused(_ isPaused: Bool, id: String) { sessions[id]?.isPaused = isPaused }
+    func setPaused(_ isPaused: Bool, id: String) {
+        guard let held = sessions[id], held.endedAt == nil, (held.pausedAt != nil) != isPaused else { return }
+        sessions[id]?.pausedAt = isPaused ? .now : nil
+    }
 
     func close(id: String) async throws {
         let session = sessions.removeValue(forKey: id)

@@ -213,18 +213,24 @@ nonisolated enum SiloLiveTV {
 
     /// The ends after which Silo's docs say not to start again without the viewer. After every other
     /// one a new session is fine.
-    static func endedForGood(_ session: SiloTVSessionDTO, wasPaused: Bool) -> LiveTuneRefused? {
+    static func endedForGood(_ session: SiloTVSessionDTO, pausedFor: Duration) -> LiveTuneRefused? {
         guard session.state == "ended", let reason = session.endReason else { return nil }
         switch reason {
         case "stopped_by_admin", "outranked", "repeating_clip", "unsupported_source", "access_changed",
              "profile_changed", "signed_out":
             return LiveTuneRefused(message: refusal(type: session.refusal?.type, code: reason))
-        case "expired" where wasPaused:
+        // Also the end of a session that lost its connection for 45 seconds, which may open again.
+        case "expired" where pausedFor >= pauseLimit(session):
             return LiveTuneRefused(message: String(localized: "player.notice.pausedTooLong",
                                                    defaultValue: "Paused too long, so the server ended playback."))
         default:
             return nil
         }
+    }
+
+    private static func pauseLimit(_ session: SiloTVSessionDTO) -> Duration {
+        let window = session.timeshiftWindowSeconds ?? 0
+        return .seconds(window > 0 ? window : 1800)
     }
 
     /// What the viewer reads when Silo does not open a channel. Silo's own `detail` is written for

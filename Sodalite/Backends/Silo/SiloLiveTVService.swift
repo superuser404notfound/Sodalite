@@ -423,7 +423,7 @@ final class SiloLiveTVService: LiveTVBackend {
 
     func endedForGood(_ tuner: LiveTunerHandle) async -> LiveTuneRefused? {
         guard let held = await sessions.state(tuner.rawValue) else { return nil }
-        return SiloLiveTV.endedForGood(held.session, wasPaused: held.isPaused)
+        return SiloLiveTV.endedForGood(held.session, pausedFor: held.pausedFor)
     }
 
     /// Closing the session ends its conversion too.

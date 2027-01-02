@@ -1038,8 +1038,8 @@ extension PlayerViewModel {
     /// Whether a channel whose own stream dropped comes back in the server's packaged form. One drop
     /// is the source's hiccup, and packaging could cost the surround sound or be refused. A stream
     /// that never played, or dropped again right after, is one this player does not get along with.
-    static func leavesOwnStream(hasPlayed: Bool, droppedAgainSoon: Bool) -> Bool {
-        !hasPlayed || droppedAgainSoon
+    static func leavesOwnStream(hasPlayed: Bool, droppedAgain: Bool) -> Bool {
+        !hasPlayed || droppedAgain
     }
 
     /// Engine `liveSourceReset` entry: a connection drop made the server restart its stream from byte 0 (Jellyfin transcode respawn), so the engine parked. Recovery is full re-negotiation (fresh PlaybackInfo, new PlaySessionId, transcode anchored at live edge, new engine load). Loop-guarded: one retune in flight, minimum spacing, bounded per session.
@@ -1063,7 +1063,7 @@ extension PlayerViewModel {
         }
         let tooSoon = lastLiveRetuneAt.map { Date().timeIntervalSince($0) < 20 } ?? false
         let changesForm = usedLiveTunerFilePath && liveFormIsPerOpen
-            && Self.leavesOwnStream(hasPlayed: liveFirstPlayingAt != nil, droppedAgainSoon: tooSoon)
+            && Self.leavesOwnStream(hasPlayed: liveFirstPlayingAt != nil, droppedAgain: tooSoon || liveRetuneCount > 0)
         guard liveRetuneCount < 3, !tooSoon || changesForm else {
             // Every retune fails (server replays from byte 0, or transcode keeps dying); stop cycling tuners and surface. Generalized message since this gate also terminates the mid-session engine-error retune path.
             LogTap.shared.note(
@@ -1275,7 +1275,11 @@ extension PlayerViewModel {
         // Close the dead session server-side BEFORE opening the new one, so an orphan ffmpeg cannot fill the server disk.
         let deadSession = playSessionID
         var ending: LiveTuneRefused?
-        if let tuner = activeLiveTuner { ending = await livePlayback?.endedForGood(tuner) }
+        if let tuner = activeLiveTuner {
+            ending = await livePlayback?.endedForGood(tuner)
+            // "Try again" on the outage screen opened the channel anew in the meantime.
+            guard activeLiveTuner == tuner else { return }
+        }
         guard !isTearingDown, liveChannel?.id == channelID else { return }
         await closeLiveSessionServerSide()
         // Not loadTask, so stopPlayback cannot cancel this: a Back during the stop report or the new

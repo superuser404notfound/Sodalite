@@ -321,8 +321,18 @@ struct SiloLiveTVTests {
     }
 
     @Test func oneDropKeepsTheChannelsOwnStream() {
-        #expect(!PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgainSoon: false))
-        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgainSoon: true))
-        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: false, droppedAgainSoon: false))
+        #expect(!PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgain: false))
+        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: true, droppedAgain: true))
+        #expect(PlayerViewModel.leavesOwnStream(hasPlayed: false, droppedAgain: false))
+    }
+
+    /// Silo says `expired` after a long pause and after a lost connection.
+    @Test func onlyALongPauseEndsAChannelForGood() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let session = try decoder.decode(SiloTVSessionDTO.self, from: Data(
+            #"{"id":"s","state":"ended","end_reason":"expired","timeshift_window_seconds":300}"#.utf8))
+        #expect(SiloLiveTV.endedForGood(session, pausedFor: .seconds(60)) == nil)
+        #expect(SiloLiveTV.endedForGood(session, pausedFor: .seconds(301)) != nil)
     }
 }
