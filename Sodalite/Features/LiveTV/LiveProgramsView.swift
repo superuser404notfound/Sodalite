@@ -114,7 +114,8 @@ struct LiveProgramsView: View {
                 hasTimer: timers.effectiveTimerState(for: sel.program).timerId != nil,
                 hasSeriesTimer: timers.effectiveTimerState(for: sel.program).seriesTimerId != nil,
                 onToggleRecord: { timers.toggleRecord(program: sel.program) },
-                onToggleSeriesRecord: { timers.toggleSeriesRecord(program: sel.program) })
+                onToggleSeriesRecord: { timers.toggleSeriesRecord(program: sel.program) },
+                loadOverview: { await timers.overview(of: sel.program) })
             .alert(
                 Text("livetv.recording.error.title"),
                 isPresented: Binding(

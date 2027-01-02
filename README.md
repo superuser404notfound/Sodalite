@@ -87,7 +87,7 @@ Get Sodalite free from the **[App Store](https://apps.apple.com/app/sodalite/id6
 | Mac | macOS 26 |
 | Jellyfin server | 10.9 or later recommended |
 | Emby server | 4.9 or later (tested against 4.10.2) |
-| Silo server | API v2 (tested against builds `f87aae6a` and `e97518e2`) |
+| Silo server | API v2 (tested against builds `f87aae6a`, `e97518e2` and `1324d2af`) |
 | Plex Media Server | tested against 1.43.6 |
 | Seerr (optional) | 2.0 or later |
 
@@ -155,7 +155,9 @@ Sign in with your Silo account, or with a code you approve in the Silo app or on
 | Downloads on iPhone and iPad | ✓, Silo prepares the file. Hidden when the server has downloads turned off |
 | Combine servers | ✓, also together with Jellyfin, Emby and Plex. A profile with a Silo PIN stays out of a combined Home |
 | Edit metadata, Identify, refresh | ✓, on the main profile of an admin account or one with the metadata curation right. Identify keeps Silo's own artwork choice |
-| Live TV | not yet. Silo has it since [0.24.0](https://github.com/Silo-Server/silo-server/releases/tag/v0.24.0) (December 2026), Sodalite does not read it so far |
+| Live TV | ✓, channels from a tuner or a playlist, with the guide and favorites. Needs Silo [0.24.0](https://github.com/Silo-Server/silo-server/releases/tag/v0.24.0) or newer |
+| Live TV recordings | no, Silo records nothing |
+| Silo's own channels (a schedule made from your library) | not yet |
 | Music, playlists, pre-rolls, deleting from the app | no, Silo offers none of them |
 | A to Z rail | not yet. Silo grids load page by page without it |
 | Box sets | not yet. Silo's library grids never list them, and a movie's page does not link to its box set yet |
@@ -164,14 +166,17 @@ A few things behave the Silo way:
 
 - **A long pause ends playback.** Silo closes a session that stays paused for more than 15 minutes. Sodalite then closes the player with a short notice, and Resume continues at the same second.
 - **Proxy nodes work.** If your Silo sends video through a proxy node, Sodalite plays from that node's address. The Apple TV or iPhone has to reach the node's public URL itself.
+- **Live TV is off on a new Silo.** An admin turns on TV and live sources in Silo's settings and adds a tuner or a playlist. Then the Live TV tab appears for every profile that may see a channel.
+- **Live channels arrive untouched where Silo allows it.** Sodalite asks for the channel's own stream, so interlaced channels, HDR10 and Dolby Digital are not converted on the server. Where Silo cannot pass a channel on, it sends its own version with stereo sound.
 - **A server restart costs one reopen.** If Silo loses the session while you watch, Sodalite opens it again once at the same spot. If that fails too, the player closes.
 - **Downloads follow the server.** A finished download is checked once a day while you are online. If an admin revoked it and the server asks for the copy to go, Sodalite deletes it; otherwise it stays playable and is marked as revoked.
 - **Your sign-in stays with your Silo.** A local address gets your login only after it answered as your own Silo, the same rule as for Jellyfin. Sodalite does not pin Silo's TLS certificate yet.
 
-Sodalite was tested against two Silo builds. Build and contract digest come from the server's `/api/v2/system/info`.
+Sodalite was tested against three Silo builds. Build and contract digest come from the server's `/api/v2/system/info`.
 
 | Silo build | API contract digest |
 |---|---|
+| `1324d2af` (0.24.3, January 2027) | `10e7d192f2a1db001c2b243995a478267e3e8feca6a3ec191b4b78592e14fb66` |
 | `e97518e2` (December 2026) | `e176eda3a38811ae5578c0ec752d09db6b6a50c3f9d00c02ddd0f99d3959f99c` |
 | `f87aae6a` (November 2026) | `d822beeecdb680ac7bd0b12f17b50bd4ff975de5c94d1c725c78c8150f7f8c87` |
 

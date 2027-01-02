@@ -630,3 +630,58 @@ private nonisolated struct LiveStart: Encodable, Sendable {
     var clientCapabilities = Capabilities()
     var clientPlaybackContext = Context()
 }
+
+@Suite("Silo live server, Live TV", .serialized, .enabled(if: SiloLiveConfig.current != nil))
+@MainActor
+struct SiloLiveServerTVTests {
+    /// Needs Live TV turned on with a source. Tunes every channel named in `SODALITE_SILO_CHANNELS`
+    /// (numbers, comma separated), or the first one, and reads the start of what the player would get.
+    @Test func liveChannelsTuneAndClose() async throws {
+        let config = try #require(SiloLiveConfig.current)
+        let client = SiloClient()
+        client.baseURL = config.url
+        let user = try await SiloAuthService(client: client, serverID: "live")
+            .login(username: config.user, password: config.password).user.id
+        let backend = SiloBackend(client: client, serverID: "live")
+        let live = try #require(backend.liveTV)
+
+        let page = try await live.getChannels(userID: user, startIndex: 0, limit: 200, filter: .default)
+        guard !page.items.isEmpty else { return }
+        #expect(page.totalRecordCount == page.items.count)
+        let now = Date()
+        let programs = try await live.getPrograms(channelIDs: page.items.map(\.id), userID: user,
+                                                  start: now.addingTimeInterval(-3600), end: now.addingTimeInterval(8 * 3600))
+        #expect(!programs.isEmpty)
+        #expect(Set(programs.map(\.id)).count == programs.count)
+        #expect(!(try await live.getProgramIndex(userID: user, window: .airing, genres: nil, category: nil, cap: 100)).isEmpty)
+        #expect(!(try await live.getRecommendedPrograms(userID: user, category: .airing, limit: 20)).isEmpty)
+        _ = try await live.programOverview(programID: try #require(programs.first).id)
+
+        let first = try #require(page.items.first)
+        try await live.setFavorite(userID: user, channelID: first.id, isFavorite: true)
+        let favorites = try await live.getChannels(userID: user, startIndex: 0, limit: 200, filter: GuideFilter(favoritesOnly: true))
+        #expect(favorites.items.map(\.id).contains(first.id))
+        try await live.setFavorite(userID: user, channelID: first.id, isFavorite: first.isFavorite)
+
+        let numbers = ProcessInfo.processInfo.environment["SODALITE_SILO_CHANNELS"]?.split(separator: ",").map(String.init)
+        let wanted = numbers.map { list in page.items.filter { list.contains($0.channelNumber ?? "") } } ?? [first]
+        for channel in wanted {
+            for direct in [true, false] {
+                let offer = try await live.openLive(
+                    PlaybackRequest(itemID: channel.id, userID: user, capabilities: nil, purpose: .live),
+                    maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate, enableDirectPlay: direct)
+                let source = try #require(offer.sources.first)
+                let routes = live.liveServerRoutes(for: source)
+                let url = try #require(routes.tunerFile ?? routes.transcode)
+                let (bytes, response) = try await URLSession.shared.bytes(from: url)
+                #expect((response as? HTTPURLResponse)?.statusCode == 200)
+                var iterator = bytes.makeAsyncIterator()
+                let byte = try await iterator.next()
+                // 0x47 opens every transport stream packet, "#" a playlist.
+                #expect(byte == (routes.tunerFile != nil ? 0x47 : UInt8(ascii: "#")))
+                bytes.task.cancel()
+                try await live.closeLive(try #require(source.liveTuner))
+            }
+        }
+    }
+}

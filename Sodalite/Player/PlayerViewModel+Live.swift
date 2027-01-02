@@ -558,7 +558,11 @@ extension PlayerViewModel {
         // resource to the loader: a growing MPEG-TS with no Content-Length from ProgressiveFileStream.
         let routes = livePlayback?.liveServerRoutes(for: source)
         let staticURL = routes?.staticStream
-        let transcodeURL = routes?.transcode
+        var transcodeURL = routes?.transcode
+        // This channel's own stream already failed once, and this answer offers nothing else.
+        if didAbandonLiveTunerFile, routes?.tunerFile != nil, transcodeURL == nil, staticURL == nil {
+            transcodeURL = try await reopenPackaged(after: source, released: onStageOneReleased)
+        }
         let tunerFileURL = didAbandonLiveTunerFile ? nil : routes?.tunerFile
         // Jellyfin re-encodes only for a codec outside liveProfile's copy list. Everything else it
         // offers a TranscodingUrl for is a stream copy, and that copy's input is the tuner file itself.
@@ -620,6 +624,9 @@ extension PlayerViewModel {
                 retreat = (transcodeURL, .transcode)
             } else if let staticURL {
                 retreat = (staticURL, .staticStream)
+            } else if let packaged = try await reopenPackaged(after: source, released: onStageOneReleased) {
+                // Silo hands out one form per open, so the playlist takes a new one.
+                retreat = (packaged, .transcode)
             } else {
                 throw error
             }
@@ -641,6 +648,23 @@ extension PlayerViewModel {
         scrubPreview.configureLive(enabled: preferences.showScrubPreview) { [weak engine] seconds, maxWidth in
             await engine?.liveScrubThumbnail(atSessionSeconds: seconds, maxWidth: maxWidth)
         }
+    }
+
+    /// The same channel again as a stream the server packages. nil when the server offers none.
+    private func reopenPackaged(after source: OfferedSource, released: () -> Void) async throws -> URL? {
+        if let tuner = source.liveTuner {
+            activeLiveTuner = nil
+            releaseTuner(tuner, reason: "the source's own stream did not play")
+            released()
+        }
+        let offer = try await openLiveTuner(maxStreamingBitrate: PlaybackCapabilities.liveCopyCeilingBitrate,
+                                            enableDirectPlay: false)
+        guard let packaged = offer.sources.first else { return nil }
+        playSessionID = offer.session?.rawValue
+        mediaSourceID = packaged.id
+        activePlaybackSource = packaged
+        activeLiveTuner = packaged.liveTuner
+        return livePlayback?.liveServerRoutes(for: packaged).transcode
     }
 
     /// Mirror the engine's live-edge publishers into @Observable fields for the DVR transport (no-polling Combine, same as VOD). Single-shot per session via the `hasLiveEdgeObservers` latch; `cancellables` is wiped on teardown/episode-transition, and a live retune re-runs loadLiveStream on the SAME view model.

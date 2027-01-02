@@ -81951,157 +81951,157 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se nyní připojuje k serverům Silo přímo, ne přes kompatibilitu Silo s Jellyfinem. Přihlaste se svým účtem nebo kódem, vyberte profil, pak procházejte, přehrávejte a stahujte jako obvykle. Přidali jste Silo dříve přes jeho kompatibilitu s Jellyfinem? Domů nabídne přechod na přímé připojení. Nastavení, zámky profilů a dokončená stahování se přenesou."
+            "value" : "Sodalite se nyní připojuje k serverům Silo přímo, ne přes kompatibilitu Silo s Jellyfinem. Přihlaste se svým účtem nebo kódem, vyberte profil, pak procházejte, přehrávejte a stahujte jako obvykle. Přidali jste Silo dříve přes jeho kompatibilitu s Jellyfinem? Domů nabídne přechod na přímé připojení. Nastavení, zámky profilů a dokončená stahování se přenesou.\n\nFunguje i živá televize, pokud ji má vaše Silo zapnutou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite forbinder nu direkte til Silo-servere, ikke gennem Silos Jellyfin-kompatibilitet. Log ind med din konto eller en kode, vælg en profil, og gennemse, afspil og download som vanligt. Har du tilføjet din Silo før gennem dens Jellyfin-kompatibilitet? Hjem tilbyder at flytte den til den direkte forbindelse. Indstillinger, profillåse og færdige downloads følger med."
+            "value" : "Sodalite forbinder nu direkte til Silo-servere, ikke gennem Silos Jellyfin-kompatibilitet. Log ind med din konto eller en kode, vælg en profil, og gennemse, afspil og download som vanligt. Har du tilføjet din Silo før gennem dens Jellyfin-kompatibilitet? Hjem tilbyder at flytte den til den direkte forbindelse. Indstillinger, profillåse og færdige downloads følger med.\n\nLive-tv virker også, hvis din Silo har det slået til."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite verbindet sich jetzt direkt mit Silo-Servern, nicht mehr über Silos Jellyfin-Kompatibilität. Melde dich mit deinem Konto oder einem Code an, wähle ein Profil, und dann stöberst, spielst und lädst du wie gewohnt. Deinen Silo schon früher über die Jellyfin-Kompatibilität hinzugefügt? Home bietet den Umzug auf die direkte Verbindung an. Einstellungen, Profilsperren und fertige Downloads kommen mit."
+            "value" : "Sodalite verbindet sich jetzt direkt mit Silo-Servern, nicht mehr über Silos Jellyfin-Kompatibilität. Melde dich mit deinem Konto oder einem Code an, wähle ein Profil, und dann stöberst, spielst und lädst du wie gewohnt. Deinen Silo schon früher über die Jellyfin-Kompatibilität hinzugefügt? Home bietet den Umzug auf die direkte Verbindung an. Einstellungen, Profilsperren und fertige Downloads kommen mit.\n\nAuch Live-TV läuft, wenn dein Silo es eingeschaltet hat."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Sodalite συνδέεται πλέον απευθείας με διακομιστές Silo, όχι μέσω της συμβατότητας Jellyfin του Silo. Συνδεθείτε με τον λογαριασμό σας ή με έναν κωδικό, διαλέξτε προφίλ, και περιηγηθείτε, παίξτε και κατεβάστε όπως πάντα. Προσθέσατε το Silo σας παλιότερα μέσω της συμβατότητας Jellyfin; Η Αρχική προτείνει τη μεταφορά του στην άμεση σύνδεση. Οι ρυθμίσεις, τα κλειδώματα προφίλ και οι ολοκληρωμένες λήψεις μεταφέρονται μαζί."
+            "value" : "Το Sodalite συνδέεται πλέον απευθείας με διακομιστές Silo, όχι μέσω της συμβατότητας Jellyfin του Silo. Συνδεθείτε με τον λογαριασμό σας ή με έναν κωδικό, διαλέξτε προφίλ, και περιηγηθείτε, παίξτε και κατεβάστε όπως πάντα. Προσθέσατε το Silo σας παλιότερα μέσω της συμβατότητας Jellyfin; Η Αρχική προτείνει τη μεταφορά του στην άμεση σύνδεση. Οι ρυθμίσεις, τα κλειδώματα προφίλ και οι ολοκληρωμένες λήψεις μεταφέρονται μαζί.\n\nΛειτουργεί και η ζωντανή τηλεόραση, αν την έχει ενεργή το Silo σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite now connects to Silo servers directly, not through Silo's Jellyfin compatibility. Sign in with your account or a code, choose a profile, then browse, play and download as usual. Added your Silo earlier through its Jellyfin compatibility? Home offers to move it to the direct connection. Your settings, profile locks and finished downloads come along."
+            "value" : "Sodalite now connects to Silo servers directly, not through Silo's Jellyfin compatibility. Sign in with your account or a code, choose a profile, then browse, play and download as usual. Added your Silo earlier through its Jellyfin compatibility? Home offers to move it to the direct connection. Your settings, profile locks and finished downloads come along.\n\nLive TV works too, if your Silo has it turned on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite ahora se conecta directamente a servidores Silo, no a través de la compatibilidad con Jellyfin de Silo. Inicia sesión con tu cuenta o con un código, elige un perfil y explora, reproduce y descarga como siempre. ¿Añadiste tu Silo antes mediante su compatibilidad con Jellyfin? El inicio te ofrece pasarlo a la conexión directa. Tus ajustes, los bloqueos de perfil y las descargas terminadas vienen contigo."
+            "value" : "Sodalite ahora se conecta directamente a servidores Silo, no a través de la compatibilidad con Jellyfin de Silo. Inicia sesión con tu cuenta o con un código, elige un perfil y explora, reproduce y descarga como siempre. ¿Añadiste tu Silo antes mediante su compatibilidad con Jellyfin? El inicio te ofrece pasarlo a la conexión directa. Tus ajustes, los bloqueos de perfil y las descargas terminadas vienen contigo.\n\nLa TV en directo también funciona si tu Silo la tiene activada."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite yhdistää nyt Silo-palvelimiin suoraan eikä Silon Jellyfin-yhteensopivuuden kautta. Kirjaudu tililläsi tai koodilla, valitse profiili ja selaa, toista ja lataa tavalliseen tapaan. Lisäsitkö Silosi aiemmin sen Jellyfin-yhteensopivuuden kautta? Koti tarjoaa siirtoa suoraan yhteyteen. Asetukset, profiililukot ja valmiit lataukset tulevat mukana."
+            "value" : "Sodalite yhdistää nyt Silo-palvelimiin suoraan eikä Silon Jellyfin-yhteensopivuuden kautta. Kirjaudu tililläsi tai koodilla, valitse profiili ja selaa, toista ja lataa tavalliseen tapaan. Lisäsitkö Silosi aiemmin sen Jellyfin-yhteensopivuuden kautta? Koti tarjoaa siirtoa suoraan yhteyteen. Asetukset, profiililukot ja valmiit lataukset tulevat mukana.\n\nMyös live-TV toimii, jos se on päällä Silossasi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se connecte désormais directement aux serveurs Silo, sans passer par la compatibilité Jellyfin de Silo. Connectez-vous avec votre compte ou un code, choisissez un profil, puis parcourez, lisez et téléchargez comme d’habitude. Vous aviez ajouté votre Silo via sa compatibilité Jellyfin ? L’accueil propose de le passer à la connexion directe. Vos réglages, les verrous de profil et les téléchargements terminés suivent."
+            "value" : "Sodalite se connecte désormais directement aux serveurs Silo, sans passer par la compatibilité Jellyfin de Silo. Connectez-vous avec votre compte ou un code, choisissez un profil, puis parcourez, lisez et téléchargez comme d’habitude. Vous aviez ajouté votre Silo via sa compatibilité Jellyfin ? L’accueil propose de le passer à la connexion directe. Vos réglages, les verrous de profil et les téléchargements terminés suivent.\n\nLa TV en direct fonctionne aussi, si votre Silo l’a activée."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se sada izravno povezuje sa Silo poslužiteljima, a ne preko Silove kompatibilnosti s Jellyfinom. Prijavite se računom ili kodom, odaberite profil te pregledavajte, reproducirajte i preuzimajte kao i inače. Jeste li Silo ranije dodali preko njegove kompatibilnosti s Jellyfinom? Početna nudi prelazak na izravnu vezu. Postavke, zaključavanja profila i dovršena preuzimanja idu s vama."
+            "value" : "Sodalite se sada izravno povezuje sa Silo poslužiteljima, a ne preko Silove kompatibilnosti s Jellyfinom. Prijavite se računom ili kodom, odaberite profil te pregledavajte, reproducirajte i preuzimajte kao i inače. Jeste li Silo ranije dodali preko njegove kompatibilnosti s Jellyfinom? Početna nudi prelazak na izravnu vezu. Postavke, zaključavanja profila i dovršena preuzimanja idu s vama.\n\nRadi i TV uživo, ako je uključena na vašem Silu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Sodalite mostantól közvetlenül csatlakozik a Silo-szerverekhez, nem a Silo Jellyfin-kompatibilitásán keresztül. Jelentkezz be a fiókoddal vagy egy kóddal, válassz profilt, majd böngéssz, játssz le és tölts le a megszokott módon. Korábban a Jellyfin-kompatibilitáson keresztül adtad hozzá a Silót? A Kezdőlap felajánlja az átállást a közvetlen kapcsolatra. A beállítások, a profilzárak és a kész letöltések is jönnek."
+            "value" : "A Sodalite mostantól közvetlenül csatlakozik a Silo-szerverekhez, nem a Silo Jellyfin-kompatibilitásán keresztül. Jelentkezz be a fiókoddal vagy egy kóddal, válassz profilt, majd böngéssz, játssz le és tölts le a megszokott módon. Korábban a Jellyfin-kompatibilitáson keresztül adtad hozzá a Silót? A Kezdőlap felajánlja az átállást a közvetlen kapcsolatra. A beállítások, a profilzárak és a kész letöltések is jönnek.\n\nAz élő tévé is működik, ha a Silódon be van kapcsolva."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite ora si collega direttamente ai server Silo, non più tramite la compatibilità Jellyfin di Silo. Accedi con il tuo account o con un codice, scegli un profilo, poi sfoglia, riproduci e scarica come sempre. Avevi aggiunto il tuo Silo tramite la sua compatibilità Jellyfin? La Home propone di passarlo alla connessione diretta. Impostazioni, blocchi dei profili e download completati vengono con te."
+            "value" : "Sodalite ora si collega direttamente ai server Silo, non più tramite la compatibilità Jellyfin di Silo. Accedi con il tuo account o con un codice, scegli un profilo, poi sfoglia, riproduci e scarica come sempre. Avevi aggiunto il tuo Silo tramite la sua compatibilità Jellyfin? La Home propone di passarlo alla connessione diretta. Impostazioni, blocchi dei profili e download completati vengono con te.\n\nFunziona anche la TV in diretta, se è attiva sul tuo Silo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SodaliteがSiloサーバーに直接接続できるようになりました。SiloのJellyfin互換機能は経由しません。アカウントかコードでサインインし、プロフィールを選ぶと、いつも通りに閲覧、再生、ダウンロードできます。以前SiloをJellyfin互換機能で追加しましたか？ホームから直接接続への移行を選べます。設定、プロフィールのロック、完了したダウンロードも引き継がれます。"
+            "value" : "SodaliteがSiloサーバーに直接接続できるようになりました。SiloのJellyfin互換機能は経由しません。アカウントかコードでサインインし、プロフィールを選ぶと、いつも通りに閲覧、再生、ダウンロードできます。以前SiloをJellyfin互換機能で追加しましたか？ホームから直接接続への移行を選べます。設定、プロフィールのロック、完了したダウンロードも引き継がれます。\n\nSiloでライブテレビがオンになっていれば、それも視聴できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이제 Sodalite가 Silo의 Jellyfin 호환 기능을 거치지 않고 Silo 서버에 직접 연결됩니다. 계정이나 코드로 로그인하고 프로필을 고르면, 평소처럼 둘러보고 재생하고 다운로드할 수 있습니다. 예전에 Jellyfin 호환 기능으로 Silo를 추가했나요? 홈에서 직접 연결로 옮길 수 있습니다. 설정, 프로필 잠금, 완료된 다운로드도 함께 옮겨집니다."
+            "value" : "이제 Sodalite가 Silo의 Jellyfin 호환 기능을 거치지 않고 Silo 서버에 직접 연결됩니다. 계정이나 코드로 로그인하고 프로필을 고르면, 평소처럼 둘러보고 재생하고 다운로드할 수 있습니다. 예전에 Jellyfin 호환 기능으로 Silo를 추가했나요? 홈에서 직접 연결로 옮길 수 있습니다. 설정, 프로필 잠금, 완료된 다운로드도 함께 옮겨집니다.\n\nSilo에서 라이브 TV가 켜져 있으면 라이브 TV도 볼 수 있습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite kobler nå direkte til Silo-servere, ikke gjennom Silos Jellyfin-kompatibilitet. Logg inn med kontoen din eller en kode, velg en profil, og bla, spill av og last ned som vanlig. La du til Silo tidligere gjennom Jellyfin-kompatibiliteten? Hjem tilbyr å flytte den til den direkte tilkoblingen. Innstillinger, profillåser og ferdige nedlastinger blir med."
+            "value" : "Sodalite kobler nå direkte til Silo-servere, ikke gjennom Silos Jellyfin-kompatibilitet. Logg inn med kontoen din eller en kode, velg en profil, og bla, spill av og last ned som vanlig. La du til Silo tidligere gjennom Jellyfin-kompatibiliteten? Hjem tilbyr å flytte den til den direkte tilkoblingen. Innstillinger, profillåser og ferdige nedlastinger blir med.\n\nDirekte-TV fungerer også, hvis Silo har det slått på."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite maakt nu rechtstreeks verbinding met Silo-servers, niet meer via de Jellyfin-compatibiliteit van Silo. Meld je aan met je account of een code, kies een profiel, en blader, speel af en download zoals altijd. Je Silo eerder toegevoegd via de Jellyfin-compatibiliteit? Home biedt aan hem naar de directe verbinding over te zetten. Je instellingen, profielvergrendelingen en voltooide downloads gaan mee."
+            "value" : "Sodalite maakt nu rechtstreeks verbinding met Silo-servers, niet meer via de Jellyfin-compatibiliteit van Silo. Meld je aan met je account of een code, kies een profiel, en blader, speel af en download zoals altijd. Je Silo eerder toegevoegd via de Jellyfin-compatibiliteit? Home biedt aan hem naar de directe verbinding over te zetten. Je instellingen, profielvergrendelingen en voltooide downloads gaan mee.\n\nLive-tv werkt ook, als het op je Silo is ingeschakeld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite łączy się teraz z serwerami Silo bezpośrednio, a nie przez zgodność Silo z Jellyfin. Zaloguj się kontem lub kodem, wybierz profil, a potem przeglądaj, odtwarzaj i pobieraj jak zwykle. Dodałeś Silo wcześniej przez zgodność z Jellyfin? Ekran główny zaproponuje przeniesienie go na połączenie bezpośrednie. Ustawienia, blokady profili i ukończone pobrania przechodzą razem z nim."
+            "value" : "Sodalite łączy się teraz z serwerami Silo bezpośrednio, a nie przez zgodność Silo z Jellyfin. Zaloguj się kontem lub kodem, wybierz profil, a potem przeglądaj, odtwarzaj i pobieraj jak zwykle. Dodałeś Silo wcześniej przez zgodność z Jellyfin? Ekran główny zaproponuje przeniesienie go na połączenie bezpośrednie. Ustawienia, blokady profili i ukończone pobrania przechodzą razem z nim.\n\nDziała też telewizja na żywo, jeśli jest włączona w Twoim Silo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Sodalite agora se conecta direto a servidores Silo, sem passar pela compatibilidade com Jellyfin do Silo. Entre com sua conta ou um código, escolha um perfil e navegue, assista e baixe como sempre. Adicionou seu Silo antes pela compatibilidade com Jellyfin? O início oferece mudar para a conexão direta. Suas configurações, bloqueios de perfil e downloads concluídos vêm junto."
+            "value" : "O Sodalite agora se conecta direto a servidores Silo, sem passar pela compatibilidade com Jellyfin do Silo. Entre com sua conta ou um código, escolha um perfil e navegue, assista e baixe como sempre. Adicionou seu Silo antes pela compatibilidade com Jellyfin? O início oferece mudar para a conexão direta. Suas configurações, bloqueios de perfil e downloads concluídos vêm junto.\n\nA TV ao vivo também funciona, se estiver ativada no seu Silo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Sodalite liga-se agora diretamente a servidores Silo, sem passar pela compatibilidade Jellyfin do Silo. Inicie sessão com a sua conta ou com um código, escolha um perfil e navegue, reproduza e transfira como sempre. Adicionou o seu Silo antes através da compatibilidade Jellyfin? O início propõe passá-lo para a ligação direta. As suas definições, os bloqueios de perfil e as transferências concluídas vêm consigo."
+            "value" : "O Sodalite liga-se agora diretamente a servidores Silo, sem passar pela compatibilidade Jellyfin do Silo. Inicie sessão com a sua conta ou com um código, escolha um perfil e navegue, reproduza e transfira como sempre. Adicionou o seu Silo antes através da compatibilidade Jellyfin? O início propõe passá-lo para a ligação direta. As suas definições, os bloqueios de perfil e as transferências concluídas vêm consigo.\n\nA TV em direto também funciona, se estiver ativada no seu Silo."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite se conectează acum direct la serverele Silo, nu prin compatibilitatea Jellyfin a Silo. Autentifică-te cu contul tău sau cu un cod, alege un profil, apoi răsfoiește, redă și descarcă la fel ca înainte. Ai adăugat Silo mai demult prin compatibilitatea Jellyfin? Acasă îți propune mutarea pe conexiunea directă. Setările, blocările de profil și descărcările terminate vin cu tine."
+            "value" : "Sodalite se conectează acum direct la serverele Silo, nu prin compatibilitatea Jellyfin a Silo. Autentifică-te cu contul tău sau cu un cod, alege un profil, apoi răsfoiește, redă și descarcă la fel ca înainte. Ai adăugat Silo mai demult prin compatibilitatea Jellyfin? Acasă îți propune mutarea pe conexiunea directă. Setările, blocările de profil și descărcările terminate vin cu tine.\n\nFuncționează și TV live, dacă este activat pe Silo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Теперь Sodalite подключается к серверам Silo напрямую, а не через совместимость Silo с Jellyfin. Войдите с учётной записью или по коду, выберите профиль, а дальше смотрите, воспроизводите и скачивайте как обычно. Добавили Silo раньше через совместимость с Jellyfin? Главная предложит перевести его на прямое подключение. Настройки, блокировки профилей и завершённые загрузки переедут вместе с ним."
+            "value" : "Теперь Sodalite подключается к серверам Silo напрямую, а не через совместимость Silo с Jellyfin. Войдите с учётной записью или по коду, выберите профиль, а дальше смотрите, воспроизводите и скачивайте как обычно. Добавили Silo раньше через совместимость с Jellyfin? Главная предложит перевести его на прямое подключение. Настройки, блокировки профилей и завершённые загрузки переедут вместе с ним.\n\nРаботает и прямой эфир, если он включён в вашем Silo."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite sa teraz pripája k serverom Silo priamo, nie cez kompatibilitu Silo s Jellyfinom. Prihláste sa svojím účtom alebo kódom, vyberte profil, potom prehliadajte, prehrávajte a sťahujte ako zvyčajne. Pridali ste Silo skôr cez jeho kompatibilitu s Jellyfinom? Domov ponúkne prechod na priame pripojenie. Nastavenia, zámky profilov a dokončené sťahovania sa prenesú."
+            "value" : "Sodalite sa teraz pripája k serverom Silo priamo, nie cez kompatibilitu Silo s Jellyfinom. Prihláste sa svojím účtom alebo kódom, vyberte profil, potom prehliadajte, prehrávajte a sťahujte ako zvyčajne. Pridali ste Silo skôr cez jeho kompatibilitu s Jellyfinom? Domov ponúkne prechod na priame pripojenie. Nastavenia, zámky profilov a dokončené sťahovania sa prenesú.\n\nFunguje aj živá televízia, ak ju má vaše Silo zapnutú."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite ansluter nu direkt till Silo-servrar, inte via Silos Jellyfin-kompatibilitet. Logga in med ditt konto eller en kod, välj en profil och bläddra, spela upp och ladda ner som vanligt. Lade du till din Silo tidigare via Jellyfin-kompatibiliteten? Hem erbjuder att flytta den till den direkta anslutningen. Inställningar, profillås och färdiga nedladdningar följer med."
+            "value" : "Sodalite ansluter nu direkt till Silo-servrar, inte via Silos Jellyfin-kompatibilitet. Logga in med ditt konto eller en kod, välj en profil och bläddra, spela upp och ladda ner som vanligt. Lade du till din Silo tidigare via Jellyfin-kompatibiliteten? Hem erbjuder att flytta den till den direkta anslutningen. Inställningar, profillås och färdiga nedladdningar följer med.\n\nLive-tv fungerar också, om din Silo har det påslaget."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite artık Silo sunucularına Silo'nun Jellyfin uyumluluğu üzerinden değil, doğrudan bağlanıyor. Hesabınla ya da bir kodla giriş yap, bir profil seç, sonra her zamanki gibi göz at, oynat ve indir. Silo'nu daha önce Jellyfin uyumluluğu üzerinden mi ekledin? Ana sayfa onu doğrudan bağlantıya taşımayı önerir. Ayarların, profil kilitlerin ve tamamlanan indirmelerin de gelir."
+            "value" : "Sodalite artık Silo sunucularına Silo'nun Jellyfin uyumluluğu üzerinden değil, doğrudan bağlanıyor. Hesabınla ya da bir kodla giriş yap, bir profil seç, sonra her zamanki gibi göz at, oynat ve indir. Silo'nu daha önce Jellyfin uyumluluğu üzerinden mi ekledin? Ana sayfa onu doğrudan bağlantıya taşımayı önerir. Ayarların, profil kilitlerin ve tamamlanan indirmelerin de gelir.\n\nSilo'nda açıksa canlı TV de çalışır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тепер Sodalite підключається до серверів Silo напряму, а не через сумісність Silo з Jellyfin. Увійдіть з обліковим записом або за кодом, виберіть профіль, а далі переглядайте, відтворюйте й завантажуйте як завжди. Додали Silo раніше через сумісність із Jellyfin? Головна запропонує перевести його на пряме підключення. Налаштування, блокування профілів і завершені завантаження перейдуть разом із ним."
+            "value" : "Тепер Sodalite підключається до серверів Silo напряму, а не через сумісність Silo з Jellyfin. Увійдіть з обліковим записом або за кодом, виберіть профіль, а далі переглядайте, відтворюйте й завантажуйте як завжди. Додали Silo раніше через сумісність із Jellyfin? Головна запропонує перевести його на пряме підключення. Налаштування, блокування профілів і завершені завантаження перейдуть разом із ним.\n\nПрацює й пряме телебачення, якщо його ввімкнено у вашому Silo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite 现在直接连接 Silo 服务器，不再经过 Silo 的 Jellyfin 兼容层。用你的账户或一个代码登录，选择个人资料，然后像往常一样浏览、播放和下载。以前通过 Jellyfin 兼容层添加过 Silo？首页会提供迁移到直接连接的选项。你的设置、个人资料锁和已完成的下载都会一起迁移。"
+            "value" : "Sodalite 现在直接连接 Silo 服务器，不再经过 Silo 的 Jellyfin 兼容层。用你的账户或一个代码登录，选择个人资料，然后像往常一样浏览、播放和下载。以前通过 Jellyfin 兼容层添加过 Silo？首页会提供迁移到直接连接的选项。你的设置、个人资料锁和已完成的下载都会一起迁移。\n\n如果你的 Silo 开启了电视直播，也可以观看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sodalite 現在直接連接 Silo 伺服器，不再經過 Silo 的 Jellyfin 相容層。用你的帳號或一組代碼登入，選擇個人檔案，然後像平常一樣瀏覽、播放和下載。以前透過 Jellyfin 相容層加入過 Silo？首頁會提供移轉到直接連線的選項。你的設定、個人檔案鎖定和已完成的下載都會一起移轉。"
+            "value" : "Sodalite 現在直接連接 Silo 伺服器，不再經過 Silo 的 Jellyfin 相容層。用你的帳號或一組代碼登入，選擇個人檔案，然後像平常一樣瀏覽、播放和下載。以前透過 Jellyfin 相容層加入過 Silo？首頁會提供移轉到直接連線的選項。你的設定、個人檔案鎖定和已完成的下載都會一起移轉。\n\n如果你的 Silo 開啟了電視直播，也可以觀看。"
           }
         }
       }
@@ -139993,6 +139993,650 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "錄製內容"
+          }
+        }
+      }
+    },
+    "livetv.silo.refused.denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento profil nesmí sledovat tento kanál."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne profil må ikke se denne kanal."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Profil darf diesen Sender nicht ansehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το προφίλ δεν επιτρέπεται να δει αυτό το κανάλι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This profile isn't allowed to watch this channel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este perfil no puede ver este canal."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä profiili ei saa katsoa tätä kanavaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce profil n'est pas autorisé à regarder cette chaîne."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj profil ne smije gledati ovaj kanal."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a profil nem nézheti ezt a csatornát."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo profilo non può guardare questo canale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロフィールではこのチャンネルを視聴できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로필로는 이 채널을 볼 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne profilen har ikke lov til å se denne kanalen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit profiel mag deze zender niet bekijken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten profil nie może oglądać tego kanału."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este perfil não tem permissão para assistir a este canal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este perfil não tem permissão para ver este canal."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest profil nu are voie să urmărească acest canal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этому профилю нельзя смотреть этот канал."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento profil nesmie sledovať tento kanál."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här profilen får inte titta på den här kanalen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu profilin bu kanalı izlemesine izin verilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цьому профілю не дозволено дивитися цей канал."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此个人资料无权观看该频道。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此個人檔案無權觀看此頻道。"
+          }
+        }
+      }
+    },
+    "livetv.silo.refused.repeatingClip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdroj kanálu posílá místo kanálu krátký klip. Jeho účet většinou vypršel nebo dosáhl limitu připojení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens kilde sender et kort klip i stedet for kanalen. Kontoen er som regel udløbet eller har nået grænsen for forbindelser."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle des Senders schickt statt des Senders einen kurzen Clip. Meist ist ihr Konto abgelaufen oder hat sein Verbindungslimit erreicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πηγή του καναλιού στέλνει ένα σύντομο κλιπ αντί για το κανάλι. Συνήθως ο λογαριασμός της έχει λήξει ή έφτασε το όριο συνδέσεων."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The channel's source sends a short clip instead of the channel. Its account has usually expired or reached its connection limit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente del canal envía un clip corto en lugar del canal. Normalmente su cuenta ha caducado o ha alcanzado el límite de conexiones."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanavan lähde lähettää lyhyen pätkän kanavan sijaan. Yleensä sen tili on vanhentunut tai yhteysraja on täynnä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La source de la chaîne envoie un court extrait au lieu de la chaîne. En général, son compte a expiré ou a atteint sa limite de connexions."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvor kanala šalje kratki isječak umjesto kanala. Njegov je račun obično istekao ili dosegnuo ograničenje veza."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A csatorna forrása egy rövid klipet küld a csatorna helyett. Általában lejárt a fiókja, vagy elérte a kapcsolati korlátját."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sorgente del canale invia un breve clip al posto del canale. Di solito il suo account è scaduto o ha raggiunto il limite di connessioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャンネルの配信元が、番組の代わりに短い動画を送っています。多くの場合、アカウントの期限切れか接続数の上限が原因です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채널 소스가 채널 대신 짧은 클립을 보내고 있습니다. 대개 계정이 만료되었거나 연결 한도에 도달한 경우입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens kilde sender et kort klipp i stedet for kanalen. Kontoen er som regel utløpt eller har nådd tilkoblingsgrensen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De bron van de zender stuurt een korte clip in plaats van de zender. Meestal is het account verlopen of is de verbindingslimiet bereikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Źródło kanału wysyła krótki klip zamiast kanału. Zwykle jego konto wygasło lub osiągnęło limit połączeń."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fonte do canal envia um clipe curto em vez do canal. Normalmente a conta dela expirou ou atingiu o limite de conexões."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fonte do canal envia um clipe curto em vez do canal. Normalmente a conta expirou ou atingiu o limite de ligações."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sursa canalului trimite un clip scurt în locul canalului. De obicei contul ei a expirat sau a atins limita de conexiuni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник канала присылает короткий ролик вместо канала. Обычно его учётная запись истекла или достигла лимита подключений."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdroj kanála posiela namiesto kanála krátky klip. Jeho účet zvyčajne vypršal alebo dosiahol limit pripojení."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens källa skickar ett kort klipp i stället för kanalen. Oftast har kontot gått ut eller nått sin anslutningsgräns."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalın kaynağı kanal yerine kısa bir klip gönderiyor. Genellikle hesabının süresi dolmuş ya da bağlantı sınırına ulaşmıştır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Джерело каналу надсилає короткий ролик замість каналу. Зазвичай його обліковий запис закінчився або досяг ліміту підключень."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "频道源发送的是一段短片，而不是频道内容。通常是其账户已过期或已达到连接数上限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻道來源傳送的是一段短片，而不是頻道內容。通常是其帳號已過期或已達連線數上限。"
+          }
+        }
+      }
+    },
+    "livetv.silo.refused.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdroj kanálu teď neodpovídá. Zkuste to později."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens kilde svarer ikke lige nu. Prøv igen senere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle des Senders antwortet gerade nicht. Versuch es später noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πηγή του καναλιού δεν απαντά αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The channel's source doesn't answer right now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente del canal no responde ahora mismo. Inténtalo más tarde."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanavan lähde ei vastaa juuri nyt. Yritä myöhemmin uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La source de la chaîne ne répond pas pour le moment. Réessayez plus tard."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvor kanala trenutačno ne odgovara. Pokušajte ponovno kasnije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A csatorna forrása most nem válaszol. Próbáld újra később."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sorgente del canale al momento non risponde. Riprova più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャンネルの配信元が現在応答していません。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채널 소스가 지금 응답하지 않습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens kilde svarer ikke akkurat nå. Prøv igjen senere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De bron van de zender reageert nu niet. Probeer het later opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Źródło kanału teraz nie odpowiada. Spróbuj ponownie później."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fonte do canal não está respondendo agora. Tente mais tarde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fonte do canal não está a responder neste momento. Tente mais tarde."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sursa canalului nu răspunde acum. Încearcă din nou mai târziu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник канала сейчас не отвечает. Попробуйте позже."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdroj kanála teraz neodpovedá. Skúste to neskôr."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalens källa svarar inte just nu. Försök igen senare."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanalın kaynağı şu anda yanıt vermiyor. Daha sonra tekrar dene."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Джерело каналу зараз не відповідає. Спробуйте пізніше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "频道源目前没有响应。请稍后再试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻道來源目前沒有回應。請稍後再試。"
+          }
+        }
+      }
+    },
+    "livetv.silo.refused.unsupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server nemůže tento kanál přehrát."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren kan ikke afspille denne kanal."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server kann diesen Sender nicht abspielen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διακομιστής δεν μπορεί να αναπαράγει αυτό το κανάλι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server can't play this channel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no puede reproducir este canal."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palvelin ei voi toistaa tätä kanavaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur ne peut pas lire cette chaîne."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslužitelj ne može reproducirati ovaj kanal."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerver nem tudja lejátszani ezt a csatornát."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server non può riprodurre questo canale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーはこのチャンネルを再生できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 이 채널을 재생할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren kan ikke spille av denne kanalen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server kan deze zender niet afspelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer nie może odtworzyć tego kanału."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não consegue reproduzir este canal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não consegue reproduzir este canal."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul nu poate reda acest canal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не может воспроизвести этот канал."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server nemôže prehrať tento kanál."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servern kan inte spela upp den här kanalen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu bu kanalı oynatamıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не може відтворити цей канал."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器无法播放该频道。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器無法播放此頻道。"
           }
         }
       }

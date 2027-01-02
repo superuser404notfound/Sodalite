@@ -17,6 +17,7 @@ nonisolated enum JellyfinCapabilities {
         runtimeSort: true,
         filterSupport: .full,
         liveTV: true,
+        liveRecordings: true,
         music: true,
         remoteSubtitleSearch: true,
         mediaDeletion: true,

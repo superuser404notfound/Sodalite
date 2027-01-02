@@ -373,7 +373,8 @@ private struct ChannelScheduleSheet: View {
                     hasTimer: model.timers.effectiveTimerState(for: selected.program).timerId != nil,
                     hasSeriesTimer: model.timers.effectiveTimerState(for: selected.program).seriesTimerId != nil,
                     onToggleRecord: { model.timers.toggleRecord(program: selected.program) },
-                    onToggleSeriesRecord: { model.timers.toggleSeriesRecord(program: selected.program) })
+                    onToggleSeriesRecord: { model.timers.toggleSeriesRecord(program: selected.program) },
+                    loadOverview: { await model.timers.overview(of: selected.program) })
             }
         }
         // A Mac sheet sizes itself to its content, and a List has no height of its own, so the

@@ -10,6 +10,8 @@ nonisolated struct BackendCapabilities: Sendable, Hashable {
     var runtimeSort: Bool
     var filterSupport: FilterSupport
     var liveTV: Bool
+    /// Records live channels. Without it the Live TV tab has no Recordings section.
+    var liveRecordings: Bool
     var music: Bool
     var remoteSubtitleSearch: Bool
     var mediaDeletion: Bool

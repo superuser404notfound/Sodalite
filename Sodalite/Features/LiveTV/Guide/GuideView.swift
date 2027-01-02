@@ -67,7 +67,8 @@ struct GuideView: View {
                     hasTimer: model.timers.effectiveTimerState(for: selected.program).timerId != nil,
                     hasSeriesTimer: model.timers.effectiveTimerState(for: selected.program).seriesTimerId != nil,
                     onToggleRecord: { model.timers.toggleRecord(program: selected.program) },
-                    onToggleSeriesRecord: { model.timers.toggleSeriesRecord(program: selected.program) })
+                    onToggleSeriesRecord: { model.timers.toggleSeriesRecord(program: selected.program) },
+                    loadOverview: { await model.timers.overview(of: selected.program) })
                 // Attached INSIDE the cover: SwiftUI will not present an alert and a cover from the
                 // same node at once, so a fast record-toggle failure was dropped while the cover
                 // stayed up with its optimistically flipped button.

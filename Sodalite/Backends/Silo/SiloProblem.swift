@@ -6,6 +6,8 @@ nonisolated struct SiloProblem: Error, LocalizedError, Sendable, Equatable {
     let status: Int
     /// Nil when the body was not a problem document (a proxy's HTML page, an empty 502).
     let code: String?
+    /// `errors[0].code`, which tells apart what one `type` covers (a live channel's stream limit).
+    let errorCode: String?
     let retryAfter: Duration?
     let detail: String?
 
@@ -27,9 +29,10 @@ nonisolated struct SiloProblem: Error, LocalizedError, Sendable, Equatable {
         return Self.refreshCodes.contains(code)
     }
 
-    init(status: Int, code: String?, retryAfter: Duration? = nil, detail: String? = nil) {
+    init(status: Int, code: String?, errorCode: String? = nil, retryAfter: Duration? = nil, detail: String? = nil) {
         self.status = status
         self.code = code
+        self.errorCode = errorCode
         self.retryAfter = retryAfter
         self.detail = detail
     }
@@ -39,6 +42,7 @@ nonisolated struct SiloProblem: Error, LocalizedError, Sendable, Equatable {
         self.init(
             status: response.statusCode,
             code: document?.type.flatMap(Self.code(fromType:)),
+            errorCode: document?.errors?.first?.code,
             retryAfter: response.value(forHTTPHeaderField: "Retry-After")
                 .flatMap { Self.retryAfter($0, now: now) },
             detail: document?.detail ?? document?.title
@@ -72,5 +76,19 @@ nonisolated struct SiloProblem: Error, LocalizedError, Sendable, Equatable {
         let type: String?
         let title: String?
         let detail: String?
+        let errors: [Entry]?
+
+        struct Entry: Decodable { let code: String? }
+
+        enum CodingKeys: String, CodingKey { case type, title, detail, errors }
+
+        init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy: CodingKeys.self)
+            type = try? fields.decode(String.self, forKey: .type)
+            title = try? fields.decode(String.self, forKey: .title)
+            detail = try? fields.decode(String.self, forKey: .detail)
+            // Its shape must never cost the code above.
+            errors = try? fields.decode([Entry].self, forKey: .errors)
+        }
     }
 }

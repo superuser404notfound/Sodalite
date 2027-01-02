@@ -13,6 +13,8 @@ struct ProgramInfoPopover: View {
     var hasSeriesTimer: Bool = false
     var onToggleRecord: (() -> Void)?
     var onToggleSeriesRecord: (() -> Void)?
+    /// Reads the description when the guide came without one.
+    var loadOverview: (() async -> String?)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appState) private var appState
@@ -22,10 +24,11 @@ struct ProgramInfoPopover: View {
     @State private var isFavorite: Bool = false
     @State private var isRecording: Bool = false
     @State private var isSeriesRecording: Bool = false
-
+    @State private var loadedOverview: String?
 
     var body: some View {
         layout
+            .task(id: program.id) { loadedOverview = await loadOverview?() }
             .onAppear {
                 isFavorite = channelIsFavorite
                 isRecording = hasTimer
@@ -91,7 +94,7 @@ struct ProgramInfoPopover: View {
             Text(genres.joined(separator: " · "))
                 .font(.subheadline).foregroundStyle(.secondary)
         }
-        if let overview = program.overview {
+        if let overview = program.overview ?? loadedOverview {
             Text(overview).font(.body).lineLimit(8)
         }
     }

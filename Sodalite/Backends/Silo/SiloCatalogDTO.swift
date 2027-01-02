@@ -8,9 +8,13 @@ import Foundation
 /// A list whose entries this build cannot read are left out one by one.
 nonisolated struct SiloList<Element: Decodable & Sendable>: Decodable, Sendable {
     let values: [Element]
+    /// Entries that could not be read.
+    let dropped: Int
 
     init(from decoder: Decoder) throws {
-        values = try decoder.singleValueContainer().decode([LossyElement<Element>].self).compactMap(\.value)
+        let all = try decoder.singleValueContainer().decode([LossyElement<Element>].self)
+        values = all.compactMap(\.value)
+        dropped = all.count - values.count
     }
 }
 

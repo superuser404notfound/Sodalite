@@ -90,6 +90,11 @@ final class LiveTimerStore {
         }
     }
 
+    func overview(of program: Program) async -> String? {
+        guard program.overview == nil, !program.isSynthesized else { return nil }
+        return try? await service.programOverview(programID: program.id)
+    }
+
     // MARK: - Record toggles
 
     func toggleRecord(program: Program) {

@@ -15,6 +15,7 @@ nonisolated enum PlexCapabilities {
         // songs, 3D and disc kinds have no Plex filter.
         filterSupport: FilterSupport(detailFlags: false, genreNamesAndIDsCombine: true),
         liveTV: true,
+        liveRecordings: true,
         music: true,
         remoteSubtitleSearch: true,
         mediaDeletion: false,

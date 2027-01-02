@@ -150,6 +150,7 @@ final class SiloPlaybackService: MediaPlaybackBackend {
     let client: SiloClient
     let watchStore: SiloWatchStore
     let ledger = SiloPlaybackLedger()
+    let liveSessions: SiloLiveSessions
     private let engineCapabilities: @MainActor () -> PlaybackCapabilities
     private var installationID: String?
 
@@ -157,6 +158,7 @@ final class SiloPlaybackService: MediaPlaybackBackend {
          engineCapabilities: @escaping @MainActor () -> PlaybackCapabilities = { .aetherEngine() }) {
         self.client = client
         self.watchStore = watchStore
+        self.liveSessions = SiloLiveSessions(client: client)
         self.engineCapabilities = engineCapabilities
     }
 
@@ -165,7 +167,8 @@ final class SiloPlaybackService: MediaPlaybackBackend {
     /// The reporter for reports made now, bound to the profile, address and account token that are
     /// active now.
     func boundReporter() -> SiloPlaybackReporter {
-        SiloPlaybackReporter(client: client.reportSnapshot(), ledger: ledger, profileID: client.profileID)
+        SiloPlaybackReporter(client: client.reportSnapshot(), ledger: ledger, liveSessions: liveSessions,
+                             profileID: client.profileID)
     }
 
     // MARK: Offer and route
@@ -254,7 +257,7 @@ final class SiloPlaybackService: MediaPlaybackBackend {
 
     /// `installation_id` from `playback/capabilities`, read once per client. The shared URL cache
     /// revalidates the answer by its ETag.
-    private func currentInstallation(refresh: Bool) async throws -> String {
+    func currentInstallation(refresh: Bool) async throws -> String {
         if !refresh, let installationID { return installationID }
         let answer = try await client.send(SiloPlaybackEncoding.capabilitiesRequest(), as: SiloPlaybackCapabilitiesDTO.self)
         guard let id = answer.installationId, answer.allowed != false else {

@@ -1,7 +1,7 @@
 import Foundation
 
-/// What a Silo server offers through `/api/v2`. No Live TV, music, server-side deletion or
-/// pre-rolls; grids page by cursor without the alphabet rail (a ROADMAP Later item). Silo's credits
+/// What a Silo server offers through `/api/v2`. Live TV without recordings. No
+/// music, server-side deletion or pre-rolls; grids page by cursor without the alphabet rail (a ROADMAP Later item). Silo's credits
 /// marker feeds the next-episode countdown, not a skip kind, and its `preview` marker has no
 /// counterpart here.
 nonisolated enum SiloCapabilities {
@@ -11,7 +11,8 @@ nonisolated enum SiloCapabilities {
         rewatchingNextUp: false,
         runtimeSort: true,
         filterSupport: .none,
-        liveTV: false,
+        liveTV: true,
+        liveRecordings: false,
         music: false,
         remoteSubtitleSearch: true,
         mediaDeletion: false,

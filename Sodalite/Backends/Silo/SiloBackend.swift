@@ -22,6 +22,9 @@ final class SiloBackend: MediaBackend {
         let playback = SiloPlaybackService(client: client, watchStore: watchStore)
         self.playbackService = playback
         self.playback = playback
+        self.liveTV = SiloLiveTVService(client: client, sessions: playback.liveSessions) { refresh in
+            try await playback.currentInstallation(refresh: refresh)
+        }
         self.auth = SiloAuthService(client: client, serverID: serverID)
         self.themeSongs = SiloThemeSongService(client: client)
         self.metadata = SiloMetadataService(client: client)
@@ -35,7 +38,7 @@ final class SiloBackend: MediaBackend {
     var kind: BackendKind { .silo }
     var connection: any BackendConnection { client }
     var capabilities: BackendCapabilities { SiloCapabilities.value }
-    var liveTV: LiveTVBackend? { nil }
+    let liveTV: LiveTVBackend?
     var music: MusicBackend? { nil }
     let themeSongs: ThemeSongBackend?
     let metadata: MetadataBackend?

@@ -38,6 +38,9 @@ nonisolated struct SiloRequest: Sendable {
     /// playback report belongs to the profile its session started under (the LTM-201 rule), and one
     /// account token serves every profile, so the headers are what binds it.
     var profile: SiloProfileBinding?
+    /// A 503 comes back as the `SiloProblem` the server sent instead of the dead-link error. A live
+    /// channel's start says in it why the channel does not open.
+    var keepsUnavailableProblem = false
     /// Request headers beyond the device and credential ones (`If-Match`).
     var headers: [String: String] = [:]
 
@@ -273,7 +276,9 @@ final class SiloClient: BackendConnection {
         let first = try await transmit(request)
         if first.response.isSuccess { return (first.data, first.response) }
         let problem = SiloProblem(response: first.response, data: first.data)
-        guard request.scope != .public, problem.asksForRefresh else { throw Self.mapped(problem) }
+        guard request.scope != .public, problem.asksForRefresh else {
+            throw request.keepsUnavailableProblem && problem.code != nil ? problem : Self.mapped(problem)
+        }
 
         // The identity moved before or during the refresh: the request fails as it would have
         // without one, and nothing is written or retried under the new session.
@@ -287,7 +292,8 @@ final class SiloClient: BackendConnection {
         if retry.response.isSuccess { return (retry.data, retry.response) }
         // A fresh token turned away again is not proof the session is gone; only the refresh
         // route's own 401 signs out.
-        throw Self.mapped(SiloProblem(response: retry.response, data: retry.data))
+        let second = SiloProblem(response: retry.response, data: retry.data)
+        throw request.keepsUnavailableProblem && second.code != nil ? second : Self.mapped(second)
     }
 
     /// Every request waits at the gate, the public ones too: a login carries the password and a

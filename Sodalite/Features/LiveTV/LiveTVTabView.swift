@@ -191,6 +191,7 @@ struct LiveTVTabView: View {
             guard key != builtForKey else { return }
             builtForKey = key
             builtForServerID = source.serverID
+            if section == .recordings, !offersRecordings { section = .overview }
             let store = LiveTimerStore(service: source.liveTvService, userID: source.userID)
             timers = store
             guideModel = GuideViewModel(service: source.liveTvService, userID: source.userID, timers: store)
@@ -265,6 +266,8 @@ struct LiveTVTabView: View {
         }
     }
 
+    private var offersRecordings: Bool { source?.backend?.capabilities.liveRecordings ?? true }
+
     /// Native segmented control, matching the Catalog tab's bar for consistency. It replaced custom
     /// pills that existed because a segmented control was suspected of fighting the EPG's custom focus
     /// handling; if focus between this picker and the UIKit grid misbehaves, revert this commit
@@ -273,7 +276,9 @@ struct LiveTVTabView: View {
         Picker("", selection: $section) {
             Text("livetv.segment.overview").tag(LiveTVSection.overview)
             Text("livetv.segment.guide").tag(LiveTVSection.guide)
-            Text("livetv.segment.recordings").tag(LiveTVSection.recordings)
+            if offersRecordings {
+                Text("livetv.segment.recordings").tag(LiveTVSection.recordings)
+            }
         }
         .pickerStyle(.segmented)
         // Disabled, not .focusable(false): the latter makes SwiftUI treat the segmented control as a

@@ -20,4 +20,11 @@ protocol LiveTVBackend: LivePlaybackServing {
     func createSeriesTimer(programID: String) async throws
     func cancelSeriesTimer(timerID: String) async throws
     func getRecommendedPrograms(userID: String, category: LiveProgramCategory, limit: Int) async throws -> [Program]
+    /// The description of one program, for a server whose guide leaves it out. nil where the guide
+    /// already carries it.
+    func programOverview(programID: String) async throws -> String?
+}
+
+extension LiveTVBackend {
+    func programOverview(programID: String) async throws -> String? { nil }
 }

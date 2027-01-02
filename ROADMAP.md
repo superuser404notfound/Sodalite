@@ -42,6 +42,13 @@ The letter rail comes to Silo grids too. Silo pages its grids with a cursor inst
 so the rail Jellyfin uses has nothing to jump to there. Silo can list which letters a grid holds and
 start a page at a letter, and the rail would use exactly that.
 
+### Silo's own TV channels
+
+The channels Silo makes from your library, with a schedule of films and episodes, appear in Live TV
+next to the real ones. Silo plays them as library files from a position in the schedule, not as a
+stream, so the player needs a way to follow the schedule from one file to the next. Channels from a
+tuner or a playlist already play.
+
 ### Silo box sets from the movie page
 
 A movie that belongs to a Silo box set links to it from its page. Sodalite can already open a Silo

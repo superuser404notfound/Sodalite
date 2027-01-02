@@ -349,9 +349,10 @@ struct SiloAuthTests {
 
     // MARK: Capabilities and storage
 
-    @Test func siloCapabilitiesHideLiveTVMusicDeletion() {
+    @Test func siloCapabilitiesHideRecordingsMusicDeletion() {
         let caps = SiloCapabilities.value
-        #expect(!caps.liveTV)
+        #expect(caps.liveTV)
+        #expect(!caps.liveRecordings)
         #expect(!caps.music)
         #expect(!caps.mediaDeletion)
         #expect(!caps.playlists)
@@ -366,7 +367,7 @@ struct SiloAuthTests {
         let backend = BackendFactory.make(server: Self.server, baseURL: Self.base, httpClient: HTTPClient(),
                                           routeGate: nil, token: "t")
         #expect(backend.kind == .silo)
-        #expect(backend.liveTV == nil)
+        #expect(backend.liveTV != nil)
         #expect(backend.music == nil)
         #expect(backend.imageAuthorization() == nil)
         #expect(backend.artworkURL(.url(URL(string: "/avatars/presets/fox.png")!, expires: nil), maxWidth: nil, maxHeight: nil)

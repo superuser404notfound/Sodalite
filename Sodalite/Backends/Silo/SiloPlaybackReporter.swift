@@ -72,11 +72,13 @@ final class SiloPlaybackLedger {
 final class SiloPlaybackReporter: PlaybackReporting {
     private let client: SiloClient
     private let ledger: SiloPlaybackLedger
+    private let liveSessions: SiloLiveSessions?
     private let profileID: String?
 
-    init(client: SiloClient, ledger: SiloPlaybackLedger, profileID: String?) {
+    init(client: SiloClient, ledger: SiloPlaybackLedger, liveSessions: SiloLiveSessions? = nil, profileID: String?) {
         self.client = client
         self.ledger = ledger
+        self.liveSessions = liveSessions
         self.profileID = profileID
     }
 
@@ -84,6 +86,11 @@ final class SiloPlaybackReporter: PlaybackReporting {
     func reportStart(_ event: PlaybackEvent) async throws {}
 
     func reportProgress(_ event: PlaybackEvent) async throws {
+        // A live channel has no position to save; its heartbeat only passes on whether it is paused.
+        if let id = event.session?.rawValue, let liveSessions, liveSessions.holds(id) {
+            liveSessions.setPaused(event.isPaused, id: id)
+            return
+        }
         let session = try bound(event)
         guard let sequence = ledger.nextSequence(session.id) else { throw CancellationError() }
         let body = SiloProgressBody(installationId: session.installationID, sequence: sequence,
@@ -103,6 +110,8 @@ final class SiloPlaybackReporter: PlaybackReporting {
     }
 
     func reportStop(_ event: PlaybackEvent) async throws {
+        // The player closes a live channel through its tuner handle.
+        if let id = event.session?.rawValue, liveSessions?.holds(id) == true { return }
         let session = try bound(event)
         guard !session.stopped else { return }
         ledger.markStopStarted(session.id)
