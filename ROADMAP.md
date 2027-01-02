@@ -73,3 +73,13 @@ What is not settled is whether it earns its keep. It means a second live connect
 device that spends most of its life asleep, and reconnect handling for every way that connection
 can quietly die, to replace something that already refreshes when you come back. That is why it
 sits here rather than in Later. Thoughts welcome in the issue.
+
+### Simkl next to Trakt
+
+Connect a Simkl account the way you connect Trakt today, with a code you enter on your phone. What
+you watch would be scrobbled, and watched status and your ratings would sync. Asked for on Reddit.
+
+Simkl's API [has the pieces for it](https://api.simkl.org/guides/sync.md). Two things are open. Its
+[terms](https://api.simkl.org/api-rules.md) ask for a commercial license above a certain income, and
+a free Simkl account gets [500 requests a day](https://api.simkl.org/resources/rate-limits.md), so a
+sync has to be frugal. It would not make 1.2.
