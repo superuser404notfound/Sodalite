@@ -155,7 +155,8 @@ Sign in with your Silo account, or with a code you approve in the Silo app or on
 | Downloads on iPhone and iPad | ✓, Silo prepares the file. Hidden when the server has downloads turned off |
 | Combine servers | ✓, also together with Jellyfin, Emby and Plex. A profile with a Silo PIN stays out of a combined Home |
 | Edit metadata, Identify, refresh | ✓, on the main profile of an admin account or one with the metadata curation right. Identify keeps Silo's own artwork choice |
-| Live TV, music, playlists, pre-rolls, deleting from the app | no, Silo offers none of them |
+| Live TV | not yet. Silo has it since [0.24.0](https://github.com/Silo-Server/silo-server/releases/tag/v0.24.0) (December 2026), Sodalite does not read it so far |
+| Music, playlists, pre-rolls, deleting from the app | no, Silo offers none of them |
 | A to Z rail | not yet. Silo grids load page by page without it |
 | Box sets | not yet. Silo's library grids never list them, and a movie's page does not link to its box set yet |
 
@@ -256,7 +257,7 @@ Every feature is free. Settings are named as they appear in the app.
 - **Watched status**: mark movies, episodes, seasons or whole series as watched or unwatched. Part-watched cards show the time left.
 - **Favorites**: heart movies, series, collections or single episodes. Favorite episodes get their own Home row.
 - **Favorite Movies and Favorite Shows**: two optional Home rows that split your favorites by kind. They are off until you switch them on in Customize Home, and the Favorites row keeps listing everything.
-- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when a film ends. The rating is stored on your server, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
+- **Your own rating**: rate a movie, show or episode from 1 to 10. Sodalite can ask when you finish a film, also when you leave during the credits (from the point where it counts as watched, at the latest 90% in). The rating is stored on your server, so other tools can read it, and an optional star shows it on cards. Not on Emby, see [Emby servers](#emby-servers).
 - **Cast & Crew**: the director and writer come first, then the cast and the producers, up to 50 people. How many actors there are is up to your server, Jellyfin often stores 15 per title.
 - **Filmography**: open anyone in that row to see their photo, biography and filmography. What you own comes first, and an episode they guest in opens right at that episode.
 - **Delete from the app**: remove movies, series or seasons from your server, and optionally the matching Radarr / Sonarr entries through Seerr.

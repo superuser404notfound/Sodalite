@@ -60,6 +60,7 @@ final class MacPlayerWindowSession {
     /// cannot close a player that a newer launcher has since put up.
     func end(_ viewModel: PlayerViewModel) {
         guard let ended = current, ended.viewModel === viewModel else { return }
+        ended.viewModel.announceEndIfWatched()
         tearDown(ended)
         current = nil
         ended.onClose()

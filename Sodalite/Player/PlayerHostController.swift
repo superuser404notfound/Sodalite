@@ -1721,7 +1721,7 @@ final class PlayerHostController: AVPlayerViewController {
                 } else {
                     viewModel.stopReportVetoed = true
                 }
-                dismissPlayer()
+                dismissPlayer(byViewer: false)
             case .reload:
                 viewModel.progressReportsHeldForSuspension = false
                 // tvOS deactivates the AVAudioSession on background; without re-arming it the post-reload resume drives a synchronizer with no live session (state .playing but no audio, no frames advance).
@@ -2204,7 +2204,8 @@ final class PlayerHostController: AVPlayerViewController {
         onDismiss()
     }
 
-    private func dismissPlayer() {
+    /// `byViewer` is false when the app closes the player on its own after a long suspension.
+    private func dismissPlayer(byViewer: Bool = true) {
         #if os(iOS)
         // End the orientation session before the dismissal starts. The mask itself stays in force until
         // the modal is off screen, so this VC and the app root keep agreeing on an orientation for the
@@ -2224,6 +2225,7 @@ final class PlayerHostController: AVPlayerViewController {
             return
         }
         // stopPlayback fire-and-forgets the reportStop call (DrHurt #12); called inline so synchronous teardown finishes before onDismiss and the back press hits the dismiss animation immediately.
+        if byViewer { viewModel.announceEndIfWatched() }
         viewModel.stopPlayback()
         PlayerHostDiagnostics.noteAftermath("stop")
         sendDismiss()

@@ -68,8 +68,9 @@ extension Notification.Name {
     /// LibraryItemReplacementKey.staleID + .item.
     static let libraryItemDidReplace = Notification.Name("libraryItemDidReplace")
 
-    /// Posted by PlayerViewModel when an item played to its real end and the player is about to
-    /// close, not on a stop. Carries PlaybackEndKey.itemID.
+    /// Posted by PlayerViewModel when the viewer is done with an item and the player is about to close:
+    /// it played to its end, or they left it far enough in to count as watched. Not when something else
+    /// closes the player. Carries PlaybackEndKey.itemID.
     static let playbackDidReachEnd = Notification.Name("playbackDidReachEnd")
 }
 

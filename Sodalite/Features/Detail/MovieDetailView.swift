@@ -246,6 +246,8 @@ struct MovieDetailView: View {
             }
         }
         .onChange(of: showPlayer) { _, isPlaying in
+            // Left over from a player a deep link closed: it must not show after this film.
+            if isPlaying { ratingPromptAfterPlayer = nil }
             if !isPlaying {
                 deferOnMain(by: 0.1) {
                     playButtonFocused = true
@@ -257,7 +259,9 @@ struct MovieDetailView: View {
                 }
             }
         }
-        // Sodalite#48: a film played to its end, not stopped early, is the moment to ask.
+        // Sodalite#48: the moment to ask is when the viewer is done with a film, by its end or by leaving
+        // in the credits. On the Mac this can arrive after `showPlayer` went false (the window's close
+        // button), so that is no reason to drop it.
         .onReceive(NotificationCenter.default.publisher(for: .playbackDidReachEnd)) { note in
             guard let itemID = note.userInfo?[PlaybackEndKey.itemID] as? String,
                   let vm = viewModel, itemID == vm.item.id, vm.item.kind == .movie,

@@ -2234,16 +2234,34 @@ final class PlayerViewModel {
         // the Continue Watching shelf with a nearly full bar.
         let finalPosition = completionAwarePosition
         let closeServerSession = makeServerSessionClose(position: finalPosition,
-                                                        reportsPosition: !stopReportVetoed && SuspendedSessionReturn.stopMayReport(
-                                                            held: progressReportsHeldForSuspension,
-                                                            isPlaying: isPlaying,
-                                                            playedSinceHold: playedWhileReportsHeld,
-                                                            backendRunning: pipelineRunning))
+                                                        reportsPosition: stopReportsPosition)
         // Engine does native teardown + HLS server shutdown + AVDisplayManager criteria reset in stopInternal().
         player.stop()
         // Tuner-release safety net: frees the server-side tuner even if the stop report fails to deliver. No-op for VOD.
         releaseLiveTunerIfNeeded()
         closeServerSession()
+    }
+
+    private var stopReportsPosition: Bool {
+        !stopReportVetoed && SuspendedSessionReturn.stopMayReport(
+            held: progressReportsHeldForSuspension,
+            isPlaying: isPlaying,
+            playedSinceHold: playedWhileReportsHeld,
+            backendRunning: pipelineRunning)
+    }
+
+    /// The viewer is closing the player themselves. Far enough in that the stop report files the title as
+    /// watched, this is its end for them, credits left or not. Goes out ahead of `stopPlayback`, which
+    /// loses the position, and never from there: a deep link or the profile picker stops the player too.
+    func announceEndIfWatched() {
+        guard !didStopPlayback, hasStartedPlaying, !isLiveSession, stopReportsPosition,
+              item.isFinished(byStopAt: completionAwarePosition) else { return }
+        postPlaybackDidReachEnd()
+    }
+
+    private func postPlaybackDidReachEnd() {
+        NotificationCenter.default.post(
+            name: .playbackDidReachEnd, object: nil, userInfo: [PlaybackEndKey.itemID: item.id])
     }
 
     /// The server half of ending a session: the stop report (only if a start went out) and the
@@ -2438,9 +2456,7 @@ final class PlayerViewModel {
                         // Real end-of-content (movie / last episode), or an advance the user rejected:
                         // `.ended` is terminal in the engine (seek and play are no-ops), so an open
                         // player here would be a dead screen.
-                        NotificationCenter.default.post(
-                            name: .playbackDidReachEnd, object: nil,
-                            userInfo: [PlaybackEndKey.itemID: self.item.id])
+                        self.postPlaybackDidReachEnd()
                         self.onPlaybackReachedEnd?()
                     }
                 case .idle:

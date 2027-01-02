@@ -200,6 +200,72 @@ struct SessionCloseTests {
         #expect(vm.traktScrobbleState?.itemID != "ep-1")
     }
 
+    // MARK: - Sodalite#48, leaving in the credits
+
+    private func film(id: String) throws -> MediaItem {
+        try JSONDecoder().decodeJellyfinItem(
+            from: Data(#"{"Id":"\#(id)","Name":"Film","Type":"Movie","RunTimeTicks":72000000000}"#.utf8))
+    }
+
+    /// The ids `.playbackDidReachEnd` named while `body` ran. The post is synchronous.
+    private func ends(of id: String, during body: () -> Void) -> Int {
+        let seen = SeenEnds()
+        let token = NotificationCenter.default.addObserver(
+            forName: .playbackDidReachEnd, object: nil, queue: nil) { note in
+            if note.userInfo?["itemID"] as? String == id { seen.add() }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+        body()
+        return seen.count
+    }
+
+    @Test(arguments: [(6_480.0, 1), (6_900.0, 1), (6_400.0, 0), (600.0, 0)])
+    func leavingAFilmAnnouncesItsEndOnlyOnceItCountsAsWatched(seconds: Double, expected: Int) throws {
+        let id = UUID().uuidString
+        let vm = try makeViewModel(RecordingPlaybackService(), item: film(id: id))
+        vm.hasStartedPlaying = true
+        vm.playbackTime = seconds
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == expected)
+    }
+
+    @Test func aFilmWatchedToItsCreditsMarkerAnnouncesItsEnd() throws {
+        let id = UUID().uuidString
+        let vm = try makeViewModel(RecordingPlaybackService(), item: film(id: id))
+        vm.hasStartedPlaying = true
+        vm.playbackTime = 6_000
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == 0)
+        // The idle engine's source clock reads 0, so a marker there puts the playhead in the credits.
+        vm.outroSegment = .zero ..< .seconds(7_200)
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == 1)
+    }
+
+    @Test func aFilmTheServerDoesNotHearAboutAnnouncesNothing() throws {
+        let id = UUID().uuidString
+        let vm = try makeViewModel(RecordingPlaybackService(), item: film(id: id))
+        vm.hasStartedPlaying = true
+        vm.playbackTime = 7_000
+        vm.stopReportVetoed = true
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == 0)
+    }
+
+    @Test func aStopFromOutsideAnnouncesNothing() throws {
+        let id = UUID().uuidString
+        let vm = try makeViewModel(RecordingPlaybackService(), item: film(id: id))
+        vm.hasStartedPlaying = true
+        vm.playbackTime = 7_000
+        #expect(ends(of: id) { vm.stopPlayback() } == 0)
+        // Nothing left to announce once the session is over.
+        vm.playbackTime = 7_000
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == 0)
+    }
+
+    @Test func aFilmThatNeverStartedAnnouncesNothing() throws {
+        let id = UUID().uuidString
+        let vm = try makeViewModel(RecordingPlaybackService(), item: film(id: id))
+        vm.playbackTime = 7_000
+        #expect(ends(of: id) { vm.announceEndIfWatched() } == 0)
+    }
+
     // MARK: - PHOST-202
 
     /// R-SESSION-CLOSE-4: Try Again does not wait on the stop report, and the reopen still comes
@@ -423,4 +489,11 @@ private nonisolated final class SeenStop: @unchecked Sendable {
     var itemID: String? { lock.withLock { ids.item } }
     var seriesID: String? { lock.withLock { ids.series } }
     var serverID: String? { lock.withLock { ids.server } }
+}
+
+private nonisolated final class SeenEnds: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored = 0
+    var count: Int { lock.withLock { stored } }
+    func add() { lock.withLock { stored += 1 } }
 }
